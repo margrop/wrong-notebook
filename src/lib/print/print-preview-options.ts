@@ -5,8 +5,9 @@ import type { PrintDisplayOptions } from "@/components/print-preview/print-optio
 export const PRINT_OPTIONS_STORAGE_KEY = "print-preview-options";
 
 export const DEFAULT_PRINT_OPTIONS: PrintDisplayOptions = {
-    showQuestionText: false,
-    // 旧版本总是带原图；新增开关默认保持原行为
+    // 文字模式默认开启：题干自带的配图随文字打印，不再默认把拍照原图铺满纸张
+    showQuestionText: true,
+    // 旧版本总是带原图；新增开关保留，仅控制文字模式无配图时的原图补充
     showOriginalImage: true,
     showAnswers: false,
     showAnalysis: false,
