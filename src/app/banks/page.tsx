@@ -71,7 +71,7 @@ export default function BanksPage() {
                 {isAdmin ? (
                     <>
                         <BankImportPanel notebooks={notebooks} onImported={fetchBanks} />
-                        <SharedBankPicker existingNames={banks.map((bank) => bank.name)} onImported={fetchBanks} />
+                        <SharedBankPicker existingNames={banks.map((bank) => bank.name)} notebooks={notebooks} onImported={fetchBanks} />
                     </>
                 ) : (
                     <p className="text-sm text-muted-foreground">{t.banks.adminManagedHint}</p>
