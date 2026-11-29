@@ -34,7 +34,7 @@ export interface ResolveTagsInput {
 }
 
 /**
- * 在 tagSet 内按名称找系统标签或当前用户的标签；找不到则挂到年级父节点下新建用户标签。
+ * 在 tagSet 内按名称找系统标签、当前用户的标签或无归属的旧自定义标签；找不到则挂到年级父节点下新建用户标签。
  * 重复的 tagName 只处理一次（保持首次出现顺序），空字符串/纯空白名称跳过。
  */
 export async function resolveOrCreateTags(
@@ -57,6 +57,8 @@ export async function resolveOrCreateTags(
                     OR: [
                         { isSystem: true },
                         { userId },
+                        // 兼容早期迁移脚本建的无归属自定义标签，避免按名称重复建标签
+                        { isSystem: false, userId: null },
                     ],
                 },
             });
