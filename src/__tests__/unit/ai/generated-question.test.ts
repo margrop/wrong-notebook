@@ -75,4 +75,38 @@ describe('生成填空题或解答题', () => {
     ])('保留圈码编号但漏标点的题目（不应误判为选项）：%s', (text) => {
         expect(normalizeGeneratedQuestion(question(text)).questionText).toBe(text);
     });
+
+    it('四个带作答要求的小问不被误判为圈码选项', () => {
+        const text = '① 求 $a$；② 求 $b$；③ 求 $c$；④ 求 $d$。';
+        expect(normalizeGeneratedQuestion(question(text)).questionText).toBe(text);
+    });
+
+    it('多小问括号编号统一换成圈码，答案和解析同步', () => {
+        const result = normalizeGeneratedQuestion({
+            ...question('已知函数。（1）求最小值；（2）求单调区间；（3）证明不等式。'),
+            answerText: '（1）最小值为 1；（2）单调递增；（3）证明见解析。',
+            analysis: '（1）配方得最小值。\n（2）求导判断单调性。\n（3）作差证明。',
+        });
+        expect(result.questionText).toBe('已知函数。①求最小值；②求单调区间；③证明不等式。');
+        expect(result.answerText).toBe('①最小值为 1；②单调递增；③证明见解析。');
+        expect(result.analysis).toBe('①配方得最小值。\n②求导判断单调性。\n③作差证明。');
+    });
+
+    it('行首半角小问编号也换成圈码，函数参数不受影响', () => {
+        const result = normalizeGeneratedQuestion(question('已知数列。\n(1) 求通项；\n(2) 求前 n 项和。'));
+        expect(result.questionText).toBe('已知数列。\n① 求通项；\n② 求前 n 项和。');
+        expect(normalizeGeneratedQuestion(question('已知 f(1)=2，f(2)=5，求 f(3)。')).questionText)
+            .toBe('已知 f(1)=2，f(2)=5，求 f(3)。');
+    });
+
+    it('单小问不编号，已带圈码或多于十问保持原文', () => {
+        expect(normalizeGeneratedQuestion(question('（1）求 $a+b$ 的值。')).questionText).toBe('（1）求 $a+b$ 的值。');
+        expect(normalizeGeneratedQuestion(question('① 求 $a$；② 求 $b$。')).questionText).toBe('① 求 $a$；② 求 $b$。');
+        expect(normalizeGeneratedQuestion(question('（11）求 $a$；（12）求 $b$。')).questionText).toBe('（11）求 $a$；（12）求 $b$。');
+    });
+
+    it('生成提示词要求多小问使用圈码序号', () => {
+        const prompt = generateSimilarQuestionPrompt('zh', '原题', [], 'medium');
+        expect(prompt).toContain('多小问题目在每个小问前加 ①②③… 序号');
+    });
 });
