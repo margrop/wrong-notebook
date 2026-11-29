@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 
 const mocks = vi.hoisted(() => {
     const errorItem = { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn() };
-    const knowledgeTag = { findMany: vi.fn() };
+    const knowledgeTag = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn() };
     const prisma = {
         user: { findUnique: vi.fn() },
         errorItem,
@@ -150,6 +150,40 @@ describe('知识点重新生成', () => {
                 tags: { disconnect: [{ id: 'old-sys' }], connect: [{ id: 'tag-a' }, { id: 'tag-b' }] },
             },
         });
+    });
+
+    it('旧 knowledgePoints 里只有自定义标签时，重新识别后保留并落到标签关系', async () => {
+        mocks.errorItem.findUnique.mockResolvedValue({
+            ...item,
+            tags: [],
+            knowledgePoints: '["易错"]',
+        });
+        mocks.suggestKnowledgeTags.mockResolvedValue({ tags: ['鸡兔同笼'], difficultyStars: 2, questionType: null });
+        mocks.knowledgeTag.findMany.mockImplementation(async (args: { where: { isSystem?: boolean } }) => (
+            args.where.isSystem === true
+                ? [{ id: 'tag-b', name: '鸡兔同笼' }]
+                : [{ name: '易错', isSystem: false }]
+        ));
+        mocks.knowledgeTag.findFirst.mockResolvedValue({ id: 'legacy-custom' });
+
+        const response = await RETAG_ITEM(new Request('http://localhost', { method: 'POST' }), params('e1'));
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.tags).toEqual(['鸡兔同笼', '易错']);
+        expect(mocks.errorItem.update).toHaveBeenCalledWith({
+            where: { id: 'e1' },
+            data: {
+                difficultyStars: 2,
+                paperLevel: 'group-a',
+                tags: { disconnect: [], connect: [{ id: 'tag-b' }, { id: 'legacy-custom' }] },
+            },
+        });
+        expect(mocks.knowledgeTag.findFirst).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: expect.objectContaining({ name: '易错', isSystem: false, tagSet: 'default' }),
+            })
+        );
     });
 
     it('题目已有题型时不覆盖：AI 判断的题型被忽略', async () => {

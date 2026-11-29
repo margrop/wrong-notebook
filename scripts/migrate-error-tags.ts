@@ -6,7 +6,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { findParentTagIdForGrade } from '../src/lib/tags/tag-recognition';
+import { inferTagScope, resolveOrCreateTags } from '../src/lib/tags/tag-resolver';
 
 const prisma = new PrismaClient();
 
@@ -20,9 +20,10 @@ async function main() {
         },
         select: {
             id: true,
+            userId: true,
             knowledgePoints: true,
             subject: {
-                select: { name: true }
+                select: { name: true, stage: true, subjectKey: true, tagSet: true }
             },
             gradeSemester: true,
         }
@@ -31,7 +32,6 @@ async function main() {
     console.log(`📊 找到 ${errorItems.length} 条需要迁移的错题\n`);
 
     let migratedCount = 0;
-    let createdTagsCount = 0;
     let linkedTagsCount = 0;
 
     for (const item of errorItems) {
@@ -51,55 +51,23 @@ async function main() {
 
         if (tags.length === 0) continue;
 
-        // 推断学科
-        const subject = item.subject?.name?.toLowerCase() || 'math';
-        const subjectKey = subject.includes('math') || subject.includes('数学') ? 'math' :
-            subject.includes('english') || subject.includes('英语') ? 'english' :
-                subject.includes('physics') || subject.includes('物理') ? 'physics' :
-                    subject.includes('chemistry') || subject.includes('化学') ? 'chemistry' : 'other';
+        // 按错题本自身的学科与标签体系解析标签：复用共享解析器，正确区分系统/自定义标签并按用户归属新建
+        const { subjectKey, tagSet } = inferTagScope(item.subject);
+        const tagConnections = await resolveOrCreateTags(prisma, {
+            userId: item.userId,
+            tagNames: tags,
+            subjectKey,
+            tagSet,
+            gradeSemester: item.gradeSemester,
+        });
 
-        // 为每个标签找到或创建对应的 KnowledgeTag
-        const tagIds: string[] = [];
-        for (const tagName of tags) {
-            // 先查找是否存在
-            let tag = await prisma.knowledgeTag.findFirst({
-                where: {
-                    name: tagName,
-                    subject: subjectKey,
-                }
-            });
-
-            // 不存在则创建为自定义标签 (系统级)
-            if (!tag) {
-                // 尝试根据错题的年级学期查找 parentId
-                const gradeStr = item.gradeSemester;
-                const parentId = await findParentTagIdForGrade(gradeStr, subjectKey);
-
-                tag = await prisma.knowledgeTag.create({
-                    data: {
-                        name: tagName,
-                        subject: subjectKey,
-                        isSystem: false, // 标记为非系统标签，但无用户归属
-                        parentId: parentId || null
-                    }
-                });
-                createdTagsCount++;
-            }
-
-            tagIds.push(tag.id);
-        }
-
-        // 关联到错题
-        if (tagIds.length > 0) {
+        // 关联到错题（重复名称已由解析器去重）
+        if (tagConnections.length > 0) {
             await prisma.errorItem.update({
                 where: { id: item.id },
-                data: {
-                    tags: {
-                        connect: tagIds.map(id => ({ id }))
-                    }
-                }
+                data: { tags: { connect: tagConnections } }
             });
-            linkedTagsCount += tagIds.length;
+            linkedTagsCount += tagConnections.length;
         }
 
         migratedCount++;
@@ -110,7 +78,6 @@ async function main() {
 
     console.log(`\n✅ 迁移完成!`);
     console.log(`   - 处理错题数: ${migratedCount}`);
-    console.log(`   - 新建标签数: ${createdTagsCount}`);
     console.log(`   - 创建关联数: ${linkedTagsCount}`);
 }
 

@@ -10,6 +10,7 @@ import { createLogger } from "@/lib/logger";
 import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
 import { getAppTimeZone } from "@/lib/config";
 import { resolveOrCreateTags } from "@/lib/tags/tag-resolver";
+import { findParentTagIdForGrade } from "@/lib/tags/tag-recognition";
 import { startBackgroundTask } from "@/lib/background-tasks";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
@@ -35,7 +36,26 @@ interface TagSuggestion {
     oldSystemTags: { id: string; name: string }[];
     /** 该学段没有课程库时 AI 自行命名的标签，保存时按当前用户新建 */
     createdTagNames: string[];
+    /** 只写在旧 knowledgePoints 字段、尚未落到标签关系上的自定义标签，保存时保留 */
+    legacyCustomTagNames: string[];
     tagScope: { subjectKey: string; tagSet: string; gradeSemester: string | null };
+}
+
+/**
+ * 解析旧 knowledgePoints 字段（JSON 数组，兼容逗号分隔），返回去重后的标签名
+ */
+function parseLegacyKnowledgePoints(raw: string | null): string[] {
+    if (!raw) return [];
+    let parsed: string[] = [];
+    try {
+        const value: unknown = JSON.parse(raw);
+        if (Array.isArray(value)) {
+            parsed = value.filter((tag): tag is string => typeof tag === 'string');
+        }
+    } catch {
+        parsed = raw.split(',').map((tag) => tag.trim()).filter(Boolean);
+    }
+    return [...new Set(parsed.map((name) => name.trim()).filter(Boolean))];
 }
 
 /**
@@ -132,6 +152,7 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
             gradeSemester: true,
             paperLevel: true,
             questionType: true,
+            knowledgePoints: true,
             subject: { select: { name: true, stage: true, subjectKey: true, tagSet: true } },
             tags: { select: { id: true, name: true, isSystem: true } },
             user: { select: { educationStage: true, enrollmentYear: true } },
@@ -176,8 +197,27 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
     const createdTagNames = allowCustomForItem ? chosen.filter((name) => !tagIdByName.has(name)) : [];
     const customTags = item.tags.filter((tag) => !tag.isSystem);
 
+    // 旧 knowledgePoints 字段里的自定义标签（尚未建立标签关系）也要保留，避免重新识别后从页面消失。
+    // 同名系统标签仍按「替换原有系统标签」的语义交给 AI 重选；只有自定义标签或库里不存在的名称才保留。
+    const legacyTagNames = parseLegacyKnowledgePoints(item.knowledgePoints);
+    const legacyRecords = legacyTagNames.length > 0
+        ? await prisma.knowledgeTag.findMany({
+            where: { name: { in: legacyTagNames }, subject: subjectKey, tagSet: itemTagSet },
+            select: { name: true, isSystem: true },
+        })
+        : [];
+    const customLegacyNames = new Set(legacyRecords.filter((tag) => !tag.isSystem).map((tag) => tag.name));
+    const knownLegacyNames = new Set(legacyRecords.map((tag) => tag.name));
+    const legacyCustomTagNames = legacyTagNames.filter(
+        (name) => customLegacyNames.has(name) || !knownLegacyNames.has(name),
+    );
+
+    const preservedCustomNames = [...customTags.map((tag) => tag.name), ...legacyCustomTagNames]
+        .filter((name) => !newTags.includes(name) && !createdTagNames.includes(name));
+    const uniquePreservedCustomNames = [...new Set(preservedCustomNames)];
+
     return {
-        tagNames: [...newTags, ...createdTagNames, ...customTags.map((tag) => tag.name).filter((name) => !newTags.includes(name) && !createdTagNames.includes(name))],
+        tagNames: [...newTags, ...createdTagNames, ...uniquePreservedCustomNames],
         difficultyStars,
         // 只在题目当前题型为空时写入 AI 判断的题型，已有题型不覆盖
         questionType: !item.questionType ? questionType : null,
@@ -185,6 +225,7 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
         newTagIds: newTags.map((name) => tagIdByName.get(name)!),
         oldSystemTags: item.tags.filter((tag) => tag.isSystem).map(({ id, name }) => ({ id, name })),
         createdTagNames,
+        legacyCustomTagNames,
         tagScope: { subjectKey, tagSet: itemTagSet, gradeSemester: item.gradeSemester },
     };
 }
@@ -202,7 +243,7 @@ export async function previewRetagErrorItem(errorItemId: string, userId: string)
  * AI 未给出星级时保留原星级；只在题目当前题型为空时写入 AI 判断的题型
  */
 export async function retagErrorItem(errorItemId: string, userId: string): Promise<RetagResult> {
-    const { tagNames, newTagIds, oldSystemTags, difficultyStars, questionType, paperLevel, createdTagNames, tagScope } = await suggestTagsForItem(errorItemId, userId);
+    const { tagNames, newTagIds, oldSystemTags, difficultyStars, questionType, paperLevel, createdTagNames, legacyCustomTagNames, tagScope } = await suggestTagsForItem(errorItemId, userId);
     const defaultPaperLevel = !paperLevel ? await getDefaultPaperLevelGroupId(userId, difficultyStars) : null;
 
     await prisma.$transaction(async (tx) => {
@@ -210,6 +251,30 @@ export async function retagErrorItem(errorItemId: string, userId: string): Promi
         const created = createdTagNames.length > 0
             ? await resolveOrCreateTags(tx, { userId, tagNames: createdTagNames, ...tagScope })
             : [];
+        // 旧字段里的自定义标签按名称优先复用非系统标签（含早期迁移脚本建的 userId=null 记录），没有则挂年级节点新建
+        const legacyTagIds: string[] = [];
+        for (const tagName of legacyCustomTagNames) {
+            const existing = await tx.knowledgeTag.findFirst({
+                where: {
+                    name: tagName,
+                    subject: tagScope.subjectKey,
+                    tagSet: tagScope.tagSet,
+                    isSystem: false,
+                    OR: [{ userId }, { userId: null }],
+                },
+                select: { id: true },
+            });
+            if (existing) {
+                legacyTagIds.push(existing.id);
+                continue;
+            }
+            const parentId = await findParentTagIdForGrade(tagScope.gradeSemester, tagScope.subjectKey, tx, tagScope.tagSet);
+            const legacyTag = await tx.knowledgeTag.create({
+                data: { name: tagName, subject: tagScope.subjectKey, isSystem: false, userId, parentId, tagSet: tagScope.tagSet },
+            });
+            legacyTagIds.push(legacyTag.id);
+        }
+        const connectIds = [...new Set([...newTagIds, ...created.map((tag) => tag.id), ...legacyTagIds])];
         await tx.errorItem.update({
             where: { id: errorItemId },
             data: {
@@ -218,13 +283,13 @@ export async function retagErrorItem(errorItemId: string, userId: string): Promi
                 ...(defaultPaperLevel ? { paperLevel: defaultPaperLevel } : {}),
                 tags: {
                     disconnect: oldSystemTags.map((tag) => ({ id: tag.id })),
-                    connect: [...newTagIds.map((id) => ({ id })), ...created],
+                    connect: connectIds.map((id) => ({ id })),
                 },
             },
         });
     });
 
-    logger.info({ errorItemId, before: oldSystemTags.map((tag) => tag.name), after: tagNames, createdTagNames, difficultyStars, questionType }, 'Error item retagged');
+    logger.info({ errorItemId, before: oldSystemTags.map((tag) => tag.name), after: tagNames, createdTagNames, legacyCustomTagNames, difficultyStars, questionType }, 'Error item retagged');
     return { errorItemId, tags: tagNames, difficultyStars, questionType };
 }
 
