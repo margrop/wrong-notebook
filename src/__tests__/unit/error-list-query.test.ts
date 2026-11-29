@@ -156,6 +156,15 @@ describe('buildErrorListWhere', () => {
         expect(or.some((c) => 'shortId' in c)).toBe(false);
     });
 
+    it('普通查询词按标签名称匹配（AI 重新识别只写标签关系）', async () => {
+        const deps = makeDeps();
+        const where = await buildErrorListWhere(
+            { ...baseParams, query: '简单的经济问题' }, 'u1', 50, deps
+        );
+        const or = (where.AND as Prisma.ErrorItemWhereInput[])[0].OR as Prisma.ErrorItemWhereInput[];
+        expect(or).toContainEqual({ tags: { some: { name: { contains: '简单的经济问题' } } } });
+    });
+
     it.each([
         ['new', { practiceRecords: { none: { result: { not: null } } } }],
         ['reviewing', {

@@ -98,6 +98,7 @@ export async function buildErrorListWhere(
                 { analysis: { contains: params.query } },
                 { wrongAnswerText: { contains: params.query } },
                 { mistakeAnalysis: { contains: params.query } },
+                { tags: { some: { name: { contains: params.query } } } },
                 { knowledgePoints: { contains: params.query } },
                 ...(isShortId(params.query.trim()) ? [{ shortId: params.query.trim() }] : []),
                 ...(parseSeqNoQuery(params.query) !== null ? [{ seqNo: parseSeqNoQuery(params.query) }] : []),
