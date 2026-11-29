@@ -1,5 +1,44 @@
 import type { ParsedQuestion } from './types';
 
+const CIRCLED_NUMBERS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const;
+
+// 小问编号：全角（1）任意位置，半角 (1) 只认行首或句读之后，避免把 f(1) 当作小问
+const PART_MARK_FULL = /（\s*(\d{1,2})\s*）/g;
+const PART_MARK_HALF = /(^|[\n。；;：:？?！!]\s*)\(\s*(\d{1,2})\s*\)/g;
+
+/** 收集题干中的小问编号；同一编号重复出现只计一次 */
+function collectPartNumbers(text: string): number[] {
+    const numbers = new Set<number>();
+    for (const match of text.matchAll(PART_MARK_FULL)) numbers.add(Number(match[1]));
+    for (const match of text.matchAll(PART_MARK_HALF)) numbers.add(Number(match[2]));
+    return Array.from(numbers);
+}
+
+/** 把括号编号换成圈码；编号超出 ①～⑩ 时保留原文 */
+function replacePartMarks(text: string): string {
+    return text
+        .replace(PART_MARK_FULL, (match, number: string) => CIRCLED_NUMBERS[Number(number) - 1] ?? match)
+        .replace(PART_MARK_HALF, (match, prefix: string, number: string) => `${prefix}${CIRCLED_NUMBERS[Number(number) - 1] ?? `(${number})`}`);
+}
+
+/**
+ * 多小问题目统一在每问前加 ①②③… 序号，单小问保持原文。
+ * 答案和解析使用同一套序号，保证与小问一一对应。
+ */
+export function numberSubQuestions(questionText: string, answerText: string, analysis: string): Pick<ParsedQuestion, 'questionText' | 'answerText' | 'analysis'> {
+    const numbers = collectPartNumbers(questionText);
+    const alreadyCircled = /[①②③④⑤⑥⑦⑧⑨⑩]/u.test(questionText);
+    // 单小问、已带圈码或编号超出 ①～⑩ 时不改写，避免重复编号或出现不一致的序号
+    if (numbers.length < 2 || alreadyCircled || numbers.some((number) => number < 1 || number > CIRCLED_NUMBERS.length)) {
+        return { questionText, answerText, analysis };
+    }
+    return {
+        questionText: replacePartMarks(questionText),
+        answerText: replacePartMarks(answerText),
+        analysis: replacePartMarks(analysis),
+    };
+}
+
 /** 只清理生成题目的排版标记，原题识别保持原文。 */
 export function normalizeGeneratedQuestion(question: ParsedQuestion): ParsedQuestion {
     const questionText = question.questionText
@@ -20,8 +59,14 @@ export function normalizeGeneratedQuestion(question: ParsedQuestion): ParsedQues
         if (circledItems.length < 2) return false;
         // 有引导词时：≥2 个圈码即可判为选项（引导词是强信号）
         if (hasChoiceLeadIn) return true;
-        // 无引导词时：要求 ≥4 个圈码（对应 ABCD 四项），避免把条件编号误判为选项
-        if (circledItems.length >= 4) return true;
+        // 无引导词时：要求 ≥4 个圈码（对应 ABCD 四项），避免把条件编号误判为选项；
+        // 但四个小问也常用圈码，句子带句读或作答要求动词时按小问处理
+        if (circledItems.length >= 4) {
+            const partLike = circledItems.filter((item) =>
+                /[。；;]|求|证明|计算|说明|化简|解|画|写出|比较|讨论|判断/u.test(item.slice(1))
+            ).length;
+            return partLike < 3;
+        }
         return false;
     })();
 
@@ -29,5 +74,8 @@ export function normalizeGeneratedQuestion(question: ParsedQuestion): ParsedQues
         throw new Error('AI_RESPONSE_ERROR: 生成题目必须为不含选项的填空题或解答题');
     }
 
-    return { ...question, questionText };
+    return {
+        ...question,
+        ...numberSubQuestions(questionText, question.answerText, question.analysis),
+    };
 }
