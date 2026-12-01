@@ -42,6 +42,34 @@ describe('LaTeX 公式渲染', () => {
         expect(annotations(content)[0]).toContain('x+y=1;\\\\\nx-y=3.');
     });
 
+    it('多行 $$ 块的起止定界符未独占一行时仍正常渲染', () => {
+        const content = [
+            '图（1）中两个白色三角形的面积和为',
+            '$$\\frac12\\cdot\\frac{x+y}{2}\\cdot x+\\frac12\\cdot\\frac{x+y}{2}\\cdot y',
+            '=\\frac{(x+y)^2}{4}=16,$$',
+            '所以图（1）阴影面积为 $x^2+y^2-16=19$。',
+        ].join('\n');
+        const html = renderToStaticMarkup(<MarkdownRenderer content={content} />);
+        expect(countFormulas(content)).toBe(2);
+        expect(html).not.toContain('katex-error');
+        expect(html).not.toContain('$$');
+    });
+
+    it('多行 $$ 块与前后正文同行粘连时也能渲染为块级公式', () => {
+        const content = '面积和为：$$\\frac{1}{2}x\n+\\frac{1}{2}y$$，所以结果为 $19$。';
+        const html = renderToStaticMarkup(<MarkdownRenderer content={content} />);
+        expect(countFormulas(content)).toBe(2);
+        expect(html).not.toContain('katex-error');
+        expect(html).not.toContain('$$');
+    });
+
+    it('多行 \\[…\\] 定界符未独占一行时也能正常渲染', () => {
+        const content = '计算过程：\n\\[x^2+y^2\n=35.\\]\n结束。';
+        const html = renderToStaticMarkup(<MarkdownRenderer content={content} />);
+        expect(countFormulas(content)).toBe(1);
+        expect(html).not.toContain('katex-error');
+    });
+
     it('还原公式内被二次转义的命令，保留换行符 \\\\', () => {
         expect(annotations('$\\\\frac{1}{2}$')).toEqual(['\\frac{1}{2}']);
         expect(annotations('$\\begin{cases}a\\\\\\end{cases}$')).toEqual(['\\begin{cases}a\\\\\\end{cases}']);
