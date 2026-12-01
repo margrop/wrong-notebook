@@ -146,6 +146,43 @@ describe('/api/exams', () => {
             expect(created.questions.create.map((question: { errorItemId: string }) => question.errorItemId)).toEqual(['e3', 'e2', 'e4']);
         });
 
+        it('指定题号按输入顺序出题，题数按题号个数计算并忽略范围筛选', async () => {
+            mocks.subject.findMany.mockResolvedValue([{ id: 's1', name: '数学' }]);
+            mocks.errorItem.findMany.mockResolvedValue([
+                { id: 'e1', shortId: 'AAAAAA', seqNo: 1001, questionText: '题1', questionType: 'calculation', difficultyStars: 2, _count: { practiceRecords: 0, examQuestions: 0 } },
+                { id: 'e2', shortId: 'BBBBBB', seqNo: 1002, questionText: '题2', questionType: 'solution', difficultyStars: 3, _count: { practiceRecords: 0, examQuestions: 0 } },
+            ]);
+            mocks.examPaper.create.mockResolvedValue({ id: 'p1', title: '数学', requestedCount: 2, _count: { questions: 2 } });
+
+            const response = await CREATE(json('http://localhost/api/exams', 'POST', {
+                subjectIds: ['s1'], scope: 'mastered', count: 10, difficulty: 'medium',
+                questionIds: ['BBBBBB', '#1001'],
+            }));
+
+            expect(response.status).toBe(201);
+            expect(mocks.errorItem.findMany.mock.calls[0][0].where).toEqual({
+                userId: 'user-1',
+                OR: [{ seqNo: { in: [1001] } }, { shortId: { in: ['BBBBBB'] } }],
+            });
+            const created = mocks.examPaper.create.mock.calls[0][0].data;
+            expect(created.requestedCount).toBe(2);
+            expect(created.scope).toBe('mastered');
+            expect(created.questions.create.map((question: { errorItemId: string; sourceShortId: string }) => [question.errorItemId, question.sourceShortId]))
+                .toEqual([['e2', 'BBBBBB'], ['e1', 'AAAAAA']]);
+        });
+
+        it('指定题号都找不到时返回 NO_SOURCE_ITEMS', async () => {
+            mocks.subject.findMany.mockResolvedValue([{ id: 's1', name: '数学' }]);
+            mocks.errorItem.findMany.mockResolvedValue([]);
+
+            const response = await CREATE(json('http://localhost/api/exams', 'POST', {
+                subjectIds: ['s1'], scope: 'all', count: 1, difficulty: 'medium', questionIds: ['1001'],
+            }));
+
+            expect(response.status).toBe(400);
+            expect((await response.json()).message).toBe('NO_SOURCE_ITEMS');
+        });
+
         it('没有符合条件的错题时返回 NO_SOURCE_ITEMS', async () => {
             mocks.subject.findMany.mockResolvedValue([{ id: 's1', name: '数学' }]);
             mocks.errorItem.findMany.mockResolvedValue([]);

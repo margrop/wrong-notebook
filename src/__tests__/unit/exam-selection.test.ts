@@ -86,4 +86,39 @@ describe('selectSourceItems 结果与知识点筛选', () => {
             orderBy: { id: 'asc' },
         });
     });
+
+    it('指定题号时按输入顺序返回，只按归属查询并忽略范围与抽题规则', async () => {
+        mocks.findMany.mockResolvedValue([
+            { id: 'e1', shortId: 'AAAAAA', seqNo: 1001, questionType: null, difficultyStars: 2, knowledgePoints: null, tags: [], practiceRecords: [], _count: { practiceRecords: 0, examQuestions: 0 } },
+            { id: 'e2', shortId: 'BBBBBB', seqNo: 1002, questionType: null, difficultyStars: 2, knowledgePoints: null, tags: [], practiceRecords: [], _count: { practiceRecords: 0, examQuestions: 0 } },
+            { id: 'e3', shortId: 'CCCCCC', seqNo: 1003, questionType: null, difficultyStars: 2, knowledgePoints: null, tags: [], practiceRecords: [], _count: { practiceRecords: 0, examQuestions: 0 } },
+        ]);
+
+        const picked = await selectSourceItems('u1', {
+            ...baseSelection, count: 2, scope: 'mastered', tagNames: ['函数'], pickRule: 'random',
+            questionIds: ['1003', 'AAAAAA'],
+        });
+
+        expect(picked.map((item) => item.id)).toEqual(['e3', 'e1']);
+        expect(mocks.findMany.mock.calls[0][0].where).toEqual({
+            userId: 'u1',
+            OR: [{ seqNo: { in: [1003] } }, { shortId: { in: ['AAAAAA'] } }],
+        });
+        expect(mocks.getMasteryThreshold).not.toHaveBeenCalled();
+    });
+
+    it('指定题号在原题直出模式排除无题干文字，并去重', async () => {
+        mocks.findMany.mockResolvedValue([
+            { id: 'e1', shortId: 'AAAAAA', seqNo: 1001, questionText: '   ', questionType: null, difficultyStars: 2, knowledgePoints: null, tags: [], practiceRecords: [], _count: { practiceRecords: 0, examQuestions: 0 } },
+            { id: 'e2', shortId: 'BBBBBB', seqNo: 1002, questionText: '题2', questionType: null, difficultyStars: 2, knowledgePoints: null, tags: [], practiceRecords: [], _count: { practiceRecords: 0, examQuestions: 0 } },
+        ]);
+
+        const picked = await selectSourceItems('u1', {
+            ...baseSelection, count: 2, requireQuestionText: true,
+            questionIds: ['1001', '1002', '#1002'],
+        });
+
+        expect(picked.map((item) => item.id)).toEqual(['e2']);
+        expect(mocks.findMany.mock.calls[0][0].where.OR).toEqual([{ seqNo: { in: [1001, 1002] } }]);
+    });
 });

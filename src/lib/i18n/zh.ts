@@ -1921,6 +1921,9 @@ export const zh = {
             },
             questionTypesHint: "不选则不限制题型；「未设置」表示题型为空的题目。",
             count: "题目数量",
+            questionIds: "指定题号（可选）",
+            questionIdsPlaceholder: "例如 1001, 1002, A3B4C5",
+            questionIdsHint: "填入流水号（如 #1001）、6 位短 ID 或题目 ID，按输入顺序出题；填写后忽略范围、知识点与抽题规则，题目数量按题号个数计算。",
             difficulty: "难度",
             lastResult: "上次作答结果",
             lastResults: {

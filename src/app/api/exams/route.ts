@@ -7,6 +7,7 @@ import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODE
 import type { CreateExamPaperFromSourcesArgs } from "@/lib/exam/exam";
 import { splitParallelSources } from "@/lib/exam/exam-parallel";
 import { DEFAULT_EXAM_SOURCE, getExamSourceProvider } from "@/lib/exam/exam-sources";
+import { parseQuestionIdEntries } from "@/lib/exam/exam-question-ids";
 import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
 import { consumeAiQuota } from "@/lib/ai-quota";
@@ -33,6 +34,8 @@ const createSchema = z.object({
     title: z.string().trim().max(100).optional(),
     language: z.enum(['zh', 'en']).optional(),
     source: z.string().trim().min(1).max(50).optional(),
+    /** 指定题号组卷：流水号、6 位短 ID 或 CUID，按输入顺序出题；提供时忽略范围与抽题规则 */
+    questionIds: z.array(z.string().trim().min(1)).min(1).max(MAX_EXAM_QUESTIONS).optional(),
     /** 同时生成 A/B 平行卷（两卷题目互不重复） */
     parallel: z.boolean().default(false),
 });
@@ -97,6 +100,9 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
         }
         const { subjectIds, tagNames, paperLevelIds, questionTypes, scope, count, pickRule, difficulty, mode, language, lastResult, balanceByTag } = parsed.data;
         const parallel = parsed.data.parallel;
+        // 指定题号模式：按题号数量出题，题数输入被忽略
+        const idEntries = parsed.data.questionIds ? parseQuestionIdEntries(parsed.data.questionIds) : [];
+        const requestedCount = idEntries.length > 0 ? idEntries.length : count;
         const source = parsed.data.source ?? DEFAULT_EXAM_SOURCE;
         const provider = getExamSourceProvider(source);
         if (!provider) {
@@ -129,12 +135,13 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             paperLevelIds,
             questionTypes,
             scope,
-            count: parallel ? count * 2 : count,
+            count: idEntries.length > 0 ? idEntries.length : parallel ? count * 2 : count,
             pickRule,
             requireQuestionText: mode === 'original',
             source,
             lastResult,
             balanceByTag,
+            questionIds: parsed.data.questionIds,
         });
         if (sources.length === 0) {
             return badRequest("NO_SOURCE_ITEMS");
@@ -149,7 +156,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             title,
             scope,
             difficulty: difficulty ?? 'medium',
-            requestedCount: count,
+            requestedCount,
             subjectIdsJson: JSON.stringify(notebooks.map((notebook) => notebook.id)),
             tagNamesJson: tagNames && tagNames.length > 0 ? JSON.stringify(tagNames) : null,
             sources: selectedSources,
@@ -207,7 +214,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             const body: Record<string, unknown> = {
                 id: first.id,
                 title: first.title,
-                requestedCount: count,
+                requestedCount,
                 questionCount: first.questionCount,
                 papers,
             };

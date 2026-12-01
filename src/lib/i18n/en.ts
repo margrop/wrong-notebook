@@ -1922,6 +1922,9 @@ export const en = {
             },
             questionTypesHint: "Leave empty for no restriction; \"Not set\" matches questions without a question type.",
             count: "Number of questions",
+            questionIds: "Specified question numbers (optional)",
+            questionIdsPlaceholder: "e.g. 1001, 1002, A3B4C5",
+            questionIdsHint: "Enter sequence numbers (e.g. #1001), 6-character short ids or question ids; questions are generated in input order, ignoring scope, knowledge points and pick rules. The question count follows the number of ids.",
             difficulty: "Difficulty",
             lastResult: "Last attempt",
             lastResults: {
