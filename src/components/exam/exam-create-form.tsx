@@ -24,6 +24,7 @@ import {
     parseExamFormPreferences,
     serializeExamFormPreferences,
 } from "@/lib/exam/exam-form-preferences";
+import { splitQuestionIdInput } from "@/lib/exam/exam-question-ids";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import { useStoredValue } from "@/lib/hooks/use-stored-choice";
 import { QUESTION_TYPES, NO_QUESTION_TYPE } from "@/lib/question/question-type";
@@ -61,6 +62,7 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
     const { scope, pickRule, count, difficulty, mode, lastResult, balanceByTag } = preferences;
     const updatePreferences = (patch: Partial<ExamFormPreferences>) => savePreferences({ ...preferences, ...patch });
     const [title, setTitle] = useState("");
+    const [questionIdsText, setQuestionIdsText] = useState("");
     const [parallel, setParallel] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -98,8 +100,10 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
         setError(null);
         setNotice(null);
         try {
+            const questionIds = splitQuestionIdInput(questionIdsText);
             const paper = await apiClient.post<CreateExamResponse>("/api/exams", {
                 subjectIds,
+                questionIds: questionIds.length > 0 ? questionIds : undefined,
                 tagNames,
                 paperLevelIds: paperLevelIds.length > 0 ? paperLevelIds : undefined,
                 questionTypes: questionTypes.length > 0
@@ -271,6 +275,17 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                                 </select>
                             </div>
                         )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="exam-question-ids">{t.exam.questionIds}</Label>
+                        <Input
+                            id="exam-question-ids"
+                            value={questionIdsText}
+                            onChange={(e) => setQuestionIdsText(e.target.value)}
+                            placeholder={t.exam.questionIdsPlaceholder}
+                        />
+                        <p className="text-xs text-muted-foreground">{t.exam.questionIdsHint}</p>
                     </div>
 
                     <div className="space-y-2">

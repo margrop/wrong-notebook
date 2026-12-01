@@ -8,6 +8,7 @@ import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-sta
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
+import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
 const logger = createLogger('exam');
@@ -53,6 +54,11 @@ export interface ExamSelection {
     source?: string;
     /** 排除已选的原题 ID（A/B 卷平行组卷时避免两卷题目重复） */
     excludeIds?: string[];
+    /**
+     * 指定题号（流水号、6 位短 ID 或 CUID）。提供时按输入顺序出题，
+     * 忽略范围、知识点、卷别、题型与抽题规则，count 由调用方按题号数量设置。
+     */
+    questionIds?: string[];
 }
 
 /** 构造抽题条件：限定错题本、掌握范围（按用户的已掌握阈值），可选按知识点标签和卷别分组 */
@@ -148,8 +154,57 @@ export function pickBalancedByTag<T extends { id: string; tags: { name: string }
     return picked;
 }
 
+/**
+ * 按用户指定的题号选题：只校验题目归属，按输入顺序返回。
+ * 指定题号模式不应用范围、标签、卷别、题型、上次作答结果与抽题规则。
+ */
+async function selectExplicitQuestionIds(userId: string, selection: ExamSelection) {
+    const entries = parseQuestionIdEntries(selection.questionIds ?? []);
+    if (entries.length === 0) return [];
+    const { seqNos, shortIds, ids } = questionIdQueryParts(entries);
+    const or: Prisma.ErrorItemWhereInput[] = [];
+    if (seqNos.length > 0) or.push({ seqNo: { in: seqNos } });
+    if (shortIds.length > 0) or.push({ shortId: { in: shortIds } });
+    if (ids.length > 0) or.push({ id: { in: ids } });
+    if (or.length === 0) return [];
+
+    const rows = await prisma.errorItem.findMany({
+        where: { userId, OR: or },
+        select: {
+            id: true,
+            shortId: true,
+            seqNo: true,
+            questionType: true,
+            difficultyStars: true,
+            questionText: selection.requireQuestionText === true,
+            knowledgePoints: true,
+            tags: { select: { name: true } },
+            practiceRecords: {
+                select: { result: true, isCorrect: true },
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                take: 1,
+            },
+            _count: { select: { practiceRecords: true, examQuestions: true } },
+        },
+    });
+    const items = orderByQuestionIds(rows, entries).map(({ _count, practiceRecords, tags, ...item }) => ({
+        ...item,
+        tags: tags ?? [],
+        practiceCount: _count.practiceRecords,
+        inExam: (_count.examQuestions ?? 0) > 0,
+        lastAttempt: practiceRecords?.[0] ?? null,
+    }));
+    // 原题直出模式排除没有题干文字（空或纯空白）的题目
+    return selection.requireQuestionText
+        ? items.filter((item) => !!item.questionText?.trim())
+        : items;
+}
+
 /** 按抽题规则选取原题，练习次数为该题的全部举一反三记录数，同次数优先选未出现在已有试卷中的题 */
 export async function selectSourceItems(userId: string, selection: ExamSelection) {
+    if (selection.questionIds && selection.questionIds.length > 0) {
+        return selectExplicitQuestionIds(userId, selection);
+    }
     const where = buildSourceWhere(userId, selection, await getMasteryThreshold(userId));
     if (selection.excludeIds && selection.excludeIds.length > 0) {
         where.id = { notIn: selection.excludeIds };

@@ -122,3 +122,27 @@ test('[E2E-M05] 原题直出：创建原题试卷、列表显示原题标签、�
 
     await scenario.control({ hold: false });
 });
+
+test('[E2E-M06] 按指定题号出卷并按输入顺序生成题目', async ({ page, scenario }) => {
+    const a = await scenario.item('A');
+    const b = await scenario.item('B');
+    await scenario.item('C');
+    await scenario.login(page);
+    await scenario.control({ hold: true });
+    await page.goto('/exams');
+
+    await page.getByRole('checkbox', { name: /数学/ }).check();
+    // 题数保留默认 10，指定题号后应按题号个数出题
+    await page.getByLabel('指定题号（可选）').fill(`${b.shortId}, ${a.shortId}`);
+    await page.getByRole('button', { name: '生成试卷', exact: true }).click();
+    await page.waitForURL(/\/exams\/[^/]+$/);
+    const id = new URL(page.url()).pathname.split('/').pop()!;
+    await scenario.control({ hold: false });
+
+    await expect.poll(async () => (await scenario.db.examPaper.findUniqueOrThrow({ where: { id } })).status).toBe('ready');
+    const paper = await scenario.db.examPaper.findUniqueOrThrow({ where: { id } });
+    expect(paper.requestedCount).toBe(2);
+    const questions = await scenario.db.examQuestion.findMany({ where: { paperId: id }, orderBy: { order: 'asc' } });
+    expect(questions.map((question) => question.errorItemId)).toEqual([b.id, a.id]);
+    expect((await scenario.model()).calls.filter((call) => call.operation === 'variant')).toHaveLength(2);
+});
