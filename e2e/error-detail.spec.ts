@@ -68,6 +68,23 @@ test('错题详情页显示各区块，编辑后保存并在刷新后保留', as
     await expect(card(page, /^解析$/)).toContainText('路程等于速度乘以时间。');
     await expect(card(page, '你的笔记 / 答案')).toContainText('暂无笔记');
 
+    // 桌面双列：题目与解析顶部对齐且同屏可见（#56）
+    const questionBox = await card(page, '题目').boundingBox();
+    const analysisBox = await card(page, /^解析$/).boundingBox();
+    expect(questionBox).not.toBeNull();
+    expect(analysisBox).not.toBeNull();
+    expect(Math.abs(questionBox!.y - analysisBox!.y)).toBeLessThan(8);
+    expect(Math.max(questionBox!.y, analysisBox!.y) + Math.min(questionBox!.height, analysisBox!.height)).toBeLessThan(900);
+
+    // 移动端恢复单列堆叠，解析排在题目之后
+    await page.setViewportSize({ width: 390, height: 844 });
+    const stackedQuestionBox = await card(page, '题目').boundingBox();
+    const stackedAnalysisBox = await card(page, /^解析$/).boundingBox();
+    expect(stackedQuestionBox).not.toBeNull();
+    expect(stackedAnalysisBox).not.toBeNull();
+    expect(stackedAnalysisBox!.y).toBeGreaterThan(stackedQuestionBox!.y);
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     // 年级有明确编辑入口，跨学段修改后持久保存。
     await page.getByRole('heading', { name: '试题信息' }).locator('..').getByRole('button', { name: '编辑' }).click();
     await page.getByRole('combobox', { name: '年级/学期' }).selectOption('高二下');
