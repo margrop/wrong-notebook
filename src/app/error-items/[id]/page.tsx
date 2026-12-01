@@ -167,50 +167,52 @@ export default function ErrorDetailPage() {
                     </div>
                 </div>
 
-                <QuestionCard item={item} educationStage={educationStage} saveFields={saveFields} onUpdate={updateItem} reload={reload} onEnlarge={setViewerImageUrl} />
+                {/* 桌面双列：左侧题目与作答，右侧解析与错因，题目和解析同屏可见；移动端按自然阅读顺序堆叠 */}
+                <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+                    <div className="space-y-6">
+                        <QuestionCard item={item} educationStage={educationStage} saveFields={saveFields} onUpdate={updateItem} reload={reload} onEnlarge={setViewerImageUrl} />
 
-                <MasteryPanel errorItemId={item.id} onMasteryStatusChange={setMasteryStatus} />
+                        <MarkdownFieldCard
+                            title={t.detail.correctAnswer}
+                            value={item.answerText}
+                            onSave={(answerText) => saveFields({ answerText })}
+                            logLabel="answer"
+                            rows={5}
+                            placeholder="Enter answer..."
+                            cardClassName="border-primary/20"
+                            titleClassName="text-primary"
+                            contentClassName="font-semibold"
+                            headerActions={<RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />}
+                        >
+                            {item.referenceImageUrl && (
+                                <div className="pt-3">
+                                    <ToggleImage src={item.referenceImageUrl} alt={t.detail.referenceImageAlt} showLabel={t.detail.viewImage} hideLabel={t.detail.hideImage} visible={showReferenceImage} onVisibleChange={setShowReferenceImage} onEnlarge={setViewerImageUrl} />
+                                </div>
+                            )}
+                        </MarkdownFieldCard>
+                        <WrongAnswerCard item={item} saveFields={saveFields} onEnlarge={setViewerImageUrl} />
+                    </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <MarkdownFieldCard
-                        title={t.detail.correctAnswer}
-                        value={item.answerText}
-                        onSave={(answerText) => saveFields({ answerText })}
-                        logLabel="answer"
-                        rows={5}
-                        placeholder="Enter answer..."
-                        cardClassName="border-primary/20"
-                        titleClassName="text-primary"
-                        contentClassName="font-semibold"
-                        headerActions={<RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />}
-                    >
-                        {item.referenceImageUrl && (
-                            <div className="pt-3">
-                                <ToggleImage src={item.referenceImageUrl} alt={t.detail.referenceImageAlt} showLabel={t.detail.viewImage} hideLabel={t.detail.hideImage} visible={showReferenceImage} onVisibleChange={setShowReferenceImage} onEnlarge={setViewerImageUrl} />
-                            </div>
-                        )}
-                    </MarkdownFieldCard>
-                    <WrongAnswerCard item={item} saveFields={saveFields} onEnlarge={setViewerImageUrl} />
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <MarkdownFieldCard
-                        title={t.detail.analysis}
-                        value={item.analysis}
-                        onSave={(analysis) => saveFields({ analysis })}
-                        logLabel="analysis"
-                        rows={12}
-                        placeholder="Enter analysis..."
-                    />
-                    <MarkdownFieldCard
-                        title={t.detail?.mistakeAnalysis || "Mistake Analysis"}
-                        value={item.mistakeAnalysis}
-                        onSave={(mistakeAnalysis) => saveFields({ mistakeAnalysis })}
-                        logLabel="mistake analysis"
-                        rows={8}
-                        editorLabel={t.editor?.mistakeAnalysis || "Mistake Cause Analysis"}
-                        emptyText={t.detail?.noMistakeAnalysis || "No mistake analysis yet."}
-                    />
+                    <div className="space-y-6">
+                        <MarkdownFieldCard
+                            title={t.detail.analysis}
+                            value={item.analysis}
+                            onSave={(analysis) => saveFields({ analysis })}
+                            logLabel="analysis"
+                            rows={12}
+                            placeholder="Enter analysis..."
+                        />
+                        <MarkdownFieldCard
+                            title={t.detail?.mistakeAnalysis || "Mistake Analysis"}
+                            value={item.mistakeAnalysis}
+                            onSave={(mistakeAnalysis) => saveFields({ mistakeAnalysis })}
+                            logLabel="mistake analysis"
+                            rows={8}
+                            editorLabel={t.editor?.mistakeAnalysis || "Mistake Cause Analysis"}
+                            emptyText={t.detail?.noMistakeAnalysis || "No mistake analysis yet."}
+                        />
+                        <MasteryPanel errorItemId={item.id} onMasteryStatusChange={setMasteryStatus} />
+                    </div>
                 </div>
 
                 <div className="space-y-6">
