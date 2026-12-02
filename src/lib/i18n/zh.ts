@@ -1006,6 +1006,16 @@ export const zh = {
                 anthropicBaseUrlHint: "留空使用官方接口；兼容服务请填写不含 /v1 的地址（如 https://api.example.com/anthropic）。",
                 vendorApiKeyHint: "在官方控制台获取 API Key：",
                 vendorBaseUrlHint: "留空使用上方的中国大陆官方地址；使用国际站时填写其 OpenAI 兼容地址。",
+                reasoning: {
+                    label: "思考等级",
+                    default: "默认（未设置）",
+                    savedLevel: "{level}（已保存）",
+                    unavailableHint: "尚无可选等级。可刷新模型列表查看当前模型支持的等级。",
+                    savedLevelHint: "模型列表未返回当前保存的等级。可保留原设置，或改选列表中的等级。",
+                    hint: "较高等级可能增加耗时和输出 token 消耗。",
+                    levels: { none: "关闭", minimal: "最低", low: "低", medium: "中", high: "高", xhigh: "较高", max: "最高" },
+                },
+
                 openaiResponsesBaseUrlHint: "留空使用 OpenAI 官方地址。也可填写兼容服务的基础地址（如 https://api.example.com/v1），应用会接上 /responses。",
                 ollamaHint: "Ollama 在本机运行：Base URL 默认 http://localhost:11434/v1（Docker 部署时填宿主机的局域网地址），API Key 可填 ollama（本地服务要求非空但会忽略内容）。模型需支持图片输入，默认 qwen3-vl:8b；识别慢时可在 Ollama 中换更小的视觉模型。",
                 providerErrorDetail: "服务商报错：",

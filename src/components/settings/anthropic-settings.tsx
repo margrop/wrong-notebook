@@ -46,7 +46,9 @@ export function AnthropicSettings({ value, onChange }: AnthropicSettingsProps) {
                 apiKey={value?.apiKey}
                 baseUrl={value?.baseUrl}
                 currentModel={value?.model}
-                onModelChange={(model) => update("model", model)}
+                reasoningEffort={value?.reasoningEffort}
+                onReasoningEffortChange={(reasoningEffort) => onChange({ ...value, reasoningEffort })}
+                onModelChange={(model) => onChange({ ...value, model, reasoningEffort: model === value?.model ? value.reasoningEffort : 'default' })}
                 docsHref={docs?.models}
             />
         </div>

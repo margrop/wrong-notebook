@@ -36,6 +36,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     protected baseURL: string;
     protected apiKey: string;
     private isLongCat: boolean;
+    private reasoningEffort: AIConfig['reasoningEffort'];
 
     constructor(config?: AIConfig) {
         super();
@@ -49,6 +50,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         this.model = config?.model || DEFAULT_OPENAI_MODEL;
         this.baseURL = baseURL || 'https://api.openai.com/v1';
         this.apiKey = apiKey;
+        this.reasoningEffort = config?.reasoningEffort;
         this.isLongCat = this.baseURL.includes('longcat.chat');
         this.openai = this.createClient(config);
 
@@ -168,6 +170,9 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
             return this.toCompletionResult(text, response, longCatRequestId);
         }
 
+        const effort = this.reasoningEffort;
+        // 选择默认档时省略参数，由服务端决定思考等级。
+        const reasoning = effort && effort !== 'default' ? { reasoning_effort: effort } : {};
         let requestId: string | undefined;
         const response = await withModelOutputLimit(async (maxTokens) => {
             const { data, response: httpResponse } = await this.openai.chat.completions.create({
@@ -177,7 +182,8 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                     { role: "user", content: userContent },
                 ],
                 max_tokens: maxTokens,
-            }, { signal: request.signal }).withResponse();
+                ...reasoning,
+            } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             return data;
         }, this.outputLimitModel);

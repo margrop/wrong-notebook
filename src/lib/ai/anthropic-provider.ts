@@ -90,6 +90,7 @@ export class AnthropicProvider extends BaseAIProvider {
     private client: Anthropic;
     private model: string;
     private baseURL: string;
+    private reasoningEffort: AIConfig['reasoningEffort'];
 
     constructor(config?: AIConfig) {
         super();
@@ -102,6 +103,7 @@ export class AnthropicProvider extends BaseAIProvider {
         // SDK 会自动拼接 /v1/messages，这里去掉用户可能多填的 /v1 和末尾斜杠
         this.baseURL = trimTrailingSlashes(config?.baseUrl || DEFAULT_ANTHROPIC_BASE_URL).replace(/\/v1$/, '');
         this.model = config?.model || DEFAULT_ANTHROPIC_MODEL;
+        this.reasoningEffort = config?.reasoningEffort;
         this.client = createAnthropicClient(this.baseURL, apiKey, authToken, config?.headers);
 
         logger.info({
@@ -138,6 +140,11 @@ export class AnthropicProvider extends BaseAIProvider {
                 max_tokens: limit,
                 system: request.system,
                 messages: [{ role: 'user', content }],
+                ...(this.reasoningEffort === 'none'
+                    ? { thinking: { type: 'disabled' as const } }
+                    : this.reasoningEffort && this.reasoningEffort !== 'default'
+                        ? { output_config: { effort: this.reasoningEffort as Anthropic.OutputConfig['effort'] } }
+                        : {}),
             }, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             // 兼容接口的推理模型会返回 thinking 块，只取正文

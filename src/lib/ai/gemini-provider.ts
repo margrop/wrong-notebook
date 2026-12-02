@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import type { ThinkingLevel } from "@google/genai";
 import type { AIConfig } from "./types";
 import type { CompletionRequest } from './base-provider';
 import type { CompletionResult } from './completion';
@@ -23,6 +24,7 @@ export class GeminiProvider extends BaseAIProvider {
     private ai: GoogleGenAI;
     private modelName: string;
     private baseUrl: string;
+    private reasoningEffort: AIConfig['reasoningEffort'];
 
     constructor(config?: AIConfig) {
         super();
@@ -43,6 +45,7 @@ export class GeminiProvider extends BaseAIProvider {
         });
 
         this.modelName = config?.model || 'gemini-2.0-flash';
+        this.reasoningEffort = config?.reasoningEffort;
         this.baseUrl = baseUrl || 'https://generativelanguage.googleapis.com';
 
         logger.info({
@@ -61,7 +64,15 @@ export class GeminiProvider extends BaseAIProvider {
         const contents = this.buildContents(request);
         const response = await this.retryOperation(() => this.ai.models.generateContent({
             model: this.modelName,
-            config: { systemInstruction: request.system, abortSignal: request.signal },
+            config: {
+                systemInstruction: request.system,
+                abortSignal: request.signal,
+                ...(this.reasoningEffort === 'none'
+                    ? { thinkingConfig: { thinkingBudget: 0 } }
+                    : this.reasoningEffort && this.reasoningEffort !== 'default'
+                        ? { thinkingConfig: { thinkingLevel: this.reasoningEffort.toUpperCase() as ThinkingLevel } }
+                        : {}),
+            },
             contents,
         }), 3, request.signal);
 

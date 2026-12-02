@@ -131,7 +131,7 @@ describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s
         const body = await response.json();
 
         expect(mocks.fetch.mock.calls[0][0]).toBe(`${EXPECTED[id].baseUrl}/models`);
-        expect(body.models).toEqual([{ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id }]);
+        expect(body.models).toEqual([{ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id, reasoningLevels: [] }]);
     });
 
     it('连接测试未填写模型时报告默认模型', async () => {
@@ -158,5 +158,61 @@ describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s
             textErrorDetail: '429 已达到 Token Plan 用量上限：请升级套餐',
             visionErrorDetail: '429 已达到 Token Plan 用量上限：请升级套餐',
         });
+    });
+});
+
+describe('模型列表思考等级反馈', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.getServerSession.mockResolvedValue(adminSession);
+        mocks.userFindUnique.mockResolvedValue({ id: 'admin-1', role: 'admin' });
+    });
+
+    it('Gemini 保留思考等级元数据', async () => {
+        mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ models: [{ name: 'models/gemini-reasoner', thinkingLevels: ['LOW', 'HIGH'] }] }) });
+        const response = await listModels(post('http://localhost/api/ai/models', { provider: 'gemini', apiKey: 'k' }));
+        expect(await response.json()).toMatchObject({ models: [{ id: 'gemini-reasoner', reasoningLevels: ['low', 'high'] }] });
+    });
+
+    it('Anthropic 保留思考等级元数据', async () => {
+        mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ data: [{ id: 'claude-reasoner', display_name: 'Claude', reasoning_levels: ['medium', 'max'] }] }) });
+        const response = await listModels(post('http://localhost/api/ai/models', { provider: 'anthropic', apiKey: 'k' }));
+        expect(await response.json()).toMatchObject({ models: [{ id: 'claude-reasoner', reasoningLevels: ['medium', 'max'] }] });
+    });
+
+    it('Azure 使用端点、API Key 与 API 版本拉取模型列表', async () => {
+        mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ data: [{ id: 'gpt-reasoner', supported_reasoning_efforts: ['low', 'high'] }] }) });
+        const response = await listModels(post('http://localhost/api/ai/models', {
+            provider: 'azure', apiKey: 'k', baseUrl: 'https://resource.openai.azure.com/', apiVersion: '2025-01-01',
+        }));
+        expect(mocks.fetch.mock.calls[0][0]).toBe('https://resource.openai.azure.com/openai/models?api-version=2025-01-01');
+        expect(mocks.fetch.mock.calls[0][1].headers).toMatchObject({ 'api-key': 'k' });
+        expect(await response.json()).toMatchObject({ models: [{ id: 'gpt-reasoner', reasoningLevels: ['low', 'high'] }] });
+    });
+});
+
+describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s reasoning effort', (id) => {
+    it.each(['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const)('passes %s to the API', async (effort) => {
+        vi.clearAllMocks();
+        mocks.getAppConfig.mockReturnValue({ aiProvider: id, [id]: { apiKey: 'k', reasoningEffort: effort } });
+        mocks.create.mockResolvedValue({ choices: [{ message: { content: '{"tags":["加法"],"difficultyStars":1}' }, finish_reason: 'stop' }] });
+        const service = await getAIService({ userId: 'u1', kind: 'retag' });
+        await service.suggestKnowledgeTags({ questionText: '1+1=?', subject: '数学', allowedTags: ['加法'] });
+        const body = mocks.create.mock.calls[0][0];
+        if (effort === 'default') expect(body).not.toHaveProperty('reasoning_effort');
+        else expect(body.reasoning_effort).toBe(effort);
+    });
+
+    it('按模型列表反馈返回去重并排序后的思考等级', async () => {
+        vi.clearAllMocks();
+        mocks.getServerSession.mockResolvedValue(adminSession);
+        mocks.userFindUnique.mockResolvedValue({ id: 'admin-1', role: 'admin' });
+        mocks.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ data: [{ id: 'reasoner', supported_reasoning_efforts: ['high', 'off', 'low', 'high', 'unknown'] }] }),
+        });
+        const response = await listModels(post('http://localhost/api/ai/models', { provider: id, apiKey: 'k' }));
+        const body = await response.json();
+        expect(body.models[0].reasoningLevels).toEqual(['none', 'low', 'high']);
     });
 });

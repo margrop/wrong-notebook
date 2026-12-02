@@ -12,6 +12,7 @@ export interface AzureConfig {
     deploymentName?: string; // 部署名称
     apiVersion?: string;     // API 版本
     model?: string;          // 显示用模型名
+    reasoningEffort?: AIConfig['reasoningEffort'];
 }
 
 /** Azure 特有的客户端构造参数，随 AIConfig 一起传给 OpenAIProvider 的 createClient */
@@ -50,6 +51,7 @@ export class AzureOpenAIProvider extends OpenAIProvider {
             apiKey: config.apiKey,
             baseUrl: config.endpoint,
             model: config.model || config.deploymentName,
+            reasoningEffort: config.reasoningEffort,
             azure: {
                 endpoint: config.endpoint,
                 deployment: config.deploymentName,

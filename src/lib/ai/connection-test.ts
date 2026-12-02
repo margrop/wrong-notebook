@@ -14,6 +14,7 @@ export interface AITestRequest {
     endpoint?: string;
     deploymentName?: string;
     apiVersion?: string;
+    reasoningEffort?: import('@/lib/ai/reasoning').ReasoningEffort;
     // 语言
     language?: 'zh' | 'en';
 }
@@ -42,7 +43,7 @@ export function buildProviderTestRequest(config: AppConfig, provider: AiProvider
     if (provider === 'openai') {
         const instance = config.openai?.instances?.find((item) => item.id === config.openai?.activeInstanceId);
         if (!instance?.apiKey) return { ok: false, error: 'API_KEY_REQUIRED' };
-        return { ok: true, body: { provider, apiKey: instance.apiKey, baseUrl: instance.baseUrl, model: instance.model, language } };
+        return { ok: true, body: { provider, apiKey: instance.apiKey, baseUrl: instance.baseUrl, model: instance.model, reasoningEffort: instance.reasoningEffort, language } };
     }
 
     if (provider === 'azure') {
@@ -50,7 +51,7 @@ export function buildProviderTestRequest(config: AppConfig, provider: AiProvider
         if (!azure?.apiKey || !azure.endpoint || !azure.deploymentName) return { ok: false, error: 'AZURE_CONFIG_INCOMPLETE' };
         return {
             ok: true,
-            body: { provider, apiKey: azure.apiKey, endpoint: azure.endpoint, deploymentName: azure.deploymentName, apiVersion: azure.apiVersion, model: azure.model, language },
+            body: { provider, apiKey: azure.apiKey, endpoint: azure.endpoint, deploymentName: azure.deploymentName, apiVersion: azure.apiVersion, model: azure.model, reasoningEffort: azure.reasoningEffort, language },
         };
     }
 
@@ -66,7 +67,7 @@ export function buildProviderTestRequest(config: AppConfig, provider: AiProvider
     if (provider === 'gemini' || provider === 'anthropic' || isVendorProvider(provider)) {
         const settings = config[provider];
         if (!settings?.apiKey) return { ok: false, error: 'API_KEY_REQUIRED' };
-        return { ok: true, body: { provider, apiKey: settings.apiKey, baseUrl: settings.baseUrl, model: settings.model, language } };
+        return { ok: true, body: { provider, apiKey: settings.apiKey, baseUrl: settings.baseUrl, model: settings.model, reasoningEffort: settings.reasoningEffort, language } };
     }
 
     return { ok: false, error: 'UNSUPPORTED_PROVIDER' };

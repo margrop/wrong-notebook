@@ -3,6 +3,8 @@ import { withAdmin } from '@/lib/api-handler';
 import { aiModelsBodySchema } from '@/lib/schemas/ai';
 import { DEFAULT_ANTHROPIC_BASE_URL } from '@/lib/ai/anthropic-provider';
 import { isVendorProvider, VENDOR_PRESETS } from '@/lib/ai/vendor-presets';
+import { extractReasoningLevels } from '@/lib/ai/reasoning';
+import type { ReasoningLevel } from '@/lib/ai/reasoning';
 import { createLogger } from '@/lib/logger';
 import { normalizeHttpBaseUrl } from '@/lib/utils';
 
@@ -12,6 +14,8 @@ interface ModelInfo {
     id: string;
     name: string;
     owned_by?: string;
+    /** 模型列表明确反馈的支持等级；未反馈时为空 */
+    reasoningLevels?: ReasoningLevel[];
 }
 
 // 从模型 ID 中提取短名称
@@ -33,7 +37,7 @@ async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<Model
         throw new Error(`Gemini API error: ${response.status}`);
     }
 
-    const data = await response.json() as { models?: { name: string }[] };
+    const data = await response.json() as { models?: Array<{ name: string; [key: string]: unknown }> };
     return (data.models || [])
         .map((m) => {
             const id = extractModelName(m.name);
@@ -41,6 +45,7 @@ async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<Model
                 id,
                 name: id,
                 owned_by: 'Google',
+                reasoningLevels: extractReasoningLevels(m),
             };
         });
 }
@@ -60,13 +65,14 @@ async function fetchOpenAIModels(apiKey: string, baseUrl: string): Promise<Model
         throw new Error(`API error: ${response.status}`);
     }
 
-    const data = await response.json() as { data?: { id: string; owned_by?: string }[] };
+    const data = await response.json() as { data?: Array<{ id: string; owned_by?: string; [key: string]: unknown }> };
 
     return (data.data || [])
         .map((model) => ({
             id: model.id,
             name: model.id,
             owned_by: model.owned_by,
+            reasoningLevels: extractReasoningLevels(model),
         }));
 }
 
@@ -83,11 +89,33 @@ async function fetchAnthropicModels(apiKey: string, baseUrl: string): Promise<Mo
         throw new Error(`API error: ${response.status}`);
     }
 
-    const data = await response.json();
-    return (data.data || []).map((model: { id: string; display_name?: string }) => ({
+    const data = await response.json() as { data?: Array<{ id: string; display_name?: string; [key: string]: unknown }> };
+    return (data.data || []).map((model) => ({
         id: model.id,
         name: model.display_name || model.id,
         owned_by: 'Anthropic',
+        reasoningLevels: extractReasoningLevels(model),
+    }));
+}
+
+/** Azure 的模型列表与部署无关，返回底层模型能力；实际调用仍使用部署名。 */
+async function fetchAzureModels(apiKey: string, endpoint: string, apiVersion?: string): Promise<ModelInfo[]> {
+    const base = normalizeHttpBaseUrl(endpoint);
+    const version = apiVersion || '2024-02-15-preview';
+    const response = await fetch(`${base}/openai/models?api-version=${encodeURIComponent(version)}`, {
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+    });
+    if (!response.ok) {
+        const errorText = await response.text();
+        logger.error({ status: response.status, errorText }, 'Azure models API error');
+        throw new Error(`API error: ${response.status}`);
+    }
+    const data = await response.json() as { data?: Array<{ id: string; owned_by?: string; [key: string]: unknown }> };
+    return (data.data || []).map((model) => ({
+        id: model.id,
+        name: model.id,
+        owned_by: model.owned_by,
+        reasoningLevels: extractReasoningLevels(model),
     }));
 }
 
@@ -105,13 +133,16 @@ export const POST = withAdmin(async (req: Request) => {
                 { status: 400 }
             );
         }
-        const { provider, apiKey, baseUrl } = parsed.data;
+        const { provider, apiKey, baseUrl, apiVersion } = parsed.data;
 
         let models: ModelInfo[] = [];
         // 管理员可填写自建或第三方兼容地址，这里只允许 http/https
         const target = (fallback: string) => normalizeHttpBaseUrl(baseUrl || fallback);
 
-        if (provider === 'anthropic') {
+        if (provider === 'azure') {
+            if (!baseUrl) return NextResponse.json({ error: 'Azure endpoint is required', models: [] }, { status: 400 });
+            models = await fetchAzureModels(apiKey, baseUrl, apiVersion);
+        } else if (provider === 'anthropic') {
             models = await fetchAnthropicModels(apiKey, target(DEFAULT_ANTHROPIC_BASE_URL));
         } else if (isVendorProvider(provider)) {
             models = await fetchOpenAIModels(apiKey, target(VENDOR_PRESETS[provider].baseUrl));

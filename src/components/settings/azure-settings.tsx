@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/settings/field-label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { ModelSelector } from "@/components/ui/model-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProviderDocs } from "@/lib/ai/provider-docs";
 import type { AppConfig } from "@/types/api";
@@ -42,6 +43,17 @@ export function AzureSettings({ value, onChange }: AzureSettingsProps) {
                     className={required(value?.deploymentName)}
                 />
             </div>
+            <ModelSelector
+                provider="azure"
+                apiKey={value?.apiKey}
+                baseUrl={value?.endpoint}
+                apiVersion={value?.apiVersion}
+                currentModel={value?.model || value?.deploymentName}
+                reasoningEffort={value?.reasoningEffort}
+                onReasoningEffortChange={(reasoningEffort) => onChange({ ...value, reasoningEffort })}
+                onModelChange={(model) => onChange({ ...value, model, reasoningEffort: model === (value?.model || value?.deploymentName) ? value?.reasoningEffort : 'default' })}
+                docsHref={docs?.models}
+            />
             <div className="space-y-2">
                 <FieldLabel label={<>API Key <span className="text-destructive">*</span></>} href={docs?.apiKey} linkText={t.settings.ai.docLinks.apiKey} />
                 <PasswordInput

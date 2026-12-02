@@ -16,11 +16,13 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
     protected readonly providerName = 'OpenAI Responses API';
     protected readonly configuredModel: string;
     private readonly client: OpenAI;
+    private readonly reasoningEffort: VendorConfig['reasoningEffort'];
 
-    constructor({ apiKey, baseUrl, model }: Required<VendorConfig>) {
+    constructor({ apiKey, baseUrl, model, reasoningEffort }: Required<Pick<VendorConfig, 'apiKey' | 'baseUrl' | 'model'>> & Pick<VendorConfig, 'reasoningEffort'>) {
         super();
         if (!apiKey) throw new Error('AI_AUTH_ERROR: OPENAI_RESPONSES_API_KEY is required');
         this.configuredModel = model;
+        this.reasoningEffort = reasoningEffort;
         this.client = new OpenAI({ apiKey, baseURL: normalizeHttpBaseUrl(baseUrl) });
     }
 
@@ -45,6 +47,9 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
                 instructions: request.system,
                 input: [{ role: 'user', content }],
                 max_output_tokens: maxTokens,
+                ...(this.reasoningEffort && this.reasoningEffort !== 'default'
+                    ? { reasoning: { effort: this.reasoningEffort } }
+                    : {}),
                 store: false,
             }, { signal: request.signal }).withResponse();
 

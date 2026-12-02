@@ -425,3 +425,22 @@ describe('Gemini Provider 用量与请求 ID', () => {
         expect(observer.mock.calls[0][0]).toMatchObject({ requestId: 'gateway-2', model: 'gemini-2.0-flash' });
     });
 });
+
+describe('Gemini Provider 思考等级', () => {
+    beforeEach(() => vi.clearAllMocks());
+    it.each([
+        ['high', { thinkingLevel: 'HIGH' }],
+        ['none', { thinkingBudget: 0 }],
+    ] as const)('按 %s 构造 thinkingConfig', async (reasoningEffort, thinkingConfig) => {
+        mockGenerateContent.mockResolvedValueOnce({ text: '{"correct":true,"reason":"一致"}' });
+        const provider = new GeminiProvider({ apiKey: 'test-key', reasoningEffort });
+        await provider.gradeAnswer({ questionText: '1+1', answerText: '2', userAnswer: '2' });
+        expect(mockGenerateContent.mock.calls[0][0].config.thinkingConfig).toEqual(thinkingConfig);
+    });
+    it('默认档不发送 thinkingConfig', async () => {
+        mockGenerateContent.mockResolvedValueOnce({ text: '{"correct":true,"reason":"一致"}' });
+        const provider = new GeminiProvider({ apiKey: 'test-key', reasoningEffort: 'default' });
+        await provider.gradeAnswer({ questionText: '1+1', answerText: '2', userAnswer: '2' });
+        expect(mockGenerateContent.mock.calls[0][0].config).not.toHaveProperty('thinkingConfig');
+    });
+});

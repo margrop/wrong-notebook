@@ -9,6 +9,7 @@ import { createLogger } from "@/lib/logger";
 import type { OpenAIInstance } from "@/types/api";
 import { isValidTimeZone } from "@/lib/date-time";
 import { VENDOR_PROVIDER_IDS } from "@/lib/ai/vendor-presets";
+import { isReasoningEffort, REASONING_LEVELS } from "@/lib/ai/reasoning";
 import { AI_PROVIDER_IDS } from "@/lib/ai/routing";
 import { CLOUD_TTS_PROVIDERS, TTS_MODES } from "@/lib/tts/constants";
 import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
@@ -24,6 +25,7 @@ const openaiResponsesSchema = z.object({
     apiKey: z.string().trim().max(500).optional(),
     baseUrl: z.string().trim().max(500).pipe(z.union([z.literal(''), z.url({ protocol: /^https?$/ })])).optional(),
     model: z.string().trim().max(200).optional(),
+    reasoningEffort: z.enum(['default', ...REASONING_LEVELS]).optional(),
 });
 
 /** 渠道分工：空字符串表示跟随默认渠道，其余必须为内置渠道 */
@@ -81,6 +83,14 @@ async function handlePost(req: Request) {
         }
         if (body.aiConcurrencyLimit !== undefined && !isValidConcurrencyLimit(body.aiConcurrencyLimit)) {
             return badRequest('INVALID_AI_CONCURRENCY_LIMIT');
+        }
+        const reasoningConfigs = [
+            body.gemini, body.azure, body.anthropic,
+            ...VENDOR_PROVIDER_IDS.map((id) => body[id]),
+            ...(Array.isArray(body.openai?.instances) ? body.openai.instances : []),
+        ];
+        if (reasoningConfigs.some((config) => config?.reasoningEffort !== undefined && !isReasoningEffort(config.reasoningEffort))) {
+            return badRequest('INVALID_AI_REASONING_EFFORT');
         }
         if (body.routing !== undefined) {
             const parsed = routingSchema.safeParse(body.routing);

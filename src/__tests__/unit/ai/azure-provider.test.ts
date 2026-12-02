@@ -622,3 +622,15 @@ describe('请求材料边界与标签约束回归', () => {
         expect(empty.knowledgePoints).toEqual([]);
     });
 });
+
+describe('Azure OpenAI Provider 思考等级', () => {
+    it('把思考等级传给 Chat Completions，并使用部署名', async () => {
+        vi.clearAllMocks();
+        mockAzureCompletionCreate.mockResolvedValueOnce({ choices: [{ message: { content: '{"correct":true,"reason":"一致"}' } }] });
+        const provider = new AzureOpenAIProvider({
+            apiKey: 'test-key', endpoint: 'https://test.openai.azure.com', deploymentName: 'reasoner-deployment', reasoningEffort: 'medium',
+        });
+        await provider.gradeAnswer({ questionText: '1+1', answerText: '2', userAnswer: '2' });
+        expect(mockAzureCompletionCreate.mock.calls[0][0]).toMatchObject({ model: 'reasoner-deployment', reasoning_effort: 'medium' });
+    });
+});

@@ -3,6 +3,8 @@
  * 本文件不依赖 Node 模块，前端设置界面也会引用。
  */
 
+import { isReasoningEffort } from './reasoning';
+
 export interface VendorPreset {
     name: string;        // 中文界面的显示名称
     nameEn: string;      // 英文界面的显示名称
@@ -161,6 +163,7 @@ export type VendorProviderId = keyof typeof VENDOR_PRESETS;
 export const VENDOR_PROVIDER_IDS = Object.keys(VENDOR_PRESETS) as VendorProviderId[];
 
 export interface VendorConfig {
+    reasoningEffort?: import('./reasoning').ReasoningEffort;
     apiKey?: string;
     baseUrl?: string;
     model?: string;
@@ -182,11 +185,12 @@ export function hasDefaultApiKey(provider: VendorProviderId): boolean {
 }
 
 /** 未填写的地址和模型使用官方默认值 */
-export function resolveVendorConfig(provider: VendorProviderId, config?: VendorConfig): Required<VendorConfig> {
+export function resolveVendorConfig(provider: VendorProviderId, config?: VendorConfig): Required<Pick<VendorConfig, 'apiKey' | 'baseUrl' | 'model'>> & Pick<VendorConfig, 'reasoningEffort'> {
     const preset: VendorPreset = VENDOR_PRESETS[provider];
     return {
         apiKey: config?.apiKey || preset.defaultApiKey || '',
         baseUrl: config?.baseUrl || preset.baseUrl,
         model: config?.model || preset.model,
+        ...(isReasoningEffort(config?.reasoningEffort) ? { reasoningEffort: config.reasoningEffort } : {}),
     };
 }

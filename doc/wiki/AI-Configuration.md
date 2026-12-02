@@ -38,6 +38,12 @@ AI 设置、连接测试、模型列表与提示词设置只向管理员开放�
 
 默认名称来自当前代码，不代表你的账户已开通这些模型。模型可用性、计费和能力以服务商为准。
 
+### 思考等级
+
+设置页始终显示已保存的思考等级，首次配置时显示「默认（未设置）」。填写 API Key 后可点击模型列表旁的刷新按钮，选择服务商为当前模型反馈的等级。如果列表未返回已保存的等级，原设置仍会保留，也可以手动恢复默认。默认档不发送思考参数，切换模型会重置为默认档。
+
+Chat Completions 与 Responses 渠道发送 `reasoning_effort` / `reasoning.effort`，Anthropic 使用 `output_config.effort`（关闭时使用 `thinking: disabled`），Gemini 使用 `thinkingConfig.thinkingLevel`（关闭时使用 `thinkingBudget: 0`）。Azure 通过资源 Endpoint 拉取模型列表，实际调用仍使用部署名。MiniMax Code OAuth 的模型列表固定，不提供思考等级设置。
+
 OpenAI 兼容服务的 Base URL 应包含其要求的 API 路径；Anthropic 兼容服务的 Base URL 不含 `/v1`，应用会拼接 `/v1/messages`。国产大模型官方渠道通过 OpenAI 兼容接口调用，地址和模型留空时使用官方默认值；使用国际站时改填国际站地址。
 
 接入兼容 Responses 的网关时，选择「OpenAI Responses API（通用）」，填写该网关的 API Key、Base URL（例如 `https://api.example.com/v1`）和模型 ID。应用将 Base URL 与 `/responses` 拼接；网关没有 `/models` 时可以手动填写模型名。需要识图时选择支持图片输入的模型，并用「测试连接」确认。

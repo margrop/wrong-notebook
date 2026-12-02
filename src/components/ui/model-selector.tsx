@@ -18,24 +18,38 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { isVendorProvider, VENDOR_PRESETS } from "@/lib/ai/vendor-presets";
 import type { VendorProviderId } from "@/lib/ai/vendor-presets";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { ReasoningEffortSelect } from "@/components/settings/reasoning-effort-select";
+import type { ReasoningEffort } from "@/lib/ai/reasoning";
 
 interface ModelSelectorProps {
-    provider: 'openai' | 'gemini' | 'anthropic' | VendorProviderId;
+    provider: 'openai' | 'azure' | 'gemini' | 'anthropic' | VendorProviderId;
     apiKey?: string;
     baseUrl?: string;
+    apiVersion?: string;
     currentModel?: string;
+    reasoningEffort?: ReasoningEffort;
+    onReasoningEffortChange?: (value: ReasoningEffort) => void;
     onModelChange: (model: string) => void;
     /** 官方的模型列表文档，显示在字段名旁 */
     docsHref?: string;
 }
 
-export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModelChange, docsHref }: ModelSelectorProps) {
+export function ModelSelector({ provider, apiKey, baseUrl, apiVersion, currentModel, reasoningEffort, onReasoningEffortChange, onModelChange, docsHref }: ModelSelectorProps) {
     const { t } = useLanguage();
     const [models, setModels] = useState<AIModel[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [customModel, setCustomModel] = useState(currentModel || '');
     const [useCustom, setUseCustom] = useState(false);
+    const sourceKey = `${provider}\0${apiKey ?? ''}\0${baseUrl ?? ''}\0${apiVersion ?? ''}`;
+    const [prevSourceKey, setPrevSourceKey] = useState(sourceKey);
+    // 切换渠道或凭据后清除旧列表，避免把上一个模型的思考能力套用到新模型。
+    if (sourceKey !== prevSourceKey) {
+        setPrevSourceKey(sourceKey);
+        setModels([]);
+        setError(null);
+        setUseCustom(false);
+    }
 
     // 当外部 currentModel 变化时同步更新 customModel（用于实例切换），在渲染时比较
     const [prevCurrentModel, setPrevCurrentModel] = useState(currentModel);
@@ -58,6 +72,7 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
                 provider,
                 apiKey,
                 ...(baseUrl && { baseUrl }),
+                ...(apiVersion && { apiVersion }),
             });
 
             // Check if there's an error message in the response
@@ -78,6 +93,7 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
             frontendLogger.error('[ModelSelector]', 'Failed to fetch models', { error: err });
             const errorMsg = (err instanceof Error && err.message) || (t.modelSelector?.fetchFailed || "Failed to fetch models");
             setError(errorMsg + (t.modelSelector?.enterManually || ", please enter manually"));
+            setModels([]);
             setUseCustom(true);
         } finally {
             setLoading(false);
@@ -98,6 +114,8 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
         setCustomModel(value);
         onModelChange(value);
     };
+
+    const selectedModel = models.find((model) => model.id === currentModel?.replace(/^models\//, ''));
 
     return (
         <div className="space-y-2">
@@ -133,7 +151,7 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
                     <Input
                         value={customModel}
                         onChange={(e) => handleCustomModelChange(e.target.value)}
-                        placeholder={isVendorProvider(provider) ? VENDOR_PRESETS[provider].model : provider === 'openai' ? "gpt-6.1-sol" : "gemini-1.5-flash"}
+                        placeholder={isVendorProvider(provider) ? VENDOR_PRESETS[provider].model : provider === 'openai' ? "gpt-6.1-sol" : provider === 'azure' ? "gpt-4o" : "gemini-1.5-flash"}
                     />
                     {models.length > 0 && (
                         <Button
@@ -167,6 +185,13 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
                         </SelectContent>
                     </Select>
                 </div>
+            )}
+            {onReasoningEffortChange && (
+                <ReasoningEffortSelect
+                    value={reasoningEffort}
+                    levels={selectedModel?.reasoningLevels ?? []}
+                    onChange={onReasoningEffortChange}
+                />
             )}
         </div>
     );

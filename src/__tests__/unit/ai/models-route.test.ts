@@ -110,7 +110,7 @@ describe('POST /api/ai/models - Anthropic provider', () => {
             'https://gateway.example.com/anthropic/v1/models?limit=100',
             expect.objectContaining({ headers: expect.objectContaining({ 'x-api-key': 'sk-ant-test' }) })
         );
-        expect(body.models).toEqual([{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', owned_by: 'Anthropic' }]);
+        expect(body.models).toEqual([{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', owned_by: 'Anthropic', reasoningLevels: [] }]);
     });
 
     it('未填 baseUrl 时使用官方地址', async () => {
@@ -151,6 +151,7 @@ describe('POST /api/ai/models - Gemini provider', () => {
             id: 'gemini-2.0-flash',
             name: 'gemini-2.0-flash',
             owned_by: 'Google',
+            reasoningLevels: [],
         });
         expect(body.models[1].id).toBe('gemini-1.5-pro');
         expect(body.models[2].id).toBe('gemini-2.5-flash');

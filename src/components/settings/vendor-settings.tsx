@@ -73,7 +73,9 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
                 apiKey={value?.apiKey || preset.defaultApiKey}
                 baseUrl={value?.baseUrl}
                 currentModel={value?.model || preset.model}
-                onModelChange={(model) => update("model", model)}
+                reasoningEffort={value?.reasoningEffort}
+                onReasoningEffortChange={(reasoningEffort) => onChange({ ...value, reasoningEffort })}
+                onModelChange={(model) => onChange({ ...value, model, reasoningEffort: model === value?.model ? value.reasoningEffort : 'default' })}
                 docsHref={preset.docs.models}
             />
         </div>

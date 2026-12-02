@@ -151,6 +151,32 @@ describe('/api/settings', () => {
     });
 
     describe('POST /api/settings', () => {
+        it('保存各渠道及 OpenAI 实例的思考等级', async () => {
+            const body = {
+                gemini: { reasoningEffort: 'high' },
+                azure: { reasoningEffort: 'medium' },
+                anthropic: { reasoningEffort: 'none' },
+                glm: { reasoningEffort: 'max' },
+                'openai-responses': { reasoningEffort: 'low' },
+                openai: { instances: [{ id: 'i1', name: '主实例', apiKey: 'new-key', baseUrl: 'https://example.com/v1', model: 'reasoner', reasoningEffort: 'minimal' }] },
+            };
+            const response = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify(body) }));
+            expect(response.status).toBe(200);
+            expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith(body);
+        });
+
+        it.each([
+            { gemini: { reasoningEffort: 'unlimited' } },
+            { azure: { reasoningEffort: 'unlimited' } },
+            { anthropic: { reasoningEffort: 'unlimited' } },
+            { glm: { reasoningEffort: 'unlimited' } },
+            { openai: { instances: [{ reasoningEffort: 'unlimited' }] } },
+        ])('拒绝未知思考等级且不写配置 %#', async (body) => {
+            const response = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify(body) }));
+            expect(response.status).toBe(400);
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
+        });
+
         it('管理员可保存有效时区，去掉首尾空白', async () => {
             const response = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify({ timeZone: ' America/New_York ' }) }));
             expect(response.status).toBe(200);

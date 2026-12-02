@@ -2,6 +2,7 @@ import { ParsedQuestion } from "@/lib/ai/types";
 import type { QuestionNumbering } from "@/lib/seq-no/seq-no-format";
 import type { AiProviderId } from "@/lib/config/types";
 import type { VendorConfig, VendorProviderId } from "@/lib/ai/vendor-presets";
+import type { ReasoningEffort, ReasoningLevel } from "@/lib/ai/reasoning";
 import type { MiniMaxCodeConfig } from "@/lib/minimax-code/constants";
 import type { MasteryStatus } from "@/lib/mastery-status";
 
@@ -41,6 +42,8 @@ export interface AIModel {
     id: string;
     name: string;
     owned_by?: string;
+    /** 服务商模型列表反馈支持的思考等级 */
+    reasoningLevels?: ReasoningLevel[];
 }
 
 export interface ModelsResponse {
@@ -182,6 +185,7 @@ export interface OpenAIInstance {
     apiKey: string;
     baseUrl: string;
     model: string;
+    reasoningEffort?: ReasoningEffort;
 }
 
 // MiniMax、GLM 等国产大模型官方渠道，每个渠道一组 { apiKey, baseUrl, model }
@@ -209,6 +213,7 @@ export interface AppConfig extends VendorConfigs {
         apiKey?: string;
         baseUrl?: string;
         model?: string;
+        reasoningEffort?: ReasoningEffort;
     };
     azure?: {
         apiKey?: string;
@@ -216,11 +221,13 @@ export interface AppConfig extends VendorConfigs {
         deploymentName?: string; // 部署名称
         apiVersion?: string;     // API 版本 (如 2024-02-15-preview)
         model?: string;          // 显示用模型名 (如 gpt-4o)
+        reasoningEffort?: ReasoningEffort;
     };
     anthropic?: {
         apiKey?: string;
         baseUrl?: string;        // 不含 /v1，如 https://api.anthropic.com
         model?: string;
+        reasoningEffort?: ReasoningEffort;
     };
     minimaxCode?: MiniMaxCodeConfig;
     minimaxCodeGlobal?: MiniMaxCodeConfig;

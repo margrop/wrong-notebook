@@ -1006,6 +1006,16 @@ export const en = {
                 anthropicBaseUrlHint: "Leave empty for the official API. For compatible services enter the base URL without /v1 (e.g. https://api.example.com/anthropic).",
                 vendorApiKeyHint: "Get an API key from the official console:",
                 vendorBaseUrlHint: "Leave empty for the official mainland China endpoint shown above. For the international site, enter its OpenAI-compatible URL instead.",
+                reasoning: {
+                    label: "Reasoning effort",
+                    default: "Default (not set)",
+                    savedLevel: "{level} (saved)",
+                    unavailableHint: "No levels are available yet. Refresh the model list to check which levels this model supports.",
+                    savedLevelHint: "The model list did not report the saved level. You can keep it or select an available level.",
+                    hint: "Higher levels may increase latency and output token usage.",
+                    levels: { none: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max" },
+                },
+
                 openaiResponsesBaseUrlHint: "Leave empty to use OpenAI. For compatible services, enter the base URL (for example, https://api.example.com/v1). The app appends /responses.",
                 ollamaHint: "Ollama runs on the local machine: the default base URL is http://localhost:11434/v1 (for Docker use the host's LAN address); the API key can be ollama (the local server requires a non-empty value but ignores it). The model must support image input; the default is qwen3-vl:8b. If recognition is slow, switch to a smaller vision model in Ollama.",
                 providerErrorDetail: "Provider error: ",

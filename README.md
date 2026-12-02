@@ -423,6 +423,8 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 > **兼容接口**：在「设置 → AI 设置」中，Chat Completions 服务选择「OpenAI / Compatible」，Responses 服务选择「OpenAI Responses API（通用）」，Anthropic Messages 服务选择「Anthropic / Compatible」。Responses 渠道可把 Base URL 改为网关地址（如 `https://api.example.com/v1`），应用会拼接 `/responses`。模型填写对应服务的完整 ID；识图需要支持图片输入的模型。推理模型返回的思考内容会被自动忽略。
 
+> **思考等级**：设置页始终显示已保存的思考等级，首次配置时显示「默认（未设置）」。填写 API Key 后可刷新模型列表，新增可选等级以服务商对当前模型的反馈为准。支持 Chat Completions、Responses、Anthropic、Gemini、Azure 及各 OpenAI 兼容渠道。默认档不发送思考参数；较高等级可能增加耗时和输出 token 消耗。MiniMax Code OAuth 使用固定模型列表，不提供该设置。
+
 > **本地 Ollama**：先在 Ollama 中拉取支持图片输入的模型（如 `ollama pull qwen3-vl:8b`），再在「设置 → AI 设置」选择 Ollama，模型留空即用默认值。应用在服务端发起调用，Docker 部署时 `localhost` 指向容器，Base URL 要填宿主机的局域网地址（如 `http://192.168.1.10:11434/v1`）；Ollama 默认只监听本机时，需设置 `OLLAMA_HOST=0.0.0.0` 允许局域网访问。模型越小识别越快，但准确率取决于所选模型的视觉能力。
 
 #### MiniMax Code OAuth

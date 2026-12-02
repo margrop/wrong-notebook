@@ -124,6 +124,22 @@ describe('OpenAI Responses API', () => {
         expect(await requestAt(1).json()).toMatchObject({ max_output_tokens: 8192 });
     });
 
+    it('按配置发送 reasoning.effort，并保留模型列表反馈的等级', async () => {
+        mocks.getAppConfig.mockReturnValue({
+            aiProvider: 'openai-responses',
+            'openai-responses': { ...custom, reasoningEffort: 'high' },
+        });
+        mocks.fetch.mockResolvedValueOnce(providerResponse([tagResult]));
+        mocks.fetch.mockResolvedValueOnce(Response.json({ data: [{ id: custom.model, supported_reasoning_efforts: ['low', 'high'] }] }));
+
+        const service = await getAIService(scope);
+        await service.suggestKnowledgeTags({ questionText: '1+1=?', subject: '数学', allowedTags: ['加法'] });
+        expect(await requestAt(0).json()).toMatchObject({ reasoning: { effort: 'high' } });
+
+        const listed = await listModels(post('models', custom));
+        expect(await listed.json()).toMatchObject({ models: [{ id: custom.model, reasoningLevels: ['low', 'high'] }] });
+    });
+
     it('HTTP 200 中的服务商额度错误不会当作连接成功', async () => {
         mocks.fetch.mockResolvedValueOnce(providerResponse([], {
             status: 'failed', error: { code: 'insufficient_quota', message: 'No quota remaining' },

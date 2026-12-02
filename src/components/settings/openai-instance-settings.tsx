@@ -152,7 +152,14 @@ export function OpenAIInstanceSettings({ value, onChange }: OpenAIInstanceSettin
                         apiKey={selected.apiKey}
                         baseUrl={selected.baseUrl}
                         currentModel={selected.model}
-                        onModelChange={(model) => updateSelected('model', model)}
+                        reasoningEffort={selected.reasoningEffort}
+                        onReasoningEffortChange={(reasoningEffort) => updateSelected('reasoningEffort', reasoningEffort)}
+                        onModelChange={(model) => onChange({
+                            ...value,
+                            instances: instances.map((instance) => instance.id === activeId
+                                ? { ...instance, model, reasoningEffort: model === instance.model ? instance.reasoningEffort : 'default' }
+                                : instance),
+                        })}
                         docsHref={docs?.models}
                     />
                 </div>

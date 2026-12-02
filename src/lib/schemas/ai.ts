@@ -2,6 +2,7 @@
  * 导入与 AI 接口的请求体 zod 校验 schema
  */
 import { z } from "zod";
+import { REASONING_LEVELS } from "@/lib/ai/reasoning";
 
 /** 旧版 AI 图片接口的请求上限；新导入流程使用更严格的分批图片校验。 */
 export const MAX_AI_REQUEST_BODY_BYTES = 16 * 1024 * 1024;
@@ -74,6 +75,7 @@ export const geogebraAnalyzeBodySchema = z.object({
 /** POST /api/ai/test 请求体（管理员测试 AI 连接） */
 export const aiTestBodySchema = z.object({
     provider: z.string().min(1).max(50),
+    reasoningEffort: z.enum(['default', ...REASONING_LEVELS]).optional(),
     apiKey: optionalText(500),
     baseUrl: optionalText(500),
     model: optionalText(200),
@@ -88,4 +90,5 @@ export const aiModelsBodySchema = z.object({
     provider: z.string().min(1).max(50).optional(),
     apiKey: z.string().min(1).max(500),
     baseUrl: optionalText(500),
+    apiVersion: optionalText(50),
 });

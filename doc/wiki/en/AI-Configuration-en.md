@@ -38,6 +38,12 @@ AI settings, connection tests, model lists and prompt settings are admin-only. �
 
 The default names come from the current code and do not mean these models are enabled for your account. Model availability, billing and capabilities are determined by the provider.
 
+### Reasoning effort
+
+Settings always displays the saved reasoning effort, or “Default (not set)” on first setup. After entering an API key, click the refresh button beside the model list to choose from the levels the provider reports for the selected model. The saved level stays in effect when the list does not report it, and you can reset it to default manually. The default level sends no reasoning parameter, and changing models resets the selection to default.
+
+Chat Completions and Responses send `reasoning_effort` / `reasoning.effort`. Anthropic uses `output_config.effort` (or `thinking: disabled` when off), while Gemini uses `thinkingConfig.thinkingLevel` (or `thinkingBudget: 0` when off). Azure fetches the model list from the resource endpoint but still calls the selected deployment. MiniMax Code OAuth has a fixed model list and does not offer reasoning levels.
+
 For OpenAI-compatible services, the base URL should include the API path they require. For Anthropic-compatible services, the base URL excludes `/v1`; the app appends `/v1/messages`. The official MiniMax, GLM, DeepSeek, Kimi, Qwen, StepFun and Volcengine channels are called through the OpenAI-compatible API; leaving the endpoint and model empty uses the official defaults. Fill in the international endpoint if you use an international site.
 
 For a gateway that supports Responses, choose “OpenAI Responses API (compatible)” and enter its API key, base URL (for example, `https://api.example.com/v1`) and model ID. The app appends `/responses` to the base URL. If the gateway has no `/models` endpoint, enter the model manually. For image recognition, choose a model that accepts images and verify it with Test Connection.

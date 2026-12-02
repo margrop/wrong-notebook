@@ -36,6 +36,21 @@ describe('设置页连接测试请求', () => {
         });
     });
 
+    it.each(['gemini', 'anthropic', 'glm'] as const)('%s 连接测试携带思考等级', (provider) => {
+        const config = { aiProvider: provider, [provider]: { apiKey: 'k', model: 'm', reasoningEffort: 'high' } } as AppConfig;
+        expect(buildConnectionTestRequest(config, 'zh')).toMatchObject({ ok: true, body: { reasoningEffort: 'high' } });
+    });
+
+    it('OpenAI 实例与 Azure 连接测试携带思考等级', () => {
+        expect(buildConnectionTestRequest({
+            aiProvider: 'openai',
+            openai: { activeInstanceId: 'a', instances: [{ id: 'a', name: 'A', apiKey: 'k', baseUrl: 'https://x', model: 'm', reasoningEffort: 'medium' }] },
+        }, 'zh')).toMatchObject({ ok: true, body: { reasoningEffort: 'medium' } });
+        expect(buildConnectionTestRequest({
+            aiProvider: 'azure', azure: { apiKey: 'k', endpoint: 'https://e', deploymentName: 'd', reasoningEffort: 'low' },
+        }, 'zh')).toMatchObject({ ok: true, body: { reasoningEffort: 'low' } });
+    });
+
     it('MiniMax Code 使用服务端保存的登录凭据，只发送模型', () => {
         const config: AppConfig = { aiProvider: 'minimax-code', minimaxCode: { model: 'MiniMax-M3' } };
         expect(buildConnectionTestRequest(config, 'zh')).toEqual({

@@ -425,6 +425,8 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 
 > **Compatible APIs**: in Settings → AI Provider, select “OpenAI / Compatible” for Chat Completions, “OpenAI Responses API (compatible)” for Responses, or “Anthropic / Compatible” for Anthropic Messages. For a Responses gateway, enter its base URL (for example, `https://api.example.com/v1`); the app appends `/responses`. Enter the provider's full model ID and choose a model that accepts images if you need image recognition. Thinking output from reasoning models is ignored.
 
+> **Reasoning effort**: Settings always displays the saved reasoning effort, or “Default (not set)” on first setup. After entering an API key, refresh the model list to see the levels the provider reports for the selected model. Chat Completions, Responses, Anthropic, Gemini, Azure and OpenAI-compatible channels are supported. The default level sends no reasoning parameter; higher levels may increase latency and output token usage. MiniMax Code OAuth uses a fixed model list and does not offer this setting.
+
 > **Local Ollama**: pull a vision-capable model first (for example `ollama pull qwen3-vl:8b`), then choose Ollama under **Settings → AI Provider**; leave the model empty to use the default. The app calls it from the server, so under Docker `localhost` points at the container: set the base URL to the host's LAN address (for example `http://192.168.1.10:11434/v1`) and set `OLLAMA_HOST=0.0.0.0` so Ollama listens beyond localhost. Smaller models recognize faster, but accuracy depends on the chosen model's vision ability.
 
 #### MiniMax Code OAuth

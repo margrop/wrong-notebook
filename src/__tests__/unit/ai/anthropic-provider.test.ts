@@ -379,3 +379,23 @@ describe('AnthropicProvider 用量与请求 ID', () => {
         expect(observer.mock.calls[0][0]).toMatchObject({ usage: { inputTokens: 10, outputTokens: 10 }, model: 'MiniMax-M3' });
     });
 });
+
+describe('Anthropic Provider 思考等级', () => {
+    beforeEach(() => vi.clearAllMocks());
+    it.each([
+        ['high', { output_config: { effort: 'high' } }],
+        ['none', { thinking: { type: 'disabled' } }],
+    ] as const)('按 %s 构造思考参数', async (reasoningEffort, expected) => {
+        mocks.create.mockResolvedValueOnce(message('{"correct":true,"reason":"一致"}', 'end_turn'));
+        const provider = new AnthropicProvider({ apiKey: 'test-key', reasoningEffort });
+        await provider.gradeAnswer({ questionText: '1+1', answerText: '2', userAnswer: '2' });
+        expect(mocks.create.mock.calls[0][0]).toMatchObject(expected);
+    });
+    it('默认档不发送思考参数', async () => {
+        mocks.create.mockResolvedValueOnce(message('{"correct":true,"reason":"一致"}', 'end_turn'));
+        const provider = new AnthropicProvider({ apiKey: 'test-key', reasoningEffort: 'default' });
+        await provider.gradeAnswer({ questionText: '1+1', answerText: '2', userAnswer: '2' });
+        expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('output_config');
+        expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('thinking');
+    });
+});
