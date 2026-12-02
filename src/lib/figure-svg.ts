@@ -23,6 +23,32 @@ const MAX_SANITIZE_PASSES = 10;
 const START_TAG = /<([a-zA-Z][\w:.-]*)((?:\s+[^\s=>/"']+\s*=\s*(?:"[^"]*"|'[^']*'))+)\s*(\/?)>/g;
 const ATTRIBUTE = /([^\s=>/"']+)\s*=\s*("[^"]*"|'[^']*')/g;
 
+// 带属性的开始标签（含以 / 分隔的写法如 <svg/onload=...>）与单个属性片段
+const TAG_WITH_ATTRS = /<([a-zA-Z][\w:.-]*)((?:\s|\/(?!>))[^>]*)>/g;
+const TAG_ATTR_TOKEN = /(\s*\/?\s*)([^\s=>/"']+)\s*=\s*("[^"]*"|'[^']*'|[^\s/>]+)/g;
+
+/** 逐标签剥离事件处理器属性（onload、onclick 等），覆盖空白、斜杠和紧贴引号的写法 */
+function stripEventHandlerAttributes(svg: string): string {
+    return svg.replace(TAG_WITH_ATTRS, (_tag, name: string, attrPart: string) => {
+        const selfClosing = attrPart.endsWith('/');
+        const body = selfClosing ? attrPart.slice(0, -1) : attrPart;
+        const cleaned = body.replace(TAG_ATTR_TOKEN, (match, _sep: string, attrName: string) => (
+            /^on[a-z]/i.test(attrName) ? '' : match
+        ));
+        return `<${name}${cleaned}${selfClosing ? '/' : ''}>`;
+    });
+}
+
+function hasEventHandlerAttribute(svg: string): boolean {
+    for (const [, , attrPart] of svg.matchAll(TAG_WITH_ATTRS)) {
+        const body = attrPart.endsWith('/') ? attrPart.slice(0, -1) : attrPart;
+        for (const [, , attrName] of body.matchAll(TAG_ATTR_TOKEN)) {
+            if (/^on[a-z]/i.test(attrName)) return true;
+        }
+    }
+    return false;
+}
+
 /**
  * 修复同一元素中重复出现的属性。XML 不允许重复属性，<img> 加载这样的 SVG 时整张图都不显示。
  * 模型画折线时常把 <line> 写成 x1 y1 x2 y2 x2 y2…，此时按原意改成 <polyline>；其他重复属性只保留第一个。
@@ -76,8 +102,8 @@ export function sanitizeFigureSvg(raw: unknown, maxLength: number = MAX_FIGURE_S
         svg = svg.replace(/<\?[\s\S]*?\?>/g, '');
         svg = svg.replace(DANGEROUS_ELEMENTS, '');
         svg = svg.replace(DANGEROUS_OPEN_TAGS, '');
-        // 事件属性（onload 等）
-        svg = svg.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        // 事件属性（onload 等）：按标签逐个属性解析剥离，避免全局多字符替换残留绕过
+        svg = stripEventHandlerAttributes(svg);
         // 只允许指向本文档内部的链接（#id）和内嵌位图的 data URI，去掉外部与 javascript: 链接
         svg = svg.replace(/\s+(?:xlink:)?href\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+)/gi, (attribute, raw: string) => {
             const value = raw.replace(/^["']|["']$/g, '').trim();
@@ -91,6 +117,7 @@ export function sanitizeFigureSvg(raw: unknown, maxLength: number = MAX_FIGURE_S
         svg = svg.replace(/\bdata\s*:(?!image\/)/gi, '');
     } while (svg !== previous);
 
+    if (hasEventHandlerAttribute(svg)) return null;
     // 没有内嵌位图 href 的 <image> 显示不出来，去掉
     svg = svg.replace(/<image\b[^>]*>/gi, (tag) => /\s(?:xlink:)?href\s*=\s*["']?data:image\//i.test(tag) ? tag : '');
     svg = repairDuplicateSvgAttributes(svg);
