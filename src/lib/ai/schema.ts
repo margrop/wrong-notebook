@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { sanitizeFigureSvg } from '../figure-svg';
 import { parseRecognizedGrade } from '@/lib/question/question-grade';
 import { normalizeQuestionType } from '@/lib/question/question-type';
-import type { QuestionType } from '@/lib/question/question-type';
 
 /**
  * Zod schema for validating AI-parsed questions
@@ -135,7 +134,7 @@ export const MAX_DIFFICULTY_STARS = 5;
  * 解析 AI 给出的题型：接受标准 key 或中英文别名，无法识别时返回 null。
  * 绝不因此字段导致整体解析失败。
  */
-export function parseQuestionType(value: unknown): QuestionType | null {
+export function parseQuestionType(value: unknown): string | null {
     return normalizeQuestionType(value);
 }
 
@@ -162,8 +161,8 @@ export function parseDifficultyStars(value: unknown): number | null {
 export interface TagSuggestionResult {
     tags: string[];
     difficultyStars: number | null;
-    /** AI 判断的题型 key，未给出或无法识别时为空 */
-    questionType: QuestionType | null;
+    /** AI 判断的题型 key（内置或 custom_N），未给出或无法识别时为空 */
+    questionType: string | null;
 }
 
 /**

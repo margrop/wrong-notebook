@@ -10,6 +10,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
+import { useQuestionTypes } from "@/lib/hooks/use-question-types";
+import { questionTypeDisplayName } from "@/lib/question/custom-question-type";
+import { QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH } from "@/lib/question/question-type";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { formatDateTime } from "@/lib/date-time";
 import { getItemTags } from "@/lib/tags/item-tags";
@@ -35,6 +38,7 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo()(item);
     const { timeZone } = useTimeZone();
+    const { types: customTypes } = useQuestionTypes();
     const [tagsExpanded, setTagsExpanded] = useState(false);
     const tags = getItemTags(item);
     const hiddenCount = tags.length - VISIBLE_TAGS;
@@ -75,7 +79,7 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                         <div className="flex flex-wrap items-center gap-2 mt-3">
                             {item.questionType && (
                                 <Badge variant="outline" className="text-xs bg-background">
-                                    {t.questionType.names?.[item.questionType] || item.questionType}
+                                    {questionTypeDisplayName(item.questionType, customTypes, language, language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN)}
                                 </Badge>
                             )}
                             <Badge variant="secondary" className="text-xs">

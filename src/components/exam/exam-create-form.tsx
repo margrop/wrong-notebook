@@ -27,9 +27,10 @@ import {
 } from "@/lib/exam/exam-form-preferences";
 import { splitQuestionIdInput } from "@/lib/exam/exam-question-ids";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
+import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 import { useStoredValue } from "@/lib/hooks/use-stored-choice";
-import { QUESTION_TYPES, NO_QUESTION_TYPE } from "@/lib/question/question-type";
-import type { QuestionType } from "@/lib/question/question-type";
+import { QUESTION_TYPES, QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH, NO_QUESTION_TYPE } from "@/lib/question/question-type";
+import { buildQuestionTypeOptions } from "@/lib/question/custom-question-type";
 import type { ExamFormDifficulty, ExamFormPreferences } from "@/lib/exam/exam-form-preferences";
 import type { Notebook } from "@/types/api";
 
@@ -86,6 +87,14 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
     const togglePaperGroup = (id: string) => {
         setPaperLevelIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
     };
+
+    const { types: customTypes } = useQuestionTypes();
+    const typeOptions = buildQuestionTypeOptions(
+        customTypes,
+        language,
+        QUESTION_TYPES,
+        language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN,
+    );
 
     const toggleQuestionType = (type: string) => {
         setQuestionTypes((prev) => (prev.includes(type) ? prev.filter((value) => value !== type) : [...prev, type]));
@@ -223,18 +232,18 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                     <div className="space-y-2">
                         <Label>{t.questionType.label}</Label>
                         <div className="flex flex-wrap gap-2">
-                            {QUESTION_TYPES.map((type) => (
+                            {typeOptions.map((option) => (
                                 <button
-                                    key={type}
+                                    key={option.value}
                                     type="button"
-                                    onClick={() => toggleQuestionType(type)}
+                                    onClick={() => toggleQuestionType(option.value)}
                                     className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                                        questionTypes.includes(type)
+                                        questionTypes.includes(option.value)
                                             ? "border-primary bg-primary text-primary-foreground"
                                             : "border-input bg-background hover:bg-muted"
                                     }`}
                                 >
-                                    {t.questionType.names[type as QuestionType] || type}
+                                    {option.label}
                                 </button>
                             ))}
                             <button

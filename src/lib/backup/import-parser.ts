@@ -160,6 +160,7 @@ export interface NormalizedImportData {
     practiceQuestions: NormalizedPracticeQuestion[];
     examPapers: NormalizedExamPaper[];
     paperGroups: NonNullable<ImportData['paperGroups']>;
+    customQuestionTypes: NonNullable<ImportData['customQuestionTypes']>;
     questionBanks: NonNullable<ImportData['questionBanks']>;
 }
 
@@ -270,6 +271,7 @@ export function normalizeBackupForImport(body: ImportData, belongsToCurrentUser:
         practiceQuestions: (body.practiceQuestions ?? []).map(normalizePracticeQuestion),
         examPapers: (body.examPapers ?? []).map(normalizeExamPaper),
         paperGroups: body.paperGroups ?? [],
+        customQuestionTypes: body.customQuestionTypes ?? [],
         questionBanks: body.questionBanks ?? [],
     };
 }

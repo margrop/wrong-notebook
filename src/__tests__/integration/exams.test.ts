@@ -39,6 +39,7 @@ vi.mock('@/lib/prisma', () => ({
         examQuestion: mocks.examQuestion,
         bankQuestion: mocks.bankQuestion,
         practiceRecord: mocks.practiceRecord,
+        customQuestionType: { findMany: vi.fn(async () => []) },
         $transaction: mocks.transaction,
     },
 }));
@@ -811,7 +812,10 @@ describe('/api/exams', () => {
             const response = await regenerate({ mode: 'answer', language: 'en' });
 
             expect(response.status).toBe(200);
-            expect(mocks.reanswerQuestion).toHaveBeenCalledWith('旧题', 'en', expect.any(String), undefined, '初二上');
+            expect(mocks.reanswerQuestion).toHaveBeenCalledWith(
+                '旧题', 'en', expect.any(String), undefined, '初二上', undefined,
+                { customQuestionTypes: [], questionType: null },
+            );
             const data = { answerText: '新答', analysis: '新析' };
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({ where: { id: 'q1' }, data });
             expect(mocks.practiceRecord.updateMany).toHaveBeenCalledWith({ where: { examQuestionId: 'q1' }, data });

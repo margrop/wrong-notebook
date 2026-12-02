@@ -12,6 +12,22 @@ export function resolveTeachingRule(
 ): TeachingRuleResolution {
     const subject = normalizeSubject(context.subject) ?? null;
     const questionType = normalizeQuestionType(context.questionType);
+
+    // 自定义题型：按用户配置的说明讲解，说明为空时仍走通用兜底
+    const customType = questionType
+        ? context.customQuestionTypes?.find((type) => type.key === questionType && type.isActive)
+        : undefined;
+    if (customType?.instructions?.trim()) {
+        return {
+            ruleId: `custom.${customType.key}.v1`,
+            matched: true,
+            confidence: 'high',
+            subject,
+            questionType,
+            instructions: customType.instructions.trim(),
+        };
+    }
+
     const matched = TEACHING_RULES.find((rule) => rule.subject === subject && rule.questionType === questionType);
 
     if (!matched) {

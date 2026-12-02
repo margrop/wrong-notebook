@@ -18,6 +18,7 @@ import {
     replaceVariables,
 } from './shared';
 import type { PromptOptions } from './shared';
+import { buildQuestionTypeRules } from '../../question/custom-question-type';
 
 export const DEFAULT_ANALYZE_TEMPLATE = `【角色与核心任务 (ROLE AND CORE TASK)】
 你是一位世界顶尖的、经验丰富的、专业的跨学科考试分析专家（Interdisciplinary Exam Analysis Expert）。你的核心任务是极致准确地分析用户提供的考试题目图片，全面理解所有文本、图表和隐含约束，并提供一个完整、高度结构化且专业的解决方案。
@@ -63,7 +64,7 @@ ${DIFFICULTY_STARS_RULES}
 </difficulty_stars>
 
 <question_type>
-${QUESTION_TYPE_RULES}
+{{question_type_rules}}
 </question_type>
 
 <mistake_analysis>
@@ -331,10 +332,12 @@ ${politicsTagsString}`;
   }
 
   const template = options?.customTemplate || DEFAULT_ANALYZE_TEMPLATE;
+  const questionTypeRules = buildQuestionTypeRules(QUESTION_TYPE_RULES, options?.customQuestionTypes ?? [], language);
 
   return replaceVariables(template, {
     language_instruction: langInstruction,
     knowledge_points_list: tagsSection,
+    question_type_rules: questionTypeRules,
     grade_instruction: generateGradeInstruction(gradeSemester),
     provider_hints: options?.providerHints || ''
   }).trim() + '\n\n' + [
@@ -342,7 +345,7 @@ ${politicsTagsString}`;
     // 未指定错题本时 subject 为 null，学科由 AI 判断，无法提前知道是否语文，统一附带规则
     generateOutputContract('analyze'), DRAFT_FILTER_RULES, generateChineseTranscriptionRules(subject, referenceText, true), langInstruction, LATEX_RULES,
     generateGradeInstruction(gradeSemester), generateGradeRecognitionInstruction(gradeSemester),
-    tagsSection, DIFFICULTY_STARS_RULES, QUESTION_TYPE_RULES,
+    tagsSection, DIFFICULTY_STARS_RULES, questionTypeRules,
     '有配图时必须输出 figure_box（配图稍后会单独重绘，这里不要输出 SVG）；无配图时留空。\n' + FIGURE_BOX_RULES,
   ].filter(Boolean).join('\n\n');
 }

@@ -7,6 +7,7 @@ import { AnswerSpaceControl } from "@/components/print-preview/answer-space-cont
 import { PrintQuestionText } from "@/components/print-preview/print-question-text";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
+import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
 import { resolveQuestionAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
@@ -135,12 +136,13 @@ export const ExamPrintSheet = forwardRef<HTMLDivElement, ExamPrintSheetProps>(fu
 }, ref) {
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo();
+    const { types: customTypes } = useQuestionTypes();
     const questions = paper.questions.filter((question) => question.status === "ready" && question.questionText);
     // 满分只统计已设分值的题目；全部未设时不显示满分行，打印与旧版一致
     const fullScore = summarizeExamScores(questions.map((question) => question.score ?? null)).total;
     const scoreUnit = language === "en" ? "pts" : "分";
     // 按题型分大题：开启且全卷均为就绪题目时才分组（与非分组打印的过滤口径一致）
-    const sections = paper.groupByType ? groupExamQuestions(questions, language) : null;
+    const sections = paper.groupByType ? groupExamQuestions(questions, language, customTypes) : null;
 
     const renderQuestion = (question: ExamQuestionDetail, displayNumber: number) => (
         <ExamPrintQuestion

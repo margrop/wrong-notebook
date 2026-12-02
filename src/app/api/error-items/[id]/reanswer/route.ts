@@ -8,6 +8,7 @@ import { createLogger } from "@/lib/logger";
 import { describeQuestion, findRunningTask, reserveBackgroundTask, runReservedTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { consumeAiQuota } from "@/lib/ai-quota";
+import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { reanswerSchema } from "@/lib/schemas/error-items";
 import { trackReanswer } from "@/lib/telemetry/events";
@@ -76,6 +77,7 @@ async function handlePost(
             return limited;
         }
 
+        const customQuestionTypes = await getActiveCustomQuestionTypes(user.id);
         const result = await runReservedTask(handle, async () =>
             trackReanswer(async () => (await getAIService({ userId: user.id, kind: 'reanswer' })).reanswerQuestion(
                 questionText,
@@ -84,7 +86,7 @@ async function handlePost(
                 image,
                 item.gradeSemester,
                 undefined,
-                { questionType: item.questionType, knowledgePoints: item.tags?.map((tag) => tag.name) ?? [] },
+                { questionType: item.questionType, knowledgePoints: item.tags?.map((tag) => tag.name) ?? [], customQuestionTypes },
             ))
         );
         if (!result.answerText.trim() && !result.analysis.trim()) {

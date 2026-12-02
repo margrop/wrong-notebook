@@ -87,7 +87,8 @@ export function splitOptionsFromText(text: string): { text: string; options: str
 export function questionTypeDisplayName(questionType: string | undefined): string {
     if (!questionType) return "";
     const normalized = normalizeQuestionType(questionType);
-    return normalized ? QUESTION_TYPE_NAMES_ZH[normalized] : questionType;
+    const names: Record<string, string> = QUESTION_TYPE_NAMES_ZH;
+    return normalized ? names[normalized] : questionType;
 }
 
 /** 难度 → 1~5 数字字符串 */

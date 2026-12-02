@@ -11,7 +11,7 @@ import {
 } from "@/lib/notebook-scope";
 import { MASTERY_STATUSES } from "@/lib/mastery-status";
 import { PRACTICE_RESULTS } from "@/lib/mastery";
-import { QUESTION_TYPES } from "@/lib/question/question-type";
+import { isQuestionTypeKey } from "@/lib/question/question-type";
 import { MAX_FIGURE_SVG_LENGTH } from "@/lib/figure-svg";
 import {
     addQuestion,
@@ -37,7 +37,6 @@ function toolError(message: string): CallToolResult {
     return { content: [{ type: "text", text: message }], isError: true };
 }
 
-const QUESTION_TYPE_FILTERS = [...QUESTION_TYPES, "none"] as const;
 const DIFFICULTIES = ["easy", "medium", "hard", "harder"] as const;
 const PRACTICE_SOURCES = ["practice", "manual", "review"] as const;
 
@@ -92,7 +91,7 @@ export function createMcpServer(user: User): McpServer {
                 timeRange: z.enum(["all", "week", "month"]).optional(),
                 gradeSemester: z.string().optional().describe("Grade/semester filter, e.g. 七年级上"),
                 paperLevel: z.string().optional().describe("Paper group id"),
-                questionTypes: z.array(z.enum(QUESTION_TYPE_FILTERS)).optional().describe("Question types; 'none' matches unset types"),
+                questionTypes: z.array(z.string().refine((value) => value === "none" || isQuestionTypeKey(value))).max(20).optional().describe("Question type keys, including custom_<n>; 'none' matches unset types"),
                 page: z.number().int().min(1).optional(),
                 pageSize: z.number().int().min(1).max(1000).optional(),
             },

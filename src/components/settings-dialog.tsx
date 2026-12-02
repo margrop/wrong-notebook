@@ -27,6 +27,7 @@ import { DataBackupSettings } from "@/components/settings/data-backup-settings";
 import { DebugLogSettings } from "@/components/settings/debug-log-settings";
 import { GeneralSettings } from "@/components/settings/general-settings";
 import { PaperGroupSettings } from "@/components/settings/paper-group-settings";
+import { QuestionTypeSettings } from "@/components/settings/question-type-settings";
 import { PromptSettings } from "@/components/settings/prompt-settings";
 import { TelemetrySettings } from "@/components/settings/telemetry/telemetry-settings";
 import { TtsSettings } from "@/components/settings/tts-settings";
@@ -157,6 +158,7 @@ export function SettingsDialog() {
                     <TabsContent value="general" className="space-y-4 py-4">
                         <GeneralSettings config={config} setConfig={setConfig} isAdmin={isAdmin} disabled={loading || saving} />
                         <PaperGroupSettings />
+                        <QuestionTypeSettings />
                         {isAdmin && saveButton(t.settings?.save || "Save Settings", "general")}
                     </TabsContent>
 

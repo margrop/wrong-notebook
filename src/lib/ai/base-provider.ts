@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { AIService, GradeLevel, ParsedQuestion, DifficultyLevel, ReanswerQuestionResult, GeogebraAnalysisResult, MasteryEvaluationInput, MasteryEvaluationResult, AnswerGradingInput, AnswerGradingResult, TagSuggestionInput, TagSuggestionResult, CandidateTags, FigureResult, ReanswerContext } from "./types";
+import type { CustomQuestionTypeInfo } from "@/lib/question/custom-question-type";
 import type { LatexFixInput, LatexFixResult } from './latex-fix';
 import type { QuestionSplitInput, QuestionSplitResult } from './question-split';
 import type { TextFixInput, TextFixResult } from './text-fix';
@@ -187,11 +188,12 @@ export abstract class BaseAIProvider implements AIService {
         throw new Error(code, { cause: error });
     }
 
-    async analyzeImage(imageBase64: string, mimeType: string = "image/jpeg", language: 'zh' | 'en' = 'zh', grade?: GradeLevel | null, subject?: string | null, gradeSemester?: string | null, candidateTags?: CandidateTags, referenceText?: string | null): Promise<ParsedQuestion> {
+    async analyzeImage(imageBase64: string, mimeType: string = "image/jpeg", language: 'zh' | 'en' = 'zh', grade?: GradeLevel | null, subject?: string | null, gradeSemester?: string | null, candidateTags?: CandidateTags, referenceText?: string | null, customQuestionTypes?: readonly CustomQuestionTypeInfo[]): Promise<ParsedQuestion> {
         const config = getAppConfig();
         const tagOptions = candidateTags ? { candidateTags } : await prefetchSubjectTags(subject, grade);
         const systemPrompt = generateAnalyzeRequest(language, grade, subject, {
             customTemplate: config.prompts?.analyze,
+            customQuestionTypes,
             ...tagOptions,
         }, gradeSemester, referenceText);
 
@@ -245,10 +247,12 @@ export abstract class BaseAIProvider implements AIService {
             questionType: context?.questionType,
             knowledgePoints: context?.knowledgePoints,
             gradeSemester,
+            customQuestionTypes: context?.customQuestionTypes,
         }, language);
         const prompt = generateReanswerRequest(language, questionText, subject, {
             candidateTags,
             customTemplate: getAppConfig().prompts?.reanswer,
+            customQuestionTypes: context?.customQuestionTypes,
         }, gradeSemester, teachingRule);
 
         logger.info({

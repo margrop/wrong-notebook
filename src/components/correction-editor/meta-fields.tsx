@@ -8,7 +8,9 @@ import { PaperGroupSelect } from "@/components/paper-group-select";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { NO_QUESTION_TYPE, QUESTION_TYPES } from "@/lib/question/question-type";
+import { useQuestionTypes } from "@/lib/hooks/use-question-types";
+import { NO_QUESTION_TYPE, QUESTION_TYPES, QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH } from "@/lib/question/question-type";
+import { buildQuestionTypeOptions } from "@/lib/question/custom-question-type";
 import type { CorrectionDraft, UpdateDraft } from "./types";
 
 interface MetaFieldsProps {
@@ -20,7 +22,14 @@ interface MetaFieldsProps {
 
 /** 归属错题本、来源、题型、年级学期、卷别与难度星级 */
 export function MetaFields({ data, paperLevel, onChange }: MetaFieldsProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const { types: customTypes } = useQuestionTypes();
+    const typeOptions = buildQuestionTypeOptions(
+        customTypes,
+        language,
+        QUESTION_TYPES,
+        language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN,
+    );
 
     return (
         <>
@@ -50,9 +59,9 @@ export function MetaFields({ data, paperLevel, onChange }: MetaFieldsProps) {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value={NO_QUESTION_TYPE}>{t.questionType.clear || "Clear"}</SelectItem>
-                        {QUESTION_TYPES.map((type) => (
-                            <SelectItem key={type} value={type}>
-                                {t.questionType.names?.[type] || type}
+                        {typeOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
                             </SelectItem>
                         ))}
                     </SelectContent>

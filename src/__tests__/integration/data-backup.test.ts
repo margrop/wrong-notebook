@@ -77,6 +77,7 @@ async function clearUserData() {
     await database.importBatch.deleteMany({ where: { userId: 'user-1' } });
     await database.reviewSchedule.deleteMany();
     await database.paperGroup.deleteMany({ where: { userId: 'user-1' } });
+    await database.customQuestionType.deleteMany({ where: { userId: 'user-1' } });
 }
 
 beforeAll(() => {
@@ -117,12 +118,18 @@ beforeEach(async () => {
     await database.knowledgeTag.create({ data: { id: 'sys-cnm', name: '方程', subject: 'math', isSystem: true, tagSet: 'cn-math-taxonomy' } });
     // 创建默认卷别分组，模拟真实数据结构
     await database.paperGroup.create({ data: { id: 'group-b', userId: 'user-1', key: 'b', name: 'B卷', order: 1 } });
+    await database.customQuestionType.create({
+        data: {
+            id: 'type-1', userId: 'user-1', key: 'custom_1', nameZh: '看图说话', nameEn: 'Picture Writing',
+            instructions: '先描述图中人物与动作，再写一句完整的话。', order: 0, isActive: true,
+        },
+    });
     await database.errorItem.create({
         data: {
             id: 'item-1', shortId: 'AbC234', userId: 'user-1', subjectId: 'math', originalImageUrl: 'data:image/png;base64,dGVzdA==',
             questionText: '求解 x + 2 = 5', answerText: 'x = 3', analysis: '移项', wrongAnswerText: 'x = 7', mistakeAnalysis: '符号错误',
             mistakeStatus: 'wrong_attempt', source: '期中考试', errorType: '计算', userNotes: '注意符号', gradeSemester: '初二上',
-            paperLevel: 'group-b', difficultyStars: 3, hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
+            paperLevel: 'group-b', difficultyStars: 3, questionType: 'custom_1', hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
             analysisFigureSvg: figure,
             figureImage, figureSource: 'image',
             geogebraCommands: 'A=(0,0)\nB=(1,1)', svgAnimation: animation('中文'), svgAnimationEn: animation('English'), lastPractice,
@@ -225,9 +232,12 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(await database.knowledgeTag.count({ where: { name: '我的句式笔记' } })).toBe(1);
     });
 
-    it('导出文件使用第 23 版格式，包含 tagSet、练习生成题、试卷配图、题库来源与空的 extensions', async () => {
+    it('导出文件使用第 24 版格式，包含 tagSet、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(23);
+        expect(backup.version).toBe(24);
+        expect(backup.customQuestionTypes).toEqual([
+            expect.objectContaining({ key: 'custom_1', nameZh: '看图说话', nameEn: 'Picture Writing', isActive: true }),
+        ]);
         expect(backup.extensions).toEqual({});
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.analysisFigureSvg).toBe(figure);
         expect(backup.paperGroups).toContainEqual(expect.objectContaining({ id: 'group-b', key: 'b', name: 'B卷' }));
@@ -497,11 +507,15 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         const backup = await exportBackup();
         await clearUserData();
         const { stats } = await importBackup(backup);
-        expect(stats).toMatchObject({ errorItemsCreated: 2, practiceRecordsCreated: 1, practiceQuestionsCreated: 1, reviewSchedulesCreated: 1, tagsLinked: 4 });
+        expect(stats).toMatchObject({ errorItemsCreated: 2, practiceRecordsCreated: 1, practiceQuestionsCreated: 1, reviewSchedulesCreated: 1, tagsLinked: 4, customQuestionTypesCreated: 1 });
+        expect(await database.customQuestionType.findFirstOrThrow({ where: { userId: 'user-1' } })).toMatchObject({
+            key: 'custom_1', nameZh: '看图说话', nameEn: 'Picture Writing', isActive: true,
+            instructions: '先描述图中人物与动作，再写一句完整的话。',
+        });
 
         const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' }, include: { tags: true, subject: true, paperGroup: true } });
         expect(item).toMatchObject({
-            shortId: 'AbC234', questionText: '求解 x + 2 = 5', difficultyStars: 3, hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
+            shortId: 'AbC234', questionText: '求解 x + 2 = 5', difficultyStars: 3, questionType: 'custom_1', hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
             geogebraCommands: 'A=(0,0)\nB=(1,1)', svgAnimation: animation('中文'), svgAnimationEn: animation('English'), lastPractice,
             masteryProbability: 0.8, masteryReason: '连续答对', masterySource: 'ai', masteryEvaluatedAt: new Date('2026-10-21T00:00:00Z'),
             createdAt: new Date('2026-10-01T00:00:00Z'), updatedAt: new Date('2026-10-21T00:00:00Z'),
@@ -555,11 +569,12 @@ describe('数据导出后再导入（真实 SQLite）', () => {
 
     it.each([undefined, null, 0, 201, 50.5, '65'])('旧备份或非法配图比例 %s 回退为 100%%，非法配图位置回退为居中', async (figureScale) => {
         const backup = await exportBackup();
-        backup.errorItems[0].figureScale = figureScale;
-        backup.errorItems[0].figureAlign = 'invalid-align';
+        const backupItem = backup.errorItems.find((entry: { id: string }) => entry.id === 'item-1')!;
+        backupItem.figureScale = figureScale;
+        backupItem.figureAlign = 'invalid-align';
         await clearUserData();
         await importBackup(backup);
-        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } });
+        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         expect(item.figureScale).toBe(100);
         expect(item.figureAlign).toBe('center');
         expect(item.figureSvg).toBe(figure);
@@ -657,7 +672,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         const backup = await exportBackup();
         await clearUserData();
         await importBackup(backup);
-        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } });
+        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         expect(item.masteryProbability).toBeNull();
         expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith([item.id]);
     });
@@ -690,7 +705,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         const { stats } = await importBackup(backup);
         expect(stats.examPapersCreated).toBe(1);
 
-        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } });
+        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1' } });
         const paper = await database.examPaper.findFirstOrThrow({ where: { userId: 'user-1' }, include: { questions: { orderBy: { order: 'asc' } } } });
         expect(paper).toMatchObject({
@@ -850,13 +865,13 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         await clearUserData();
         await importBackup(backup);
         expect(await database.user.findUniqueOrThrow({ where: { id: 'user-1' } })).toMatchObject({ gradeRecognitionMode: 'fixed', fixedGradeSemester: '四年级下' });
-        expect((await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } })).gradeSemester).toBe('初二上');
+        expect((await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } })).gradeSemester).toBe('初二上');
     });
 
     it('导入时重新净化 SVG，丢弃不合法的暂存练习和掌握概率', async () => {
         const backup = await exportBackup();
         await clearUserData();
-        Object.assign(backup.errorItems[0], {
+        Object.assign(backup.errorItems.find((entry: { id: string }) => entry.id === 'item-1')!, {
             svgAnimation: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="1" height="1"/></svg>',
             svgAnimationEn: 'not svg',
             lastPractice: '{"questionText":""}',
@@ -864,7 +879,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
             figureImage: 'data:image/png;base64,not-valid-***',
         });
         await importBackup(backup);
-        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } });
+        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         expect(item.svgAnimation).not.toContain('script');
         expect(item.svgAnimationEn).toBeNull();
         expect(item.figureImage).toBeNull();
@@ -942,7 +957,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
             const [ctx, payload] = vi.mocked(testExt.import).mock.calls[0];
             expect(payload).toEqual({ version: 1, data: { bankItems: ['a', 'b'] } });
             // errorItemIdMap 把旧 ID 映射到数据库中真实存在的新 ID
-            const newItem = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' } });
+            const newItem = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
             expect(ctx.errorItemIdMap.get('item-1')).toBe(newItem.id);
             // userIdMap(旧 userId) 返回当前用户
             expect(ctx.userIdMap('user-1')).toBe('user-1');
@@ -972,7 +987,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(23);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(24);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

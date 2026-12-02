@@ -37,7 +37,13 @@ const scopeMocks = vi.hoisted(() => ({
     findUser: vi.fn(),
     getNotebookCandidateTags: vi.fn(),
 }));
-vi.mock('@/lib/prisma', () => ({ prisma: { subject: { findFirst: scopeMocks.findFirst }, user: { findUnique: scopeMocks.findUser } } }));
+vi.mock('@/lib/prisma', () => ({
+    prisma: {
+        subject: { findFirst: scopeMocks.findFirst },
+        user: { findUnique: scopeMocks.findUser },
+        customQuestionType: { findMany: vi.fn(async () => []) },
+    },
+}));
 vi.mock('@/lib/ai/tag-service', () => ({ getNotebookCandidateTags: scopeMocks.getNotebookCandidateTags }));
 
 // Import after mocks
@@ -124,7 +130,8 @@ describe('/api/reanswer', () => {
                 '英语',
                 undefined,
                 undefined,
-                undefined
+                undefined,
+                { customQuestionTypes: [] }
             );
         });
 
@@ -158,7 +165,8 @@ describe('/api/reanswer', () => {
                 '数学',
                 imageBase64,
                 undefined,
-                undefined
+                undefined,
+                { customQuestionTypes: [] }
             );
         });
 
@@ -188,7 +196,8 @@ describe('/api/reanswer', () => {
                 undefined,
                 undefined,
                 undefined,
-                undefined
+                undefined,
+                { customQuestionTypes: [] }
             );
         });
 
@@ -217,7 +226,8 @@ describe('/api/reanswer', () => {
                 undefined,
                 undefined,
                 undefined,
-                undefined
+                undefined,
+                { customQuestionTypes: [] }
             );
         });
 
@@ -413,7 +423,8 @@ describe('/api/reanswer', () => {
                 '数学',
                 undefined,
                 undefined,
-                undefined
+                undefined,
+                { customQuestionTypes: [] }
             );
         });
 

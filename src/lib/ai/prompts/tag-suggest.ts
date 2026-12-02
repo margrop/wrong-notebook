@@ -4,6 +4,8 @@
 
 import { gradeSemesterToDisplayName } from './shared';
 import { DIFFICULTY_STARS_RULES, QUESTION_TYPE_RULES, replaceVariables } from './shared';
+import type { CustomQuestionTypeInfo } from '../../question/custom-question-type';
+import { buildQuestionTypeRules } from '../../question/custom-question-type';
 
 /**
  * 知识点重新标注提示词模板
@@ -40,7 +42,7 @@ export const DEFAULT_TAG_SUGGEST_TEMPLATE = `【角色与核心任务 (ROLE AND 
 ${DIFFICULTY_STARS_RULES}
 
 【题型规则】
-${QUESTION_TYPE_RULES}
+{{question_type_rules}}
 
 【输出格式】
 只输出一个 JSON 对象，不要输出任何其他内容（difficultyStars 为 1~5 的整数，questionType 为上述 key 之一）：
@@ -72,6 +74,7 @@ export function generateTagSuggestPrompt(input: {
   allowedTags: string[];
   gradeSemester?: string | null;
   allowCustom?: boolean;
+  customQuestionTypes?: readonly CustomQuestionTypeInfo[];
 }): string {
   const allowCustom = input.allowCustom === true;
   const allowedTags = input.allowedTags.map((tag) => `"${tag}"`).join('、');
@@ -91,5 +94,6 @@ export function generateTagSuggestPrompt(input: {
       ? (allowedTags || '（暂无，可自行命名）')
       : allowedTags,
     selection_rules: allowCustom ? FREEFORM_SELECTION_RULES : LIBRARY_SELECTION_RULES,
+    question_type_rules: buildQuestionTypeRules(QUESTION_TYPE_RULES, input.customQuestionTypes ?? [], 'zh'),
   }).trim();
 }

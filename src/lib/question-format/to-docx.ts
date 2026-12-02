@@ -175,7 +175,8 @@ function groupHeading(index: number, name: string): string {
 /** 题型显示名（中文，无法识别时原样保留） */
 function typeDisplayName(questionType: string): string {
     const normalized = normalizeQuestionType(questionType);
-    return normalized ? QUESTION_TYPE_NAMES_ZH[normalized] : questionType;
+    const names: Record<string, string> = QUESTION_TYPE_NAMES_ZH;
+    return normalized ? names[normalized] : questionType;
 }
 
 /**
