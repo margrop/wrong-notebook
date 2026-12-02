@@ -113,7 +113,8 @@ export interface ErrorItem {
 /** 列表卡片数据；不包含原图、解答和动画等详情字段。 */
 export type ErrorItemSummary = Pick<ErrorItem,
     'id' | 'shortId' | 'seqNo' | 'questionText' | 'mistakeStatus' | 'knowledgePoints' |
-    'difficultyStars' | 'masteryStatus' | 'masteryProbability' | 'createdAt' | 'questionType'
+    'difficultyStars' | 'masteryStatus' | 'masteryProbability' | 'createdAt' | 'updatedAt' |
+    'hasFigure' | 'questionType'
 > & { tags?: Pick<Tag, 'name'>[] };
 
 /** 打印所需内容，独立于完整详情与列表卡片的数据类型。 */

@@ -86,6 +86,9 @@ describe('错题列表大字段与打印回归（真实 SQLite）', () => {
             for (const field of ['originalImageUrl', 'ocrText', 'answerText', 'analysis', 'figureSvg', 'svgAnimation', 'svgAnimationEn', 'lastPractice', '_count']) {
                 expect(Object.keys(item)).not.toContain(field);
             }
+            // 卡片缩略图只带更新时间与是否有配图，不把原图 base64 放进列表响应
+            expect(Object.keys(item)).toContain('updatedAt');
+            expect(Object.keys(item)).toContain('hasFigure');
         }
         expect(Buffer.byteLength(text)).toBeLessThan(12 * 1024);
     });

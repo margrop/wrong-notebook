@@ -2,28 +2,36 @@
 
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { GitCompareArrows, Inbox, ListChecks, Printer, Search } from "lucide-react";
+import { Inbox } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
-import { FilterMenu } from "@/components/error-list/filter-menu";
-import { PaperLevelFilter } from "@/components/error-list/paper-level-filter";
-import { QuestionTypeFilter } from "@/components/error-list/question-type-filter";
+import { ErrorListFiltersPanel } from "@/components/error-list/error-list-filters-panel";
+import type { KnowledgeFilterChange } from "@/components/error-list/error-list-filters-panel";
+import { ErrorListToolbar } from "@/components/error-list/error-list-toolbar";
+import { MobileFilterSheet } from "@/components/error-list/mobile-filter-sheet";
 import { ErrorListSelectionBar } from "@/components/error-list-selection-bar";
-import { KnowledgeFilter } from "@/components/knowledge-filter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
-import { DEFAULT_PAGE_SIZE } from "@/lib/constants/pagination";
+import {
+    DEFAULT_PAGE_SIZE,
+    DEFERRED_RENDER_THRESHOLD,
+    PAGE_SIZE_STORAGE_KEY,
+    parsePageSizeOption,
+} from "@/lib/constants/pagination";
 import { buildErrorListParams } from "@/lib/error-list/error-list-filters";
+import { countActiveFilters, createSavedFilterView, mergeSavedFilterView, readSavedFilterViews, removeSavedFilterView, writeSavedFilterViews } from "@/lib/error-list/saved-filter-views";
+import { LIST_POSITION_ALL_SCOPE, listPositionKey, readListPosition, writeListPosition } from "@/lib/error-list/list-position";
 import { NO_QUESTION_TYPE } from "@/lib/question/question-type";
+import { parseSeqNoQuery } from "@/lib/seq-no/seq-no-format";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { locateByShortId } from "@/lib/short-id/short-id-client";
 import { isShortId } from "@/lib/short-id/short-id-format";
 import type { ErrorListFilters, PaperLevelFilter as PaperLevel, TimeFilter } from "@/lib/error-list/error-list-filters";
+import type { SavedFilterView } from "@/lib/error-list/saved-filter-views";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { ErrorItemSummary, PaginatedResponse } from "@/types/api";
 
@@ -36,11 +44,15 @@ interface ErrorListContentProps {
     initialTag?: string;
 }
 
-type KnowledgeFilterChange = {
-    gradeSemester?: string;
-    chapter?: string;
-    tag?: string | null;
-};
+/** 界面筛选值（未设置题型用 NO_QUESTION_TYPE）转成列表请求值（"none"） */
+function toRequestQuestionTypes(values: string[]): ErrorListFilters["questionTypes"] {
+    return values.map((value) => value === NO_QUESTION_TYPE ? "none" : value) as ErrorListFilters["questionTypes"];
+}
+
+/** 列表请求值转回界面筛选值 */
+function toUiQuestionTypes(values: ErrorListFilters["questionTypes"]): string[] {
+    return values.map((value) => value === "none" ? NO_QUESTION_TYPE : value);
+}
 
 export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', initialMastery, initialTag }: ErrorListContentProps) {
     const { t } = useLanguage();
@@ -57,21 +69,58 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
     const [selectedTag, setSelectedTag] = useState<string | null>(initialTag ?? null);
     // 分页状态
     const [page, setPage] = useState(1);
-    const pageSize = DEFAULT_PAGE_SIZE;
+    const [pageSize, setPageSize] = useState(() => {
+        if (typeof window === "undefined") return DEFAULT_PAGE_SIZE;
+        try {
+            return parsePageSizeOption(window.localStorage.getItem(PAGE_SIZE_STORAGE_KEY)) ?? DEFAULT_PAGE_SIZE;
+        } catch {
+            return DEFAULT_PAGE_SIZE;
+        }
+    });
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     // 多选模式状态
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [isDeleting, setIsDeleting] = useState(false);
+    // 常用筛选视图与移动端筛选抽屉
+    const [savedViews, setSavedViews] = useState<SavedFilterView[]>([]);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+    /** 返回列表后待恢复的滚动位置；null 表示无需恢复 */
+    const scrollTargetRef = useRef<number | null>(null);
+    /** 恢复位置引起的筛选变化不重置页码；普通筛选变化仍回到第一页 */
+    const restoringPositionRef = useRef(false);
 
     const filters: ErrorListFilters = useMemo(() => ({
         subjectId, search, mastery: masteryFilter, timeRange: timeFilter, tag: selectedTag,
         gradeSemester: gradeFilter, chapter: chapterFilter, paperLevel: paperLevelFilter,
-        questionTypes: questionTypesFilter.map((value) => value === NO_QUESTION_TYPE ? "none" : value) as ErrorListFilters["questionTypes"],
+        questionTypes: toRequestQuestionTypes(questionTypesFilter),
     }), [subjectId, search, masteryFilter, timeFilter, selectedTag, gradeFilter, chapterFilter, paperLevelFilter, questionTypesFilter]);
 
-    const handleFilterChange = ({ gradeSemester, chapter, tag }: KnowledgeFilterChange) => {
+    const activeFilterCount = countActiveFilters(filters);
+    const scopeKey = useMemo(() => listPositionKey(subjectId ?? LIST_POSITION_ALL_SCOPE), [subjectId]);
+    // 卸载时用 ref 取最新的页码与筛选，避免 cleanup 捕获旧值
+    const filtersRef = useRef(filters);
+    const pageRef = useRef(page);
+    useEffect(() => {
+        filtersRef.current = filters;
+        pageRef.current = page;
+    }, [filters, page]);
+
+    /** 把筛选条件一次性应用到界面并回到第一页 */
+    const applyFilters = useCallback((next: ErrorListFilters) => {
+        setSearch(next.search);
+        setMasteryFilter(next.mastery);
+        setTimeFilter(next.timeRange);
+        setSelectedTag(next.tag);
+        setGradeFilter(next.gradeSemester);
+        setChapterFilter(next.chapter);
+        setPaperLevelFilter(next.paperLevel);
+        setQuestionTypesFilter(toUiQuestionTypes(next.questionTypes));
+        setPage(1);
+    }, []);
+
+    const handleFilterChange = useCallback(({ gradeSemester, chapter, tag }: KnowledgeFilterChange) => {
         if (gradeSemester !== undefined) setGradeFilter(gradeSemester);
         if (chapter !== undefined) setChapterFilter(chapter);
         // KnowledgeFilter 清除标签时传入 { tag: undefined }，统一转成 null
@@ -86,7 +135,19 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
             setChapterFilter("");
         }
         setPage(1); // 筛选变化时重置页码
-    };
+    }, []);
+
+    const clearFilters = () => applyFilters({
+        subjectId,
+        search: "",
+        mastery: "all",
+        timeRange: "all",
+        tag: null,
+        gradeSemester: "",
+        chapter: "",
+        paperLevel: "all",
+        questionTypes: [],
+    });
 
     // 多选模式相关函数
     const toggleSelectMode = () => {
@@ -152,6 +213,70 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
         fetchItems();
     };
 
+    /** 输入完整短 ID 或流水号后回车，直接打开对应题目 */
+    const submitSearch = async (value: string) => {
+        if (!value) return;
+        const seqNo = parseSeqNoQuery(value);
+        if (!isShortId(value) && seqNo === null) return;
+        const id = await locateByShortId(seqNo !== null ? String(seqNo) : value);
+        if (id) router.push(`/error-items/${id}`);
+        else toast.info(t.shortId.notFound);
+    };
+
+    const changePageSize = (value: number) => {
+        setPageSize(value);
+        setPage(1);
+        try {
+            window.localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(value));
+        } catch {
+            // 无痕模式等无法写入时只在本次生效
+        }
+    };
+
+    // 读取本机保存的常用筛选视图
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 本地存储只能在客户端挂载后读取，避免与服务端渲染结果不一致
+        setSavedViews(readSavedFilterViews(window.localStorage));
+    }, []);
+
+    // 返回列表时恢复上次的筛选、页码与滚动位置
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const saved = readListPosition(window.sessionStorage, scopeKey);
+        if (!saved) return;
+        scrollTargetRef.current = saved.scrollY;
+        restoringPositionRef.current = true;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 恢复上次浏览位置，数据请求在恢复后的状态上执行
+        applyFilters(saved.filters);
+        setPage(saved.page);
+    }, [scopeKey, applyFilters]);
+
+    // 页码或筛选变化时立即记录，避免离开页面时的卸载顺序丢失页码
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        writeListPosition(window.sessionStorage, scopeKey, { page, scrollY: window.scrollY, filters });
+    }, [page, filters, scopeKey]);
+
+    // 离开列表时记下最终滚动位置；详情页返回后由上面的 effect 恢复
+    useEffect(() => () => {
+        if (typeof window === "undefined") return;
+        writeListPosition(window.sessionStorage, scopeKey, {
+            page: pageRef.current,
+            scrollY: window.scrollY,
+            filters: filtersRef.current,
+        });
+    }, [scopeKey]);
+
+    // 数据加载完成后恢复滚动位置；requestAnimationFrame 等卡片布局稳定后再滚动
+    useEffect(() => {
+        if (loading || scrollTargetRef.current === null) return;
+        const target = scrollTargetRef.current;
+        scrollTargetRef.current = null;
+        const frame = requestAnimationFrame(() => window.scrollTo(0, target));
+        return () => cancelAnimationFrame(frame);
+    }, [loading, items]);
+
     // 追踪筛选条件是否变化（用于判断是否需要重置页码）
     const prevFiltersRef = useRef(filters);
 
@@ -159,66 +284,110 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
         const filtersChanged = prevFiltersRef.current !== filters;
         prevFiltersRef.current = filters;
 
-        if (filtersChanged && page !== 1) {
-            // 筛选条件变化且不在第一页，重置到第一页（会再次触发此 effect）
-            setPage(1);
-            return;
+        if (filtersChanged) {
+            if (page !== 1) {
+                if (restoringPositionRef.current) {
+                    // 恢复上次位置时保留页码，只清除标记；后续普通筛选变化仍会重置
+                    restoringPositionRef.current = false;
+                } else {
+                    // 筛选条件变化且不在第一页，重置到第一页（会再次触发此 effect）
+                    setPage(1);
+                    return;
+                }
+            } else {
+                // 恢复的筛选已生效且页码为 1，清除标记，之后普通筛选变化照常重置
+                restoringPositionRef.current = false;
+            }
         }
 
         fetchItems();
     }, [page, filters, fetchItems]);
 
+    const saveSavedView = (name: string) => {
+        const view = createSavedFilterView(name, filters, savedViews);
+        const next = mergeSavedFilterView(savedViews, view);
+        setSavedViews(next);
+        writeSavedFilterViews(window.localStorage, next);
+        toast.success(t.notebook.savedFiltersSaved);
+    };
+
+    const deleteSavedView = (id: string) => {
+        const next = removeSavedFilterView(savedViews, id);
+        setSavedViews(next);
+        writeSavedFilterViews(window.localStorage, next);
+        toast.success(t.notebook.savedFiltersDeleted);
+    };
+
+    const deferRender = items.length > DEFERRED_RENDER_THRESHOLD;
+
     return (
         <div className={`space-y-6 ${isSelectMode ? "pb-40 sm:pb-24" : ""}`}>
-            <div className="flex flex-col gap-3 lg:flex-row">
-                <div className="relative w-full lg:flex-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder={t.notebook.search}
-                        title={t.shortId.searchHint}
-                        className="h-10 rounded-xl bg-card pl-9"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        onKeyDown={async (e) => {
-                            // 输入完整短 ID 后回车，直接打开对应题目
-                            const value = search.trim();
-                            if (e.key !== "Enter" || !isShortId(value)) return;
-                            const id = await locateByShortId(value);
-                            if (id) router.push(`/error-items/${id}`);
-                        }}
-                    />
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <FilterMenu mastery={masteryFilter} timeRange={timeFilter} onMasteryChange={setMasteryFilter} onTimeRangeChange={setTimeFilter} />
-                    <Button variant="outline" size="sm" className="h-10" onClick={() => router.push(`/print-preview?${buildErrorListParams(filters).toString()}`)}>
-                        <Printer className="mr-2 h-4 w-4" />
-                        {t.notebook?.exportPrint || "Export for Print"}
-                    </Button>
-                    {!isSelectMode && (
-                        <Button variant="outline" size="sm" className="h-10" onClick={toggleSelectMode}>
-                            <GitCompareArrows className="mr-2 h-4 w-4" />
-                            {t.questionSimilarity.title}
+            <ErrorListToolbar
+                search={search}
+                onSearchChange={setSearch}
+                onSearchSubmit={submitSearch}
+                mastery={masteryFilter}
+                timeRange={timeFilter}
+                onMasteryChange={setMasteryFilter}
+                onTimeRangeChange={setTimeFilter}
+                filters={filters}
+                onPrint={() => router.push(`/print-preview?${buildErrorListParams(filters).toString()}`)}
+                selectMode={isSelectMode}
+                onToggleSelectMode={toggleSelectMode}
+                onOpenMobileFilters={() => setMobileFiltersOpen(true)}
+                savedViews={savedViews}
+                onApplySavedView={applyFilters}
+                onSaveSavedView={saveSavedView}
+                onDeleteSavedView={deleteSavedView}
+                pageSize={pageSize}
+                onPageSizeChange={changePageSize}
+            />
+
+            {/* 筛选结果计数即时展示；启用筛选时给出数量与清除入口 */}
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">
+                    {(activeFilterCount > 0 ? t.notebook.filteredTotal : t.notebooks.totalErrors).replace("{count}", String(total))}
+                </span>
+                {activeFilterCount > 0 && (
+                    <>
+                        <Badge variant="secondary" className="text-xs">
+                            {t.notebook.activeFilters.replace("{count}", String(activeFilterCount))}
+                        </Badge>
+                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={clearFilters}>
+                            {t.notebook.clearFilters}
                         </Button>
-                    )}
-                    <Button variant={isSelectMode ? "secondary" : "outline"} size="sm" className="h-10" onClick={toggleSelectMode}>
-                        <ListChecks className="mr-2 h-4 w-4" />
-                        {isSelectMode ? (t.notebook?.cancelSelect || "Cancel") : (t.notebook?.selectMode || "Select")}
-                    </Button>
-                </div>
+                    </>
+                )}
             </div>
 
-            {/* Advanced Filters Row */}
-            <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
-                <div className="w-full sm:w-auto">
-                    <KnowledgeFilter gradeSemester={gradeFilter} tag={selectedTag} onFilterChange={handleFilterChange} subjectName={subjectName} tagSet={tagSet} />
-                </div>
-                <PaperLevelFilter value={paperLevelFilter} onChange={setPaperLevelFilter} />
+            {/* 桌面内联高级筛选；移动端收进抽屉 */}
+            <div className="hidden sm:block">
+                <ErrorListFiltersPanel
+                    gradeSemester={gradeFilter}
+                    tag={selectedTag}
+                    paperLevel={paperLevelFilter}
+                    questionTypes={questionTypesFilter}
+                    subjectName={subjectName}
+                    tagSet={tagSet}
+                    onKnowledgeChange={handleFilterChange}
+                    onPaperLevelChange={setPaperLevelFilter}
+                    onQuestionTypesChange={setQuestionTypesFilter}
+                />
             </div>
 
-            <div className="space-y-2">
-                <span className="text-sm text-muted-foreground">{t.questionType.label}</span>
-                <QuestionTypeFilter value={questionTypesFilter} onChange={setQuestionTypesFilter} />
-            </div>
+            <MobileFilterSheet
+                open={mobileFiltersOpen}
+                onOpenChange={setMobileFiltersOpen}
+                gradeSemester={gradeFilter}
+                tag={selectedTag}
+                paperLevel={paperLevelFilter}
+                questionTypes={questionTypesFilter}
+                subjectName={subjectName}
+                tagSet={tagSet}
+                onKnowledgeChange={handleFilterChange}
+                onPaperLevelChange={setPaperLevelFilter}
+                onQuestionTypesChange={setQuestionTypesFilter}
+            />
 
             {selectedTag && (
                 <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
@@ -246,15 +415,16 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
 
             <div className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
                 {items.map((item) => (
-                    <ErrorItemCard
-                        key={item.id}
-                        item={item}
-                        selectMode={isSelectMode}
-                        selected={selectedIds.has(item.id)}
-                        onToggleSelect={() => toggleSelectItem(item.id)}
-                        selectedTag={selectedTag}
-                        onTagClick={(tag) => setSelectedTag(selectedTag === tag ? null : tag)}
-                    />
+                    <div key={item.id} className={deferRender ? "error-list-card" : undefined}>
+                        <ErrorItemCard
+                            item={item}
+                            selectMode={isSelectMode}
+                            selected={selectedIds.has(item.id)}
+                            onToggleSelect={() => toggleSelectItem(item.id)}
+                            selectedTag={selectedTag}
+                            onTagClick={(tag) => setSelectedTag(selectedTag === tag ? null : tag)}
+                        />
+                    </div>
                 ))}
             </div>
 

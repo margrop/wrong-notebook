@@ -217,3 +217,9 @@
     transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(var(--tw-scale-x, 1), var(--tw-scale-y, 1));
   }
 }
+
+/* 大页错题列表分段渲染：屏幕外卡片跳过布局与绘制，进入视口后再渲染 */
+.error-list-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
