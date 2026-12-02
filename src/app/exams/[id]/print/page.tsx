@@ -22,7 +22,7 @@ import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import { useSavedAnswerSpaces } from "@/lib/hooks/use-saved-answer-spaces";
 import type { AnswerSpaceChange } from "@/lib/hooks/use-saved-answer-spaces";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamPaperDetail } from "@/types/api";
 import { ExamPrintSheet } from "./exam-print-sheet";
 
@@ -86,7 +86,7 @@ export default function ExamPrintPage() {
 
     if (!paper) return <div className="p-8 text-center">{t.common.loading}</div>;
 
-    const figureQuestions = paper.questions.filter((question) => question.status === "ready" && question.questionText && Boolean(question.figureSvg || question.figureImage));
+    const figureQuestions = paper.questions.filter((question) => question.status === "ready" && question.questionText && Boolean(question.figureSvg || question.figureImage || question.figureUploadImage));
     const readyCount = paper.questions.filter((question) => question.status === "ready" && question.questionText).length;
 
     const saveQuestionFigureScale = async (questionId: string, figureScale: number, figureAlign: FigureAlign) => {
@@ -97,7 +97,7 @@ export default function ExamPrintPage() {
         } : prev));
     };
 
-    const saveQuestionFigureSource = async (questionId: string, figureSource: 'svg' | 'image') => {
+    const saveQuestionFigureSource = async (questionId: string, figureSource: FigureSource) => {
         await apiClient.patch(`/api/exams/${paper.id}`, { questionId, figureSource });
         setPaper((prev) => (prev ? {
             ...prev,

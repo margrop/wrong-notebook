@@ -176,6 +176,7 @@ export async function importErrorItems(ctx: ImportContext): Promise<void> {
                 hasFigure: item.hasFigure,
                 figureSvg: item.figureSvg,
                 figureImage: item.figureImage,
+                figureUploadImage: item.figureUploadImage,
                 figureSource: item.figureSource,
                 figureScale: item.figureScale,
                 figureAlign: item.figureAlign,

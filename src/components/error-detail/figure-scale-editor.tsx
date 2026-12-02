@@ -15,8 +15,9 @@ import {
     MIN_FIGURE_SCALE,
     normalizeFigureAlign,
     normalizeFigureScale,
+    normalizeFigureSource,
 } from "@/lib/figure-scale";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import { frontendLogger } from "@/lib/frontend-logger";
 
 interface FigureScaleEditorProps {
@@ -24,7 +25,9 @@ interface FigureScaleEditorProps {
     scale?: number;
     /** 识别时裁剪的原配图（PNG data URI） */
     image?: string | null;
-    /** 当前显示来源：svg | image */
+    /** 用户手动上传的清晰配图 */
+    uploadImage?: string | null;
+    /** 当前显示来源：svg | image | upload */
     source?: string | null;
     align?: FigureAlign | string | null;
     /** 统一调整全卷配图比例时的临时预览值，未保存前优先预览该比例 */
@@ -32,14 +35,15 @@ interface FigureScaleEditorProps {
     /** 统一调整全卷配图位置时的临时预览值，未保存前优先预览该位置 */
     previewAlignOverride?: FigureAlign | null;
     onSave: (scale: number, align: FigureAlign) => Promise<void>;
-    /** 切换显示原图或 AI 重绘时保存；为空时不显示切换按钮 */
-    onSaveSource?: (source: "svg" | "image") => Promise<void>;
+    /** 切换显示来源时保存；为空时不显示切换按钮 */
+    onSaveSource?: (source: FigureSource) => Promise<void>;
 }
 
 /** 预览当前题目的配图比例与显示位置，保存后用于详情显示和文字打印。 */
 export function FigureScaleEditor({
     svg,
     image,
+    uploadImage,
     source,
     scale,
     align,
@@ -55,7 +59,7 @@ export function FigureScaleEditor({
     const [draft, setDraft] = useState<string | null>(null);
     const [draftAlign, setDraftAlign] = useState<FigureAlign | null>(null);
     const [saving, setSaving] = useState(false);
-    const [draftSource, setDraftSource] = useState<"svg" | "image" | null>(null);
+    const [draftSource, setDraftSource] = useState<FigureSource | null>(null);
     const [savingSource, setSavingSource] = useState(false);
     const value = draft ?? String(savedScale);
     const valid = value.trim() !== '' && isValidFigureScale(Number(value));
@@ -63,12 +67,17 @@ export function FigureScaleEditor({
     const previewAlign = draftAlign ?? savedAlign;
     const effectiveScale = previewScaleOverride ?? previewScale;
     const effectiveAlign = previewAlignOverride ?? previewAlign;
-    const effectiveSource = draftSource ?? (source === "image" || !svg ? "image" : "svg");
+    const availableSources = [
+        ...(svg ? ['svg' as const] : []),
+        ...(image ? ['image' as const] : []),
+        ...(uploadImage ? ['upload' as const] : []),
+    ];
+    const effectiveSource = draftSource ?? normalizeFigureSource(source, { svg, image, upload: uploadImage });
     const scaleChanged = draft !== null && (!valid || Number(value) !== savedScale);
     const alignChanged = draftAlign !== null && draftAlign !== savedAlign;
     const changed = scaleChanged || alignChanged;
 
-    if (!svg && !image) return null;
+    if (availableSources.length === 0) return null;
 
     const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -87,7 +96,7 @@ export function FigureScaleEditor({
         }
     };
 
-    const saveSource = async (next: "svg" | "image") => {
+    const saveSource = async (next: FigureSource) => {
         if (!onSaveSource || savingSource || next === effectiveSource) return;
         setSavingSource(true);
         try {
@@ -104,7 +113,7 @@ export function FigureScaleEditor({
 
     return (
         <div>
-            <QuestionFigure svg={svg} image={image} source={effectiveSource} scale={effectiveScale} align={effectiveAlign} />
+            <QuestionFigure svg={svg} image={image} uploadImage={uploadImage} source={effectiveSource} scale={effectiveScale} align={effectiveAlign} />
             <form onSubmit={save} className="figure-scale-editor-controls space-y-2 rounded-md border p-3 print:hidden">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <label htmlFor={inputId}>{t.figure.scale}</label>
@@ -141,15 +150,22 @@ export function FigureScaleEditor({
                             </Button>
                         ))}
                     </div>
-                    {svg && image && onSaveSource && (
+                    {availableSources.length > 1 && onSaveSource && (
                         <div role="group" aria-label={t.figure.source} className="inline-flex items-center gap-1">
                             <span className="text-muted-foreground">{t.figure.source}</span>
-                            <Button type="button" variant={effectiveSource === "svg" ? "default" : "outline"} size="sm" disabled={savingSource} aria-pressed={effectiveSource === "svg"} onClick={() => { void saveSource("svg"); }}>
-                                {t.figure.sourceSvg}
-                            </Button>
-                            <Button type="button" variant={effectiveSource === "image" ? "default" : "outline"} size="sm" disabled={savingSource} aria-pressed={effectiveSource === "image"} onClick={() => { void saveSource("image"); }}>
-                                {t.figure.sourceImage}
-                            </Button>
+                            {availableSources.map((option) => (
+                                <Button
+                                    key={option}
+                                    type="button"
+                                    variant={effectiveSource === option ? "default" : "outline"}
+                                    size="sm"
+                                    disabled={savingSource}
+                                    aria-pressed={effectiveSource === option}
+                                    onClick={() => { void saveSource(option); }}
+                                >
+                                    {option === "svg" ? t.figure.sourceSvg : option === "image" ? t.figure.sourceImage : t.figure.sourceUpload}
+                                </Button>
+                            ))}
                         </div>
                     )}
                     <Button type="submit" size="sm" disabled={saving || !changed || !valid}>

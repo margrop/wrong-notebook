@@ -81,6 +81,7 @@ import { POST } from '@/app/api/error-items/route';
 import { GET as GET_ITEM, PUT } from '@/app/api/error-items/[id]/route';
 import { GET as GET_LIST } from '@/app/api/error-items/list/route';
 import { PATCH as PATCH_NOTES } from '@/app/api/error-items/[id]/notes/route';
+import { PUT as PUT_FIGURE_IMAGE } from '@/app/api/error-items/[id]/figure-image/route';
 import { DELETE as DELETE_ITEM } from '@/app/api/error-items/[id]/delete/route';
 import { getServerSession } from 'next-auth';
 import { calculateGrade } from '@/lib/grade-calculator';
@@ -1170,6 +1171,48 @@ describe('/api/error-items', () => {
                     }),
                 })
             );
+        });
+    });
+
+    describe('PUT /api/error-items/[id]/figure-image (上传配图)', () => {
+        const upload = 'data:image/png;base64,iVBORw0KGgo=';
+
+        beforeEach(() => {
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({ userId: 'user-123' });
+        });
+
+        it('保存上传配图并切到 upload 来源', async () => {
+            mocks.mockPrismaErrorItem.update.mockResolvedValue({ figureUploadImage: upload, figureSource: 'upload' });
+            const response = await PUT_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'PUT',
+                body: JSON.stringify({ imageDataUrl: upload }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(200);
+            expect(await response.json()).toEqual({ figureUploadImage: upload, figureSource: 'upload' });
+            expect(mocks.mockPrismaErrorItem.update.mock.calls[0][0].data).toEqual({
+                figureUploadImage: upload,
+                figureSource: 'upload',
+                hasFigure: true,
+            });
+        });
+
+        it.each(['', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,', 'plain text'])('拒绝非法配图 %s', async (imageDataUrl) => {
+            const response = await PUT_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'PUT',
+                body: JSON.stringify({ imageDataUrl }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(400);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
+        });
+
+        it('不能上传到其他用户的题目', async () => {
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({ userId: 'other-user' });
+            const response = await PUT_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'PUT',
+                body: JSON.stringify({ imageDataUrl: upload }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(404);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
         });
     });
 

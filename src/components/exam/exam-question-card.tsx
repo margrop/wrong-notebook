@@ -17,7 +17,7 @@ import { ExamQuestionScoreInput } from "@/components/exam/exam-question-score-in
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 
 interface ExamQuestionCardProps {
@@ -39,8 +39,8 @@ interface ExamQuestionCardProps {
     previewFigureAlign?: FigureAlign | null;
     /** 单题保存配图显示与打印比例、位置 */
     onSaveFigureScale?: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
-    /** 单题切换配图来源（原图 / AI 重绘） */
-    onSaveFigureSource?: (questionId: string, source: 'svg' | 'image') => Promise<void>;
+    /** 单题切换配图来源（原图 / AI 重绘 / 上传配图） */
+    onSaveFigureSource?: (questionId: string, source: FigureSource) => Promise<void>;
     /** 单题保存分值；null 表示清空该题分值 */
     onSaveScore?: (questionId: string, score: number | null) => Promise<void>;
 }
@@ -135,7 +135,7 @@ export function ExamQuestionCard({
                 )}
                 {question.status === "ready" && question.questionText && (
                     <>
-                        <MarkdownRenderer content={question.figureSvg || question.figureImage
+                        <MarkdownRenderer content={question.figureSvg || question.figureImage || question.figureUploadImage
                             ? stripFigureDescriptions(question.questionText)
                             : question.questionText} />
                         {onSaveFigureScale ? (
@@ -143,6 +143,7 @@ export function ExamQuestionCard({
                                 key={`${question.id}-${question.figureScale ?? 100}-${question.figureAlign ?? "center"}-${question.figureSource ?? "svg"}`}
                                 svg={question.figureSvg}
                                 image={question.figureImage}
+                                uploadImage={question.figureUploadImage}
                                 source={question.figureSource}
                                 scale={question.figureScale}
                                 align={question.figureAlign}
@@ -157,6 +158,7 @@ export function ExamQuestionCard({
                             <QuestionFigure
                                 svg={question.figureSvg}
                                 image={question.figureImage}
+                                uploadImage={question.figureUploadImage}
                                 source={question.figureSource}
                                 scale={previewFigureScale ?? question.figureScale}
                                 align={previewFigureAlign ?? question.figureAlign}

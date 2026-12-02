@@ -7,7 +7,7 @@ import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 
 interface ExamDetailQuestionsProps {
     paperId: string;
@@ -22,7 +22,7 @@ interface ExamDetailQuestionsProps {
     onRegenerated: () => void;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
     onSaveFigureScale: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
-    onSaveFigureSource: (questionId: string, source: 'svg' | 'image') => Promise<void>;
+    onSaveFigureSource: (questionId: string, source: FigureSource) => Promise<void>;
     onSaveScore: (questionId: string, score: number | null) => Promise<void>;
     onSaveUniformScore: (score: number | null) => Promise<void>;
     onSaveGroupByType: (groupByType: boolean) => Promise<void>;

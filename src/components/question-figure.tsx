@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { figureSvgToDataUri } from "@/lib/figure-svg";
-import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
+import { normalizeFigureAlign, normalizeFigureScale, normalizeFigureSource } from "@/lib/figure-scale";
 import type { FigureAlign } from "@/lib/figure-scale";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,9 @@ interface QuestionFigureProps {
     scale?: number;
     /** 识别时裁剪的原配图（PNG data URI）；化学结构式等复杂图形可切换为原图显示 */
     image?: string | null;
-    /** 显示来源：svg（AI 重绘，默认）| image（裁剪原图） */
+    /** 用户手动上传的清晰配图（PNG/JPEG/WebP data URI） */
+    uploadImage?: string | null;
+    /** 显示来源：svg（AI 重绘，默认）| image（裁剪原图）| upload（上传配图） */
     source?: string | null;
     align?: FigureAlign | string | null;
     className?: string;
@@ -25,12 +27,16 @@ const ALIGN_CLASS: Record<FigureAlign, string> = {
 
 /**
  * 题目的配图。用 <img> 加载 data URI，SVG 中即使有脚本也不会执行；
- * 固定白色背景，深色模式和打印时黑色线条都清晰可见。选择原图或 SVG 缺失时显示裁剪原图。
+ * 固定白色背景，深色模式和打印时黑色线条都清晰可见。选择原图或 SVG 缺失时显示裁剪原图，上传配图同理。
  */
-export function QuestionFigure({ svg, image, source, scale, align, className }: QuestionFigureProps) {
+export function QuestionFigure({ svg, image, uploadImage, source, scale, align, className }: QuestionFigureProps) {
     const { t } = useLanguage();
-    const useImage = Boolean(image) && (source === "image" || !svg);
-    const src = useImage ? image : svg ? figureSvgToDataUri(svg) : image ?? null;
+    const effectiveSource = normalizeFigureSource(source, { svg, image, upload: uploadImage });
+    const src = effectiveSource === "upload"
+        ? uploadImage
+        : effectiveSource === "image"
+            ? image
+            : svg ? figureSvgToDataUri(svg) : image ?? uploadImage ?? null;
     if (!src) return null;
     const figureScale = normalizeFigureScale(scale);
     const figureAlign = normalizeFigureAlign(align);

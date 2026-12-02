@@ -71,7 +71,7 @@ export const PrintableQuestion = memo(function PrintableQuestion({
     const answerSpacePx = reserveAnswerSpace
         ? resolveQuestionAnswerSpacePx(options.answerSpace ?? "auto", item.questionText || "", customAnswerSpacePx)
         : 0;
-    const hasQuestionFigure = Boolean(item.figureSvg || item.figureImage);
+    const hasQuestionFigure = Boolean(item.figureSvg || item.figureImage || item.figureUploadImage);
     const originalImage = options.showOriginalImage && item.originalImageUrl
         ? <OriginalQuestionImage src={item.originalImageUrl} alt={t.detail?.originalProblem || 'Question Image'} scale={options.imageScale} />
         : null;
@@ -120,7 +120,7 @@ export const PrintableQuestion = memo(function PrintableQuestion({
                 <div className="mb-4">
                     <PrintQuestionText content={item.questionText} />
                     {hasQuestionFigure
-                        ? <QuestionFigure svg={item.figureSvg} image={item.figureImage} source={item.figureSource} scale={item.figureScale} align={item.figureAlign} />
+                        ? <QuestionFigure svg={item.figureSvg} image={item.figureImage} uploadImage={item.figureUploadImage} source={item.figureSource} scale={item.figureScale} align={item.figureAlign} />
                         : originalImage}
                 </div>
             ) : (

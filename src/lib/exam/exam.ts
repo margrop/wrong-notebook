@@ -8,6 +8,7 @@ import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-sta
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
+import { normalizeFigureSource } from "@/lib/figure-scale";
 import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
@@ -312,6 +313,8 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                     gradeSemester: true,
                     figureSvg: true,
                     figureImage: true,
+                    figureUploadImage: true,
+                    figureSource: true,
                     tags: { select: { name: true } },
                 },
             },
@@ -340,9 +343,13 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 answerText: generated.answerText,
                 analysis: generated.analysis,
                 figureSvg: generated.figureSvg ?? null,
-                // 保留来源错题裁剪的原配图快照：AI 没画出新图时回退显示原图，也可在试卷中切换来源
+                // 保留来源错题的原图与上传配图快照：AI 没画出新图时回退显示，也可在试卷中切换来源
                 figureImage: question.errorItem.figureImage,
-                figureSource: generated.figureSvg ? 'svg' : question.errorItem.figureImage ? 'image' : 'svg',
+                figureUploadImage: question.errorItem.figureUploadImage,
+                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(question.errorItem.figureSource, {
+                    image: question.errorItem.figureImage,
+                    upload: question.errorItem.figureUploadImage,
+                }),
                 error: null,
             },
         });
@@ -469,6 +476,8 @@ export async function regenerateExamQuestion(
                     gradeSemester: true,
                     figureSvg: true,
                     figureImage: true,
+                    figureUploadImage: true,
+                    figureSource: true,
                     tags: { select: { name: true } },
                     subject: { select: { name: true, stage: true, subjectKey: true } },
                 },
@@ -524,7 +533,11 @@ export async function regenerateExamQuestion(
                 analysis: generated.analysis,
                 figureSvg: generated.figureSvg ?? null,
                 figureImage: source.figureImage,
-                figureSource: generated.figureSvg ? 'svg' : source.figureImage ? 'image' : 'svg',
+                figureUploadImage: source.figureUploadImage,
+                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(source.figureSource, {
+                    image: source.figureImage,
+                    upload: source.figureUploadImage,
+                }),
                 error: null,
             },
         });
@@ -642,6 +655,7 @@ export function snapshotOriginalQuestion(item: {
     analysis: string | null;
     figureSvg: string | null;
     figureImage: string | null;
+    figureUploadImage: string | null;
     figureSource: string;
     figureScale: number;
     figureAlign: string;
@@ -654,7 +668,12 @@ export function snapshotOriginalQuestion(item: {
         analysis: item.analysis,
         figureSvg: item.figureSvg,
         figureImage: item.figureImage ?? null,
-        figureSource: item.figureSource ?? 'svg',
+        figureUploadImage: item.figureUploadImage ?? null,
+        figureSource: normalizeFigureSource(item.figureSource, {
+            svg: item.figureSvg,
+            image: item.figureImage,
+            upload: item.figureUploadImage,
+        }),
         figureScale: item.figureScale,
         figureAlign: item.figureAlign,
         answerSpacePx: item.answerSpacePx,
@@ -672,6 +691,7 @@ const ORIGINAL_SNAPSHOT_SELECT = {
     analysis: true,
     figureSvg: true,
     figureImage: true,
+    figureUploadImage: true,
     figureSource: true,
     figureScale: true,
     figureAlign: true,

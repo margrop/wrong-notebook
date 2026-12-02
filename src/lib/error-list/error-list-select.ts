@@ -27,6 +27,7 @@ export const ERROR_ITEM_PRINT_SELECT = {
     analysis: true,
     figureSvg: true,
     figureImage: true,
+    figureUploadImage: true,
     figureSource: true,
     figureScale: true,
     figureAlign: true,

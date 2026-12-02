@@ -166,3 +166,50 @@ test('从原题图片截取时可擦除做题痕迹，更新后的图片落库',
     expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
     expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
 });
+
+test('详情页可上传清晰配图，并切换回 AI 重绘', async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    const notebookRes = await page.request.post('/api/notebooks', {
+        data: { name: `上传配图测试-${Date.now()}`, stage: 'junior_high', subjectKey: 'physics' },
+    });
+    expect(notebookRes.ok()).toBeTruthy();
+    const notebook = await notebookRes.json();
+    const itemRes = await page.request.post('/api/error-items', {
+        data: {
+            subjectId: notebook.id,
+            questionText: `上传配图题目 ${Date.now() % 1000}`,
+            answerText: 's = vt',
+            analysis: '路程等于速度乘以时间。',
+            knowledgePoints: ['匀速直线运动'],
+            figureSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><rect x="5" y="5" width="90" height="50" fill="none" stroke="black"/></svg>',
+            figureSource: 'svg',
+        },
+    });
+    expect(itemRes.ok()).toBeTruthy();
+    const item = await itemRes.json();
+
+    await page.goto(`/error-items/${item.id}`);
+    await expect(page.getByRole('heading', { name: '错题详情' })).toBeVisible({ timeout: 15000 });
+
+    const saved = page.waitForResponse((response) => response.url().includes(`/api/error-items/${item.id}/figure-image`) && response.request().method() === 'PUT');
+    const chooser = page.waitForEvent('filechooser');
+    await card(page, '题目').getByRole('button', { name: '上传配图', exact: true }).click();
+    await (await chooser).setFiles(resolve('src/__tests__/fixtures/images/orientation-6.jpg'));
+    const saveResponse = await saved;
+    expect(saveResponse.ok()).toBeTruthy();
+
+    await expect.poll(async () => (await (await page.request.get(`/api/error-items/${item.id}`)).json()).figureSource).toBe('upload');
+    const updated = await (await page.request.get(`/api/error-items/${item.id}`)).json();
+    expect(updated.figureUploadImage).toMatch(/^data:image\/(png|jpeg|webp);base64,/);
+    const sourceGroup = card(page, '题目').getByRole('group', { name: '配图来源' });
+    await expect(sourceGroup.getByRole('button', { name: 'AI 重绘', exact: true })).toBeVisible();
+    await expect(sourceGroup.getByRole('button', { name: '上传配图', exact: true })).toBeVisible();
+    await expect(card(page, '题目').locator(`img[src="${updated.figureUploadImage}"]`)).toBeVisible();
+
+    await sourceGroup.getByRole('button', { name: 'AI 重绘', exact: true }).click();
+    await expect.poll(async () => (await (await page.request.get(`/api/error-items/${item.id}`)).json()).figureSource).toBe('svg');
+
+    expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
+    expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
+});
