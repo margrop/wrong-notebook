@@ -9,6 +9,8 @@ import { spawnSync } from 'child_process';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const SCRIPT = path.join(__dirname, '../../../packaging/docker/docker-container.sh');
+const QNAP_ROUTINES = path.join(__dirname, '../../../packaging/qnap/package_routines');
+const QNAP_CFG = path.join(__dirname, '../../../packaging/qnap/qpkg.cfg');
 const IMAGE = 'ghcr.io/margrop/wrong-notebook';
 
 // 镜像列表保存在 $STUB/images，每次调用追加到 $STUB/calls；退出码取各分支最后一条命令
@@ -93,5 +95,44 @@ describe('nas docker-container.sh', () => {
         const result = start({ env: { STUB_PULL_FAIL: '1' } });
         expect(result.status).not.toBe(0);
         expect(result.actions).toEqual(['pull']);
+    });
+
+    it('威联通 pkg_install 不污染 qinstall.sh 的 shell 选项，安装 75% 后的 post_install 可正常继续', () => {
+        const qpkgDir = path.join(dir, 'qpkg');
+        fs.mkdirSync(qpkgDir);
+        fs.copyFileSync(SCRIPT, path.join(qpkgDir, 'docker-container.sh'));
+        fs.writeFileSync(path.join(qpkgDir, 'image-tag'), '2.0\n');
+
+        const result = spawnSync(
+            'sh',
+            [
+                '-c',
+                `SYS_QPKG_DIR="$1"
+err_log() { echo "ERR_LOG: $*" >&2; exit 1; }
+. "$2"
+pkg_install
+case "$-" in
+  *e*|*u*) echo "shell flags polluted: $-" >&2; exit 2 ;;
+esac
+# 模拟 qinstall.sh 在 75% 之后的 post_install 读取未定义配置项
+if [ -n "$QPKG_FORCE_VISIBLE" ]; then
+  echo "unexpected" >&2
+  exit 3
+fi
+echo "ok"`,
+                '--',
+                qpkgDir,
+                QNAP_ROUTINES,
+            ],
+            { encoding: 'utf8' },
+        );
+        expect(result.status).toBe(0);
+        expect(result.stdout.trim()).toBe('ok');
+        expect(fs.existsSync(path.join(qpkgDir, 'data-root', 'config', 'nextauth-secret'))).toBe(true);
+    });
+
+    it('威联通 qpkg.cfg 定义了合法的数字 QPKG_RC_NUM，避免 link_start_stop_script 计算关机序号报错', () => {
+        const cfg = fs.readFileSync(QNAP_CFG, 'utf8');
+        expect(cfg).toMatch(/^QPKG_RC_NUM="\d{3}"$/m);
     });
 });

@@ -2,18 +2,26 @@
 # 威联通 QPKG 的 Docker 容器控制（群晖套件改由 Container Manager 的 docker-project 资源管理容器）。
 # 调用方先设置 WN_IMAGE_TAG、WN_DATA_DIR、WN_CONFIG_DIR，再 source 本文件；
 # 套件内置镜像时另设 WN_IMAGE_ARCHIVE（docker save 导出的归档）。
-set -eu
+# 注意：本文件会被 qinstall.sh（经 package_routines）和 wrongnotebook.sh source，
+# 严禁在顶层执行 set -e / set -u，以免污染 qinstall.sh 的 shell 选项导致安装后半段（75%）异常退出。
 
 WN_CONTAINER_NAME="${WN_CONTAINER_NAME:-wrong-notebook}"
 WN_HOST_PORT="${WN_HOST_PORT:-39300}"
 WN_IMAGE_TAG="${WN_IMAGE_TAG:?WN_IMAGE_TAG 未设置}"
 WN_IMAGE="${WN_IMAGE:-ghcr.io/margrop/wrong-notebook:${WN_IMAGE_TAG}}"
 
-# 找到 docker CLI：PATH 中没有时检查 Container Manager / Container Station 的常见位置
+# 找到 docker CLI：PATH 中没有时检查 Container Station（含 QuTS hero ZFS 路径）与 Container Manager 的常见位置
 wn_docker_bin() {
     if command -v docker >/dev/null 2>&1; then
         command -v docker
         return 0
+    fi
+    if [ -x /sbin/getcfg ]; then
+        cs_dir="$(/sbin/getcfg container-station Install_Path -f /etc/config/qpkg.conf 2>/dev/null || true)"
+        if [ -n "${cs_dir}" ] && [ -x "${cs_dir}/bin/docker" ]; then
+            printf '%s\n' "${cs_dir}/bin/docker"
+            return 0
+        fi
     fi
     for candidate in \
         /usr/local/bin/docker \
@@ -84,7 +92,8 @@ wn_prune_old_images() {
 }
 
 wn_wait_health() {
-    for _ in $(seq 1 120); do
+    attempt=0
+    while [ "${attempt}" -lt 120 ]; do
         if command -v curl >/dev/null 2>&1 && curl -sf "http://127.0.0.1:${WN_HOST_PORT}/api/health" >/dev/null 2>&1; then
             return 0
         fi
@@ -95,15 +104,16 @@ wn_wait_health() {
             return 1
         fi
         sleep 1
+        attempt=$((attempt + 1))
     done
     echo "健康检查超时，容器仍在运行；首次启动可能仍在初始化数据库" >&2
     return 0
 }
 
 wn_start_container() {
-    wn_ensure_dirs
-    wn_generate_secret
-    wn_ensure_image
+    wn_ensure_dirs || return 1
+    wn_generate_secret || return 1
+    wn_ensure_image || return 1
     wn_docker rm -f "${WN_CONTAINER_NAME}" >/dev/null 2>&1 || true
     wn_docker run -d \
         --name "${WN_CONTAINER_NAME}" \
@@ -114,7 +124,7 @@ wn_start_container() {
         -e PRESERVE_EXISTING_DATA=true \
         -e AUTH_TRUST_HOST=true \
         -e NEXTAUTH_SECRET="$(cat "${WN_CONFIG_DIR}/nextauth-secret")" \
-        "${WN_IMAGE}" >/dev/null
+        "${WN_IMAGE}" >/dev/null || return 1
     wn_prune_old_images
     wn_wait_health
 }

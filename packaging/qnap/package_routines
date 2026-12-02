@@ -7,6 +7,13 @@ find_docker() {
         command -v docker
         return 0
     fi
+    if [ -x /sbin/getcfg ]; then
+        cs_dir="$(/sbin/getcfg container-station Install_Path -f /etc/config/qpkg.conf 2>/dev/null || true)"
+        if [ -n "${cs_dir}" ] && [ -x "${cs_dir}/bin/docker" ]; then
+            printf '%s\n' "${cs_dir}/bin/docker"
+            return 0
+        fi
+    fi
     for candidate in \
         /usr/local/bin/docker \
         /usr/bin/docker \
@@ -28,19 +35,22 @@ pkg_check_requirement() {
 }
 
 pkg_install() {
-    QPKG_DIR="${SYS_QPKG_DIR}"
-    if [ -d /share/Container ]; then
-        DATA_ROOT=/share/Container/wrong-notebook
-    else
-        DATA_ROOT="${QPKG_DIR}/data-root"
-    fi
-    WN_DATA_DIR="${DATA_ROOT}/data"
-    WN_CONFIG_DIR="${DATA_ROOT}/config"
-    WN_HOST_PORT=39300
-    WN_IMAGE_TAG="$(cat "${QPKG_DIR}/image-tag" 2>/dev/null || echo 0.0.0)"
-    . "${QPKG_DIR}/docker-container.sh"
-    wn_ensure_dirs
-    wn_generate_secret
+    # 在子 shell 中加载公共脚本并初始化目录与密钥，避免变量、函数或 shell 选项污染 qinstall.sh
+    (
+        QPKG_DIR="${SYS_QPKG_DIR}"
+        if [ -d /share/Container ]; then
+            DATA_ROOT=/share/Container/wrong-notebook
+        else
+            DATA_ROOT="${QPKG_DIR}/data-root"
+        fi
+        WN_DATA_DIR="${DATA_ROOT}/data"
+        WN_CONFIG_DIR="${DATA_ROOT}/config"
+        WN_HOST_PORT=39300
+        WN_IMAGE_TAG="$(cat "${QPKG_DIR}/image-tag" 2>/dev/null || echo 0.0.0)"
+        . "${QPKG_DIR}/docker-container.sh"
+        wn_ensure_dirs
+        wn_generate_secret
+    ) || err_log "初始化错题本数据目录或密钥失败。"
 }
 
 pkg_post_install() {
