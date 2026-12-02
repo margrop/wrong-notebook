@@ -19,6 +19,15 @@ describe('resolveTelemetryState', () => {
         expect(state).toMatchObject({ forwarding: true, endpoint: 'https://t.example.com/api/v1/ingest' });
     });
 
+    it('配置文件中的非法收集服务地址回退到官方默认地址', () => {
+        expect(resolveTelemetryState({ eula: accepted, telemetry: { forwarding: true, endpoint: 'http://evil.example/ingest' } }, false).endpoint)
+            .toBe(DEFAULT_TELEMETRY_ENDPOINT);
+        expect(resolveTelemetryState({ eula: accepted, telemetry: { forwarding: true, endpoint: 'https://user:pass@t.example.com/ingest' } }, false).endpoint)
+            .toBe(DEFAULT_TELEMETRY_ENDPOINT);
+        expect(resolveTelemetryState({ eula: accepted, telemetry: { forwarding: true, endpoint: 'file:///etc/passwd' } }, false).endpoint)
+            .toBe(DEFAULT_TELEMETRY_ENDPOINT);
+    });
+
     it('从未同意协议时即使配置开启也不外发', () => {
         expect(resolveTelemetryState({ telemetry: { forwarding: true } }, false)).toMatchObject({ forwarding: false, forwardingConfigured: true });
     });

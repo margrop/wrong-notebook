@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { MAX_BATCH_ITEMS, utcDay } from "@/lib/telemetry/ingest-contract";
 import { TELEMETRY_PLATFORMS, TELEMETRY_SCHEMA_VERSION } from "@/lib/telemetry/schema";
 import { OUTBOX_MAX_AGE_DAYS, recordEvent } from "@/lib/telemetry/server";
-import { getTelemetryState } from "@/lib/telemetry/state";
+import { getTelemetryState, isValidTelemetryEndpoint } from "@/lib/telemetry/state";
 import type { TelemetryPlatform } from "@/lib/telemetry/schema";
 
 /**
@@ -181,9 +181,15 @@ export async function flushOutbox(options: { now?: Date; force?: boolean; fetchI
         const records = await loadBatch(now);
         if (records.length === 0) return { sent: 0, status: "empty" };
 
+        if (!state.endpoint || !isValidTelemetryEndpoint(state.endpoint)) {
+            logger.warn("Telemetry endpoint rejected by validation");
+            return { sent: 0, status: "failed" };
+        }
+        const targetUrl = new URL(state.endpoint);
+
         let response: Response;
         try {
-            response = await doFetch(state.endpoint, {
+            response = await doFetch(targetUrl.toString(), {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "User-Agent": `wrong-notebook/${getAppVersion()}` },
                 body: JSON.stringify({

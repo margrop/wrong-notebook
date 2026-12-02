@@ -7,6 +7,32 @@ import type { AppConfig } from "@/lib/config";
 /** 官方收集服务地址（自有域名，CNAME 指向 Vercel） */
 export const DEFAULT_TELEMETRY_ENDPOINT = "https://wrong-notebook-telemetry.margrop.net/api/v1/ingest";
 
+/** 局域网与本机地址允许 http，其余必须 https */
+function isPrivateHost(hostname: string): boolean {
+    const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".lan") || host === "::1") return true;
+    const ipv4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+    if (ipv4) {
+        const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+        return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+    }
+    return /^f[cd][0-9a-f]{2}:/.test(host);
+}
+
+/** 自建收集服务地址：只允许 https，局域网地址可以用 http；不允许携带账号密码 */
+export function isValidTelemetryEndpoint(value: string): boolean {
+    if (value === "") return true;
+    let url: URL;
+    try {
+        url = new URL(value);
+    } catch {
+        return false;
+    }
+    if (url.username || url.password) return false;
+    if (url.protocol === "https:") return true;
+    return url.protocol === "http:" && isPrivateHost(url.hostname);
+}
+
 export interface TelemetryState {
     /** 本地记录 */
     recording: boolean;
@@ -36,7 +62,10 @@ export function resolveTelemetryState(config: Pick<AppConfig, "telemetry" | "eul
     const telemetry = config.telemetry ?? {};
     const acceptedVersion = config.eula?.acceptedVersion;
     const consentPending = !!acceptedVersion && acceptedVersion !== EULA_VERSION;
-    const endpoint = telemetry.endpoint?.trim() || DEFAULT_TELEMETRY_ENDPOINT;
+    const configuredEndpoint = telemetry.endpoint?.trim() ?? "";
+    const endpoint = configuredEndpoint && isValidTelemetryEndpoint(configuredEndpoint)
+        ? configuredEndpoint
+        : DEFAULT_TELEMETRY_ENDPOINT;
     const retentionDays = telemetry.retentionDays ?? 30;
     if (lockedByEnv) {
         return {

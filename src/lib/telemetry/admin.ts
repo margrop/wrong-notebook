@@ -4,36 +4,12 @@ import { getAppConfig } from "@/lib/config";
 import { EULA_VERSION } from "@/lib/eula";
 import { prisma } from "@/lib/prisma";
 import { getOutboxRuntime } from "@/lib/telemetry/outbox";
-import { DEFAULT_TELEMETRY_ENDPOINT, getTelemetryState } from "@/lib/telemetry/state";
+import { DEFAULT_TELEMETRY_ENDPOINT, getTelemetryState, isValidTelemetryEndpoint } from "@/lib/telemetry/state";
 import type { TelemetryAdminResponse, TelemetryAdminStatus } from "@/lib/telemetry/types";
 
+export { isValidTelemetryEndpoint };
+
 const RECENT_LIMIT = 20;
-
-/** 局域网与本机地址允许 http，其余必须 https */
-function isPrivateHost(hostname: string): boolean {
-    const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".lan") || host === "::1") return true;
-    const ipv4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
-    if (ipv4) {
-        const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-        return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
-    }
-    return /^f[cd][0-9a-f]{2}:/.test(host);
-}
-
-/** 自建收集服务地址：只允许 https，局域网地址可以用 http；不允许携带账号密码 */
-export function isValidTelemetryEndpoint(value: string): boolean {
-    if (value === "") return true;
-    let url: URL;
-    try {
-        url = new URL(value);
-    } catch {
-        return false;
-    }
-    if (url.username || url.password) return false;
-    if (url.protocol === "https:") return true;
-    return url.protocol === "http:" && isPrivateHost(url.hostname);
-}
 
 export async function getTelemetryAdminStatus(): Promise<TelemetryAdminStatus> {
     const config = getAppConfig();
