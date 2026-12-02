@@ -21,6 +21,7 @@ export interface ImportStats {
     importBatchesCreated: number;
     questionBanksCreated: number;
     bankQuestionsCreated: number;
+    customQuestionTypesCreated: number;
     extensionsImported: Record<string, number>;
 }
 
@@ -96,6 +97,7 @@ export function createImportContext({ tx, user, importAll, normalized }: ImportW
             importBatchesCreated: 0,
             questionBanksCreated: 0,
             bankQuestionsCreated: 0,
+            customQuestionTypesCreated: 0,
             extensionsImported: {},
         },
         masteryIds: new Set<string>(),

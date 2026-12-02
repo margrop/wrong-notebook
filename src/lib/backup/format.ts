@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 23;
+export const BACKUP_VERSION = 24;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -260,6 +260,21 @@ export interface BackupExamPaper {
     questions: BackupExamQuestion[];
 }
 
+/** 自定义题型（version 24 起导出） */
+export interface BackupCustomQuestionType {
+    id: string;
+    userId: string;
+    /** 稳定 key，如 custom_1；错题的 questionType 存此值 */
+    key: string;
+    nameZh: string;
+    nameEn: string | null;
+    instructions: string | null;
+    order: number;
+    isActive: boolean;
+    createdAt: string | Date;
+    updatedAt: string | Date;
+}
+
 /** 卷别分组（version 3 起导出） */
 export interface BackupPaperGroup {
     id: string;
@@ -332,6 +347,8 @@ export interface BackupFile {
     practiceQuestions: BackupPracticeQuestion[];
     examPapers: BackupExamPaper[];
     paperGroups: BackupPaperGroup[];
+    /** 用户自定义题型（version 24 起导出） */
+    customQuestionTypes: BackupCustomQuestionType[];
     /** 全站共享的真题库（version 14 起导出） */
     questionBanks: BackupQuestionBank[];
     /** 动画讲解的云端语音 */
@@ -397,6 +414,12 @@ export type ImportedBackupExamPaper = Omit<BackupExamPaper, "resultsRecordedAt" 
     updatedAt: ImportedDate;
 };
 
+/** 导入侧的自定义题型 */
+export type ImportedBackupCustomQuestionType = Omit<BackupCustomQuestionType, "createdAt" | "updatedAt"> & {
+    createdAt: ImportedDate;
+    updatedAt: ImportedDate;
+};
+
 /** 导入侧的卷别分组 */
 export type ImportedBackupPaperGroup = Omit<BackupPaperGroup, "createdAt" | "updatedAt"> & {
     createdAt: ImportedDate;
@@ -434,6 +457,7 @@ export interface ImportableBackupFile {
     practiceQuestions?: ImportedBackupPracticeQuestion[];
     examPapers?: ImportedBackupExamPaper[];
     paperGroups?: ImportedBackupPaperGroup[];
+    customQuestionTypes?: ImportedBackupCustomQuestionType[];
     questionBanks?: ImportedBackupQuestionBank[];
     ttsSpeeches?: unknown;
     importTasks?: unknown;
@@ -471,6 +495,7 @@ const backupFileSchema = z.object({
     practiceQuestions: z.array(z.record(z.string(), z.unknown())).max(MAX_BACKUP_PRACTICE_QUESTIONS).optional(),
     examPapers: z.array(backupExamPaperSchema).max(MAX_BACKUP_EXAM_PAPERS).optional(),
     paperGroups: z.array(z.record(z.string(), z.unknown())).max(MAX_BACKUP_PAPER_GROUPS).optional(),
+    customQuestionTypes: z.array(z.record(z.string(), z.unknown())).max(MAX_BACKUP_TAGS).optional(),
     questionBanks: z.array(backupQuestionBankSchema).max(MAX_BACKUP_QUESTION_BANKS).optional(),
     importTasks: z.array(z.unknown()).max(MAX_BACKUP_ERROR_ITEMS).optional(),
     importBatches: z.array(z.unknown()).max(MAX_BACKUP_EXAM_PAPERS).optional(),

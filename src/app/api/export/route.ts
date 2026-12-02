@@ -83,6 +83,11 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             where: userFilter,
         });
 
+        // 自定义题型按用户隔离；备份后错题的 questionType key 才能在导入端还原名称
+        const customQuestionTypes = await prisma.customQuestionType.findMany({
+            where: userFilter,
+        });
+
         // 真题库为全站共享：整站备份（all=true）包含全部题库，个人备份不包含
         const questionBanks = exportAll
             ? await prisma.questionBank.findMany({
@@ -149,6 +154,7 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
                 })),
             })),
             paperGroups,
+            customQuestionTypes,
             questionBanks,
             ttsSpeeches,
             importTasks,
@@ -171,6 +177,7 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             importBatchesCount: importBatches.length,
             ttsSpeechesCount: ttsSpeeches.length,
             questionBanksCount: questionBanks.length,
+            customQuestionTypesCount: customQuestionTypes.length,
         }, 'Data export completed');
 
         void recordEvent("data_exported", { scope: exportAll ? "all" : "user", rows: rowsBucket(errorItems.length) });
