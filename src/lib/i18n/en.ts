@@ -1991,7 +1991,7 @@ export const en = {
             answerSpaceSmall: "Fixed: small",
             answerSpaceMedium: "Fixed: medium",
             answerSpaceLarge: "Fixed: large",
-            answerSpaceAutoHint: "Auto: less space for fill-in, choice and true/false questions; more for worked problems, growing with each sub-question.",
+            answerSpaceAutoHint: "Auto: fill-in blanks grow with the answer width; less space for choice and true/false questions, more for worked problems, growing with each sub-question.",
             questionAnswerSpace: "Blank space",
             questionAnswerSpaceSlider: "Adjust blank space for this question",
             decreaseAnswerSpace: "Decrease blank space",

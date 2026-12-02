@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
     AUTO_ANSWER_SPACE_PX,
+    FILL_ANSWER_SPACE_MAX_PX,
+    FILL_ANSWER_SPACE_WIDTH_RATIO,
     FIXED_ANSWER_SPACE_PX,
     MAX_CUSTOM_ANSWER_SPACE_PX,
     MIN_CUSTOM_ANSWER_SPACE_PX,
@@ -10,6 +12,7 @@ import {
     normalizeCustomAnswerSpacePx,
     countQuestionParts,
     detectQuestionKind,
+    estimateTextWidthPx,
     getAnswerSpacePx,
     isAnswerSpaceMode,
     resolveQuestionAnswerSpacePx,
@@ -76,6 +79,31 @@ describe('getAnswerSpacePx', () => {
         expect(getAnswerSpacePx('auto', '（1）（2）（3）（4）（5）（6）（7）')).toBe(SOLUTION_MAX_PX);
         expect(AUTO_ANSWER_SPACE_PX.fill).toBeLessThan(AUTO_ANSWER_SPACE_PX.solution);
     });
+
+    it('填空题按答案文字宽度扩展留白，至少为宽度的 1.3 倍', () => {
+        // 「北京」两个全角字约 32px，1.3 倍向上取整为 42px
+        expect(getAnswerSpacePx('auto', '中国的首都是 ______。', '北京')).toBe(42);
+        // 「x=4」三个半角字符约 24px，1.3 倍向上取整为 32px
+        expect(getAnswerSpacePx('auto', '1 + 1 = ____', 'x=4')).toBe(32);
+        // 空答案或纯空白答案保持下限
+        expect(getAnswerSpacePx('auto', '1 + 1 = ____', '')).toBe(AUTO_ANSWER_SPACE_PX.fill);
+        expect(getAnswerSpacePx('auto', '1 + 1 = ____', '   ')).toBe(AUTO_ANSWER_SPACE_PX.fill);
+        expect(getAnswerSpacePx('auto', '1 + 1 = ____', null)).toBe(AUTO_ANSWER_SPACE_PX.fill);
+    });
+
+    it('填空题长答案留白按比例计算但不超过上限，避免版面溢出', () => {
+        const longAnswer = '长'.repeat(100);
+        const width = estimateTextWidthPx(longAnswer);
+        expect(width).toBeGreaterThan(FILL_ANSWER_SPACE_MAX_PX / FILL_ANSWER_SPACE_WIDTH_RATIO);
+        expect(getAnswerSpacePx('auto', '填空 ______。', longAnswer)).toBe(FILL_ANSWER_SPACE_MAX_PX);
+    });
+
+    it('固定留白档位不受答案宽度影响，非填空题也不按答案扩展', () => {
+        expect(getAnswerSpacePx('small', '填空 ______。', '长'.repeat(100))).toBe(FIXED_ANSWER_SPACE_PX.small);
+        expect(getAnswerSpacePx('auto', '求解方程 $x^2=4$。', 'x=4')).toBe(AUTO_ANSWER_SPACE_PX.solution);
+        expect(getAnswerSpacePx('auto', '（1）求 a；（2）求 b。', 'a=1，b=2'))
+            .toBe(AUTO_ANSWER_SPACE_PX.solution + SOLUTION_EXTRA_PER_PART_PX);
+    });
 });
 
 describe('isAnswerSpaceMode', () => {
@@ -96,9 +124,10 @@ describe('clampAnswerSpacePx & resolveQuestionAnswerSpacePx', () => {
     });
 
     it('单题自定义留白优先于全局模式，未设置时回退到全局模式', () => {
-        expect(resolveQuestionAnswerSpacePx('auto', '1 + 1 = ____', 200)).toBe(200);
-        expect(resolveQuestionAnswerSpacePx('large', '求解。', 0)).toBe(0);
+        expect(resolveQuestionAnswerSpacePx('auto', '1 + 1 = ____', 200, '北京')).toBe(200);
+        expect(resolveQuestionAnswerSpacePx('large', '求解。', 0, '北京')).toBe(0);
         expect(resolveQuestionAnswerSpacePx('auto', '1 + 1 = ____', null)).toBe(AUTO_ANSWER_SPACE_PX.fill);
+        expect(resolveQuestionAnswerSpacePx('auto', '中国的首都是 ______。', null, '北京')).toBe(42);
         expect(resolveQuestionAnswerSpacePx('small', '求解。', undefined)).toBe(FIXED_ANSWER_SPACE_PX.small);
     });
 });
