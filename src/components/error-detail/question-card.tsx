@@ -11,6 +11,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { EditButton, SaveCancelButtons, SectionHeader } from "./edit-controls";
 import { CropFromOriginalImageButton } from "./crop-from-original-image-button";
 import { FigureScaleEditor } from "./figure-scale-editor";
+import { UploadFigureButton } from "./upload-figure-button";
 import { QuestionMetadata } from "./question-metadata";
 import { QuestionTags } from "./question-tags";
 import { ToggleImage } from "./toggle-image";
@@ -55,6 +56,7 @@ export function QuestionCard({ item, educationStage, saveFields, onUpdate, reloa
                         key={`${item.id}-${item.figureScale ?? 100}-${item.figureAlign ?? "center"}-${item.figureSource ?? "svg"}`}
                         svg={item.figureSvg}
                         image={item.figureImage}
+                        uploadImage={item.figureUploadImage}
                         source={item.figureSource}
                         scale={item.figureScale}
                         align={item.figureAlign}
@@ -89,6 +91,7 @@ export function QuestionCard({ item, educationStage, saveFields, onUpdate, reloa
                                 hasImage={!!item.originalImageUrl}
                                 onDone={(originalImageUrl) => { onUpdate({ originalImageUrl }); setShowImage(true); }}
                             />
+                            <UploadFigureButton errorItemId={item.id} onDone={onUpdate} />
                             {item.originalImageUrl && <RegenerateFigureButton errorItemId={item.id} originalImageUrl={item.originalImageUrl} onDone={onUpdate} />}
                         </>}
                     />

@@ -211,7 +211,8 @@ model ErrorItem {
   hasFigure        Boolean @default(false) // 识别时判断题目是否有配图
   figureSvg        String? // AI 用 SVG 重绘的题目配图（已净化），显示和打印时使用
   figureImage       String? // 识别时裁剪的原配图（PNG data URI），化学结构式等复杂图形可直接显示原图
-  figureSource      String  @default("svg") // 配图显示来源：svg（AI 重绘）| image（裁剪原图）
+  figureUploadImage String? // 用户手动上传的清晰配图（PNG/JPEG/WebP data URI），与原配图并存
+  figureSource      String  @default("svg") // 配图显示来源：svg（AI 重绘）| image（裁剪原图）| upload（上传配图）
   figureScale      Int     @default(100) // 配图显示与打印比例，10~200%
   figureAlign      String  @default("center") // 配图显示与打印位置：left | center | right
   answerSpacePx    Int?    // 打印时手动设置的题下留白高度（0~600 px），为空时按全局留白档位
@@ -352,7 +353,8 @@ model ExamQuestion {
   analysis      String?
   figureSvg     String?    // 新题的 SVG 配图
   figureImage   String?    // 来源错题识别时裁剪的原配图快照（PNG data URI），可切换显示
-  figureSource  String     @default("svg") // 配图显示来源：svg（AI 重绘）| image（裁剪原图）
+  figureUploadImage String? // 来源错题手动上传的清晰配图快照，与图源配图并存
+  figureSource  String     @default("svg") // 配图显示来源：svg（AI 重绘）| image（裁剪原图）| upload（上传配图）
   figureScale   Int        @default(100) // 配图显示与打印比例，10~200%
   figureAlign   String     @default("center") // 配图显示与打印位置：left | center | right
   answerSpacePx Int?       // 打印时手动设置的题下留白高度（0~600 px），为空时按全局留白档位

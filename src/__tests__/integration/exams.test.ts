@@ -459,6 +459,10 @@ describe('/api/exams', () => {
             expect(svgResponse.status).toBe(200);
             expect(mocks.examQuestion.updateMany).toHaveBeenLastCalledWith({ where: { id: 'q1', paperId: 'p1' }, data: { figureSource: 'svg' } });
 
+            const uploadResponse = await UPDATE_SCALE(json('http://localhost', 'PATCH', { questionId: 'q1', figureSource: 'upload' }), params('p1'));
+            expect(uploadResponse.status).toBe(200);
+            expect(mocks.examQuestion.updateMany).toHaveBeenLastCalledWith({ where: { id: 'q1', paperId: 'p1' }, data: { figureSource: 'upload' } });
+
             expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', { questionId: 'q1', figureSource: 'png' }), params('p1'))).status).toBe(400);
         });
 
@@ -726,7 +730,7 @@ describe('/api/exams', () => {
             expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题', ['函数'], 'zh', 'hard', '初二上', null);
             expect(mocks.examQuestion.updateMany).toHaveBeenCalledWith({
                 where: { id: 'q1', practiceRecords: { none: {} } },
-                data: { status: 'ready', questionText: '新题', answerText: '新答', analysis: '新析', figureSvg: null, figureImage: null, figureSource: 'svg', error: null },
+                data: { status: 'ready', questionText: '新题', answerText: '新答', analysis: '新析', figureSvg: null, figureImage: null, figureUploadImage: undefined, figureSource: 'svg', error: null },
             });
             expect(mocks.examPaper.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { status: 'ready' } });
         });
@@ -871,7 +875,7 @@ describe('/api/exams', () => {
             expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题1', ['函数'], 'zh', 'hard', null, undefined);
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({
                 where: { id: 'q1' },
-                data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: 'data:image/png;base64,QUJD', figureSource: 'image', error: null },
+                data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: 'data:image/png;base64,QUJD', figureUploadImage: undefined, figureSource: 'image', error: null },
             });
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({ where: { id: 'q2' }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
             expect(mocks.examPaper.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { status: 'partial' } });

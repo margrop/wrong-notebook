@@ -3,7 +3,8 @@
  */
 import { summarizePaperStatus } from "@/lib/exam/exam";
 import { sanitizeFigureSvg } from "@/lib/figure-svg";
-import { sanitizeFigureImage } from "@/lib/figure-image";
+import { sanitizeFigureImage, sanitizeUploadedFigureImage } from "@/lib/figure-image";
+import { normalizeFigureSource } from "@/lib/figure-scale";
 import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { normalizeExamScore } from "@/lib/exam/exam-score";
@@ -83,6 +84,7 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
             const errorItemId = question.errorItemId && errorItemOwnerMap.get(question.errorItemId) === targetUserId
                 ? errorItemIdMap.get(question.errorItemId) : undefined;
             const figureImage = sanitizeFigureImage(question.figureImage);
+            const figureUploadImage = sanitizeUploadedFigureImage(question.figureUploadImage);
             const createdQuestion = await tx.examQuestion.create({
                 data: {
                     paperId: created.id,
@@ -95,7 +97,12 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                     analysis: question.analysis,
                     figureSvg: sanitizeFigureSvg(question.figureSvg),
                     figureImage,
-                    figureSource: question.figureSource === "image" && figureImage ? "image" : "svg",
+                    figureUploadImage,
+                    figureSource: normalizeFigureSource(question.figureSource, {
+                        svg: sanitizeFigureSvg(question.figureSvg),
+                        image: figureImage,
+                        upload: figureUploadImage,
+                    }),
                     figureScale: normalizeFigureScale(question.figureScale),
                     figureAlign: normalizeFigureAlign(question.figureAlign),
                     answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),

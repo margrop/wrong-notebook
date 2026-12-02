@@ -19,7 +19,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamPaperDetail, PracticeResult } from "@/types/api";
 import { confirmDialog, toast } from "@/lib/feedback";
 
@@ -143,7 +143,7 @@ export default function ExamDetailPage() {
         } : prev));
     };
 
-    const saveQuestionFigureSource = async (questionId: string, figureSource: 'svg' | 'image') => {
+    const saveQuestionFigureSource = async (questionId: string, figureSource: FigureSource) => {
         await apiClient.patch(`/api/exams/${paper.id}`, { questionId, figureSource });
         setPaper((prev) => (prev ? {
             ...prev,

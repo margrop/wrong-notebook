@@ -13,7 +13,7 @@ import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
 import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
-import type { FigureAlign } from "@/lib/figure-scale";
+import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamPaperDetail, ExamQuestionDetail } from "@/types/api";
 
 interface ExamPrintSheetProps {
@@ -23,7 +23,7 @@ interface ExamPrintSheetProps {
     customSpaces: Record<string, number>;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
     onSaveFigureScale: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
-    onSaveFigureSource: (questionId: string, source: 'svg' | 'image') => Promise<void>;
+    onSaveFigureSource: (questionId: string, source: FigureSource) => Promise<void>;
     onChangeCustomSpace: (questionId: string, px: number | null) => void;
 }
 
@@ -36,7 +36,7 @@ interface ExamPrintQuestionProps {
     customSpaces: Record<string, number>;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
     onSaveFigureScale: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
-    onSaveFigureSource: (questionId: string, source: 'svg' | 'image') => Promise<void>;
+    onSaveFigureSource: (questionId: string, source: FigureSource) => Promise<void>;
     onChangeCustomSpace: (questionId: string, px: number | null) => void;
 }
 
@@ -64,13 +64,14 @@ function ExamPrintQuestion({
                 </span>
                 <span className="exam-source">{t.exam.sourceLabel}: {sourceNo}</span>
             </div>
-            <PrintQuestionText content={question.figureSvg || question.figureImage
+            <PrintQuestionText content={question.figureSvg || question.figureImage || question.figureUploadImage
                 ? stripFigureDescriptions(question.questionText!)
                 : question.questionText!} />
             <FigureScaleEditor
                 key={`${question.id}-${question.figureScale ?? 100}-${question.figureAlign ?? "center"}-${question.figureSource ?? "svg"}`}
                 svg={question.figureSvg}
                 image={question.figureImage}
+                uploadImage={question.figureUploadImage}
                 source={question.figureSource}
                 scale={question.figureScale}
                 align={question.figureAlign}

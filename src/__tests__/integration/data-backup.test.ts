@@ -42,6 +42,7 @@ let database: PrismaClient;
 let directory: string;
 const figure = sanitizeFigureSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>')!;
 const figureImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const figureUpload = 'data:image/webp;base64,UklGRg==';
 const animation = (text: string) => sanitizeSvgAnimation(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text x="1" y="5">${text}<animate attributeName="opacity" from="0" to="1" dur="1s"/></text></svg>`)!;
 const lastPractice = JSON.stringify({ questionText: '新题', answerText: '答案', analysis: '解析', figureSvg: figure, difficulty: 'medium', generatedAt: '2026-10-20T00:00:00.000Z' });
 
@@ -223,9 +224,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(await database.knowledgeTag.count({ where: { name: '我的句式笔记' } })).toBe(1);
     });
 
-    it('导出文件使用第 20 版格式，包含 tagSet、练习生成题、试卷配图与空的 extensions', async () => {
+    it('导出文件使用第 21 版格式，包含 tagSet、练习生成题、试卷配图与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(20);
+        expect(backup.version).toBe(21);
         expect(backup.extensions).toEqual({});
         expect(backup.paperGroups).toContainEqual(expect.objectContaining({ id: 'group-b', key: 'b', name: 'B卷' }));
         expect(backup.systemTags).toBeDefined();
@@ -525,6 +526,31 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
     });
 
+    it('上传配图随备份往返并保留 upload 来源；旧备份没有该字段时回退', async () => {
+        const upload = 'data:image/webp;base64,UklGRg==';
+        await database.errorItem.update({ where: { id: 'item-1' }, data: { figureUploadImage: upload, figureSource: 'upload' } });
+        const backup = await exportBackup();
+        const backupItem = backup.errorItems.find((item: { id: string }) => item.id === 'item-1');
+        expect(backupItem.figureUploadImage).toBe(upload);
+        expect(backupItem.figureSource).toBe('upload');
+
+        await clearUserData();
+        await importBackup(backup);
+        const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
+        expect(item.figureUploadImage).toBe(upload);
+        expect(item.figureSource).toBe('upload');
+
+        // 模拟第 20 版备份：去掉上传配图字段后来源回退到仍可显示的 SVG
+        const legacy = structuredClone(backup);
+        const legacyBackupItem = legacy.errorItems.find((item: { id: string }) => item.id === 'item-1');
+        delete legacyBackupItem!.figureUploadImage;
+        await clearUserData();
+        await importBackup(legacy);
+        const legacyItem = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
+        expect(legacyItem.figureUploadImage).toBeNull();
+        expect(legacyItem.figureSource).toBe('svg');
+    });
+
     it.each([undefined, null, 0, 201, 50.5, '65'])('旧备份或非法配图比例 %s 回退为 100%%，非法配图位置回退为居中', async (figureScale) => {
         const backup = await exportBackup();
         backup.errorItems[0].figureScale = figureScale;
@@ -640,7 +666,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
                 subjectIds: JSON.stringify(['math']), tagNames: JSON.stringify(['自定义标签']), resultsRecordedAt: new Date('2026-10-22T00:00:00Z'),
                 createdAt: new Date('2026-10-21T00:00:00Z'),
                 questions: { create: [
-                    { id: 'question-1', order: 0, errorItemId: 'item-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
+                    { id: 'question-1', order: 0, errorItemId: 'item-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
                     { id: 'question-2', order: 1, errorItemId: 'item-1', sourceShortId: 'AbC234', status: 'pending' },
                 ] },
             },
@@ -650,6 +676,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         });
         const backup = await exportBackup();
         expect(backup.examPapers[0].questions[0].figureImage).toBe(figureImage);
+        expect(backup.examPapers[0].questions[0].figureUploadImage).toBe(figureUpload);
         expect(backup.examPapers[0].questions[0].figureSource).toBe('image');
         expect(backup.examPapers[0].questions[0].figureScale).toBe(75);
         expect(backup.examPapers[0].questions[0].figureAlign).toBe('right');
@@ -668,7 +695,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
             resultsRecordedAt: new Date('2026-10-22T00:00:00Z'), createdAt: new Date('2026-10-21T00:00:00Z'),
         });
         expect(paper.questions).toMatchObject([
-            { order: 0, errorItemId: item.id, sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
+            { order: 0, errorItemId: item.id, sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
             // 导出时仍在生成的题目按失败导入，缺省配图比例为 100、位置为居中，留白按全局档位，分值未设
             { order: 1, errorItemId: item.id, status: 'failed', figureScale: 100, figureAlign: 'center', answerSpacePx: null, score: null },
         ]);
@@ -941,7 +968,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(20);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(21);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

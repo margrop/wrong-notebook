@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 20;
+export const BACKUP_VERSION = 21;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -130,6 +130,8 @@ export interface BackupErrorItem {
     figureSvg?: string | null;
     /** 识别时裁剪的原配图（PNG data URI）；第 17 版起导出 */
     figureImage?: string | null;
+    /** 用户手动上传的清晰配图；第 21 版起导出，旧版备份缺省为无 */
+    figureUploadImage?: string | null;
     /** 配图显示来源；旧版备份缺省为 svg */
     figureSource?: string;
     /** 旧版备份缺省为 100% */
@@ -216,6 +218,8 @@ export interface BackupExamQuestion {
     figureSvg: string | null;
     /** 来源错题裁剪的原配图快照（PNG data URI）；version 19 起导出 */
     figureImage?: string | null;
+    /** 来源错题手动上传的清晰配图快照；version 21 起导出 */
+    figureUploadImage?: string | null;
     /** 配图显示来源；旧版备份缺省为 svg */
     figureSource?: string;
     /** 旧版备份缺省为 100% */
