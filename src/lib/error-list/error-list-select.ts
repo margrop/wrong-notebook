@@ -12,6 +12,8 @@ export const ERROR_ITEM_LIST_SELECT = {
     difficultyStars: true,
     masteryProbability: true,
     createdAt: true,
+    updatedAt: true,
+    hasFigure: true,
     tags: { select: { name: true } },
     _count: PRACTICE_RECORD_COUNT,
 } satisfies Prisma.ErrorItemSelect;

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { MAX_VISIBLE_PAGES } from "@/lib/constants/pagination";
+import { clampPage, MAX_VISIBLE_PAGES } from "@/lib/constants/pagination";
 
 interface PaginationProps {
     page: number;
@@ -24,11 +26,24 @@ export function Pagination({
     showSummary = true,
 }: PaginationProps) {
     const { t } = useLanguage();
+    const [jumpValue, setJumpValue] = useState(String(page));
+
+    // 页码由外部按钮或跳转改变时同步输入框
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 输入框跟随外部页码变化，用户输入时不触发
+        setJumpValue(String(page));
+    }, [page]);
 
     if (totalPages <= 1) return null;
 
     const canGoPrev = page > 1;
     const canGoNext = page < totalPages;
+
+    const jumpToPage = () => {
+        const target = clampPage(Number(jumpValue), totalPages, page);
+        setJumpValue(String(target));
+        onPageChange(target);
+    };
 
     // 生成页码按钮（最多显示 MAX_VISIBLE_PAGES 个）
     const getPageNumbers = () => {
@@ -118,6 +133,28 @@ export function Pagination({
                 <span className="sm:hidden text-sm px-2">
                     {page} / {totalPages}
                 </span>
+
+                {/* 页码多时提供直接跳页，避免反复点下一页 */}
+                {totalPages > MAX_VISIBLE_PAGES && (
+                    <div className="hidden sm:flex items-center gap-1 ml-1">
+                        <span className="text-xs text-muted-foreground">{t.pagination.jumpTo}</span>
+                        <Input
+                            type="number"
+                            min={1}
+                            max={totalPages}
+                            value={jumpValue}
+                            aria-label={t.pagination.jumpTo}
+                            className="h-8 w-16 px-2 text-center"
+                            onChange={(event) => setJumpValue(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") jumpToPage();
+                            }}
+                        />
+                        <Button variant="outline" size="sm" className="h-8 px-2" onClick={jumpToPage}>
+                            {t.pagination.jumpGo}
+                        </Button>
+                    </div>
+                )}
 
                 {/* 下一页 */}
                 <Button

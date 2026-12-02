@@ -40,9 +40,12 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
     const { timeZone } = useTimeZone();
     const { types: customTypes } = useQuestionTypes();
     const [tagsExpanded, setTagsExpanded] = useState(false);
+    const [imageFailed, setImageFailed] = useState(false);
     const tags = getItemTags(item);
     const hiddenCount = tags.length - VISIBLE_TAGS;
     const status = item.masteryStatus ?? "new";
+    // 卡片缩略图走原图接口，浏览器只加载进入视口的图片；更新时间保证换图后缓存失效
+    const imageUrl = `/api/error-items/${encodeURIComponent(item.id)}/image?v=${new Date(item.updatedAt).getTime()}`;
 
     return (
         <div className="relative animate-in fade-in duration-300">
@@ -76,6 +79,16 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                     </CardHeader>
                     <CardContent>
                         <QuestionSummary text={item.questionText} maxLength={SUMMARY_LENGTH} className="text-sm line-clamp-3" />
+                        {item.hasFigure && !imageFailed && (
+                            <img
+                                src={imageUrl}
+                                alt={t.notebook.figurePreview}
+                                loading="lazy"
+                                decoding="async"
+                                className="mt-2 h-24 w-full rounded-lg bg-muted object-cover"
+                                onError={() => setImageFailed(true)}
+                            />
+                        )}
                         <div className="flex flex-wrap items-center gap-2 mt-3">
                             {item.questionType && (
                                 <Badge variant="outline" className="text-xs bg-background">

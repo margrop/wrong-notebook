@@ -56,7 +56,7 @@ describe('题目配图', () => {
     });
 
     it('文字打印读取每道题的配图比例与显示位置，原图打印仍使用打印页的图片比例', () => {
-        const item = { id: 'q1', createdAt: '2026-11-01T00:00:00Z', questionText: '如图求面积', figureSvg: '<svg viewBox="0 0 200 100"/>', figureScale: 60, figureAlign: 'right', originalImageUrl: '/photo.png' };
+        const item = { id: 'q1', createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-01T00:00:00Z', questionText: '如图求面积', figureSvg: '<svg viewBox="0 0 200 100"/>', figureScale: 60, figureAlign: 'right', originalImageUrl: '/photo.png' };
         const markup = (showQuestionText: boolean) => renderToStaticMarkup(
             <LanguageProvider>
                 <PrintableQuestion item={item} index={0} reserveAnswerSpace={false} options={{ showQuestionText, showOriginalImage: true, showAnswers: false, showAnalysis: false, showTags: false, imageScale: 70 }} />
