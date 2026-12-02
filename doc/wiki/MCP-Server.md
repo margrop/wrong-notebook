@@ -115,6 +115,13 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 | `record_exam_results` | 录入一次逐题试卷结果并触发掌握评估 | `paperId`、`results`（`questionId`、`result`）、`takenAt` |
 | `list_review_candidates` | 按知识点、上次作答结果与题量选到期复习题 | `notebookId`、`tag`、`lastResult`、`page`、`pageSize` |
 | `get_mastery_stats` | 按学科、年级与知识点返回掌握分布与薄弱点 | `notebookId`、`gradeSemester`、`tag`、`range`、`limit` |
+| `add_questions_batch` | 一次新增最多 100 题，逐条复用判重、标签与年级规则 | `notebookId` 或 `subjectName`、`questions`（每题字段同 `add_question`） |
+| `update_questions_batch` | 一次修改最多 100 题；逐题独立事务并返回逐条结果 | `ids`（CUID 或 6 位短 ID）、`source`、`gradeSemester`、`paperLevel`、`knowledgePoints`（`null` 清空）、`questionType`、`difficultyStars`、`mistakeStatus`、`masteryLevel` |
+| `delete_questions_batch` | 一次删除最多 100 题 | `ids` |
+| `move_questions_batch` | 一次把最多 100 题移动到指定错题本，标签保持不变 | `ids`、`subjectId` |
+| `create_import_task` | 创建文字或图片识别导入任务，后台 OCR/解析并入库或等待校对 | `questionText` 或 `imageBase64`、`clientRequestId`、`notebookId`、`referenceNotebookId`、`paperLevel`、`source`、`language`、`mode` |
+| `get_import_task` | 读取导入任务状态、识别结果、错误与已入库题目 | `id` |
+| `retry_import_task` | 重试失败的导入任务；已有识别结果时只重试保存 | `id` |
 
 补充约定：
 
@@ -134,5 +141,7 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 - `record_exam_results` 沿用「录入试卷结果」接口：每题可多次录入，`result` 为 `correct`/`wrong`/`not_attempted`/`null`（`null` 跳过），写入原题的举一反三记录并排入掌握评估；返回 `affectedCount` 与 `affectedIds`。
 - `list_review_candidates` 与 `list_due_reviews` 同口径，可按知识点标签与上次作答结果（`correct`/`wrong`，未作答不算任一）筛选，`pageSize` 即选题题量。
 - `get_mastery_stats` 按错题创建时间范围统计：返回待复习/复习中/已掌握数量与掌握率、学科与年级分布、薄弱知识点排行；筛选支持学科（`notebookId`）、年级学期与知识点标签。
+- `add_questions_batch`、`update_questions_batch`、`delete_questions_batch` 与 `move_questions_batch` 的单次上限均为 100；`update`/`delete`/`move` 的 `ids` 同时接受 CUID 与 6 位短 ID，返回逐条状态与失败清单。批量新增逐题复用 `add_question` 的校验、判重、标签创建与年级/卷别规则；批量修改逐题独立事务，`knowledgePoints` 为 `null` 时清空标签，单条失败不影响其他条目。
+- `create_import_task` 接受题目文字或图片 data URL（JPEG/PNG/WebP，上限约 15MB）：图片任务消耗一次 `analyze` 额度，文字任务消耗一次 `reanswer` 额度，按账号「导入前人工确认」设置自动入库或停在待校对。用 `get_import_task` 轮询状态与结果；`retry_import_task` 只接受失败任务，已有识别结果时只重试保存、不再调用 AI 或计额度。
 
 实现依据：[MCP 路由](https://github.com/margrop/wrong-notebook/blob/main/src/app/api/mcp/route.ts)、[工具注册](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/server.ts)、[数据访问](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/service.ts)。

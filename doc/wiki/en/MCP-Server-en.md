@@ -115,6 +115,13 @@ Change `method` to `tools/list` to list tools. Call a tool:
 | `record_exam_results` | Record one set of per-question exam results and schedule mastery evaluation | `paperId`, `results` (`questionId`, `result`), `takenAt` |
 | `list_review_candidates` | Select due reviews by tag, last result and question count | `notebookId`, `tag`, `lastResult`, `page`, `pageSize` |
 | `get_mastery_stats` | Mastery distribution and weak points by subject, grade and tag | `notebookId`, `gradeSemester`, `tag`, `range`, `limit` |
+| `add_questions_batch` | Add up to 100 questions in one call, reusing duplicate, tag and grade rules per item | `notebookId` or `subjectName`, `questions` (same fields as `add_question`) |
+| `update_questions_batch` | Update up to 100 questions; each item in its own transaction with per-item results | `ids` (CUID or 6-character short ID), `source`, `gradeSemester`, `paperLevel`, `knowledgePoints` (`null` clears), `questionType`, `difficultyStars`, `mistakeStatus`, `masteryLevel` |
+| `delete_questions_batch` | Delete up to 100 questions in one call | `ids` |
+| `move_questions_batch` | Move up to 100 questions to a target notebook, keeping tags | `ids`, `subjectId` |
+| `create_import_task` | Create a text or image OCR/analysis import task that saves or waits for review | `questionText` or `imageBase64`, `clientRequestId`, `notebookId`, `referenceNotebookId`, `paperLevel`, `source`, `language`, `mode` |
+| `get_import_task` | Read import task status, recognized result, error and saved question | `id` |
+| `retry_import_task` | Retry a failed import task; only saving is retried when a result exists | `id` |
 
 Notes:
 
@@ -134,5 +141,7 @@ Notes:
 - `record_exam_results` follows the exam results API: a question may be recorded multiple times, `result` is `correct`/`wrong`/`not_attempted`/`null` (`null` skips), each result is written to the source question's practice history and schedules mastery evaluation; it returns `affectedCount` and `affectedIds`.
 - `list_review_candidates` shares the `list_due_reviews` criteria and filters by knowledge tag and last attempt result (`correct`/`wrong`; unattempted questions match neither), while `pageSize` is the number of questions to pick.
 - `get_mastery_stats` uses the question creation time range: it returns new/reviewing/mastered counts and mastery rate, subject and grade distributions, and ranked weak tags, filtered by notebook, grade semester and knowledge tag.
+- `add_questions_batch`, `update_questions_batch`, `delete_questions_batch` and `move_questions_batch` each cap at 100 items; `update`/`delete`/`move` accept CUIDs and 6-character short IDs and return per-item status and failure lists. Batch add reuses `add_question` validation, duplicate detection, tag creation and grade/paper-group rules per item; batch update runs each item in its own transaction, `knowledgePoints: null` clears tags, and one failure does not stop the others.
+- `create_import_task` accepts question text or an image data URL (JPEG/PNG/WebP, up to about 15MB): an image task consumes one `analyze` quota and a text task one `reanswer` quota; it saves directly or waits for review according to the account's confirm-before-import setting. Poll with `get_import_task`; `retry_import_task` only accepts failed tasks and retries saving without another AI call when a recognized result exists.
 
 Implementation: [MCP route](https://github.com/margrop/wrong-notebook/blob/main/src/app/api/mcp/route.ts), [tool registration](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/server.ts), [data access](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/service.ts).
