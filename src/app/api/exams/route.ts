@@ -139,6 +139,8 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             pickRule,
             requireQuestionText: mode === 'original',
             source,
+            // 真题库按难度星级筛选仅在举一反三模式生效；原题直出不按难度限制
+            difficulty: mode === 'generate' ? difficulty : undefined,
             lastResult,
             balanceByTag,
             questionIds: parsed.data.questionIds,
@@ -159,6 +161,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             requestedCount,
             subjectIdsJson: JSON.stringify(notebooks.map((notebook) => notebook.id)),
             tagNamesJson: tagNames && tagNames.length > 0 ? JSON.stringify(tagNames) : null,
+            sourceKey: source,
             sources: selectedSources,
             language,
         });

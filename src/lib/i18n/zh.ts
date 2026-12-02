@@ -1897,6 +1897,16 @@ export const zh = {
                 original: "原题",
             },
             originalHint: "直接使用原题，不消耗 AI 额度。",
+            sourceTypeLabel: "题目来源",
+            sources: {
+                "error-items": "错题本",
+                "question-bank": "真题库",
+            },
+            sourceHints: {
+                "error-items": "从所选错题本按范围、知识点、卷别、题型与抽题规则选题。",
+                "question-bank": "从全站共享真题库按所选错题本的学段与学科选题；知识点、题型与难度可进一步筛选。真题库没有掌握度与作答记录，范围与上次作答结果不适用。",
+            },
+            noBankSource: "真题库里没有符合条件的题目。",
             createOriginal: "创建原题试卷",
             list: "我的试卷",
             empty: "还没有试卷。",

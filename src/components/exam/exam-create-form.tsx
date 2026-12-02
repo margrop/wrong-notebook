@@ -21,6 +21,7 @@ import {
     EXAM_FORM_LAST_RESULTS as LAST_RESULTS,
     EXAM_FORM_PREFERENCES_STORAGE_KEY,
     EXAM_FORM_SCOPES as SCOPES,
+    EXAM_FORM_SOURCES as SOURCES,
     parseExamFormPreferences,
     serializeExamFormPreferences,
 } from "@/lib/exam/exam-form-preferences";
@@ -59,7 +60,7 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
     const [questionTypes, setQuestionTypes] = useState<string[]>([]);
     // 出题方式、范围、题数、难度、抽题规则记住上次的选择
     const [preferences, savePreferences] = useStoredValue(EXAM_FORM_PREFERENCES_STORAGE_KEY, parseExamFormPreferences, serializeExamFormPreferences);
-    const { scope, pickRule, count, difficulty, mode, lastResult, balanceByTag } = preferences;
+    const { source, scope, pickRule, count, difficulty, mode, lastResult, balanceByTag } = preferences;
     const updatePreferences = (patch: Partial<ExamFormPreferences>) => savePreferences({ ...preferences, ...patch });
     const [title, setTitle] = useState("");
     const [questionIdsText, setQuestionIdsText] = useState("");
@@ -103,7 +104,8 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
             const questionIds = splitQuestionIdInput(questionIdsText);
             const paper = await apiClient.post<CreateExamResponse>("/api/exams", {
                 subjectIds,
-                questionIds: questionIds.length > 0 ? questionIds : undefined,
+                source,
+                questionIds: questionIds.length > 0 && source === "error-items" ? questionIds : undefined,
                 tagNames,
                 paperLevelIds: paperLevelIds.length > 0 ? paperLevelIds : undefined,
                 questionTypes: questionTypes.length > 0
@@ -134,7 +136,9 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
             router.push(`/exams/${paper.id}`);
         } catch (err) {
             const message = (err as { data?: { message?: string } })?.data?.message;
-            setError(message === "NO_SOURCE_ITEMS" ? t.exam.noSource : t.common.messages?.saveFailed || "Failed");
+            setError(message === "NO_SOURCE_ITEMS"
+                ? (source === "question-bank" ? t.exam.noBankSource : t.exam.noSource)
+                : t.common.messages?.saveFailed || "Failed");
             setSubmitting(false);
         }
     };
@@ -173,11 +177,28 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                     </div>
 
                     <div className="space-y-2">
+                        <Label>{t.exam.sourceTypeLabel}</Label>
+                        <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:max-w-sm">
+                            {SOURCES.map((value) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() => updatePreferences({ source: value })}
+                                    className={`rounded px-2 py-1.5 text-sm transition-colors ${source === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
+                                >
+                                    {t.exam.sources[value]}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t.exam.sourceHints[source]}</p>
+                    </div>
+
+                    <div className="space-y-2">
                         <Label>{t.exam.tags}</Label>
                         <TagInput value={tagNames} onChange={setTagNames} placeholder={t.exam.tagsPlaceholder} />
                     </div>
 
-                    {!groupsLoading && paperGroups.filter((g) => g.isActive).length > 0 && (
+                    {source === "error-items" && !groupsLoading && paperGroups.filter((g) => g.isActive).length > 0 && (
                         <div className="space-y-2">
                             <Label>{t.filter.paperLevel}</Label>
                             <div className="flex flex-wrap gap-2">
@@ -234,21 +255,23 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                     <ExamModeToggle value={mode} onChange={(value) => updatePreferences({ mode: value })} />
 
                     <div className={`grid gap-4 ${mode === "generate" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-                        <div className="space-y-2">
-                            <Label>{t.exam.scope}</Label>
-                            <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
-                                {SCOPES.map((value) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => updatePreferences({ scope: value })}
-                                        className={`rounded px-2 py-1.5 text-sm transition-colors ${scope === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
-                                    >
-                                        {t.exam.scopes[value]}
-                                    </button>
-                                ))}
+                        {source === "error-items" && (
+                            <div className="space-y-2">
+                                <Label>{t.exam.scope}</Label>
+                                <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
+                                    {SCOPES.map((value) => (
+                                        <button
+                                            key={value}
+                                            type="button"
+                                            onClick={() => updatePreferences({ scope: value })}
+                                            className={`rounded px-2 py-1.5 text-sm transition-colors ${scope === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
+                                        >
+                                            {t.exam.scopes[value]}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
                         <div className="space-y-2">
                             <Label htmlFor="exam-count">{t.exam.count}</Label>
                             <Input
@@ -277,16 +300,18 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                         )}
                     </div>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="exam-question-ids">{t.exam.questionIds}</Label>
-                        <Input
-                            id="exam-question-ids"
-                            value={questionIdsText}
-                            onChange={(e) => setQuestionIdsText(e.target.value)}
-                            placeholder={t.exam.questionIdsPlaceholder}
-                        />
-                        <p className="text-xs text-muted-foreground">{t.exam.questionIdsHint}</p>
-                    </div>
+                    {source === "error-items" && (
+                        <div className="space-y-2">
+                            <Label htmlFor="exam-question-ids">{t.exam.questionIds}</Label>
+                            <Input
+                                id="exam-question-ids"
+                                value={questionIdsText}
+                                onChange={(e) => setQuestionIdsText(e.target.value)}
+                                placeholder={t.exam.questionIdsPlaceholder}
+                            />
+                            <p className="text-xs text-muted-foreground">{t.exam.questionIdsHint}</p>
+                        </div>
+                    )}
 
                     <div className="space-y-2">
                         <Label>{t.exam.pickRule}</Label>
@@ -305,22 +330,24 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                         <p className="text-xs text-muted-foreground">{t.exam.pickRuleHints[pickRule]}</p>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label>{t.exam.lastResult}</Label>
-                        <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1 sm:max-w-sm">
-                            {LAST_RESULTS.map((value) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    onClick={() => updatePreferences({ lastResult: value })}
-                                    className={`rounded px-2 py-1.5 text-sm transition-colors ${lastResult === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
-                                >
-                                    {t.exam.lastResults[value]}
-                                </button>
-                            ))}
+                    {source === "error-items" && (
+                        <div className="space-y-2">
+                            <Label>{t.exam.lastResult}</Label>
+                            <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1 sm:max-w-sm">
+                                {LAST_RESULTS.map((value) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        onClick={() => updatePreferences({ lastResult: value })}
+                                        className={`rounded px-2 py-1.5 text-sm transition-colors ${lastResult === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
+                                    >
+                                        {t.exam.lastResults[value]}
+                                    </button>
+                                ))}
+                            </div>
+                            <p className="text-xs text-muted-foreground">{t.exam.lastResultHint}</p>
                         </div>
-                        <p className="text-xs text-muted-foreground">{t.exam.lastResultHint}</p>
-                    </div>
+                    )}
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between gap-4">

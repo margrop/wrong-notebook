@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 22;
+export const BACKUP_VERSION = 23;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -212,6 +212,8 @@ export interface BackupExamQuestion {
     id: string;
     order: number;
     errorItemId: string | null;
+    /** version 23 起导出；真题库来源题目 ID 快照，旧版备份缺省为 null */
+    bankQuestionId?: string | null;
     sourceShortId: string;
     status: string;
     questionText: string | null;

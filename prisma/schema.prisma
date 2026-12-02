@@ -347,6 +347,7 @@ model ExamQuestion {
   order         Int
   errorItemId   String?
   errorItem     ErrorItem? @relation(fields: [errorItemId], references: [id], onDelete: SetNull)
+  bankQuestionId String?  // 真题库来源题目 ID 快照；无外键，题库删除后试卷仍保留题目快照
   sourceShortId String     // 来源题目短 ID 快照，原题删除后仍保留
   status        String     @default("pending") // pending | ready | failed
   questionText  String?
