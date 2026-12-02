@@ -95,6 +95,6 @@
   },
   "overrides": {
     "katex": "$katex",
-    "minimatch": "^11.0.3"
+    "minimatch": "^11.0.10"
   }
 }
