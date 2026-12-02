@@ -110,6 +110,11 @@ Change `method` to `tools/list` to list tools. Call a tool:
 | `generate_variant` | Generate one variant question synchronously and store it as the latest practice | `errorItemId` (CUID or 6-character short ID), `language`, `difficulty`, `source` (`ai`/`bank`/`bankVariant`), `bankId` |
 | `get_variant` | Read the latest generated variant of an error question | `errorItemId` (CUID or 6-character short ID) |
 | `grade_answer` | Grade a student answer with AI | `practiceQuestionId` or `errorItemId` (CUID or 6-character short ID), `userAnswer`, `language` |
+| `create_exam` | Create an exam paper from source snapshots or AI variants, optionally A/B parallel | `subjectIds`, `scope`, `count`, `mode`, `difficulty`, `tagNames`, `paperLevelIds`, `questionTypes`, `lastResult`, `pickRule`, `questionIds`, `parallel`, `title`, `source`, `language` |
+| `get_exam` | Read paper questions, source snapshots and grading progress | `id` |
+| `record_exam_results` | Record one set of per-question exam results and schedule mastery evaluation | `paperId`, `results` (`questionId`, `result`), `takenAt` |
+| `list_review_candidates` | Select due reviews by tag, last result and question count | `notebookId`, `tag`, `lastResult`, `page`, `pageSize` |
+| `get_mastery_stats` | Mastery distribution and weak points by subject, grade and tag | `notebookId`, `gradeSemester`, `tag`, `range`, `limit` |
 
 Notes:
 
@@ -124,5 +129,10 @@ Notes:
 - `get_variant` is read-only and returns `{ practice: LastPractice | null }` with question text, answer, analysis, subject, difficulty, source and generation time.
 - `record_practice_result` follows the Record Practice Result API: `practiceQuestionId` fills question fields first and is ownership-checked; `source=review` with `result=correct` marks the item mastered immediately, otherwise a background mastery evaluation is scheduled. An attempt time can be set with an offset-bearing `takenAt`.
 - `grade_answer` prefers the stored question and answer of `practiceQuestionId`; otherwise it reads the latest variant of the `errorItemId` question. The client-sent answer is graded, not trusted as the standard answer.
+- `create_exam` reuses the web exam selection and creation rules: `mode=original` copies source snapshots without quota; `mode=generate` (default) consumes one `exam` quota per paper and generates variants in the background. `parallel=true` creates disjoint A/B papers; when the B-paper quota runs out, the A paper is kept and `PARALLEL_B_QUOTA_EXCEEDED` is returned. Source shortage, unknown source, invalid paper level and missing difficulty return `NO_SOURCE_ITEMS`, `INVALID_SOURCE`, `INVALID_PAPER_LEVEL` and `DIFFICULTY_REQUIRED`.
+- `get_exam` returns questions, source-number snapshots, recorded attempts and `gradedCount`/`totalCount` progress; a paper still generating after a server restart resumes its background task on read.
+- `record_exam_results` follows the exam results API: a question may be recorded multiple times, `result` is `correct`/`wrong`/`not_attempted`/`null` (`null` skips), each result is written to the source question's practice history and schedules mastery evaluation; it returns `affectedCount` and `affectedIds`.
+- `list_review_candidates` shares the `list_due_reviews` criteria and filters by knowledge tag and last attempt result (`correct`/`wrong`; unattempted questions match neither), while `pageSize` is the number of questions to pick.
+- `get_mastery_stats` uses the question creation time range: it returns new/reviewing/mastered counts and mastery rate, subject and grade distributions, and ranked weak tags, filtered by notebook, grade semester and knowledge tag.
 
 Implementation: [MCP route](https://github.com/margrop/wrong-notebook/blob/main/src/app/api/mcp/route.ts), [tool registration](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/server.ts), [data access](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/service.ts).

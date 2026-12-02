@@ -15,8 +15,11 @@ import { isQuestionTypeKey } from "@/lib/question/question-type";
 import { MAX_FIGURE_SVG_LENGTH } from "@/lib/figure-svg";
 import {
     addQuestion,
+    createExam,
     createNotebook,
     generateVariant,
+    getExam,
+    getMasteryStats,
     getQuestion,
     getVariant,
     getWeakTags,
@@ -25,8 +28,16 @@ import {
     listNotebooks,
     listQuestions,
     listTags,
+    recordExamResultsForUser,
     recordPracticeResult,
 } from "@/lib/mcp/service";
+import {
+    EXAM_LAST_RESULTS,
+    EXAM_MODES,
+    EXAM_PICK_RULES,
+    EXAM_SCOPES,
+    MAX_EXAM_QUESTIONS,
+} from "@/lib/exam/exam";
 
 /** 把工具结果序列化为 MCP 文本内容；客户端按 JSON 解析 */
 function jsonResult(value: unknown): CallToolResult {
@@ -281,6 +292,97 @@ export function createMcpServer(user: User): McpServer {
             },
         },
         async (args) => jsonResult(await gradeAnswer(user, args)),
+    );
+
+    server.registerTool(
+        "create_exam",
+        {
+            title: "Create exam paper",
+            description: "Create an exam paper from owned notebooks by scope, tags, paper level, question types, last result or explicit question ids. mode=original copies source questions without AI quota; mode=generate (default) consumes one exam AI quota per paper and generates variants in the background. parallel=true creates A/B papers with disjoint questions. Returns JSON with papers, requestedCount and error codes NO_SOURCE_ITEMS / INVALID_SOURCE / INVALID_PAPER_LEVEL / DIFFICULTY_REQUIRED / AI quota codes / PARALLEL_B_QUOTA_EXCEEDED.",
+            inputSchema: {
+                subjectIds: z.array(z.string().min(1)).min(1).max(50).describe("Owned notebook ids"),
+                tagNames: z.array(z.string().trim().min(1)).max(50).optional().describe("Knowledge tag names; all selected tags must match"),
+                paperLevelIds: z.array(z.string().min(1)).max(20).optional().describe("Paper level group ids"),
+                questionTypes: z.array(z.string()).max(20).optional().describe("Question type keys; 'none' matches unset types"),
+                scope: z.enum(EXAM_SCOPES).default("unmastered").describe("unmastered, mastered or all"),
+                count: z.number().int().min(1).max(MAX_EXAM_QUESTIONS).default(10).describe("Requested question count; ignored when questionIds is provided"),
+                pickRule: z.enum(EXAM_PICK_RULES).optional().describe("least_practiced (default) or random"),
+                lastResult: z.enum(EXAM_LAST_RESULTS).optional().describe("any (default), correct or wrong by last attempt"),
+                balanceByTag: z.boolean().optional().describe("Balance question count across selected tags"),
+                difficulty: z.enum(DIFFICULTIES).optional().describe("Required for mode=generate"),
+                mode: z.enum(EXAM_MODES).default("generate").describe("generate (AI variants, default) or original (source snapshots)"),
+                title: z.string().trim().max(100).optional(),
+                language: z.enum(["zh", "en"]).optional(),
+                source: z.string().trim().min(1).max(50).optional().describe("Exam source key; defaults to error-items"),
+                questionIds: z.array(z.string().trim().min(1)).min(1).max(MAX_EXAM_QUESTIONS).optional().describe("Explicit seqNo / 6-character shortId / CUID list in output order"),
+                parallel: z.boolean().optional().describe("Create A/B papers with disjoint questions"),
+            },
+        },
+        async (args) => jsonResult(await createExam(user, args)),
+    );
+
+    server.registerTool(
+        "get_exam",
+        {
+            title: "Get exam paper",
+            description: "Get one exam paper with its questions, source snapshots, scores, recorded attempts and graded progress (gradedCount / totalCount). Resumes interrupted background generation when the paper is still generating. Returns JSON.",
+            inputSchema: {
+                id: z.string().min(1).describe("Exam paper id"),
+            },
+            annotations: { readOnlyHint: true },
+        },
+        async (args) => jsonResult(await getExam(user.id, args)),
+    );
+
+    server.registerTool(
+        "record_exam_results",
+        {
+            title: "Record exam results",
+            description: "Record one set of per-question results for an owned exam paper. Each result creates a practice record on the source error question and schedules mastery evaluation; a question may be recorded multiple times. result: correct, wrong, not_attempted or null (null skips). Returns JSON with affectedCount and affectedIds.",
+            inputSchema: {
+                paperId: z.string().min(1).describe("Owned exam paper id"),
+                takenAt: z.string().datetime({ offset: true }).optional().describe("Attempt time with offset"),
+                results: z.array(z.object({
+                    questionId: z.string().min(1).describe("Exam question id from get_exam"),
+                    result: z.enum(PRACTICE_RESULTS as ['correct', 'wrong', 'not_attempted']).nullable(),
+                })).min(1).max(100),
+            },
+        },
+        async (args) => jsonResult(await recordExamResultsForUser(user, args)),
+    );
+
+    server.registerTool(
+        "list_review_candidates",
+        {
+            title: "List review candidates",
+            description: "List questions due for review today, optionally filtered by notebook, knowledge tag and last attempt result. pageSize selects the question count. Returns JSON with reviewStage and nextReviewAt.",
+            inputSchema: {
+                notebookId: z.string().optional(),
+                tag: z.string().trim().min(1).optional().describe("Exact knowledge tag name"),
+                lastResult: z.enum(EXAM_LAST_RESULTS).optional().describe("any (default), correct or wrong by last attempt"),
+                page: z.number().int().min(1).optional(),
+                pageSize: z.number().int().min(1).max(1000).optional(),
+            },
+            annotations: { readOnlyHint: true },
+        },
+        async (args) => jsonResult(await listDueReviews(user.id, args)),
+    );
+
+    server.registerTool(
+        "get_mastery_stats",
+        {
+            title: "Get mastery stats",
+            description: "Get mastery distribution and weak knowledge points by notebook, grade semester, knowledge tag and creation time range. Returns totals (new/reviewing/mastered), subject and grade distributions, and ranked weak tags.",
+            inputSchema: {
+                notebookId: z.string().optional().describe("Owned notebook id"),
+                gradeSemester: z.string().trim().min(1).optional().describe("Exact grade/semester, e.g. 七年级上"),
+                tag: z.string().trim().min(1).optional().describe("Exact knowledge tag name"),
+                range: z.enum(["7d", "30d", "6m", "all"]).optional().describe("Question creation time range; defaults to 30d"),
+                limit: z.number().int().min(1).max(50).optional().describe("Weak tag limit; defaults to 10"),
+            },
+            annotations: { readOnlyHint: true },
+        },
+        async (args) => jsonResult(await getMasteryStats(user.id, args)),
     );
 
     return server;

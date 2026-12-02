@@ -195,6 +195,11 @@ describe('MCP 服务', () => {
             'generate_variant',
             'get_variant',
             'grade_answer',
+            'create_exam',
+            'get_exam',
+            'record_exam_results',
+            'list_review_candidates',
+            'get_mastery_stats',
         ]));
     });
 
@@ -536,6 +541,133 @@ describe('MCP 服务', () => {
         expect(response.result?.isError).toBe(true);
         expect(response.result?.content[0].text).toContain('Practice question not found');
         expect(mocks.consumeAiQuota).not.toHaveBeenCalled();
+    });
+
+    it('create_exam → get_exam → record_exam_results 原题直出闭环', async () => {
+        const itemId = await addErrorItem('计算 3+4');
+        const created = await callTool('create_exam', {
+            subjectIds: ['math'],
+            mode: 'original',
+            questionIds: [itemId],
+            title: 'MCP 原题卷',
+        });
+        expect(created.result?.isError).toBeFalsy();
+        const createdData = toolJson(created.result!) as {
+            papers: { id: string; title: string; questionCount: number }[];
+            requestedCount: number;
+        };
+        expect(createdData.requestedCount).toBe(1);
+        expect(createdData.papers).toHaveLength(1);
+        expect(createdData.papers[0]).toEqual(expect.objectContaining({ title: 'MCP 原题卷', questionCount: 1 }));
+        expect(mocks.consumeAiQuota).not.toHaveBeenCalled();
+
+        const detail = await callTool('get_exam', { id: createdData.papers[0].id });
+        expect(detail.result?.isError).toBeFalsy();
+        const detailData = toolJson(detail.result!) as {
+            paper: { title: string; status: string };
+            questions: { id: string; questionText: string; status: string }[];
+            gradedCount: number;
+            totalCount: number;
+        };
+        expect(detailData.paper.title).toBe('MCP 原题卷');
+        expect(detailData.paper.status).toBe('ready');
+        expect(detailData.totalCount).toBe(1);
+        expect(detailData.gradedCount).toBe(0);
+        expect(detailData.questions[0].questionText).toBe('计算 3+4');
+        const questionId = detailData.questions[0].id;
+
+        const recorded = await callTool('record_exam_results', {
+            paperId: createdData.papers[0].id,
+            results: [{ questionId, result: 'wrong' }],
+        });
+        expect(recorded.result?.isError).toBeFalsy();
+        expect(toolJson(recorded.result!)).toEqual(expect.objectContaining({ affectedCount: 1 }));
+        expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith([itemId]);
+        const practice = await database.practiceRecord.findFirst({ where: { examQuestionId: questionId } });
+        expect(practice?.result).toBe('wrong');
+        expect(practice?.errorItemId).toBe(itemId);
+
+        const after = await callTool('get_exam', { id: createdData.papers[0].id });
+        const afterData = toolJson(after.result!) as { gradedCount: number; totalCount: number };
+        expect(afterData.gradedCount).toBe(1);
+        expect(afterData.totalCount).toBe(1);
+    });
+
+    it('create_exam 平行卷生成互不重复的 A/B 卷', async () => {
+        await addErrorItem('题 A');
+        await addErrorItem('题 B');
+        const response = await callTool('create_exam', {
+            subjectIds: ['math'],
+            mode: 'original',
+            count: 1,
+            parallel: true,
+        });
+        expect(response.result?.isError).toBeFalsy();
+        const data = toolJson(response.result!) as { papers: { id: string; questionCount: number }[]; warning?: string };
+        expect(data.papers).toHaveLength(2);
+        expect(data.papers[0].id).not.toBe(data.papers[1].id);
+        expect(data.papers.every((paper) => paper.questionCount === 1)).toBe(true);
+        expect(mocks.consumeAiQuota).not.toHaveBeenCalled();
+    });
+
+    it('create_exam 举一反三额度拒绝返回含 code 的工具错误', async () => {
+        await addErrorItem();
+        mocks.consumeAiQuota.mockResolvedValue(createErrorResponse('AI quota exhausted', 429, 'AI_QUOTA_INSUFFICIENT'));
+
+        const response = await callTool('create_exam', {
+            subjectIds: ['math'],
+            mode: 'generate',
+            difficulty: 'medium',
+            count: 1,
+        });
+        expect(response.result?.isError).toBe(true);
+        expect(response.result?.content[0].text).toContain('AI_QUOTA_INSUFFICIENT');
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'exam');
+    });
+
+    it('list_review_candidates 按上次作答结果筛选到期错题', async () => {
+        const wrongItem = await addErrorItem('到期错题');
+        const correctItem = await addErrorItem('到期对题');
+        const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+        await callTool('record_practice_result', {
+            errorItemId: wrongItem,
+            result: 'wrong',
+            source: 'review',
+            takenAt: threeDaysAgo,
+        });
+        await callTool('record_practice_result', {
+            errorItemId: correctItem,
+            result: 'correct',
+            source: 'review',
+            takenAt: threeDaysAgo,
+        });
+
+        const wrongOnly = await callTool('list_review_candidates', { lastResult: 'wrong' });
+        const wrongData = toolJson(wrongOnly.result!) as { items: { id: string }[] };
+        expect(wrongData.items.map((item) => item.id)).toContain(wrongItem);
+        expect(wrongData.items.map((item) => item.id)).not.toContain(correctItem);
+
+        const tagged = await callTool('list_review_candidates', { tag: '一元一次方程', lastResult: 'wrong' });
+        const taggedData = toolJson(tagged.result!) as { items: { tags: { name: string }[] }[] };
+        expect(taggedData.items.every((item) => item.tags.some((tag) => tag.name === '一元一次方程'))).toBe(true);
+    });
+
+    it('get_mastery_stats 返回掌握分布与薄弱知识点', async () => {
+        await addErrorItem('统计用错题');
+        const response = await callTool('get_mastery_stats', {
+            notebookId: 'math',
+            gradeSemester: '七年级上',
+            range: 'all',
+        });
+        expect(response.result?.isError).toBeFalsy();
+        const data = toolJson(response.result!) as {
+            totals: { total: number; new: number; reviewing: number; mastered: number };
+            gradeDistribution: { gradeSemester: string | null; count: number }[];
+            weakTags: { tag: string }[];
+        };
+        expect(data.totals).toEqual(expect.objectContaining({ total: 1, new: 1, reviewing: 0, mastered: 0 }));
+        expect(data.gradeDistribution).toEqual([expect.objectContaining({ gradeSemester: '七年级上', count: 1 })]);
+        expect(data.weakTags.map((tag) => tag.tag)).toContain('一元一次方程');
     });
 
     it('未知工具返回 isError', async () => {

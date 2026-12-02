@@ -110,6 +110,11 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 | `generate_variant` | 为错题同步生成一道变式题并暂存为最近一次练习 | `errorItemId`（CUID 或 6 位短 ID）、`language`、`difficulty`、`source`（`ai`/`bank`/`bankVariant`）、`bankId` |
 | `get_variant` | 读取错题最近一次生成的变式题 | `errorItemId`（CUID 或 6 位短 ID） |
 | `grade_answer` | 用 AI 判定学生作答是否正确 | `practiceQuestionId` 或 `errorItemId`（CUID 或 6 位短 ID）、`userAnswer`、`language` |
+| `create_exam` | 按条件组卷（原题直出或举一反三），可生成 A/B 平行卷 | `subjectIds`、`scope`、`count`、`mode`、`difficulty`、`tagNames`、`paperLevelIds`、`questionTypes`、`lastResult`、`pickRule`、`questionIds`、`parallel`、`title`、`source`、`language` |
+| `get_exam` | 读取试卷题目、来源快照与批改进度 | `id` |
+| `record_exam_results` | 录入一次逐题试卷结果并触发掌握评估 | `paperId`、`results`（`questionId`、`result`）、`takenAt` |
+| `list_review_candidates` | 按知识点、上次作答结果与题量选到期复习题 | `notebookId`、`tag`、`lastResult`、`page`、`pageSize` |
+| `get_mastery_stats` | 按学科、年级与知识点返回掌握分布与薄弱点 | `notebookId`、`gradeSemester`、`tag`、`range`、`limit` |
 
 补充约定：
 
@@ -124,5 +129,10 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 - `get_variant` 只读，返回 `{ practice: LastPractice | null }`；`practice` 含题干、答案、解析、学科、难度、来源与生成时间。
 - `record_practice_result` 沿用「记录练习结果」接口：`practiceQuestionId` 优先补齐题目字段并校验归属；`source=review` 且 `result=correct` 时直接把错题标记为已掌握，其他情况排入后台掌握评估。作答时间可用带时区偏移的 `takenAt`。
 - `grade_answer` 优先读取 `practiceQuestionId` 的已存题目与答案，否则读取 `errorItemId` 错题的最近一次变式题；客户端传入的答案不参与对照。
+- `create_exam` 复用 Web 端选题来源与组卷规则：`mode=original` 直接复制原题快照，不消耗额度；`mode=generate`（默认）每卷消耗一次 `exam` 额度并在后台生成变式题。`parallel=true` 生成 A/B 两卷且题目互不重复；B 卷额度不足时保留 A 卷并返回 `PARALLEL_B_QUOTA_EXCEEDED`。源题不足、来源非法、卷别非法、缺少难度分别返回 `NO_SOURCE_ITEMS`、`INVALID_SOURCE`、`INVALID_PAPER_LEVEL`、`DIFFICULTY_REQUIRED`。
+- `get_exam` 返回题目、来源编号快照、已录入作答与 `gradedCount`/`totalCount` 批改进度；试卷仍在生成且本进程已中断时会自动续上后台任务。
+- `record_exam_results` 沿用「录入试卷结果」接口：每题可多次录入，`result` 为 `correct`/`wrong`/`not_attempted`/`null`（`null` 跳过），写入原题的举一反三记录并排入掌握评估；返回 `affectedCount` 与 `affectedIds`。
+- `list_review_candidates` 与 `list_due_reviews` 同口径，可按知识点标签与上次作答结果（`correct`/`wrong`，未作答不算任一）筛选，`pageSize` 即选题题量。
+- `get_mastery_stats` 按错题创建时间范围统计：返回待复习/复习中/已掌握数量与掌握率、学科与年级分布、薄弱知识点排行；筛选支持学科（`notebookId`）、年级学期与知识点标签。
 
 实现依据：[MCP 路由](https://github.com/margrop/wrong-notebook/blob/main/src/app/api/mcp/route.ts)、[工具注册](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/server.ts)、[数据访问](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/service.ts)。
