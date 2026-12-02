@@ -95,6 +95,7 @@ export interface NormalizedErrorItem {
     figureSource: "svg" | "image" | "upload";
     figureScale: number;
     figureAlign: ReturnType<typeof normalizeFigureAlign>;
+    analysisFigureSvg: string | null;
     answerSpacePx: number | null;
     geogebraCommands: string | null;
     svgAnimation: string | null;
@@ -168,6 +169,7 @@ function normalizeErrorItem(item: ImportedBackupErrorItem): NormalizedErrorItem 
     const figureSvg = sanitizeFigureSvg(item.figureSvg);
     const figureImage = sanitizeFigureImage(item.figureImage);
     const figureUploadImage = sanitizeUploadedFigureImage(item.figureUploadImage);
+    const analysisFigureSvg = sanitizeFigureSvg(item.analysisFigureSvg);
     return {
         raw: item,
         masteryProbability,
@@ -181,6 +183,7 @@ function normalizeErrorItem(item: ImportedBackupErrorItem): NormalizedErrorItem 
         figureSource: normalizeFigureSource(item.figureSource, { svg: figureSvg, image: figureImage, upload: figureUploadImage }),
         figureScale: normalizeFigureScale(item.figureScale),
         figureAlign: normalizeFigureAlign(item.figureAlign),
+        analysisFigureSvg,
         answerSpacePx: normalizeCustomAnswerSpacePx(item.answerSpacePx),
         geogebraCommands: typeof item.geogebraCommands === 'string' && item.geogebraCommands ? item.geogebraCommands : null,
         svgAnimation: sanitizeSvgAnimation(item.svgAnimation),

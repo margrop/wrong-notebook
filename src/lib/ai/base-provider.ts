@@ -4,7 +4,7 @@ import type { AIService, GradeLevel, ParsedQuestion, DifficultyLevel, ReanswerQu
 import type { LatexFixInput, LatexFixResult } from './latex-fix';
 import type { QuestionSplitInput, QuestionSplitResult } from './question-split';
 import type { TextFixInput, TextFixResult } from './text-fix';
-import { generateGradeRecognitionRequest, generateAnalyzeRequest, generateSimilarQuestionRequest, generateReanswerRequest, generateGeogebraRequest, generateMasteryRequest, generateGradingRequest, generateTagSuggestRequest, generateFigureRequest, generateFigureFixRequest, generateFigureReviewRequest, generateSvgAnimationRequest, generateSvgNarrationRequest, generateLatexFixRequest, generateQuestionSplitRequest, generateTextFixRequest } from './prompt-requests';
+import { generateGradeRecognitionRequest, generateAnalyzeRequest, generateSimilarQuestionRequest, generateReanswerRequest, generateGeogebraRequest, generateMasteryRequest, generateGradingRequest, generateTagSuggestRequest, generateFigureRequest, generateFigureFixRequest, generateFigureReviewRequest, generateAnalysisFigureRequest, generateSvgAnimationRequest, generateSvgNarrationRequest, generateLatexFixRequest, generateQuestionSplitRequest, generateTextFixRequest } from './prompt-requests';
 import { parseNarration, sanitizeSvgAnimation } from '../svg-animation';
 import type { NarrationSegment } from '../svg-animation';
 import { parseLatexFix } from './latex-fix';
@@ -395,6 +395,29 @@ export abstract class BaseAIProvider implements AIService {
             return await this.drawFigure(imageBase64, mimeType, questionText, { deadlineAt: flowDeadline(Date.now()) });
         } catch (error) {
             logger.error({ error, stack: error instanceof Error ? error.stack : undefined }, 'Error during figure SVG generation');
+            this.handleError(error);
+            throw error;
+        }
+    }
+
+    /** 为解析绘制配图：模型判断解析无需图说明时返回空配图 */
+    async generateAnalysisFigure(questionText: string, analysis: string, figureSvg?: string | null): Promise<FigureResult> {
+        const prompt = generateAnalysisFigureRequest(questionText, analysis, figureSvg);
+        try {
+            const text = await this.run({
+                task: 'figure',
+                system: prompt.system,
+                user: prompt.user,
+                deadlineAt: flowDeadline(Date.now()),
+            });
+            logger.debug({ rawResponse: text }, 'Analysis figure AI raw response');
+            const hasFigure = extractTag(text, 'analysis_has_figure')?.trim().toLowerCase() === 'true';
+            const svg = sanitizeFigureSvg(extractTag(text, 'analysis_figure_svg'));
+            if (!hasFigure || !svg) return { hasFigure: false, figureSvg: null };
+            const valid = await this.ensureValidFigureSvg(svg, flowDeadline(Date.now()));
+            return { hasFigure: !!valid, figureSvg: valid };
+        } catch (error) {
+            logger.error({ error, stack: error instanceof Error ? error.stack : undefined }, 'Error during analysis figure SVG generation');
             this.handleError(error);
             throw error;
         }

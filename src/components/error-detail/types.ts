@@ -13,6 +13,7 @@ export interface ErrorItemDetail {
     questionText: string;
     answerText: string;
     analysis: string;
+    analysisFigureSvg?: string | null;
     wrongAnswerText?: string | null;
     mistakeAnalysis?: string | null;
     mistakeStatus?: string | null;

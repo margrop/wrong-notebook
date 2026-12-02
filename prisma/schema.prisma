@@ -185,6 +185,7 @@ model ErrorItem {
   questionText     String? // Parsed question
   answerText       String? // AI provided answer
   analysis         String? // AI analysis/explanation
+  analysisFigureSvg String? // AI 为解析生成的配图（SVG，已净化）：辅助线、几何构造、函数图像等
   wrongAnswerText  String? // Student's wrong answer/work if visible
   mistakeAnalysis  String? // Analysis of why the wrong answer happened
   mistakeStatus    String? // not_attempted, wrong_attempt, unknown

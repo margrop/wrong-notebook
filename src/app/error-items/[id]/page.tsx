@@ -13,8 +13,10 @@ import { QuestionCard } from "@/components/error-detail/question-card";
 import { ToggleImage } from "@/components/error-detail/toggle-image";
 import { WrongAnswerCard } from "@/components/error-detail/wrong-answer-card";
 import { FixLatexButton } from "@/components/fix-latex-button";
+import { GenerateAnalysisFigureButton } from "@/components/generate-analysis-figure-button";
 import { MasteryPanel } from "@/components/mastery-panel";
 import { MasteryStatusBadge } from "@/components/mastery-status-badge";
+import { QuestionFigure } from "@/components/question-figure";
 import { RegenerateAnswerButton } from "@/components/regenerate-answer-button";
 import { ShortIdBadge } from "@/components/short-id-badge";
 import { SvgAnimationExplainer } from "@/components/svg-animation-explainer";
@@ -201,7 +203,14 @@ export default function ErrorDetailPage() {
                             logLabel="analysis"
                             rows={12}
                             placeholder="Enter analysis..."
-                        />
+                            headerActions={<GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />}
+                        >
+                            {item.analysisFigureSvg && (
+                                <div className="pt-3">
+                                    <QuestionFigure svg={item.analysisFigureSvg} />
+                                </div>
+                            )}
+                        </MarkdownFieldCard>
                         <MarkdownFieldCard
                             title={t.detail?.mistakeAnalysis || "Mistake Analysis"}
                             value={item.mistakeAnalysis}
