@@ -61,7 +61,13 @@ function normalizeMathSegment(segment: string): string {
     } else if (math.startsWith('\\(')) {
         math = `$${math.slice(2, -2).trim()}$`;
     }
-    return math.replace(DOUBLE_ESCAPED_COMMAND, '\\');
+    math = math.replace(DOUBLE_ESCAPED_COMMAND, '\\');
+    // remark-math 要求多行 $$ 块级公式的起止定界符各自独占一行
+    if (math.startsWith('$$') && math.includes('\n')) {
+        const inner = math.slice(2, -2).replace(/^\r?\n/, '').replace(/\r?\n$/, '');
+        math = `$$\n${inner}\n$$`;
+    }
+    return math;
 }
 
 /** 公式以外文字的整理：字面 "\n" 转为换行，选择题选项与题干分行，句末换行转为分段 */
@@ -105,7 +111,20 @@ export function extractMathSegments(content: string | null | undefined): { maske
 
 /** 把 extractMathSegments 留下的占位符还原为公式源码 */
 export function restoreMathSegments(masked: string, segments: MathSegment[]): string {
-    return masked.replace(PLACEHOLDER_PATTERN, (_match, index: string) => segments[Number(index)].source);
+    return masked.replace(PLACEHOLDER_PATTERN, (match, index: string, offset: number, full: string) => {
+        const segment = segments[Number(index)];
+        if (!segment.displayMode || !segment.source.includes('\n')) {
+            return segment.source;
+        }
+        // 多行 $$ 定界符与同行文字粘连时，补齐前后换行，满足 remark-math 的块级公式语法
+        const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
+        const prefix = full.slice(lineStart, offset).trim().length > 0 ? '\n' : '';
+        const afterIndex = offset + match.length;
+        const nextNewline = full.indexOf('\n', afterIndex);
+        const lineEnd = nextNewline === -1 ? full.length : nextNewline;
+        const suffix = full.slice(afterIndex, lineEnd).trim().length > 0 ? '\n' : '';
+        return `${prefix}${segment.source}${suffix}`;
+    });
 }
 
 /**
