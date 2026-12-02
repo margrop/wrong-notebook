@@ -4,7 +4,7 @@ import {
     createPromptRequest, promptDataReference as ref,
     generateAnalyzePrompt, generateSimilarQuestionPrompt, generateReanswerPrompt,
     generateGeogebraPrompt, generateMasteryPrompt, generateGradingPrompt,
-    generateTagSuggestPrompt, generateFigurePrompt, generateFigureFixPrompt, generateFigureReviewPrompt, generateSvgAnimationPrompt,
+    generateTagSuggestPrompt, generateFigurePrompt, generateFigureFixPrompt, generateFigureReviewPrompt, generateAnalysisFigurePrompt, generateSvgAnimationPrompt,
     generateSvgNarrationPrompt, generateLatexFixPrompt, generateGradeRecognitionPrompt, generateQuestionSplitPrompt,
     generateTextFixPrompt,
     SVG_ANIMATION_REQUEST, SVG_NARRATION_REQUEST,
@@ -141,6 +141,14 @@ export function generateFigureRequest(questionText?: string | null, canvas?: Fig
 
 export function generateFigureFixRequest(figureSvg: string, xmlError: string): PromptRequest {
     return createPromptRequest(generateFigureFixPrompt(ref('figureSvg'), ref('xmlError')), { figureSvg, xmlError });
+}
+
+/** 解析配图请求：题目文字与解析均经数据消息传入，已有题目配图作为绘制基础 */
+export function generateAnalysisFigureRequest(questionText: string, analysis: string, figureSvg?: string | null): PromptRequest {
+    return createPromptRequest(
+        generateAnalysisFigurePrompt(ref('questionText'), ref('analysis'), ref('figureSvg')),
+        { questionText, analysis, figureSvg: figureSvg ?? null },
+    );
 }
 
 /** 比对校正请求；画布尺寸无效时返回 null，此时无法对应坐标，不做比对 */

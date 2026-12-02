@@ -138,6 +138,7 @@ export const PrintableQuestion = memo(function PrintableQuestion({
                 <div className="mb-4">
                     <h3 className="font-semibold mb-2">{t.printPreview?.analysis || 'Analysis'}:</h3>
                     <MarkdownRenderer content={item.analysis} />
+                    {item.analysisFigureSvg && <QuestionFigure svg={item.analysisFigureSvg} />}
                 </div>
             )}
 

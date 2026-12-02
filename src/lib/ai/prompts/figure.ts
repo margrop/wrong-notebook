@@ -73,6 +73,53 @@ export function generateFigurePrompt(questionText?: string | null, canvas?: Figu
 }
 
 /**
+ * 解析配图提示词：根据题目文字与解析判断是否需要用图说明（辅助线、坐标系、示意图），
+ * 需要时绘制 SVG；已有题目配图时沿用它原有的结构与坐标，只补充解析新增的元素
+ */
+export const DEFAULT_ANALYSIS_FIGURE_TEMPLATE = `【角色与核心任务 (ROLE AND CORE TASK)】
+你是一位擅长绘制解题插图的老师。请根据题目文字与解析，判断解析是否需要用配图说明；如果需要，用 SVG 绘制解析配图（辅助线、延长线、几何构造、坐标系、函数图像、实验或电路示意图等）。
+
+【题目文字】
+{{question_text}}
+
+【答案解析】
+{{analysis}}
+
+【已有题目配图（可选）】
+{{question_figure}}
+如果提供了题目配图 SVG，请沿用其中已有的结构、坐标与标注，只补充解析中出现的辅助线、标注或图形元素，不要重画与解析无关的部分；没有题目配图时，按解析描述独立绘制。
+
+【画布】
+按内容比例绘制，viewBox 宽高自定，保证图形紧凑、标注清晰，不要留大片空白。
+
+【输出格式】
+只输出以下两个标签，不要输出其他内容：
+
+<analysis_has_figure>
+解析是否需要用图说明。需要填 true，纯文字推导填 false。
+</analysis_has_figure>
+
+<analysis_figure_svg>
+需要时输出完整 SVG：
+${FIGURE_SVG_RULES}
+${FIGURE_ACCURACY_RULES}
+不需要时留空。
+</analysis_figure_svg>`;
+
+/** 生成解析配图的提示词；figureSvg 为题目已有配图，存在时作为绘制基础 */
+export function generateAnalysisFigurePrompt(
+  questionText: string,
+  analysis: string,
+  figureSvg?: string | null,
+): string {
+  return replaceVariables(DEFAULT_ANALYSIS_FIGURE_TEMPLATE, {
+    question_text: questionText.trim() || '（无题目文字）',
+    analysis: analysis.trim() || '（无解析文字）',
+    question_figure: figureSvg?.trim() || '（无题目配图）',
+  }).trim();
+}
+
+/**
  * 修正不合法 SVG 的提示词：只修语法，不改图形内容
  */
 export function generateFigureFixPrompt(figureSvg: string, xmlError: string): string {

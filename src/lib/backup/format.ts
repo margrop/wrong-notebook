@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 21;
+export const BACKUP_VERSION = 22;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -112,6 +112,8 @@ export interface BackupErrorItem {
     questionText: string | null;
     answerText: string | null;
     analysis: string | null;
+    /** AI 生成的解析配图（SVG）；第 22 版起导出，旧版备份缺省为无 */
+    analysisFigureSvg?: string | null;
     wrongAnswerText: string | null;
     mistakeAnalysis: string | null;
     mistakeStatus: string | null;

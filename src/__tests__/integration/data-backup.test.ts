@@ -123,6 +123,7 @@ beforeEach(async () => {
             questionText: '求解 x + 2 = 5', answerText: 'x = 3', analysis: '移项', wrongAnswerText: 'x = 7', mistakeAnalysis: '符号错误',
             mistakeStatus: 'wrong_attempt', source: '期中考试', errorType: '计算', userNotes: '注意符号', gradeSemester: '初二上',
             paperLevel: 'group-b', difficultyStars: 3, hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
+            analysisFigureSvg: figure,
             figureImage, figureSource: 'image',
             geogebraCommands: 'A=(0,0)\nB=(1,1)', svgAnimation: animation('中文'), svgAnimationEn: animation('English'), lastPractice,
             masteryLevel: 2, masteryProbability: 0.8, masteryReason: '连续答对', masterySource: 'ai', masteryEvaluatedAt: new Date('2026-10-21T00:00:00Z'),
@@ -224,10 +225,11 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(await database.knowledgeTag.count({ where: { name: '我的句式笔记' } })).toBe(1);
     });
 
-    it('导出文件使用第 21 版格式，包含 tagSet、练习生成题、试卷配图与空的 extensions', async () => {
+    it('导出文件使用第 22 版格式，包含 tagSet、练习生成题、试卷配图、解析配图与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(21);
+        expect(backup.version).toBe(22);
         expect(backup.extensions).toEqual({});
+        expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.analysisFigureSvg).toBe(figure);
         expect(backup.paperGroups).toContainEqual(expect.objectContaining({ id: 'group-b', key: 'b', name: 'B卷' }));
         expect(backup.systemTags).toBeDefined();
         expect(backup.subjects).toEqual(
@@ -563,6 +565,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(item.figureSvg).toBe(figure);
         expect(item.figureImage).toBe(figureImage);
         expect(item.figureSource).toBe('image');
+        expect(item.analysisFigureSvg).toBe(figure);
     });
 
     it('题型字段随备份往返，旧版文件没有该字段时导入为 null', async () => {
@@ -968,7 +971,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(21);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(22);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {
