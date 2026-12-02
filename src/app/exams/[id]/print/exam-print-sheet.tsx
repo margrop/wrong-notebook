@@ -81,7 +81,7 @@ function ExamPrintQuestion({
                 onSaveSource={(source) => onSaveFigureSource(question.id, source)}
             />
             {(() => {
-                const effectivePx = resolveQuestionAnswerSpacePx(answerSpace, question.questionText!, customSpaces[question.id]);
+                const effectivePx = resolveQuestionAnswerSpacePx(answerSpace, question.questionText!, customSpaces[question.id], question.answerText);
                 return (
                     <>
                         <div

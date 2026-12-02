@@ -69,7 +69,7 @@ export const PrintableQuestion = memo(function PrintableQuestion({
     const questionNo = useQuestionNo()(item);
     const tags = getPrintableItemTagNames(item);
     const answerSpacePx = reserveAnswerSpace
-        ? resolveQuestionAnswerSpacePx(options.answerSpace ?? "auto", item.questionText || "", customAnswerSpacePx)
+        ? resolveQuestionAnswerSpacePx(options.answerSpace ?? "auto", item.questionText || "", customAnswerSpacePx, item.answerText)
         : 0;
     const hasQuestionFigure = Boolean(item.figureSvg || item.figureImage || item.figureUploadImage);
     const originalImage = options.showOriginalImage && item.originalImageUrl

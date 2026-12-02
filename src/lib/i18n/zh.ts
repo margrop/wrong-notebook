@@ -1990,7 +1990,7 @@ export const zh = {
             answerSpaceSmall: "固定：小",
             answerSpaceMedium: "固定：中",
             answerSpaceLarge: "固定：大",
-            answerSpaceAutoHint: "自动：填空、选择、判断题少留，解答题多留，每多一个小问再加一段。",
+            answerSpaceAutoHint: "自动：填空按答案宽度扩展留白，选择、判断题少留，解答题多留，每多一个小问再加一段。",
             questionAnswerSpace: "本题留白",
             questionAnswerSpaceSlider: "调整本题留白高度",
             decreaseAnswerSpace: "减小本题留白",
