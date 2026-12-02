@@ -132,6 +132,8 @@ model KnowledgeTag {
   @@index([parentId])
   @@index([subject])
   @@index([tagSet])
+  // 按标签名精确/包含筛选错题时不必回表扫全表
+  @@index([name])
 }
 
 model Subject {
@@ -237,6 +239,10 @@ model ErrorItem {
   // 列表、统计都按用户取错题并按时间排序；SQLite 不会自动给外键建索引
   @@index([userId, createdAt])
   @@index([subjectId])
+  // 常用筛选 + 按时间排序：覆盖 (userId, 筛选列, createdAt) 的查询，避免取到候选后临时排序
+  @@index([userId, subjectId, createdAt])
+  @@index([userId, paperLevel, createdAt])
+  @@index([userId, questionType, createdAt])
   @@unique([userId, seqNo])
 }
 

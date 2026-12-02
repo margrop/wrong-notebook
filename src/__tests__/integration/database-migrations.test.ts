@@ -78,7 +78,16 @@ function expectConstraints() {
     expect(database!.prepare('PRAGMA foreign_key_list("ErrorItem")').all())
         .toContainEqual(expect.objectContaining({ table: 'PaperGroup', from: 'paperLevel', on_delete: 'SET NULL' }));
     expect(database!.prepare('PRAGMA index_list("ErrorItem")').all().map((index) => index.name))
-        .toEqual(expect.arrayContaining(['ErrorItem_shortId_key', 'ErrorItem_userId_createdAt_idx', 'ErrorItem_subjectId_idx']));
+        .toEqual(expect.arrayContaining([
+            'ErrorItem_shortId_key',
+            'ErrorItem_userId_createdAt_idx',
+            'ErrorItem_subjectId_idx',
+            'ErrorItem_userId_subjectId_createdAt_idx',
+            'ErrorItem_userId_paperLevel_createdAt_idx',
+            'ErrorItem_userId_questionType_createdAt_idx',
+        ]));
+    expect(database!.prepare('PRAGMA index_list("KnowledgeTag")').all().map((index) => index.name))
+        .toContain('KnowledgeTag_name_idx');
     expect(database!.prepare('PRAGMA index_list("PaperGroup")').all().map((index) => index.name))
         .toEqual(expect.arrayContaining(['PaperGroup_userId_key_key', 'PaperGroup_userId_name_key', 'PaperGroup_userId_order_idx']));
 }
