@@ -90,6 +90,7 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                     paperId: created.id,
                     order: Number.isInteger(question.order) ? question.order : index,
                     errorItemId,
+                    bankQuestionId: typeof question.bankQuestionId === 'string' && question.bankQuestionId ? question.bankQuestionId : null,
                     sourceShortId: String(question.sourceShortId || ''),
                     status: paper.statuses[index],
                     questionText: question.questionText,

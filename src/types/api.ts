@@ -513,6 +513,8 @@ export interface ExamQuestionDetail {
     id: string;
     order: number;
     errorItemId: string | null;
+    /** 真题库来源题目 ID 快照；题库题目没有错题记录 */
+    bankQuestionId?: string | null;
     sourceShortId: string;
     status: 'pending' | 'ready' | 'failed';
     questionText: string | null;

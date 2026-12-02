@@ -7,8 +7,10 @@ import { getMasteryThreshold } from "@/lib/mastery";
 import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-status";
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
-import { QUESTION_TYPES } from "@/lib/question/question-type";
-import { normalizeFigureSource } from "@/lib/figure-scale";
+import { QUESTION_TYPES, normalizeQuestionType } from "@/lib/question/question-type";
+import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, normalizeFigureSource } from "@/lib/figure-scale";
+import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
+import { BANK_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
 import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
@@ -53,6 +55,8 @@ export interface ExamSelection {
     requireQuestionText?: boolean;
     /** 选题来源 key，缺省为默认错题本来源（见 exam-sources.ts 的 DEFAULT_EXAM_SOURCE） */
     source?: string;
+    /** 举一反三模式的难度；真题库选题按难度星级筛选时使用，原题直出为空 */
+    difficulty?: string;
     /** 排除已选的原题 ID（A/B 卷平行组卷时避免两卷题目重复） */
     excludeIds?: string[];
     /**
@@ -306,6 +310,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
     const question = await prisma.examQuestion.findUnique({
         where: { id: questionId },
         select: {
+            bankQuestionId: true,
             errorItem: {
                 select: {
                     questionText: true,
@@ -320,7 +325,44 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
             },
         },
     });
-    if (!question?.errorItem) {
+    // 来源可能是错题，也可能是真题库题目；题库题目删除后按来源缺失处理，已生成的题不受影响
+    let sourceText = '';
+    let tagNames: string[] = [];
+    let gradeSemester: string | null = null;
+    let sourceFigureSvg: string | null = null;
+    let figureImage: string | null = null;
+    let figureUploadImage: string | null = null;
+    let figureSource: string = 'svg';
+    if (question?.errorItem) {
+        sourceText = question.errorItem.questionText || '';
+        tagNames = parseTagNames(question.errorItem);
+        gradeSemester = question.errorItem.gradeSemester;
+        sourceFigureSvg = question.errorItem.figureSvg;
+        figureImage = question.errorItem.figureImage;
+        figureUploadImage = question.errorItem.figureUploadImage;
+        figureSource = question.errorItem.figureSource;
+    } else if (question?.bankQuestionId) {
+        const bankQuestion = await prisma.bankQuestion.findUnique({
+            where: { id: question.bankQuestionId },
+            select: {
+                text: true,
+                material: true,
+                optionsJson: true,
+                knowledgePoints: true,
+                grade: true,
+                semester: true,
+                figureSvg: true,
+            },
+        });
+        if (!bankQuestion) {
+            await prisma.examQuestion.update({ where: { id: questionId }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
+            return;
+        }
+        sourceText = composeBankQuestionText(bankQuestion);
+        tagNames = parseTagNames({ tags: [], knowledgePoints: bankQuestion.knowledgePoints });
+        gradeSemester = bankQuestionGradeSemester(bankQuestion);
+        sourceFigureSvg = bankQuestion.figureSvg;
+    } else {
         await prisma.examQuestion.update({ where: { id: questionId }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
         return;
     }
@@ -328,12 +370,12 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
     try {
         const ai = await getAIService({ userId, kind: 'exam' });
         const generated = await ai.generateSimilarQuestion(
-            question.errorItem.questionText || '',
-            parseTagNames(question.errorItem),
+            sourceText,
+            tagNames,
             language,
             difficulty,
-            question.errorItem.gradeSemester,
-            question.errorItem.figureSvg
+            gradeSemester,
+            sourceFigureSvg
         );
         await prisma.examQuestion.update({
             where: { id: questionId },
@@ -344,11 +386,11 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 analysis: generated.analysis,
                 figureSvg: generated.figureSvg ?? null,
                 // 保留来源错题的原图与上传配图快照：AI 没画出新图时回退显示，也可在试卷中切换来源
-                figureImage: question.errorItem.figureImage,
-                figureUploadImage: question.errorItem.figureUploadImage,
-                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(question.errorItem.figureSource, {
-                    image: question.errorItem.figureImage,
-                    upload: question.errorItem.figureUploadImage,
+                figureImage,
+                figureUploadImage,
+                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(figureSource, {
+                    image: figureImage,
+                    upload: figureUploadImage,
                 }),
                 error: null,
             },
@@ -708,6 +750,8 @@ export interface CreateExamPaperFromSourcesArgs {
     requestedCount: number;
     subjectIdsJson: string;
     tagNamesJson: string | null;
+    /** 选题来源 key；真题库来源按题库题目快照建卷 */
+    sourceKey?: string;
     /** 选出的源题（original 模式要求题干非空已在选题时过滤） */
     sources: { id: string; shortId: string | null; questionType: string | null }[];
     language?: 'zh' | 'en';
@@ -724,32 +768,72 @@ export interface CreateExamPaperFromSourcesArgs {
  * 返回创建结果（id/title/requestedCount/题目数），由调用方组装响应。
  */
 export async function createExamPaperFromSources(args: CreateExamPaperFromSourcesArgs) {
-    const { userId, mode, title, scope, difficulty, requestedCount, subjectIdsJson, tagNamesJson, sources, language } = args;
+    const { userId, mode, title, scope, difficulty, requestedCount, subjectIdsJson, tagNamesJson, sourceKey, sources, language } = args;
+    const fromBank = sourceKey === BANK_EXAM_SOURCE;
     let questionsCreate;
     let status: string | undefined;
     let difficultyValue: string = difficulty;
     if (mode === 'original') {
-        // 原题直出：不消耗 AI 额度，直接复制原题快照
-        const items = await prisma.errorItem.findMany({
-            where: { id: { in: sources.map((s) => s.id) } },
-            select: ORIGINAL_SNAPSHOT_SELECT,
-        });
-        // 按抽题顺序（sources）重排，保持 least_practiced / random 的优先级
-        const itemMap = new Map(items.map((item) => [item.id, item]));
-        const orderedItems = sources.map((s) => itemMap.get(s.id)!).filter(Boolean);
-        questionsCreate = orderedItems.map((item, index) => ({
-            order: index + 1,
-            errorItemId: item.id,
-            sourceShortId: item.shortId!,
-            ...snapshotOriginalQuestion(item),
-        }));
+        if (fromBank) {
+            // 真题库原题直出：题库题目没有错题记录，直接把题库快照写入试卷
+            const bankItems = await prisma.bankQuestion.findMany({
+                where: { id: { in: sources.map((s) => s.id) } },
+                select: {
+                    id: true,
+                    externalId: true,
+                    text: true,
+                    material: true,
+                    optionsJson: true,
+                    answer: true,
+                    analysis: true,
+                    questionType: true,
+                    figureSvg: true,
+                },
+            });
+            const bankMap = new Map(bankItems.map((item) => [item.id, item]));
+            const orderedBankItems = sources.map((s) => bankMap.get(s.id)!).filter(Boolean);
+            questionsCreate = orderedBankItems.map((item, index) => ({
+                order: index + 1,
+                bankQuestionId: item.id,
+                errorItemId: null,
+                sourceShortId: item.externalId?.trim() || item.id.slice(0, 6),
+                questionText: composeBankQuestionText(item),
+                answerText: item.answer,
+                analysis: item.analysis,
+                figureSvg: item.figureSvg,
+                figureImage: null,
+                figureUploadImage: null,
+                figureSource: normalizeFigureSource('svg', { svg: item.figureSvg }),
+                figureScale: DEFAULT_FIGURE_SCALE,
+                figureAlign: DEFAULT_FIGURE_ALIGN,
+                answerSpacePx: null,
+                questionType: normalizeQuestionType(item.questionType),
+                status: 'ready' as const,
+            }));
+        } else {
+            // 错题原题直出：不消耗 AI 额度，直接复制原题快照
+            const items = await prisma.errorItem.findMany({
+                where: { id: { in: sources.map((s) => s.id) } },
+                select: ORIGINAL_SNAPSHOT_SELECT,
+            });
+            // 按抽题顺序（sources）重排，保持 least_practiced / random 的优先级
+            const itemMap = new Map(items.map((item) => [item.id, item]));
+            const orderedItems = sources.map((s) => itemMap.get(s.id)!).filter(Boolean);
+            questionsCreate = orderedItems.map((item, index) => ({
+                order: index + 1,
+                errorItemId: item.id,
+                sourceShortId: item.shortId!,
+                ...snapshotOriginalQuestion(item),
+            }));
+        }
         status = 'ready';
         difficultyValue = 'original';
     } else {
         questionsCreate = sources.map((source, index) => ({
             order: index + 1,
-            errorItemId: source.id,
-            sourceShortId: source.shortId!,
+            errorItemId: fromBank ? null : source.id,
+            bankQuestionId: fromBank ? source.id : null,
+            sourceShortId: source.shortId ?? source.id.slice(0, 6),
             questionType: source.questionType,
         }));
     }

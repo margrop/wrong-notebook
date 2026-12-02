@@ -92,8 +92,9 @@ describe('parseExamFormPreferences', () => {
     });
 
     it('保存后能完整还原', () => {
-        const preferences = { mode: 'original', scope: 'all', pickRule: 'random', count: 25, difficulty: 'harder', lastResult: 'wrong', balanceByTag: true } as const;
+        const preferences = { mode: 'original', source: 'question-bank', scope: 'all', pickRule: 'random', count: 25, difficulty: 'harder', lastResult: 'wrong', balanceByTag: true } as const;
         expect(parseExamFormPreferences(serializeExamFormPreferences(preferences))).toEqual(preferences);
+        expect(parseExamFormPreferences(JSON.stringify({ source: 'magic' })).source).toBe(DEFAULT_EXAM_FORM_PREFERENCES.source);
     });
 
     it('不合法的字段逐项回退，题数限制在 1–50', () => {

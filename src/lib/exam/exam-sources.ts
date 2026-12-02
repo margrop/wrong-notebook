@@ -5,6 +5,8 @@
  * fork 项目（如 AI 题库）可注册自己的 provider，复用后续的出题、打印、成绩记录流程。
  */
 import { selectSourceItems } from "@/lib/exam/exam";
+import { BANK_EXAM_SOURCE, ERROR_ITEMS_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
+import { selectBankExamSourceItems } from "@/lib/exam/exam-source-bank";
 import type { ExamSelection } from "@/lib/exam/exam";
 
 /** selectSourceItems 的返回类型：选出的原题列表 */
@@ -18,7 +20,7 @@ export interface ExamSourceProvider {
 }
 
 /** 默认选题来源 key */
-export const DEFAULT_EXAM_SOURCE = 'error-items';
+export const DEFAULT_EXAM_SOURCE = ERROR_ITEMS_EXAM_SOURCE;
 
 const providers = new Map<string, ExamSourceProvider>();
 
@@ -39,3 +41,5 @@ export function getExamSourceProvider(key: string): ExamSourceProvider | undefin
 
 // 上游默认实现：从错题本选题
 registerExamSourceProvider({ key: DEFAULT_EXAM_SOURCE, select: selectSourceItems });
+// 从全站共享真题库选题
+registerExamSourceProvider({ key: BANK_EXAM_SOURCE, select: selectBankExamSourceItems });

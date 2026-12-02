@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
         errorItem: { findMany: vi.fn() },
         examPaper: { create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), delete: vi.fn() },
         examQuestion: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+        bankQuestion: { findMany: vi.fn(), findUnique: vi.fn() },
         practiceRecord: { updateMany: vi.fn() },
         transaction: vi.fn(async (arg: ((client: typeof tx) => Promise<unknown>) | Promise<unknown>[]) => (
             Array.isArray(arg) ? Promise.all(arg) : arg(tx)
@@ -36,6 +37,7 @@ vi.mock('@/lib/prisma', () => ({
         errorItem: mocks.errorItem,
         examPaper: mocks.examPaper,
         examQuestion: mocks.examQuestion,
+        bankQuestion: mocks.bankQuestion,
         practiceRecord: mocks.practiceRecord,
         $transaction: mocks.transaction,
     },
@@ -343,6 +345,52 @@ describe('/api/exams', () => {
                 subjectIds: ['s1'], scope: 'unmastered', count: 1, difficulty: 'hard', source: 'test-bank',
             }));
             expect(response.status).toBe(400);
+        });
+
+        const bankQuestion = {
+            id: 'bq1', externalId: 'E1001', text: '题干', material: null, optionsJson: '{"A":"1"}',
+            answer: '答', analysis: '析', questionType: 'calculation', figureSvg: null,
+            knowledgePoints: '["轴对称"]', difficultyStars: 4, grade: 8, semester: '上',
+        };
+
+        it('真题库来源原题直出：按错题本学段/学科选题并复制题库快照', async () => {
+            mocks.subject.findMany.mockResolvedValue([{ id: 's1', name: '数学', stage: 'junior_high', subjectKey: 'math' }]);
+            mocks.bankQuestion.findMany.mockResolvedValue([bankQuestion]);
+            mocks.examPaper.create.mockResolvedValue({ id: 'p1', title: '数学', requestedCount: 1, _count: { questions: 1 } });
+
+            const response = await CREATE(json('http://localhost/api/exams', 'POST', {
+                subjectIds: ['s1'], tagNames: ['轴对称'], scope: 'all', count: 1, mode: 'original', source: 'question-bank',
+            }));
+
+            expect(response.status).toBe(201);
+            expect(mocks.bankQuestion.findMany.mock.calls[0][0].where).toMatchObject({
+                OR: [{ stage: 'junior_high', subjectKey: 'math' }],
+            });
+            const created = mocks.examPaper.create.mock.calls[0][0].data;
+            expect(created.difficulty).toBe('original');
+            expect(created.questions.create[0]).toMatchObject({
+                order: 1, bankQuestionId: 'bq1', errorItemId: null, sourceShortId: 'E1001',
+                questionText: '题干\nA. 1', answerText: '答', analysis: '析', status: 'ready', questionType: 'calculation',
+            });
+            // 真题库来源不查询错题库
+            expect(mocks.errorItem.findMany).not.toHaveBeenCalled();
+        });
+
+        it('真题库来源举一反三：创建 pending 题并记录题库来源 ID', async () => {
+            mocks.subject.findMany.mockResolvedValue([{ id: 's1', name: '数学', stage: 'junior_high', subjectKey: 'math' }]);
+            mocks.bankQuestion.findMany.mockResolvedValue([bankQuestion]);
+            mocks.examPaper.create.mockResolvedValue({ id: 'p1', title: '数学', requestedCount: 1, _count: { questions: 1 } });
+
+            const response = await CREATE(json('http://localhost/api/exams', 'POST', {
+                subjectIds: ['s1'], tagNames: ['轴对称'], scope: 'unmastered', count: 1, difficulty: 'hard', source: 'question-bank',
+            }));
+
+            expect(response.status).toBe(201);
+            expect(mocks.bankQuestion.findMany.mock.calls[0][0].where).toMatchObject({ difficultyStars: { in: [4] } });
+            const created = mocks.examPaper.create.mock.calls[0][0].data;
+            expect(created.questions.create[0]).toMatchObject({
+                order: 1, bankQuestionId: 'bq1', errorItemId: null, sourceShortId: 'E1001', questionType: 'calculation',
+            });
         });
     });
 
@@ -876,6 +924,31 @@ describe('/api/exams', () => {
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({
                 where: { id: 'q1' },
                 data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: 'data:image/png;base64,QUJD', figureUploadImage: undefined, figureSource: 'image', error: null },
+            });
+            expect(mocks.examQuestion.update).toHaveBeenCalledWith({ where: { id: 'q2' }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
+            expect(mocks.examPaper.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { status: 'partial' } });
+        });
+
+        it('真题库来源按题库题目生成变式，题库题目删除时标记来源缺失', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue({ difficulty: 'hard', questions: [{ id: 'q1' }, { id: 'q2' }] });
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce({ bankQuestionId: 'bq1', errorItem: null })
+                .mockResolvedValueOnce({ bankQuestionId: 'bq-deleted', errorItem: null });
+            mocks.bankQuestion.findUnique
+                .mockResolvedValueOnce({
+                    text: '题库题', material: '材料', optionsJson: '{"A":"1"}', knowledgePoints: '["勾股定理"]',
+                    grade: 8, semester: '上', figureSvg: '<svg></svg>',
+                })
+                .mockResolvedValueOnce(null);
+            mocks.generateSimilarQuestion.mockResolvedValue({ questionText: '新题', answerText: '答', analysis: '析' });
+            mocks.examQuestion.findMany.mockResolvedValue([{ status: 'ready' }, { status: 'failed' }]);
+
+            await generateExamPaper('p1', 'zh');
+
+            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('材料\n题库题\nA. 1', ['勾股定理'], 'zh', 'hard', '初二上', '<svg></svg>');
+            expect(mocks.examQuestion.update).toHaveBeenCalledWith({
+                where: { id: 'q1' },
+                data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', error: null },
             });
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({ where: { id: 'q2' }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
             expect(mocks.examPaper.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { status: 'partial' } });
