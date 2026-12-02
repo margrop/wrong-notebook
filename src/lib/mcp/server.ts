@@ -14,9 +14,15 @@ import { PRACTICE_RESULTS } from "@/lib/mastery";
 import { isQuestionTypeKey } from "@/lib/question/question-type";
 import { MAX_FIGURE_SVG_LENGTH } from "@/lib/figure-svg";
 import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
+import { MAX_AI_IMAGE_BASE64_LENGTH } from "@/lib/schemas/ai";
 import {
     addQuestion,
     addQuestionsBatch,
+    analyzeGeogebraForMcp,
+    analyzeQuestionForMcp,
+    fixLatexForMcp,
+    generateSvgAnimationForMcp,
+    getBackgroundTaskForMcp,
     createExam,
     createImportTaskForUser,
     createNotebook,
@@ -34,9 +40,13 @@ import {
     listQuestions,
     listTags,
     moveQuestionsBatch,
+    redrawFigureForMcp,
+    reanswerQuestionForMcp,
     recordExamResultsForUser,
     recordPracticeResult,
+    retagQuestionForMcp,
     retryImportTaskForUser,
+    splitQuestionsForMcp,
     updateQuestionsBatch,
 } from "@/lib/mcp/service";
 import {
@@ -515,6 +525,136 @@ export function createMcpServer(user: User): McpServer {
             },
         },
         async (args) => jsonResult(await retryImportTaskForUser(user, args.id)),
+    );
+
+    server.registerTool(
+        "analyze_question",
+        {
+            title: "Recognize a question with AI",
+            description: "Recognize a question image (data URL, JPEG/PNG/WebP/GIF, up to 15MB) or text with AI, producing answer, analysis, knowledge points, difficulty and question type. An image consumes one analyze quota; text consumes one reanswer quota. notebookId selects candidate knowledge points. Returns JSON with source, quotaKind and question, or a taskId/status when async=true. Poll async tasks with get_background_task.",
+            inputSchema: {
+                imageBase64: z.string().max(MAX_AI_IMAGE_BASE64_LENGTH).optional().describe("data:image/(jpeg|png|webp|gif);base64,...; provide this or questionText"),
+                mimeType: z.string().max(100).optional().describe("MIME type for raw base64 without a data URL prefix"),
+                questionText: z.string().trim().min(1).max(100_000).optional().describe("Question text; provide this or imageBase64"),
+                language: z.enum(["zh", "en"]).optional(),
+                notebookId: z.string().max(100).optional().describe("Notebook whose tags are candidate knowledge points"),
+                async: z.boolean().optional().describe("Return a background task id instead of waiting"),
+            },
+        },
+        async (args) => jsonResult(await analyzeQuestionForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "reanswer_question",
+        {
+            title: "Regenerate answer and analysis",
+            description: "Regenerate a saved question's answer and analysis with AI, optionally saving them. Accepts CUID or 6-character shortId. Consumes one reanswer quota. Returns JSON with errorItemId, shortId, answerText, analysis and saved, or a taskId/status when async=true.",
+            inputSchema: {
+                id: z.string().min(1).describe("CUID or 6-character shortId"),
+                language: z.enum(["zh", "en"]).optional(),
+                save: z.boolean().optional().describe("Save regenerated answer and analysis; default true"),
+                async: z.boolean().optional().describe("Return a background task id instead of waiting"),
+            },
+        },
+        async (args) => jsonResult(await reanswerQuestionForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "retag_question",
+        {
+            title: "Regenerate knowledge tags",
+            description: "Use AI to reselect knowledge points from the notebook tag set and rate difficulty and question type for one saved question. preview=true returns suggestions without saving. Consumes one retag quota. Returns JSON with tags, difficultyStars, questionType and saved.",
+            inputSchema: {
+                id: z.string().min(1).describe("CUID or 6-character shortId"),
+                preview: z.boolean().optional().describe("Only return suggested tags without saving"),
+            },
+        },
+        async (args) => jsonResult(await retagQuestionForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "redraw_figure",
+        {
+            title: "Redraw question figure",
+            description: "Use AI to redraw a question's figure as a sanitized SVG from its original image or an optional cropped data URL, saving the result. Consumes one figure quota. Returns JSON with hasFigure, figureSvg, figureImage and ids, or a taskId/status when async=true.",
+            inputSchema: {
+                id: z.string().min(1).describe("CUID or 6-character shortId"),
+                imageBase64: z.string().max(MAX_AI_IMAGE_BASE64_LENGTH).optional().describe("Optional cropped figure data URL; defaults to the stored original image"),
+                async: z.boolean().optional().describe("Return a background task id instead of waiting"),
+            },
+        },
+        async (args) => jsonResult(await redrawFigureForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "fix_latex",
+        {
+            title: "Fix LaTeX in a question",
+            description: "Check question fields with KaTeX and let AI repair only the fields with issues, saving accepted repairs. Consumes one latex quota when issues exist. Returns JSON with issuesBefore, issuesAfter, fixedFields and updated.",
+            inputSchema: {
+                id: z.string().min(1).describe("CUID or 6-character shortId"),
+            },
+        },
+        async (args) => jsonResult(await fixLatexForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "generate_svg_animation",
+        {
+            title: "Generate SVG animation",
+            description: "Generate a sanitized SVG animation explanation from the question, answer and analysis, saving it to the Chinese or English animation field. Consumes one animation quota. Returns JSON with language and svgAnimation, or a taskId/status when async=true.",
+            inputSchema: {
+                id: z.string().min(1).describe("CUID or 6-character shortId"),
+                language: z.enum(["zh", "en"]).optional().describe("Animation text language; default zh"),
+                async: z.boolean().optional().describe("Return a background task id instead of waiting"),
+            },
+        },
+        async (args) => jsonResult(await generateSvgAnimationForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "analyze_geogebra",
+        {
+            title: "Analyze for GeoGebra",
+            description: "Check whether a math/physics question suits a GeoGebra animation and generate commands. Provide id to use a saved question and write commands back, or questionText/answerText/analysis directly. Consumes one geogebra quota. Returns JSON with suitable, commands and description.",
+            inputSchema: {
+                id: z.string().min(1).optional().describe("Owned question CUID or 6-character shortId"),
+                questionText: z.string().trim().min(1).max(100_000).optional().describe("Question text when no id is given"),
+                answerText: z.string().max(100_000).optional(),
+                analysis: z.string().max(100_000).optional(),
+                previousErrors: z.string().max(20_000).optional().describe("Previous GeoGebra errors to avoid"),
+            },
+        },
+        async (args) => jsonResult(await analyzeGeogebraForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "split_questions",
+        {
+            title: "Split multi-question text or image",
+            description: "Split multi-question text (by line ranges) or one multi-question image into independent questions with regions, material and flags. Consumes one split quota. Returns JSON with source and result, or a taskId/status when async=true.",
+            inputSchema: {
+                text: z.string().trim().min(1).max(200_000).optional().describe("Multi-question text; provide this or imageBase64"),
+                imageBase64: z.string().max(MAX_AI_IMAGE_BASE64_LENGTH).optional().describe("Multi-question image data URL"),
+                mimeType: z.string().max(100).optional(),
+                language: z.enum(["zh", "en"]).optional(),
+                async: z.boolean().optional().describe("Return a background task id instead of waiting"),
+            },
+        },
+        async (args) => jsonResult(await splitQuestionsForMcp(user, args)),
+    );
+
+    server.registerTool(
+        "get_background_task",
+        {
+            title: "Get async AI task",
+            description: "Read an owned async AI task by id: status (running/succeeded/failed), progress, error, target and the structured result when succeeded. Poll this after any AI tool called with async=true.",
+            inputSchema: {
+                id: z.string().min(1).describe("Task id returned by an async AI tool"),
+            },
+            annotations: { readOnlyHint: true },
+        },
+        async (args) => jsonResult(await getBackgroundTaskForMcp(user.id, args)),
     );
 
     return server;

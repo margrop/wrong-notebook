@@ -17,6 +17,12 @@ const mocks = vi.hoisted(() => ({
     gradeAnswer: vi.fn(),
     reanswerQuestion: vi.fn(),
     analyzeImage: vi.fn(),
+    suggestKnowledgeTags: vi.fn(),
+    generateFigureSvg: vi.fn(),
+    fixLatex: vi.fn(),
+    generateSvgAnimation: vi.fn(),
+    analyzeForGeogebra: vi.fn(),
+    splitQuestions: vi.fn(),
     consumeAiQuota: vi.fn(),
     selectBankQuestion: vi.fn(),
 }));
@@ -28,6 +34,12 @@ vi.mock('@/lib/ai', () => ({
         gradeAnswer: mocks.gradeAnswer,
         reanswerQuestion: mocks.reanswerQuestion,
         analyzeImage: mocks.analyzeImage,
+        suggestKnowledgeTags: mocks.suggestKnowledgeTags,
+        generateFigureSvg: mocks.generateFigureSvg,
+        fixLatex: mocks.fixLatex,
+        generateSvgAnimation: mocks.generateSvgAnimation,
+        analyzeForGeogebra: mocks.analyzeForGeogebra,
+        splitQuestions: mocks.splitQuestions,
     }),
 }));
 vi.mock('@/lib/ai-quota', () => ({ consumeAiQuota: mocks.consumeAiQuota }));
@@ -102,6 +114,35 @@ function toolJson(result: { content: { type: string; text: string }[] }) {
     return JSON.parse(result.content[0].text) as Record<string, unknown>;
 }
 
+/** AI 重新解题的 mock 结果，满足 ParsedQuestion 校验 */
+function reanswerResult(overrides: Record<string, unknown> = {}) {
+    return {
+        answerText: 'x = 3',
+        analysis: '两边除以 3',
+        knowledgePoints: ['一元一次方程'],
+        wrongAnswerText: '',
+        mistakeAnalysis: '',
+        mistakeStatus: 'unknown',
+        subject: '数学',
+        difficultyStars: 2,
+        questionType: 'calculation',
+        gradeSemester: '七年级上',
+        ...overrides,
+    };
+}
+
+/** 轮询异步 AI 任务直到结束，返回 get_background_task 的 JSON */
+async function waitForBackgroundTask(id: string) {
+    for (let attempt = 0; attempt < 100; attempt++) {
+        const response = await callTool('get_background_task', { id });
+        expect(response.result?.isError).toBeFalsy();
+        const data = toolJson(response.result!) as { status: string; result?: Record<string, unknown> };
+        if (data.status !== 'running') return data;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('background task did not finish in time');
+}
+
 /** 通过 add_question 创建一道错题，返回其 id */
 async function addErrorItem(questionText = '解方程 x+1=2') {
     const response = await callTool('add_question', {
@@ -133,6 +174,12 @@ beforeEach(async () => {
     mocks.gradeAnswer.mockReset();
     mocks.reanswerQuestion.mockReset();
     mocks.analyzeImage.mockReset();
+    mocks.suggestKnowledgeTags.mockReset();
+    mocks.generateFigureSvg.mockReset();
+    mocks.fixLatex.mockReset();
+    mocks.generateSvgAnimation.mockReset();
+    mocks.analyzeForGeogebra.mockReset();
+    mocks.splitQuestions.mockReset();
     mocks.consumeAiQuota.mockReset();
     mocks.selectBankQuestion.mockReset();
     mocks.consumeAiQuota.mockResolvedValue(null);
@@ -214,6 +261,15 @@ describe('MCP 服务', () => {
             'create_import_task',
             'get_import_task',
             'retry_import_task',
+            'analyze_question',
+            'reanswer_question',
+            'retag_question',
+            'redraw_figure',
+            'fix_latex',
+            'generate_svg_animation',
+            'analyze_geogebra',
+            'split_questions',
+            'get_background_task',
         ]));
     });
 
@@ -829,5 +885,148 @@ describe('MCP 服务', () => {
         const response = await MCP_GET();
         expect(response.status).toBe(405);
         expect(response.headers.get('Allow')).toBe('POST');
+    });
+
+    it('analyze_question 识别文字并计入 reanswer 额度', async () => {
+        mocks.reanswerQuestion.mockResolvedValue(reanswerResult());
+        const response = await callTool('analyze_question', { questionText: '求解 3x=9', notebookId: 'math' });
+        expect(response.result?.isError).toBeFalsy();
+        const data = toolJson(response.result!) as { source: string; quotaKind: string; question: { answerText: string } };
+        expect(data.source).toBe('text');
+        expect(data.quotaKind).toBe('reanswer');
+        expect(data.question.answerText).toBe('x = 3');
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'reanswer');
+    });
+
+    it('analyze_question 识别图片并计入 analyze 额度', async () => {
+        mocks.analyzeImage.mockResolvedValue(aiQuestion());
+        const response = await callTool('analyze_question', { imageBase64: PNG_DATA_URI });
+        const data = toolJson(response.result!) as { source: string; quotaKind: string; question: { questionText: string } };
+        expect(data.source).toBe('image');
+        expect(data.quotaKind).toBe('analyze');
+        expect(data.question.questionText).toBe('求解 3x = 9');
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'analyze');
+    });
+
+    it('reanswer_question 重新生成并保存答案与解析', async () => {
+        const id = await addErrorItem();
+        mocks.reanswerQuestion.mockResolvedValue(reanswerResult({ answerText: 'x = 2', analysis: '移项后 x=2' }));
+        const response = await callTool('reanswer_question', { id });
+        const data = toolJson(response.result!) as { errorItemId: string; answerText: string; saved: boolean };
+        expect(data.errorItemId).toBe(id);
+        expect(data.answerText).toBe('x = 2');
+        expect(data.saved).toBe(true);
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.answerText).toBe('x = 2');
+        expect(stored?.analysis).toBe('移项后 x=2');
+    });
+
+    it('retag_question 预览 AI 建议的知识点而不保存', async () => {
+        await database.knowledgeTag.create({
+            data: { id: 'grade-7', name: '七年级上', subject: 'math', isSystem: true, tagSet: 'default' },
+        });
+        await database.knowledgeTag.create({
+            data: { id: 'tag-linear', name: '一元一次方程', subject: 'math', isSystem: true, tagSet: 'default', parentId: 'grade-7' },
+        });
+        const id = await addErrorItem();
+        mocks.suggestKnowledgeTags.mockResolvedValue({ tags: ['一元一次方程'], difficultyStars: 4, questionType: 'calculation' });
+        const response = await callTool('retag_question', { id, preview: true });
+        const data = toolJson(response.result!) as { tags: string[]; difficultyStars: number; saved: boolean };
+        expect(data.tags).toEqual(['一元一次方程']);
+        expect(data.difficultyStars).toBe(4);
+        expect(data.saved).toBe(false);
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'retag');
+    });
+
+    it('redraw_figure 用原图重绘并保存 SVG 配图', async () => {
+        const added = await callTool('add_question', {
+            notebookId: 'math',
+            questionText: '如图，求圆的面积',
+            originalImageUrl: PNG_DATA_URI,
+            gradeSemester: '七年级上',
+        });
+        const id = (toolJson(added.result!) as { question: { id: string } }).question.id;
+        mocks.generateFigureSvg.mockResolvedValue({
+            hasFigure: true,
+            figureSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>',
+            figureImage: null,
+        });
+        const response = await callTool('redraw_figure', { id });
+        const data = toolJson(response.result!) as { hasFigure: boolean; figureSvg: string };
+        expect(data.hasFigure).toBe(true);
+        expect(data.figureSvg).toContain('<circle');
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.hasFigure).toBe(true);
+        expect(stored?.figureSvg).toContain('<circle');
+    });
+
+    it('fix_latex 只修复有问题的字段并保存', async () => {
+        const id = await addErrorItem('计算 $\\frac{1}{$');
+        mocks.fixLatex.mockResolvedValue({ questionText: '计算 $\\frac{1}{2}$' });
+        const response = await callTool('fix_latex', { id });
+        const data = toolJson(response.result!) as { issuesBefore: number; fixedFields: string[] };
+        expect(data.issuesBefore).toBeGreaterThan(0);
+        expect(data.fixedFields).toContain('questionText');
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.questionText).toBe('计算 $\\frac{1}{2}$');
+    });
+
+    it('generate_svg_animation 生成并保存指定语言的动画', async () => {
+        const id = await addErrorItem('动画题');
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>';
+        mocks.generateSvgAnimation.mockResolvedValue(svg);
+        const response = await callTool('generate_svg_animation', { id, language: 'en' });
+        const data = toolJson(response.result!) as { language: string; svgAnimation: string };
+        expect(data.language).toBe('en');
+        expect(data.svgAnimation).toContain('<circle');
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.svgAnimationEn).toContain('<circle');
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'animation');
+    });
+
+    it('analyze_geogebra 生成命令并写回错题', async () => {
+        const id = await addErrorItem('在坐标系中作图');
+        mocks.analyzeForGeogebra.mockResolvedValue({ suitable: true, commands: ['A=(1,2)', 'B=(3,4)'], description: '可演示' });
+        const response = await callTool('analyze_geogebra', { id });
+        const data = toolJson(response.result!) as { suitable: boolean; commands: string[]; errorItemId: string };
+        expect(data.suitable).toBe(true);
+        expect(data.commands).toEqual(['A=(1,2)', 'B=(3,4)']);
+        expect(data.errorItemId).toBe(id);
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.geogebraCommands).toBe(JSON.stringify(['A=(1,2)', 'B=(3,4)']));
+    });
+
+    it('split_questions 按行号拆分文字题', async () => {
+        mocks.splitQuestions.mockResolvedValue({
+            questions: [{ label: '1', text: '第一题', material: null, answer: null, analysis: null, section: null, regions: [], hasFigure: false, flags: [] }],
+            ignored: [],
+            warnings: [],
+        });
+        const response = await callTool('split_questions', { text: '1. 第一题\n2. 第二题' });
+        const data = toolJson(response.result!) as { source: string; result: { questions: { text: string }[] } };
+        expect(data.source).toBe('text');
+        expect(data.result.questions[0].text).toBe('第一题');
+        expect(mocks.consumeAiQuota).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'split');
+    });
+
+    it('async 工具返回任务编号，get_background_task 轮询结果', async () => {
+        const id = await addErrorItem();
+        mocks.reanswerQuestion.mockResolvedValue(reanswerResult({ answerText: 'x = 9' }));
+        const started = await callTool('reanswer_question', { id, async: true });
+        const startData = toolJson(started.result!) as { taskId: string; status: string; kind: string };
+        expect(startData.status).toBe('running');
+        expect(startData.kind).toBe('reanswer');
+
+        const task = await waitForBackgroundTask(startData.taskId);
+        expect(task.status).toBe('succeeded');
+        expect((task.result as { answerText: string }).answerText).toBe('x = 9');
+        const stored = await database.errorItem.findUnique({ where: { id } });
+        expect(stored?.answerText).toBe('x = 9');
+    });
+
+    it('get_background_task 找不到任务时返回工具错误', async () => {
+        const response = await callTool('get_background_task', { id: 'missing-task' });
+        expect(response.result?.isError).toBe(true);
+        expect(response.result?.content[0].text).toContain('not found');
     });
 });

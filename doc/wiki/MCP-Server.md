@@ -2,7 +2,7 @@
 
 外部 agent（Claude Code、Cursor、Claude Desktop、Openclaw 等）可通过 [Model Context Protocol](https://modelcontextprotocol.io/) 的 Streamable HTTP 查询错题本、错题、知识点与今日待复习题，也可创建错题本与带配图的错题。
 
-端点：`POST /api/mcp`。实现为无状态服务，每次请求返回 JSON 响应，不维护 `Mcp-Session-Id`；`GET` 返回 `405`（不提供独立 SSE 流）。所有工具只访问固定目标账号的数据，除查询与录入错题外，还可生成变式题、判题并记录作答结果。
+端点：`POST /api/mcp`。实现为无状态服务，每次请求返回 JSON 响应，不维护 `Mcp-Session-Id`；`GET` 返回 `405`（不提供独立 SSE 流）。所有工具只访问固定目标账号的数据，除查询与录入错题外，还可生成变式题、判题并记录作答结果；Web 端的 AI 能力（识别、重解、重新标注、重绘配图、修复 LaTeX、SVG 动画、GeoGebra 与多题分题）也通过工具开放，长任务可返回后台任务编号并轮询结果。
 
 ## 数据流
 
@@ -122,6 +122,15 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 | `create_import_task` | 创建文字或图片识别导入任务，后台 OCR/解析并入库或等待校对 | `questionText` 或 `imageBase64`、`clientRequestId`、`notebookId`、`referenceNotebookId`、`paperLevel`、`source`、`language`、`mode` |
 | `get_import_task` | 读取导入任务状态、识别结果、错误与已入库题目 | `id` |
 | `retry_import_task` | 重试失败的导入任务；已有识别结果时只重试保存 | `id` |
+| `analyze_question` | 识别题目图片或文字，生成答案、解析、知识点、难度与题型 | `imageBase64` 或 `questionText`、`mimeType`、`notebookId`、`language`、`async` |
+| `reanswer_question` | 重新生成已存错题的答案与解析并保存 | `id`（CUID 或 6 位短 ID）、`language`、`save`、`async` |
+| `retag_question` | 重新选取知识点并评定难度与题型 | `id`、`preview` |
+| `redraw_figure` | 用原图或裁剪图重绘并保存 SVG 配图 | `id`、`imageBase64`（可选裁剪图）、`async` |
+| `fix_latex` | 检查并让 AI 修复题目字段中的 LaTeX | `id` |
+| `generate_svg_animation` | 生成并保存 SVG 动画讲解 | `id`、`language`、`async` |
+| `analyze_geogebra` | 判断是否适合 GeoGebra 并生成演示命令；有 `id` 时写回错题 | `id` 或 `questionText`、`answerText`、`analysis`、`previousErrors` |
+| `split_questions` | 把多题文字或一张多题图片分成独立题目，返回区域与警告 | `text` 或 `imageBase64`、`mimeType`、`language`、`async` |
+| `get_background_task` | 轮询异步 AI 任务的状态、错误与成功结果 | `id` |
 
 补充约定：
 
@@ -143,5 +152,8 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 - `get_mastery_stats` 按错题创建时间范围统计：返回待复习/复习中/已掌握数量与掌握率、学科与年级分布、薄弱知识点排行；筛选支持学科（`notebookId`）、年级学期与知识点标签。
 - `add_questions_batch`、`update_questions_batch`、`delete_questions_batch` 与 `move_questions_batch` 的单次上限均为 100；`update`/`delete`/`move` 的 `ids` 同时接受 CUID 与 6 位短 ID，返回逐条状态与失败清单。批量新增逐题复用 `add_question` 的校验、判重、标签创建与年级/卷别规则；批量修改逐题独立事务，`knowledgePoints` 为 `null` 时清空标签，单条失败不影响其他条目。
 - `create_import_task` 接受题目文字或图片 data URL（JPEG/PNG/WebP，上限约 15MB）：图片任务消耗一次 `analyze` 额度，文字任务消耗一次 `reanswer` 额度，按账号「导入前人工确认」设置自动入库或停在待校对。用 `get_import_task` 轮询状态与结果；`retry_import_task` 只接受失败任务，已有识别结果时只重试保存、不再调用 AI 或计额度。
+- `analyze_question`、`reanswer_question`、`retag_question`、`redraw_figure`、`fix_latex`、`generate_svg_animation`、`analyze_geogebra` 与 `split_questions` 复用 Web 端 AI 方法，输出与页面一致（净化后的 SVG、Markdown 文本、结构化标签与题目）；额度分别计入 `analyze`/`reanswer`、`reanswer`、`retag`、`figure`、`latex`、`animation`、`geogebra`、`split`。
+- 长 AI 调用传 `async: true` 时立即返回 `taskId` 与 `status: running`，用 `get_background_task` 轮询：成功时返回结构化 `result`，失败时返回错误码；结果超过约 4MB 时以 `resultOmitted: true` 提示从题目详情读取。异步任务与 Web 端共用 `error-item:<id>:<动作>` 防并发，同一时刻重复调用返回 `TASK_ALREADY_RUNNING`；额度不足或未授权时返回错误码，不调用 AI。
+- `analyze_question` 的图片上限约 15MB（JPEG/PNG/WebP/GIF），文字上限 100,000 字符；`split_questions` 文字最多 1000 行。`redraw_figure` 的 `imageBase64` 可选，缺省时使用错题保存的原图，没有原图返回 `NO_ORIGINAL_IMAGE`。
 
 实现依据：[MCP 路由](https://github.com/margrop/wrong-notebook/blob/main/src/app/api/mcp/route.ts)、[工具注册](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/server.ts)、[数据访问](https://github.com/margrop/wrong-notebook/blob/main/src/lib/mcp/service.ts)。
