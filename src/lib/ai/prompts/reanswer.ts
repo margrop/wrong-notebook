@@ -15,6 +15,7 @@ import {
 } from './shared';
 import type { PromptOptions } from './shared';
 import type { TeachingRuleResolution } from '../teaching-rules/types';
+import { buildQuestionTypeRules } from '../../question/custom-question-type';
 
 /**
  * 重新解题提示词模板
@@ -74,7 +75,7 @@ ${DIFFICULTY_STARS_RULES}
 </difficulty_stars>
 
 <question_type>
-${QUESTION_TYPE_RULES}
+{{question_type_rules}}
 </question_type>
 
 【!!! 关键格式与内容约束 (CRITICAL RULES) !!!】
@@ -110,11 +111,13 @@ export function generateReanswerPrompt(
     : "请根据题目内容判断学科。";
 
   const template = options?.customTemplate || DEFAULT_REANSWER_TEMPLATE;
+  const questionTypeRules = buildQuestionTypeRules(QUESTION_TYPE_RULES, options?.customQuestionTypes ?? [], language);
 
   const basePrompt = replaceVariables(template, {
     language_instruction: langInstruction,
     question_text: questionText,
     subject_hint: subjectHint,
+    question_type_rules: questionTypeRules,
     knowledge_points_rule: options?.candidateTags?.allowCustom
       ? `本学段没有固定知识点清单，最多 5 个：与以下已有知识点吻合的必须原样复用，没有吻合的再自行命名（使用教材或考纲标准术语）：\n${options.candidateTags.tags.map(tag => `"${tag}"`).join(", ") || '（暂无）'}`
       : options?.candidateTags
@@ -133,7 +136,7 @@ export function generateReanswerPrompt(
     '请以校正后的题目文本为准重新解答，图片仅用于补充图形及可见的正式作答，过滤掉草稿与人的思考过程。',
     generateOutputContract('reanswer'), DRAFT_FILTER_RULES, langInstruction, LATEX_RULES,
     generateGradeInstruction(gradeSemester), generateGradeRecognitionInstruction(gradeSemester),
-    DIFFICULTY_STARS_RULES, QUESTION_TYPE_RULES,
+    DIFFICULTY_STARS_RULES, questionTypeRules,
     options?.candidateTags?.allowCustom
       ? `知识点最多 5 个：优先复用已有标签，名称保持一致，其余自行命名：${options.candidateTags.tags.join('、') || '（暂无）'}`
       : options?.candidateTags

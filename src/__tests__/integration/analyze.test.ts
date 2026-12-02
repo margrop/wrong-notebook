@@ -29,6 +29,7 @@ vi.mock('@/lib/prisma', () => ({
     prisma: {
         user: mocks.mockPrismaUser,
         subject: mocks.mockPrismaSubject,
+        customQuestionType: { findMany: vi.fn(async () => []) },
     },
 }));
 

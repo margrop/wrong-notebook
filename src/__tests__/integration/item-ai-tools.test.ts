@@ -15,7 +15,13 @@ const mocks = vi.hoisted(() => ({
     session: { user: { email: 'user@example.com' }, expires: '2099-01-01' } as { user: { email: string }; expires: string } | null,
 }));
 
-vi.mock('@/lib/prisma', () => ({ prisma: { user: mocks.user, errorItem: mocks.errorItem } }));
+vi.mock('@/lib/prisma', () => ({
+    prisma: {
+        user: mocks.user,
+        errorItem: mocks.errorItem,
+        customQuestionType: { findMany: vi.fn(async () => []) },
+    },
+}));
 vi.mock('@/lib/ai', () => ({ getAIService: vi.fn(() => ({ fixLatex: mocks.fixLatex, reanswerQuestion: mocks.reanswerQuestion })) }));
 vi.mock('next-auth', () => ({ getServerSession: vi.fn(() => Promise.resolve(mocks.session)) }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
@@ -111,7 +117,7 @@ describe('POST /api/error-items/:id/reanswer', () => {
             'data:image/png;base64,QUJD',
             '三年级上',
             undefined,
-            { questionType: 'calculation', knowledgePoints: ['加法'] },
+            { questionType: 'calculation', knowledgePoints: ['加法'], customQuestionTypes: [] },
         );
         expect(mocks.errorItem.update).toHaveBeenCalledWith(expect.objectContaining({ data: { answerText: '$2$', analysis: '1 加 1 等于 2' } }));
         expect(await response.json()).toEqual({ answerText: '$2$', analysis: '1 加 1 等于 2' });
@@ -130,7 +136,7 @@ describe('POST /api/error-items/:id/reanswer', () => {
             undefined,
             '三年级上',
             undefined,
-            { questionType: null, knowledgePoints: [] },
+            { questionType: null, knowledgePoints: [], customQuestionTypes: [] },
         );
     });
 

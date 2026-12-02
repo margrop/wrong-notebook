@@ -49,6 +49,7 @@ model User {
   paperGroups PaperGroup[]
   importTasks ImportTask[]
   importBatches ImportBatch[]
+  customQuestionTypes CustomQuestionType[]
 }
 
 /// 全站共享的真题库：共享题库包或本地题库文件的结构化副本，独立于错题本，所有账号共用
@@ -153,6 +154,26 @@ model Subject {
   @@unique([name, userId])
   
   @@index([userId])
+}
+
+/// 用户自定义题型：在内置题型之外补充「英语 7 选 5」「语文看图说话」等，
+/// 识别/重解/重标注提示词会带上名称与讲解说明，前端下拉与筛选按用户读取
+model CustomQuestionType {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key          String   // 稳定 key，如 custom_1；AI 输出与错题字段存此值
+  nameZh       String   // 中文显示名，同一用户内唯一
+  nameEn       String?  // 英文显示名，为空时界面英文沿用中文名
+  instructions String?  // 自定义提示词：该题型的识别与讲解规范
+  order        Int      @default(0)
+  isActive     Boolean  @default(true) // 停用后不在下拉出现，历史题目仍显示名称
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, key])
+  @@unique([userId, nameZh])
+  @@index([userId, order])
 }
 
 model PaperGroup {

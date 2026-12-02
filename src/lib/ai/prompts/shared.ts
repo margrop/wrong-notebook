@@ -4,6 +4,7 @@
 
 import { GRADE_SEMESTERS } from '../../grade-options';
 import { createLogger } from '../../logger';
+import type { CustomQuestionTypeInfo } from '../../question/custom-question-type';
 import type { CandidateTags, GradeLevel } from '../types';
 
 const logger = createLogger('ai:prompts');
@@ -179,6 +180,8 @@ export interface PromptOptions {
     tags: string[];
   }[];
   customTemplate?: string; // Custom template to override default
+  // 用户自定义题型：识别/重解/重标注提示词会带上名称与说明
+  customQuestionTypes?: readonly CustomQuestionTypeInfo[];
   // Pre-fetched tags from database (optional, per subject)
   prefetchedMathTags?: string[];
   prefetchedScienceTags?: string[];

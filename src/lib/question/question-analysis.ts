@@ -8,6 +8,7 @@ import type { ParsedQuestion } from "@/lib/ai";
 import { normalizeSubject, ParsedQuestionSchema } from "@/lib/ai/schema";
 import type { CandidateTags, GradeLevel, QuestionSplitInput, QuestionSplitResult } from "@/lib/ai/types";
 import { getNotebookCandidateTags } from "@/lib/ai/tag-service";
+import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import { describeQuestion, trackBackgroundTask } from "@/lib/background-tasks";
 import { getAppTimeZone } from "@/lib/config";
 import { createLogger } from "@/lib/logger";
@@ -97,9 +98,10 @@ export async function analyzeQuestionForUser(input: QuestionAnalysisInput): Prom
 
     logger.info({ userGrade, userGradeSemester, subject: subjectChinese, hasReferenceText: !!input.referenceText?.trim() }, 'Calling AI service for image analysis');
     const aiService = await getAIService({ userId: input.userId, kind: 'analyze' });
+    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId);
     const analysisResult = await trackBackgroundTask(
         { userId: input.userId, kind: 'analyze', subject: notebookName, link: input.link ?? null },
-        () => trackAnalyze(() => aiService.analyzeImage(base64, mimeType, input.language, userGrade, subjectChinese, userGradeSemester, candidateTags, input.referenceText ?? null))
+        () => trackAnalyze(() => aiService.analyzeImage(base64, mimeType, input.language, userGrade, subjectChinese, userGradeSemester, candidateTags, input.referenceText ?? null, customQuestionTypes))
     );
 
     logger.debug({
@@ -165,9 +167,10 @@ export async function analyzeQuestionTextForUser(input: QuestionTextAnalysisInpu
         }
     }
     const fixedGrade = user ? getFixedQuestionGrade(user, getAppTimeZone()) : null;
+    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId);
     const result = await trackBackgroundTask(
         { userId: input.userId, kind: 'reanswer', subject: notebookName ?? describeQuestion({ questionText: input.questionText }), link: input.link ?? null },
-        async () => (await getAIService({ userId: input.userId, kind: 'reanswer' })).reanswerQuestion(input.questionText, input.language, notebookName, undefined, fixedGrade ?? undefined, candidateTags),
+        async () => (await getAIService({ userId: input.userId, kind: 'reanswer' })).reanswerQuestion(input.questionText, input.language, notebookName, undefined, fixedGrade ?? undefined, candidateTags, { customQuestionTypes }),
     );
     const parsed: ParsedQuestion = {
         questionText: input.questionText,

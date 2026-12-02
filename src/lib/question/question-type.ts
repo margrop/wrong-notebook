@@ -1,7 +1,10 @@
 /**
  * 题目类型常量与规范化工具。
  * 题型字段在导入、编辑、展示与备份中使用，统一由此模块维护。
+ * 内置题型为固定清单；用户自定义题型使用 custom_ 前缀的 key（见 custom-question-type.ts）。
  */
+
+import { isCustomQuestionTypeKey } from "./custom-question-type";
 
 export const QUESTION_TYPES = [
     "single_choice",
@@ -117,12 +120,19 @@ const QUESTION_TYPE_ALIASES: Record<string, QuestionType> = {
 };
 
 /**
- * 规范化题型取值：接受标准 key 或常见中英文别名，返回标准 key。
+ * 规范化题型取值：接受内置标准 key、常见中英文别名或用户自定义 key（custom_N）。
+ * 返回统一保存到数据库的 key（内置题型为 QuestionType，自定义题型为 custom_ 前缀）。
  * 无法识别时返回 null。
  */
-export function normalizeQuestionType(value: unknown): QuestionType | null {
+export function normalizeQuestionType(value: unknown): string | null {
     if (typeof value !== "string") return null;
     const key = value.trim().toLowerCase();
     if (!key) return null;
+    if (isCustomQuestionTypeKey(key)) return key;
     return QUESTION_TYPE_ALIASES[key] ?? null;
+}
+
+/** 判断字符串是否为可保存的题型 key（内置题型或自定义题型） */
+export function isQuestionTypeKey(value: string): boolean {
+    return (QUESTION_TYPES as readonly string[]).includes(value) || isCustomQuestionTypeKey(value);
 }

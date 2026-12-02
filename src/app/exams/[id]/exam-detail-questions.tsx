@@ -6,6 +6,7 @@ import { ExamScoreBar } from "@/components/exam/exam-score-bar";
 import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 
@@ -113,8 +114,9 @@ export function ExamDetailQuestions({
     onSaveGroupByType,
 }: ExamDetailQuestionsProps) {
     const { t, language } = useLanguage();
+    const { types: customTypes } = useQuestionTypes();
     const sections = groupByType
-        ? groupExamQuestions(questions, language)
+        ? groupExamQuestions(questions, language, customTypes)
         : null;
 
     return (

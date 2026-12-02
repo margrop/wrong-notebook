@@ -1,8 +1,8 @@
-import type { QuestionType } from "@/lib/question/question-type";
 import { prisma } from "@/lib/prisma";
 import { getAIService } from "@/lib/ai";
 import type { AiCallScope } from "@/lib/ai";
 import { getMathTagsFromDB, getScopeTagsFromDB, getUserScopeTagsFromDB } from "@/lib/ai/tag-service";
+import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import { calculateGradeNumber } from "@/lib/tags/knowledge-tags";
 import { calculateGrade } from "@/lib/grade-calculator";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
@@ -23,14 +23,14 @@ export interface RetagResult {
     errorItemId: string;
     tags: string[];
     difficultyStars: number | null; // AI 评定的难度星级，未给出时为空
-    /** AI 判断的题型；只在题目当前题型为空时返回，已有题型不覆盖 */
-    questionType: QuestionType | null;
+    /** AI 判断的题型（内置或 custom_N）；只在题目当前题型为空时返回，已有题型不覆盖 */
+    questionType: string | null;
 }
 
 interface TagSuggestion {
     tagNames: string[];                  // 新系统标签 + 新建的用户标签 + 保留的自定义标签
     difficultyStars: number | null;
-    questionType: QuestionType | null;
+    questionType: string | null;
     paperLevel: string | null;
     newTagIds: string[];
     oldSystemTags: { id: string; name: string }[];
@@ -82,7 +82,7 @@ export interface SuggestTagsForTextInput {
 export interface SuggestTagsForTextResult {
     tags: string[];
     difficultyStars: number | null;
-    questionType: QuestionType | null;
+    questionType: string | null;
     /** 该学段没有内置课程知识点：tags 中不在系统库里的名称需要落库为当前用户的标签 */
     allowCustom?: boolean;
 }
@@ -119,6 +119,7 @@ export async function suggestTagsForText(input: SuggestTagsForTextInput): Promis
             : null);
 
     const ai = await getAIService(input.aiScope);
+    const customQuestionTypes = await getActiveCustomQuestionTypes(userId);
     const { tags: chosen, difficultyStars, questionType } = await ai.suggestKnowledgeTags({
         questionText: input.questionText,
         answerText: input.answerText,
@@ -128,6 +129,7 @@ export async function suggestTagsForText(input: SuggestTagsForTextInput): Promis
         subject: SUBJECT_DISPLAY_NAMES[subjectKey],
         allowedTags,
         gradeSemester,
+        customQuestionTypes,
         ...(allowCustom ? { allowCustom: true } : {}),
     });
     if (chosen.length === 0) {

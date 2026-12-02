@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
         knowledgeTag,
         subject: { findUnique: vi.fn() },
         paperGroup: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
+        customQuestionType: { findMany: vi.fn() },
         $transaction: vi.fn(),
     };
     return {
@@ -72,6 +73,7 @@ describe('知识点重新生成', () => {
         vi.clearAllMocks();
         resetBackgroundTasksForTest();
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
+        mocks.prisma.customQuestionType.findMany.mockResolvedValue([]);
         mocks.consumeAiQuota.mockResolvedValue(null);
         mocks.getScopeTagsFromDB.mockResolvedValue(['鸡兔同笼', '假设法解鸡兔同笼', '植树问题']);
         mocks.getMathTagsFromDB.mockResolvedValue(['鸡兔同笼', '假设法解鸡兔同笼', '植树问题']);

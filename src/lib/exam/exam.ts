@@ -8,6 +8,7 @@ import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-sta
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { QUESTION_TYPES, normalizeQuestionType } from "@/lib/question/question-type";
+import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, normalizeFigureSource } from "@/lib/figure-scale";
 import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
 import { BANK_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
@@ -510,10 +511,12 @@ export async function regenerateExamQuestion(
             paperId: true,
             status: true,
             questionText: true,
+            questionType: true,
             paper: { select: { userId: true, title: true, difficulty: true, mode: true } },
             errorItem: {
                 select: {
                     questionText: true,
+                    questionType: true,
                     knowledgePoints: true,
                     gradeSemester: true,
                     figureSvg: true,
@@ -595,8 +598,10 @@ export async function regenerateExamQuestion(
         const subject = scope?.subject ? SUBJECT_DISPLAY_NAMES[scope.subject] : null;
 
         // 「重新解答」与「换一道题」同属试卷操作，用量记在 exam 名下（与额度扣减一致）
+        const customQuestionTypes = await getActiveCustomQuestionTypes(userId);
         const result = await wrap('reanswer', async () => (await getAIService({ userId, kind: 'exam' })).reanswerQuestion(
-            questionText, language, subject, undefined, question.errorItem?.gradeSemester
+            questionText, language, subject, undefined, question.errorItem?.gradeSemester, undefined,
+            { questionType: question.questionType ?? question.errorItem?.questionType ?? null, customQuestionTypes }
         ));
         if (!result.answerText.trim() && !result.analysis.trim()) throw new Error('EMPTY_ANSWER');
 
