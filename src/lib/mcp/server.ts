@@ -13,12 +13,17 @@ import { MASTERY_STATUSES } from "@/lib/mastery-status";
 import { PRACTICE_RESULTS } from "@/lib/mastery";
 import { isQuestionTypeKey } from "@/lib/question/question-type";
 import { MAX_FIGURE_SVG_LENGTH } from "@/lib/figure-svg";
+import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
 import {
     addQuestion,
+    addQuestionsBatch,
     createExam,
+    createImportTaskForUser,
     createNotebook,
+    deleteQuestionsBatch,
     generateVariant,
     getExam,
+    getImportTaskForUser,
     getMasteryStats,
     getQuestion,
     getVariant,
@@ -28,8 +33,11 @@ import {
     listNotebooks,
     listQuestions,
     listTags,
+    moveQuestionsBatch,
     recordExamResultsForUser,
     recordPracticeResult,
+    retryImportTaskForUser,
+    updateQuestionsBatch,
 } from "@/lib/mcp/service";
 import {
     EXAM_LAST_RESULTS,
@@ -383,6 +391,130 @@ export function createMcpServer(user: User): McpServer {
             annotations: { readOnlyHint: true },
         },
         async (args) => jsonResult(await getMasteryStats(user.id, args)),
+    );
+
+    server.registerTool(
+        "add_questions_batch",
+        {
+            title: "Add questions in batch",
+            description: "Add up to 100 error questions in one call. Each item reuses add_question validation, duplicate detection, tag creation and grade/quota rules; one item failing does not stop the others. notebookId or subjectName applies to every item. Returns JSON with total/created/duplicate/failed and per-index results (questionId, shortId or error code).",
+            inputSchema: {
+                notebookId: z.string().optional().describe("Target notebook id shared by all items"),
+                subjectName: z.string().trim().max(100).optional().describe("Notebook name shared by all items; creates it if missing"),
+                questions: z.array(z.object({
+                    questionText: z.string().max(20000).optional(),
+                    answerText: z.string().max(20000).optional(),
+                    analysis: z.string().max(50000).optional(),
+                    wrongAnswerText: z.string().max(20000).optional(),
+                    mistakeAnalysis: z.string().max(50000).optional(),
+                    mistakeStatus: z.enum(["not_attempted", "wrong_attempt", "unknown"]).optional(),
+                    knowledgePoints: z.array(z.string().trim().min(1)).max(100).optional(),
+                    gradeSemester: z.string().optional(),
+                    recognizedGradeSemester: z.string().optional(),
+                    paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).optional().describe("Paper group id"),
+                    difficultyStars: z.number().int().min(1).max(5).optional(),
+                    questionType: z.string().optional(),
+                    source: z.string().trim().max(200).optional(),
+                    originalImageUrl: z.string().max(20 * 1024 * 1024).optional().describe("Image URL or data URL"),
+                    geogebraCommands: z.string().optional(),
+                    hasFigure: z.boolean().optional(),
+                    figureSvg: z.string().max(MAX_FIGURE_SVG_LENGTH).optional(),
+                    figureImage: z.string().max(20 * 1024 * 1024).optional().describe("Cropped figure as a PNG data URL"),
+                    figureSource: z.enum(["svg", "image"]).optional(),
+                })).min(1).max(100),
+            },
+        },
+        async (args) => jsonResult(await addQuestionsBatch(user, args)),
+    );
+
+    server.registerTool(
+        "update_questions_batch",
+        {
+            title: "Update questions in batch",
+            description: "Update up to 100 owned questions by CUID or 6-character shortId. Fields: source, gradeSemester, paperLevel, knowledgePoints (null clears tags), questionType, difficultyStars, mistakeStatus, masteryLevel. At least one field is required. Each item is updated independently; returns JSON with total/updated/failed and per-id results including tags.",
+            inputSchema: {
+                ids: z.array(z.string().trim().min(1)).min(1).max(100).describe("CUID or 6-character shortId list"),
+                source: z.string().trim().max(200).nullable().optional(),
+                gradeSemester: z.string().trim().max(200).nullable().optional(),
+                paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).nullable().optional().describe("Paper group id; null clears"),
+                knowledgePoints: z.array(z.string().trim().min(1)).max(100).nullable().optional().describe("Tag names; replaces all current tags, null clears"),
+                questionType: z.string().max(200).nullable().optional(),
+                difficultyStars: z.number().int().min(1).max(5).nullable().optional(),
+                mistakeStatus: z.enum(["not_attempted", "wrong_attempt", "unknown"]).nullable().optional(),
+                masteryLevel: z.number().int().min(0).max(2).optional().describe("0 new, 1 reviewing, 2 mastered"),
+            },
+        },
+        async (args) => jsonResult(await updateQuestionsBatch(user, args)),
+    );
+
+    server.registerTool(
+        "delete_questions_batch",
+        {
+            title: "Delete questions in batch",
+            description: "Delete up to 100 owned questions by CUID or 6-character shortId in one call. Returns JSON with deleted count and failed ids (not found or owned by another user).",
+            inputSchema: {
+                ids: z.array(z.string().trim().min(1)).min(1).max(100),
+            },
+        },
+        async (args) => jsonResult(await deleteQuestionsBatch(user, args)),
+    );
+
+    server.registerTool(
+        "move_questions_batch",
+        {
+            title: "Move questions to notebook in batch",
+            description: "Move up to 100 owned questions to another owned notebook by CUID or 6-character shortId. Knowledge tags are kept. Returns JSON with moved count and failed ids.",
+            inputSchema: {
+                ids: z.array(z.string().trim().min(1)).min(1).max(100),
+                subjectId: z.string().trim().min(1).describe("Target notebook id owned by the user"),
+            },
+        },
+        async (args) => jsonResult(await moveQuestionsBatch(user, args)),
+    );
+
+    server.registerTool(
+        "create_import_task",
+        {
+            title: "Create question import task",
+            description: "Create a background OCR/analysis import task from question text or an image data URL (jpeg/png/webp, up to 15MB). The task recognizes the question in the background and saves or waits for review according to the account setting; consume one analyze quota for images or one reanswer quota for text. Returns JSON with created flag and task id/status/result. Poll with get_import_task.",
+            inputSchema: {
+                clientRequestId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional().describe("Idempotency key; repeated submissions return the same task"),
+                questionText: z.string().trim().min(1).max(20000).optional().describe("Question text; provide this or imageBase64"),
+                imageBase64: z.string().max(15 * 1024 * 1024).optional().describe("data:image/(jpeg|png|webp);base64,... ; provide this or questionText"),
+                language: z.enum(["zh", "en"]).optional(),
+                notebookId: z.string().max(100).optional().describe("Target notebook id for the saved question"),
+                referenceNotebookId: z.string().max(100).optional().describe("Notebook whose tags are used as candidates"),
+                paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).optional().describe("Paper group id"),
+                source: z.string().trim().max(200).optional(),
+                mode: z.enum(["auto"]).optional().describe("auto saves without manual review"),
+            },
+        },
+        async (args) => jsonResult(await createImportTaskForUser(user, args)),
+    );
+
+    server.registerTool(
+        "get_import_task",
+        {
+            title: "Get import task",
+            description: "Get an owned import task by id: status (analyzing/review/saving/saved/failed), recognized result, error code, attempts, duplicate flag, saved question ids and timings. Poll this after create_import_task. Returns JSON task detail; image content is omitted.",
+            inputSchema: {
+                id: z.string().min(1).describe("Import task id returned by create_import_task"),
+            },
+            annotations: { readOnlyHint: true },
+        },
+        async (args) => jsonResult(await getImportTaskForUser(user, args.id)),
+    );
+
+    server.registerTool(
+        "retry_import_task",
+        {
+            title: "Retry import task",
+            description: "Retry a failed import task. When a recognized result already exists only saving is retried (no AI quota); otherwise analysis runs again and consumes one analyze/reanswer quota. Returns JSON with the updated task, or a tool error when the task is not failed or not retryable.",
+            inputSchema: {
+                id: z.string().min(1).describe("Failed import task id"),
+            },
+        },
+        async (args) => jsonResult(await retryImportTaskForUser(user, args.id)),
     );
 
     return server;

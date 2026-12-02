@@ -46,6 +46,14 @@ import { DEFAULT_EXAM_SOURCE, getExamSourceProvider } from "@/lib/exam/exam-sour
 import { buildWeakTags, type WeakTagSourceItem } from "@/lib/tags/weak-tags";
 import { importSchema, saveQuestion } from "@/lib/question/question-save";
 import type { SaveQuestionResult } from "@/lib/question/question-save";
+import { normalizeQuestionType } from "@/lib/question/question-type";
+import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
+import { inferTagScope, resolveOrCreateTags } from "@/lib/tags/tag-resolver";
+import { createImportTask, createTextImportTask, getImportTask, retryImportTask } from "@/lib/import/import-tasks";
+import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
+import { batchDeleteSchema, batchMoveSchema } from "@/lib/schemas/error-items";
+import { getErrorMessage } from "@/lib/error-message";
+import { randomUUID } from "node:crypto";
 import type { QuestionTypeFilterValue, TimeFilter } from "@/lib/error-list/error-list-filters";
 import type { NotebookStage, NotebookSubject } from "@/lib/notebook-scope";
 
@@ -55,6 +63,26 @@ export class McpToolError extends Error {
         super(message);
         this.name = "McpToolError";
     }
+}
+
+/** 从统一错误响应中提取可返回给 MCP 客户端的错误文本 */
+function describeResponseError(body: unknown): string | null {
+    if (!body || typeof body !== "object" || !("error" in body)) return null;
+    const error = body.error;
+    if (!error || typeof error !== "object") return null;
+    const code = "code" in error && typeof error.code === "string" ? error.code : null;
+    const message = "message" in error && typeof error.message === "string" ? error.message : null;
+    if (!code && !message) return null;
+    return code ? `${code}: ${message ?? "request failed"}` : message;
+}
+
+/** 读取 NextResponse 的 JSON；非 2xx 时转换为工具错误 */
+async function readJsonResponse(response: { ok: boolean; status: number; json(): Promise<unknown> }): Promise<unknown> {
+    const body: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+        throw new McpToolError(describeResponseError(body) ?? `Import task request failed (${response.status})`);
+    }
+    return body;
 }
 
 export interface NotebookSummary {
@@ -260,6 +288,320 @@ export async function addQuestion(user: User, input: AddQuestionInput): Promise<
         throw new McpToolError(`Invalid question input${path ? ` at ${path}` : ""}: ${issue?.message ?? "unknown error"}`);
     }
     return saveQuestion(user, parsed.data, { origin: "mcp" });
+}
+
+export type BatchAddQuestionItem = Omit<AddQuestionInput, "notebookId" | "subjectName">;
+
+const batchAddQuestionSchema = importSchema.omit({ subjectId: true, subjectName: true });
+
+export const addQuestionsBatchSchema = z.object({
+    notebookId: z.string().optional(),
+    subjectName: z.string().max(100).optional(),
+    questions: z.array(batchAddQuestionSchema).min(1).max(100),
+});
+
+export type AddQuestionsBatchInput = z.input<typeof addQuestionsBatchSchema>;
+
+export interface BatchAddQuestionResult {
+    total: number;
+    created: number;
+    duplicate: number;
+    failed: number;
+    results: Array<{
+        index: number;
+        status: "created" | "duplicate" | "failed";
+        questionId?: string;
+        shortId?: string;
+        error?: { code: string; details?: unknown };
+    }>;
+}
+
+/**
+ * 一次写入多道题：逐条复用 add_question 的校验、判重与标签规则，单条失败不影响其他条目。
+ * 数组上限 100，与批量修改/删除接口一致；返回逐条状态便于 Agent 追踪失败原因。
+ */
+export async function addQuestionsBatch(user: User, input: AddQuestionsBatchInput): Promise<BatchAddQuestionResult> {
+    const parsed = addQuestionsBatchSchema.safeParse(input);
+    if (!parsed.success) {
+        throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch question input");
+    }
+    const { notebookId, subjectName, questions } = parsed.data;
+    const results: BatchAddQuestionResult["results"] = [];
+    let created = 0;
+    let duplicate = 0;
+    let failed = 0;
+
+    for (const [index, question] of questions.entries()) {
+        try {
+            const result = await addQuestion(user, { ...question, notebookId, subjectName });
+            if (result.ok) {
+                results.push({
+                    index,
+                    status: result.status,
+                    questionId: result.item.id,
+                    shortId: result.item.shortId ?? undefined,
+                });
+                if (result.status === "created") created += 1;
+                else duplicate += 1;
+            } else {
+                failed += 1;
+                results.push({ index, status: "failed", error: { code: result.error.code, details: result.error.details } });
+            }
+        } catch (error) {
+            failed += 1;
+            results.push({ index, status: "failed", error: { code: "MCP_TOOL_ERROR", details: getErrorMessage(error) } });
+        }
+    }
+
+    return { total: questions.length, created, duplicate, failed, results };
+}
+
+export const batchUpdateQuestionsSchema = z.object({
+    ids: z.array(z.string().min(1)).min(1).max(100),
+    source: z.string().trim().max(200).nullable().optional(),
+    gradeSemester: z.string().trim().max(200).nullable().optional(),
+    paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).nullable().optional(),
+    knowledgePoints: z.array(z.string().trim().min(1).max(200)).max(100).nullable().optional(),
+    questionType: z.string().max(200).nullable().optional(),
+    difficultyStars: z.number().int().min(1).max(5).nullable().optional(),
+    mistakeStatus: z.string().max(30).nullable().optional(),
+    masteryLevel: z.number().int().min(0).max(2).optional(),
+}).refine(
+    (value) => Object.entries(value).some(([key, field]) => key !== "ids" && field !== undefined),
+    { message: "At least one update field is required" },
+);
+
+export type BatchUpdateQuestionsInput = z.input<typeof batchUpdateQuestionsSchema>;
+
+export interface BatchUpdateQuestionsResult {
+    total: number;
+    updated: number;
+    failed: number;
+    results: Array<{
+        id: string;
+        status: "updated" | "failed";
+        questionId?: string;
+        shortId?: string;
+        tags?: string[];
+        error?: string;
+    }>;
+}
+
+/**
+ * 一次修改多道题的来源、年级、卷别、知识点、题型、难度或掌握状态；逐题独立事务，单条失败不影响其他条目。
+ * ids 同时接受 CUID 与 6 位短 ID；知识点先清空再连接解析后的标签，与单题修改一致。
+ */
+export async function updateQuestionsBatch(user: User, input: BatchUpdateQuestionsInput): Promise<BatchUpdateQuestionsResult> {
+    const parsed = batchUpdateQuestionsSchema.safeParse(input);
+    if (!parsed.success) {
+        throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch update input");
+    }
+    const { ids, source, gradeSemester, paperLevel, knowledgePoints, questionType, difficultyStars, mistakeStatus, masteryLevel } = parsed.data;
+
+    if (paperLevel !== undefined && paperLevel !== null) {
+        const group = await prisma.paperGroup.findFirst({
+            where: { id: paperLevel, userId: user.id, isActive: true },
+            select: { id: true },
+        });
+        if (!group) throw new McpToolError(`Paper level "${paperLevel}" not found`);
+    }
+
+    let normalizedQuestionType: string | null | undefined;
+    if (questionType !== undefined) {
+        if (questionType === null || questionType.trim() === "") normalizedQuestionType = null;
+        else {
+            normalizedQuestionType = normalizeQuestionType(questionType);
+            if (!normalizedQuestionType) throw new McpToolError(`Invalid questionType "${questionType}"`);
+        }
+    }
+
+    const results: BatchUpdateQuestionsResult["results"] = [];
+    let updated = 0;
+    let failed = 0;
+
+    for (const id of ids) {
+        const item = await prisma.errorItem.findFirst({
+            where: { userId: user.id, OR: [{ id }, { shortId: id }] },
+            select: {
+                id: true,
+                shortId: true,
+                wrongAnswerText: true,
+                gradeSemester: true,
+                subject: { select: { name: true, stage: true, subjectKey: true, tagSet: true } },
+            },
+        });
+        if (!item) {
+            failed += 1;
+            results.push({ id, status: "failed", error: "Question not found for this user" });
+            continue;
+        }
+
+        try {
+            const data: Prisma.ErrorItemUncheckedUpdateInput = {};
+            if (source !== undefined) data.source = source?.trim() || null;
+            if (gradeSemester !== undefined) data.gradeSemester = gradeSemester;
+            if (paperLevel !== undefined) data.paperLevel = paperLevel;
+            if (difficultyStars !== undefined) data.difficultyStars = difficultyStars;
+            if (normalizedQuestionType !== undefined) data.questionType = normalizedQuestionType;
+            if (masteryLevel !== undefined) data.masteryLevel = masteryLevel;
+            if (mistakeStatus !== undefined) {
+                data.mistakeStatus = normalizeMistakeStatusForSave(mistakeStatus, item.wrongAnswerText);
+            }
+
+            const updatedItem = await prisma.$transaction(async (tx) => {
+                if (knowledgePoints !== undefined) {
+                    const tagNames = knowledgePoints ?? [];
+                    const { subjectKey, tagSet } = inferTagScope(item.subject);
+                    const tagConnections = await resolveOrCreateTags(tx, {
+                        userId: user.id,
+                        tagNames,
+                        subjectKey,
+                        tagSet,
+                        gradeSemester: gradeSemester !== undefined ? gradeSemester : item.gradeSemester,
+                    });
+                    data.tags = { set: [], connect: tagConnections };
+                }
+                return tx.errorItem.update({
+                    where: { id: item.id },
+                    data,
+                    select: { id: true, shortId: true, tags: { select: { name: true } } },
+                });
+            });
+
+            updated += 1;
+            results.push({
+                id,
+                status: "updated",
+                questionId: updatedItem.id,
+                shortId: updatedItem.shortId ?? undefined,
+                tags: updatedItem.tags.map((tag) => tag.name),
+            });
+        } catch (error) {
+            failed += 1;
+            results.push({ id, status: "failed", error: getErrorMessage(error) });
+        }
+    }
+
+    return { total: ids.length, updated, failed, results };
+}
+
+/** 把输入 id（CUID 或短 ID）映射到当前用户的错题；返回归属映射与失败列表 */
+async function resolveOwnedErrorItems(userId: string, ids: string[]): Promise<{ ownedIds: string[]; failed: string[] }> {
+    const found = await prisma.errorItem.findMany({
+        where: { userId, OR: [{ id: { in: ids } }, { shortId: { in: ids } }] },
+        select: { id: true, shortId: true },
+    });
+    const byInput = new Map<string, string>();
+    for (const item of found) {
+        byInput.set(item.id, item.id);
+        if (item.shortId) byInput.set(item.shortId, item.id);
+    }
+    const ownedIds = [...new Set(ids.map((id) => byInput.get(id)).filter((id): id is string => !!id))];
+    const failed = ids.filter((id) => !byInput.has(id));
+    return { ownedIds, failed };
+}
+
+export type BatchDeleteQuestionsInput = z.input<typeof batchDeleteSchema>;
+
+/** 一次删除多道错题；返回实际删除数与未找到/不属于当前用户的 id */
+export async function deleteQuestionsBatch(user: User, input: BatchDeleteQuestionsInput) {
+    const parsed = batchDeleteSchema.safeParse(input);
+    if (!parsed.success) {
+        throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch delete input");
+    }
+    const { ownedIds, failed } = await resolveOwnedErrorItems(user.id, parsed.data.ids);
+    const deleted = ownedIds.length > 0
+        ? (await prisma.errorItem.deleteMany({ where: { id: { in: ownedIds }, userId: user.id } })).count
+        : 0;
+    return { deleted, failed };
+}
+
+export type BatchMoveQuestionsInput = z.input<typeof batchMoveSchema>;
+
+/** 一次把多道错题移动到指定错题本；知识点标签保持不变 */
+export async function moveQuestionsBatch(user: User, input: BatchMoveQuestionsInput) {
+    const parsed = batchMoveSchema.safeParse(input);
+    if (!parsed.success) {
+        throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch move input");
+    }
+    const { ids, subjectId } = parsed.data;
+    const target = await prisma.subject.findUnique({
+        where: { id: subjectId },
+        select: { userId: true },
+    });
+    if (!target || target.userId !== user.id) {
+        throw new McpToolError(`Notebook "${subjectId}" not found for this user`);
+    }
+    const { ownedIds, failed } = await resolveOwnedErrorItems(user.id, ids);
+    const moved = ownedIds.length > 0
+        ? (await prisma.errorItem.updateMany({
+            where: { id: { in: ownedIds }, userId: user.id },
+            data: { subjectId },
+        })).count
+        : 0;
+    return { moved, failed };
+}
+
+const createImportTaskMcpSchema = z.object({
+    clientRequestId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional()
+        .describe("Idempotency key; repeated submissions return the same task"),
+    questionText: z.string().trim().min(1).max(20000).optional().describe("Question text to recognize; provide this or imageBase64"),
+    imageBase64: z.string().max(15 * 1024 * 1024).optional()
+        .describe("Question image data URL (jpeg/png/webp); provide this or questionText"),
+    language: z.enum(["zh", "en"]).default("zh"),
+    notebookId: z.string().max(100).optional().describe("Target notebook id; the recognized question is saved here"),
+    referenceNotebookId: z.string().max(100).optional().describe("Notebook used as the tag candidate scope"),
+    paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).optional(),
+    source: z.string().trim().max(200).optional(),
+    mode: z.enum(["auto"]).optional().describe("auto skips manual review and saves directly"),
+}).refine((value) => !!value.questionText || !!value.imageBase64, {
+    message: "questionText or imageBase64 is required",
+});
+
+export type CreateImportTaskMcpInput = z.input<typeof createImportTaskMcpSchema>;
+
+/**
+ * 创建文字或图片识别任务：后台执行 OCR/解析，返回任务 id 与状态；额度按 analyze（图片）或 reanswer（文字）计入当前用户。
+ * 用 get_import_task 轮询结果；失败后用 retry_import_task 重试，已有识别结果时只重试保存。
+ */
+export async function createImportTaskForUser(user: User, input: CreateImportTaskMcpInput) {
+    const parsed = createImportTaskMcpSchema.safeParse(input);
+    if (!parsed.success) {
+        throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid import task input");
+    }
+    const {
+        clientRequestId, questionText, imageBase64, language, notebookId, referenceNotebookId, paperLevel, source, mode,
+    } = parsed.data;
+    const common = {
+        clientRequestId: clientRequestId ?? `mcp-${randomUUID().replace(/-/g, "")}`,
+        language,
+        subjectId: referenceNotebookId ?? null,
+        targetSubjectId: notebookId ?? null,
+        paperLevel: paperLevel ?? null,
+        source: source ?? null,
+        mode,
+    };
+    const result = imageBase64
+        ? await createImportTask(user, { ...common, imageBase64 })
+        : await createTextImportTask(user, { ...common, questionText });
+    if ("response" in result) {
+        await readJsonResponse(result.response);
+        throw new McpToolError("Import task creation failed");
+    }
+    return result;
+}
+
+/** 读取当前用户的识别任务状态与结果；不存在时返回工具错误 */
+export async function getImportTaskForUser(user: Pick<User, "id">, id: string) {
+    const task = await getImportTask(user, id);
+    if (!task) throw new McpToolError(`Import task "${id}" not found`);
+    return task;
+}
+
+/** 重试失败任务；已有识别结果时不重新调用 AI（只重试保存） */
+export async function retryImportTaskForUser(user: User, id: string) {
+    const response = await retryImportTask(user, id);
+    return readJsonResponse(response);
 }
 
 export interface ListTagsInput {

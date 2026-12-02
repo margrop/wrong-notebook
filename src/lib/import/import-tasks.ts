@@ -503,12 +503,27 @@ async function executeTask(id: string): Promise<void> {
 
 type CreateResult = { response: NextResponse } | { task: ImportTaskDetail; created: boolean };
 
-/** 创建任务并安排后台识别；同一幂等键重复提交时返回已有任务 */
-export async function createImportTask(user: User, raw: unknown, measured: { receiveMs?: number } = {}): Promise<CreateResult> {
-    const parsed = createImportTaskSchema.safeParse(raw);
-    if (!parsed.success) return { response: validationError('IMPORT_TASK_INVALID_INPUT', parsed.error.issues) };
-    const input = parsed.data;
+/** 图片或文字识别任务的共同入参：两者必有一项，图片优先按图片识别 */
+interface PendingImportTaskInput {
+    clientRequestId: string;
+    imageBase64?: string;
+    inputText?: string;
+    language: 'zh' | 'en';
+    subjectId?: string | null;
+    targetSubjectId?: string | null;
+    paperLevel?: string | null;
+    source?: string | null;
+    mode?: 'auto';
+    imageInfo?: unknown;
+    clientTimings?: Record<string, number | undefined>;
+}
 
+/** 创建任务并安排后台识别；同一幂等键重复提交时返回已有任务 */
+async function createPendingImportTask(
+    user: User,
+    input: PendingImportTaskInput,
+    measured: { receiveMs?: number } = {},
+): Promise<CreateResult> {
     const existing = await prisma.importTask.findUnique({
         where: { userId_clientRequestId: { userId: user.id, clientRequestId: input.clientRequestId } },
         include: withItem,
@@ -536,7 +551,8 @@ export async function createImportTask(user: User, raw: unknown, measured: { rec
                 subjectId: input.subjectId || null,
                 targetSubjectId: input.targetSubjectId || null,
                 paperLevel: input.paperLevel || null,
-                imageData: input.imageBase64,
+                imageData: input.imageBase64 ?? '',
+                inputText: input.inputText ?? null,
                 source: input.source?.trim() || null,
                 imageInfo: input.imageInfo ? JSON.stringify(input.imageInfo) : null,
                 timings: JSON.stringify({
@@ -562,7 +578,7 @@ export async function createImportTask(user: User, raw: unknown, measured: { rec
     }
 
     // 只有创建成功的请求计一次额度；超出额度时任务标记失败，可次日重试或丢弃
-    const limited = await serializeWrite(() => consumeAiQuota(user, 'analyze'));
+    const limited = await serializeWrite(() => consumeAiQuota(user, quotaKindOf({ inputText: input.inputText ?? null, imageData: input.imageBase64 ?? '' })));
     if (limited) {
         release();
         await markFailed(id, 'analyzing', await quotaRejectionCode(limited));
@@ -572,6 +588,33 @@ export async function createImportTask(user: User, raw: unknown, measured: { rec
     logger.info({ taskId: id, mode, imageInfo: input.imageInfo, clientTimings: input.clientTimings }, 'Import task created');
     schedule(id, release, () => execute(id));
     return { task: toDetail(task), created: true };
+}
+
+/** 创建图片识别任务并安排后台识别；同一幂等键重复提交时返回已有任务 */
+export async function createImportTask(user: User, raw: unknown, measured: { receiveMs?: number } = {}): Promise<CreateResult> {
+    const parsed = createImportTaskSchema.safeParse(raw);
+    if (!parsed.success) return { response: validationError('IMPORT_TASK_INVALID_INPUT', parsed.error.issues) };
+    return createPendingImportTask(user, parsed.data, measured);
+}
+
+export const createTextImportTaskSchema = z.object({
+    clientRequestId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
+    questionText: z.string().trim().min(1).max(20000),
+    language: z.enum(['zh', 'en']).default('zh'),
+    subjectId: z.string().max(100).nullish(),
+    targetSubjectId: z.string().max(100).nullish(),
+    paperLevel: z.string().max(MAX_PAPER_LEVEL_LENGTH).nullish(),
+    source: z.string().trim().max(200).nullish(),
+    /** 文字任务默认按账号「导入前人工确认」决定校对或直接入库 */
+    mode: z.literal('auto').optional(),
+});
+
+/** 创建文字识别任务并安排后台识别；同一幂等键重复提交时返回已有任务 */
+export async function createTextImportTask(user: User, raw: unknown, measured: { receiveMs?: number } = {}): Promise<CreateResult> {
+    const parsed = createTextImportTaskSchema.safeParse(raw);
+    if (!parsed.success) return { response: validationError('IMPORT_TASK_INVALID_INPUT', parsed.error.issues) };
+    const { questionText, ...rest } = parsed.data;
+    return createPendingImportTask(user, { ...rest, inputText: questionText }, measured);
 }
 
 /** 当前用户的任务：执行中、待校对、失败的全部返回，已保存的返回最近若干条 */

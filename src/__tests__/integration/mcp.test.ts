@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
     scheduleMasteryEvaluation: vi.fn(),
     generateSimilarQuestion: vi.fn(),
     gradeAnswer: vi.fn(),
+    reanswerQuestion: vi.fn(),
+    analyzeImage: vi.fn(),
     consumeAiQuota: vi.fn(),
     selectBankQuestion: vi.fn(),
 }));
@@ -24,6 +26,8 @@ vi.mock('@/lib/ai', () => ({
     getAIService: () => ({
         generateSimilarQuestion: mocks.generateSimilarQuestion,
         gradeAnswer: mocks.gradeAnswer,
+        reanswerQuestion: mocks.reanswerQuestion,
+        analyzeImage: mocks.analyzeImage,
     }),
 }));
 vi.mock('@/lib/ai-quota', () => ({ consumeAiQuota: mocks.consumeAiQuota }));
@@ -37,6 +41,7 @@ vi.mock('@/lib/mastery', async (importOriginal) => ({
 import { POST as MCP_POST, GET as MCP_GET } from '@/app/api/mcp/route';
 import { createErrorResponse } from '@/lib/api-errors';
 import { resetBackgroundTasksForTest } from '@/lib/background-tasks';
+import { waitForImportTaskForTest } from '@/lib/import/import-tasks';
 
 let database: PrismaClient;
 let directory: string;
@@ -126,6 +131,8 @@ beforeEach(async () => {
     mocks.scheduleMasteryEvaluation.mockReset();
     mocks.generateSimilarQuestion.mockReset();
     mocks.gradeAnswer.mockReset();
+    mocks.reanswerQuestion.mockReset();
+    mocks.analyzeImage.mockReset();
     mocks.consumeAiQuota.mockReset();
     mocks.selectBankQuestion.mockReset();
     mocks.consumeAiQuota.mockResolvedValue(null);
@@ -200,6 +207,13 @@ describe('MCP 服务', () => {
             'record_exam_results',
             'list_review_candidates',
             'get_mastery_stats',
+            'add_questions_batch',
+            'update_questions_batch',
+            'delete_questions_batch',
+            'move_questions_batch',
+            'create_import_task',
+            'get_import_task',
+            'retry_import_task',
         ]));
     });
 
@@ -264,6 +278,142 @@ describe('MCP 服务', () => {
         expect(stored?.figureSvg).toBe(embeddedSvg);
         expect(stored?.figureImage).toBe(PNG_DATA_URI);
         expect(stored?.figureSource).toBe('image');
+    });
+
+    it('add_questions_batch 逐条写入，重复题与失败条目不互相影响', async () => {
+        const response = await callTool('add_questions_batch', {
+            notebookId: 'math',
+            questions: [
+                { questionText: '解方程 2x=4', answerText: 'x=2', gradeSemester: '七年级上', knowledgePoints: ['一元一次方程'] },
+                { questionText: '计算 1+1', answerText: '2', gradeSemester: '七年级上' },
+                { questionText: '解方程 2x=4', answerText: 'x=2', gradeSemester: '七年级上' },
+            ],
+        });
+        const data = toolJson(response.result!) as {
+            total: number; created: number; duplicate: number; failed: number;
+            results: { index: number; status: string; questionId?: string; shortId?: string }[];
+        };
+        expect(data.total).toBe(3);
+        expect(data.created).toBe(2);
+        expect(data.duplicate).toBe(1);
+        expect(data.failed).toBe(0);
+        expect(data.results.map((item) => item.status)).toEqual(['created', 'created', 'duplicate']);
+        expect(data.results[0].shortId).toBeTruthy();
+
+        const stored = await database.errorItem.findMany({ where: { userId: 'user-1' } });
+        expect(stored).toHaveLength(2);
+    });
+
+    it('update_questions_batch 按 CUID/短 ID 更新字段并返回失败条目', async () => {
+        const created = await callTool('add_questions_batch', {
+            notebookId: 'math',
+            questions: [
+                { questionText: '计算 3+3', answerText: '6', gradeSemester: '七年级上' },
+                { questionText: '计算 4+4', answerText: '8', gradeSemester: '七年级上' },
+            ],
+        });
+        const createdData = toolJson(created.result!) as { results: { questionId: string; shortId: string }[] };
+        const firstId = createdData.results[0].questionId;
+        const secondShortId = createdData.results[1].shortId;
+
+        const response = await callTool('update_questions_batch', {
+            ids: [firstId, secondShortId, 'missing-question'],
+            source: '期中试卷',
+            gradeSemester: '七年级下',
+            knowledgePoints: ['一元二次方程'],
+            questionType: 'calculation',
+            difficultyStars: 3,
+        });
+        const data = toolJson(response.result!) as {
+            total: number; updated: number; failed: number;
+            results: { id: string; status: string; tags?: string[] }[];
+        };
+        expect(data.total).toBe(3);
+        expect(data.updated).toBe(2);
+        expect(data.failed).toBe(1);
+        expect(data.results[0].tags).toContain('一元二次方程');
+
+        const stored = await database.errorItem.findUnique({ where: { id: firstId }, include: { tags: true } });
+        expect(stored?.source).toBe('期中试卷');
+        expect(stored?.gradeSemester).toBe('七年级下');
+        expect(stored?.difficultyStars).toBe(3);
+        expect(stored?.questionType).toBe('calculation');
+        expect(stored?.tags.map((tag) => tag.name)).toContain('一元二次方程');
+    });
+
+    it('move_questions_batch 与 delete_questions_batch 支持短 ID 与失败清单', async () => {
+        await database.subject.create({
+            data: { id: 'english', name: '英语', userId: 'user-1', subjectKey: 'english', tagSet: 'default', stage: 'junior_high' },
+        });
+        const created = await callTool('add_questions_batch', {
+            notebookId: 'math',
+            questions: [
+                { questionText: '翻译 apple', answerText: '苹果', gradeSemester: '七年级上' },
+                { questionText: '翻译 book', answerText: '书', gradeSemester: '七年级上' },
+            ],
+        });
+        const createdData = toolJson(created.result!) as { results: { questionId: string; shortId: string }[] };
+        const firstId = createdData.results[0].questionId;
+        const secondShortId = createdData.results[1].shortId;
+
+        const moved = await callTool('move_questions_batch', {
+            ids: [firstId, secondShortId, 'missing-question'],
+            subjectId: 'english',
+        });
+        const movedData = toolJson(moved.result!) as { moved: number; failed: string[] };
+        expect(movedData.moved).toBe(2);
+        expect(movedData.failed).toEqual(['missing-question']);
+        expect((await database.errorItem.findUnique({ where: { id: firstId } }))?.subjectId).toBe('english');
+
+        const deleted = await callTool('delete_questions_batch', { ids: [firstId, secondShortId] });
+        const deletedData = toolJson(deleted.result!) as { deleted: number; failed: string[] };
+        expect(deletedData.deleted).toBe(2);
+        expect(deletedData.failed).toEqual([]);
+        expect(await database.errorItem.findUnique({ where: { id: firstId } })).toBeNull();
+    });
+
+    it('create_import_task 创建文字任务，get_import_task 读取结果并可重试', async () => {
+        mocks.reanswerQuestion.mockResolvedValue({
+            answerText: 'x = 3',
+            analysis: '两边除以 3',
+            knowledgePoints: ['一元一次方程'],
+            wrongAnswerText: '',
+            mistakeAnalysis: '',
+            mistakeStatus: 'unknown',
+            subject: '数学',
+            difficultyStars: 2,
+            questionType: 'calculation',
+            gradeSemester: '七年级上',
+        });
+
+        const created = await callTool('create_import_task', {
+            questionText: '求解 3x=9',
+            notebookId: 'math',
+            mode: 'auto',
+        });
+        const createdData = toolJson(created.result!) as { created: boolean; task: { id: string; status: string } };
+        expect(createdData.created).toBe(true);
+        expect(createdData.task.id).toBeTruthy();
+
+        await waitForImportTaskForTest(createdData.task.id);
+        expect(mocks.reanswerQuestion).toHaveBeenCalled();
+        const detail = await callTool('get_import_task', { id: createdData.task.id });
+        const detailData = toolJson(detail.result!) as {
+            status: string; result: { answerText: string } | null; errorItemId: string | null; error: string | null;
+        };
+        expect(detailData.status, JSON.stringify(detailData)).toBe('saved');
+        expect(detailData.result?.answerText).toBe('x = 3');
+        expect(detailData.errorItemId).toBeTruthy();
+
+        await database.importTask.update({
+            where: { id: createdData.task.id },
+            data: { status: 'failed', error: 'AI_TIMEOUT_ERROR', result: null, errorItemId: null, finishedAt: new Date() },
+        });
+        const retried = await callTool('retry_import_task', { id: createdData.task.id });
+        const retriedData = toolJson(retried.result!) as { task: { id: string; status: string } };
+        expect(retriedData.task.id).toBe(createdData.task.id);
+        await waitForImportTaskForTest(createdData.task.id);
+        expect((await database.importTask.findUnique({ where: { id: createdData.task.id } }))?.status).toBe('saved');
     });
 
     it('list_questions 与 get_question 读取已保存的错题', async () => {
