@@ -61,6 +61,10 @@ export interface BackgroundTask {
     target: string | null;
     startedAt: string;
     finishedAt: string | null;
+    /** 任务成功时的结构化结果；仅 MCP 异步工具与 get_background_task 读取，过大或不可序列化时省略 */
+    result?: unknown;
+    /** 结果超过持久化上限，已省略（仍可从任务目标对应的数据读取） */
+    resultOmitted?: boolean;
 }
 
 interface StoredTask extends BackgroundTask {
@@ -85,7 +89,8 @@ export interface BackgroundTaskHandle {
     /** 预占的 target；普通 startBackgroundTask 为 null */
     target: string | null;
     setProgress: (done: number, total?: number, failed?: number) => void;
-    succeed: () => void;
+    /** result 可选：MCP 异步工具把结构化结果附在任务上，供 get_background_task 读取 */
+    succeed: (result?: unknown) => void;
     fail: (error: unknown) => void;
     /** 预占后未真正开始（额度不足等）时撤下登记，不留任何记录 */
     cancel: () => void;
@@ -100,6 +105,8 @@ const MAX_FINISHED_PER_USER = 30;
 export const SERVER_RESTARTED = 'SERVER_RESTARTED';
 /** 进度频繁变化时合并写盘的间隔 */
 const SAVE_DELAY_MS = 1000;
+/** 任务结果写入持久化文件的最大字符数；更大时省略结果，避免登记表过大 */
+const MAX_STORED_RESULT_LENGTH = 4_000_000;
 
 // 开发环境热更新会重新加载模块，挂在 globalThis 上保持同一份登记表
 const store = globalThis as typeof globalThis & {
@@ -220,11 +227,26 @@ function createTask(input: BackgroundTaskInput, target: string | null): Backgrou
     scheduleSave();
 
     let cancelled = false;
-    const finish = (status: BackgroundTaskStatus, error: string | null) => {
+    /** 把结果存进登记表；超过上限或不可序列化时只标记省略 */
+    const storeResult = (result: unknown) => {
+        if (result === undefined) return;
+        try {
+            const serialized = JSON.stringify(result);
+            if (serialized.length > MAX_STORED_RESULT_LENGTH) {
+                task.resultOmitted = true;
+                return;
+            }
+            task.result = JSON.parse(serialized);
+        } catch {
+            task.resultOmitted = true;
+        }
+    };
+    const finish = (status: BackgroundTaskStatus, error: string | null, result?: unknown) => {
         if (task.status !== 'running') return;
         task.status = status;
         task.error = error;
         task.finishedAt = new Date().toISOString();
+        if (status === 'succeeded') storeResult(result);
         scheduleSave();
     };
     return {
@@ -235,9 +257,9 @@ function createTask(input: BackgroundTaskInput, target: string | null): Backgrou
             task.progress = { done, total: total ?? task.progress?.total ?? done, failed: failed ?? task.progress?.failed ?? 0 };
             scheduleSave();
         },
-        succeed: () => {
+        succeed: (result?: unknown) => {
             if (cancelled) return;
-            finish('succeeded', null);
+            finish('succeeded', null, result);
         },
         fail: (error) => {
             if (cancelled) return;
@@ -306,6 +328,28 @@ export function findRunningTask(userId: string, target: string): BackgroundTask 
         }
     }
     return null;
+}
+
+/** 按 id 查询当前用户的登记任务（含成功结果），供 MCP get_background_task 轮询 */
+export function findBackgroundTaskById(userId: string, id: string): BackgroundTask | null {
+    ensureLoaded();
+    prune(Date.now());
+    const task = tasks.get(id);
+    if (!task || task.userId !== userId) return null;
+    return {
+        id: task.id,
+        kind: task.kind,
+        subject: task.subject,
+        status: task.status,
+        progress: task.progress && { ...task.progress },
+        error: task.error,
+        link: task.link,
+        target: task.target,
+        startedAt: task.startedAt,
+        finishedAt: task.finishedAt,
+        ...(task.result !== undefined ? { result: task.result } : {}),
+        ...(task.resultOmitted ? { resultOmitted: true } : {}),
+    };
 }
 
 /**
