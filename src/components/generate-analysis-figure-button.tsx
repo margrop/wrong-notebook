@@ -69,7 +69,7 @@ export function GenerateAnalysisFigureButton({ errorItemId, onDone, onReload }: 
         }
     };
 
-    const busy = running || backgroundRunning;
+    const busy = running || Boolean(backgroundRunning);
     return (
         <Button variant="outline" size="sm" onClick={handleClick} disabled={busy}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Shapes className="mr-2 h-4 w-4" />}

@@ -53,6 +53,10 @@ export class MiniMaxCodeProvider implements AIService {
         return this.run((p) => p.generateFigureSvg(...args));
     }
 
+    generateAnalysisFigure(...args: Parameters<AIService['generateAnalysisFigure']>) {
+        return this.run((p) => p.generateAnalysisFigure(...args));
+    }
+
     reanswerQuestion(...args: Parameters<AIService['reanswerQuestion']>) {
         return this.run((p) => p.reanswerQuestion(...args));
     }
