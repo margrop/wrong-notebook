@@ -10,9 +10,9 @@ export const MAX_FIGURE_SVG_LENGTH = 2_000_000;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// 可执行或可嵌入外部内容的元素，连同内容一起删除；<image> 保留，但只允许内嵌位图 data URI
-const DANGEROUS_ELEMENTS = /<(script|foreignObject|iframe|object|embed|audio|video)\b[\s\S]*?(<\/\1\s*>|\/>)/gi;
-const DANGEROUS_OPEN_TAGS = /<\/?(script|foreignObject|iframe|object|embed|audio|video)\b[^>]*>/gi;
+// 可执行或可嵌入外部内容的元素名；<image> 保留，但只允许内嵌位图 data URI
+const DANGEROUS_TAG_NAMES = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video']);
+const ANY_TAG_TOKEN = /<(\/?)([a-zA-Z][\w:.-]*)(?:[\s/][^>]*)?>/g;
 
 // <image href> 允许的位图 data URI（不执行脚本，渲染时通过 <img> 加载整张 SVG）
 const IMAGE_DATA_URI = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i;
@@ -26,6 +26,51 @@ const ATTRIBUTE = /([^\s=>/"']+)\s*=\s*("[^"]*"|'[^']*')/g;
 // 带属性的开始标签（含以 / 分隔的写法如 <svg/onload=...>）与单个属性片段
 const TAG_WITH_ATTRS = /<([a-zA-Z][\w:.-]*)((?:\s|\/(?!>))[^>]*)>/g;
 const TAG_ATTR_TOKEN = /(\s*\/?\s*)([^\s=>/"']+)\s*=\s*("[^"]*"|'[^']*'|[^\s/>]+)/g;
+
+/** 逐标签扫描并移除危险元素及其子树，避免全局多字符替换产生残留或嵌套绕过 */
+function stripDangerousElements(svg: string): string {
+    const lower = svg.toLowerCase();
+    let out = '';
+    let lastIndex = 0;
+    const skipStack: string[] = [];
+
+    for (const match of svg.matchAll(ANY_TAG_TOKEN)) {
+        const index = match.index ?? 0;
+        const full = match[0];
+        const isClosing = match[1] === '/';
+        const name = match[2].toLowerCase();
+        const isSelfClosing = !isClosing && full.endsWith('/>');
+
+        if (skipStack.length === 0) {
+            out += svg.slice(lastIndex, index);
+        }
+
+        if (DANGEROUS_TAG_NAMES.has(name)) {
+            if (isClosing) {
+                const top = skipStack.lastIndexOf(name);
+                if (top !== -1) skipStack.length = top;
+            } else if (!isSelfClosing && lower.includes(`</${name}`, index + full.length)) {
+                skipStack.push(name);
+            }
+        } else if (skipStack.length === 0) {
+            out += full;
+        }
+
+        lastIndex = index + full.length;
+    }
+
+    if (skipStack.length === 0) {
+        out += svg.slice(lastIndex);
+    }
+    return out;
+}
+
+function hasDangerousElement(svg: string): boolean {
+    for (const match of svg.matchAll(ANY_TAG_TOKEN)) {
+        if (DANGEROUS_TAG_NAMES.has(match[2].toLowerCase())) return true;
+    }
+    return false;
+}
 
 /** 逐标签剥离事件处理器属性（onload、onclick 等），覆盖空白、斜杠和紧贴引号的写法 */
 function stripEventHandlerAttributes(svg: string): string {
@@ -100,8 +145,7 @@ export function sanitizeFigureSvg(raw: unknown, maxLength: number = MAX_FIGURE_S
         svg = svg.replace(/<!--[\s\S]*?-->/g, '');
         svg = svg.replace(/<!DOCTYPE[^>]*>/gi, '');
         svg = svg.replace(/<\?[\s\S]*?\?>/g, '');
-        svg = svg.replace(DANGEROUS_ELEMENTS, '');
-        svg = svg.replace(DANGEROUS_OPEN_TAGS, '');
+        svg = stripDangerousElements(svg);
         // 事件属性（onload 等）：按标签逐个属性解析剥离，避免全局多字符替换残留绕过
         svg = stripEventHandlerAttributes(svg);
         // 只允许指向本文档内部的链接（#id）和内嵌位图的 data URI，去掉外部与 javascript: 链接
@@ -117,7 +161,7 @@ export function sanitizeFigureSvg(raw: unknown, maxLength: number = MAX_FIGURE_S
         svg = svg.replace(/\bdata\s*:(?!image\/)/gi, '');
     } while (svg !== previous);
 
-    if (hasEventHandlerAttribute(svg)) return null;
+    if (hasDangerousElement(svg) || hasEventHandlerAttribute(svg)) return null;
     // 没有内嵌位图 href 的 <image> 显示不出来，去掉
     svg = svg.replace(/<image\b[^>]*>/gi, (tag) => /\s(?:xlink:)?href\s*=\s*["']?data:image\//i.test(tag) ? tag : '');
     svg = repairDuplicateSvgAttributes(svg);
