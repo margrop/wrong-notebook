@@ -47,7 +47,15 @@ describe('AI Prompts', () => {
             expect(prompt).toContain('<figure_box>');
             expect(prompt).toContain('归一化到 0~1000');
             expect(prompt).not.toContain('<figure_svg>');
-            expect(prompt).toContain('14 个 XML 标签');
+            expect(prompt).toContain('15 个 XML 标签');
+        });
+
+        it('多小问题目要求输出结构化小问，并允许该标签内使用 JSON', () => {
+            const prompt = generateAnalyzePrompt('zh', 7, '数学');
+            expect(prompt).toContain('<sub_questions>');
+            expect(prompt).toContain('"stem"');
+            expect(prompt).toContain('单小问或没有小问时输出 []');
+            expect(prompt).toContain('例外：<sub_questions> 标签内使用 JSON 数组');
         });
 
         it('单独重绘配图的提示词带上题干用于核对标注', () => {

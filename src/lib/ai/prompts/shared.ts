@@ -136,7 +136,7 @@ export function generateFieldLanguageInstruction(language: 'zh' | 'en', generate
 }
 
 export const QUESTION_OUTPUT_TAGS = {
-  analyze: ['subject', 'knowledge_points', 'requires_image', 'has_figure', 'figure_box', 'wrong_answer_text', 'mistake_status', 'difficulty_stars', 'question_type', 'mistake_analysis', 'question_text', 'answer_text', 'analysis', 'grade_semester'],
+  analyze: ['subject', 'knowledge_points', 'requires_image', 'has_figure', 'figure_box', 'wrong_answer_text', 'mistake_status', 'difficulty_stars', 'question_type', 'mistake_analysis', 'sub_questions', 'question_text', 'answer_text', 'analysis', 'grade_semester'],
   similar: ['question_text', 'answer_text', 'analysis', 'figure_svg'],
   reanswer: ['answer_text', 'analysis', 'knowledge_points', 'wrong_answer_text', 'mistake_status', 'mistake_analysis', 'subject', 'difficulty_stars', 'question_type', 'grade_semester'],
 } as const;
@@ -144,7 +144,7 @@ export const QUESTION_OUTPUT_TAGS = {
 /** 输出协议独立于自定义模板，避免旧模板丢失新增标签。 */
 export function generateOutputContract(kind: keyof typeof QUESTION_OUTPUT_TAGS): string {
   const tags = QUESTION_OUTPUT_TAGS[kind];
-  return `【应用必守输出协议】\n以下应用规则优先于自定义教学偏好。只输出这 ${tags.length} 个 XML 标签，每个标签恰好一次：\n${tags.map(tag => `<${tag}>内容</${tag}>`).join('\n')}\n不得改用 JSON，不得用 Markdown 代码块包裹整个回复。`;
+  return `【应用必守输出协议】\n以下应用规则优先于自定义教学偏好。只输出这 ${tags.length} 个 XML 标签，每个标签恰好一次：\n${tags.map(tag => `<${tag}>内容</${tag}>`).join('\n')}\n不得改用 JSON，不得用 Markdown 代码块包裹整个回复。${kind === 'analyze' ? ' 例外：<sub_questions> 标签内使用 JSON 数组表达各小问。' : ''}`;
 }
 
 /** 系统规则和题目材料分别发送；JSON 中的字符串不具有指令权限。 */

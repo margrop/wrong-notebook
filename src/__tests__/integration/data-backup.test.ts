@@ -129,6 +129,10 @@ beforeEach(async () => {
         data: {
             id: 'item-1', shortId: 'AbC234', userId: 'user-1', subjectId: 'math', originalImageUrl: 'data:image/png;base64,dGVzdA==',
             questionText: '求解 x + 2 = 5', answerText: 'x = 3', analysis: '移项', wrongAnswerText: 'x = 7', mistakeAnalysis: '符号错误',
+            subQuestions: JSON.stringify([
+                { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+                { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
+            ]),
             mistakeStatus: 'wrong_attempt', source: '期中考试', errorType: '计算', userNotes: '注意符号', gradeSemester: '初二上',
             paperLevel: 'group-b', difficultyStars: 3, questionType: 'custom_1', hasFigure: true, figureSvg: figure, figureScale: 65, figureAlign: 'left', answerSpacePx: 240,
             analysisFigureSvg: figure,
@@ -253,9 +257,14 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 25 版格式，包含 tagSet、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
+    it('导出文件使用第 26 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(25);
+        expect(backup.version).toBe(26);
+        expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
+            .toBe(JSON.stringify([
+                { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+                { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
+            ]));
         expect(backup.customQuestionTypes).toEqual([
             expect.objectContaining({ key: 'custom_1', nameZh: '看图说话', nameEn: 'Picture Writing', isActive: true }),
         ]);
@@ -626,6 +635,31 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         await importBackup(legacyBackup);
         const legacyItem = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         expect(legacyItem.questionType).toBeNull();
+    });
+
+    it('小问随备份往返，旧版文件没有该字段时导入为 null', async () => {
+        const backup = await exportBackup();
+        const backupItem = backup.errorItems.find((item: { id: string }) => item.id === 'item-1');
+        expect(backupItem.subQuestions).toContain('求 x 的值');
+
+        await clearUserData();
+        await importBackup(backup);
+        const restored = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
+        expect(restored.subQuestions).toBe(JSON.stringify([
+            { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+            { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
+        ]));
+
+        // 模拟旧版备份：去掉 subQuestions 字段
+        const legacyBackup = await exportBackup();
+        legacyBackup.version = 25;
+        for (const item of legacyBackup.errorItems) {
+            delete item.subQuestions;
+        }
+        await clearUserData();
+        await importBackup(legacyBackup);
+        const legacyItem = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
+        expect(legacyItem.subQuestions).toBeNull();
     });
 
     it.each([undefined, null, -1, 601, 50.5, '120'])('旧备份或非法单题留白 %s 导入为空，按全局留白档位', async (answerSpacePx) => {
@@ -1009,7 +1043,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(25);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(26);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

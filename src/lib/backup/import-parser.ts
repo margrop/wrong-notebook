@@ -26,6 +26,7 @@ import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { sanitizeSvgAnimation } from "@/lib/svg-animation";
 import { normalizeQuestionType } from "@/lib/question/question-type";
+import { normalizeStoredSubQuestions } from "@/lib/question/sub-questions";
 import { EXAM_DIFFICULTIES, EXAM_MODES, EXAM_SCOPES } from "@/lib/exam/exam";
 import { isPracticeResult } from "@/lib/mastery";
 import { MOBILE_NAV_FOURTH_OPTIONS } from "@/lib/mobile-nav";
@@ -104,6 +105,8 @@ export interface NormalizedErrorItem {
     createdAt: Date | undefined;
     updatedAt: Date | undefined;
     questionType: string | null;
+    /** 规范化后的 JSON；旧版备份缺省 null */
+    subQuestions: string | null;
 }
 
 /** 规范化的试卷：枚举与日期字段已按导入侧取值 */
@@ -193,6 +196,7 @@ function normalizeErrorItem(item: ImportedBackupErrorItem): NormalizedErrorItem 
         createdAt: safeParseDate(item.createdAt),
         updatedAt: safeParseDate(item.updatedAt),
         questionType: normalizeQuestionType(item.questionType),
+        subQuestions: normalizeStoredSubQuestions(item.subQuestions),
     };
 }
 

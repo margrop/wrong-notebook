@@ -213,3 +213,58 @@ test('详情页可上传清晰配图，并切换回 AI 重绘', async ({ page })
     expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
     expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
 });
+
+test('多小问题目在详情页分区展示并可人工修正边界与内容', async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+
+    const notebookRes = await page.request.post('/api/notebooks', {
+        data: { name: `小问测试-${Date.now()}`, stage: 'junior_high', subjectKey: 'physics' },
+    });
+    expect(notebookRes.ok()).toBeTruthy();
+    const notebook = await notebookRes.json();
+    const itemRes = await page.request.post('/api/error-items', {
+        data: {
+            subjectId: notebook.id,
+            questionText: `实验步骤如下：\n（1）测量物体的速度；\n（2）计算通过的路程。`,
+            answerText: '（1）2 m/s；\n（2）6 m',
+            analysis: '先测速，再按 s = vt 计算。',
+            knowledgePoints: ['匀速直线运动'],
+        },
+    });
+    expect(itemRes.ok()).toBeTruthy();
+    const item = await itemRes.json();
+    expect(JSON.parse(item.subQuestions)).toEqual([
+        { index: 1, stem: '测量物体的速度；', answer: '2 m/s' },
+        { index: 2, stem: '计算通过的路程。', answer: '6 m' },
+    ]);
+
+    await page.goto(`/error-items/${item.id}`);
+    await expect(page.getByRole('heading', { name: '错题详情' })).toBeVisible({ timeout: 15000 });
+    const subCard = card(page, '小问');
+    await expect(subCard).toContainText('第 1 小问');
+    await expect(subCard).toContainText('测量物体的速度');
+    await expect(subCard).toContainText('2 m/s');
+    await expect(subCard).toContainText('第 2 小问');
+    await expect(subCard).toContainText('计算通过的路程');
+
+    await subCard.getByRole('button', { name: '编辑' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: '编辑小问边界与内容' })).toBeVisible();
+    const textareas = dialog.locator('textarea');
+    await expect(textareas).toHaveCount(4);
+    await textareas.first().fill('测量物体的速度并记录单位');
+    const saved = page.waitForResponse((response) => response.url().includes(`/api/error-items/${item.id}`) && response.request().method() === 'PUT');
+    await dialog.getByRole('button', { name: '保存' }).click();
+    expect((await saved).ok()).toBeTruthy();
+    await expect(dialog).not.toBeVisible();
+    await expect(subCard).toContainText('测量物体的速度并记录单位');
+
+    await page.reload();
+    await expect(card(page, '小问')).toContainText('测量物体的速度并记录单位', { timeout: 15000 });
+    const updated = await (await page.request.get(`/api/error-items/${item.id}`)).json();
+    expect(JSON.parse(updated.subQuestions)[0].stem).toBe('测量物体的速度并记录单位');
+
+    expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
+    expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
+});

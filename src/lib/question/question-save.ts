@@ -29,6 +29,7 @@ import { MAX_FIGURE_IMAGE_LENGTH, sanitizeFigureImage } from "@/lib/figure-image
 import { getDefaultPaperLevelGroupId, ensureDefaultPaperGroups } from "@/lib/paper-level";
 import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE } from "@/lib/figure-scale";
+import { MAX_SUB_QUESTIONS, SubQuestionSchema, serializeSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 
 const logger = createLogger('question-save');
 
@@ -60,6 +61,8 @@ export const importSchema = z.object({
     // 宽松接受：无法识别的题型在保存时规范化为 null，不因此拒绝整题
     questionType: z.string().max(200).nullish(),
     source: z.string().trim().max(200).nullish(),
+    /** 多小问结构化内容；未提供时由保存逻辑按题干编号自动拆分 */
+    subQuestions: z.array(SubQuestionSchema).max(MAX_SUB_QUESTIONS).optional(),
 });
 
 export type ImportQuestionInput = z.infer<typeof importSchema>;
@@ -134,6 +137,12 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
     const figureSvg = sanitizeFigureSvg(body.figureSvg);
     const figureImage = sanitizeFigureImage(body.figureImage);
     const hasFigure = !!body.hasFigure || figureSvg !== null || figureImage !== null;
+    // 识别提示词已按小问输出结构化结果；旧模型或未提供时按题干与答案的编号自动拆分
+    const subQuestions = serializeSubQuestions(
+        body.subQuestions && body.subQuestions.length > 0
+            ? body.subQuestions
+            : splitSubQuestions(questionText, answerText),
+    );
 
     // 旧版校对页会用空字符串表示未选卷别；仅校验明确指定的分组。
     const paperLevel = body.paperLevel?.trim();
@@ -246,6 +255,7 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
                     geogebraCommands: geogebraCommands || null,
                     questionType,
                     source: source?.trim() || null,
+                    subQuestions,
                     masteryLevel: 0,
                     ...options.extraErrorItemData,
                     tags: {

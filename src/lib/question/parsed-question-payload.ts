@@ -37,5 +37,6 @@ export function parsedQuestionToSavePayload(parsed: ParsedQuestion, options: Par
         originalImageUrl: options.imageUrl || "",
         source: (options.source ?? parsed.source)?.trim() || null,
         paperLevel: options.paperLevel || undefined,
+        subQuestions: parsed.subQuestions ?? [],
     };
 }
