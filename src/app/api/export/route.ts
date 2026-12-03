@@ -27,7 +27,7 @@ const EXPORT_ERROR_ITEM_BATCH_SIZE = 200;
 type ExportErrorItemRow = Prisma.ErrorItemGetPayload<{ include: { tags: true } }>;
 
 /** 按 id 游标分批读取错题及标签，顺序稳定且不依赖 OFFSET */
-async function fetchExportErrorItems(where: { userId?: string }): Promise<ExportErrorItemRow[]> {
+async function fetchExportErrorItems(where: Prisma.ErrorItemWhereInput): Promise<ExportErrorItemRow[]> {
     const rows: ExportErrorItemRow[] = [];
     let cursor: string | undefined;
     for (;;) {
@@ -63,6 +63,21 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             where: userFilter,
         });
 
+        // 共享关系随所有者备份导出：记录成员邮箱与角色，导入时按邮箱重建（version 27）
+        const notebookShares = await prisma.notebookShare.findMany({
+            where: exportAll ? {} : { subject: { userId: user.id } },
+            select: {
+                id: true,
+                subjectId: true,
+                role: true,
+                status: true,
+                createdAt: true,
+                updatedAt: true,
+                member: { select: { email: true, name: true } },
+                invitedBy: { select: { email: true } },
+            },
+        });
+
         // 系统标签按 tagSet 分组导出，避免不同体系的系统标签混淆
         const systemTags = await prisma.knowledgeTag.findMany({
             where: {
@@ -76,7 +91,11 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             },
         });
 
-        const errorItems = await fetchExportErrorItems(userFilter);
+        // 个人备份包含自有错题本中的全部题目（成员录入的题 userId 不同，仍归属该错题本）
+        const errorItemWhere: Prisma.ErrorItemWhereInput = exportAll
+            ? {}
+            : { OR: [{ userId: user.id }, { subject: { userId: user.id } }] };
+        const errorItems = await fetchExportErrorItems(errorItemWhere);
 
         const reviewSchedules = await prisma.reviewSchedule.findMany({
             where: exportAll
@@ -152,6 +171,17 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
                 mobileNavFourth: user.mobileNavFourth,
             },
             subjects,
+            notebookShares: notebookShares.map((share) => ({
+                id: share.id,
+                subjectId: share.subjectId,
+                memberEmail: share.member.email,
+                memberName: share.member.name,
+                invitedByEmail: share.invitedBy.email,
+                role: share.role,
+                status: share.status,
+                createdAt: share.createdAt,
+                updatedAt: share.updatedAt,
+            })),
             systemTags: sortTagsByParent(systemTags),
             customTags: sortTagsByParent(customTags),
             errorItems: errorItems.map((item) => ({
@@ -186,6 +216,7 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             userId: user.id,
             scope: exportAll ? 'all' : 'user',
             subjectsCount: subjects.length,
+            notebookSharesCount: notebookShares.length,
             systemTagsCount: systemTags.length,
             customTagsCount: customTags.length,
             errorItemsCount: errorItems.length,

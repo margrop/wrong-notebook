@@ -155,6 +155,7 @@ export interface NormalizedImportData {
     preferences: Prisma.UserUpdateInput;
     hasPreferences: boolean;
     subjects: NonNullable<ImportData['subjects']>;
+    notebookShares: NonNullable<ImportData['notebookShares']>;
     systemTags: NonNullable<ImportData['systemTags']>;
     customTags: NonNullable<ImportData['customTags']>;
     errorItems: NormalizedErrorItem[];
@@ -263,6 +264,7 @@ export function normalizeBackupForImport(body: ImportData, belongsToCurrentUser:
         preferences,
         hasPreferences: Object.keys(preferences).length > 0,
         subjects: body.subjects ?? [],
+        notebookShares: body.notebookShares ?? [],
         systemTags: body.systemTags ?? [],
         customTags: body.customTags ?? [],
         errorItems: body.errorItems.map(normalizeErrorItem),
