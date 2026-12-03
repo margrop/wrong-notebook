@@ -28,11 +28,37 @@ export function isLegacyDocFile(bytes: Uint8Array): boolean {
     return LEGACY_DOC_MAGIC.every((value, index) => bytes[index] === value);
 }
 
-/** zip 中央目录损坏或不是 zip 包时 fflate 抛出的错误归一化为 INVALID_DOCX */
+/** 解析所需部件：主文档、编号、样式、关系与媒体；其余模板/自定义 XML 不解压 */
+const DOCX_PART_NAMES: Record<string, true> = {
+    "word/document.xml": true,
+    "word/numbering.xml": true,
+    "word/styles.xml": true,
+    "word/_rels/document.xml.rels": true,
+};
+const DOCX_MEDIA_PREFIX = "word/media/";
+/** 单个部件解压上限 10MB，全部部件累计上限 30MB，防止高压缩比 Zip 炸弹耗尽内存 */
+const MAX_DOCX_ENTRY_BYTES = 10 * 1024 * 1024;
+const MAX_DOCX_UNCOMPRESSED_BYTES = 30 * 1024 * 1024;
+
+/**
+ * 只解压解析所需部件并校验解压后体积；zip 中央目录损坏、非 zip 包或超限时统一抛 INVALID_DOCX。
+ * 高压缩比的恶意 docx 在解压阶段即被拒绝，不会解出整个归档。
+ */
 export function unzipDocx(bytes: Uint8Array): Record<string, Uint8Array> {
     let entries: Record<string, Uint8Array>;
     try {
-        entries = unzipSync(bytes);
+        let totalBytes = 0;
+        entries = unzipSync(bytes, {
+            filter: (file) => {
+                const name = file.name.toLowerCase();
+                if (!DOCX_PART_NAMES[name] && !name.startsWith(DOCX_MEDIA_PREFIX)) return false;
+                const size = file.originalSize ?? 0;
+                if (size > MAX_DOCX_ENTRY_BYTES) throw new Error("INVALID_DOCX");
+                totalBytes += size;
+                if (totalBytes > MAX_DOCX_UNCOMPRESSED_BYTES) throw new Error("INVALID_DOCX");
+                return true;
+            },
+        });
     } catch {
         throw new Error("INVALID_DOCX");
     }
