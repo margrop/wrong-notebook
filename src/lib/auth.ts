@@ -75,18 +75,21 @@ export const authOptions: NextAuthOptions = {
                     return null
                 }
 
-                // Check if user is active
-                if (!user.isActive) {
-                    logger.warn('User is disabled');
-                    throw new Error("Account is disabled")
-                }
-
+                // 先校验密码：密码错误时与普通账号一致返回 null 并计入失败限流，
+                // 不提前暴露「账号存在但已停用」，避免无密码枚举禁用账号
                 const isPasswordValid = await compare(credentials.password, user.password)
 
                 if (!isPasswordValid) {
                     logger.debug('Invalid password');
                     recordFailure();
                     return null
+                }
+
+                // 密码正确但账号已停用：明确提示，并计入失败限流防止反复探测
+                if (!user.isActive) {
+                    logger.warn('User is disabled');
+                    recordFailure();
+                    throw new Error("Account is disabled")
                 }
 
                 loginAccountLimiter.reset(accountKey);
@@ -103,8 +106,8 @@ export const authOptions: NextAuthOptions = {
             }
         })
     ],
-    // Enable debug messages in the console
-    debug: true,
+    // 仅非生产环境输出 NextAuth 调试日志
+    debug: process.env.NODE_ENV !== "production",
     logger: {
         error(code, metadata) {
             logger.error({ code, metadata }, 'NextAuth error');
