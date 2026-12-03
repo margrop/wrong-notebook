@@ -269,7 +269,7 @@ Every release publishes an image to GitHub Container Registry, `ghcr.io/margrop/
      ghcr.io/margrop/wrong-notebook:latest
    ```
 
-   Or download [`docker-compose.yml`](docker-compose.yml) into the current directory, set `NEXTAUTH_SECRET` (and `NEXTAUTH_URL`), then run `docker compose up -d`.
+   Or download [`docker-compose.yml`](docker-compose.yml) into the current directory, set `NEXTAUTH_URL` (leave `NEXTAUTH_SECRET` empty to auto-generate), then run `docker compose up -d`.
 
    When `NEXTAUTH_SECRET` is not set, the container generates a secret on first start and keeps it in `.nextauth_secret` under the data directory.
 

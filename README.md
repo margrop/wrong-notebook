@@ -267,7 +267,7 @@ wrong-notebook --port 3000
      ghcr.io/margrop/wrong-notebook:latest
    ```
 
-   或下载仓库中的 [`docker-compose.yml`](docker-compose.yml) 放到当前目录，修改 `NEXTAUTH_SECRET`（及 `NEXTAUTH_URL`）后执行 `docker compose up -d`。
+   或下载仓库中的 [`docker-compose.yml`](docker-compose.yml) 放到当前目录，按需设置 `NEXTAUTH_URL`（`NEXTAUTH_SECRET` 可留空，容器自动生成）后执行 `docker compose up -d`。
 
    未设置 `NEXTAUTH_SECRET` 时，容器首次启动会生成密钥并保存到数据目录的 `.nextauth_secret`，之后保持不变。
 

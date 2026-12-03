@@ -13,8 +13,8 @@ REBUILD_TAGS_SCRIPT="/app/dist-scripts/scripts/rebuild-system-tags.js"
 SEED_CHINESE_TAGS_SCRIPT="/app/dist-scripts/scripts/seed-chinese-primary.js"
 SEED_UNIVERSITY_GRADES_SCRIPT="/app/dist-scripts/scripts/seed-university-grades.js"
 
-# Get current app version from package.json
-CURRENT_VERSION=$(node -p "require('./package.json').version" 2>/dev/null || echo "unknown")
+# 版本优先取构建时按 Git 标签注入的 APP_VERSION，为空时回退到 package.json
+CURRENT_VERSION="${APP_VERSION:-$(node -p "require('./package.json').version" 2>/dev/null || echo "unknown")}"
 
 # 配置目录默认 /app/config，可用 CONFIG_DIR 放到数据卷内
 CONFIG_PATH="${CONFIG_DIR:-/app/config}"
