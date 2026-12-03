@@ -8,6 +8,7 @@ import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ReviewSession } from "@/components/review/review-session";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { LoadErrorState } from "@/components/ui/load-error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -36,11 +37,15 @@ function ReviewContent() {
     const page = parsePage(searchParams.get("page"));
     const [data, setData] = useState<PaginatedResponse<DueReviewItem> | null>(null);
     const [sessionActive, setSessionActive] = useState(false);
+    /** 首次请求失败时展示错误与重试，避免永久停留在骨架屏 */
+    const [loadError, setLoadError] = useState(false);
 
     const fetchDue = useCallback(async (targetPage: number) => {
+        setLoadError(false);
         try {
             setData(await apiClient.get<PaginatedResponse<DueReviewItem>>(`/api/review/due?page=${targetPage}&pageSize=${DEFAULT_PAGE_SIZE}`));
         } catch (error) {
+            setLoadError(true);
             frontendLogger.error('[Review]', 'Failed to fetch due reviews', { error });
         }
     }, []);
@@ -115,7 +120,16 @@ function ReviewContent() {
                 <ReviewSession onClose={closeSession} />
             ) : (
                 <>
-                    {!data && (
+                    {!data && loadError && (
+                        <LoadErrorState
+                            title={t.review.loadErrorTitle}
+                            description={t.review.loadErrorDesc}
+                            retryLabel={t.review.loadErrorRetry}
+                            onRetry={() => void fetchDue(page)}
+                        />
+                    )}
+
+                    {!data && !loadError && (
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {Array.from({ length: 6 }, (_, i) => (
                                 <div key={i} className="h-52 animate-pulse rounded-2xl bg-muted" />
