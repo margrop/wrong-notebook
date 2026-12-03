@@ -375,7 +375,7 @@ describe('知识点重新生成', () => {
     });
 
     it('批量任务在后台逐题处理并汇报进度', async () => {
-        mocks.subject.findUnique.mockResolvedValue({ userId: 'user-1' });
+        mocks.subject.findUnique.mockResolvedValue({ userId: 'user-1', shares: [] });
         mocks.errorItem.findMany.mockResolvedValue([{ id: 'e1' }, { id: 'e2' }]);
         mocks.errorItem.findUnique
             .mockResolvedValueOnce(item)
@@ -391,11 +391,11 @@ describe('知识点重新生成', () => {
             const status = await (await JOB_STATUS(new Request('http://localhost'), params('nb-1'))).json();
             expect(status).toMatchObject({ total: 2, done: 2, failed: 1, running: false });
         });
-        expect(mocks.errorItem.findMany.mock.calls[0][0].where).toEqual({ userId: 'user-1', subjectId: 'nb-1' });
+        expect(mocks.errorItem.findMany.mock.calls[0][0].where).toEqual({ subjectId: 'nb-1' });
     });
 
     it('不能对他人的错题本发起任务', async () => {
-        mocks.subject.findUnique.mockResolvedValue({ userId: 'other' });
+        mocks.subject.findUnique.mockResolvedValue({ userId: 'other', shares: [] });
 
         const response = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-x'));
 

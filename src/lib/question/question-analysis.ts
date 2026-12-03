@@ -14,6 +14,7 @@ import { getAppTimeZone } from "@/lib/config";
 import { createLogger } from "@/lib/logger";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { prisma } from "@/lib/prisma";
+import { getNotebookRole } from "@/lib/notebook-access";
 import { normalizeMistakeStatus } from "@/lib/question/mistake-status";
 import { getFixedQuestionGrade, getQuestionGradeContext, resolveQuestionGrade } from "@/lib/question/question-grade";
 import { trackAnalyze } from "@/lib/telemetry/events";
@@ -82,7 +83,7 @@ export async function analyzeQuestionForUser(input: QuestionAnalysisInput): Prom
                     select: { name: true, userId: true, stage: true, subjectKey: true, tagSet: true }
                 });
 
-                if (notebook && notebook.userId === user.id) {
+                if (notebook && (await getNotebookRole(user.id, input.subjectId))) {
                     notebookName = notebook.name;
                     const scope = resolveNotebookScope(notebook);
                     subjectChinese = scope.subject ? SUBJECT_DISPLAY_NAMES[scope.subject] : null;
@@ -156,9 +157,9 @@ export async function analyzeQuestionTextForUser(input: QuestionTextAnalysisInpu
     });
     let candidateTags: CandidateTags | undefined;
     let notebookName: string | null = null;
-    if (input.subjectId) {
-        const notebook = await prisma.subject.findFirst({
-            where: { id: input.subjectId, userId: input.userId },
+    if (input.subjectId && await getNotebookRole(input.userId, input.subjectId)) {
+        const notebook = await prisma.subject.findUnique({
+            where: { id: input.subjectId },
             select: { name: true, stage: true, subjectKey: true, tagSet: true },
         });
         if (notebook) {

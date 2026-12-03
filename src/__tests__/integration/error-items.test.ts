@@ -30,6 +30,9 @@ const mocks = vi.hoisted(() => ({
         findMany: vi.fn(),
         upsert: vi.fn(),
     },
+    mockPrismaNotebookShare: {
+        findMany: vi.fn(),
+    },
     mockPrismaPaperGroup: {
         findFirst: vi.fn(),
         findMany: vi.fn(),
@@ -51,6 +54,7 @@ vi.mock('@/lib/prisma', () => ({
         errorItem: mocks.mockPrismaErrorItem,
         knowledgeTag: mocks.mockPrismaKnowledgeTag,
         subject: mocks.mockPrismaSubject,
+        notebookShare: mocks.mockPrismaNotebookShare,
         paperGroup: mocks.mockPrismaPaperGroup,
         $transaction: vi.fn(async (callback: (client: unknown) => Promise<unknown>) => callback({
             user: mocks.mockPrismaUser,
@@ -105,6 +109,9 @@ describe('/api/error-items', () => {
 
         // Default: subject not found (handle null case)
         mocks.mockPrismaSubject.findUnique.mockResolvedValue(null);
+        // 列表的共享范围：默认无自有错题本、无共享关系，只按 userId 过滤
+        mocks.mockPrismaSubject.findMany.mockResolvedValue([]);
+        mocks.mockPrismaNotebookShare.findMany.mockResolvedValue([]);
         mocks.mockPrismaSubject.findFirst.mockImplementation(async (args: { where?: { id?: string; userId?: string } }) =>
             args.where?.id && args.where.userId === mockUser.id ? { id: args.where.id } : null);
 
@@ -229,6 +236,7 @@ describe('/api/error-items', () => {
 
         it('指定错题本时忽略学科名', async () => {
             mocks.mockPrismaErrorItem.findUnique.mockResolvedValue(null);
+            mocks.mockPrismaSubject.findUnique.mockResolvedValue({ id: 'nb-chosen', userId: mockUser.id, shares: [] });
             mocks.mockPrismaErrorItem.create.mockImplementation(async (args: { data: Record<string, unknown> }) => ({ id: 'e1', ...args.data }));
 
             await post({ ...baseData, subjectId: 'nb-chosen', subjectName: '物理' });
@@ -535,6 +543,7 @@ describe('/api/error-items', () => {
                 userId: 'user-123',
                 masteryLevel: 0,
             };
+            mocks.mockPrismaSubject.findUnique.mockResolvedValue({ id: 'subject-math-id', userId: mockUser.id, shares: [] });
             mocks.mockPrismaErrorItem.create.mockResolvedValue(createdItem);
 
             const request = new Request('http://localhost/api/error-items', {

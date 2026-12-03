@@ -8,6 +8,7 @@ import { createLogger } from "@/lib/logger";
 import { ERROR_ITEM_LIST_SELECT, ERROR_ITEM_PRINT_SELECT, printImageUrl } from "@/lib/error-list/error-list-select";
 import { parseErrorListQueryParams, buildErrorListWhere } from "@/lib/error-list/error-list-query";
 import { masteryStatusOf } from "@/lib/mastery-status";
+import { getNotebookAccessSets } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:list');
 
@@ -16,7 +17,8 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
     const params = parseErrorListQueryParams(searchParams);
 
     try {
-        const whereClause = await buildErrorListWhere(params, user.id, user.masteryThreshold, prisma);
+        const access = await getNotebookAccessSets(user.id);
+        const whereClause = await buildErrorListWhere(params, user.id, user.masteryThreshold, prisma, access.readIds);
 
         // 获取总数
         const total = await prisma.errorItem.count({

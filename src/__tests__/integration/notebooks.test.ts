@@ -66,8 +66,8 @@ describe('/api/notebooks', () => {
     describe('GET /api/notebooks (获取所有错题本)', () => {
         it('应该返回用户的所有错题本', async () => {
             const notebooks = [
-                { id: 'nb-1', name: '数学', userId: 'user-123', _count: { errorItems: 5 } },
-                { id: 'nb-2', name: '英语', userId: 'user-123', _count: { errorItems: 3 } },
+                { id: 'nb-1', name: '数学', userId: 'user-123', _count: { errorItems: 5 }, user: { name: 'Test User', email: 'user@example.com' }, shares: [] },
+                { id: 'nb-2', name: '英语', userId: 'user-123', _count: { errorItems: 3 }, user: { name: 'Test User', email: 'user@example.com' }, shares: [] },
             ];
             mocks.mockPrismaSubject.findMany.mockResolvedValue(notebooks);
 
@@ -85,8 +85,8 @@ describe('/api/notebooks', () => {
             mocks.mockPrismaSubject.findMany
                 .mockResolvedValueOnce([])
                 .mockResolvedValueOnce([
-                    { id: 'nb-1', name: '数学', userId: 'user-123', _count: { errorItems: 0 } },
-                    { id: 'nb-2', name: '英语', userId: 'user-123', _count: { errorItems: 0 } },
+                    { id: 'nb-1', name: '数学', userId: 'user-123', _count: { errorItems: 0 }, user: { name: 'Test User', email: 'user@example.com' }, shares: [] },
+                    { id: 'nb-2', name: '英语', userId: 'user-123', _count: { errorItems: 0 }, user: { name: 'Test User', email: 'user@example.com' }, shares: [] },
                 ]);
             mocks.mockPrismaSubject.create.mockResolvedValue({});
 
@@ -284,6 +284,8 @@ describe('/api/notebooks', () => {
                 name: '数学',
                 userId: 'user-123',
                 _count: { errorItems: 10 },
+                user: { name: 'Test User', email: 'user@example.com' },
+                shares: [],
             };
             mocks.mockPrismaSubject.findUnique.mockResolvedValue(notebook);
 
@@ -312,6 +314,8 @@ describe('/api/notebooks', () => {
                 id: 'nb-1',
                 name: '数学',
                 userId: 'other-user-id', // 不同的用户
+                user: { name: 'Other', email: 'other@example.com' },
+                shares: [],
             };
             mocks.mockPrismaSubject.findUnique.mockResolvedValue(notebook);
 

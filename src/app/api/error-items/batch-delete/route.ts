@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { batchDeleteSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
+import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:batch-delete');
 
@@ -26,21 +27,13 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
 
         logger.debug({ userId: user.id, idsCount: ids.length }, 'Batch delete request');
 
-        // 查询所有要删除的错题，验证所有权
+        // 查询可写的错题：自有的，或位于自有/edit 共享错题本中的
+        const access = await getNotebookAccessSets(user.id);
         const itemsToDelete = await prisma.errorItem.findMany({
-            where: {
-                id: { in: ids },
-            },
-            select: {
-                id: true,
-                userId: true,
-            },
+            where: { id: { in: ids }, ...writableErrorItemWhere(user.id, access.writeIds) },
+            select: { id: true },
         });
-
-        // 过滤出属于当前用户的错题
-        const ownedIds = itemsToDelete
-            .filter(item => item.userId === user.id)
-            .map(item => item.id);
+        const ownedIds = itemsToDelete.map(item => item.id);
 
         const unauthorizedIds = ids.filter(id => !ownedIds.includes(id));
 

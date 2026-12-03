@@ -5,6 +5,7 @@ import { notFound, badRequest, internalError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:image');
 
@@ -31,8 +32,8 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
     const { id } = await params;
 
     try {
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true, originalImageUrl: true } });
-        if (!item || item.userId !== user.id) {
+        const item = await prisma.errorItem.findUnique({ where: { id }, select: { ...errorItemAccessSelect(user.id), originalImageUrl: true } });
+        if (!item || !resolveErrorItemRole(user.id, item)) {
             return notFound("Item not found");
         }
 
@@ -69,8 +70,8 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return badRequest("INVALID_IMAGE");
         }
 
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true } });
-        if (!item || item.userId !== user.id) {
+        const item = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
 

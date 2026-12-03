@@ -8,6 +8,7 @@ import { createLogger } from "@/lib/logger";
 import { batchUpdateSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
 import { inferTagScope, resolveOrCreateTags } from "@/lib/tags/tag-resolver";
+import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:batch-update');
 
@@ -25,8 +26,10 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         const { ids, source, gradeSemester, knowledgePoints } = parsed.data;
 
         // 标签按每道题所属错题本的学科与体系写入，因此同时读取标签上下文
+        const access = await getNotebookAccessSets(user.id);
+        const writableWhere = writableErrorItemWhere(user.id, access.writeIds);
         const owned = await prisma.errorItem.findMany({
-            where: { id: { in: ids }, userId: user.id },
+            where: { id: { in: ids }, ...writableWhere },
             select: {
                 id: true,
                 gradeSemester: true,
@@ -46,7 +49,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
             // 只改来源/年级：单条 updateMany 在一个事务内完成本批全部更新
             if (ownedIds.size > 0) {
                 updated = (await prisma.errorItem.updateMany({
-                    where: { id: { in: [...ownedIds] }, userId: user.id },
+                    where: { id: { in: [...ownedIds] }, ...writableWhere },
                     data,
                 })).count;
                 for (const id of ownedIds) okIds.add(id);
@@ -74,7 +77,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                     }
                     await prisma.$transaction(async (tx) => {
                         await tx.errorItem.update({
-                            where: { id: item.id, userId: user.id },
+                            where: { id: item.id },
                             data: {
                                 ...data,
                                 tags: { set: [], connect: tagConnections },

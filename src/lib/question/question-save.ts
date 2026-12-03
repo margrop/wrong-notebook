@@ -18,6 +18,7 @@ import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { generateUniqueShortId } from "@/lib/short-id/short-id";
 import { allocateSeqNo } from "@/lib/seq-no/seq-no";
 import { resolveNotebookForSubject } from "@/lib/notebook-resolver";
+import { canWriteNotebook, getNotebookRole } from "@/lib/notebook-access";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import type { QuestionSaveOrigin } from "@/lib/question/question-save-hooks";
 import { QUESTION_SAVE_HOOKS } from "@/lib/question/question-save-hooks";
@@ -164,14 +165,10 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
         }
     }
 
-    // subjectId 来自多个入口（网页、Openclaw、导入任务等），必须在领域层确认错题本属于当前用户。
+    // subjectId 来自多个入口（网页、Openclaw、导入任务等），必须在领域层确认错题本可写（所有者或 edit 成员）。
     // 只依赖路由层校验会让共用保存函数产生跨用户的 ErrorItem → Subject 关联。
     if (requestedSubjectId) {
-        const subject = await prisma.subject.findFirst({
-            where: { id: requestedSubjectId, userId: user.id },
-            select: { id: true },
-        });
-        if (!subject) {
+        if (!canWriteNotebook(await getNotebookRole(user.id, requestedSubjectId))) {
             return {
                 ok: false,
                 error: {

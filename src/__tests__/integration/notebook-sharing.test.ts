@@ -1,0 +1,184 @@
+// @vitest-environment node
+/**
+ * 错题本共享（真实 SQLite）：邀请/接受、读写角色、成员移除后的失效与用户隔离。
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { PrismaClient } from '@prisma/client';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+    prisma: undefined as PrismaClient | undefined,
+    session: null as null | { user: { id: string; email: string; role: string }; expires: string },
+    logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+vi.mock('@/lib/prisma', () => ({ get prisma() { return mocks.prisma; } }));
+vi.mock('@/lib/logger', () => ({ createLogger: () => mocks.logger }));
+vi.mock('@/lib/auth', () => ({ authOptions: {} }));
+vi.mock('next-auth', () => ({ getServerSession: vi.fn(() => Promise.resolve(mocks.session)) }));
+
+import { GET as LIST_NOTEBOOKS } from '@/app/api/notebooks/route';
+import { GET as GET_NOTEBOOK, PUT as RENAME_NOTEBOOK, DELETE as DELETE_NOTEBOOK } from '@/app/api/notebooks/[id]/route';
+import { GET as LIST_SHARES, POST as INVITE, PATCH as UPDATE_ROLE, DELETE as REMOVE_SHARE } from '@/app/api/notebooks/[id]/shares/route';
+import { GET as LIST_INVITATIONS, POST as RESPOND_INVITATION } from '@/app/api/notebooks/invitations/route';
+import { GET as LIST_ITEMS } from '@/app/api/error-items/list/route';
+import { GET as GET_ITEM, PUT as UPDATE_ITEM } from '@/app/api/error-items/[id]/route';
+import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
+
+let database: PrismaClient;
+let directory: string;
+let alice: { id: string; email: string };
+let bob: { id: string; email: string };
+let carol: { id: string; email: string };
+
+const signInAs = (user: { id: string; email: string }) => {
+    mocks.session = { user: { id: user.id, email: user.email, role: 'user' }, expires: '2099-01-01' };
+};
+const json = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+const params = (id: string) => ({ params: Promise.resolve({ id }) });
+
+beforeAll(() => {
+    directory = mkdtempSync(join(tmpdir(), 'wrong-notebook-sharing-test-'));
+    const url = `file:${join(directory, 'test.db')}`;
+    execFileSync(process.execPath, [resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'], {
+        env: { ...process.env, DATABASE_URL: url },
+        stdio: 'pipe',
+    });
+    database = new PrismaClient({ datasources: { db: { url } } });
+    mocks.prisma = database;
+}, 120000);
+
+beforeEach(async () => {
+    vi.clearAllMocks();
+    mocks.session = null;
+    await database.notebookShare.deleteMany();
+    await database.errorItem.deleteMany();
+    await database.subject.deleteMany();
+    await database.user.deleteMany();
+    alice = await database.user.create({ data: { email: 'alice@example.com', password: 'x', name: 'Alice' } });
+    bob = await database.user.create({ data: { email: 'bob@example.com', password: 'x', name: 'Bob' } });
+    carol = await database.user.create({ data: { email: 'carol@example.com', password: 'x', name: 'Carol' } });
+});
+
+afterAll(async () => {
+    await database?.$disconnect();
+    if (directory) rmSync(directory, { recursive: true, force: true });
+});
+
+/** 所有者建错题本与错题，返回 id */
+async function seedNotebook(ownerId: string, name = '共享数学') {
+    const notebook = await database.subject.create({
+        data: { userId: ownerId, name, stage: 'junior_high', subjectKey: 'math' },
+    });
+    const item = await database.errorItem.create({
+        data: { userId: ownerId, subjectId: notebook.id, questionText: '共享题目', originalImageUrl: 'data:image/png;base64,AA==' },
+    });
+    return { notebook, item };
+}
+
+describe('错题本共享', () => {
+    it('邀请、接受、按角色读写、移除后立即失效', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+
+        // 所有者邀请 Bob 只读
+        const invited = await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'read' })), params(notebook.id));
+        expect(invited.status).toBe(201);
+        const share = await invited.json();
+        expect(share).toMatchObject({ memberId: bob.id, role: 'read', status: 'invited' });
+
+        // Bob 看到邀请并接受
+        signInAs(bob);
+        const invitations = await (await LIST_INVITATIONS(new Request('http://localhost/api/notebooks/invitations'))).json();
+        expect(invitations.invitations).toHaveLength(1);
+        expect(invitations.invitations[0]).toMatchObject({ id: share.id, notebook: { id: notebook.id, ownerName: 'Alice' } });
+        const accepted = await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: share.id, action: 'accept' })));
+        expect(accepted.status).toBe(200);
+
+        // 列表聚合共享错题本与题目，角色为只读
+        const list = await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json();
+        expect(list.items.map((row: { id: string }) => row.id)).toEqual([item.id]);
+        const notebooks = await (await LIST_NOTEBOOKS(new Request('http://localhost/api/notebooks'))).json();
+        expect(notebooks).toContainEqual(expect.objectContaining({ id: notebook.id, role: 'read' }));
+
+        // 只读成员可读详情，但不能修改
+        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(200);
+        const denied = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '改题' })), params(item.id));
+        expect(denied.status).toBe(403);
+
+        // 所有者改为可编辑后，成员可写
+        signInAs(alice);
+        const updatedRole = await UPDATE_ROLE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ shareId: share.id, role: 'edit' })), params(notebook.id));
+        expect(updatedRole.status).toBe(200);
+        signInAs(bob);
+        const updated = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '成员改题' })), params(item.id));
+        expect(updated.status).toBe(200);
+        expect((await database.errorItem.findUnique({ where: { id: item.id } }))?.questionText).toBe('成员改题');
+
+        // 只读成员批量删除不生效
+        signInAs(alice);
+        await UPDATE_ROLE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ shareId: share.id, role: 'read' })), params(notebook.id));
+        signInAs(bob);
+        const batch = await (await BATCH_DELETE(new Request('http://localhost/api/error-items/batch-delete', json({ ids: [item.id] })))).json();
+        expect(batch).toMatchObject({ deleted: 0, failed: [item.id] });
+        expect(await database.errorItem.findUnique({ where: { id: item.id } })).not.toBeNull();
+
+        // 所有者移除成员后，共享关系与访问同时失效
+        signInAs(alice);
+        const removed = await REMOVE_SHARE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares?shareId=${share.id}`), params(notebook.id));
+        expect(removed.status).toBe(200);
+        signInAs(bob);
+        expect((await GET_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`), params(notebook.id))).status).toBe(403);
+        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(403);
+        const afterRemoval = await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json();
+        expect(afterRemoval.items).toHaveLength(0);
+    });
+
+    it('非成员访问返回 403，其他用户列表保持隔离', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        const own = await seedNotebook(carol.id, 'Carol 数学');
+
+        signInAs(carol);
+        expect((await GET_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`), params(notebook.id))).status).toBe(403);
+        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(403);
+        const list = await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json();
+        expect(list.items.map((row: { id: string }) => row.id)).toEqual([own.item.id]);
+    });
+
+    it('只有所有者可改名和删除；成员退出后失去访问', async () => {
+        const { notebook } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'edit' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        const rename = await RENAME_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`, json({ name: '改名' })), params(notebook.id));
+        expect(rename.status).toBe(403);
+        const remove = await DELETE_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`), params(notebook.id));
+        expect(remove.status).toBe(403);
+
+        // 成员主动退出
+        const detail = await (await GET_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`), params(notebook.id))).json();
+        const left = await REMOVE_SHARE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares?shareId=${detail.shareId}`), params(notebook.id));
+        expect(left.status).toBe(200);
+        expect((await GET_NOTEBOOK(new Request(`http://localhost/api/notebooks/${notebook.id}`), params(notebook.id))).status).toBe(403);
+    });
+
+    it('邀请重复返回冲突，已接受后列出成员', async () => {
+        const { notebook } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const first = await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'read' })), params(notebook.id));
+        const share = await first.json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: share.id, action: 'accept' })));
+
+        signInAs(alice);
+        const duplicate = await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'edit' })), params(notebook.id));
+        expect(duplicate.status).toBe(409);
+        const members = await (await LIST_SHARES(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`), params(notebook.id))).json();
+        expect(members.shares).toContainEqual(expect.objectContaining({ memberId: bob.id, status: 'active', memberName: 'Bob' }));
+    });
+});

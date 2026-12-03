@@ -9,9 +9,10 @@ import { PageLoading } from "@/components/ui/page-loading";
 import { ShortIdLocator } from "@/components/short-id-locator";
 import { BookOpen, Plus } from "lucide-react";
 import { NotebookCard } from "@/components/notebook-card";
+import { NotebookInvitations } from "@/components/notebook-invitations";
 import { CreateNotebookDialog, type CreateNotebookInput } from "@/components/create-notebook-dialog";
 
-import { Notebook } from "@/types/api";
+import { Notebook, NotebookInvitation } from "@/types/api";
 import { apiClient } from "@/lib/api-client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -25,13 +26,18 @@ export default function NotebooksPage() {
     const { t } = useLanguage(); // Use hook
     usePageTitle(t.notebooks.title);
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
+    const [invitations, setInvitations] = useState<NotebookInvitation[]>([]);
     const [loading, setLoading] = useState(true);
     const [dialogOpen, setDialogOpen] = useState(false);
 
     const fetchNotebooks = useCallback(async () => {
         try {
-            const data = await apiClient.get<Notebook[]>("/api/notebooks");
+            const [data, invitationData] = await Promise.all([
+                apiClient.get<Notebook[]>("/api/notebooks"),
+                apiClient.get<{ invitations: NotebookInvitation[] }>("/api/notebooks/invitations"),
+            ]);
             setNotebooks(data);
+            setInvitations(invitationData.invitations);
         } catch (error) {
             frontendLogger.error('[Notebooks]', 'Failed to fetch notebooks', { error });
         } finally {
@@ -52,6 +58,16 @@ export default function NotebooksPage() {
             frontendLogger.error('[Notebooks]', 'Failed to create notebook', { error });
             const message = getApiErrorMessage(error) || t.notebooks?.createError || "Failed to create";
             toast.error(message);
+        }
+    };
+
+    const handleInvitation = async (shareId: string, action: "accept" | "decline") => {
+        try {
+            await apiClient.post("/api/notebooks/invitations", { shareId, action });
+            toast.success(action === "accept" ? t.notebooks.sharing.accepted : t.notebooks.sharing.declined);
+            await fetchNotebooks();
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.notebooks.sharing.respondFailed);
         }
     };
 
@@ -79,6 +95,8 @@ export default function NotebooksPage() {
 
                 <ShortIdLocator />
 
+                <NotebookInvitations invitations={invitations} onRespond={handleInvitation} />
+
                 {notebooks.length === 0 ? (
                     <EmptyState
                         icon={BookOpen}
@@ -101,6 +119,10 @@ export default function NotebooksPage() {
                                 errorCount={notebook._count?.errorItems || 0}
                                 onClick={() => handleNotebookClick(notebook.id)}
                                 itemLabel={t.notebooks.cardItems}
+                                roleLabel={notebook.role && notebook.role !== "owner"
+                                    ? (notebook.role === "edit" ? t.notebooks.sharing.editable : t.notebooks.sharing.readOnly)
+                                    : undefined}
+                                ownerName={notebook.role && notebook.role !== "owner" ? notebook.ownerName : null}
                             />
                         ))}
                     </div>

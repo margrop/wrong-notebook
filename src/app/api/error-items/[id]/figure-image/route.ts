@@ -6,6 +6,7 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { MAX_UPLOADED_FIGURE_LENGTH, sanitizeUploadedFigureImage } from "@/lib/figure-image";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:figure-image');
 
@@ -33,8 +34,8 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return badRequest("INVALID_IMAGE");
         }
 
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true } });
-        if (!item || item.userId !== user.id) {
+        const item = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
 

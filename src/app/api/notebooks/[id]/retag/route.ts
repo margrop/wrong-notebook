@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { notFound, internalError, taskAlreadyRunning } from "@/lib/api-errors";
@@ -7,15 +6,11 @@ import { createLogger } from "@/lib/logger";
 import { getRetagJob, startRetagJob } from "@/lib/tags/retag";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { findRunningTask, reserveBackgroundTask } from "@/lib/background-tasks";
+import { canWriteNotebook, getNotebookRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:notebooks:retag');
 
 type RouteContext = { params: Promise<{ id: string }> };
-
-async function findOwnNotebook(id: string, userId: string) {
-    const notebook = await prisma.subject.findUnique({ where: { id }, select: { userId: true } });
-    return notebook?.userId === userId;
-}
 
 /**
  * GET /api/notebooks/:id/retag
@@ -28,7 +23,7 @@ async function handleGet(
     const { user } = ctx;
     const { id } = await ctx.params;
 
-    if (!(await findOwnNotebook(id, user.id))) {
+    if (!(await getNotebookRole(user.id, id))) {
         return notFound("Notebook not found");
     }
     return NextResponse.json(getRetagJob(user.id, id));
@@ -54,7 +49,7 @@ async function handlePost(
     const { user } = ctx;
     const { id } = await ctx.params;
 
-    if (!(await findOwnNotebook(id, user.id))) {
+    if (!canWriteNotebook(await getNotebookRole(user.id, id))) {
         return notFound("Notebook not found");
     }
 

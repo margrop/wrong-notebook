@@ -10,6 +10,7 @@ import { getAIService } from "@/lib/ai";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { geogebraAnalyzeSchema } from "@/lib/schemas/error-items";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:geogebra');
 
@@ -24,14 +25,21 @@ async function handlePost(
     try {
         const errorItem = await prisma.errorItem.findUnique({
             where: { id },
-            include: { subject: true },
+            select: {
+                userId: true,
+                subjectId: true,
+                questionText: true,
+                answerText: true,
+                analysis: true,
+                subject: { select: { name: true, ...subjectAccessSelect(user.id) } },
+            },
         });
 
         if (!errorItem) {
             return notFound("Item not found");
         }
 
-        if (errorItem.userId !== user.id) {
+        if (!canWriteNotebook(resolveErrorItemRole(user.id, errorItem))) {
             return forbidden("Not authorized to access this item");
         }
 
@@ -132,11 +140,11 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
     const { id } = await params;
 
     try {
-        const errorItem = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true } });
+        const errorItem = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
         if (!errorItem) {
             return notFound("Item not found");
         }
-        if (errorItem.userId !== user.id) {
+        if (!canWriteNotebook(resolveErrorItemRole(user.id, errorItem))) {
             return forbidden("Not authorized to access this item");
         }
 

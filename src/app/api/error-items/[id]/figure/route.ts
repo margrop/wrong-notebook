@@ -9,6 +9,7 @@ import { describeQuestion, findRunningTask, reserveBackgroundTask, runReservedTa
 import { serializeWrite } from "@/lib/db-write-queue";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 import { z } from "zod";
 
 const logger = createLogger('api:error-items:figure');
@@ -34,9 +35,9 @@ async function handlePost(
         if (!parsedBody.success) return badRequest("INVALID_IMAGE");
         const item = await prisma.errorItem.findUnique({
             where: { id },
-            select: { userId: true, shortId: true, originalImageUrl: true, questionText: true },
+            select: { ...errorItemAccessSelect(user.id), shortId: true, originalImageUrl: true, questionText: true },
         });
-        if (!item || item.userId !== user.id) {
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
 

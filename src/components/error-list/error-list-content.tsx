@@ -41,6 +41,8 @@ interface ErrorListContentProps {
     subjectId?: string;
     subjectName?: string;
     tagSet?: string;
+    /** 只读共享错题本：隐藏多选与批量操作入口 */
+    readOnly?: boolean;
     /** 首次进入时的初始筛选（由外层从 URL 解析后传入），之后改筛选不回写 */
     initialMastery?: MasteryStatus;
     initialTag?: string;
@@ -56,7 +58,7 @@ function toUiQuestionTypes(values: ErrorListFilters["questionTypes"]): string[] 
     return values.map((value) => value === "none" ? NO_QUESTION_TYPE : value);
 }
 
-export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', initialMastery, initialTag }: ErrorListContentProps) {
+export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', readOnly = false, initialMastery, initialTag }: ErrorListContentProps) {
     const { t } = useLanguage();
     const router = useRouter();
     const [items, setItems] = useState<ErrorItemSummary[]>([]);
@@ -384,6 +386,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
                 onPrint={() => router.push(`/print-preview?${buildErrorListParams(filters).toString()}`)}
                 selectMode={isSelectMode}
                 onToggleSelectMode={toggleSelectMode}
+                readOnly={readOnly}
                 onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                 savedViews={savedViews}
                 onApplySavedView={applyFilters}

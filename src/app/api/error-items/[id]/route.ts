@@ -12,6 +12,7 @@ import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { serializeSubQuestions } from "@/lib/question/sub-questions";
+import { canWriteNotebook, getErrorItemRole, getNotebookRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:id');
 
@@ -35,8 +36,8 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
             return notFound("Item not found");
         }
 
-        // Ensure the user owns this item
-        if (errorItem.userId !== user.id) {
+        // 所有者或共享成员可读；只读成员也可查看
+        if (!(await getErrorItemRole(user.id, id))) {
             return forbidden("Not authorized to access this item");
         }
 
@@ -91,7 +92,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return notFound("Item not found");
         }
 
-        if (errorItem.userId !== user.id) {
+        if (!canWriteNotebook(await getErrorItemRole(user.id, id))) {
             return forbidden("Not authorized to update this item");
         }
 
@@ -122,9 +123,8 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         if (wrongAnswerText !== undefined) updateData.wrongAnswerText = wrongAnswerText || null;
         if (mistakeAnalysis !== undefined) updateData.mistakeAnalysis = mistakeAnalysis || null;
         if (subjectId !== undefined) {
-            // 验证目标错题本存在且属于该用户
-            const targetSubject = await prisma.subject.findUnique({ where: { id: subjectId } });
-            if (!targetSubject || targetSubject.userId !== user.id) {
+            // 目标错题本须存在且当前账号可写（所有者或 edit 成员）
+            if (!canWriteNotebook(await getNotebookRole(user.id, subjectId))) {
                 return forbidden("Not authorized to move to this notebook");
             }
             updateData.subjectId = subjectId === "" ? null : subjectId;

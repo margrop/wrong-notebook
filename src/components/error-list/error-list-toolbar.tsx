@@ -23,6 +23,8 @@ interface ErrorListToolbarProps {
     onPrint: () => void;
     selectMode: boolean;
     onToggleSelectMode: () => void;
+    /** 只读共享错题本：不显示相似度比较与多选 */
+    readOnly?: boolean;
     onOpenMobileFilters: () => void;
     savedViews: SavedFilterView[];
     onApplySavedView: (filters: ErrorListFilters) => void;
@@ -45,6 +47,7 @@ export function ErrorListToolbar({
     onPrint,
     selectMode,
     onToggleSelectMode,
+    readOnly = false,
     onOpenMobileFilters,
     savedViews,
     onApplySavedView,
@@ -86,16 +89,18 @@ export function ErrorListToolbar({
                     <Printer className="mr-2 h-4 w-4" />
                     {t.notebook.exportPrint}
                 </Button>
-                {!selectMode && (
+                {!readOnly && !selectMode && (
                     <Button variant="outline" size="sm" className="h-10" onClick={onToggleSelectMode}>
                         <GitCompareArrows className="mr-2 h-4 w-4" />
                         {t.questionSimilarity.title}
                     </Button>
                 )}
-                <Button variant={selectMode ? "secondary" : "outline"} size="sm" className="h-10" onClick={onToggleSelectMode}>
-                    <ListChecks className="mr-2 h-4 w-4" />
-                    {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
-                </Button>
+                {!readOnly && (
+                    <Button variant={selectMode ? "secondary" : "outline"} size="sm" className="h-10" onClick={onToggleSelectMode}>
+                        <ListChecks className="mr-2 h-4 w-4" />
+                        {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
+                    </Button>
+                )}
                 <div className="flex items-center gap-2 text-sm">
                     <span className="shrink-0 text-muted-foreground">{t.notebook.pageSize}</span>
                     <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>

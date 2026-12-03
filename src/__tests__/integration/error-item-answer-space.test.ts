@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     user: { findUnique: vi.fn() },
     errorItem: { updateMany: vi.fn() },
+    subject: { findMany: vi.fn() },
+    notebookShare: { findMany: vi.fn() },
     session: { user: { email: 'user@example.com' }, expires: '2099-01-01' } as { user: { email: string }; expires: string } | null,
 }));
 
@@ -13,6 +15,8 @@ vi.mock('@/lib/prisma', () => ({
     prisma: {
         user: mocks.user,
         errorItem: mocks.errorItem,
+        subject: mocks.subject,
+        notebookShare: mocks.notebookShare,
         $transaction: vi.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
     },
 }));
@@ -30,6 +34,8 @@ describe('PUT /api/error-items/answer-space', () => {
         vi.clearAllMocks();
         mocks.session = { user: { email: 'user@example.com' }, expires: '2099-01-01' };
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
+        mocks.subject.findMany.mockResolvedValue([]);
+        mocks.notebookShare.findMany.mockResolvedValue([]);
         mocks.errorItem.updateMany.mockImplementation(({ where }: { where: { id: { in: string[] } } }) => Promise.resolve({ count: where.id.in.length }));
     });
 
@@ -42,8 +48,9 @@ describe('PUT /api/error-items/answer-space', () => {
 
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual({ updated: 3 });
-        expect(mocks.errorItem.updateMany).toHaveBeenCalledWith({ where: { id: { in: ['a', 'b'] }, userId: 'user-1' }, data: { answerSpacePx: 240 } });
-        expect(mocks.errorItem.updateMany).toHaveBeenCalledWith({ where: { id: { in: ['c'] }, userId: 'user-1' }, data: { answerSpacePx: null } });
+        const own = [{ userId: 'user-1', subjectId: null }];
+        expect(mocks.errorItem.updateMany).toHaveBeenCalledWith({ where: { id: { in: ['a', 'b'] }, OR: own }, data: { answerSpacePx: 240 } });
+        expect(mocks.errorItem.updateMany).toHaveBeenCalledWith({ where: { id: { in: ['c'] }, OR: own }, data: { answerSpacePx: null } });
     });
 
     it.each([

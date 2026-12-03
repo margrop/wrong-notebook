@@ -11,6 +11,7 @@ import { ErrorList } from "@/components/error-list";
 import { RenameNotebookDialog } from "@/components/rename-notebook-dialog";
 import { RetagNotebookButton } from "@/components/retag-notebook-button";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
+import { NotebookMembersCard } from "@/components/notebook-members-card";
 
 import { Notebook } from "@/types/api";
 import { apiClient } from "@/lib/api-client";
@@ -82,13 +83,17 @@ export default function NotebookDetailPage() {
 
     if (!notebook) return null;
 
+    const role = notebook.role ?? "owner";
+    const isOwner = role === "owner";
+    const canWrite = role === "owner" || role === "edit";
+
     return (
         <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
             <div className="space-y-6">
                 <PageHeader
                     backHref="/notebooks"
                     title={notebook.name}
-                    titleAddon={
+                    titleAddon={isOwner ? (
                         <Button
                             variant="ghost"
                             size="icon-sm"
@@ -98,45 +103,73 @@ export default function NotebookDetailPage() {
                         >
                             <Pencil className="h-4 w-4" />
                         </Button>
-                    }
+                    ) : undefined}
                     description={
                         <>
                             <NotebookScopeLabel notebook={notebook} />
                             {" · "}
                             {(t.notebooks?.totalErrors || "Total {count} errors").replace("{count}", (notebook._count?.errorItems || 0).toString())}
+                            {!isOwner && (
+                                <>
+                                    {" · "}
+                                    {t.notebooks.sharing.sharedBy.replace("{name}", notebook.ownerName || "")}
+                                    {" · "}
+                                    {role === "edit" ? t.notebooks.sharing.editable : t.notebooks.sharing.readOnly}
+                                </>
+                            )}
                         </>
                     }
                     actions={
                         <>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-destructive hover:text-destructive"
-                                onClick={handleDelete}
-                                aria-label={t.common.delete}
-                            >
-                                <Trash2 className="h-4 w-4" />
-                                <span className="hidden sm:inline">{t.common.delete}</span>
-                            </Button>
-                            <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion(v => v + 1)} />
-                            <Link href={`/notebooks/${notebook.id}/add`}>
-                                <Button aria-label={t.notebooks?.addError || "Add Error"}>
-                                    <Plus className="h-4 w-4" />
-                                    <span className="hidden sm:inline">{t.notebooks?.addError || "Add Error"}</span>
+                            {isOwner && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="text-destructive hover:text-destructive"
+                                    onClick={handleDelete}
+                                    aria-label={t.common.delete}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                    <span className="hidden sm:inline">{t.common.delete}</span>
                                 </Button>
-                            </Link>
+                            )}
+                            {canWrite && (
+                                <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion(v => v + 1)} />
+                            )}
+                            {canWrite && (
+                                <Link href={`/notebooks/${notebook.id}/add`}>
+                                    <Button aria-label={t.notebooks?.addError || "Add Error"}>
+                                        <Plus className="h-4 w-4" />
+                                        <span className="hidden sm:inline">{t.notebooks?.addError || "Add Error"}</span>
+                                    </Button>
+                                </Link>
+                            )}
                         </>
                     }
                 />
 
-                <ErrorList key={listVersion} subjectId={notebook.id} subjectName={notebook.name} tagSet={notebook.tagSet || 'default'} />
-
-                <RenameNotebookDialog
-                    open={renameDialogOpen}
-                    onOpenChange={setRenameDialogOpen}
-                    currentName={notebook.name}
-                    onRename={handleRename}
+                <NotebookMembersCard
+                    notebook={notebook}
+                    onChanged={() => fetchNotebook(notebook.id)}
+                    onLeft={() => router.replace("/notebooks")}
                 />
+
+                <ErrorList
+                    key={listVersion}
+                    subjectId={notebook.id}
+                    subjectName={notebook.name}
+                    tagSet={notebook.tagSet || 'default'}
+                    readOnly={role === "read"}
+                />
+
+                {isOwner && (
+                    <RenameNotebookDialog
+                        open={renameDialogOpen}
+                        onOpenChange={setRenameDialogOpen}
+                        currentName={notebook.name}
+                        onRename={handleRename}
+                    />
+                )}
             </div>
         </main>
     );

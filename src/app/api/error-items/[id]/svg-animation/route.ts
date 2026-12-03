@@ -10,6 +10,7 @@ import { serializeWrite } from "@/lib/db-write-queue";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { svgAnimationSchema } from "@/lib/schemas/error-items";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:svg-animation');
 
@@ -25,13 +26,13 @@ function animationField(language: AnimationLanguage) {
     return language === 'en' ? 'svgAnimationEn' : 'svgAnimation';
 }
 
-/** 当前用户拥有的错题；不存在或不属于该用户时返回 null */
-async function findOwnedItem(id: string, userId: string) {
+/** 当前用户可写的错题；不存在、只读共享或不属于该用户时返回 null */
+async function findWritableItem(id: string, userId: string) {
     const item = await prisma.errorItem.findUnique({
         where: { id },
-        select: { userId: true, shortId: true, questionText: true, answerText: true, analysis: true, figureSvg: true },
+        select: { ...errorItemAccessSelect(userId), shortId: true, questionText: true, answerText: true, analysis: true, figureSvg: true },
     });
-    return item && item.userId === userId ? item : null;
+    return item && canWriteNotebook(resolveErrorItemRole(userId, item)) ? item : null;
 }
 
 /**
@@ -45,7 +46,7 @@ async function handlePost(req: Request, { user, params }: RouteContext & Authent
     const language = parseLanguage(parsed.success ? parsed.data.language : undefined);
 
     try {
-        const item = await findOwnedItem(id, user.id);
+        const item = await findWritableItem(id, user.id);
         if (!item) {
             return notFound("Item not found");
         }
@@ -106,7 +107,7 @@ export const DELETE = withUser(async (req: Request, { user, params }: RouteConte
     const language = parseLanguage(new URL(req.url).searchParams.get('language'));
 
     try {
-        if (!await findOwnedItem(id, user.id)) {
+        if (!await findWritableItem(id, user.id)) {
             return notFound("Item not found");
         }
 

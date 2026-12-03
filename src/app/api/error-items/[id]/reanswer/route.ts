@@ -12,6 +12,7 @@ import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-typ
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { reanswerSchema } from "@/lib/schemas/error-items";
 import { trackReanswer } from "@/lib/telemetry/events";
+import { canWriteNotebook, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:reanswer');
 
@@ -39,10 +40,10 @@ async function handlePost(
                 gradeSemester: true,
                 questionType: true,
                 tags: { select: { name: true } },
-                subject: { select: { name: true, stage: true, subjectKey: true } },
+                subject: { select: { name: true, stage: true, subjectKey: true, ...subjectAccessSelect(user.id) } },
             },
         });
-        if (!item || item.userId !== user.id) {
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
         if (!item.questionText?.trim()) {

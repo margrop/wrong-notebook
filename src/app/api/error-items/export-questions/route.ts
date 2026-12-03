@@ -9,6 +9,7 @@ import { fromErrorItem } from "@/lib/question-format/from-error-item";
 import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
 import { getErrorMessage } from "@/lib/error-message";
+import { accessibleErrorItemWhere, getNotebookAccessSets } from "@/lib/notebook-access";
 
 const logger = createLogger("api:error-items/export-questions");
 
@@ -31,6 +32,8 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
 
         // 只查询属于当前用户的错题，不存在的 id 静默忽略。
         // 按批读取，千级导出时不一次性把全部原图等大字段载入内存。
+        const access = await getNotebookAccessSets(user.id);
+        const readableWhere = accessibleErrorItemWhere(user.id, access.readIds);
         const items: Array<{
             id: string;
             questionText: string | null;
@@ -52,7 +55,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         for (let start = 0; start < ids.length; start += EXPORT_QUESTIONS_CHUNK_SIZE) {
             const chunk = ids.slice(start, start + EXPORT_QUESTIONS_CHUNK_SIZE);
             const rows = await prisma.errorItem.findMany({
-                where: { id: { in: chunk }, userId: user.id },
+                where: { id: { in: chunk }, ...readableWhere },
                 select: {
                     id: true,
                     questionText: true,
