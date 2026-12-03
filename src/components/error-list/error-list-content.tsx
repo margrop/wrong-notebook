@@ -12,6 +12,7 @@ import { ErrorListSelectionBar } from "@/components/error-list-selection-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { LoadErrorState } from "@/components/ui/load-error-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
@@ -63,6 +64,8 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
     const router = useRouter();
     const [items, setItems] = useState<ErrorItemSummary[]>([]);
     const [loading, setLoading] = useState(true);
+    /** 请求失败时展示错误与重试，避免把空列表误当成「暂无错题」 */
+    const [loadError, setLoadError] = useState(false);
     const [search, setSearch] = useState("");
     const [masteryFilter, setMasteryFilter] = useState<"all" | MasteryStatus>(initialMastery ?? "all");
     const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
@@ -170,6 +173,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
 
     const fetchItems = useCallback(async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const params = buildErrorListParams(filters);
             params.append("page", page.toString());
@@ -179,6 +183,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
             setTotal(response.total);
             setTotalPages(response.totalPages);
         } catch (error) {
+            setLoadError(true);
             frontendLogger.error('[ErrorList]', 'Failed to fetch error items', { error });
         } finally {
             setLoading(false);
@@ -454,7 +459,16 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
                 </div>
             )}
 
-            {!loading && items.length === 0 && (
+            {!loading && loadError && (
+                <LoadErrorState
+                    title={t.notebook.loadErrorTitle}
+                    description={t.notebook.loadErrorDesc}
+                    retryLabel={t.notebook.loadErrorRetry}
+                    onRetry={() => void fetchItems()}
+                />
+            )}
+
+            {!loading && !loadError && items.length === 0 && (
                 <EmptyState icon={Inbox} title={t.notebook.emptyList} description={t.notebook.emptyListHint} />
             )}
 
