@@ -75,28 +75,45 @@ export class RateLimiter {
 
 type HeaderSource = Headers | Record<string, string | string[] | undefined> | undefined;
 
+/** 默认只信任 x-forwarded-for：Next.js 在客户端未带该头时会写入连接远端地址，Cloudflare/自定义头需显式启用 */
+const DEFAULT_TRUSTED_PROXY_HEADERS = ["x-forwarded-for"];
+
+/** TRUSTED_PROXY_HEADERS 逗号分隔；空字符串表示完全忽略代理头（仍按账号限流） */
+function trustedProxyHeaders(): string[] {
+    const raw = process.env.TRUSTED_PROXY_HEADERS;
+    if (raw === undefined) return DEFAULT_TRUSTED_PROXY_HEADERS;
+    return raw.split(",").map((name) => name.trim().toLowerCase()).filter(Boolean);
+}
+
 function readHeader(headers: HeaderSource, name: string): string | undefined {
     if (!headers) return undefined;
     if (typeof (headers as Headers).get === "function") {
         return (headers as Headers).get(name) ?? undefined;
     }
-    const value = (headers as Record<string, string | string[] | undefined>)[name];
+    const record = headers as Record<string, string | string[] | undefined>;
+    // 普通对象请求头的键名大小写不定（如 X-Forwarded-For），按不区分大小写查找
+    const key = Object.keys(record).find((candidate) => candidate.toLowerCase() === name.toLowerCase());
+    const value = key ? record[key] : undefined;
     return Array.isArray(value) ? value[0] : value;
 }
 
 /**
- * 取客户端 IP：依次看 Cloudflare、反向代理头。没有代理时 Next.js 会把连接的远端地址写入 x-forwarded-for。
+ * 取客户端 IP：只读 TRUSTED_PROXY_HEADERS 指定的头（默认 x-forwarded-for），
+ * 未被信任的头（如客户端伪造的 CF-Connecting-IP）不参与计数。
+ * x-forwarded-for 取最右侧地址：左侧可由客户端任意追加。
  * 取不到时返回 null，调用方应跳过按 IP 限流，避免所有人共用一个计数而被一起锁住。
  */
 export function getClientIp(headers: HeaderSource): string | null {
-    const candidates = [
-        readHeader(headers, "cf-connecting-ip"),
-        readHeader(headers, "x-real-ip"),
-        readHeader(headers, "x-forwarded-for")?.split(",")[0],
-    ];
-    for (const value of candidates) {
-        const ip = value?.trim();
-        if (ip) return ip;
+    for (const name of trustedProxyHeaders()) {
+        const value = readHeader(headers, name)?.trim();
+        if (!value) continue;
+        if (name === "x-forwarded-for") {
+            const chain = value.split(",").map((part) => part.trim()).filter(Boolean);
+            const ip = chain[chain.length - 1];
+            if (ip) return ip;
+            continue;
+        }
+        return value;
     }
     return null;
 }
