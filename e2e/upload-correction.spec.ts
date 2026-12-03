@@ -14,7 +14,7 @@ test('没有卷别分组时也能首次校对保存，随后刷新并删除', as
     await acceptConfirmDialog(page);
     await expect.poll(() => scenario.db.errorItem.count({ where: { id: item.id } })).toBe(0);
     await page.goto(`/notebooks/${scenario.book.id}`);
-    await expect(page.getByText('共 0 道错题')).toBeVisible();
+    await expect(page.getByText('共 0 道错题', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /^(删除|Delete)$/ }).click();
     await acceptConfirmDialog(page);
     await page.waitForURL('**/notebooks');
