@@ -53,9 +53,14 @@ export const POST = withUser(async (
             handle.cancel();
             return limited;
         }
-        await prisma.examPaper.update({ where: { id }, data: { status: 'generating' } });
-
-        void generateExamPaper(id, body.success ? body.data.language || 'zh' : 'zh', handle);
+        try {
+            await prisma.examPaper.update({ where: { id }, data: { status: 'generating' } });
+            void generateExamPaper(id, body.success ? body.data.language || 'zh' : 'zh', handle);
+        } catch (error) {
+            // 更新状态或启动生成同步抛错时撤销预占，避免 target 永久卡在 running
+            handle.cancel();
+            throw error;
+        }
 
         return NextResponse.json({ success: true });
     } catch (error) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { notFound, badRequest, conflict, taskAlreadyRunning, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { EXAM_REGENERATE_MODES, regenerateExamQuestion } from "@/lib/exam/exam";
+import { EXAM_REGENERATE_MODES, regenerateExamQuestion, validateExamRegenerateTarget } from "@/lib/exam/exam";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { findRunningTask, reserveBackgroundTask } from "@/lib/background-tasks";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
@@ -15,6 +15,16 @@ const regenerateSchema = z.object({
     mode: z.enum(EXAM_REGENERATE_MODES),
     language: z.enum(['zh', 'en']).optional(),
 });
+
+/** 校验或执行阶段的可公开错误码到 HTTP 响应；未知错误返回 null 交给通用处理 */
+function regenerateFailureResponse(code: string): NextResponse | null {
+    if (code === 'EXAM_QUESTION_NOT_FOUND') return notFound("Exam question not found");
+    if (code === 'HAS_RESULTS' || code === 'QUESTION_GENERATING') return conflict(code);
+    if (code === 'ORIGINAL_MODE' || code === 'SOURCE_DELETED' || code === 'NO_QUESTION_TEXT' || code === 'EMPTY_ANSWER') {
+        return badRequest(code);
+    }
+    return null;
+}
 
 /**
  * POST /api/exams/:id/questions/:questionId/regenerate
@@ -31,6 +41,10 @@ async function handlePost(
         if (!parsed.success) {
             return validationError("Invalid regenerate request", parsed.error.issues);
         }
+
+        // 先校验归属、状态与模式；失败时尚未预占任务，也不扣减 AI 额度
+        const invalid = await validateExamRegenerateTarget(id, questionId, user.id, parsed.data.mode);
+        if (invalid) return regenerateFailureResponse(invalid) ?? internalError(invalid);
 
         // 按目标防重复：同一题目同一时刻只允许一个重新生成任务（reserve 失败返回 409，不扣额度、不调用 AI）
         const target = `exam-question:${questionId}:regenerate`;
@@ -55,10 +69,8 @@ async function handlePost(
         return NextResponse.json(updated);
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        if (message === 'EXAM_QUESTION_NOT_FOUND') return notFound("Exam question not found");
-        if (message === 'HAS_RESULTS' || message === 'QUESTION_GENERATING') return conflict(message);
-        if (message === 'ORIGINAL_MODE') return badRequest("ORIGINAL_MODE");
-        if (message === 'SOURCE_DELETED' || message === 'NO_QUESTION_TEXT' || message === 'EMPTY_ANSWER') return badRequest(message);
+        const mapped = regenerateFailureResponse(message);
+        if (mapped) return mapped;
         logger.error({ error: message }, 'Error regenerating exam question');
         return internalError(message.startsWith('AI_') ? message.split(':')[0] : "Failed to regenerate exam question", { error, scope: "api:exams" });
     }

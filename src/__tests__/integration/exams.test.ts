@@ -955,7 +955,10 @@ describe('/api/exams', () => {
         const regenerated = { status: 'ready', questionText: '新题', answerText: '新答', analysis: '新析', figureSvg: null, error: null };
 
         it('未录入结果时重新生成题目和解答，并刷新试卷状态', async () => {
-            mocks.examQuestion.findUnique.mockResolvedValueOnce(question(0)).mockResolvedValueOnce(regenerated);
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(regenerated);
             mocks.generateSimilarQuestion.mockResolvedValue({ questionText: '新题', answerText: '新答', analysis: '新析' });
             mocks.examQuestion.updateMany.mockResolvedValue({ count: 1 });
             mocks.examQuestion.findMany.mockResolvedValue([{ status: 'ready' }, { status: 'ready' }]);
@@ -983,7 +986,9 @@ describe('/api/exams', () => {
         });
 
         it('生成期间录入了结果时不覆盖题目', async () => {
-            mocks.examQuestion.findUnique.mockResolvedValueOnce(question(0));
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(question(0));
             mocks.generateSimilarQuestion.mockResolvedValue({ questionText: '新题', answerText: '新答', analysis: '新析' });
             mocks.examQuestion.updateMany.mockResolvedValue({ count: 0 });
 
@@ -994,7 +999,10 @@ describe('/api/exams', () => {
         });
 
         it('已录入结果时可重新生成解答，并同步录入记录的解答快照', async () => {
-            mocks.examQuestion.findUnique.mockResolvedValueOnce(question(2)).mockResolvedValueOnce({ ...regenerated, questionText: '旧题' });
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce(question(2))
+                .mockResolvedValueOnce(question(2))
+                .mockResolvedValueOnce({ ...regenerated, questionText: '旧题' });
             mocks.reanswerQuestion.mockResolvedValue({ answerText: '新答', analysis: '新析' });
 
             const response = await regenerate({ mode: 'answer', language: 'en' });
@@ -1054,6 +1062,7 @@ describe('/api/exams', () => {
             // answer 模式不受原题限制
             mocks.examQuestion.findUnique
                 .mockResolvedValueOnce(originalQuestion)
+                .mockResolvedValueOnce(originalQuestion)
                 .mockResolvedValueOnce({ ...regenerated, questionText: '原题' });
             mocks.reanswerQuestion.mockResolvedValue({ answerText: '新答', analysis: '新析' });
 
@@ -1066,7 +1075,11 @@ describe('/api/exams', () => {
             let release!: () => void;
             const gate = new Promise<void>((resolve) => { release = resolve; });
             mocks.generateSimilarQuestion.mockImplementation(() => gate.then(() => ({ questionText: '新题', answerText: '新答', analysis: '新析' })));
-            mocks.examQuestion.findUnique.mockResolvedValueOnce(question(0)).mockResolvedValue(regenerated);
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(regenerated);
             mocks.examQuestion.updateMany.mockResolvedValue({ count: 1 });
             mocks.examQuestion.findMany.mockResolvedValue([{ status: 'ready' }]);
 
@@ -1093,11 +1106,30 @@ describe('/api/exams', () => {
             expect((await failed.json()).message).toBe('HAS_RESULTS');
 
             // 第二次额度充足，能成功发起
-            mocks.examQuestion.findUnique.mockResolvedValueOnce(question(0)).mockResolvedValueOnce(regenerated);
+            mocks.examQuestion.findUnique
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(question(0))
+                .mockResolvedValueOnce(regenerated);
             mocks.generateSimilarQuestion.mockResolvedValue({ questionText: '新题', answerText: '新答', analysis: '新析' });
             mocks.examQuestion.updateMany.mockResolvedValue({ count: 1 });
             mocks.examQuestion.findMany.mockResolvedValue([{ status: 'ready' }]);
             expect((await regenerate({ mode: 'question', language: 'zh' })).status).toBe(200);
+        });
+
+        it('归属、状态或模式校验失败时不扣减 AI 额度', async () => {
+            const consumeAiQuota = (await import('@/lib/ai-quota')).consumeAiQuota as ReturnType<typeof vi.fn>;
+            for (const [body, invalidQuestion] of [
+                [{ mode: 'question' }, { ...question(0), paper: { ...question(0).paper, userId: 'other' } }],
+                [{ mode: 'question' }, question(1)],
+                [{ mode: 'question' }, { ...question(0), paper: { ...question(0).paper, mode: 'original' } }],
+                [{ mode: 'question' }, { ...question(0), errorItem: null }],
+                [{ mode: 'answer' }, { ...question(0), status: 'failed' }],
+            ] as const) {
+                mocks.examQuestion.findUnique.mockResolvedValueOnce(invalidQuestion);
+                const response = await regenerate(body as object);
+                expect(response.status).not.toBe(200);
+            }
+            expect(consumeAiQuota).not.toHaveBeenCalled();
         });
     });
 
