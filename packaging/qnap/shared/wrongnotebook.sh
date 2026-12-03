@@ -10,20 +10,15 @@ if [ -z "${QPKG_DIR}" ] || [ ! -d "${QPKG_DIR}" ]; then
     exit 1
 fi
 
-if [ -d /share/Container ]; then
-    DATA_ROOT=/share/Container/wrong-notebook
-else
-    DATA_ROOT="${QPKG_DIR}/data-root"
-fi
-
-WN_DATA_DIR="${DATA_ROOT}/data"
-WN_CONFIG_DIR="${DATA_ROOT}/config"
 WN_HOST_PORT=39300
 WN_IMAGE_TAG="$(cat "${QPKG_DIR}/image-tag" 2>/dev/null || echo 0.0.0)"
 # 内置镜像的套件把归档放在安装目录；在线套件没有该文件，启动时联网拉取
 WN_IMAGE_ARCHIVE="${QPKG_DIR}/image.tar.gz"
 
 . "${QPKG_DIR}/docker-container.sh"
+DATA_ROOT="$(wn_resolve_data_root)" || exit 1
+WN_DATA_DIR="${DATA_ROOT}/data"
+WN_CONFIG_DIR="${DATA_ROOT}/config"
 
 setup_hint() {
     NAS_HOST="$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo NAS)"

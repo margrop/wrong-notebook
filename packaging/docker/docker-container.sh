@@ -46,6 +46,21 @@ wn_docker() {
     "${docker_bin}" "$@"
 }
 
+# 数据目录必须落在卸载套件不会删除的持久化共享目录；QPKG 安装目录会被卸载清理
+wn_resolve_data_root() {
+    share_root="${WN_SHARE_ROOT:-/share}"
+    if [ -d "${share_root}/Container" ]; then
+        printf '%s\n' "${share_root}/Container/wrong-notebook"
+        return 0
+    fi
+    if [ -d "${share_root}/Public" ]; then
+        printf '%s\n' "${share_root}/Public/wrong-notebook"
+        return 0
+    fi
+    echo "未找到 Container 或 Public 共享目录，无法定位持久化数据目录；请先创建其中一个共享文件夹。" >&2
+    return 1
+}
+
 wn_ensure_dirs() {
     mkdir -p "${WN_DATA_DIR}" "${WN_CONFIG_DIR}"
 }
@@ -94,7 +109,20 @@ wn_prune_old_images() {
 wn_wait_health() {
     attempt=0
     while [ "${attempt}" -lt 120 ]; do
+        health="$(wn_docker inspect -f '{{.State.Health.Status}}' "${WN_CONTAINER_NAME}" 2>/dev/null || true)"
+        if [ "${health}" = "healthy" ]; then
+            return 0
+        fi
+        if [ "${health}" = "unhealthy" ]; then
+            echo "容器健康检查失败，最近日志：" >&2
+            wn_docker logs --tail 20 "${WN_CONTAINER_NAME}" >&2 || true
+            return 1
+        fi
+        # 旧版 docker 或容器尚无健康状态时，有 curl/wget 则直接探测接口
         if command -v curl >/dev/null 2>&1 && curl -sf "http://127.0.0.1:${WN_HOST_PORT}/api/health" >/dev/null 2>&1; then
+            return 0
+        fi
+        if command -v wget >/dev/null 2>&1 && wget -q -O- "http://127.0.0.1:${WN_HOST_PORT}/api/health" >/dev/null 2>&1; then
             return 0
         fi
         running="$(wn_docker inspect -f '{{.State.Running}}' "${WN_CONTAINER_NAME}" 2>/dev/null || echo false)"
@@ -118,12 +146,15 @@ wn_start_container() {
     wn_docker run -d \
         --name "${WN_CONTAINER_NAME}" \
         --restart unless-stopped \
+        --log-opt max-size=10m \
+        --log-opt max-file=3 \
         -p "${WN_HOST_PORT}:3000" \
         -v "${WN_DATA_DIR}:/app/data" \
         -v "${WN_CONFIG_DIR}:/app/config" \
         -e PRESERVE_EXISTING_DATA=true \
         -e AUTH_TRUST_HOST=true \
-        -e NEXTAUTH_SECRET="$(cat "${WN_CONFIG_DIR}/nextauth-secret")" \
+        -e WN_PLATFORM=qnap \
+        -e NEXTAUTH_SECRET_FILE=/app/config/nextauth-secret \
         "${WN_IMAGE}" >/dev/null || return 1
     wn_prune_old_images
     wn_wait_health
