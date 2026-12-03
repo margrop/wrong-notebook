@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { answeredDateToISOString, formatDateTime } from "@/lib/date-time";
-import { ClipboardCheck, Loader2, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ClipboardCheck, ImagePlus, Loader2, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BackButton } from "@/components/ui/back-button";
 import { PageLoading } from "@/components/ui/page-loading";
+import { ExamAnswerUploadDialog } from "@/components/exam/exam-answer-upload-dialog";
 import { ExamFigureScaleBar } from "@/components/exam/exam-figure-scale-bar";
 import { ExamStatusBadge } from "@/components/exam/exam-status-badge";
 import { ExamDetailQuestions } from "./exam-detail-questions";
@@ -42,6 +43,7 @@ export default function ExamDetailPage() {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
+    const [answerUploadOpen, setAnswerUploadOpen] = useState(false);
 
     // 重试失败题目：同一试卷同一时刻只允许一个生成任务；刷新后若任务仍在进行，禁用按钮
     const retryTarget = `exam-paper:${paperId}:generate`;
@@ -237,6 +239,12 @@ export default function ExamDetailPage() {
                             {t.exam.print}
                         </Button>
                     </Link>
+                    {readyCount > 0 && (
+                        <Button variant="outline" size="sm" onClick={() => setAnswerUploadOpen(true)}>
+                            <ImagePlus className="mr-2 h-4 w-4" />
+                            {t.exam.answerUpload.entry}
+                        </Button>
+                    )}
                     {!draft && recordable.length > 0 && (
                         <Button size="sm" onClick={startRecording}>
                             <ClipboardCheck className="mr-2 h-4 w-4" />
@@ -311,6 +319,13 @@ export default function ExamDetailPage() {
                         </div>
                     </div>
                 )}
+
+                <ExamAnswerUploadDialog
+                    paper={paper}
+                    open={answerUploadOpen}
+                    onClose={() => setAnswerUploadOpen(false)}
+                    onChanged={load}
+                />
             </div>
         </main>
     );

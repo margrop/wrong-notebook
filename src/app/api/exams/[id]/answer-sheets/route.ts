@@ -1,0 +1,215 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { notFound, validationError, internalError } from "@/lib/api-errors";
+import { createLogger } from "@/lib/logger";
+import { MAX_QR_MODULE_COUNT, MIN_QR_MODULE_COUNT, serializeQrAnchors } from "@/lib/exam/exam-answer-crop";
+import { withUser } from "@/lib/api-handler";
+import type { AuthenticatedContext } from "@/lib/api-handler";
+
+const logger = createLogger('api:exams:answer-sheets');
+
+/** 整页照片压缩后的 JPEG data URI；上限保证一次上传与试卷详情响应体积可控 */
+const MAX_SHEET_IMAGE_CHARS = 6_000_000;
+const MAX_CROP_IMAGE_CHARS = 1_500_000;
+const MAX_SHEETS_PER_PAPER = 200;
+const MAX_CROPS_PER_SHEET = 500;
+const MAX_ANCHORS_PER_SHEET = 500;
+const MAX_PHOTO_SIDE = 10_000;
+
+const imageDataUriSchema = (maxChars: number) => z.string()
+    .min(1)
+    .max(maxChars)
+    .refine((value) => /^data:image\/(jpeg|jpg|png|webp);base64,/.test(value), {
+        message: "image must be a base64 image data URI",
+    });
+
+/** 二维码四角为照片归一化坐标（0～1） */
+const photoPointSchema = z.object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+}).strict();
+
+const qrAnchorSchema = z.object({
+    questionId: z.string().min(1).max(200),
+    corners: z.object({
+        topLeft: photoPointSchema,
+        topRight: photoPointSchema,
+        bottomRight: photoPointSchema,
+        bottomLeft: photoPointSchema,
+    }).strict(),
+    // jsQR 返回的二维码版本换算出的数据区模块数
+    moduleCount: z.number().int().min(MIN_QR_MODULE_COUNT).max(MAX_QR_MODULE_COUNT),
+}).strict();
+
+const answerCropSchema = z.object({
+    questionId: z.string().min(1).max(200),
+    image: imageDataUriSchema(MAX_CROP_IMAGE_CHARS),
+    source: z.enum(['qr', 'manual']),
+}).strict();
+
+/** 上传一页作答照片：照片、二维码锚点与按二维码配准切出的作答区域 */
+const createSheetSchema = z.object({
+    page: z.number().int().min(1).max(MAX_SHEETS_PER_PAPER),
+    image: imageDataUriSchema(MAX_SHEET_IMAGE_CHARS),
+    width: z.number().int().min(1).max(MAX_PHOTO_SIDE),
+    height: z.number().int().min(1).max(MAX_PHOTO_SIDE),
+    anchors: z.array(qrAnchorSchema).max(MAX_ANCHORS_PER_SHEET).optional(),
+    crops: z.array(answerCropSchema).max(MAX_CROPS_PER_SHEET),
+}).strict();
+
+/** 人工修正某页的作答区域：按题目覆盖已有切图 */
+const updateCropsSchema = z.object({
+    sheetId: z.string().min(1).max(200),
+    crops: z.array(answerCropSchema).min(1).max(MAX_CROPS_PER_SHEET),
+}).strict();
+
+const deleteSheetSchema = z.object({
+    sheetId: z.string().min(1).max(200),
+}).strict();
+
+/** 校验锚点与切图的题目都属于本卷；不存在的题目直接拒绝 */
+async function validateQuestionIds(paperId: string, ids: string[]): Promise<boolean> {
+    if (ids.length === 0) return true;
+    const unique = [...new Set(ids)];
+    const found = await prisma.examQuestion.findMany({
+        where: { paperId, id: { in: unique } },
+        select: { id: true },
+    });
+    return found.length === unique.length;
+}
+
+const sheetSelect = {
+    id: true,
+    page: true,
+    width: true,
+    height: true,
+    createdAt: true,
+    crops: { select: { id: true, questionId: true, source: true } },
+} as const;
+
+/**
+ * POST /api/exams/:id/answer-sheets
+ * 上传一页作答照片：同一页已有照片时替换（连同切图），写入二维码锚点与切出的作答区域。
+ */
+export const POST = withUser(async (
+    req: Request,
+    { user, params }: AuthenticatedContext & { params: Promise<{ id: string }> }
+) => {
+    const { id } = await params;
+    try {
+        const parsed = createSheetSchema.safeParse(await req.json());
+        if (!parsed.success) {
+            return validationError("Invalid exam answer sheet", parsed.error.issues);
+        }
+
+        const paper = await prisma.examPaper.findUnique({ where: { id }, select: { userId: true } });
+        if (!paper || paper.userId !== user.id) {
+            return notFound("Exam paper not found");
+        }
+
+        const ids = [...parsed.data.crops.map((crop) => crop.questionId), ...(parsed.data.anchors ?? []).map((anchor) => anchor.questionId)];
+        if (!(await validateQuestionIds(id, ids))) {
+            return validationError("Invalid exam answer sheet", [{ code: 'question_not_found', path: ['crops'], message: 'Answer crop or anchor question does not belong to this paper' }]);
+        }
+
+        const sheet = await prisma.$transaction(async (tx) => {
+            await tx.examAnswerSheet.deleteMany({ where: { paperId: id, page: parsed.data.page } });
+            return tx.examAnswerSheet.create({
+                data: {
+                    paperId: id,
+                    userId: user.id,
+                    page: parsed.data.page,
+                    image: parsed.data.image,
+                    width: parsed.data.width,
+                    height: parsed.data.height,
+                    anchors: serializeQrAnchors(parsed.data.anchors ?? []),
+                    crops: { create: parsed.data.crops.map((crop) => ({ questionId: crop.questionId, image: crop.image, source: crop.source })) },
+                },
+                select: sheetSelect,
+            });
+        });
+
+        return NextResponse.json({ sheet }, { status: 201 });
+    } catch (error) {
+        logger.error({ error }, 'Error uploading exam answer sheet');
+        return internalError("Failed to upload exam answer sheet", { error, scope: "api:exams" });
+    }
+});
+
+/**
+ * PATCH /api/exams/:id/answer-sheets
+ * 人工修正某页的作答区域：按题目覆盖已有切图，来源记为 manual。
+ */
+export const PATCH = withUser(async (
+    req: Request,
+    { user, params }: AuthenticatedContext & { params: Promise<{ id: string }> }
+) => {
+    const { id } = await params;
+    try {
+        const parsed = updateCropsSchema.safeParse(await req.json());
+        if (!parsed.success) {
+            return validationError("Invalid exam answer sheet update", parsed.error.issues);
+        }
+
+        const sheet = await prisma.examAnswerSheet.findUnique({
+            where: { id: parsed.data.sheetId },
+            select: { id: true, paperId: true, paper: { select: { userId: true } } },
+        });
+        if (!sheet || sheet.paperId !== id || sheet.paper.userId !== user.id) {
+            return notFound("Exam answer sheet not found");
+        }
+
+        if (!(await validateQuestionIds(id, parsed.data.crops.map((crop) => crop.questionId)))) {
+            return validationError("Invalid exam answer sheet update", [{ code: 'question_not_found', path: ['crops'], message: 'Answer crop question does not belong to this paper' }]);
+        }
+
+        const crops = await prisma.$transaction(async (tx) => {
+            await tx.examAnswerCrop.deleteMany({ where: { sheetId: sheet.id, questionId: { in: parsed.data.crops.map((crop) => crop.questionId) } } });
+            await tx.examAnswerCrop.createMany({
+                data: parsed.data.crops.map((crop) => ({ sheetId: sheet.id, questionId: crop.questionId, image: crop.image, source: crop.source })),
+            });
+            return tx.examAnswerCrop.findMany({
+                where: { sheetId: sheet.id },
+                orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+                select: { id: true, questionId: true, source: true },
+            });
+        });
+
+        return NextResponse.json({ crops });
+    } catch (error) {
+        logger.error({ error }, 'Error updating exam answer sheet');
+        return internalError("Failed to update exam answer sheet", { error, scope: "api:exams" });
+    }
+});
+
+/**
+ * DELETE /api/exams/:id/answer-sheets?sheetId=...
+ * 删除一页作答照片；按题目切出的作答区域一并删除。
+ */
+export const DELETE = withUser(async (
+    req: Request,
+    { user, params }: AuthenticatedContext & { params: Promise<{ id: string }> }
+) => {
+    const { id } = await params;
+    try {
+        const parsed = deleteSheetSchema.safeParse({ sheetId: new URL(req.url).searchParams.get('sheetId') });
+        if (!parsed.success) {
+            return validationError("Invalid exam answer sheet deletion", parsed.error.issues);
+        }
+
+        const sheet = await prisma.examAnswerSheet.findUnique({
+            where: { id: parsed.data.sheetId },
+            select: { id: true, paperId: true, paper: { select: { userId: true } } },
+        });
+        if (!sheet || sheet.paperId !== id || sheet.paper.userId !== user.id) {
+            return notFound("Exam answer sheet not found");
+        }
+
+        await prisma.examAnswerSheet.delete({ where: { id: sheet.id } });
+        return NextResponse.json({ deleted: true });
+    } catch (error) {
+        logger.error({ error }, 'Error deleting exam answer sheet');
+        return internalError("Failed to delete exam answer sheet", { error, scope: "api:exams" });
+    }
+});

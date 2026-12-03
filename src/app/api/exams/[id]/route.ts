@@ -57,11 +57,13 @@ const printRegionFragmentSchema = z.object({
     h: z.number().positive().max(1),
 });
 
-/** 批量保存每题打印区域；只改本卷题目，未命中的题静默跳过 */
+/** 批量保存每题打印区域与定位二维码位置；只改本卷题目，未命中的题静默跳过 */
 const updatePrintRegionsSchema = z.object({
     printRegions: z.array(z.object({
         questionId: z.string().min(1).max(200),
         fragments: z.array(printRegionFragmentSchema).min(1).max(MAX_PRINT_REGION_FRAGMENTS),
+        // 本题二维码在打印版面中的矩形；旧版客户端不带该字段时保留原值
+        markers: z.array(printRegionFragmentSchema).max(MAX_PRINT_REGION_FRAGMENTS).optional(),
     })).min(1).max(2000),
 }).strict();
 
@@ -84,6 +86,14 @@ export const GET = withUser(async (
                     include: {
                         errorItem: { select: { id: true, shortId: true, seqNo: true, questionType: true, subQuestions: true, subject: { select: { name: true } } } },
                         practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true, subResults: true, score: true } },
+                        answerCrops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, questionId: true, image: true, source: true } },
+                    },
+                },
+                // 整页照片用于重新切图与人工框选；切图列表只带归属信息，图像随题目返回避免重复
+                answerSheets: {
+                    orderBy: { page: 'asc' },
+                    include: {
+                        crops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, questionId: true, source: true } },
                     },
                 },
             },
@@ -100,7 +110,7 @@ export const GET = withUser(async (
         const { userId: _userId, questions, ...rest } = paper;
         return NextResponse.json({
             ...rest,
-            questions: questions.map(({ errorItem, practiceRecords, ...question }) => ({
+            questions: questions.map(({ errorItem, practiceRecords, answerCrops, ...question }) => ({
                 ...question,
                 // 原题直出沿用错题已保存的小问边界；举一反三按生成题文字拆分
                 subQuestions: paper.mode === 'original'
@@ -115,6 +125,7 @@ export const GET = withUser(async (
                 notebookName: errorItem?.subject?.name ?? null,
                 sourceSeqNo: errorItem?.seqNo ?? null,
                 attempts: practiceRecords,
+                answerCrops,
             })),
         });
     } catch (error) {
@@ -165,10 +176,13 @@ export const PATCH = withUser(async (
                 return notFound("Exam paper not found");
             }
             let updated = 0;
-            for (const { questionId, fragments } of regionsParsed.data.printRegions) {
+            for (const { questionId, fragments, markers } of regionsParsed.data.printRegions) {
                 const { count } = await prisma.examQuestion.updateMany({
                     where: { id: questionId, paperId: id },
-                    data: { printRegions: serializePrintRegions(fragments) },
+                    data: {
+                        printRegions: serializePrintRegions(fragments),
+                        ...(markers !== undefined ? { qrMarkers: serializePrintRegions(markers) } : {}),
+                    },
                 });
                 if (count > 0) updated += 1;
             }

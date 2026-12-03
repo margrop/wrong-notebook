@@ -134,6 +134,22 @@ export function ExamQuestionCard({
                     </div>
                 )}
 
+                {(question.answerCrops?.length ?? 0) > 0 && (
+                    <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground">{t.exam.answerUpload.answerImage}</p>
+                        <div className="flex flex-wrap gap-2">
+                            {question.answerCrops!.map((crop) => (
+                                <img
+                                    key={crop.id}
+                                    src={crop.image}
+                                    alt={t.exam.answerUpload.answerImage}
+                                    className="max-h-40 max-w-full rounded border object-contain"
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 {question.status === "pending" && (
                     <p className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Loader2 className="h-4 w-4 animate-spin" />
