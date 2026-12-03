@@ -18,6 +18,8 @@ A notebook owner can invite other accounts by email from the **Shared members** 
 
 Only the owner can rename or delete the notebook and manage members. Members with edit rights can add, modify and delete questions, run bulk actions and retag knowledge points; read-only members can view, print and export questions but cannot modify them. Sharing relationships are exported with the owner's backup (member email and role) and rebuilt by email on import; an existing notebook-member pair has its role updated from the backup, while members whose email is absent on the target instance are skipped. A member leaving sharing removes only the relationship and keeps the questions; the owner deleting a notebook also deletes its questions.
 
+Shared notebooks also feed exam papers, review and practice: members can pick a shared notebook when creating an exam, and the due-review queue lists its due questions; read-only members can answer and record their own practice results, owned by the current account. Statistics filtered by a shared notebook cover only that notebook and label its owner in the subject selector; practice statistics and weak tags count the current account's own evidence, not other members' records. When two people edit the same question, saves carry the version they read; if someone else already updated it, the server returns a conflict and the edit can be saved after reloading.
+
 ## Add questions
 
 | Entry | When to use |

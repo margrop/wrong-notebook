@@ -5,9 +5,9 @@ import { getDayRange } from "@/lib/date-time";
 import { internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { getMasteryThreshold } from "@/lib/mastery";
-import { PRACTICE_RECORD_COUNT } from "@/lib/mastery-status";
 import { parseStatsRange, getRangeStart } from "@/lib/stats/stats-range";
 import { resolveStatsSubjectId } from "@/lib/stats/stats-filter";
+import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
 import { buildWeakTags, type WeakTagSourceItem } from "@/lib/tags/weak-tags";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
@@ -42,7 +42,7 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
 
         const sourceItems: WeakTagSourceItem[] = [];
         const where = {
-            userId,
+            ...accessibleErrorItemOwnerOrShareWhere(userId),
             ...(subjectId ? { subjectId } : {}),
             ...(rangeStart ? { createdAt: { gte: rangeStart } } : {}),
         };
@@ -59,9 +59,10 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
                     subject: { select: { name: true } },
                     masteryProbability: true,
                     tags: { select: { name: true, tagSet: true } },
-                    _count: PRACTICE_RECORD_COUNT,
+                    _count: { select: { practiceRecords: { where: { result: { not: null }, userId } } } },
                     practiceRecords: {
                         where: {
+                            userId,
                             result: { in: ['correct', 'wrong', 'not_attempted'] },
                             createdAt: { gte: recentStart, lt: recentEnd },
                         },

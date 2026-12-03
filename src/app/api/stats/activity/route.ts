@@ -6,6 +6,7 @@ import { formatDateTime } from "@/lib/date-time";
 import { internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { resolveStatsSubjectId, practiceSubjectWhere, EXCLUDE_DUPLICATE_IMPORT } from "@/lib/stats/stats-filter";
+import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
 import { computeStreaks } from "@/lib/stats/stats-streak";
 import { addDays } from "date-fns";
 import { withUser } from "@/lib/api-handler";
@@ -46,9 +47,9 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         startUtc.setUTCDate(mondayUtc.getUTCDate() - (WEEKS - 1) * DAYS_PER_WEEK);
         const startStr = formatDateTime(startUtc, 'yyyy-MM-dd', 'UTC');
 
-        // 学科筛选条件
+        // 学科筛选条件：自有错题或共享错题本中的错题；练习记录仍按当前账号
         const errorWhere: Prisma.ErrorItemWhereInput = {
-            userId,
+            ...accessibleErrorItemOwnerOrShareWhere(userId),
             ...(subjectId ? { subjectId } : {}),
         };
         const practiceWhere: Prisma.PracticeRecordWhereInput = {

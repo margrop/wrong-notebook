@@ -202,7 +202,12 @@ describe('/api/exams', () => {
             const response = await CREATE(json('http://localhost/api/exams', 'POST', options));
 
             expect(response.status).toBe(400);
-            expect(mocks.subject.findMany.mock.calls[0][0].where.userId).toBe('user-1');
+            expect(mocks.subject.findMany.mock.calls[0][0].where).toMatchObject({
+                OR: [
+                    { userId: 'user-1' },
+                    { shares: { some: { memberId: 'user-1', status: 'active' } } },
+                ],
+            });
         });
 
         it('校验题量、范围与抽题规则', async () => {

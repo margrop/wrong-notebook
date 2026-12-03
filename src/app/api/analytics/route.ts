@@ -9,6 +9,7 @@ import { masteryStatusWhere } from "@/lib/mastery-status";
 import { normalizeMistakeStatus } from "@/lib/question/mistake-status";
 import { parseStatsRange, resolveStatsRange } from "@/lib/stats/stats-range";
 import { resolveStatsSubjectId } from "@/lib/stats/stats-filter";
+import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 
@@ -75,9 +76,9 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         const subjectId = subject?.id ?? null;
         const subjectName = subject?.name ?? null;
 
-        // 构建基础查询条件
+        // 构建基础查询条件：自有错题或已接受共享错题本中的错题
         const baseWhere = {
-            userId,
+            ...accessibleErrorItemOwnerOrShareWhere(userId),
             ...(subjectId ? { subjectId } : {}),
         };
 

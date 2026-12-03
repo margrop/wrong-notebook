@@ -61,6 +61,11 @@ export interface ExamSelection {
     /** 排除已选的原题 ID（A/B 卷平行组卷时避免两卷题目重复） */
     excludeIds?: string[];
     /**
+     * 当前账号已接受共享的错题本 ID。组卷时按 userId 或这些共享错题本取题，
+     * 由调用方在验证 subjectIds 可访问后传入；为空时保持只取自己的错题。
+     */
+    accessibleSubjectIds?: string[];
+    /**
      * 指定题号（流水号、6 位短 ID 或 CUID）。提供时按输入顺序出题，
      * 忽略范围、知识点、卷别、题型与抽题规则，count 由调用方按题号数量设置。
      */
@@ -68,9 +73,12 @@ export interface ExamSelection {
 }
 
 /** 构造抽题条件：限定错题本、掌握范围（按用户的已掌握阈值），可选按知识点标签和卷别分组 */
-export function buildSourceWhere(userId: string, selection: ExamSelection, masteryThreshold = DEFAULT_MASTERY_THRESHOLD): Prisma.ErrorItemWhereInput {
+export function buildSourceWhere(userId: string, selection: ExamSelection, masteryThreshold = DEFAULT_MASTERY_THRESHOLD, accessibleSubjectIds: string[] = []): Prisma.ErrorItemWhereInput {
     const where: Prisma.ErrorItemWhereInput = {
-        userId,
+        // 共享错题本中的题由所有者创建，按 userId 或已接受共享的错题本归属取题
+        ...(accessibleSubjectIds.length > 0
+            ? { OR: [{ userId }, { subjectId: { in: accessibleSubjectIds } }] }
+            : { userId }),
         subjectId: { in: selection.subjectIds },
         shortId: { not: null },
     };
@@ -175,7 +183,9 @@ async function selectExplicitQuestionIds(userId: string, selection: ExamSelectio
     if (or.length === 0) return [];
 
     const rows = await prisma.errorItem.findMany({
-        where: { userId, OR: or },
+        where: selection.accessibleSubjectIds?.length
+            ? { AND: [{ OR: [{ userId }, { subjectId: { in: selection.accessibleSubjectIds } }] }, { OR: or }] }
+            : { userId, OR: or },
         select: {
             id: true,
             shortId: true,
@@ -211,7 +221,7 @@ export async function selectSourceItems(userId: string, selection: ExamSelection
     if (selection.questionIds && selection.questionIds.length > 0) {
         return selectExplicitQuestionIds(userId, selection);
     }
-    const where = buildSourceWhere(userId, selection, await getMasteryThreshold(userId));
+    const where = buildSourceWhere(userId, selection, await getMasteryThreshold(userId), selection.accessibleSubjectIds ?? []);
     if (selection.excludeIds && selection.excludeIds.length > 0) {
         where.id = { notIn: selection.excludeIds };
     }

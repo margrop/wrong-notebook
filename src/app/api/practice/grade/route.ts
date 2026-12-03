@@ -7,6 +7,7 @@ import { internalError, notFound, validationError } from "@/lib/api-errors";
 import { parseLastPractice } from "@/lib/last-practice";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { trackPracticeGrading } from "@/lib/telemetry/events";
@@ -46,9 +47,14 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
         } else if (errorItemId) {
             const item = await prisma.errorItem.findUnique({
                 where: { id: errorItemId },
-                select: { userId: true, lastPractice: true },
+                select: {
+                    userId: true,
+                    subjectId: true,
+                    lastPractice: true,
+                    subject: { select: subjectAccessSelect(user.id) },
+                },
             });
-            practice = item && item.userId === user.id ? parseLastPractice(item.lastPractice) : null;
+            practice = item && resolveErrorItemRole(user.id, item) ? parseLastPractice(item.lastPractice) : null;
         }
         if (!practice) {
             return notFound("Practice question not found");

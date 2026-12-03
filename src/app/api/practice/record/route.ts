@@ -8,6 +8,7 @@ import { createLogger } from "@/lib/logger";
 import { PRACTICE_RESULTS, scheduleMasteryEvaluation } from "@/lib/mastery";
 import { masteryLevelOf } from "@/lib/mastery-status";
 import { MAX_FIGURE_SVG_LENGTH, sanitizeFigureSvg } from "@/lib/figure-svg";
+import { resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 
 const logger = createLogger('api:practice:record');
 
@@ -69,13 +70,17 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
             questionFigureSvg = sanitizeFigureSvg(question.figureSvg);
         }
 
-        // 关联原题时校验归属，防止写入他人的错题
+        // 关联原题时校验访问角色，防止写入不可见的错题；只读共享成员也可记录自己的作答
         if (errorItemId) {
             const item = await prisma.errorItem.findUnique({
                 where: { id: errorItemId },
-                select: { userId: true, subject: { select: { name: true } } },
+                select: {
+                    userId: true,
+                    subjectId: true,
+                    subject: { select: { name: true, ...subjectAccessSelect(userId) } },
+                },
             });
-            if (!item || item.userId !== userId) {
+            if (!item || !resolveErrorItemRole(userId, item)) {
                 return notFound("Item not found");
             }
             subject ??= item.subject?.name ?? null;

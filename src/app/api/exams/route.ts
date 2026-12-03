@@ -10,6 +10,7 @@ import { DEFAULT_EXAM_SOURCE, getExamSourceProvider } from "@/lib/exam/exam-sour
 import { parseQuestionIdEntries } from "@/lib/exam/exam-question-ids";
 import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
+import { accessibleSubjectWhere } from "@/lib/notebook-access";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
@@ -109,19 +110,27 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             return validationError("Unknown exam source", [{ code: 'invalid_source', path: ['source'], message: `Unknown exam source: ${source}` }]);
         }
 
-        // 只允许使用自己的错题本
+        // 可选自有或已接受共享的错题本；共享成员可用其中的题目组卷
         const notebooks = await prisma.subject.findMany({
-            where: { id: { in: subjectIds }, userId: user.id },
-            select: { id: true, name: true },
+            where: { id: { in: subjectIds }, ...accessibleSubjectWhere(user.id) },
+            select: { id: true, name: true, userId: true },
         });
         if (notebooks.length === 0) {
             return badRequest("NO_SOURCE_ITEMS");
         }
+        // 共享错题本中的题由所有者创建，选题时需按共享归属一并取题
+        const sharedSubjectIds = notebooks
+            .filter((notebook) => typeof notebook.userId === 'string' && notebook.userId !== user.id)
+            .map((notebook) => notebook.id);
 
-        // 校验卷别分组属于当前用户
+        // 校验卷别分组属于当前用户或所选共享错题本的所有者
         if (paperLevelIds && paperLevelIds.length > 0) {
+            const ownerIds = new Set<string>([user.id]);
+            for (const notebook of notebooks) {
+                if (typeof notebook.userId === 'string') ownerIds.add(notebook.userId);
+            }
             const validGroups = await prisma.paperGroup.count({
-                where: { id: { in: paperLevelIds }, userId: user.id },
+                where: { id: { in: paperLevelIds }, userId: { in: [...ownerIds] } },
             });
             if (validGroups !== paperLevelIds.length) {
                 return validationError("Invalid paperLevelIds", [{ code: 'invalid_paper_level', path: ['paperLevelIds'], message: 'Invalid paper level group' }]);
@@ -131,6 +140,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
         // A/B 卷一次多取最多 2×count 道互不重复的源题
         const sources = await provider.select(user.id, {
             subjectIds: notebooks.map((notebook) => notebook.id),
+            accessibleSubjectIds: sharedSubjectIds,
             tagNames,
             paperLevelIds,
             questionTypes,

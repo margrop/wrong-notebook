@@ -24,6 +24,14 @@ import { GET } from '@/app/api/review/due/route';
 
 const get = (query = '') => GET(new Request(`http://localhost/api/review/due${query}`));
 
+/** 复习候选：自有或已接受共享错题本 */
+const ACCESS_WHERE = {
+    OR: [
+        { userId: 'user-1' },
+        { subject: { shares: { some: { memberId: 'user-1', status: 'active' } } } },
+    ],
+};
+
 const candidates = [
     // 录入两天前、没有作答：昨天到期
     { id: 'new', createdAt: new Date('2026-10-18T02:00:00Z') },
@@ -66,7 +74,7 @@ describe('GET /api/review/due', () => {
         expect(data.items.map((item: { id: string }) => item.id)).toEqual(['old', 'new']);
         expect(data.items[0]).toMatchObject({ reviewStage: 0, masteryStatus: 'reviewing', nextReviewAt: '2026-09-10T16:00:00.000Z' });
         expect(data.items[1]).toMatchObject({ reviewStage: 0, masteryStatus: 'new' });
-        expect(mocks.errorItem.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { userId: 'user-1' } }));
+        expect(mocks.errorItem.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: ACCESS_WHERE }));
         // 作答记录用平铺查询 + 正向白名单：嵌套关系的否定过滤会让 Prisma 无法拆分查询，错题多时报参数上限
         expect(mocks.practiceRecord.findMany).toHaveBeenCalledWith(expect.objectContaining({
             where: { userId: 'user-1', errorItemId: { in: ['new', 'fresh', 'old'] }, result: { in: ['correct', 'wrong'] } },
@@ -77,7 +85,7 @@ describe('GET /api/review/due', () => {
         const response = await get('?subjectId=math&page=2&pageSize=1');
         const data = await response.json();
 
-        expect(mocks.errorItem.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { userId: 'user-1', subjectId: 'math' } }));
+        expect(mocks.errorItem.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { ...ACCESS_WHERE, subjectId: 'math' } }));
         expect(data).toMatchObject({ total: 2, page: 2, pageSize: 1, totalPages: 2 });
         expect(data.items.map((item: { id: string }) => item.id)).toEqual(['new']);
     });

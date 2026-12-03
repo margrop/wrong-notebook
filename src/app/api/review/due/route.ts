@@ -9,6 +9,7 @@ import { createLogger } from "@/lib/logger";
 import { getMasteryThreshold } from "@/lib/mastery";
 import { PRACTICE_RECORD_COUNT, masteryStatusOf } from "@/lib/mastery-status";
 import { prisma } from "@/lib/prisma";
+import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
 import { getReviewPlan, isReviewDue } from "@/lib/review-schedule";
 import type { ReviewRecord } from "@/lib/review-schedule";
 
@@ -41,7 +42,7 @@ async function handleGet(req: Request, { user }: AuthenticatedContext) {
         // 作答记录单独平铺查询，并按错题分批读取，避免一次把所有用户历史和父级 ID 放进内存/SQL 参数。
         for (let skip = 0; ; skip += REVIEW_ITEM_BATCH_SIZE) {
             const candidates = await prisma.errorItem.findMany({
-                where: { userId: user.id, ...(subjectId ? { subjectId } : {}) },
+                where: { ...accessibleErrorItemOwnerOrShareWhere(user.id), ...(subjectId ? { subjectId } : {}) },
                 orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
                 skip,
                 take: REVIEW_ITEM_BATCH_SIZE,
