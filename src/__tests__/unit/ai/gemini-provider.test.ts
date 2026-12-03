@@ -15,6 +15,7 @@ vi.mock('@google/genai', () => {
                 generateContent: mockGenerateContent,
             };
         },
+        ThinkingLevel: { LOW: 'LOW', MEDIUM: 'MEDIUM', HIGH: 'HIGH' },
     };
 });
 
@@ -70,6 +71,17 @@ describe('Gemini Provider 响应解析', () => {
         expect(mockGenerateContent.mock.calls[0][0].config.abortSignal).toBeInstanceOf(AbortSignal);
         mockGenerateContent.mockResolvedValue(response('求和。\nA. 2\nB. 4'));
         await expect(provider.generateSimilarQuestion('原题', [])).rejects.toThrow('AI_RESPONSE_ERROR');
+    });
+
+    it('Gemini 3 按设置发送 thinkingLevel，2.5 发送 thinkingBudget', async () => {
+        mockGenerateContent.mockResolvedValue({ text: '<question_text>Q</question_text><answer_text>A</answer_text><analysis>An</analysis><subject>数学</subject>' });
+        await new GeminiProvider({ apiKey: 'test-key', model: 'gemini-3-pro', thinkingLevel: 'high' }).generateSimilarQuestion('原题', []);
+        expect(mockGenerateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
+
+        mockGenerateContent.mockClear();
+        mockGenerateContent.mockResolvedValue({ text: '<question_text>Q</question_text><answer_text>A</answer_text><analysis>An</analysis><subject>数学</subject>' });
+        await new GeminiProvider({ apiKey: 'test-key', model: 'gemini-2.5-flash', thinkingLevel: 'low' }).generateSimilarQuestion('原题', []);
+        expect(mockGenerateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingBudget: 1024 });
     });
 
     beforeEach(() => {

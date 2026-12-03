@@ -131,7 +131,7 @@ describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s
         const body = await response.json();
 
         expect(mocks.fetch.mock.calls[0][0]).toBe(`${EXPECTED[id].baseUrl}/models`);
-        expect(body.models).toEqual([{ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id }]);
+        expect(body.models).toEqual([{ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id, thinking: expect.any(Boolean) }]);
     });
 
     it('连接测试未填写模型时报告默认模型', async () => {

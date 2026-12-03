@@ -8,6 +8,8 @@ import { createLogger } from '../logger';
 import { trimTrailingSlashes } from '../utils';
 import { withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
+import { normalizeThinkingLevel } from './thinking-level';
+import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:anthropic');
 
@@ -90,6 +92,8 @@ export class AnthropicProvider extends BaseAIProvider {
     private client: Anthropic;
     private model: string;
     private baseURL: string;
+    /** 思考等级；发送为 output_config.effort */
+    private thinkingLevel?: ThinkingLevel;
 
     constructor(config?: AIConfig) {
         super();
@@ -102,6 +106,7 @@ export class AnthropicProvider extends BaseAIProvider {
         // SDK 会自动拼接 /v1/messages，这里去掉用户可能多填的 /v1 和末尾斜杠
         this.baseURL = trimTrailingSlashes(config?.baseUrl || DEFAULT_ANTHROPIC_BASE_URL).replace(/\/v1$/, '');
         this.model = config?.model || DEFAULT_ANTHROPIC_MODEL;
+        this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
         this.client = createAnthropicClient(this.baseURL, apiKey, authToken, config?.headers);
 
         logger.info({
@@ -138,6 +143,7 @@ export class AnthropicProvider extends BaseAIProvider {
                 max_tokens: limit,
                 system: request.system,
                 messages: [{ role: 'user', content }],
+                ...(this.thinkingLevel ? { output_config: { effort: this.thinkingLevel } } : {}),
             }, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             // 兼容接口的推理模型会返回 thinking 块，只取正文

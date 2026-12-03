@@ -3,6 +3,8 @@ import { withAdmin } from '@/lib/api-handler';
 import { aiModelsBodySchema } from '@/lib/schemas/ai';
 import { DEFAULT_ANTHROPIC_BASE_URL } from '@/lib/ai/anthropic-provider';
 import { isVendorProvider, VENDOR_PRESETS } from '@/lib/ai/vendor-presets';
+import { resolveThinkingCapability } from '@/lib/ai/thinking-level';
+import type { AiProviderId } from '@/lib/config/types';
 import { createLogger } from '@/lib/logger';
 import { normalizeHttpBaseUrl } from '@/lib/utils';
 
@@ -12,7 +14,36 @@ interface ModelInfo {
     id: string;
     name: string;
     owned_by?: string;
+    /** 思考能力：模型列表反馈优先，缺省时按模型名推断 */
+    thinking?: boolean;
 }
+
+/** 模型列表条目附带的思考能力字段；各服务商格式不同，缺省时按模型名推断 */
+interface RawOpenAIModel {
+    id: string;
+    owned_by?: string;
+    thinking?: unknown;
+    supported_parameters?: unknown;
+    capabilities?: {
+        reasoning?: unknown;
+        thinking?: unknown;
+    };
+}
+
+interface RawGeminiModel {
+    name: string;
+    thinking?: unknown;
+}
+
+interface RawAnthropicModel {
+    id: string;
+    display_name?: string;
+    capabilities?: {
+        thinking?: unknown;
+    };
+}
+
+/** 模型列表条目传入思考能力解析器；缺省字段由解析器按模型名推断 */
 
 // 从模型 ID 中提取短名称
 function extractModelName(modelId: string): string {
@@ -33,7 +64,7 @@ async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<Model
         throw new Error(`Gemini API error: ${response.status}`);
     }
 
-    const data = await response.json() as { models?: { name: string }[] };
+    const data = await response.json() as { models?: RawGeminiModel[] };
     return (data.models || [])
         .map((m) => {
             const id = extractModelName(m.name);
@@ -41,11 +72,12 @@ async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<Model
                 id,
                 name: id,
                 owned_by: 'Google',
+                thinking: resolveThinkingCapability('gemini', id, { id, thinking: m.thinking }).supported,
             };
         });
 }
 
-async function fetchOpenAIModels(apiKey: string, baseUrl: string): Promise<ModelInfo[]> {
+async function fetchOpenAIModels(provider: AiProviderId, apiKey: string, baseUrl: string): Promise<ModelInfo[]> {
     const url = `${baseUrl}/models`;
 
     const response = await fetch(url, {
@@ -60,13 +92,14 @@ async function fetchOpenAIModels(apiKey: string, baseUrl: string): Promise<Model
         throw new Error(`API error: ${response.status}`);
     }
 
-    const data = await response.json() as { data?: { id: string; owned_by?: string }[] };
+    const data = await response.json() as { data?: RawOpenAIModel[] };
 
     return (data.data || [])
         .map((model) => ({
             id: model.id,
             name: model.id,
             owned_by: model.owned_by,
+            thinking: resolveThinkingCapability(provider, model.id, model).supported,
         }));
 }
 
@@ -83,11 +116,12 @@ async function fetchAnthropicModels(apiKey: string, baseUrl: string): Promise<Mo
         throw new Error(`API error: ${response.status}`);
     }
 
-    const data = await response.json();
-    return (data.data || []).map((model: { id: string; display_name?: string }) => ({
+    const data = await response.json() as { data?: RawAnthropicModel[] };
+    return (data.data || []).map((model) => ({
         id: model.id,
         name: model.display_name || model.id,
         owned_by: 'Anthropic',
+        thinking: resolveThinkingCapability('anthropic', model.id, { id: model.id, capabilities: model.capabilities }).supported,
     }));
 }
 
@@ -106,6 +140,10 @@ export const POST = withAdmin(async (req: Request) => {
             );
         }
         const { provider, apiKey, baseUrl } = parsed.data;
+        // 未知渠道按 OpenAI 兼容处理；思考能力仍按该渠道的模型名推断
+        const modelProvider: AiProviderId = provider === 'anthropic' || provider === 'gemini' || provider === 'azure' || provider === 'openai'
+            ? provider
+            : isVendorProvider(provider) ? provider : 'openai';
 
         let models: ModelInfo[] = [];
         // 管理员可填写自建或第三方兼容地址，这里只允许 http/https
@@ -114,12 +152,12 @@ export const POST = withAdmin(async (req: Request) => {
         if (provider === 'anthropic') {
             models = await fetchAnthropicModels(apiKey, target(DEFAULT_ANTHROPIC_BASE_URL));
         } else if (isVendorProvider(provider)) {
-            models = await fetchOpenAIModels(apiKey, target(VENDOR_PRESETS[provider].baseUrl));
+            models = await fetchOpenAIModels(modelProvider, apiKey, target(VENDOR_PRESETS[provider].baseUrl));
         } else if (provider === 'gemini') {
             models = await fetchGeminiModels(apiKey, target('https://generativelanguage.googleapis.com'));
         } else {
             // OpenAI-compatible
-            models = await fetchOpenAIModels(apiKey, target('https://api.openai.com/v1'));
+            models = await fetchOpenAIModels(modelProvider, apiKey, target('https://api.openai.com/v1'));
         }
 
         return NextResponse.json({ models });

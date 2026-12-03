@@ -79,6 +79,21 @@ describe('Azure OpenAI Provider 初始化', () => {
         vi.clearAllMocks();
     });
 
+    it('按设置发送 reasoning_effort', async () => {
+        const provider = new AzureOpenAIProvider({
+            apiKey: 'test-key',
+            endpoint: 'https://test.openai.azure.com',
+            deploymentName: 'gpt-6.1-sol-deployment',
+            model: 'gpt-6.1-sol',
+            thinkingLevel: 'medium',
+        });
+        mockAzureCompletionCreate.mockResolvedValue({
+            choices: [{ finish_reason: 'stop', message: { content: '<question_text>Q</question_text><answer_text>A</answer_text><analysis>An</analysis><subject>数学</subject>' } }],
+        });
+        await provider.generateSimilarQuestion('原题', []);
+        expect(mockAzureCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('medium');
+    });
+
     describe('构造函数验证', () => {
         it('缺少 API Key 时应该抛出 AI_AUTH_ERROR', () => {
             expect(() => new AzureOpenAIProvider({

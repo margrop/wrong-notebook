@@ -3,6 +3,8 @@
  * 本文件不依赖 Node 模块，前端设置界面也会引用。
  */
 
+import type { ThinkingLevel } from './thinking-level';
+
 export interface VendorPreset {
     name: string;        // 中文界面的显示名称
     nameEn: string;      // 英文界面的显示名称
@@ -164,6 +166,8 @@ export interface VendorConfig {
     apiKey?: string;
     baseUrl?: string;
     model?: string;
+    /** 思考等级：按模型列表反馈的能力显示；空表示沿用服务端默认 */
+    thinkingLevel?: ThinkingLevel;
 }
 
 /** 按界面语言取渠道的显示名称 */
@@ -181,12 +185,16 @@ export function hasDefaultApiKey(provider: VendorProviderId): boolean {
     return Boolean((VENDOR_PRESETS[provider] as VendorPreset).defaultApiKey);
 }
 
+/** 渠道配置补齐默认值后的结构；思考等级保持可选 */
+export type ResolvedVendorConfig = Required<Omit<VendorConfig, 'thinkingLevel'>> & Pick<VendorConfig, 'thinkingLevel'>;
+
 /** 未填写的地址和模型使用官方默认值 */
-export function resolveVendorConfig(provider: VendorProviderId, config?: VendorConfig): Required<VendorConfig> {
+export function resolveVendorConfig(provider: VendorProviderId, config?: VendorConfig): ResolvedVendorConfig {
     const preset: VendorPreset = VENDOR_PRESETS[provider];
     return {
         apiKey: config?.apiKey || preset.defaultApiKey || '',
         baseUrl: config?.baseUrl || preset.baseUrl,
         model: config?.model || preset.model,
+        thinkingLevel: config?.thinkingLevel,
     };
 }

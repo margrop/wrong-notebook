@@ -110,7 +110,24 @@ describe('POST /api/ai/models - Anthropic provider', () => {
             'https://gateway.example.com/anthropic/v1/models?limit=100',
             expect.objectContaining({ headers: expect.objectContaining({ 'x-api-key': 'sk-ant-test' }) })
         );
-        expect(body.models).toEqual([{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', owned_by: 'Anthropic' }]);
+        expect(body.models).toEqual([{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', owned_by: 'Anthropic', thinking: true }]);
+    });
+
+    it('按 capabilities.thinking.supported 反馈思考能力', async () => {
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                data: [
+                    { id: 'claude-sonnet-5-5', display_name: 'Claude Sonnet 5.5', capabilities: { thinking: { supported: true } } },
+                    { id: 'claude-haiku-3', display_name: 'Claude Haiku 3', capabilities: { thinking: { supported: false } } },
+                ],
+            }),
+        });
+
+        const body = await (await POST(makeRequest({ provider: 'anthropic', apiKey: 'sk-ant-test' }))).json();
+
+        expect(body.models[0]).toMatchObject({ id: 'claude-sonnet-5-5', thinking: true });
+        expect(body.models[1]).toMatchObject({ id: 'claude-haiku-3', thinking: false });
     });
 
     it('未填 baseUrl 时使用官方地址', async () => {
@@ -151,9 +168,27 @@ describe('POST /api/ai/models - Gemini provider', () => {
             id: 'gemini-2.0-flash',
             name: 'gemini-2.0-flash',
             owned_by: 'Google',
+            thinking: false,
         });
         expect(body.models[1].id).toBe('gemini-1.5-pro');
-        expect(body.models[2].id).toBe('gemini-2.5-flash');
+        expect(body.models[2]).toMatchObject({ id: 'gemini-2.5-flash', thinking: true });
+    });
+
+    it('模型列表的 thinking 字段优先于模型名推断', async () => {
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                models: [
+                    { name: 'models/gemini-2.0-flash', thinking: true },
+                    { name: 'models/gemini-2.5-flash', thinking: false },
+                ],
+            }),
+        });
+
+        const body = await (await POST(makeRequest({ provider: 'gemini', apiKey: 'test-key' }))).json();
+
+        expect(body.models[0]).toMatchObject({ id: 'gemini-2.0-flash', thinking: true });
+        expect(body.models[1]).toMatchObject({ id: 'gemini-2.5-flash', thinking: false });
     });
 
     it('应该使用自定义 baseUrl', async () => {
@@ -280,9 +315,26 @@ describe('POST /api/ai/models - OpenAI provider', () => {
 
         expect(res.status).toBe(200);
         expect(body.models).toHaveLength(3);
-        expect(body.models[0].id).toBe('gpt-4o');
-        expect(body.models[1].id).toBe('gpt-4-turbo');
-        expect(body.models[2].id).toBe('text-embedding-3-small');
+        expect(body.models[0]).toMatchObject({ id: 'gpt-4o', thinking: false });
+        expect(body.models[1]).toMatchObject({ id: 'gpt-4-turbo', thinking: false });
+        expect(body.models[2]).toMatchObject({ id: 'text-embedding-3-small', thinking: false });
+    });
+
+    it('兼容网关的 supported_parameters 反馈推理能力', async () => {
+        mockFetch.mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                data: [
+                    { id: 'deepseek-v4', supported_parameters: ['temperature', 'reasoning_effort'] },
+                    { id: 'qwen-turbo', supported_parameters: ['temperature'] },
+                ],
+            }),
+        });
+
+        const body = await (await POST(makeRequest({ provider: 'deepseek', apiKey: 'test-key' }))).json();
+
+        expect(body.models[0]).toMatchObject({ id: 'deepseek-v4', thinking: true });
+        expect(body.models[1]).toMatchObject({ id: 'qwen-turbo', thinking: false });
     });
 
     it('OpenAI API 返回错误时应返回 200 和空模型列表', async () => {

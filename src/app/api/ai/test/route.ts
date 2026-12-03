@@ -27,7 +27,7 @@ async function handlePost(request: Request) {
         if (!parsed.success) {
             return NextResponse.json({ error: 'Missing provider or apiKey' }, { status: 400 });
         }
-        const { provider, apiKey, baseUrl, model, endpoint, deploymentName, apiVersion, language = 'zh' } = parsed.data;
+        const { provider, apiKey, baseUrl, model, endpoint, deploymentName, apiVersion, thinkingLevel, language = 'zh' } = parsed.data;
 
         if (!apiKey && provider !== 'minimax-code' && provider !== 'minimax-code-global' && !(isVendorProvider(provider) && hasDefaultApiKey(provider))) {
             return NextResponse.json({ error: 'Missing provider or apiKey' }, { status: 400 });
@@ -53,7 +53,7 @@ async function handlePost(request: Request) {
         // 测试 1: 视觉（多模态）能力
         try {
             if (provider === 'openai') {
-                const openai = new OpenAIProvider({ apiKey, baseUrl, model });
+                const openai = new OpenAIProvider({ apiKey, baseUrl, model, thinkingLevel });
                 const result = await openai.analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
                     // 视觉成功 → 文本和视觉都支持，一步完成
@@ -62,7 +62,7 @@ async function handlePost(request: Request) {
                     modelInfo = model || DEFAULT_OPENAI_MODEL;
                 }
             } else if (provider === 'gemini') {
-                const gemini = new GeminiProvider({ apiKey, baseUrl, model });
+                const gemini = new GeminiProvider({ apiKey, baseUrl, model, thinkingLevel });
                 const result = await gemini.analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
                     textSupport = true;
@@ -70,7 +70,7 @@ async function handlePost(request: Request) {
                     modelInfo = model || 'gemini-2.0-flash';
                 }
             } else if (provider === 'anthropic') {
-                const anthropic = new AnthropicProvider({ apiKey, baseUrl, model });
+                const anthropic = new AnthropicProvider({ apiKey, baseUrl, model, thinkingLevel });
                 const result = await anthropic.analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
                     textSupport = true;
@@ -79,14 +79,14 @@ async function handlePost(request: Request) {
                 }
             } else if (provider === 'minimax-code' || provider === 'minimax-code-global') {
                 const site = provider === 'minimax-code-global' ? 'global' : 'cn';
-                const result = await new MiniMaxCodeProvider({ model }, site).analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
+                const result = await new MiniMaxCodeProvider({ model, thinkingLevel }, site).analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
                     textSupport = true;
                     visionSupport = true;
                     modelInfo = model || (site === 'global' ? DEFAULT_MINIMAX_CODE_GLOBAL_MODEL : DEFAULT_MINIMAX_CODE_MODEL);
                 }
             } else if (isVendorProvider(provider)) {
-                const { service, config } = createVendorProvider(provider, { apiKey, baseUrl, model });
+                const { service, config } = createVendorProvider(provider, { apiKey, baseUrl, model, thinkingLevel });
                 const result = await service.analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
                     textSupport = true;
@@ -102,7 +102,8 @@ async function handlePost(request: Request) {
                     endpoint,
                     deploymentName,
                     apiVersion,
-                    model
+                    model,
+                    thinkingLevel
                 });
                 const result = await azure.analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
                 if (result.questionText || result.analysis) {
@@ -134,7 +135,7 @@ async function handlePost(request: Request) {
         if (!textSupport && !textError) {
             try {
                 if (provider === 'openai') {
-                    const openai = new OpenAIProvider({ apiKey, baseUrl, model });
+                    const openai = new OpenAIProvider({ apiKey, baseUrl, model, thinkingLevel });
                     const result = await openai.generateSimilarQuestion(
                         '1+1=?',
                         ['基础算术'],
@@ -146,7 +147,7 @@ async function handlePost(request: Request) {
                         modelInfo = model || DEFAULT_OPENAI_MODEL;
                     }
                 } else if (provider === 'gemini') {
-                    const gemini = new GeminiProvider({ apiKey, baseUrl, model });
+                    const gemini = new GeminiProvider({ apiKey, baseUrl, model, thinkingLevel });
                     const result = await gemini.generateSimilarQuestion(
                         '1+1=?',
                         ['基础算术'],
@@ -158,7 +159,7 @@ async function handlePost(request: Request) {
                         modelInfo = model || 'gemini-2.0-flash';
                     }
                 } else if (provider === 'anthropic') {
-                    const anthropic = new AnthropicProvider({ apiKey, baseUrl, model });
+                    const anthropic = new AnthropicProvider({ apiKey, baseUrl, model, thinkingLevel });
                     const result = await anthropic.generateSimilarQuestion('1+1=?', ['基础算术'], language, 'easy');
                     if (result.questionText) {
                         textSupport = true;
@@ -166,13 +167,13 @@ async function handlePost(request: Request) {
                     }
                 } else if (provider === 'minimax-code' || provider === 'minimax-code-global') {
                     const site = provider === 'minimax-code-global' ? 'global' : 'cn';
-                    const result = await new MiniMaxCodeProvider({ model }, site).generateSimilarQuestion('1+1=?', ['基础算术'], language, 'easy');
+                    const result = await new MiniMaxCodeProvider({ model, thinkingLevel }, site).generateSimilarQuestion('1+1=?', ['基础算术'], language, 'easy');
                     if (result.questionText) {
                         textSupport = true;
                         modelInfo = model || (site === 'global' ? DEFAULT_MINIMAX_CODE_GLOBAL_MODEL : DEFAULT_MINIMAX_CODE_MODEL);
                     }
                 } else if (isVendorProvider(provider)) {
-                    const { service, config } = createVendorProvider(provider, { apiKey, baseUrl, model });
+                    const { service, config } = createVendorProvider(provider, { apiKey, baseUrl, model, thinkingLevel });
                     const result = await service.generateSimilarQuestion('1+1=?', ['基础算术'], language, 'easy');
                     if (result.questionText) {
                         textSupport = true;
@@ -184,7 +185,8 @@ async function handlePost(request: Request) {
                         endpoint,
                         deploymentName,
                         apiVersion,
-                        model
+                        model,
+                        thinkingLevel,
                     });
                     const result = await azure.generateSimilarQuestion(
                         '1+1=?',

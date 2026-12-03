@@ -1,4 +1,5 @@
 import type { VendorConfig, VendorProviderId } from '../ai/vendor-presets';
+import type { ThinkingLevel } from '../ai/thinking-level';
 import type { MiniMaxCodeConfig } from '../minimax-code/constants';
 import type { TtsConfig } from '../tts/constants';
 import type { QuestionNumbering } from '../seq-no/seq-no-format';
@@ -13,6 +14,8 @@ export interface OpenAIInstance {
     apiKey: string;
     baseUrl: string;
     model: string;
+    /** 思考等级：按模型列表反馈的能力显示；空表示沿用服务端默认 */
+    thinkingLevel?: ThinkingLevel;
 }
 
 // MiniMax、GLM 等国产大模型官方渠道（OpenAI 兼容接口），每个渠道一组配置
@@ -67,6 +70,7 @@ export interface AppConfig extends VendorConfigs {
         apiKey?: string;
         baseUrl?: string;
         model?: string;
+        thinkingLevel?: ThinkingLevel;
     };
     azure?: {
         apiKey?: string;
@@ -74,12 +78,14 @@ export interface AppConfig extends VendorConfigs {
         deploymentName?: string; // 部署名称
         apiVersion?: string;     // API 版本
         model?: string;          // 显示用模型名
+        thinkingLevel?: ThinkingLevel;
     };
     // Anthropic 及兼容接口（baseUrl 不含 /v1，如 https://api.anthropic.com）
     anthropic?: {
         apiKey?: string;
         baseUrl?: string;
         model?: string;
+        thinkingLevel?: ThinkingLevel;
     };
     // MiniMax Code OAuth 渠道（中国站）：模型与自动签到开关；登录凭据另存于 minimax-code.json
     minimaxCode?: MiniMaxCodeConfig;

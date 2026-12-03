@@ -94,6 +94,17 @@ describe('AnthropicProvider', () => {
         mocks.clientOptions.length = 0;
     });
 
+    it('按设置发送 output_config.effort，未设置时不发送', async () => {
+        mocks.create.mockResolvedValue(message(QUESTION_XML));
+        await new AnthropicProvider({ apiKey: 'test-key', thinkingLevel: 'high' }).generateSimilarQuestion('原题', []);
+        expect(mocks.create.mock.calls[0][0].output_config).toEqual({ effort: 'high' });
+
+        mocks.create.mockClear();
+        mocks.create.mockResolvedValue(message(QUESTION_XML));
+        await new AnthropicProvider({ apiKey: 'test-key' }).generateSimilarQuestion('原题', []);
+        expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('output_config');
+    });
+
     it('缺少 API Key 时报认证错误', () => {
         expect(() => new AnthropicProvider({})).toThrow(/AI_AUTH_ERROR/);
     });

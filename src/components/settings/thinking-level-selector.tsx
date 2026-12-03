@@ -1,0 +1,53 @@
+"use client";
+
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { THINKING_LEVELS } from "@/lib/ai/thinking-level";
+import type { ThinkingLevel } from "@/lib/ai/thinking-level";
+
+/** Radix Select 不接受空字符串值，用哨兵表示「默认（未设置）」 */
+const FOLLOW_DEFAULT = '__default__';
+
+interface ThinkingLevelSelectorProps {
+    value?: ThinkingLevel;
+    onChange: (level: ThinkingLevel | undefined) => void;
+    /** 当前模型是否支持思考等级；false 时只保留默认与已保存的档位 */
+    supported: boolean;
+}
+
+/** 按模型列表反馈的能力选择思考等级；留空沿用服务商默认行为 */
+export function ThinkingLevelSelector({ value, onChange, supported }: ThinkingLevelSelectorProps) {
+    const { t } = useLanguage();
+    const texts = t.settings?.ai;
+    const levels: readonly ThinkingLevel[] = supported ? THINKING_LEVELS : [];
+    const savedLevelMissing = value !== undefined && !levels.includes(value);
+
+    return (
+        <div className="space-y-2">
+            <Label>{texts?.thinkingLevel || "Thinking level"}</Label>
+            <Select
+                value={value ?? FOLLOW_DEFAULT}
+                onValueChange={(next) => onChange(next === FOLLOW_DEFAULT ? undefined : THINKING_LEVELS.find((level) => level === next))}
+            >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value={FOLLOW_DEFAULT}>{texts?.thinkingLevelDefault || "Default (unset)"}</SelectItem>
+                    {levels.map((level) => (
+                        <SelectItem key={level} value={level}>
+                            {texts?.thinkingLevels?.[level] || level}
+                        </SelectItem>
+                    ))}
+                    {savedLevelMissing && (
+                        <SelectItem value={value}>{texts?.thinkingLevels?.[value] || value}</SelectItem>
+                    )}
+                </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+                {supported
+                    ? (texts?.thinkingLevelHint || "Chosen from the capability reported in the provider's model list. Leave unset to use the provider default.")
+                    : (texts?.thinkingLevelUnsupported || "The current model does not report thinking support. Options follow the model list after a refresh.")}
+            </p>
+        </div>
+    );
+}
