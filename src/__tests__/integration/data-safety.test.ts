@@ -93,7 +93,15 @@ describe('POST /api/error-items/batch-delete', () => {
         const response = await send([mine.id, theirs.id, 'missing']);
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({ deleted: 1, failed: [theirs.id, 'missing'] });
+        await expect(response.json()).resolves.toEqual({
+            deleted: 1,
+            failed: [theirs.id, 'missing'],
+            results: [
+                { id: mine.id, ok: true },
+                { id: theirs.id, ok: false },
+                { id: 'missing', ok: false },
+            ],
+        });
         expect(await database.errorItem.findUnique({ where: { id: theirs.id } })).not.toBeNull();
         expect(await database.errorItem.findUnique({ where: { id: mine.id } })).toBeNull();
     });
@@ -130,7 +138,15 @@ describe('POST /api/error-items/batch-move', () => {
         const response = await send({ ids: [mine.id, theirs.id, 'missing'], subjectId: target.id });
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({ moved: 1, failed: [theirs.id, 'missing'] });
+        await expect(response.json()).resolves.toEqual({
+            moved: 1,
+            failed: [theirs.id, 'missing'],
+            results: [
+                { id: mine.id, ok: true },
+                { id: theirs.id, ok: false },
+                { id: 'missing', ok: false },
+            ],
+        });
         expect((await database.errorItem.findUnique({ where: { id: mine.id } }))?.subjectId).toBe(target.id);
         expect((await database.errorItem.findUnique({ where: { id: theirs.id } }))?.subjectId).toBe(null);
     });
@@ -175,7 +191,15 @@ describe('POST /api/error-items/batch-update', () => {
         const response = await send({ ids: [mine.id, theirs.id, 'missing'], source: '期中卷', gradeSemester: '初二上' });
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({ updated: 1, failed: [theirs.id, 'missing'] });
+        await expect(response.json()).resolves.toEqual({
+            updated: 1,
+            failed: [theirs.id, 'missing'],
+            results: [
+                { id: mine.id, ok: true },
+                { id: theirs.id, ok: false },
+                { id: 'missing', ok: false },
+            ],
+        });
         const updated = await database.errorItem.findUnique({ where: { id: mine.id } });
         expect(updated).toMatchObject({ source: '期中卷', gradeSemester: '初二上' });
         const untouched = await database.errorItem.findUnique({ where: { id: theirs.id } });
@@ -210,6 +234,52 @@ describe('POST /api/error-items/batch-update', () => {
             source: null,
             gradeSemester: null,
         });
+    });
+
+    it('批量替换知识点标签，并按单题事务写入', async () => {
+        const notebook = await createNotebook(alice.id, '数学', 'math');
+        const mine = await createItem(alice.id, notebook.id);
+        const other = await createItem(alice.id, notebook.id);
+        signInAs(alice);
+
+        const response = await send({ ids: [mine.id, other.id], knowledgePoints: ['一元二次方程', '判别式'] });
+
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toEqual({
+            updated: 2,
+            failed: [],
+            results: [
+                { id: mine.id, ok: true },
+                { id: other.id, ok: true },
+            ],
+        });
+        for (const id of [mine.id, other.id]) {
+            const item = await database.errorItem.findUnique({ where: { id }, include: { tags: true } });
+            expect(item?.tags.map((tag) => tag.name)).toEqual(['一元二次方程', '判别式']);
+        }
+    });
+
+    it('空标签数组清空所选错题的标签，非本人错题列为失败', async () => {
+        const notebook = await createNotebook(alice.id, '数学', 'math');
+        const mine = await createItem(alice.id, notebook.id);
+        const theirs = await createItem(bob.id, notebook.id);
+        const tag = await database.knowledgeTag.create({ data: { name: '旧标签', subject: 'math', userId: alice.id } });
+        await database.errorItem.update({ where: { id: mine.id }, data: { tags: { connect: [{ id: tag.id }] } } });
+        signInAs(alice);
+
+        const response = await send({ ids: [mine.id, theirs.id], knowledgePoints: [] });
+
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toEqual({
+            updated: 1,
+            failed: [theirs.id],
+            results: [
+                { id: mine.id, ok: true },
+                { id: theirs.id, ok: false },
+            ],
+        });
+        const cleared = await database.errorItem.findUnique({ where: { id: mine.id }, include: { tags: true } });
+        expect(cleared?.tags).toEqual([]);
     });
 
     it('拒绝空列表、超过 100 条和未指定任何字段', async () => {

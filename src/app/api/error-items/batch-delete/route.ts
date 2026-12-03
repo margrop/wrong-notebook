@@ -5,6 +5,7 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { batchDeleteSchema } from "@/lib/schemas/error-items";
+import { buildBatchResults } from "@/lib/error-list/batch-operation";
 
 const logger = createLogger('api:error-items:batch-delete');
 
@@ -63,6 +64,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         return NextResponse.json({
             deleted: deletedCount,
             failed: unauthorizedIds,
+            results: buildBatchResults(ids, new Set(ownedIds)),
         });
     } catch (error) {
         logger.error({ error }, 'Error in batch delete');

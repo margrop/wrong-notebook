@@ -12,6 +12,9 @@ import { getErrorMessage } from "@/lib/error-message";
 
 const logger = createLogger("api:error-items/export-questions");
 
+/** 每批读取的 id 数：低于 SQLite 参数上限，也避免一次载入千级原图 */
+const EXPORT_QUESTIONS_CHUNK_SIZE = 100;
+
 const exportQuestionsSchema = z.object({
     ids: z.array(z.string().min(1)).min(1).max(2000),
     includeImages: z.boolean().optional(),
@@ -25,25 +28,45 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         }
         const { ids, includeImages } = parsed.data;
 
-        // 只查询属于当前用户的错题，不存在的 id 静默忽略
-        const items = await prisma.errorItem.findMany({
-            where: { id: { in: ids }, userId: user.id },
-            select: {
-                id: true,
-                questionText: true,
-                answerText: true,
-                analysis: true,
-                wrongAnswerText: true,
-                difficultyStars: true,
-                questionType: true,
-                gradeSemester: true,
-                source: true,
-                figureSvg: true,
-                originalImageUrl: true,
-                subject: { select: { name: true } },
-                tags: { select: { name: true } },
-            },
-        });
+        // 只查询属于当前用户的错题，不存在的 id 静默忽略。
+        // 按批读取，千级导出时不一次性把全部原图等大字段载入内存。
+        const items: Array<{
+            id: string;
+            questionText: string | null;
+            answerText: string | null;
+            analysis: string | null;
+            wrongAnswerText: string | null;
+            difficultyStars: number | null;
+            questionType: string | null;
+            gradeSemester: string | null;
+            source: string | null;
+            figureSvg: string | null;
+            originalImageUrl: string;
+            subject: { name: string } | null;
+            tags: { name: string }[];
+        }> = [];
+        for (let start = 0; start < ids.length; start += EXPORT_QUESTIONS_CHUNK_SIZE) {
+            const chunk = ids.slice(start, start + EXPORT_QUESTIONS_CHUNK_SIZE);
+            const rows = await prisma.errorItem.findMany({
+                where: { id: { in: chunk }, userId: user.id },
+                select: {
+                    id: true,
+                    questionText: true,
+                    answerText: true,
+                    analysis: true,
+                    wrongAnswerText: true,
+                    difficultyStars: true,
+                    questionType: true,
+                    gradeSemester: true,
+                    source: true,
+                    figureSvg: true,
+                    originalImageUrl: true,
+                    subject: { select: { name: true } },
+                    tags: { select: { name: true } },
+                },
+            });
+            items.push(...rows);
+        }
 
         // 按 ids 传入顺序输出
         const orderMap = new Map(ids.map((id, index) => [id, index]));

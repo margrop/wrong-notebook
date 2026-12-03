@@ -45,14 +45,17 @@ export const batchMoveSchema = z.object({
     subjectId: z.string().min(1),
 });
 
-/** POST /api/error-items/batch-update 请求体：至少修改来源或年级学期之一 */
+/** POST /api/error-items/batch-update 请求体：至少修改来源、年级学期或知识点标签之一 */
 export const batchUpdateSchema = z.object({
     ids: z.array(z.string().min(1)).min(1).max(100),
     source: z.string().trim().max(200).nullable().optional(),
     gradeSemester: z.string().trim().max(200).nullable().optional(),
-}).refine((value) => value.source !== undefined || value.gradeSemester !== undefined, {
-    message: "source or gradeSemester is required",
-});
+    /** 知识点标签名；传入时替换所选错题的全部标签，空数组表示清空 */
+    knowledgePoints: z.array(z.string().trim().min(1).max(200)).max(50).nullable().optional(),
+}).refine(
+    (value) => value.source !== undefined || value.gradeSemester !== undefined || value.knowledgePoints !== undefined,
+    { message: "source, gradeSemester or knowledgePoints is required" },
+);
 
 /** POST /api/error-items/:id/geogebra 请求体（所有字段可选，后端从 DB fallback） */
 export const geogebraAnalyzeSchema = z.object({

@@ -20,6 +20,9 @@ vi.mock('next-auth', () => ({ getServerSession: vi.fn(async () => mocks.session)
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
 
 import { GET } from '@/app/api/error-items/list/route';
+import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
+import { POST as BATCH_MOVE } from '@/app/api/error-items/batch-move/route';
+import { POST as BATCH_UPDATE } from '@/app/api/error-items/batch-update/route';
 
 /** 一次打印能取到的上限，达到即触发原故障 */
 const PAGE_SIZE = 1000;
@@ -59,8 +62,25 @@ afterAll(async () => {
 });
 
 const get = (query = '') => GET(new Request(`http://localhost/api/error-items/list?subjectId=math&${query}`));
+const post = (route: (req: Request) => Promise<Response>, url: string, body: unknown) =>
+    route(new Request(`http://localhost${url}`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json' },
+    }));
 
 describe('打印视图达到单页上限时', () => {
+    it('全选只返回 id，供千级批量操作分批提交', async () => {
+        const response = await get('view=print&pageSize=20&idsOnly=true');
+        expect(response.status).toBe(200);
+
+        const data = await response.json();
+        expect(data.ids).toHaveLength(PAGE_SIZE);
+        expect(data.total).toBe(PAGE_SIZE);
+        expect(data.truncated).toBe(false);
+        expect(data.items).toBeUndefined();
+    });
+
     it('一次返回全部 1000 道题，原图按类型分别处理', async () => {
         const response = await get(`view=print&pageSize=${PAGE_SIZE}`);
         expect(response.status).toBe(200);
@@ -74,4 +94,29 @@ describe('打印视图达到单页上限时', () => {
         // 外部链接原样返回，不丢图
         expect(byId.get('print-1')?.originalImageUrl).toBe('https://example.com/1.png');
     });
+
+    it('1000 道按 100 分批完成改来源、移动与删除，每批逐条返回结果', async () => {
+        const ids = Array.from({ length: PAGE_SIZE }, (_, index) => `print-${index}`);
+        const chunks = Array.from({ length: 10 }, (_, index) => ids.slice(index * 100, (index + 1) * 100));
+
+        for (const chunk of chunks) {
+            const response = await post(BATCH_UPDATE, '/api/error-items/batch-update', { ids: chunk, source: '批量来源' });
+            expect(response.status).toBe(200);
+            await expect(response.json()).resolves.toMatchObject({ updated: 100, failed: [], results: chunk.map((id) => ({ id, ok: true })) });
+        }
+        expect(await database.errorItem.count({ where: { userId: 'print-user', source: '批量来源' } })).toBe(PAGE_SIZE);
+
+        for (const chunk of chunks) {
+            const response = await post(BATCH_MOVE, '/api/error-items/batch-move', { ids: chunk, subjectId: 'math' });
+            expect(response.status).toBe(200);
+            await expect(response.json()).resolves.toMatchObject({ moved: 100, failed: [] });
+        }
+
+        for (const chunk of chunks) {
+            const response = await post(BATCH_DELETE, '/api/error-items/batch-delete', { ids: chunk });
+            expect(response.status).toBe(200);
+            await expect(response.json()).resolves.toMatchObject({ deleted: 100, failed: [] });
+        }
+        expect(await database.errorItem.count({ where: { userId: 'print-user' } })).toBe(0);
+    }, 30000);
 });

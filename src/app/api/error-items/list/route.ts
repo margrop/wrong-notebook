@@ -23,6 +23,12 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
             where: whereClause,
         });
 
+        // 批量操作先取筛选结果的全部 id：只读 id，不加载题干、图片等字段
+        if (searchParams.get("idsOnly") === "true") {
+            const ids = await findAllIds(whereClause, MAX_SELECTABLE_IDS);
+            return NextResponse.json({ ids, total, truncated: total > ids.length });
+        }
+
         // 分页查询
         const pageArgs = { where: whereClause, orderBy: { createdAt: "desc" as const }, skip: (params.page - 1) * params.pageSize, take: params.pageSize };
         const items = params.view === "print"
@@ -79,3 +85,28 @@ async function findPrintItems(args: Pick<Prisma.ErrorItemFindManyArgs, "where" |
 
 /** 每批 id 数：低于 SQLite 单条查询的参数上限，避免 Prisma 拆分带否定条件的查询 */
 const PRINT_IMAGE_BATCH_SIZE = 500;
+
+/** 全选筛选结果时最多返回的 id 数，与题目导出接口的单次上限一致；超出时由 truncated 标记 */
+const MAX_SELECTABLE_IDS = 2000;
+/** 全选 id 的分页读取大小，只读 id 字段 */
+const BULK_ID_BATCH_SIZE = 1000;
+
+/** 按 id 游标分批读取筛选结果的 id，不一次性查询全部行 */
+async function findAllIds(where: Prisma.ErrorItemWhereInput, limit: number): Promise<string[]> {
+    const ids: string[] = [];
+    let cursor: string | undefined;
+    while (ids.length < limit) {
+        const take = Math.min(BULK_ID_BATCH_SIZE, limit - ids.length);
+        const rows = await prisma.errorItem.findMany({
+            where,
+            orderBy: { id: "asc" },
+            take,
+            select: { id: true },
+            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        });
+        ids.push(...rows.map((row) => row.id));
+        if (rows.length < take) break;
+        cursor = rows[rows.length - 1].id;
+    }
+    return ids;
+}
