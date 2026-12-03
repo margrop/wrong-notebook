@@ -51,6 +51,19 @@ export interface ModelsResponse {
     error?: string;
 }
 
+/** 错题本当前账号角色：所有者、可编辑共享成员、只读共享成员 */
+export type NotebookRole = "owner" | "edit" | "read";
+
+/** 错题本共享成员或待接受邀请 */
+export interface NotebookShareEntry {
+    id: string;
+    memberId: string;
+    memberName: string | null;
+    role: "edit" | "read";
+    status: "invited" | "active";
+    createdAt: string;
+}
+
 export interface Notebook {
     id: string;
     name: string;
@@ -60,9 +73,32 @@ export interface Notebook {
     userId: string;
     createdAt: string;
     updatedAt: string;
+    /** 当前账号在该错题本的角色；旧接口缺省时视为 owner */
+    role?: NotebookRole;
+    /** 共享错题本的所有者显示名 */
+    ownerName?: string | null;
+    /** 成员与邀请列表；仅所有者可见 */
+    shares?: NotebookShareEntry[];
+    /** 共享成员自己的关系 ID，用于退出共享；所有者没有 */
+    shareId?: string;
     _count?: {
         errorItems: number;
     };
+}
+
+/** 待接受的错题本共享邀请 */
+export interface NotebookInvitation {
+    id: string;
+    role: "edit" | "read";
+    createdAt: string;
+    notebook: {
+        id: string;
+        name: string;
+        stage: string;
+        subjectKey: string | null;
+        ownerName: string | null;
+    };
+    invitedByName: string | null;
 }
 
 export interface ErrorItem {

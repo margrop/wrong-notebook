@@ -9,6 +9,8 @@ interface ErrorListProps {
     subjectId?: string;
     subjectName?: string;
     tagSet?: string;
+    /** 只读共享错题本：隐藏多选与批量操作入口 */
+    readOnly?: boolean;
 }
 
 /** 从地址参数读取初始筛选（?mastery=new|reviewing|mastered / ?tag=标签名），仅首次进入时生效 */

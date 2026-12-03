@@ -12,6 +12,12 @@ After an administrator imports the PEP curriculum knowledge points (see [Setting
 
 The notebook list shows only each name and question count; click one to open its detail page, where you can rename or delete it. Only an empty notebook can be deleted, so move or delete its questions first.
 
+## Shared notebooks
+
+A notebook owner can invite other accounts by email from the **Shared members** card on the detail page, choosing **Read-only** or **Can edit**. Once the invitee accepts under **Sharing invitations** on the notebook home page, the notebook and its questions appear in their list and are readable or editable by role; declining removes the invitation. The owner can change a member's role or remove the member at any time, and a member can leave sharing from the detail page. Questions a member adds belong to the notebook and are visible to all members by role.
+
+Only the owner can rename or delete the notebook and manage members. Members with edit rights can add, modify and delete questions, run bulk actions and retag knowledge points; read-only members can view, print and export questions but cannot modify them. Sharing relationships are not included in data backups, so importing a backup restores only the notebook owner.
+
 ## Add questions
 
 | Entry | When to use |
