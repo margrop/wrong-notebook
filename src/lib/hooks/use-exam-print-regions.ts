@@ -8,6 +8,7 @@ import {
     A4_PRINT_CONTENT_WIDTH_PX,
     computeQuestionPrintRegions,
     serializePrintRegions,
+    splitQuestionPrintRegion,
 } from "@/lib/exam/exam-regions";
 import type { PrintRegionFragment } from "@/lib/exam/exam-regions";
 import { frontendLogger } from "@/lib/frontend-logger";
@@ -16,6 +17,8 @@ import { loadAllImages } from "@/lib/print/print-images";
 export interface MeasuredQuestionPrintRegions {
     questionId: string;
     fragments: PrintRegionFragment[];
+    /** 本题定位二维码在打印版面中的矩形（通常一页一个），拍照批改据此换算锚点比例 */
+    markers: PrintRegionFragment[];
 }
 
 /**
@@ -49,19 +52,31 @@ export async function measureExamPrintRegions(
         // 配图加载完成前图片高度为 0，会让题目区域偏小；复用浏览器缓存后等待很快结束
         await loadAllImages(clone, { timeoutMs: options.imageTimeoutMs ?? 5_000 });
         const base = clone.getBoundingClientRect();
-        const rects = Array.from(clone.querySelectorAll<HTMLElement>(".exam-question[data-question-id]"))
+        return Array.from(clone.querySelectorAll<HTMLElement>(".exam-question[data-question-id]"))
             .map((element) => {
+                const questionId = element.dataset.questionId ?? "";
                 const rect = element.getBoundingClientRect();
-                return {
-                    questionId: element.dataset.questionId ?? "",
+                const markerElement = element.querySelector<HTMLElement>(".exam-qr-marker");
+                const markerRect = markerElement?.getBoundingClientRect();
+                const fragments = computeQuestionPrintRegions([{
+                    questionId,
                     top: rect.top - base.top,
                     left: rect.left - base.left,
                     width: rect.width,
                     height: rect.height,
-                };
+                }], widthPx, pageHeightPx)[0]?.fragments ?? [];
+                const markers = markerRect
+                    ? splitQuestionPrintRegion({
+                        questionId,
+                        top: markerRect.top - base.top,
+                        left: markerRect.left - base.left,
+                        width: markerRect.width,
+                        height: markerRect.height,
+                    }, widthPx, pageHeightPx)
+                    : [];
+                return { questionId, fragments, markers };
             })
-            .filter((rect) => rect.questionId);
-        return computeQuestionPrintRegions(rects, widthPx, pageHeightPx);
+            .filter((measured) => measured.questionId);
     } finally {
         clone.remove();
     }
@@ -76,14 +91,20 @@ interface UseExamPrintRegionsArgs {
     layoutKey: string;
     /** 试卷题目已保存的区域 JSON，用于跳过未变化的写入 */
     existingRegions: Map<string, string | null>;
+    /** 试卷题目已保存的二维码位置 JSON，与区域一起跳过未变化的写入 */
+    existingMarkers: Map<string, string | null>;
 }
 
-/** 打印稿渲染后测量每题区域并保存到试卷题目；同一版面只写变化的题 */
-export function useExamPrintRegions({ paperId, sheetRef, enabled, layoutKey, existingRegions }: UseExamPrintRegionsArgs): void {
+/** 打印稿渲染后测量每题区域与二维码位置并保存到试卷题目；同一版面只写变化的题 */
+export function useExamPrintRegions({ paperId, sheetRef, enabled, layoutKey, existingRegions, existingMarkers }: UseExamPrintRegionsArgs): void {
     const latestRegions = useRef(existingRegions);
+    const latestMarkers = useRef(existingMarkers);
     useEffect(() => {
         latestRegions.current = existingRegions;
     }, [existingRegions]);
+    useEffect(() => {
+        latestMarkers.current = existingMarkers;
+    }, [existingMarkers]);
 
     useEffect(() => {
         if (!enabled || !paperId) return;
@@ -96,8 +117,9 @@ export function useExamPrintRegions({ paperId, sheetRef, enabled, layoutKey, exi
                 try {
                     const measured = await measureExamPrintRegions(root);
                     if (cancelled) return;
-                    const changed = measured.filter(({ questionId, fragments }) =>
-                        serializePrintRegions(fragments) !== (latestRegions.current.get(questionId) ?? null));
+                    const changed = measured.filter(({ questionId, fragments, markers }) =>
+                        serializePrintRegions(fragments) !== (latestRegions.current.get(questionId) ?? null)
+                        || serializePrintRegions(markers) !== (latestMarkers.current.get(questionId) ?? null));
                     if (changed.length === 0) return;
                     await apiClient.patch(`/api/exams/${paperId}`, { printRegions: changed });
                 } catch (error) {

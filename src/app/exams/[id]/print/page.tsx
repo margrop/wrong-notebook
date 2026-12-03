@@ -65,6 +65,10 @@ export default function ExamPrintPage() {
         () => new Map((paper?.questions ?? EMPTY_QUESTIONS).map((question) => [question.id, question.printRegions ?? null])),
         [paper],
     );
+    const existingMarkers = useMemo(
+        () => new Map((paper?.questions ?? EMPTY_QUESTIONS).map((question) => [question.id, question.qrMarkers ?? null])),
+        [paper],
+    );
     // 打印版面取决于题序、题干、配图、分值、分组、留白与二维码开关；这些变化后重新测量
     const printLayoutKey = useMemo(() => {
         if (!paper) return "";
@@ -99,6 +103,7 @@ export default function ExamPrintPage() {
         enabled: Boolean(paper) && showMarkers === "1",
         layoutKey: printLayoutKey,
         existingRegions,
+        existingMarkers,
     });
 
     useEffect(() => {

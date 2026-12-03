@@ -23,6 +23,8 @@ export interface ExamQrSvg {
     viewBox: string;
     /** 黑色模块的填充路径 */
     path: string;
+    /** 二维码数据区的模块数（不含静区），拍照批改按它换算数据区占比 */
+    moduleCount: number;
 }
 
 /**
@@ -48,6 +50,6 @@ export function buildExamQuestionQr(text: string): ExamQrSvg {
             path += `M${start + QR_MARGIN} ${row + QR_MARGIN}h${length}v1h-${length}z`;
         }
     }
-    return { viewBox: `0 0 ${total} ${total}`, path };
+    return { viewBox: `0 0 ${total} ${total}`, path, moduleCount: size };
 }
 
