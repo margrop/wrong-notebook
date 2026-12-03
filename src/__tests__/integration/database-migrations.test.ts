@@ -156,7 +156,7 @@ describe('真实 Prisma 数据库迁移', () => {
             if (table === 'Subject' || table === 'KnowledgeTag') return { ...row, tagSet: row.tagSet ?? 'default' };
             if (table === 'ExamQuestion') return { ...row, bankQuestionId: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', figureScale: row.figureScale ?? 100, figureAlign: row.figureAlign ?? 'center', answerSpacePx: null, score: null, questionType: null, printRegions: null };
             if (table === 'ExamPaper') return { ...row, mode: row.mode ?? 'generate', groupByType: row.groupByType ?? 0 };
-            if (table === 'PracticeRecord') return { ...row, practiceQuestionId: null };
+            if (table === 'PracticeRecord') return { ...row, practiceQuestionId: null, subResults: null, score: null };
             return row;
         }));
         closeDatabase();

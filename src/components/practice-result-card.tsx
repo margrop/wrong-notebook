@@ -6,9 +6,12 @@ import { CheckCircle, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PracticeResultPicker } from "@/components/practice-result-picker";
+import { SubQuestionResultEditor, createSubQuestionResultDraft, draftToSubResultsPayload, draftScoreTotal } from "@/components/sub-question-result-editor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { splitSubQuestions } from "@/lib/question/sub-questions";
+import type { SubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import type { PracticeResult } from "@/types/api";
 
 interface PracticeResultCardProps {
@@ -27,20 +30,27 @@ interface PracticeResultCardProps {
 /** 举一反三结束后由用户确认结果并保存 */
 export function PracticeResultCard({ errorItemId, practiceQuestionId, suggested, question, difficulty, onSaved }: PracticeResultCardProps) {
     const { t } = useLanguage();
+    const subQuestions = splitSubQuestions(question.questionText, question.answerText);
     const [result, setResult] = useState<PracticeResult | null>(suggested);
+    const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>(() => createSubQuestionResultDraft(subQuestions));
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const subPayload = subQuestions.length > 0 ? draftToSubResultsPayload(subDraft) : null;
+    const canSave = subQuestions.length > 0 ? subPayload !== null : result !== null;
+
     const handleSave = async () => {
-        if (!result) return;
+        if (!canSave) return;
         setSaving(true);
         setError(null);
         try {
             await apiClient.post("/api/practice/record", {
                 ...(errorItemId ? { errorItemId } : {}),
                 ...(practiceQuestionId ? { practiceQuestionId } : {}),
-                result,
+                ...(subQuestions.length > 0
+                    ? { subResults: subPayload }
+                    : { result }),
                 difficulty,
                 subject: question.subject || null,
                 questionText: question.questionText,
@@ -66,8 +76,28 @@ export function PracticeResultCard({ errorItemId, practiceQuestionId, suggested,
                 <CardTitle className="text-base">{t.mastery.markResult}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-                <PracticeResultPicker value={result} onChange={setResult} disabled={saved || saving} />
-                {suggested && !saved && (
+                {subQuestions.length > 0 ? (
+                    <>
+                        <SubQuestionResultEditor
+                            questions={subQuestions}
+                            value={subDraft}
+                            onChange={setSubDraft}
+                            disabled={saved || saving}
+                            showAnswer
+                        />
+                        {draftScoreTotal(subDraft) !== null && (
+                            <p className="text-xs text-muted-foreground">
+                                {t.subQuestionResults.totalScore.replace("{score}", String(draftScoreTotal(subDraft)))}
+                            </p>
+                        )}
+                        {!saved && !subPayload && (
+                            <p className="text-xs text-muted-foreground">{t.subQuestionResults.needAll}</p>
+                        )}
+                    </>
+                ) : (
+                    <PracticeResultPicker value={result} onChange={setResult} disabled={saved || saving} />
+                )}
+                {suggested && !saved && subQuestions.length === 0 && (
                     <p className="text-xs text-muted-foreground">{t.mastery.suggested}</p>
                 )}
                 {saved ? (
@@ -81,7 +111,7 @@ export function PracticeResultCard({ errorItemId, practiceQuestionId, suggested,
                         </Link>
                     </div>
                 ) : (
-                    <Button onClick={handleSave} disabled={!result || saving} className="w-full sm:w-auto">
+                    <Button onClick={handleSave} disabled={!canSave || saving} className="w-full sm:w-auto">
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         {t.mastery.saveResult}
                     </Button>

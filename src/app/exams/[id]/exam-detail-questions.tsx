@@ -7,6 +7,7 @@ import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
+import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 
@@ -17,8 +18,9 @@ interface ExamDetailQuestionsProps {
     groupByType: boolean;
     questions: ExamQuestionDetail[];
     /** 录入模式下的待保存结果；null 表示非录入模式 */
-    draft: Record<string, PracticeResult | null> | null;
+    draft: Record<string, ExamResultDraft> | null;
     onResultChange: (questionId: string, result: PracticeResult) => void;
+    onSubResultChange: (questionId: string, draft: SubQuestionResultDraft[]) => void;
     onDeleteAttempt: (attemptId: string) => void;
     onRegenerated: () => void;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
@@ -57,6 +59,7 @@ function GroupedQuestions({
     sections,
     draft,
     onResultChange,
+    onSubResultChange,
     onDeleteAttempt,
     onRegenerated,
     uniformPreview,
@@ -75,6 +78,7 @@ function GroupedQuestions({
             displayNumber={item.displayNumber}
             editingResult={draft ? draft[item.question.id] ?? null : undefined}
             onResultChange={(result) => onResultChange(item.question.id, result)}
+            onSubResultChange={(value) => onSubResultChange(item.question.id, value)}
             onDeleteAttempt={onDeleteAttempt}
             onRegenerated={onRegenerated}
             previewFigureScale={uniformPreview.scale}
@@ -104,6 +108,7 @@ export function ExamDetailQuestions({
     questions,
     draft,
     onResultChange,
+    onSubResultChange,
     onDeleteAttempt,
     onRegenerated,
     uniformPreview,
@@ -143,6 +148,7 @@ export function ExamDetailQuestions({
                     sections={sections}
                     draft={draft}
                     onResultChange={onResultChange}
+                    onSubResultChange={onSubResultChange}
                     onDeleteAttempt={onDeleteAttempt}
                     onRegenerated={onRegenerated}
                     uniformPreview={uniformPreview}
@@ -159,6 +165,7 @@ export function ExamDetailQuestions({
                         question={question}
                         editingResult={draft ? draft[question.id] ?? null : undefined}
                         onResultChange={(result) => onResultChange(question.id, result)}
+                        onSubResultChange={(value) => onSubResultChange(question.id, value)}
                         onDeleteAttempt={onDeleteAttempt}
                         onRegenerated={onRegenerated}
                         previewFigureScale={uniformPreview.scale}

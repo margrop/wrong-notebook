@@ -166,6 +166,11 @@ beforeEach(async () => {
         data: {
             userId: 'user-1', errorItemId: 'item-1', subject: 'math', difficulty: 'medium', isCorrect: true, result: 'correct',
             questionText: '变式题', answerText: 'x = 4', analysis: '同理', figureSvg: figure, source: 'practice',
+            subResults: JSON.stringify([
+                { index: 1, result: 'correct', score: 2, wrongAnswerText: null, mistakeAnalysis: null },
+                { index: 2, result: 'wrong', score: 1, wrongAnswerText: 'y = 1', mistakeAnalysis: '符号写反' },
+            ]),
+            score: 3,
             createdAt: new Date('2026-10-20T00:00:00Z'),
             practiceQuestionId: 'pq-1',
         },
@@ -260,7 +265,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
 
     it('导出文件使用第 27 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(27);
+        expect(backup.version).toBe(28);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
@@ -664,6 +669,35 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(legacyItem.subQuestions).toBeNull();
     });
 
+    it('逐小问作答结果与整题得分随备份往返，旧版文件缺字段时按整题记录处理', async () => {
+        const backup = await exportBackup();
+        const backupRecord = backup.practiceRecords.find((record: { practiceQuestionId?: string | null }) => record.practiceQuestionId === 'pq-1')!;
+        expect(backupRecord.subResults).toContain('"index":1');
+        expect(backupRecord.score).toBe(3);
+
+        await clearUserData();
+        await importBackup(backup);
+        const restored = await database.practiceRecord.findFirstOrThrow({ where: { userId: 'user-1', practiceQuestionId: { not: null } } });
+        expect(restored.subResults).toBe(JSON.stringify([
+            { index: 1, result: 'correct', score: 2, wrongAnswerText: null, mistakeAnalysis: null },
+            { index: 2, result: 'wrong', score: 1, wrongAnswerText: 'y = 1', mistakeAnalysis: '符号写反' },
+        ]));
+        expect(restored.score).toBe(3);
+
+        // 模拟旧版备份：去掉逐小问结果与得分字段
+        const legacyBackup = await exportBackup();
+        legacyBackup.version = 27;
+        for (const record of legacyBackup.practiceRecords) {
+            delete record.subResults;
+            delete record.score;
+        }
+        await clearUserData();
+        await importBackup(legacyBackup);
+        const legacy = await database.practiceRecord.findFirstOrThrow({ where: { userId: 'user-1', practiceQuestionId: { not: null } } });
+        expect(legacy.subResults).toBeNull();
+        expect(legacy.score).toBeNull();
+    });
+
     it.each([undefined, null, -1, 601, 50.5, '120'])('旧备份或非法单题留白 %s 导入为空，按全局留白档位', async (answerSpacePx) => {
         const backup = await exportBackup();
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1').answerSpacePx).toBe(240);
@@ -1045,7 +1079,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(27);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(28);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

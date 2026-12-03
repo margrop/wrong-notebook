@@ -334,6 +334,10 @@ model PracticeRecord {
   // 智能练习历史题：作答记录引用生成题，题目删除后记录仍保留
   practiceQuestionId String?
   practiceQuestion   PracticeQuestion? @relation(fields: [practiceQuestionId], references: [id], onDelete: SetNull)
+  // 多小问逐问结果（JSON：index/result/score/wrongAnswerText/mistakeAnalysis）；整题 result/isCorrect/score 为汇总
+  subResults String?
+  // 本次作答的整题得分（各小问得分之和）；无小问或未设分值时为 null
+  score Float?
   
   createdAt DateTime @default(now())
 

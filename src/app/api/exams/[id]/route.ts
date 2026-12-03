@@ -10,6 +10,7 @@ import { MAX_CUSTOM_ANSWER_SPACE_PX, MIN_CUSTOM_ANSWER_SPACE_PX, normalizeCustom
 import { MAX_PRINT_REGION_FRAGMENTS, serializePrintRegions } from "@/lib/exam/exam-regions";
 import { MAX_EXAM_SCORE, MIN_EXAM_SCORE, normalizeExamScore } from "@/lib/exam/exam-score";
 import { normalizeQuestionType } from "@/lib/question/question-type";
+import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 
@@ -81,8 +82,8 @@ export const GET = withUser(async (
                 questions: {
                     orderBy: { order: 'asc' },
                     include: {
-                        errorItem: { select: { id: true, shortId: true, seqNo: true, questionType: true, subject: { select: { name: true } } } },
-                        practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true } },
+                        errorItem: { select: { id: true, shortId: true, seqNo: true, questionType: true, subQuestions: true, subject: { select: { name: true } } } },
+                        practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true, subResults: true, score: true } },
                     },
                 },
             },
@@ -101,6 +102,10 @@ export const GET = withUser(async (
             ...rest,
             questions: questions.map(({ errorItem, practiceRecords, ...question }) => ({
                 ...question,
+                // 原题直出沿用错题已保存的小问边界；举一反三按生成题文字拆分
+                subQuestions: paper.mode === 'original'
+                    ? parseSubQuestions(errorItem?.subQuestions)
+                    : splitSubQuestions(question.questionText, question.answerText),
                 figureScale: normalizeFigureScale(question.figureScale),
                 figureAlign: normalizeFigureAlign(question.figureAlign),
                 answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),

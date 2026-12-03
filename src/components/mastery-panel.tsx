@@ -20,6 +20,8 @@ import type { PracticeHistoryResponse } from "@/types/api";
 
 interface MasteryPanelProps {
     errorItemId: string;
+    /** 错题的小问 JSON；多小问题目手动录入时按问标记结果 */
+    subQuestions?: string | null;
     /** 复习状态加载或被后台评估更新后回调，用于同步页面上的状态标签 */
     onMasteryStatusChange?: (status: MasteryStatus) => void;
 }
@@ -33,7 +35,7 @@ export const RESULT_BADGE_CLASS: Record<string, string> = {
     not_attempted: "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900",
 };
 
-export function MasteryPanel({ errorItemId, onMasteryStatusChange }: MasteryPanelProps) {
+export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange }: MasteryPanelProps) {
     const { timeZone } = useTimeZone();
     const { t } = useLanguage();
     const [data, setData] = useState<PracticeHistoryResponse | null>(null);
@@ -130,6 +132,7 @@ export function MasteryPanel({ errorItemId, onMasteryStatusChange }: MasteryPane
                     {adding && (
                         <PracticeRecordForm
                             errorItemId={errorItemId}
+                            subQuestions={subQuestions}
                             onCancel={() => setAdding(false)}
                             onSaved={() => {
                                 setAdding(false);

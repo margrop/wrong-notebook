@@ -144,6 +144,8 @@ export interface ErrorItem {
     figureAlign?: 'left' | 'center' | 'right' | string; // 配图显示与打印位置，默认 center
     answerSpacePx?: number | null;   // 打印时手动设置的题下留白（px），为空时按全局档位
     questionType?: string | null;    // 题型，取值来自 question-type.ts
+    /** 多小问结构化内容（JSON：index/stem/answer）；旧单问题目为空 */
+    subQuestions?: string | null;
 
     createdAt: string;
     updatedAt: string;
@@ -456,6 +458,10 @@ export type PracticeResult = 'correct' | 'wrong' | 'not_attempted';
 export interface PracticeHistoryRecord {
     id: string;
     result: PracticeResult | string;
+    /** 逐小问结果 JSON（index/result/score/wrongAnswerText/mistakeAnalysis）；整题记录为空 */
+    subResults?: string | null;
+    /** 本次作答的整题得分（各小问得分之和） */
+    score?: number | null;
     difficulty?: string | null;
     source: string;
     questionText?: string | null;
@@ -587,6 +593,8 @@ export interface ExamQuestionDetail {
     notebookName: string | null;
     /** 来源错题流水号，用于按编号设置显示 */
     sourceSeqNo?: number | null;
+    /** 题目的小问边界（原题直出沿用错题保存的小问，举一反三按题目文字拆分）；单问题目为空 */
+    subQuestions?: { index: number; stem: string; answer: string }[];
     /** 历次录入的结果，按时间正序 */
     attempts: ExamQuestionAttempt[];
 }
@@ -595,6 +603,10 @@ export interface ExamQuestionAttempt {
     id: string;
     result: PracticeResult;
     createdAt: string;
+    /** 逐小问结果 JSON */
+    subResults?: string | null;
+    /** 本次作答的整题得分 */
+    score?: number | null;
 }
 
 export interface ExamPaperDetail {

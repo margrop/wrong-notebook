@@ -182,7 +182,7 @@ If you make no manual selection, an unrated question or one whose default group 
 
 Choose a fixed grade or AI recognition for new questions under **Settings → General**. Manual choices take priority; see [Settings and Users](Settings-and-Users-en).
 
-When the stem has several numbered parts such as (1)(2) or ①②, the recognition result lists each sub-question's stem and answer below the question. **Edit sub-questions** changes boundaries and content and adds or removes parts. The full question text, original photo and source stay intact, and single-part questions are unchanged. Sub-questions are preserved in backups from format version 26.
+When the stem has several numbered parts such as (1)(2) or ①②, the recognition result lists each sub-question's stem and answer below the question. **Edit sub-questions** changes boundaries and content and adds or removes parts. The full question text, original photo and source stay intact, and single-part questions are unchanged. Reviews, practice and exam result entry can mark each sub-question correct/wrong with its score and mistake reason; the whole question result and score are aggregated from the parts. Sub-questions are preserved in backups from format version 26, and per-part results from version 28.
 
 ## Figures and animated explanations
 

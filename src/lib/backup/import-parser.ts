@@ -27,6 +27,7 @@ import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { sanitizeSvgAnimation } from "@/lib/svg-animation";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { normalizeStoredSubQuestions } from "@/lib/question/sub-questions";
+import { normalizeStoredSubResults, normalizeSubResultScore } from "@/lib/question/sub-results";
 import { EXAM_DIFFICULTIES, EXAM_MODES, EXAM_SCOPES } from "@/lib/exam/exam";
 import { isPracticeResult } from "@/lib/mastery";
 import { MOBILE_NAV_FOURTH_OPTIONS } from "@/lib/mobile-nav";
@@ -136,6 +137,10 @@ export interface NormalizedReviewSchedule {
 export interface NormalizedPracticeRecord {
     raw: ImportedBackupPracticeRecord;
     result: 'correct' | 'wrong' | 'not_attempted' | undefined;
+    /** 规范化后的逐小问结果 JSON；旧版备份为空 */
+    subResults: string | null;
+    /** 本次作答的整题得分；旧版备份或非法值为 null */
+    score: number | null;
     createdAt: Date | undefined;
     source: string;
 }
@@ -228,6 +233,8 @@ function normalizePracticeRecord(record: ImportedBackupPracticeRecord): Normaliz
     return {
         raw: record,
         result: isPracticeResult(record.result) ? record.result : undefined,
+        subResults: normalizeStoredSubResults(record.subResults),
+        score: normalizeSubResultScore(record.score),
         createdAt: safeParseDate(record.createdAt),
         source: ['practice', 'manual', 'exam', 'duplicate_import', 'review'].includes(record.source || '') ? record.source! : 'practice',
     };

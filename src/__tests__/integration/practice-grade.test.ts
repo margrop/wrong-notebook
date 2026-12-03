@@ -49,6 +49,64 @@ describe('POST /api/practice/grade', () => {
         });
     });
 
+    it('指定小问时只按该问题干与答案判题', async () => {
+        mocks.errorItem.findUnique.mockResolvedValue({
+            userId: 'user-1',
+            lastPractice,
+            questionText: '整题题干',
+            answerText: '整题答案',
+            analysis: '整题解析',
+            subQuestions: JSON.stringify([
+                { index: 1, stem: '求 x 的值', answer: 'x = 1' },
+                { index: 2, stem: '求 y 的值', answer: '' },
+            ]),
+        });
+
+        const response = await grade({ errorItemId: 'item-1', subQuestionIndex: 2, userAnswer: 'y=2', language: 'zh' });
+
+        expect(response.status).toBe(200);
+        expect(mocks.gradeAnswer).toHaveBeenCalledWith({
+            questionText: '求 y 的值',
+            answerText: 'x = 2 或 x = -2',
+            analysis: '开平方',
+            userAnswer: 'y=2',
+            language: 'zh',
+        });
+    });
+
+    it('小问序号不存在时返回 400，不调用 AI', async () => {
+        mocks.errorItem.findUnique.mockResolvedValue({
+            userId: 'user-1',
+            lastPractice,
+            subQuestions: JSON.stringify([{ index: 1, stem: '求 x 的值', answer: 'x = 1' }]),
+        });
+
+        expect((await grade({ errorItemId: 'item-1', subQuestionIndex: 3, userAnswer: 'y=2' })).status).toBe(400);
+        expect(mocks.gradeAnswer).not.toHaveBeenCalled();
+    });
+
+    it('没有暂存变式题时可用错题本身的题干判某小问', async () => {
+        mocks.errorItem.findUnique.mockResolvedValue({
+            userId: 'user-1',
+            lastPractice: null,
+            questionText: '整题题干',
+            answerText: '整题答案',
+            analysis: '整题解析',
+            subQuestions: JSON.stringify([{ index: 1, stem: '求 x 的值', answer: 'x = 1' }]),
+        });
+
+        const response = await grade({ errorItemId: 'item-1', subQuestionIndex: 1, userAnswer: 'x=1' });
+
+        expect(response.status).toBe(200);
+        expect(mocks.gradeAnswer).toHaveBeenCalledWith({
+            questionText: '求 x 的值',
+            answerText: 'x = 1',
+            analysis: '整题解析',
+            userAnswer: 'x=1',
+            language: undefined,
+        });
+    });
+
     it('不能对他人的错题判题', async () => {
         mocks.errorItem.findUnique.mockResolvedValue({ userId: 'someone-else', lastPractice });
         expect((await grade({ errorItemId: 'item-1', userAnswer: '2' })).status).toBe(404);
