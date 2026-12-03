@@ -2133,6 +2133,8 @@ export const en = {
             notFound: "Exam not found",
             back: "Back",
             printTitle: "Print Preview",
+            printLoadFailed: "Failed to load the exam",
+            printLoadFailedHint: "The exam may have been deleted or the network is unavailable. Return to the exam details and try again.",
             includeAnswers: "Include answer key",
             showQuestionMarkers: "Print a locating QR code per question",
             answerSpace: "Answer space",

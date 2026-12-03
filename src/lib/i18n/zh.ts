@@ -2132,6 +2132,8 @@ export const zh = {
             notFound: "试卷不存在",
             back: "返回",
             printTitle: "打印预览",
+            printLoadFailed: "试卷加载失败",
+            printLoadFailedHint: "试卷可能已被删除，或网络连接异常。请返回试卷详情后重试。",
             includeAnswers: "包含答案页",
             showQuestionMarkers: "每题打印定位二维码",
             answerSpace: "留白",
