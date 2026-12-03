@@ -3,7 +3,7 @@
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import {
-    AI_OUTPUT_TRUNCATED, DEFAULT_MAX_OUTPUT_TOKENS, FALLBACK_MAX_OUTPUT_TOKENS, getModelMaxOutputTokens, isTruncatedWithoutContent, outputTokenLimit,
+    AI_OUTPUT_TRUNCATED, DEFAULT_MAX_OUTPUT_TOKENS, FALLBACK_MAX_OUTPUT_TOKENS, MAX_LIMIT_RETRIES, getModelMaxOutputTokens, isTruncatedWithoutContent, outputTokenLimit,
     resetLearnedOutputLimits, withModelOutputLimit,
 } from '@/lib/ai/truncation';
 
@@ -77,6 +77,21 @@ describe('withModelOutputLimit', () => {
         const call = vi.fn().mockRejectedValue(new Error('400 max_tokens is invalid'));
         await expect(withModelOutputLimit(call, 'unknown-model')).rejects.toThrow('max_tokens is invalid');
         expect(call).toHaveBeenCalledTimes(1 + FALLBACK_MAX_OUTPUT_TOKENS.length);
+    });
+
+    it('异常网关持续返回更小但永不适配的上限时，按最大重试次数退出', async () => {
+        const call = vi.fn((maxTokens: number) => Promise.reject(
+            new Error(`400 the valid range of max_tokens is [1, ${maxTokens - 1}]`),
+        ));
+
+        await expect(withModelOutputLimit(call, 'Some-New-Model')).rejects.toThrow(
+            `[1, ${DEFAULT_MAX_OUTPUT_TOKENS - MAX_LIMIT_RETRIES - 1}]`,
+        );
+        expect(call).toHaveBeenCalledTimes(1 + MAX_LIMIT_RETRIES);
+        // 每次重试都严格递减，最终停在最后一次请求的上限减一
+        expect(call.mock.calls.map((args) => args[0])).toEqual(
+            Array.from({ length: 1 + MAX_LIMIT_RETRIES }, (_, index) => DEFAULT_MAX_OUTPUT_TOKENS - index),
+        );
     });
 
     it('与输出上限无关的错误直接抛出', async () => {
