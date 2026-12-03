@@ -2034,6 +2034,7 @@ export const en = {
             back: "Back",
             printTitle: "Print Preview",
             includeAnswers: "Include answer key",
+            showQuestionMarkers: "Print a locating QR code per question",
             answerSpace: "Answer space",
             answerSpaceAuto: "Auto by question type",
             answerSpaceNone: "Fixed: none",

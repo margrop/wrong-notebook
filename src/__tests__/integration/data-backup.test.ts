@@ -43,6 +43,7 @@ let directory: string;
 const figure = sanitizeFigureSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>')!;
 const figureImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const figureUpload = 'data:image/webp;base64,UklGRg==';
+const printRegions = JSON.stringify([{ page: 1, x: 0.05, y: 0.1, w: 0.9, h: 0.2 }]);
 const animation = (text: string) => sanitizeSvgAnimation(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text x="1" y="5">${text}<animate attributeName="opacity" from="0" to="1" dur="1s"/></text></svg>`)!;
 const lastPractice = JSON.stringify({ questionText: '新题', answerText: '答案', analysis: '解析', figureSvg: figure, difficulty: 'medium', generatedAt: '2026-10-20T00:00:00.000Z' });
 
@@ -232,9 +233,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(await database.knowledgeTag.count({ where: { name: '我的句式笔记' } })).toBe(1);
     });
 
-    it('导出文件使用第 24 版格式，包含 tagSet、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
+    it('导出文件使用第 25 版格式，包含 tagSet、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(24);
+        expect(backup.version).toBe(25);
         expect(backup.customQuestionTypes).toEqual([
             expect.objectContaining({ key: 'custom_1', nameZh: '看图说话', nameEn: 'Picture Writing', isActive: true }),
         ]);
@@ -684,7 +685,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
                 subjectIds: JSON.stringify(['math']), tagNames: JSON.stringify(['自定义标签']), resultsRecordedAt: new Date('2026-10-22T00:00:00Z'),
                 createdAt: new Date('2026-10-21T00:00:00Z'),
                 questions: { create: [
-                    { id: 'question-1', order: 0, errorItemId: 'item-1', bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
+                    { id: 'question-1', order: 0, errorItemId: 'item-1', bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions },
                     { id: 'question-2', order: 1, errorItemId: 'item-1', sourceShortId: 'AbC234', status: 'pending' },
                 ] },
             },
@@ -700,6 +701,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(backup.examPapers[0].questions[0].figureAlign).toBe('right');
         expect(backup.examPapers[0].questions[0].answerSpacePx).toBe(180);
         expect(backup.examPapers[0].questions[0].score).toBe(2.5);
+        expect(backup.examPapers[0].questions[0].printRegions).toBe(printRegions);
         expect(backup.examPapers[0].questions[0].bankQuestionId).toBe('bank-q-1');
         await clearUserData();
         const { stats } = await importBackup(backup);
@@ -714,9 +716,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
             resultsRecordedAt: new Date('2026-10-22T00:00:00Z'), createdAt: new Date('2026-10-21T00:00:00Z'),
         });
         expect(paper.questions).toMatchObject([
-            { order: 0, errorItemId: item.id, bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5 },
-            // 导出时仍在生成的题目按失败导入，缺省配图比例为 100、位置为居中，留白按全局档位，分值未设
-            { order: 1, errorItemId: item.id, status: 'failed', figureScale: 100, figureAlign: 'center', answerSpacePx: null, score: null },
+            { order: 0, errorItemId: item.id, bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions },
+            // 导出时仍在生成的题目按失败导入，缺省配图比例为 100、位置为居中，留白按全局档位，分值未设，打印区域为空
+            { order: 1, errorItemId: item.id, status: 'failed', figureScale: 100, figureAlign: 'center', answerSpacePx: null, score: null, printRegions: null },
         ]);
         expect(await database.practiceRecord.findFirstOrThrow({ where: { source: 'exam' } })).toMatchObject({ examQuestionId: paper.questions[0].id, errorItemId: item.id });
 
@@ -987,7 +989,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(24);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(25);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

@@ -226,4 +226,42 @@ describe('ExamPrintSheet 分值打印', () => {
         expect(html.match(/一、单选题/g)).toHaveLength(2);
         expect(html.match(/二、填空题/g)).toHaveLength(2);
     });
+
+    it('开启定位标记时每题输出二维码，编码试卷 ID 与题目 ID', () => {
+        const paper = buildPaper([{}, {}]);
+        const html = render(
+            <ExamPrintSheet
+                paper={paper}
+                includeAnswers={false}
+                showMarkers
+                answerSpace="none"
+                customSpaces={{}}
+                uniformPreview={{ scale: null, align: null }}
+                onSaveFigureScale={NOOP}
+                onSaveFigureSource={NOOP}
+                onChangeCustomSpace={() => {}}
+            />
+        );
+        expect(html.match(/exam-qr-marker/g)).toHaveLength(2);
+        expect(html).toContain('data-qr-payload="WN1|p1|q1"');
+        expect(html).toContain('data-qr-payload="WN1|p1|q2"');
+    });
+
+    it('关闭定位标记时版面与旧版一致：无二维码', () => {
+        const paper = buildPaper([{}]);
+        const html = render(
+            <ExamPrintSheet
+                paper={paper}
+                includeAnswers={false}
+                answerSpace="none"
+                customSpaces={{}}
+                uniformPreview={{ scale: null, align: null }}
+                onSaveFigureScale={NOOP}
+                onSaveFigureSource={NOOP}
+                onChangeCustomSpace={() => {}}
+            />
+        );
+        expect(html).not.toContain('exam-qr-marker');
+        expect(html).not.toContain('data-qr-payload');
+    });
 });

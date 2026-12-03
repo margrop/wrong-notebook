@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 24;
+export const BACKUP_VERSION = 25;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -236,6 +236,8 @@ export interface BackupExamQuestion {
     score?: number | null;
     /** version 11 起导出，旧版备份缺省为 null（分组时回退读取关联错题当前题型） */
     questionType?: string | null;
+    /** version 25 起导出，旧版备份缺省为 null（打印定位标记未开启） */
+    printRegions?: string | null;
     error: string | null;
 }
 

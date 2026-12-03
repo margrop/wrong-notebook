@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,11 @@ import { EXAM_PRINT_CSS, buildExamHtmlDocument, examFileName } from "@/lib/exam/
 import {
     ANSWER_SPACE_STORAGE_KEY,
     EXAM_PRINT_INCLUDE_ANSWERS_STORAGE_KEY,
+    EXAM_PRINT_MARKERS_STORAGE_KEY,
     DEFAULT_ANSWER_SPACE_MODE,
     isAnswerSpaceMode,
 } from "@/lib/exam/exam-answer-space";
+import { useExamPrintRegions } from "@/lib/hooks/use-exam-print-regions";
 import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import { useSavedAnswerSpaces } from "@/lib/hooks/use-saved-answer-spaces";
@@ -35,6 +37,8 @@ export default function ExamPrintPage() {
     usePageTitle(t.exam.title, paper?.title, t.pageTitle.examPrint);
     // 「包含答案页」默认不勾选，选择结果记在本机浏览器，下次打印沿用
     const [includeAnswers, setIncludeAnswers] = useStoredChoice(EXAM_PRINT_INCLUDE_ANSWERS_STORAGE_KEY, ["1", "0"] as const, "0");
+    // 题目定位二维码默认开启：拍照批改按二维码映射题目；关闭后打印版面与旧版一致
+    const [showMarkers, setShowMarkers] = useStoredChoice(EXAM_PRINT_MARKERS_STORAGE_KEY, ["1", "0"] as const, "1");
     const [answerSpace, setAnswerSpace] = useState<AnswerSpaceMode>(DEFAULT_ANSWER_SPACE_MODE);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -56,6 +60,46 @@ export default function ExamPrintPage() {
         resetAll: resetAllCustomSpaces,
         saveFailed: answerSpaceSaveFailed,
     } = useSavedAnswerSpaces(paper?.questions ?? EMPTY_QUESTIONS, saveAnswerSpaces);
+
+    const existingRegions = useMemo(
+        () => new Map((paper?.questions ?? EMPTY_QUESTIONS).map((question) => [question.id, question.printRegions ?? null])),
+        [paper],
+    );
+    // 打印版面取决于题序、题干、配图、分值、分组、留白与二维码开关；这些变化后重新测量
+    const printLayoutKey = useMemo(() => {
+        if (!paper) return "";
+        return JSON.stringify({
+            title: paper.title,
+            groupByType: paper.groupByType,
+            includeAnswers: includeAnswers === "1",
+            showMarkers: showMarkers === "1",
+            answerSpace,
+            customSpaces,
+            questions: paper.questions.map((question) => [
+                question.id,
+                question.order,
+                question.status,
+                question.questionText,
+                question.answerText,
+                question.figureSvg,
+                question.figureImage,
+                question.figureUploadImage,
+                question.figureSource,
+                question.figureScale,
+                question.figureAlign,
+                question.answerSpacePx,
+                question.score,
+                question.questionType,
+            ]),
+        });
+    }, [paper, includeAnswers, showMarkers, answerSpace, customSpaces]);
+    useExamPrintRegions({
+        paperId: paper?.id,
+        sheetRef,
+        enabled: Boolean(paper) && showMarkers === "1",
+        layoutKey: printLayoutKey,
+        existingRegions,
+    });
 
     useEffect(() => {
         let saved: string | null = null;
@@ -137,6 +181,10 @@ export default function ExamPrintPage() {
                         <Checkbox checked={includeAnswers === "1"} onCheckedChange={(value) => setIncludeAnswers(value === true ? "1" : "0")} />
                         {t.exam.includeAnswers}
                     </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox checked={showMarkers === "1"} onCheckedChange={(value) => setShowMarkers(value === true ? "1" : "0")} />
+                        {t.exam.showQuestionMarkers}
+                    </label>
                     <div className="flex items-center gap-2 text-sm">
                         <span className="shrink-0">{t.exam.answerSpace}</span>
                         <Select value={answerSpace} onValueChange={changeAnswerSpace}>
@@ -191,6 +239,7 @@ export default function ExamPrintPage() {
                 ref={sheetRef}
                 paper={paper}
                 includeAnswers={includeAnswers === "1"}
+                showMarkers={showMarkers === "1"}
                 answerSpace={answerSpace}
                 customSpaces={customSpaces}
                 uniformPreview={uniformPreview}

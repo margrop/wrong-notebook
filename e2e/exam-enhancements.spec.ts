@@ -119,6 +119,23 @@ test.describe('E7 题型筛选与试卷分值', () => {
         await expect(page.getByRole('heading', { name: /一、单选题/ })).toHaveCount(0);
     });
 
+    test('[E2E-F7-6] 打印定位二维码开关与题目区域保存', async ({ page, scenario }) => {
+        await createSixItems(scenario);
+        await scenario.login(page);
+        const id = await createOriginalExam(page, '3');
+        await page.goto(`/exams/${id}/print`);
+        // 默认开启：每题一个二维码，编码试卷与题目 ID
+        await expect(page.locator('.exam-qr-marker')).toHaveCount(3);
+        // 测量后写入每题页号与归一化区域坐标
+        await expect.poll(async () => {
+            const questions = await scenario.db.examQuestion.findMany({ where: { paperId: id } });
+            return questions.filter((question) => question.printRegions).length;
+        }, { timeout: 15000 }).toBe(3);
+        // 关闭开关后二维码消失，打印版面与旧版一致
+        await page.getByRole('checkbox', { name: '每题打印定位二维码', exact: true }).click();
+        await expect(page.locator('.exam-qr-marker')).toHaveCount(0);
+    });
+
     test('[E2E-F7-5] 组卷时按题型筛选', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);

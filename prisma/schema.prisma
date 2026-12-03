@@ -391,6 +391,8 @@ model ExamQuestion {
   // 创建时从来源错题快照的题型；旧数据为 null，分组时回退读取关联错题当前题型
   questionType  String?
   error         String?
+  // 打印定位标记启用时记录的题目区域（JSON：page/x/y/w/h 归一化，跨页题多片段）
+  printRegions  String?
   practiceRecordId String? // [DEPRECATED] 旧版一对一关联，部署校验要求保留已有列，改用 PracticeRecord.examQuestionId
   practiceRecords PracticeRecord[]
 
