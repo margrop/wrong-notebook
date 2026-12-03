@@ -17,6 +17,10 @@ export async function register() {
             const { startImportCleanupScheduler } = await import('./lib/import/import-cleanup');
             startImportCleanupScheduler();
 
+            // AI 用量明细：按保留期定期清理，避免长期运行后 SQLite 无限增长
+            const { startAiCompletionCleanupScheduler } = await import('./lib/ai/completion-cleanup');
+            startAiCompletionCleanupScheduler();
+
             // 全新安装还没有管理员时，在启动日志中打印一次性初始化链接
             const { announceSetupLink } = await import('./lib/initialization');
             await announceSetupLink();
