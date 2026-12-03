@@ -2,12 +2,22 @@ import { NextResponse } from "next/server"
 import { withAdmin } from "@/lib/api-handler"
 import type { AuthenticatedContext } from "@/lib/api-handler"
 import { prisma } from "@/lib/prisma"
-import { badRequest, internalError } from "@/lib/api-errors"
+import { badRequest, notFound, internalError } from "@/lib/api-errors"
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider"
 import { createLogger } from "@/lib/logger"
 import { adminUserUpdateSchema } from "@/lib/schemas/admin"
 
 const logger = createLogger('api:admin:users:id');
+
+/** 管理端响应字段：显式排除 password（bcrypt 哈希），避免泄露给浏览器 */
+const PUBLIC_USER_SELECT = {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    isActive: true,
+    createdAt: true,
+} as const;
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -29,7 +39,11 @@ async function handlePatch(req: Request, { session, params }: RouteContext & Aut
             where: { id }
         })
 
-        if (targetUser?.email === 'admin@localhost') {
+        if (!targetUser) {
+            return notFound("User not found")
+        }
+
+        if (targetUser.email === 'admin@localhost') {
             return badRequest("Cannot disable super admin")
         }
 
@@ -39,7 +53,8 @@ async function handlePatch(req: Request, { session, params }: RouteContext & Aut
             },
             data: {
                 isActive
-            }
+            },
+            select: PUBLIC_USER_SELECT,
         })
 
         return NextResponse.json(user)
@@ -63,7 +78,11 @@ async function handleDelete(_req: Request, { session, params }: RouteContext & A
             where: { id }
         })
 
-        if (targetUser?.role === 'admin') {
+        if (!targetUser) {
+            return notFound("User not found")
+        }
+
+        if (targetUser.role === 'admin') {
             if (targetUser.email === 'admin@localhost') {
                 return badRequest("Cannot delete super admin")
             }
@@ -72,7 +91,8 @@ async function handleDelete(_req: Request, { session, params }: RouteContext & A
         const user = await prisma.user.delete({
             where: {
                 id
-            }
+            },
+            select: PUBLIC_USER_SELECT,
         })
         await notifyAiAccountUsersDeleted([user.id])
 

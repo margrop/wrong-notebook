@@ -328,6 +328,8 @@ describe('POST /api/admin/system-reset', () => {
         await database.aiCompletion.create({
             data: { userId: admin.id, kind: 'analyze', task: 'analyze', provider: 'test', durationMs: 1, status: 'succeeded' },
         });
+        await database.aiDailyUsage.create({ data: { userId: admin.id, day: '2026-12-03', count: 2 } });
+        await database.customQuestionType.create({ data: { userId: admin.id, key: 'custom_1', nameZh: '看图说话' } });
         await database.knowledgeTag.create({ data: { name: '系统标签', subject: 'math', isSystem: true } });
         await database.knowledgeTag.create({ data: { name: '自定义', subject: 'math', userId: alice.id } });
         signInAs(admin, 'admin');
@@ -343,6 +345,8 @@ describe('POST /api/admin/system-reset', () => {
         expect(await database.importBatch.count()).toBe(0);
         expect(await database.aiUsage.count()).toBe(0);
         expect(await database.aiCompletion.count()).toBe(0);
+        expect(await database.aiDailyUsage.count()).toBe(0);
+        expect(await database.customQuestionType.count()).toBe(0);
         expect(await database.subject.count()).toBe(0);
         expect((await database.user.findMany()).map((u) => u.email)).toEqual(['admin@example.com']);
         expect((await database.knowledgeTag.findMany()).map((t) => t.name)).toEqual(['系统标签']);
