@@ -399,7 +399,7 @@ describe('/api/error-items', () => {
                 answerText: 'x = 3',
                 analysis: '移项得 x = 5 - 2 = 3',
                 knowledgePoints: ['一元一次方程', '移项'],
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
             };
 
             const createdItem = {
@@ -533,7 +533,7 @@ describe('/api/error-items', () => {
                 answerText: '2',
                 analysis: '简单加法',
                 knowledgePoints: ['加法'],
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
                 subjectId: 'subject-math-id',
             };
 
@@ -565,7 +565,7 @@ describe('/api/error-items', () => {
                 answerText: 'x = 5',
                 analysis: '解析',
                 knowledgePoints: ['方程'],
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
                 gradeSemester: '初一上期',
                 paperLevel: 'group-a',
             };
@@ -618,7 +618,7 @@ describe('/api/error-items', () => {
                 answerText: '答案',
                 analysis: '解析',
                 knowledgePoints: ['知识点'],
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
                 // 不提供 gradeSemester，应该自动计算
             };
 
@@ -651,7 +651,7 @@ describe('/api/error-items', () => {
                 answerText: '答案',
                 analysis: '解析',
                 knowledgePoints: '一元一次方程, 移项',
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
             };
 
             mocks.mockPrismaErrorItem.create.mockResolvedValue({
@@ -682,7 +682,7 @@ describe('/api/error-items', () => {
                 answerText: 'x = 3',
                 analysis: '移项得 x = 5 - 2 = 3',
                 knowledgePoints: '["一元一次方程", "移项"]',
-                originalImageUrl: 'data:image/png;base64,test...',
+                originalImageUrl: 'data:image/png;base64,QUJD',
                 masteryLevel: 0,
                 subject: { id: 'math', name: '数学' },
             };
@@ -974,6 +974,14 @@ describe('/api/error-items', () => {
                 expect((await put(value)).status).toBe(400);
             }
             expect(mocks.mockPrismaErrorItem.update).toHaveBeenCalledTimes(4);
+        });
+
+        it('GeoGebra 命令超长时返回 400', async () => {
+            const response = await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT', body: JSON.stringify({ geogebraCommands: 'x'.repeat(50_001) }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(400);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
         });
 
         it('字段类型非法时返回 400', async () => {

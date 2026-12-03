@@ -186,6 +186,25 @@ describe('题目保存全局钩子', () => {
         expect(await database.errorItem.count()).toBe(0);
     });
 
+    it('拒绝可执行或外链原图地址与超长 GeoGebra 命令', async () => {
+        for (const originalImageUrl of [
+            'javascript:alert(1)',
+            'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+            'https://tracker.example.com/pixel.png',
+        ]) {
+            const response = await SAVE_QUESTION(saveRequest({ questionText, subjectId: 'math', originalImageUrl }));
+            expect(response.status, originalImageUrl).toBe(400);
+        }
+        const oversized = await SAVE_QUESTION(saveRequest({
+            questionText,
+            subjectId: 'math',
+            originalImageUrl: '',
+            geogebraCommands: 'x'.repeat(50_001),
+        }));
+        expect(oversized.status).toBe(400);
+        expect(await database.errorItem.count()).toBe(0);
+    });
+
     it('saveQuestion 直接调用缺省 origin 为 manual', async () => {
         const events = captureEvents();
         const user = await database.user.findUniqueOrThrow({ where: { id: 'user-1' } });
