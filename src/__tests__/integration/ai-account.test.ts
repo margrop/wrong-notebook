@@ -126,7 +126,7 @@ describe('删除用户后通知 AI 账户实现', () => {
         expect(mocks.onUserDeleted).toHaveBeenCalledWith(alice.id);
 
         mocks.onUserDeleted.mockClear();
-        expect((await remove('missing-user')).status).toBe(500);
+        expect((await remove('missing-user')).status).toBe(404);
         expect(mocks.onUserDeleted).not.toHaveBeenCalled();
     });
 

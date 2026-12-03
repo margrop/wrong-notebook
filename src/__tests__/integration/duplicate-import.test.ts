@@ -255,10 +255,10 @@ describe('题目导入自动判重（真实 SQLite）', () => {
 
     it('新错误快照可从举一反三历史读取', async () => {
         await existing();
-        await save({ wrongAnswerText: '新作答', mistakeAnalysis: '新错因', originalImageUrl: 'new-image' });
+        await save({ wrongAnswerText: '新作答', mistakeAnalysis: '新错因', originalImageUrl: '/uploads/new-image.png' });
         const response = await GET_HISTORY(new Request('http://localhost'), { params: Promise.resolve({ id: 'existing' }) });
         expect(response.status).toBe(200);
-        expect((await response.json()).records[0]).toMatchObject({ result: 'wrong', source: 'duplicate_import', wrongAnswerText: '新作答', mistakeAnalysis: '新错因', originalImageUrl: 'new-image' });
+        expect((await response.json()).records[0]).toMatchObject({ result: 'wrong', source: 'duplicate_import', wrongAnswerText: '新作答', mistakeAnalysis: '新错因', originalImageUrl: '/uploads/new-image.png' });
     });
 
     it('恰好 90% 时仍创建新题', async () => {
@@ -292,7 +292,7 @@ describe('题目导入自动判重（真实 SQLite）', () => {
 
     it('没有题干时不把只有图片的不同题目判为相同', async () => {
         await existing({ questionText: null });
-        expect((await save({ questionText: '', originalImageUrl: 'image' })).status).toBe(201);
+        expect((await save({ questionText: '', originalImageUrl: '/uploads/image.png' })).status).toBe(201);
         expect(await database.practiceRecord.count()).toBe(0);
     });
 
