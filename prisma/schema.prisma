@@ -50,6 +50,7 @@ model User {
   importTasks ImportTask[]
   importBatches ImportBatch[]
   customQuestionTypes CustomQuestionType[]
+  examAnswerSheets ExamAnswerSheet[]
   notebookShares NotebookShare[] @relation("NotebookShareMember")
   invitedNotebookShares NotebookShare[] @relation("NotebookShareInviter")
 }
@@ -390,6 +391,7 @@ model ExamPaper {
   resultsRecordedAt DateTime?
 
   questions  ExamQuestion[]
+  answerSheets ExamAnswerSheet[]
 
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -423,10 +425,53 @@ model ExamQuestion {
   error         String?
   // 打印定位标记启用时记录的题目区域（JSON：page/x/y/w/h 归一化，跨页题多片段）
   printRegions  String?
+  // 打印定位二维码的实际位置（JSON：page/x/y/w/h 归一化），供拍照批改按二维码还原版面坐标
+  qrMarkers     String?
   practiceRecordId String? // [DEPRECATED] 旧版一对一关联，部署校验要求保留已有列，改用 PracticeRecord.examQuestionId
   practiceRecords PracticeRecord[]
+  answerCrops   ExamAnswerCrop[]
 
   @@index([paperId, order])
+}
+
+/// 试卷作答照片：拍照批改上传的整页照片，按页保存并检测定位二维码锚点
+model ExamAnswerSheet {
+  id        String   @id @default(cuid())
+  paperId   String
+  paper     ExamPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  page      Int      // 打印稿内容页号，从 1 开始
+  image     String   // 压缩后的整页照片（JPEG data URI）
+  width     Int
+  height    Int
+  // 检测到的二维码锚点（JSON：题目 ID + 归一化四角坐标 + 二维码模块数）
+  anchors   String?
+  crops     ExamAnswerCrop[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 同一试卷同一页只保留一张照片，重新上传替换旧照片与切图
+  @@unique([paperId, page])
+  @@index([userId])
+}
+
+/// 按题目切出的作答区域图像；来源为二维码配准或人工框选
+model ExamAnswerCrop {
+  id         String @id @default(cuid())
+  sheetId    String
+  sheet      ExamAnswerSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  questionId String
+  question   ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  image      String // 切出的作答区域（JPEG data URI）
+  source     String @default("qr") // qr 按二维码配准 | manual 人工框选
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sheetId, questionId])
+  @@index([questionId])
 }
 
 // 用户发起的 AI 调用记录，用于每日额度和用量统计（不含后台自动的掌握概率评估）

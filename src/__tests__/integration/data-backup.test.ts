@@ -44,6 +44,19 @@ const figure = sanitizeFigureSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBo
 const figureImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const figureUpload = 'data:image/webp;base64,UklGRg==';
 const printRegions = JSON.stringify([{ page: 1, x: 0.05, y: 0.1, w: 0.9, h: 0.2 }]);
+const qrMarkers = JSON.stringify([{ page: 1, x: 0.87, y: 0.12, w: 0.035, h: 0.024 }]);
+const answerSheetImage = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+const answerCropImage = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+const qrAnchors = JSON.stringify([{
+    questionId: 'question-1',
+    moduleCount: 21,
+    corners: {
+        topLeft: { x: 0.1, y: 0.1 },
+        topRight: { x: 0.2, y: 0.1 },
+        bottomRight: { x: 0.2, y: 0.2 },
+        bottomLeft: { x: 0.1, y: 0.2 },
+    },
+}]);
 const animation = (text: string) => sanitizeSvgAnimation(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text x="1" y="5">${text}<animate attributeName="opacity" from="0" to="1" dur="1s"/></text></svg>`)!;
 const lastPractice = JSON.stringify({ questionText: '新题', answerText: '答案', analysis: '解析', figureSvg: figure, difficulty: 'medium', generatedAt: '2026-10-20T00:00:00.000Z' });
 
@@ -263,9 +276,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 29 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
+    it('导出文件使用第 30 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(29);
+        expect(backup.version).toBe(30);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
@@ -775,8 +788,17 @@ describe('数据导出后再导入（真实 SQLite）', () => {
                 subjectIds: JSON.stringify(['math']), tagNames: JSON.stringify(['自定义标签']), resultsRecordedAt: new Date('2026-10-22T00:00:00Z'),
                 createdAt: new Date('2026-10-21T00:00:00Z'),
                 questions: { create: [
-                    { id: 'question-1', order: 0, errorItemId: 'item-1', bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions },
+                    { id: 'question-1', order: 0, errorItemId: 'item-1', bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', answerText: '答', analysis: '析', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions, qrMarkers },
                     { id: 'question-2', order: 1, errorItemId: 'item-1', sourceShortId: 'AbC234', status: 'pending' },
+                ] },
+            },
+        });
+        await database.examAnswerSheet.create({
+            data: {
+                id: 'sheet-1', paperId: 'paper-1', userId: 'user-1', page: 1, image: answerSheetImage, width: 1600, height: 1200, anchors: qrAnchors,
+                createdAt: new Date('2026-10-21T00:00:00Z'),
+                crops: { create: [
+                    { id: 'crop-1', questionId: 'question-1', image: answerCropImage, source: 'qr', createdAt: new Date('2026-10-21T00:00:00Z') },
                 ] },
             },
         });
@@ -792,30 +814,46 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(backup.examPapers[0].questions[0].answerSpacePx).toBe(180);
         expect(backup.examPapers[0].questions[0].score).toBe(2.5);
         expect(backup.examPapers[0].questions[0].printRegions).toBe(printRegions);
+        expect(backup.examPapers[0].questions[0].qrMarkers).toBe(qrMarkers);
         expect(backup.examPapers[0].questions[0].bankQuestionId).toBe('bank-q-1');
+        expect(backup.examPapers[0].answerSheets?.[0]).toMatchObject({ page: 1, image: answerSheetImage, width: 1600, height: 1200, anchors: qrAnchors });
+        expect(backup.examPapers[0].answerSheets?.[0].crops[0]).toMatchObject({ questionId: 'question-1', image: answerCropImage, source: 'qr' });
         await clearUserData();
         const { stats } = await importBackup(backup);
         expect(stats.examPapersCreated).toBe(1);
+        expect(stats.examAnswerSheetsCreated).toBe(1);
+        expect(stats.examAnswerCropsCreated).toBe(1);
 
         const item = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1' } });
-        const paper = await database.examPaper.findFirstOrThrow({ where: { userId: 'user-1' }, include: { questions: { orderBy: { order: 'asc' } } } });
+        const paper = await database.examPaper.findFirstOrThrow({ where: { userId: 'user-1' }, include: { questions: { orderBy: { order: 'asc' } }, answerSheets: { include: { crops: true } } } });
         expect(paper).toMatchObject({
             title: '周测', status: 'partial', scope: 'unmastered', difficulty: 'hard', mode: 'generate', requestedCount: 2,
             subjectIds: JSON.stringify([subject.id]), tagNames: JSON.stringify(['自定义标签']),
             resultsRecordedAt: new Date('2026-10-22T00:00:00Z'), createdAt: new Date('2026-10-21T00:00:00Z'),
         });
         expect(paper.questions).toMatchObject([
-            { order: 0, errorItemId: item.id, bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions },
+            { order: 0, errorItemId: item.id, bankQuestionId: 'bank-q-1', sourceShortId: 'AbC234', status: 'ready', questionText: '试卷新题', figureSvg: figure, figureImage, figureUploadImage: figureUpload, figureSource: 'image', figureScale: 75, figureAlign: 'right', answerSpacePx: 180, score: 2.5, printRegions, qrMarkers },
             // 导出时仍在生成的题目按失败导入，缺省配图比例为 100、位置为居中，留白按全局档位，分值未设，打印区域为空
-            { order: 1, errorItemId: item.id, status: 'failed', figureScale: 100, figureAlign: 'center', answerSpacePx: null, score: null, printRegions: null },
+            { order: 1, errorItemId: item.id, status: 'failed', figureScale: 100, figureAlign: 'center', answerSpacePx: null, score: null, printRegions: null, qrMarkers: null },
+        ]);
+        expect(paper.answerSheets).toMatchObject([
+            { page: 1, image: answerSheetImage, width: 1600, height: 1200, createdAt: new Date('2026-10-21T00:00:00Z') },
+        ]);
+        // 锚点写库时按规范字段顺序重新序列化，比较解析后的结构
+        expect(JSON.parse(paper.answerSheets[0].anchors ?? 'null')).toEqual(JSON.parse(qrAnchors));
+        expect(paper.answerSheets[0].crops).toMatchObject([
+            { questionId: paper.questions[0].id, image: answerCropImage, source: 'qr' },
         ]);
         expect(await database.practiceRecord.findFirstOrThrow({ where: { source: 'exam' } })).toMatchObject({ examQuestionId: paper.questions[0].id, errorItemId: item.id });
 
         // 再导入一次：试卷不重复，作答记录关联到已有的试卷题目
         const again = await importBackup(backup);
         expect(again.stats.examPapersCreated).toBe(0);
+        expect(again.stats.examAnswerSheetsCreated).toBe(0);
         expect(await database.examPaper.count({ where: { userId: 'user-1' } })).toBe(1);
+        expect(await database.examAnswerSheet.count({ where: { paperId: paper.id } })).toBe(1);
+        expect(await database.examAnswerCrop.count({ where: { sheetId: paper.answerSheets[0].id } })).toBe(1);
         const examRecords = await database.practiceRecord.findMany({ where: { source: 'exam' } });
         expect(examRecords.map((record) => record.examQuestionId)).toEqual([paper.questions[0].id, paper.questions[0].id]);
     });
@@ -1079,7 +1117,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(29);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(30);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

@@ -8,6 +8,8 @@ import type { Prisma } from "@prisma/client";
 import type {
     ImportableBackupFile,
     ImportedBackupErrorItem,
+    ImportedBackupExamAnswerCrop,
+    ImportedBackupExamAnswerSheet,
     ImportedBackupExamPaper,
     ImportedBackupPracticeRecord,
     ImportedBackupPracticeQuestion,
@@ -110,6 +112,21 @@ export interface NormalizedErrorItem {
     subQuestions: string | null;
 }
 
+/** 规范化的作答区域：日期按导入侧取值 */
+export interface NormalizedExamAnswerCrop {
+    raw: ImportedBackupExamAnswerCrop;
+    createdAt: Date | undefined;
+    updatedAt: Date | undefined;
+}
+
+/** 规范化的作答照片页：日期按导入侧取值 */
+export interface NormalizedExamAnswerSheet {
+    raw: ImportedBackupExamAnswerSheet;
+    createdAt: Date | undefined;
+    updatedAt: Date | undefined;
+    crops: NormalizedExamAnswerCrop[];
+}
+
 /** 规范化的试卷：枚举与日期字段已按导入侧取值 */
 export interface NormalizedExamPaper {
     raw: ImportedBackupExamPaper;
@@ -124,6 +141,8 @@ export interface NormalizedExamPaper {
     requestedCount: number;
     tagNames: string | null;
     statuses: string[];
+    /** 旧版文件缺省为空 */
+    answerSheets: NormalizedExamAnswerSheet[];
 }
 
 /** 规范化的复习计划 */
@@ -226,6 +245,17 @@ function normalizeExamPaper(paper: ImportedBackupExamPaper): NormalizedExamPaper
         tagNames: typeof paper.tagNames === 'string' ? paper.tagNames : null,
         // 导出时还在生成的题目不会继续生成，按失败处理，可在试卷页重新生成
         statuses: questions.map((question) => (question.status === 'ready' ? 'ready' : 'failed')),
+        // 旧版文件没有作答照片；切图日期规范化后由写库侧创建
+        answerSheets: (Array.isArray(paper.answerSheets) ? paper.answerSheets : []).map((sheet) => ({
+            raw: sheet,
+            createdAt: safeParseDate(sheet.createdAt),
+            updatedAt: safeParseDate(sheet.updatedAt),
+            crops: (Array.isArray(sheet.crops) ? sheet.crops : []).map((crop) => ({
+                raw: crop,
+                createdAt: safeParseDate(crop.createdAt),
+                updatedAt: safeParseDate(crop.updatedAt),
+            })),
+        })),
     };
 }
 

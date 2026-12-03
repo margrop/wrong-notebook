@@ -115,6 +115,10 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             where: userFilter,
             include: {
                 questions: { orderBy: { order: 'asc' } },
+                answerSheets: {
+                    orderBy: { page: 'asc' },
+                    include: { crops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
+                },
             },
         });
 
@@ -201,6 +205,10 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
                     figureAlign: normalizeFigureAlign(question.figureAlign),
                     answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),
                     score: normalizeExamScore(question.score ?? null),
+                })),
+                answerSheets: paper.answerSheets.map(({ userId: _sheetUserId, paperId: _sheetPaperId, crops, ...sheet }) => ({
+                    ...sheet,
+                    crops: crops.map(({ sheetId: _cropSheetId, ...crop }) => crop),
                 })),
             })),
             paperGroups,

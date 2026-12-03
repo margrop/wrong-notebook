@@ -585,6 +585,10 @@ export interface ExamQuestionDetail {
     answerSpacePx?: number | null;
     /** 打印定位二维码开启时保存的题目区域 JSON（页号 + 归一化坐标）；关闭标记后保留 */
     printRegions?: string | null;
+    /** 打印定位二维码的实际位置 JSON（页号 + 归一化坐标），拍照批改配准用 */
+    qrMarkers?: string | null;
+    /** 拍照批改切出的作答区域图像，按上传顺序 */
+    answerCrops?: ExamAnswerCropDetail[];
     /** 每题分值（最多一位小数），空表示未设分值 */
     score?: number | null;
     /** 创建时快照的题型 key（内置 key 或 custom_N），空表示旧数据未快照 */
@@ -611,6 +615,34 @@ export interface ExamQuestionAttempt {
     score?: number | null;
 }
 
+/** 照片页中某道题的切图归属（图像随题目返回，避免详情响应重复整份图像） */
+export interface ExamAnswerCropRef {
+    id: string;
+    questionId: string;
+    source: 'qr' | 'manual' | string;
+}
+
+/** 试卷拍照批改上传的整页作答照片 */
+export interface ExamAnswerSheet {
+    id: string;
+    /** 打印稿内容页号，从 1 开始 */
+    page: number;
+    /** 压缩后的整页照片 JPEG data URI */
+    image: string;
+    width: number;
+    height: number;
+    createdAt: string;
+    crops: ExamAnswerCropRef[];
+}
+
+/** 按题目切出的作答区域图像；source 为 qr 时按定位二维码配准，manual 为人工框选 */
+export interface ExamAnswerCropDetail {
+    id: string;
+    questionId: string;
+    image: string;
+    source: 'qr' | 'manual' | string;
+}
+
 export interface ExamPaperDetail {
     id: string;
     title: string;
@@ -624,4 +656,6 @@ export interface ExamPaperDetail {
     resultsRecordedAt: string | null;
     createdAt: string;
     questions: ExamQuestionDetail[];
+    /** 已上传的作答照片页；无拍照批改数据时为空数组 */
+    answerSheets?: ExamAnswerSheet[];
 }

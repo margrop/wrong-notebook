@@ -14,6 +14,8 @@ export interface ImportStats {
     errorItemsCreated: number;
     reviewSchedulesCreated: number;
     examPapersCreated: number;
+    examAnswerSheetsCreated: number;
+    examAnswerCropsCreated: number;
     preferencesRestored: boolean;
     practiceRecordsCreated: number;
     practiceQuestionsCreated: number;
@@ -93,6 +95,8 @@ export function createImportContext({ tx, user, importAll, normalized }: ImportW
             errorItemsCreated: 0,
             reviewSchedulesCreated: 0,
             examPapersCreated: 0,
+            examAnswerSheetsCreated: 0,
+            examAnswerCropsCreated: 0,
             preferencesRestored: false,
             practiceRecordsCreated: 0,
             practiceQuestionsCreated: 0,

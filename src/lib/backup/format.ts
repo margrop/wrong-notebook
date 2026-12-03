@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 29;
+export const BACKUP_VERSION = 30;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -259,7 +259,33 @@ export interface BackupExamQuestion {
     questionType?: string | null;
     /** version 25 起导出，旧版备份缺省为 null（打印定位标记未开启） */
     printRegions?: string | null;
+    /** version 30 起导出，旧版备份缺省为 null（二维码位置未测量） */
+    qrMarkers?: string | null;
     error: string | null;
+}
+
+/** 试卷作答照片页（version 30 起导出） */
+export interface BackupExamAnswerSheet {
+    id: string;
+    page: number;
+    image: string;
+    width: number;
+    height: number;
+    /** 检测到的定位二维码锚点 JSON */
+    anchors?: string | null;
+    createdAt: string | Date;
+    updatedAt: string | Date;
+    crops: BackupExamAnswerCrop[];
+}
+
+/** 按题目切出的作答区域（version 30 起导出） */
+export interface BackupExamAnswerCrop {
+    id: string;
+    questionId: string;
+    image: string;
+    source: string;
+    createdAt: string | Date;
+    updatedAt: string | Date;
 }
 
 /** 备份文件中的试卷（version 2 起导出） */
@@ -281,6 +307,8 @@ export interface BackupExamPaper {
     createdAt: string | Date;
     updatedAt: string | Date;
     questions: BackupExamQuestion[];
+    /** version 30 起导出；旧版备份缺省为空 */
+    answerSheets?: BackupExamAnswerSheet[];
 }
 
 /** 自定义题型（version 24 起导出） */
@@ -438,11 +466,25 @@ export type ImportedBackupPracticeQuestion = Omit<BackupPracticeQuestion, "gener
     createdAt: ImportedDate;
 };
 
+/** 导入侧的作答区域 */
+export type ImportedBackupExamAnswerCrop = Omit<BackupExamAnswerCrop, "createdAt" | "updatedAt"> & {
+    createdAt: ImportedDate;
+    updatedAt: ImportedDate;
+};
+
+/** 导入侧的作答照片页 */
+export type ImportedBackupExamAnswerSheet = Omit<BackupExamAnswerSheet, "createdAt" | "updatedAt" | "crops"> & {
+    createdAt: ImportedDate;
+    updatedAt: ImportedDate;
+    crops: ImportedBackupExamAnswerCrop[];
+};
+
 /** 导入侧的试卷 */
-export type ImportedBackupExamPaper = Omit<BackupExamPaper, "resultsRecordedAt" | "createdAt" | "updatedAt"> & {
+export type ImportedBackupExamPaper = Omit<BackupExamPaper, "resultsRecordedAt" | "createdAt" | "updatedAt" | "answerSheets"> & {
     resultsRecordedAt: ImportedDate | null;
     createdAt: ImportedDate;
     updatedAt: ImportedDate;
+    answerSheets?: ImportedBackupExamAnswerSheet[];
 };
 
 /** 导入侧的自定义题型 */
@@ -512,8 +554,12 @@ const backupNotebookShareSchema = backupIdObjectSchema.extend({
     role: z.string().max(20).optional(),
     status: z.string().max(20).optional(),
 });
+const backupExamAnswerSheetSchema = backupIdObjectSchema.extend({
+    crops: z.array(backupIdObjectSchema).max(MAX_BACKUP_EXAM_QUESTIONS).optional(),
+});
 const backupExamPaperSchema = backupIdObjectSchema.extend({
     questions: z.array(z.unknown()).max(MAX_BACKUP_EXAM_QUESTIONS).optional(),
+    answerSheets: z.array(backupExamAnswerSheetSchema).max(MAX_BACKUP_EXAM_PAPERS).optional(),
 });
 const backupQuestionBankSchema = backupIdObjectSchema.extend({
     questions: z.array(z.unknown()).max(MAX_BACKUP_BANK_QUESTIONS).optional(),
