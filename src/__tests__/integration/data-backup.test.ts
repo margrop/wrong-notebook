@@ -1344,7 +1344,7 @@ describe('备份导入体积与格式防护', () => {
     const importRaw = (body: Uint8Array, contentType = 'application/json') =>
         IMPORT(new Request('http://localhost/api/import', {
             method: 'POST',
-            body,
+            body: body as BodyInit,
             headers: { 'Content-Type': contentType },
         }));
 

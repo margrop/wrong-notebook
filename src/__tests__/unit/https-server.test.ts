@@ -70,7 +70,7 @@ function listenHttp(handler: http.RequestListener): Promise<number> {
     return promise;
 }
 
-function startProxy(env: NodeJS.ProcessEnv): Promise<number> {
+function startProxy(env: Record<string, string | undefined>): Promise<number> {
     const { promise, resolve, reject } = Promise.withResolvers<number>();
     const child = spawn(process.execPath, [script], {
         env: { ...process.env, CERT_DIR: certDir, ...env },

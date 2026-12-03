@@ -105,7 +105,7 @@ describe('docker-entrypoint 版本检测', () => {
         return line;
     };
 
-    function currentVersion(env: Record<string, string>): string {
+    function currentVersion(env: Record<string, string | undefined>): string {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-version-'));
         tempDirs.push(dir);
         fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '0.0.0' }));
