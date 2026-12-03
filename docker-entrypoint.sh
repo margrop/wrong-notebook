@@ -115,6 +115,9 @@ node "$SEED_CHINESE_TAGS_SCRIPT"
 node "$SEED_UNIVERSITY_GRADES_SCRIPT"
 
 # HTTPS Setup
+# 非 root 运行时默认 8443，compose 将宿主 443 映射到该端口
+HTTPS_PORT="${HTTPS_PORT:-8443}"
+export HTTPS_PORT
 CERT_DIR="/app/certs"
 CERT_FILE="$CERT_DIR/cert.pem"
 KEY_FILE="$CERT_DIR/key.pem"
@@ -154,7 +157,7 @@ if [ "$HTTPS_ENABLED" = "true" ]; then
     
     # 启动 HTTPS 代理
     if [ -f "$CERT_FILE" ] && [ -f "$KEY_FILE" ]; then
-        echo "[Entrypoint] 启动 HTTPS 代理 (端口 443)..."
+        echo "[Entrypoint] 启动 HTTPS 代理 (端口 $HTTPS_PORT)..."
         $RUN_AS node /app/https-server.js &
     fi
 fi

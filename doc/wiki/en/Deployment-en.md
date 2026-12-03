@@ -193,7 +193,7 @@ The reverse proxy should forward `X-Real-IP` or `X-Forwarded-For`, because faile
 The app also provides built-in HTTPS; see [`docker-compose.https.yml`](https://github.com/margrop/wrong-notebook/blob/main/docker-compose.https.yml) in the repository:
 
 - Set `HTTPS_ENABLED=true`, `CERT_DOMAIN` and the correct `NEXTAUTH_URL`.
-- Map container port `443` and mount the certificate directory at `/app/certs`.
+- Map host port `443` to the container's unprivileged port `8443`, and mount the certificate directory at `/app/certs`.
 - Custom certificates must be named `cert.pem` and `key.pem`; if they are missing, the startup script tries to generate a self-signed certificate.
 
 Clients must be set up to trust a self-signed certificate. HTTPS is one of the requirements for screenshots, and mobile browsers may still not support `getDisplayMedia()`. See the [HTTPS setup guide](https://github.com/margrop/wrong-notebook/blob/main/doc/HTTPS_SETUP.md) for details.
