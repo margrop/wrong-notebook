@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
 import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { createLogger } from "@/lib/logger";
+import { isGradeInStage, isNotebookStage } from "@/lib/notebook-scope";
+import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
 const logger = createLogger('api:tags:suggestions');
@@ -69,33 +70,20 @@ export async function GET(req: Request) {
 
         let suggestions = allTags.filter(t => t.children.length === 0);
 
-        // Filter by stage if provided
-        if (stage) {
-            const allowedGradePatterns: Record<string, string[]> = {
-                'primary': ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'],
-                'junior_high': ['七年级', '八年级', '九年级'],
-                'senior_high': ['高一', '高二', '高三'],
-            };
+        // 按学段过滤（复用 notebook-scope.ts 的统一年级正则，支持小学/初中/高中/大学）
+        if (stage && isNotebookStage(stage)) {
+            suggestions = suggestions.filter(tag => {
+                // 用户自定义标签不受系统学段树限制
+                if (!tag.isSystem) {
+                    return true;
+                }
 
-            const filters = allowedGradePatterns[stage];
-            if (filters) {
-                suggestions = suggestions.filter(tag => {
-                    // Always show user custom tags (non-system tags) regardless of stage filter
-                    // unless we want to enforce structure on them too? Usually custom tags have flattened structure or no parent
-                    if (!tag.isSystem) {
-                        return true;
-                    }
-
-                    let current = tag;
-                    // Traverse up to find root
-                    while (current.parentId && tagMap.get(current.parentId)) {
-                        current = tagMap.get(current.parentId)!;
-                    }
-                    // Current is now the root (or top-most loaded ancestor)
-                    const isMatch = filters.some(f => current.name.includes(f));
-                    return isMatch;
-                });
-            }
+                let current = tag;
+                while (current.parentId && tagMap.get(current.parentId)) {
+                    current = tagMap.get(current.parentId)!;
+                }
+                return isGradeInStage(current.name, stage);
+            });
         }
 
         // Filter by query

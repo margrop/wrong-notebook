@@ -354,6 +354,29 @@ describe('/api/tags', () => {
             expect(data.suggestions).toContain('二元一次方程');
             expect(data.suggestions).not.toContain('函数');
         });
+
+        it('应该按学段过滤系统标签（含大学与课标高中根节点）并保留用户自定义标签', async () => {
+            const mockTags = [
+                { ...createMockTag('大一', 'math', true, true), id: 'root-uni' },
+                { ...createMockTag('极限与连续', 'math', true, false), parentId: 'root-uni' },
+                { ...createMockTag('高中 选必一', 'math', true, true), id: 'root-sh' },
+                { ...createMockTag('空间向量', 'math', true, false), parentId: 'root-sh' },
+                { ...createMockTag('七年级上', 'math', true, true), id: 'root-jh' },
+                { ...createMockTag('有理数', 'math', true, false), parentId: 'root-jh' },
+                { ...createMockTag('我的自定义标签', 'math', false, false), userId: 'user-1' },
+            ];
+            mocks.mockPrismaKnowledgeTag.findMany.mockResolvedValue(mockTags);
+
+            const uniRes = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions?stage=university'));
+            const uniData = await uniRes.json();
+            expect(uniRes.status).toBe(200);
+            expect(uniData.suggestions).toEqual(['极限与连续', '我的自定义标签']);
+
+            const shRes = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions?stage=senior_high'));
+            const shData = await shRes.json();
+            expect(shRes.status).toBe(200);
+            expect(shData.suggestions).toEqual(['空间向量', '我的自定义标签']);
+        });
     });
 
     describe('POST /api/tags (创建标签)', () => {
