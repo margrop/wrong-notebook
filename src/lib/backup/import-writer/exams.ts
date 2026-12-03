@@ -8,7 +8,7 @@ import { normalizeFigureSource } from "@/lib/figure-scale";
 import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { parsePrintRegions, serializePrintRegions } from "@/lib/exam/exam-regions";
-import { parseQrAnchors, serializeQrAnchors } from "@/lib/exam/exam-answer-crop";
+import { MAX_ANSWER_CROP_IMAGE_CHARS, MAX_ANSWER_SHEET_IMAGE_CHARS, parseQrAnchors, sanitizeAnswerImage, serializeQrAnchors } from "@/lib/exam/exam-answer-crop";
 import { normalizeExamScore } from "@/lib/exam/exam-score";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { mapSubjectIds } from "@/lib/backup/import-parser";
@@ -44,7 +44,7 @@ export async function importReviewSchedules(ctx: ImportContext): Promise<void> {
 
 /** 6. 导入试卷：同一用户下标题和创建时间都相同视为已导入过，只建立题目映射 */
 export async function importExamPapers(ctx: ImportContext): Promise<void> {
-    const { tx, user, importAll, normalized, stats, examPaperIdMap, examQuestionIdMap, examQuestionOwnerMap, subjectIdMap, errorItemIdMap, errorItemOwnerMap } = ctx;
+    const { tx, user, importAll, normalized, stats, examPaperIdMap, examQuestionIdMap, examQuestionOwnerMap, subjectIdMap, errorItemIdMap, errorItemOwnerMap, bankQuestionIdMap } = ctx;
     for (const paper of normalized.examPapers) {
         const { raw } = paper;
         const targetUserId = importAll ? raw.userId : user.id;
@@ -92,7 +92,10 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                     paperId: created.id,
                     order: Number.isInteger(question.order) ? question.order : index,
                     errorItemId,
-                    bankQuestionId: typeof question.bankQuestionId === 'string' && question.bankQuestionId ? question.bankQuestionId : null,
+                    // 整站导入时按题库 ID 映射；个人导入不还原题库，保留原引用供已有全站题库匹配
+                    bankQuestionId: typeof question.bankQuestionId === 'string' && question.bankQuestionId
+                        ? (importAll ? bankQuestionIdMap.get(question.bankQuestionId) ?? null : question.bankQuestionId)
+                        : null,
                     sourceShortId: String(question.sourceShortId || ''),
                     status: paper.statuses[index],
                     questionText: question.questionText,
@@ -126,17 +129,23 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
         for (const [index, sheet] of paper.answerSheets.entries()) {
             const page = Number.isInteger(sheet.raw.page) && sheet.raw.page > 0 ? sheet.raw.page : index + 1;
             if (importedPages.has(page)) continue;
+            // 整页照片必须是安全的位图 Data URI；旧备份或外部文件含 SVG 脚本时跳过该页
+            const sheetImage = sanitizeAnswerImage(sheet.raw.image, MAX_ANSWER_SHEET_IMAGE_CHARS);
+            if (!sheetImage) continue;
             importedPages.add(page);
             const crops = [];
-            for (const { raw: crop } of sheet.crops) {
+            for (const { raw: crop, createdAt, updatedAt } of sheet.crops) {
                 const questionId = examQuestionIdMap.get(crop.questionId);
                 if (!questionId) continue;
+                const image = sanitizeAnswerImage(crop.image, MAX_ANSWER_CROP_IMAGE_CHARS);
+                if (!image) continue;
                 crops.push({
                     questionId,
-                    image: typeof crop.image === 'string' ? crop.image : '',
+                    image,
                     source: ['qr', 'manual'].includes(crop.source) ? crop.source : 'qr',
-                    createdAt: crop.createdAt,
-                    updatedAt: crop.updatedAt,
+                    // 日期已按导入侧规范化；非法日期不再传给 Prisma，由数据库按当前时间写入
+                    createdAt,
+                    updatedAt,
                 });
             }
             await tx.examAnswerSheet.create({
@@ -144,7 +153,7 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                     paperId: created.id,
                     userId: targetUserId,
                     page,
-                    image: typeof sheet.raw.image === 'string' ? sheet.raw.image : '',
+                    image: sheetImage,
                     width: Number.isInteger(sheet.raw.width) && sheet.raw.width > 0 ? sheet.raw.width : 1,
                     height: Number.isInteger(sheet.raw.height) && sheet.raw.height > 0 ? sheet.raw.height : 1,
                     anchors: serializeQrAnchors(parseQrAnchors(sheet.raw.anchors) ?? []),

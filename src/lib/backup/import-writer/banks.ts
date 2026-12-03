@@ -7,7 +7,7 @@ import type { ImportContext } from "./types";
 
 /** 5. 导入真题库与题目 */
 export async function importQuestionBanks(ctx: ImportContext): Promise<void> {
-    const { tx, normalized, stats, importAll } = ctx;
+    const { tx, normalized, stats, importAll, bankQuestionIdMap } = ctx;
     // 题库为全站共享，仅在整站导入（all=true，管理员）时还原；个人与合并导入不写题库
     if (!importAll) return;
     for (const bank of normalized.questionBanks) {
@@ -15,7 +15,13 @@ export async function importQuestionBanks(ctx: ImportContext): Promise<void> {
             where: { id: bank.id },
             select: { id: true },
         });
-        if (existingById) continue;
+        if (existingById) {
+            // 题库按原 ID 去重时题目 ID 也保持不变，仍记录映射供试卷引用还原
+            for (const question of Array.isArray(bank.questions) ? bank.questions : []) {
+                if (question.id) bankQuestionIdMap.set(question.id, question.id);
+            }
+            continue;
+        }
 
         let name = bank.name;
         const byName = await tx.questionBank.findFirst({
@@ -41,6 +47,9 @@ export async function importQuestionBanks(ctx: ImportContext): Promise<void> {
                 updatedAt: safeParseDate(bank.updatedAt),
             },
         });
+        for (const question of Array.isArray(bank.questions) ? bank.questions : []) {
+            if (question.id) bankQuestionIdMap.set(question.id, question.id);
+        }
         stats.questionBanksCreated++;
 
         const questions = Array.isArray(bank.questions) ? bank.questions : [];

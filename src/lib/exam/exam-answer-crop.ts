@@ -39,6 +39,20 @@ export const MAX_QR_MODULE_COUNT = 177;
 /** 单张切图最长边上限，避免照片分辨率过高导致上传体积与裁剪耗时失控 */
 export const MAX_ANSWER_CROP_SIDE_PX = 1200;
 
+/** 整页作答照片与单张切图的 Data URI 长度上限（与上传接口一致） */
+export const MAX_ANSWER_SHEET_IMAGE_CHARS = 6_000_000;
+export const MAX_ANSWER_CROP_IMAGE_CHARS = 1_500_000;
+
+/** 只接受 base64 位图 Data URI（PNG/JPEG/WebP），拦截 SVG 脚本与外链 */
+const ANSWER_IMAGE_DATA_URI = /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/;
+
+export function sanitizeAnswerImage(raw: unknown, maxLength: number): string | null {
+    if (typeof raw !== "string") return null;
+    const value = raw.trim();
+    if (value.length > maxLength) return null;
+    return ANSWER_IMAGE_DATA_URI.test(value) ? value : null;
+}
+
 /** 二维码数据区占整个二维码（含静区）宽度的比例 */
 export function qrDataFraction(moduleCount: number): number {
     return moduleCount / (moduleCount + QR_QUIET_ZONE_MODULES * 2);

@@ -54,6 +54,8 @@ export interface ImportContext {
     /** name → 标签 ID，兼容旧版导出文件不区分 tagSet 时按名字兜底 */
     tagNameMap: Map<string, string>;
     paperGroupIdMap: Map<string, string>;
+    /** 真题库题目 ID → 导入后 ID，试卷题目的 bankQuestionId 据此还原 */
+    bankQuestionIdMap: Map<string, string>;
     /** 旧版备份的默认卷别分组：userId:key → 分组 ID */
     legacyLevelMap: Map<string, string>;
     errorItemIdMap: Map<string, string>;
@@ -119,6 +121,7 @@ export function createImportContext({ tx, user, importAll, normalized }: ImportW
         tagBySetAndName: new Map<string, string>(),
         tagNameMap: new Map<string, string>(),
         paperGroupIdMap: new Map<string, string>(),
+        bankQuestionIdMap: new Map<string, string>(),
         legacyLevelMap: new Map<string, string>(),
         errorItemIdMap: new Map<string, string>(),
         errorItemOwnerMap: new Map<string, string>(),

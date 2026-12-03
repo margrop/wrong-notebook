@@ -344,6 +344,14 @@ describe('数据导出后再导入（真实 SQLite）', () => {
                 },
             },
         });
+        // 试卷题目引用题库：整站导入后按题库映射还原 bankQuestionId
+        await database.examPaper.create({
+            data: {
+                id: 'paper-bank', userId: 'user-1', title: '题库卷', status: 'ready', scope: 'all', difficulty: 'medium', requestedCount: 1,
+                subjectIds: '[]',
+                questions: { create: [{ id: 'question-bank', order: 0, bankQuestionId: 'bank-q-1', sourceShortId: 'BnK234', status: 'ready', questionText: '题库题', answerText: '答', analysis: '析' }] },
+            },
+        });
         const backup = await exportBackup('?all=true');
         expect(backup.questionBanks).toContainEqual(expect.objectContaining({
             id: 'bank-1', name: '小学数学题库', questionCount: 2,
@@ -362,6 +370,8 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         });
         expect(restored.questions.map((question) => question.id).sort()).toEqual(['bank-q-1', 'bank-q-2']);
         expect(restored.questions.find((question) => question.id === 'bank-q-2')?.optionsJson).toBe('{"A":"1+1=3","B":"2+2=4"}');
+        const bankPaper = await database.examPaper.findFirstOrThrow({ where: { title: '题库卷' }, include: { questions: true } });
+        expect(bankPaper.questions[0].bankQuestionId).toBe('bank-q-1');
 
         // 重复导入按原 ID 跳过，不产生重复题库或题目
         await importBackup(backup, '?all=true');
@@ -858,6 +868,58 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(examRecords.map((record) => record.examQuestionId)).toEqual([paper.questions[0].id, paper.questions[0].id]);
     });
 
+    it('作答照片导入使用规范化日期并拦截非位图 Data URI', async () => {
+        await database.examPaper.create({
+            data: {
+                id: 'paper-crop', userId: 'user-1', title: '切图校验卷', status: 'ready', scope: 'all', difficulty: 'medium', requestedCount: 2,
+                subjectIds: '[]',
+                questions: { create: [
+                    { id: 'crop-q1', order: 0, sourceShortId: 'CrO123', status: 'ready', questionText: '题一', answerText: '答', analysis: '析' },
+                    { id: 'crop-q2', order: 1, sourceShortId: 'CrO456', status: 'ready', questionText: '题二', answerText: '答', analysis: '析' },
+                ] },
+            },
+        });
+        await database.examAnswerSheet.create({
+            data: {
+                id: 'sheet-valid', paperId: 'paper-crop', userId: 'user-1', page: 1, image: answerSheetImage, width: 1600, height: 1200,
+                createdAt: new Date('2026-10-21T00:00:00Z'),
+                crops: { create: [
+                    { id: 'crop-a', questionId: 'crop-q1', image: answerCropImage, source: 'qr', createdAt: new Date('2026-10-21T00:00:00Z') },
+                    { id: 'crop-b', questionId: 'crop-q2', image: answerCropImage, source: 'manual', createdAt: new Date('2026-10-21T00:00:00Z') },
+                ] },
+            },
+        });
+        // 第二页整页照片为 SVG Data URI，导入时应跳过整页
+        await database.examAnswerSheet.create({
+            data: {
+                id: 'sheet-bad', paperId: 'paper-crop', userId: 'user-1', page: 2, image: 'data:image/svg+xml;base64,PHN2Zz4=', width: 1600, height: 1200,
+                crops: { create: [{ questionId: 'crop-q1', image: answerCropImage, source: 'qr' }] },
+            },
+        });
+        const backup = await exportBackup();
+        interface EditedSheet { image: string; crops: Array<{ createdAt?: string; image?: string }> }
+        const edited = structuredClone(backup) as { examPapers: Array<{ id: string; answerSheets?: EditedSheet[] }> };
+        const sheets = edited.examPapers.find((paper) => paper.id === 'paper-crop')!.answerSheets!;
+        sheets[0].crops[0].createdAt = 'not-a-date';
+        sheets[0].crops[1].image = 'data:image/svg+xml;base64,PHN2Zz4=';
+        sheets[1].image = 'data:image/svg+xml;base64,PHN2Zz4=';
+
+        await clearUserData();
+        const { stats } = await importBackup(edited);
+        expect(stats).toMatchObject({ examPapersCreated: 1, examAnswerSheetsCreated: 1, examAnswerCropsCreated: 1 });
+
+        const paper = await database.examPaper.findFirstOrThrow({
+            where: { title: '切图校验卷' },
+            include: { questions: { orderBy: { order: 'asc' } }, answerSheets: { include: { crops: true } } },
+        });
+        expect(paper.answerSheets).toHaveLength(1);
+        expect(paper.answerSheets[0].crops).toHaveLength(1);
+        expect(paper.answerSheets[0].crops[0]).toMatchObject({
+            questionId: paper.questions[0].id, image: answerCropImage, source: 'qr',
+        });
+        expect(paper.answerSheets[0].crops[0].createdAt).toBeInstanceOf(Date);
+    });
+
     it('原题直出试卷的 mode 与 original 难度随备份往返，旧文件缺省 generate', async () => {
         await database.examPaper.create({
             data: {
@@ -1160,6 +1222,10 @@ describe('共享错题本备份', () => {
                 questionText: '成员录入的题目', answerText: '答案', analysis: '解析',
             },
         });
+        // 所有者复习成员录入的题：复习计划也须随个人备份导出
+        await database.reviewSchedule.create({
+            data: { errorItemId: 'member-item', scheduledFor: new Date('2026-12-01T00:00:00Z') },
+        });
 
         const backup = await exportBackup();
         expect(backup.notebookShares).toContainEqual(expect.objectContaining({
@@ -1167,6 +1233,7 @@ describe('共享错题本备份', () => {
         }));
         // 成员录入的题仍归属错题本，须随所有者备份导出
         expect(backup.errorItems.map((item: { id: string }) => item.id)).toContain('member-item');
+        expect(backup.reviewSchedules).toContainEqual(expect.objectContaining({ errorItemId: 'member-item' }));
 
         await clearUserData();
         const { stats } = await importBackup(backup);
@@ -1176,8 +1243,12 @@ describe('共享错题本备份', () => {
         expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
             memberId: member.id, role: 'edit', status: 'active', invitedById: 'user-1',
         });
-        expect(await database.errorItem.findFirstOrThrow({ where: { questionText: '成员录入的题目' } })).toMatchObject({
+        const importedMemberItem = await database.errorItem.findFirstOrThrow({ where: { questionText: '成员录入的题目' } });
+        expect(importedMemberItem).toMatchObject({
             userId: 'user-1', subjectId: subject.id,
+        });
+        expect(await database.reviewSchedule.findFirstOrThrow({ where: { errorItemId: importedMemberItem.id } })).toMatchObject({
+            scheduledFor: new Date('2026-12-01T00:00:00Z'),
         });
 
         // 重复导入按备份更新角色/状态，不新增关系

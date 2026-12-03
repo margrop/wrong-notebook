@@ -97,10 +97,9 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             : { OR: [{ userId: user.id }, { subject: { userId: user.id } }] };
         const errorItems = await fetchExportErrorItems(errorItemWhere);
 
+        // 复习计划随题导出：成员录入到所有者错题本的题目也要包含其复习计划
         const reviewSchedules = await prisma.reviewSchedule.findMany({
-            where: exportAll
-                ? { errorItem: { userId: { not: undefined } } }
-                : { errorItem: { userId: user.id } },
+            where: { errorItem: errorItemWhere },
         });
 
         const practiceRecords = await prisma.practiceRecord.findMany({
