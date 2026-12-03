@@ -91,15 +91,15 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
     };
 
     /** 处理一张照片或 PDF 的一页：扫码、定位页号、按配准切图并保存整页与切图 */
-    const uploadPhoto = async (file: Blob) => {
+    const uploadPhoto = async (file: Blob, currentSheets: ExamAnswerSheet[]): Promise<ExamAnswerSheet | null> => {
         const prepared = await preparePhoto(file);
         const anchors = scanExamQrAnchors(prepared.imageData, paper.id);
         const { page, conflict } = inferPage(anchors, paper.questions);
         if (conflict) {
             setMessage(messages.pageConflict);
-            return;
+            return null;
         }
-        const targetPage = page ?? nextUnusedPage(sheets);
+        const targetPage = page ?? nextUnusedPage(currentSheets);
         const sources = buildPlanSources(paper.questions);
         const crops = planPageAnswerCrops(sources.crops, anchors, sources.markers, targetPage, prepared.width, prepared.height);
         const { sheet } = await apiClient.post<{ sheet: ExamAnswerSheet }>(`/api/exams/${paper.id}/answer-sheets`, {
@@ -114,6 +114,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
         setMessage(crops.length > 0
             ? messages.uploaded.replace("{page}", String(targetPage)).replace("{count}", String(crops.length))
             : `${messages.uploaded.replace("{page}", String(targetPage)).replace("{count}", "0")} ${messages.noMarker}`);
+        return sheet;
     };
 
     const handleFiles = async (files: FileList | null) => {
@@ -128,7 +129,24 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
             }
             setPendingCount(photos.length);
             setMessage(messages.processing.replace("{count}", String(photos.length)));
-            for (const photo of photos) await uploadPhoto(photo);
+            // 逐页更新本批已保存列表，避免同一闭包内连续无二维码照片都分配到同一页号
+            let currentSheets = sheets;
+            let done = 0;
+            let failed = 0;
+            for (const photo of photos) {
+                try {
+                    const sheet = await uploadPhoto(photo, currentSheets);
+                    if (!sheet) {
+                        failed += 1;
+                        continue;
+                    }
+                    currentSheets = [...currentSheets.filter((candidate) => candidate.page !== sheet.page), sheet].sort((a, b) => a.page - b.page);
+                    done += 1;
+                } catch {
+                    failed += 1;
+                }
+            }
+            if (failed > 0) setMessage(messages.uploadPartial.replace("{done}", String(done)).replace("{failed}", String(failed)));
         } catch {
             setMessage(messages.uploadFailed);
         } finally {
@@ -201,7 +219,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                 <img src={sheet.image} alt={messages.pageLabel.replace("{page}", String(sheet.page))} className="h-16 w-16 shrink-0 rounded border object-cover" />
                                 <div className="min-w-0 flex-1">
                                     <p className="text-sm font-medium">{messages.pageLabel.replace("{page}", String(sheet.page))}</p>
-                                    <p className="text-xs text-muted-foreground">{messages.totalCrops.replace("{count}", String(sheet.crops.length)).replace("{total}", String(readyQuestions.length))}</p>
+                                    <p className="text-xs text-muted-foreground">{messages.pageCrops.replace("{count}", String(sheet.crops.length))}</p>
                                 </div>
                                 <Button variant="ghost" size="sm" className="text-red-600 dark:text-red-400" onClick={() => { void deleteSheet(sheet); }}>
                                     <Trash2 className="mr-1 h-4 w-4" />
@@ -225,7 +243,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                     disabled={sheets.length === 0}
                                     onClick={() => setManual({ questionId: question.id, sheetId: manual?.questionId === question.id && manualSheet ? manualSheet.id : sheets[0].id })}
                                 >
-                                    {question.order + 1}. {messages.manualCrop}
+                                    {question.order}. {messages.manualCrop}
                                 </Button>
                             ))}
                         </div>
@@ -244,8 +262,9 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                     </select>
                                 </label>
                                 <ManualAnswerCrop
+                                    key={`${manualQuestion.id}-${manualSheet.id}`}
                                     sheet={manualSheet}
-                                    questionNumber={manualQuestion.order + 1}
+                                    questionNumber={manualQuestion.order}
                                     saving={manualSaving}
                                     onConfirm={saveManual}
                                 />

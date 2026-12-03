@@ -64,8 +64,10 @@ test.describe('试卷作答照片上传与配准', () => {
         expect(sheets).toHaveLength(1);
         expect(sheets[0].page).toBe(1);
 
+        // 第 1 题的题号按卷内 1-based 显示
+        await expect(dialog.getByRole('button', { name: '1. 手动框选', exact: true })).toBeVisible();
         // 对第 1 题执行手动框选
-        await dialog.getByRole('button', { name: /手动框选/ }).first().click();
+        await dialog.getByRole('button', { name: '1. 手动框选', exact: true }).click();
         const cropImage = dialog.locator('img').last();
         await expect(cropImage).toBeVisible();
         const box = await cropImage.boundingBox();
@@ -165,5 +167,43 @@ test.describe('试卷作答照片上传与配准', () => {
         const crops = await scenario.db.examAnswerCrop.findMany({ where: { sheetId: sheet.id } });
         expect(crops).toHaveLength(2);
         expect(crops.every((c) => c.source === 'qr' && c.image.startsWith('data:image/'))).toBe(true);
+    });
+
+    test('[E2E-A03] 连续上传两张无二维码照片分配递增页号，切换题目重置框选', async ({ page, scenario }) => {
+        const paperId = await createPrintedExam(page, scenario);
+
+        await page.goto(`/exams/${paperId}`);
+        await page.getByRole('button', { name: '上传作答照片' }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+
+        // 一次选择两张无二维码照片：页号应为 1、2，后页不覆盖前页
+        await dialog.locator('input[type="file"]').setInputFiles([
+            { name: 'plain-a.png', mimeType: 'image/png', buffer: plainPngBuffer() },
+            { name: 'plain-b.png', mimeType: 'image/png', buffer: plainPngBuffer() },
+        ]);
+        await expect(dialog.getByText(/第 2 页已保存/)).toBeVisible({ timeout: 25000 });
+
+        const sheets = await scenario.db.examAnswerSheet.findMany({ where: { paperId }, orderBy: { page: 'asc' } });
+        expect(sheets.map((sheet) => sheet.page)).toEqual([1, 2]);
+        await expect(dialog.getByText('第 1 页', { exact: true })).toBeVisible();
+        await expect(dialog.getByText('第 2 页', { exact: true })).toBeVisible();
+
+        // 在第 1 题画框后切到第 2 题，旧选区应清空，保存按钮回到禁用
+        await dialog.getByRole('button', { name: '1. 手动框选', exact: true }).click();
+        const cropImage = dialog.locator('img').last();
+        await expect(cropImage).toBeVisible();
+        const box = await cropImage.boundingBox();
+        expect(box).not.toBeNull();
+        if (box) {
+            await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.15);
+            await page.mouse.down();
+            await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.85, { steps: 5 });
+            await page.mouse.up();
+        }
+        await expect(dialog.getByRole('button', { name: '保存作答区域' })).toBeEnabled();
+
+        await dialog.getByRole('button', { name: '2. 手动框选', exact: true }).click();
+        await expect(dialog.getByRole('button', { name: '保存作答区域' })).toBeDisabled();
     });
 });
