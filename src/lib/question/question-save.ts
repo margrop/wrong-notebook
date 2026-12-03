@@ -31,6 +31,7 @@ import { getDefaultPaperLevelGroupId, ensureDefaultPaperGroups } from "@/lib/pap
 import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE } from "@/lib/figure-scale";
 import { MAX_SUB_QUESTIONS, SubQuestionSchema, parseSubQuestions, serializeSubQuestions, splitSubQuestions, subQuestionTagNames } from "@/lib/question/sub-questions";
+import { MAX_GEOGEBRA_COMMANDS_LENGTH, MAX_ORIGINAL_IMAGE_URL_LENGTH, isValidOriginalImageUrl } from "@/lib/question/input-limits";
 
 const logger = createLogger('question-save');
 
@@ -45,7 +46,10 @@ export const importSchema = z.object({
         (value) => typeof value === 'string' ? value.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean) : value,
         z.array(z.string().trim().min(1).max(200)).max(100).optional(),
     ),
-    originalImageUrl: z.string().max(20 * 1024 * 1024).default(''),
+    originalImageUrl: z.string().trim().max(MAX_ORIGINAL_IMAGE_URL_LENGTH).default('').refine(
+        isValidOriginalImageUrl,
+        { message: 'originalImageUrl must be a bitmap data URI or a site-relative path' },
+    ),
     subjectId: z.string().nullish(),
     subjectName: z.string().max(100).nullish(),
     gradeSemester: z.string().max(100).nullish(),
@@ -58,7 +62,7 @@ export const importSchema = z.object({
     figureSource: z.enum(["svg", "image"]).optional(),
     figureScale: z.number().int().min(MIN_FIGURE_SCALE).max(MAX_FIGURE_SCALE).default(DEFAULT_FIGURE_SCALE),
     figureAlign: z.enum(FIGURE_ALIGNS).default(DEFAULT_FIGURE_ALIGN),
-    geogebraCommands: z.string().nullish(),
+    geogebraCommands: z.string().max(MAX_GEOGEBRA_COMMANDS_LENGTH).nullish(),
     // 宽松接受：无法识别的题型在保存时规范化为 null，不因此拒绝整题
     questionType: z.string().max(200).nullish(),
     source: z.string().trim().max(200).nullish(),

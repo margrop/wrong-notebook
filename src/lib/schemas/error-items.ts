@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MIN_PAGE_SIZE, MAX_PAGE_SIZE } from "@/lib/constants/pagination";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { MAX_SUB_QUESTIONS, SubQuestionSchema } from "@/lib/question/sub-questions";
+import { MAX_GEOGEBRA_COMMANDS_LENGTH } from "@/lib/question/input-limits";
 
 /** PUT /api/error-items/:id 请求体（所有字段可选，前端按需发送） */
 export const updateErrorItemSchema = z.object({
@@ -15,7 +16,7 @@ export const updateErrorItemSchema = z.object({
     wrongAnswerText: z.string().nullable().optional(),
     mistakeAnalysis: z.string().nullable().optional(),
     mistakeStatus: z.string().nullable().optional(),
-    geogebraCommands: z.string().nullable().optional(),
+    geogebraCommands: z.string().max(MAX_GEOGEBRA_COMMANDS_LENGTH).nullable().optional(),
     difficultyStars: z.number().int().min(1).max(5).nullable().optional(),
     questionType: z.string().max(200).nullable().optional(),
     source: z.string().trim().max(200).nullable().optional(),
