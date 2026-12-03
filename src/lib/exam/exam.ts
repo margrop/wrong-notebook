@@ -503,6 +503,52 @@ export interface RegeneratedExamQuestion {
 
 const REGENERATED_SELECT = { status: true, questionText: true, answerText: true, analysis: true, figureSvg: true, error: true } as const;
 
+export type ExamRegenerateErrorCode =
+    | 'EXAM_QUESTION_NOT_FOUND'
+    | 'QUESTION_GENERATING'
+    | 'ORIGINAL_MODE'
+    | 'HAS_RESULTS'
+    | 'SOURCE_DELETED'
+    | 'NO_QUESTION_TEXT';
+
+/**
+ * 在扣减 AI 额度前预检重新生成目标：题目归属、状态与模式。
+ * regenerateExamQuestion 内部仍会再次校验（AI 期间可能录入结果），
+ * 这里只负责把可在调用 AI 前判定的失败提前返回，避免白白扣除额度。
+ */
+export async function validateExamRegenerateTarget(
+    paperId: string,
+    questionId: string,
+    userId: string,
+    mode: ExamRegenerateMode,
+): Promise<ExamRegenerateErrorCode | null> {
+    const question = await prisma.examQuestion.findUnique({
+        where: { id: questionId },
+        select: {
+            paperId: true,
+            status: true,
+            questionText: true,
+            paper: { select: { userId: true, mode: true } },
+            errorItem: { select: { id: true } },
+            _count: { select: { practiceRecords: true } },
+        },
+    });
+    if (!question || question.paperId !== paperId || question.paper.userId !== userId) {
+        return 'EXAM_QUESTION_NOT_FOUND';
+    }
+    if (question.status === 'pending') {
+        return 'QUESTION_GENERATING';
+    }
+    if (mode === 'question') {
+        if (question.paper.mode === 'original') return 'ORIGINAL_MODE';
+        if (question._count.practiceRecords > 0) return 'HAS_RESULTS';
+        if (!question.errorItem) return 'SOURCE_DELETED';
+    } else if (question.status !== 'ready' || !question.questionText?.trim()) {
+        return 'NO_QUESTION_TEXT';
+    }
+    return null;
+}
+
 /**
  * 单独重新生成试卷中的一道题。AI 失败时保留原内容并抛出错误。
  * - question：生成新的举一反三题目及解答，已录入结果的题目不允许（HAS_RESULTS）

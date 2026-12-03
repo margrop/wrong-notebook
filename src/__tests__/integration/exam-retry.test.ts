@@ -105,6 +105,17 @@ describe('POST /api/exams/:id/retry', () => {
         expect(mocks.update).toHaveBeenCalledTimes(1);
     });
 
+    it('更新试卷状态失败时撤销预占，后续重试可再次发起', async () => {
+        mocks.update.mockRejectedValueOnce(new Error('database unavailable'));
+
+        expect((await retry()).status).toBe(500);
+        expect(mocks.generateExamPaper).not.toHaveBeenCalled();
+
+        // 预占已撤销，第二次不会被 TASK_ALREADY_RUNNING 挡住
+        expect((await retry({ language: 'zh' })).status).toBe(200);
+        expect(mocks.generateExamPaper).toHaveBeenCalledTimes(1);
+    });
+
     it('额度不足后任务可再次发起（cancel 不留记录）', async () => {
         mocks.consumeAiQuota.mockResolvedValueOnce(NextResponse.json({ code: 'AI_DAILY_LIMIT_EXCEEDED' }, { status: 429 }));
 
