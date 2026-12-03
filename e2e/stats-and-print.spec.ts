@@ -116,3 +116,59 @@ test('知识点页签按标签计数，打印预览显示所选错题本的题�
         expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
     }
 });
+
+test('薄弱知识点可切换按小问口径，只统计该问作答证据', async ({ page }) => {
+    test.setTimeout(90000);
+    await login(page);
+
+    const suffix = Date.now() % 100000;
+    const notebookRes = await page.request.post('/api/notebooks', {
+        data: { name: `小问统计测试-${suffix}`, stage: 'junior_high', subjectKey: 'math' },
+    });
+    expect(notebookRes.ok()).toBeTruthy();
+    const notebook = await notebookRes.json();
+
+    let itemId: string | null = null;
+    try {
+        const itemRes = await page.request.post('/api/error-items', {
+            data: {
+                subjectId: notebook.id,
+                questionText: `（1）作轴对称图形；（2）求 PA+PB 最小 ${suffix}`,
+                answerText: '图略；P 点',
+                analysis: '解析',
+                knowledgePoints: [],
+                subQuestions: [
+                    { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'] },
+                    { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+                ],
+            },
+        });
+        expect(itemRes.ok()).toBeTruthy();
+        const item = await itemRes.json();
+        itemId = item.id;
+
+        const recordRes = await page.request.post('/api/practice/record', {
+            data: {
+                errorItemId: item.id,
+                difficulty: 'medium',
+                source: 'manual',
+                subResults: [
+                    { index: 1, result: 'correct' },
+                    { index: 2, result: 'wrong' },
+                ],
+            },
+        });
+        expect(recordRes.ok()).toBeTruthy();
+
+        await page.goto('/stats?tab=wrong');
+        await expect(page.getByText('薄弱知识点')).toBeVisible({ timeout: 15000 });
+        await page.getByRole('button', { name: '按小问', exact: true }).click();
+
+        // 第 1 问做对：轴对称不应算薄弱；第 2 问做错：将军饮马计入
+        await expect(page.getByText('将军饮马', { exact: true })).toBeVisible({ timeout: 15000 });
+        await expect(page.getByText('轴对称', { exact: true })).toHaveCount(0);
+    } finally {
+        if (itemId) expect((await page.request.delete(`/api/error-items/${itemId}/delete`)).ok()).toBeTruthy();
+        expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
+    }
+});

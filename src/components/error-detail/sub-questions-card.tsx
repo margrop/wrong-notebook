@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -82,6 +83,15 @@ export function SubQuestionsCard({ item, saveFields }: SubQuestionsCardProps) {
                                 <div className="space-y-1">
                                     <div className="text-sm font-medium text-primary">{t.detail.subQuestions.answer}</div>
                                     <MarkdownRenderer content={question.answer} />
+                                </div>
+                            )}
+                            {(question.tags?.length || question.auxTags?.length) && (
+                                <div className="space-y-1">
+                                    <div className="text-xs font-medium text-muted-foreground">{t.detail.subQuestions.tags}</div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {(question.tags ?? []).map((tag) => <Badge key={`core-${tag}`} variant="secondary">{tag}</Badge>)}
+                                        {(question.auxTags ?? []).map((tag) => <Badge key={`aux-${tag}`} variant="outline">{tag}</Badge>)}
+                                    </div>
                                 </div>
                             )}
                         </section>

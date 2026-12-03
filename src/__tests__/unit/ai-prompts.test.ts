@@ -54,6 +54,8 @@ describe('AI Prompts', () => {
             const prompt = generateAnalyzePrompt('zh', 7, '数学');
             expect(prompt).toContain('<sub_questions>');
             expect(prompt).toContain('"stem"');
+            expect(prompt).toContain('"tags"');
+            expect(prompt).toContain('"auxTags"');
             expect(prompt).toContain('单小问或没有小问时输出 []');
             expect(prompt).toContain('例外：<sub_questions> 标签内使用 JSON 数组');
         });
@@ -650,6 +652,30 @@ describe('知识点重新标注提示词', () => {
         const prompt = generateTagSuggestPrompt({ questionText: '1+1=?', subject: '数学', allowedTags: ['加法'] });
         expect(prompt).toContain('只能从【可选知识点】中选择');
         expect(prompt).not.toContain('必须原样复用');
+    });
+
+    it('多小问时要求逐问选择知识点，并输出 subTags', () => {
+        const prompt = generateTagSuggestPrompt({
+            questionText: '（1）作轴对称图形；（2）求 PA+PB 最小',
+            subject: '数学',
+            allowedTags: ['轴对称', '将军饮马'],
+            subQuestions: [
+                { index: 1, stem: '作轴对称图形', answer: '图略' },
+                { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
+            ],
+        });
+        expect(prompt).toContain('【小问】');
+        expect(prompt).toContain('第 1 小问：作轴对称图形');
+        expect(prompt).toContain('第 2 小问答案：P 点');
+        expect(prompt).toContain('【小问知识点要求】');
+        expect(prompt).toContain('"subTags"');
+        expect(prompt).not.toContain('{{');
+    });
+
+    it('没有小问时不要求 subTags', () => {
+        const prompt = generateTagSuggestPrompt({ questionText: '1+1=?', subject: '数学', allowedTags: ['加法'] });
+        expect(prompt).not.toContain('【小问】');
+        expect(prompt).not.toContain('subTags');
     });
 });
 

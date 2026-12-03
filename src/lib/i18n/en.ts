@@ -261,6 +261,9 @@ export const en = {
         weakTags: {
             title: "Weak Knowledge Points",
             subtitle: "Ranked by unmastered wrong answers and recent practice mistakes",
+            scopeItem: "Whole question",
+            scopeSub: "By sub-question",
+            subHint: "Statistics use each sub-question's own tags and answer evidence; a correct part is not marked weak because another part was wrong",
             unmasteredOf: "Unmastered {unmastered} / Total {total}",
             recentRate: "Recent accuracy {rate}%",
             recentNoPractice: "Not practiced recently",
@@ -695,6 +698,7 @@ export const en = {
                 editTitle: "Edit sub-question boundaries and content",
                 item: "Sub-question {index}",
                 answer: "Sub-question answer",
+                tags: "Sub-question knowledge points",
                 add: "Add sub-question",
                 remove: "Remove this sub-question",
                 stemPlaceholder: "Enter this sub-question's own stem...",

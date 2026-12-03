@@ -30,7 +30,7 @@ import { MAX_FIGURE_IMAGE_LENGTH, sanitizeFigureImage } from "@/lib/figure-image
 import { getDefaultPaperLevelGroupId, ensureDefaultPaperGroups } from "@/lib/paper-level";
 import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE } from "@/lib/figure-scale";
-import { MAX_SUB_QUESTIONS, SubQuestionSchema, serializeSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
+import { MAX_SUB_QUESTIONS, SubQuestionSchema, parseSubQuestions, serializeSubQuestions, splitSubQuestions, subQuestionTagNames } from "@/lib/question/sub-questions";
 
 const logger = createLogger('question-save');
 
@@ -208,7 +208,13 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
         const finalGradeSemester = gradeResult.gradeSemester;
 
         // 处理知识点标签（限定在当前错题本的标签体系内）
-        const tagNames: string[] = Array.isArray(knowledgePoints) ? knowledgePoints : [];
+        // 小问标签并入整题汇总，保证标签关系里存在逐问知识点，统计按名称也能归入当前体系
+        const subTagNames = parseSubQuestions(subQuestions)
+            .flatMap(subQuestionTagNames);
+        const tagNames: string[] = [...new Set([
+            ...(Array.isArray(knowledgePoints) ? knowledgePoints : []),
+            ...subTagNames,
+        ])];
 
         // 推断学科与标签体系（与新增错题时一致）
         const subject = await tx.subject.findUnique({ where: { id: subjectId || '' } });

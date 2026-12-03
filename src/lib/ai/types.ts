@@ -102,6 +102,8 @@ export interface TagSuggestionInput {
     allowCustom?: boolean;
     /** 用户自定义题型：提示词会带上名称与说明，AI 可输出对应 key */
     customQuestionTypes?: readonly CustomQuestionTypeInfo[];
+    /** 多小问题目：逐问选择知识点，整题 tags 仍作为汇总 */
+    subQuestions?: readonly { index: number; stem: string; answer: string }[];
 }
 
 export type { TagSuggestionResult } from './schema';

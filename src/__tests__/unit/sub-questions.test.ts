@@ -6,6 +6,7 @@ import {
     parseSubQuestions,
     serializeSubQuestions,
     splitSubQuestions,
+    subQuestionTagNames,
 } from "@/lib/question/sub-questions";
 
 describe("splitSubQuestions", () => {
@@ -74,6 +75,19 @@ describe("parseSubQuestions / normalizeSubQuestions", () => {
             { index: 1, stem: "  第一问  ", answer: " 答案 " },
             { index: 2, stem: "   ", answer: "空" },
         ])).toEqual([{ index: 1, stem: "第一问", answer: "答案" }]);
+    });
+
+    it("保留逐问核心与辅助知识点并去重", () => {
+        const parsed = parseSubQuestions(JSON.stringify([
+            { index: 1, stem: "作轴对称图形", answer: "图略", tags: ["轴对称", " 轴对称 "], auxTags: ["坐标系"] },
+            { index: 2, stem: "求 PA+PB 最小", answer: "P 点", tags: ["将军饮马"] },
+        ]));
+        expect(parsed[0].tags).toEqual(["轴对称"]);
+        expect(parsed[0].auxTags).toEqual(["坐标系"]);
+        expect(parsed[1].auxTags).toBeUndefined();
+        expect(subQuestionTagNames(parsed[0])).toEqual(["轴对称", "坐标系"]);
+        // 旧数据没有标签时不写出空数组
+        expect(parseSubQuestions(serializeSubQuestions(parsed))).toEqual(parsed);
     });
 
     it("超过上限时只保留前 10 问", () => {

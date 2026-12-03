@@ -288,3 +288,61 @@ describe('/api/stats/weak-tags', () => {
         expect(data.message).toBe('Failed to fetch weak tags');
     });
 });
+
+describe('/api/stats/weak-tags 按小问口径', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.mockGetServerSession.mockResolvedValue({
+            user: { id: 'user-123', email: 'user@example.com' },
+            expires: '2099-01-01',
+        });
+        mocks.mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-123', email: 'user@example.com', masteryThreshold: 50 });
+        mocks.mockPrismaSubject.findFirst.mockResolvedValue(null);
+    });
+
+    it('scope=sub 读取小问与逐问作答证据，只把做错小问的知识点计入薄弱', async () => {
+        mocks.mockPrismaErrorItem.findMany.mockResolvedValue([
+            {
+                id: 'e1',
+                subjectId: 'sub-1',
+                subject: { name: '数学', tagSet: 'default' },
+                masteryProbability: null,
+                tags: [{ name: '轴对称', tagSet: 'default' }],
+                subQuestions: JSON.stringify([
+                    { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'] },
+                    { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+                ]),
+                practiceRecords: [{
+                    result: 'wrong',
+                    difficulty: 'medium',
+                    source: 'practice',
+                    createdAt: new Date('2026-11-10T08:00:00Z'),
+                    subResults: JSON.stringify([
+                        { index: 1, result: 'correct' },
+                        { index: 2, result: 'wrong' },
+                    ]),
+                }],
+            },
+        ]);
+
+        const response = await GET(makeRequest('http://localhost/api/stats/weak-tags?scope=sub'));
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.scope).toBe('sub');
+        expect(data.weakTags.map((entry: { tag: string }) => entry.tag)).toEqual(['将军饮马']);
+
+        const query = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
+        expect(query.select.subQuestions).toBe(true);
+        expect(query.select.subject).toEqual({ select: { name: true, tagSet: true } });
+        expect(query.select.practiceRecords.where.userId).toBe('user-123');
+        expect(query.select.practiceRecords.where.createdAt).toBeUndefined();
+        expect(query.select.practiceRecords.select).toEqual({
+            result: true,
+            difficulty: true,
+            subResults: true,
+            source: true,
+            createdAt: true,
+        });
+    });
+});

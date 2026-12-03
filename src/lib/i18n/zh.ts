@@ -261,6 +261,9 @@ export const zh = {
         weakTags: {
             title: "薄弱知识点",
             subtitle: "按未掌握错题多、近期练习错得多排序",
+            scopeItem: "按整题",
+            scopeSub: "按小问",
+            subHint: "按各小问的知识点与作答证据统计，做对的小问不会因整题其他小问做错被计入薄弱",
             unmasteredOf: "未掌握 {unmastered} / 共 {total}",
             recentRate: "近期正确率 {rate}%",
             recentNoPractice: "近期未练习",
@@ -695,6 +698,7 @@ export const zh = {
                 editTitle: "编辑小问边界与内容",
                 item: "第 {index} 小问",
                 answer: "小问答案",
+                tags: "小问知识点",
                 add: "添加小问",
                 remove: "删除此小问",
                 stemPlaceholder: "输入该小问本身的题干...",

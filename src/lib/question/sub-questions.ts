@@ -4,6 +4,9 @@ import { z } from "zod";
 export const MAX_SUB_QUESTIONS = 10;
 export const MAX_SUB_QUESTION_STEM_LENGTH = 5000;
 export const MAX_SUB_QUESTION_ANSWER_LENGTH = 5000;
+/** 单个小问最多关联的知识点数（与整题标签上限一致） */
+export const MAX_SUB_QUESTION_TAGS = 5;
+export const MAX_SUB_QUESTION_TAG_LENGTH = 200;
 
 /** 一个小问的结构化内容；整题题干、原图与来源仍保存在 ErrorItem 上 */
 export interface SubQuestion {
@@ -13,12 +16,18 @@ export interface SubQuestion {
     stem: string;
     /** 该小问的最终答案；为空表示答案仍写在整题答案中 */
     answer: string;
+    /** 该小问的核心知识点标签名；旧数据为空 */
+    tags?: string[];
+    /** 该小问的辅助知识点标签名；旧数据为空 */
+    auxTags?: string[];
 }
 
 export const SubQuestionSchema = z.object({
     index: z.coerce.number().int().min(1).max(MAX_SUB_QUESTIONS),
     stem: z.string().trim().min(1).max(MAX_SUB_QUESTION_STEM_LENGTH),
     answer: z.string().trim().max(MAX_SUB_QUESTION_ANSWER_LENGTH).default(""),
+    tags: z.array(z.string().trim().min(1).max(MAX_SUB_QUESTION_TAG_LENGTH)).max(MAX_SUB_QUESTION_TAGS).optional(),
+    auxTags: z.array(z.string().trim().min(1).max(MAX_SUB_QUESTION_TAG_LENGTH)).max(MAX_SUB_QUESTION_TAGS).optional(),
 });
 
 /** 小问编号：全角（1）任意位置，半角 (1) 只认行首或句读之后，圈码①～⑩ */
@@ -97,6 +106,23 @@ export function parseSubQuestions(raw: string | null | undefined): SubQuestion[]
     }
 }
 
+/** 标签名去重、去空白并限制数量；空列表返回空数组 */
+function normalizeSubQuestionTags(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value
+        .filter((tag): tag is string => typeof tag === "string")
+        .map((tag) => tag.trim())
+        .filter(Boolean))].slice(0, MAX_SUB_QUESTION_TAGS);
+}
+
+/** 小问的核心与辅助知识点合并去重，供整题标签汇总与统计使用 */
+export function subQuestionTagNames(question: SubQuestion): string[] {
+    return [...new Set([
+        ...normalizeSubQuestionTags(question.tags),
+        ...normalizeSubQuestionTags(question.auxTags),
+    ])];
+}
+
 /** 规范化小问列表：忽略无效项、按顺序重编号，最多保留 10 问 */
 export function normalizeSubQuestions(value: unknown): SubQuestion[] {
     if (typeof value === "string") return parseSubQuestions(value);
@@ -108,11 +134,18 @@ export function normalizeSubQuestions(value: unknown): SubQuestion[] {
             const parsed = SubQuestionSchema.safeParse(question);
             return parsed.success ? [parsed.data] : [];
         })
-        .map((question, position) => ({
-            index: position + 1,
-            stem: question.stem.trim(),
-            answer: question.answer.trim(),
-        }));
+        .map((question, position) => {
+            const tags = normalizeSubQuestionTags(question.tags);
+            const auxTags = normalizeSubQuestionTags(question.auxTags);
+            return {
+                index: position + 1,
+                stem: question.stem.trim(),
+                answer: question.answer.trim(),
+                // 旧数据没有小问标签时不写出空数组，保持 JSON 与历史一致
+                ...(tags.length > 0 ? { tags } : {}),
+                ...(auxTags.length > 0 ? { auxTags } : {}),
+            };
+        });
 }
 
 /** 序列化为数据库字段；没有小问时写 null，旧单问题目保持原行为 */

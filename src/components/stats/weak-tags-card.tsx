@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,10 +13,21 @@ interface WeakTagsCardProps {
     url: string;
 }
 
-/** 错题统计「薄弱知识点」排行卡片 */
+/** 按口径生成统计地址：按小问时追加 scope=sub，整题沿用原地址 */
+function withScope(url: string, scope: 'item' | 'sub'): string {
+    if (scope === 'item') return url;
+    const [path, query = ''] = url.split('?');
+    const params = new URLSearchParams(query);
+    params.set('scope', 'sub');
+    const qs = params.toString();
+    return qs ? `${path}?${qs}` : path;
+}
+
+/** 错题统计「薄弱知识点」排行卡片；可切换整题与按小问口径 */
 export function WeakTagsCard({ url }: WeakTagsCardProps) {
     const { t } = useLanguage();
-    const { data, loading, error, reload } = useStatsData<WeakTagsData>(url);
+    const [scope, setScope] = useState<'item' | 'sub'>('item');
+    const { data, loading, error, reload } = useStatsData<WeakTagsData>(withScope(url, scope));
 
     if (loading) {
         return (
@@ -62,11 +74,31 @@ export function WeakTagsCard({ url }: WeakTagsCardProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Award className="h-4 w-4" />
-                    {t.weakTags.title}
-                </CardTitle>
-                <p className="text-sm text-muted-foreground">{t.weakTags.subtitle}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="flex items-center gap-2">
+                        <Award className="h-4 w-4" />
+                        {t.weakTags.title}
+                    </CardTitle>
+                    <div className="flex gap-1">
+                        <Button
+                            size="sm"
+                            variant={scope === 'item' ? 'default' : 'outline'}
+                            onClick={() => setScope('item')}
+                        >
+                            {t.weakTags.scopeItem}
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={scope === 'sub' ? 'default' : 'outline'}
+                            onClick={() => setScope('sub')}
+                        >
+                            {t.weakTags.scopeSub}
+                        </Button>
+                    </div>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                    {scope === 'sub' ? t.weakTags.subHint : t.weakTags.subtitle}
+                </p>
             </CardHeader>
             <CardContent>
                 {items.length === 0 ? (

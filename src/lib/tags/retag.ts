@@ -13,6 +13,8 @@ import { resolveOrCreateTags } from "@/lib/tags/tag-resolver";
 import { findParentTagIdForGrade } from "@/lib/tags/tag-recognition";
 import { startBackgroundTask } from "@/lib/background-tasks";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
+import { parseSubQuestions, serializeSubQuestions } from "@/lib/question/sub-questions";
+import type { SubQuestion } from "@/lib/question/sub-questions";
 
 const logger = createLogger('retag');
 
@@ -39,6 +41,10 @@ interface TagSuggestion {
     /** 只写在旧 knowledgePoints 字段、尚未落到标签关系上的自定义标签，保存时保留 */
     legacyCustomTagNames: string[];
     tagScope: { subjectKey: string; tagSet: string; gradeSemester: string | null };
+    /** 多小问题目：AI 逐问选出的知识点，保存时写入小问 JSON */
+    subQuestionTags: { index: number; tags: string[]; auxTags: string[] }[];
+    /** 题目已有小问（含人工修正边界），保存时按新标签合并 */
+    subQuestions: SubQuestion[];
 }
 
 /**
@@ -72,6 +78,8 @@ export interface SuggestTagsForTextInput {
     /** 用户年级信息（未提供错题本学科时按数学标签需要） */
     user?: { educationStage: string | null; enrollmentYear: number | null } | null;
     gradeSemester?: string | null;
+    /** 多小问题目：逐问选择知识点 */
+    subQuestions?: SubQuestion[];
     /** AI 用量记入的用户和操作 */
     aiScope: AiCallScope;
 }
@@ -85,6 +93,8 @@ export interface SuggestTagsForTextResult {
     questionType: string | null;
     /** 该学段没有内置课程知识点：tags 中不在系统库里的名称需要落库为当前用户的标签 */
     allowCustom?: boolean;
+    /** 多小问题目逐问建议；没有小问或旧模型未输出时为空 */
+    subTags?: { index: number; tags: string[]; auxTags: string[] }[];
 }
 
 /**
@@ -120,7 +130,7 @@ export async function suggestTagsForText(input: SuggestTagsForTextInput): Promis
 
     const ai = await getAIService(input.aiScope);
     const customQuestionTypes = await getActiveCustomQuestionTypes(userId);
-    const { tags: chosen, difficultyStars, questionType } = await ai.suggestKnowledgeTags({
+    const { tags: chosen, difficultyStars, questionType, subTags } = await ai.suggestKnowledgeTags({
         questionText: input.questionText,
         answerText: input.answerText,
         analysis: input.analysis,
@@ -131,11 +141,20 @@ export async function suggestTagsForText(input: SuggestTagsForTextInput): Promis
         gradeSemester,
         customQuestionTypes,
         ...(allowCustom ? { allowCustom: true } : {}),
+        ...(input.subQuestions?.length ? {
+            subQuestions: input.subQuestions.map(({ index, stem, answer }) => ({ index, stem, answer })),
+        } : {}),
     });
     if (chosen.length === 0) {
         throw new Error('NO_TAGS_SELECTED');
     }
-    return { tags: chosen, difficultyStars, questionType, ...(allowCustom ? { allowCustom: true } : {}) };
+    return {
+        tags: chosen,
+        difficultyStars,
+        questionType,
+        ...(allowCustom ? { allowCustom: true } : {}),
+        ...(subTags?.length ? { subTags } : {}),
+    };
 }
 
 /**
@@ -155,6 +174,7 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
             paperLevel: true,
             questionType: true,
             knowledgePoints: true,
+            subQuestions: true,
             subject: { select: { name: true, stage: true, subjectKey: true, tagSet: true } },
             tags: { select: { id: true, name: true, isSystem: true } },
             user: { select: { educationStage: true, enrollmentYear: true } },
@@ -167,7 +187,8 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
         throw new Error('NO_QUESTION_TEXT');
     }
 
-    const { tags: chosen, difficultyStars, questionType, allowCustom: allowCustomForItem } = await suggestTagsForText({
+    const itemSubQuestions = parseSubQuestions(item.subQuestions);
+    const { tags: chosen, difficultyStars, questionType, allowCustom: allowCustomForItem, subTags: chosenSubTags } = await suggestTagsForText({
         questionText: item.questionText,
         answerText: item.answerText,
         analysis: item.analysis,
@@ -176,8 +197,13 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
         notebook: item.subject,
         user: item.user,
         gradeSemester: item.gradeSemester,
+        ...(itemSubQuestions.length > 0 ? { subQuestions: itemSubQuestions } : {}),
         aiScope: { userId, kind: 'retag' },
     });
+    // 小问标签并入整题标签汇总：保存时一并落到标签关系，统计按小问证据使用时也能按名称找到体系
+    const subQuestionTags = itemSubQuestions.length > 0 ? (chosenSubTags ?? []) : [];
+    const subTagNames = [...new Set(subQuestionTags.flatMap((entry) => [...entry.tags, ...entry.auxTags]))];
+    const allChosen = [...new Set([...chosen, ...subTagNames])];
 
     // 候选知识点 = 错题本学段 + 学科 + 标签体系下的全部标签；
     // 不在错题本中或错题本学科未知时按数学处理，并按学生年级取标签（与识别时的默认行为一致）
@@ -187,16 +213,16 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
 
     // 同名系统标签可能出现在多个年级或多个体系下，限定当前错题本的 tagSet，取第一个即可
     const systemTags = await prisma.knowledgeTag.findMany({
-        where: { isSystem: true, subject: subjectKey, tagSet: itemTagSet, name: { in: chosen } },
+        where: { isSystem: true, subject: subjectKey, tagSet: itemTagSet, name: { in: allChosen } },
         select: { id: true, name: true },
     });
     const tagIdByName = new Map<string, string>();
     for (const tag of systemTags) {
         if (!tagIdByName.has(tag.name)) tagIdByName.set(tag.name, tag.id);
     }
-    const newTags = chosen.filter((name) => tagIdByName.has(name));
+    const newTags = allChosen.filter((name) => tagIdByName.has(name));
     // 该学段没有课程库时（如大学），AI 自行命名的标签需要落库为当前用户的标签
-    const createdTagNames = allowCustomForItem ? chosen.filter((name) => !tagIdByName.has(name)) : [];
+    const createdTagNames = allowCustomForItem ? allChosen.filter((name) => !tagIdByName.has(name)) : [];
     const customTags = item.tags.filter((tag) => !tag.isSystem);
 
     // 旧 knowledgePoints 字段里的自定义标签（尚未建立标签关系）也要保留，避免重新识别后从页面消失。
@@ -229,6 +255,8 @@ async function suggestTagsForItem(errorItemId: string, userId: string): Promise<
         createdTagNames,
         legacyCustomTagNames,
         tagScope: { subjectKey, tagSet: itemTagSet, gradeSemester: item.gradeSemester },
+        subQuestionTags,
+        subQuestions: itemSubQuestions,
     };
 }
 
@@ -245,8 +273,21 @@ export async function previewRetagErrorItem(errorItemId: string, userId: string)
  * AI 未给出星级时保留原星级；只在题目当前题型为空时写入 AI 判断的题型
  */
 export async function retagErrorItem(errorItemId: string, userId: string): Promise<RetagResult> {
-    const { tagNames, newTagIds, oldSystemTags, difficultyStars, questionType, paperLevel, createdTagNames, legacyCustomTagNames, tagScope } = await suggestTagsForItem(errorItemId, userId);
+    const { tagNames, newTagIds, oldSystemTags, difficultyStars, questionType, paperLevel, createdTagNames, legacyCustomTagNames, tagScope, subQuestionTags, subQuestions } = await suggestTagsForItem(errorItemId, userId);
     const defaultPaperLevel = !paperLevel ? await getDefaultPaperLevelGroupId(userId, difficultyStars) : null;
+    // 已有小问且 AI 给出逐问标签时，按序号替换该小问的核心/辅助知识点；未给出的小问保留原标签
+    const subTagByIndex = new Map(subQuestionTags.map((entry) => [entry.index, entry]));
+    const nextSubQuestions = subQuestions.length > 0 && subTagByIndex.size > 0
+        ? serializeSubQuestions(subQuestions.map((question) => {
+            const suggestion = subTagByIndex.get(question.index);
+            if (!suggestion) return question;
+            return {
+                ...question,
+                tags: suggestion.tags,
+                auxTags: suggestion.auxTags,
+            };
+        }))
+        : null;
 
     await prisma.$transaction(async (tx) => {
         // 该学段没有课程库时，AI 自行命名的知识点落库为当前用户的标签（挂在对应年级节点下）
@@ -283,6 +324,7 @@ export async function retagErrorItem(errorItemId: string, userId: string): Promi
                 ...(difficultyStars !== null ? { difficultyStars } : {}),
                 ...(questionType ? { questionType } : {}),
                 ...(defaultPaperLevel ? { paperLevel: defaultPaperLevel } : {}),
+                ...(nextSubQuestions !== null ? { subQuestions: nextSubQuestions } : {}),
                 tags: {
                     disconnect: oldSystemTags.map((tag) => ({ id: tag.id })),
                     connect: connectIds.map((id) => ({ id })),

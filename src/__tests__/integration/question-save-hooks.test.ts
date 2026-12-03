@@ -37,7 +37,7 @@ import { POST as CONFIRM_TASK } from '@/app/api/import-tasks/[id]/confirm/route'
 import { waitForImportTaskForTest } from '@/lib/import/import-tasks';
 import { QUESTION_SAVE_HOOKS, clearQuestionSaveHooksForTest, registerQuestionSaveHook } from '@/lib/question/question-save-hooks';
 import type { QuestionSaveEvent } from '@/lib/question/question-save-hooks';
-import { saveQuestion } from '@/lib/question/question-save';
+import { saveQuestion, importSchema } from '@/lib/question/question-save';
 import type { User } from '@prisma/client';
 
 let database: PrismaClient;
@@ -189,12 +189,33 @@ describe('题目保存全局钩子', () => {
     it('saveQuestion 直接调用缺省 origin 为 manual', async () => {
         const events = captureEvents();
         const user = await database.user.findUniqueOrThrow({ where: { id: 'user-1' } });
-        const { importSchema } = await import('@/lib/question/question-save');
         const body = importSchema.parse({ questionText, originalImageUrl: '', subjectId: 'math' });
         const result = await saveQuestion(user as User, body);
         expect(result.ok).toBe(true);
         expect(events).toHaveLength(1);
         expect(events[0].origin).toBe('manual');
+    });
+
+    it('逐问知识点并入整题标签关系并保留在小问 JSON', async () => {
+        const user = await database.user.findUniqueOrThrow({ where: { id: 'user-1' } });
+        const body = importSchema.parse({
+            questionText: '（1）作轴对称图形；（2）求 PA+PB 最小',
+            originalImageUrl: '',
+            subjectId: 'math',
+            subQuestions: [
+                { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'], auxTags: ['坐标系'] },
+                { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+            ],
+        });
+        const result = await saveQuestion(user as User, body);
+        expect(result.ok).toBe(true);
+
+        const saved = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1' }, include: { tags: true } });
+        expect(saved.tags.map(tag => tag.name).sort()).toEqual(['将军饮马', '坐标系', '轴对称'].sort());
+        expect(JSON.parse(saved.subQuestions!)).toEqual([
+            { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'], auxTags: ['坐标系'] },
+            { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+        ]);
     });
 
     it('识别导入任务：自动入库与校对确认路径钩子均收到 origin=import-task', async () => {
