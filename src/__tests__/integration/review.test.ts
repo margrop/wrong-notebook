@@ -27,7 +27,8 @@ const get = (query = '') => GET(new Request(`http://localhost/api/review/due${qu
 /** 复习候选：自有或已接受共享错题本 */
 const ACCESS_WHERE = {
     OR: [
-        { userId: 'user-1' },
+        { userId: 'user-1', subjectId: null },
+        { subject: { userId: 'user-1' } },
         { subject: { shares: { some: { memberId: 'user-1', status: 'active' } } } },
     ],
 };

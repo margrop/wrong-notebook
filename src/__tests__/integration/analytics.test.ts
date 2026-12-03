@@ -57,7 +57,8 @@ function makeRequest(url: string): Request {
 /** 统计查询的可读错题条件：自有或已接受共享错题本 */
 const ACCESS_WHERE = {
     OR: [
-        { userId: 'user-123' },
+        { userId: 'user-123', subjectId: null },
+        { subject: { userId: 'user-123' } },
         { subject: { shares: { some: { memberId: 'user-123', status: 'active' } } } },
     ],
 };

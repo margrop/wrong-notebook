@@ -86,15 +86,15 @@ describe('/api/tags', () => {
 
             await GET_STATS(statsRequest());
 
-            expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
+            expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledWith({ where: { userId: 'user-1', subjectId: null } });
             expect(mocks.mockPrismaKnowledgeTag.findMany).toHaveBeenCalledWith({
-                where: { errorItems: { some: { userId: 'user-1' } } },
+                where: { errorItems: { some: { userId: 'user-1', subjectId: null } } },
                 select: {
                     id: true,
                     name: true,
                     subject: true,
                     tagSet: true,
-                    _count: { select: { errorItems: { where: { userId: 'user-1' } } } },
+                    _count: { select: { errorItems: { where: { userId: 'user-1', subjectId: null } } } },
                 },
             });
             expect(mocks.mockPrismaErrorItem.findMany).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('/api/tags', () => {
             await GET_STATS(statsRequest('?tagSet=cnm'));
 
             expect(mocks.mockPrismaKnowledgeTag.findMany).toHaveBeenCalledWith(expect.objectContaining({
-                where: { errorItems: { some: { userId: 'user-1' } }, tagSet: 'cnm' },
+                where: { errorItems: { some: { userId: 'user-1', subjectId: null } }, tagSet: 'cnm' },
             }));
         });
 
