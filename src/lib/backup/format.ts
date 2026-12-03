@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 26;
+export const BACKUP_VERSION = 27;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -57,6 +57,21 @@ export interface BackupSubject {
     /** 旧版导出文件没有，缺省 default */
     tagSet?: string;
     userId: string;
+    createdAt: string | Date;
+    updatedAt: string | Date;
+}
+
+/** 错题本共享关系（version 27 起导出；按成员邮箱重建，避免跨实例用户 ID 不一致） */
+export interface BackupNotebookShare {
+    id: string;
+    subjectId: string;
+    memberEmail: string;
+    memberName?: string | null;
+    invitedByEmail?: string | null;
+    /** read 只读 | edit 可编辑 */
+    role: string;
+    /** invited 待接受 | active 已生效 */
+    status: string;
     createdAt: string | Date;
     updatedAt: string | Date;
 }
@@ -342,6 +357,8 @@ export interface BackupFile {
     scope: string;
     user: BackupUser;
     subjects: BackupSubject[];
+    /** 错题本共享关系（version 27 起导出） */
+    notebookShares?: BackupNotebookShare[];
     systemTags: BackupSystemTag[];
     customTags: BackupCustomTag[];
     errorItems: BackupErrorItem[];
@@ -370,6 +387,12 @@ type ImportedDate = string;
 
 /** 导入侧的学科：日期字段为字符串 */
 export type ImportedBackupSubject = Omit<BackupSubject, "createdAt" | "updatedAt"> & {
+    createdAt: ImportedDate;
+    updatedAt: ImportedDate;
+};
+
+/** 导入侧的错题本共享关系 */
+export type ImportedBackupNotebookShare = Omit<BackupNotebookShare, "createdAt" | "updatedAt"> & {
     createdAt: ImportedDate;
     updatedAt: ImportedDate;
 };
@@ -453,6 +476,8 @@ export interface ImportableBackupFile {
     scope?: string;
     user: BackupUser;
     subjects?: ImportedBackupSubject[];
+    /** 旧版导出文件没有 */
+    notebookShares?: ImportedBackupNotebookShare[];
     systemTags?: ImportedBackupSystemTag[];
     customTags?: ImportedBackupCustomTag[];
     errorItems: ImportedBackupErrorItem[];
@@ -476,6 +501,13 @@ const backupTagSchema = backupIdObjectSchema.extend({
     name: z.string().max(500).optional(),
     subject: z.string().max(100).optional(),
 });
+const backupNotebookShareSchema = backupIdObjectSchema.extend({
+    subjectId: z.string().min(1).max(200),
+    memberEmail: z.string().min(1).max(320),
+    invitedByEmail: z.string().max(320).optional(),
+    role: z.string().max(20).optional(),
+    status: z.string().max(20).optional(),
+});
 const backupExamPaperSchema = backupIdObjectSchema.extend({
     questions: z.array(z.unknown()).max(MAX_BACKUP_EXAM_QUESTIONS).optional(),
 });
@@ -492,6 +524,7 @@ const backupFileSchema = z.object({
     user: z.record(z.string(), z.unknown()),
     errorItems: z.array(backupIdObjectSchema).max(MAX_BACKUP_ERROR_ITEMS),
     subjects: z.array(backupIdObjectSchema).max(MAX_BACKUP_TAGS).optional(),
+    notebookShares: z.array(backupNotebookShareSchema).max(MAX_BACKUP_TAGS).optional(),
     systemTags: z.array(backupTagSchema).max(MAX_BACKUP_TAGS).optional(),
     customTags: z.array(backupTagSchema).max(MAX_BACKUP_TAGS).optional(),
     reviewSchedules: z.array(z.record(z.string(), z.unknown())).max(MAX_BACKUP_REVIEW_SCHEDULES).optional(),

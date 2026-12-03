@@ -69,6 +69,7 @@ async function clearUserData() {
     await database.bankQuestion.deleteMany();
     await database.questionBank.deleteMany();
     await database.errorItem.deleteMany({ where: { userId: 'user-1' } });
+    await database.notebookShare.deleteMany();
     await database.subject.deleteMany({ where: { userId: 'user-1' } });
     await database.knowledgeTag.deleteMany({ where: { userId: 'user-1' } });
     await database.knowledgeTag.deleteMany({ where: { isSystem: true } });
@@ -257,9 +258,10 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 26 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
+    it('导出文件使用第 27 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(26);
+        expect(backup.version).toBe(27);
+        expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
                 { index: 1, stem: '求 x 的值', answer: 'x = 3' },
@@ -1043,7 +1045,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(26);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(27);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {
@@ -1069,6 +1071,79 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         const tooLarge = await post(MAX_BACKUP_IMPORT_BYTES + 1);
         expect(tooLarge.status).toBe(400);
         expect(await tooLarge.json()).toMatchObject({ message: expect.stringContaining('max 256MB') });
+    });
+});
+
+describe('共享错题本备份', () => {
+    it('共享成员、角色与成员录入的题目随所有者备份往返，导入按邮箱重建', async () => {
+        const member = await database.user.create({
+            data: { id: 'member-1', email: 'member@example.com', password: 'test-only', name: '成员' },
+        });
+        await database.notebookShare.create({
+            data: { subjectId: 'math', memberId: member.id, invitedById: 'user-1', role: 'edit', status: 'active' },
+        });
+        await database.errorItem.create({
+            data: {
+                id: 'member-item', userId: member.id, subjectId: 'math', originalImageUrl: '',
+                questionText: '成员录入的题目', answerText: '答案', analysis: '解析',
+            },
+        });
+
+        const backup = await exportBackup();
+        expect(backup.notebookShares).toContainEqual(expect.objectContaining({
+            subjectId: 'math', memberEmail: 'member@example.com', memberName: '成员', role: 'edit', status: 'active',
+        }));
+        // 成员录入的题仍归属错题本，须随所有者备份导出
+        expect(backup.errorItems.map((item: { id: string }) => item.id)).toContain('member-item');
+
+        await clearUserData();
+        const { stats } = await importBackup(backup);
+        expect(stats).toMatchObject({ notebookSharesCreated: 1, notebookSharesSkipped: 0 });
+
+        const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1', name: '数学' } });
+        expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
+            memberId: member.id, role: 'edit', status: 'active', invitedById: 'user-1',
+        });
+        expect(await database.errorItem.findFirstOrThrow({ where: { questionText: '成员录入的题目' } })).toMatchObject({
+            userId: 'user-1', subjectId: subject.id,
+        });
+
+        // 重复导入按备份更新角色/状态，不新增关系
+        const again = await importBackup(backup);
+        expect(again.stats.notebookSharesCreated).toBe(0);
+        expect(await database.notebookShare.count()).toBe(1);
+    });
+
+    it('备份中的成员邮箱在本机不存在时跳过共享关系，题目仍导入', async () => {
+        const member = await database.user.create({
+            data: { id: 'member-1', email: 'member@example.com', password: 'test-only' },
+        });
+        await database.notebookShare.create({
+            data: { subjectId: 'math', memberId: member.id, invitedById: 'user-1', role: 'read', status: 'active' },
+        });
+        await database.errorItem.create({
+            data: { id: 'member-item', userId: member.id, subjectId: 'math', originalImageUrl: '', questionText: '成员录入的题目' },
+        });
+        const backup = await exportBackup();
+        await database.user.delete({ where: { id: member.id } });
+
+        await clearUserData();
+        const { stats } = await importBackup(backup);
+        expect(stats.notebookSharesSkipped).toBe(1);
+        expect(await database.notebookShare.count()).toBe(0);
+        expect(await database.errorItem.count({ where: { questionText: '成员录入的题目' } })).toBe(1);
+    });
+
+    it('旧版备份没有共享字段时正常导入', async () => {
+        const backup = await exportBackup();
+        const legacy = structuredClone(backup) as Record<string, unknown> & { version: number };
+        delete legacy.notebookShares;
+        legacy.version = 26;
+
+        await clearUserData();
+        const { stats } = await importBackup(legacy);
+        expect(stats.notebookSharesCreated).toBe(0);
+        expect(await database.notebookShare.count()).toBe(0);
     });
 });
 

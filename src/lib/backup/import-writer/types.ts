@@ -7,6 +7,9 @@ import type { NormalizedImportData } from "@/lib/backup/import-parser";
 /** 导入统计，随响应返回 */
 export interface ImportStats {
     subjectsCreated: number;
+    notebookSharesCreated: number;
+    notebookSharesUpdated: number;
+    notebookSharesSkipped: number;
     tagsCreated: number;
     errorItemsCreated: number;
     reviewSchedulesCreated: number;
@@ -83,6 +86,9 @@ export function createImportContext({ tx, user, importAll, normalized }: ImportW
         normalized,
         stats: {
             subjectsCreated: 0,
+            notebookSharesCreated: 0,
+            notebookSharesUpdated: 0,
+            notebookSharesSkipped: 0,
             tagsCreated: 0,
             errorItemsCreated: 0,
             reviewSchedulesCreated: 0,
