@@ -17,9 +17,10 @@ The error list's multi-select bar provides an export feature (`POST /api/error-i
 
 ### JSON
 
-A Question Exchange JSON v1 file with the most complete fields (including `material`, `figureSvg`, `images`, `extensions`), suitable for backing up question content or importing into other systems.
+A Question Exchange JSON v1 file with the most complete fields (including `material`, `figureSvg`, `figureImage`, `images`, `extensions`), suitable for backing up question content or importing into other systems.
 
 - Only error items belonging to the current user are exported; ids not owned by the user are silently ignored.
+- The currently displayed question figure is exported by default: `figureSvg` or `figureImage`, with `figureSource` marking the source. Uploaded figures are exported as `figureImage` (source `image`), never the full-page photo.
 - Optional "Include original images": when enabled, if `originalImageUrl` is a base64 inline image with prefix `data:image/png|jpeg|webp`, it is placed into the `images` field.
 - Questions with empty question text are skipped; the skipped count is returned in the `X-Export-Skipped` response header.
 - The export result can be parsed directly by `parseQuestionFile`, achieving a round-trip.
@@ -40,8 +41,9 @@ A `.docx` file, suitable for printing as an exam paper:
 - The document title can be customized (defaults to "Wrong Questions Export yyyy-MM-dd").
 - Questions are grouped by section (or by question type display name when no section, or not grouped at all); group headings are written as "第X大题 …" with continuous numbering (1．2． …).
 - Optional "Include answers and analysis" (enabled by default): placed in an "参考答案" section at the end, written as "N．答案：… 解析：…" so the importer can fill them back by question number.
-- Optional "Include original images": images are scaled proportionally to a width limit; webp is not written.
-- LaTeX formulas ($…$, $$…$$) are kept as-is; `figureSvg` is not exported; Markdown bold/italic markers are preserved verbatim.
+- "Include question figures" is enabled by default: the figure is chosen by `figureSource`, and an SVG is rendered to a white-background PNG in the browser before insertion; uploaded figures are inserted as images. It can be turned off.
+- Optional "Include original photos": `images` are scaled proportionally to a width limit; webp is converted to JPEG first.
+- LaTeX formulas ($…$, $$…$$) are kept as-is; the `figureSvg` markup itself is not written (it is rendered to PNG); Markdown bold/italic markers are preserved verbatim.
 
 **Difference from full backup**: the question exchange format contains only question content (question text, answer, analysis, knowledge points, difficulty, etc.) and does not include practice records, review schedules, exam papers, user preferences, or other data. For a full backup, use "Settings → Data Management → Export Data".
 
@@ -91,6 +93,8 @@ Field names match the batch-draft convention (`answer` / `analysis` / `knowledge
 | source | string | 200 | Source (e.g. `"2025 期中"`) |
 | questionType | string | 100 | Question type (kept as-is) |
 | figureSvg | string | 100000 | Figure SVG markup (same as `MAX_FIGURE_SVG_LENGTH` when saving questions) |
+| figureImage | string | ~5MB chars | Cropped or uploaded figure data URL; only `data:image/png|jpeg|webp;base64` allowed |
+| figureSource | `"svg"` \| `"image"` | — | Source of the exported visible figure; uploaded figures export as `image` |
 | images | { dataUrl: string, alt?: string }[] | 10 items, ~5MB chars each | Embedded images; only `data:image/png|jpeg|webp;base64` allowed |
 | extensions | Record<string, unknown> | — | Third-party extension fields, preserved as-is |
 

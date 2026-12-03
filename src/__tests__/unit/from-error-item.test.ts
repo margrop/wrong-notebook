@@ -110,6 +110,24 @@ describe('fromErrorItem', () => {
         expect(result!.figureSource).toBe('image');
     });
 
+    it('上传配图按 figureImage 导出，不导出拍照原图', () => {
+        const result = fromErrorItem(
+            makeSource({
+                figureSvg: null,
+                figureImage: null,
+                figureUploadImage: TINY_PNG_DATA_URL,
+                figureSource: 'upload',
+                originalImageUrl: TINY_PNG_DATA_URL,
+            }),
+            false,
+            true,
+        );
+        expect(result!.figureImage).toBe(TINY_PNG_DATA_URL);
+        expect(result!.figureSource).toBe('image');
+        expect(result!.figureSvg).toBeUndefined();
+        expect(result!.images).toBeUndefined();
+    });
+
     it('includeImages=true 且 originalImageUrl 是 data:image/png 时放入 images', () => {
         const result = fromErrorItem(makeSource({ originalImageUrl: TINY_PNG_DATA_URL }), true);
         expect(result!.images).toEqual([{ dataUrl: TINY_PNG_DATA_URL }]);

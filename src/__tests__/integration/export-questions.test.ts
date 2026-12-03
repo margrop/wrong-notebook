@@ -152,6 +152,43 @@ describe('POST /api/error-items/export-questions', () => {
         expect(data.questions[0].images).toBeUndefined();
     });
 
+    it('includeFigures 默认关闭，不导出题目配图', async () => {
+        const response = await exportQuestions({ ids: ['item-1'] });
+        const data = await response.json();
+        expect(data.questions[0].figureSvg).toBeUndefined();
+        expect(data.questions[0].figureImage).toBeUndefined();
+        expect(data.questions[0].figureSource).toBeUndefined();
+    });
+
+    it('includeFigures=true 时导出题目配图，仍不含拍照原图', async () => {
+        const response = await exportQuestions({ ids: ['item-1'], includeFigures: true });
+        const data = await response.json();
+        expect(data.questions[0].figureSvg).toBe('<svg/>');
+        expect(data.questions[0].figureSource).toBe('svg');
+        expect(data.questions[0].images).toBeUndefined();
+    });
+
+    it('figureSource=image 时导出裁剪配图，figureSource=upload 时按图片导出', async () => {
+        await database.errorItem.update({
+            where: { id: 'item-1' },
+            data: {
+                figureImage: TINY_PNG_DATA_URL,
+                figureUploadImage: TINY_PNG_DATA_URL,
+                figureSource: 'image',
+            },
+        });
+        const cropped = await (await exportQuestions({ ids: ['item-1'], includeFigures: true })).json();
+        expect(cropped.questions[0].figureImage).toBe(TINY_PNG_DATA_URL);
+        expect(cropped.questions[0].figureSource).toBe('image');
+        expect(cropped.questions[0].figureSvg).toBeUndefined();
+
+        await database.errorItem.update({ where: { id: 'item-1' }, data: { figureSource: 'upload' } });
+        const uploaded = await (await exportQuestions({ ids: ['item-1'], includeFigures: true })).json();
+        expect(uploaded.questions[0].figureImage).toBe(TINY_PNG_DATA_URL);
+        expect(uploaded.questions[0].figureSource).toBe('image');
+        expect(uploaded.questions[0].images).toBeUndefined();
+    });
+
     it('返回 Content-Type 和 Content-Disposition 头', async () => {
         const response = await exportQuestions({ ids: ['item-1'] });
         expect(response.headers.get('Content-Type')).toContain('application/json');

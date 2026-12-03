@@ -34,6 +34,8 @@ function toCleanQuestion(question: StructuredQuestion): StructuredQuestion {
     if (question.source !== undefined && question.source !== "") clean.source = question.source;
     if (question.questionType !== undefined && question.questionType !== "") clean.questionType = question.questionType;
     if (question.figureSvg !== undefined && question.figureSvg !== "") clean.figureSvg = question.figureSvg;
+    if (question.figureImage !== undefined && question.figureImage !== "") clean.figureImage = question.figureImage;
+    if (question.figureSource !== undefined) clean.figureSource = question.figureSource;
     if (question.images !== undefined && question.images.length > 0) clean.images = question.images;
     if (question.extensions !== undefined && Object.keys(question.extensions).length > 0) clean.extensions = question.extensions;
     return clean;

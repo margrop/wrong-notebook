@@ -104,6 +104,17 @@
             "maxLength": 100000,
             "description": "Figure SVG markup"
           },
+          "figureImage": {
+            "type": "string",
+            "pattern": "^data:image/(png|jpeg|webp);base64,",
+            "maxLength": 5242880,
+            "description": "Cropped or uploaded figure data URL, only PNG/JPEG/WebP, max ~5MB characters"
+          },
+          "figureSource": {
+            "type": "string",
+            "enum": ["svg", "image"],
+            "description": "Source of the exported visible figure"
+          },
           "images": {
             "type": "array",
             "maxItems": 10,
