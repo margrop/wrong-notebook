@@ -30,6 +30,8 @@ async function handlePost(_req: Request, { session }: AuthenticatedContext) {
             await tx.importBatch.deleteMany({});
             await tx.aiUsage.deleteMany({});
             await tx.aiCompletion.deleteMany({});
+            await tx.aiDailyUsage.deleteMany({});
+            await tx.customQuestionType.deleteMany({});
             await tx.errorItem.deleteMany({});
             await tx.subject.deleteMany({});
             await tx.knowledgeTag.deleteMany({

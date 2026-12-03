@@ -2,7 +2,7 @@
  * /api/admin/view-as 集成测试
  * 管理员查看他人数据时设置 cookie，普通接口按目标用户执行。
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     cookieValue: undefined as string | undefined,
@@ -80,4 +80,40 @@ describe('/api/admin/view-as', () => {
         expect(response.status).toBe(400);
         expect(mocks.cookieStore.set).not.toHaveBeenCalled();
     });
+
+    it('生产环境 HTTP 部署写入不带 secure 的 cookie', async () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXTAUTH_URL', '');
+
+        const response = await POST(new Request('http://192.168.1.10:3000/api/admin/view-as', {
+            method: 'POST',
+            body: JSON.stringify({ userId: 'child-1' }),
+            headers: { 'Content-Type': 'application/json' },
+        }));
+
+        expect(response.status).toBe(200);
+        expect(mocks.cookieStore.set).toHaveBeenCalledWith(
+            'wn_admin_view_as', 'child-1', expect.objectContaining({ secure: false }),
+        );
+    });
+
+    it('生产环境 HTTPS 部署写入 secure cookie', async () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXTAUTH_URL', 'https://notebook.example.com');
+
+        const response = await POST(new Request('https://notebook.example.com/api/admin/view-as', {
+            method: 'POST',
+            body: JSON.stringify({ userId: 'child-1' }),
+            headers: { 'Content-Type': 'application/json' },
+        }));
+
+        expect(response.status).toBe(200);
+        expect(mocks.cookieStore.set).toHaveBeenCalledWith(
+            'wn_admin_view_as', 'child-1', expect.objectContaining({ secure: true }),
+        );
+    });
+});
+
+afterEach(() => {
+    vi.unstubAllEnvs();
 });

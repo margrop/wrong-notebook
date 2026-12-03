@@ -146,6 +146,28 @@ describe('/api/admin/users', () => {
 
             expect(response.status).toBe(200);
             expect(data.isActive).toBe(false);
+            expect(data).not.toHaveProperty('password');
+            expect(mocks.mockPrismaUser.update).toHaveBeenCalledWith({
+                where: { id: 'target-user-id' },
+                data: { isActive: false },
+                select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
+            });
+        });
+
+        it('目标用户不存在时返回 404，不调用 update', async () => {
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'admin-id' ? mocks.adminDbUser : null);
+
+            const request = new Request('http://localhost/api/admin/users/missing-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ isActive: false }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'missing-id' }) });
+
+            expect(response.status).toBe(404);
+            expect(mocks.mockPrismaUser.update).not.toHaveBeenCalled();
         });
 
         it('应该成功启用用户', async () => {
@@ -275,6 +297,25 @@ describe('/api/admin/users', () => {
 
             expect(response.status).toBe(200);
             expect(data.email).toBe('user@example.com');
+            expect(data).not.toHaveProperty('password');
+            expect(mocks.mockPrismaUser.delete).toHaveBeenCalledWith({
+                where: { id: 'target-user-id' },
+                select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
+            });
+        });
+
+        it('目标用户不存在时返回 404，不调用 delete', async () => {
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'admin-id' ? mocks.adminDbUser : null);
+
+            const request = new Request('http://localhost/api/admin/users/missing-id', {
+                method: 'DELETE',
+            });
+
+            const response = await DELETE(request, { params: Promise.resolve({ id: 'missing-id' }) });
+
+            expect(response.status).toBe(404);
+            expect(mocks.mockPrismaUser.delete).not.toHaveBeenCalled();
         });
 
         it('应该阻止删除自己', async () => {
