@@ -134,7 +134,10 @@ describe('GET /api/error-items/short/:shortId', () => {
     });
 
     it('按短 ID 定位自己的题目', async () => {
-        mocks.errorItem.findUnique.mockResolvedValue({ id: 'item-1', userId: 'user-1', subjectId: 's1', shortId: 'aB3xYz' });
+        mocks.errorItem.findUnique.mockResolvedValue({
+            id: 'item-1', userId: 'user-1', subjectId: 's1', shortId: 'aB3xYz',
+            subject: { userId: 'user-1', shares: [] },
+        });
 
         const response = await SHORT_GET(new Request('http://localhost'), { params: Promise.resolve({ shortId: 'aB3xYz' }) });
 
