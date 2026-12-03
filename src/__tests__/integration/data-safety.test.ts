@@ -262,7 +262,8 @@ describe('POST /api/error-items/batch-update', () => {
     it('空标签数组清空所选错题的标签，非本人错题列为失败', async () => {
         const notebook = await createNotebook(alice.id, '数学', 'math');
         const mine = await createItem(alice.id, notebook.id);
-        const theirs = await createItem(bob.id, notebook.id);
+        // 无错题本的外人错题：不属于当前账号可写范围
+        const theirs = await createItem(bob.id);
         const tag = await database.knowledgeTag.create({ data: { name: '旧标签', subject: 'math', userId: alice.id } });
         await database.errorItem.update({ where: { id: mine.id }, data: { tags: { connect: [{ id: tag.id }] } } });
         signInAs(alice);

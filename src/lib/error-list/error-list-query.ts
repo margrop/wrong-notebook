@@ -78,9 +78,13 @@ export async function buildErrorListWhere(
     params: ErrorListQueryParams,
     userId: string,
     masteryThreshold: number,
-    deps: ErrorListQueryDeps
+    deps: ErrorListQueryDeps,
+    accessibleSubjectIds: string[] = []
 ): Promise<Prisma.ErrorItemWhereInput> {
-    const whereClause: Prisma.ErrorItemWhereInput = { userId };
+    // 共享错题本的题可能由成员创建（ErrorItem.userId 不同），按可访问错题本一并聚合
+    const whereClause: Prisma.ErrorItemWhereInput = accessibleSubjectIds.length === 0
+        ? { userId }
+        : { OR: [{ userId }, { subjectId: { in: accessibleSubjectIds } }] };
 
     if (params.subjectId) {
         whereClause.subjectId = params.subjectId;

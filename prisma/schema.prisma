@@ -50,6 +50,8 @@ model User {
   importTasks ImportTask[]
   importBatches ImportBatch[]
   customQuestionTypes CustomQuestionType[]
+  notebookShares NotebookShare[] @relation("NotebookShareMember")
+  invitedNotebookShares NotebookShare[] @relation("NotebookShareInviter")
 }
 
 /// 全站共享的真题库：共享题库包或本地题库文件的结构化副本，独立于错题本，所有账号共用
@@ -147,6 +149,7 @@ model Subject {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   errorItems ErrorItem[]
+  shares NotebookShare[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -154,6 +157,27 @@ model Subject {
   @@unique([name, userId])
   
   @@index([userId])
+}
+
+/// 错题本共享关系：所有者邀请其他账号按角色读写同一错题本。
+/// 错题、标签仍归所有者；成员创建错题时 ErrorItem.userId 记操作者，列表按可访问错题本聚合。
+model NotebookShare {
+  id         String  @id @default(cuid())
+  subjectId  String
+  subject    Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     User    @relation("NotebookShareMember", fields: [memberId], references: [id], onDelete: Cascade)
+  invitedById String
+  invitedBy  User    @relation("NotebookShareInviter", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  role       String  @default("read") // read 只读 | edit 可编辑
+  status     String  @default("invited") // invited 待接受 | active 已生效
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([subjectId, memberId])
+  @@index([memberId, status])
 }
 
 /// 用户自定义题型：在内置题型之外补充「英语 7 选 5」「语文看图说话」等，

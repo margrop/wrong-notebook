@@ -16,6 +16,12 @@ const mocks = vi.hoisted(() => ({
     mockPrismaUser: {
         findUnique: vi.fn(),
     },
+    mockPrismaSubject: {
+        findMany: vi.fn(),
+    },
+    mockPrismaNotebookShare: {
+        findMany: vi.fn(),
+    },
     mockGetServerSession: vi.fn(),
 }));
 
@@ -25,6 +31,8 @@ vi.mock('@/lib/prisma', () => ({
         errorItem: mocks.mockPrismaErrorItem,
         knowledgeTag: mocks.mockPrismaKnowledgeTag,
         user: mocks.mockPrismaUser,
+        subject: mocks.mockPrismaSubject,
+        notebookShare: mocks.mockPrismaNotebookShare,
     },
 }));
 
@@ -53,6 +61,8 @@ describe('/api/tags', () => {
         beforeEach(() => {
             mocks.mockGetServerSession.mockResolvedValue({ user: { email: 'user@example.com' }, expires: '2099-01-01' });
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-1', email: 'user@example.com' });
+            mocks.mockPrismaSubject.findMany.mockResolvedValue([]);
+            mocks.mockPrismaNotebookShare.findMany.mockResolvedValue([]);
             nextId = 0;
         });
 

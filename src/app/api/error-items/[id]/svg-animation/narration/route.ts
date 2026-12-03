@@ -11,6 +11,7 @@ import { consumeAiQuota } from "@/lib/ai-quota";
 import { embedNarration } from "@/lib/svg-animation";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { svgAnimationSchema } from "@/lib/schemas/error-items";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:svg-narration');
 
@@ -30,9 +31,9 @@ async function handlePost(req: Request, { user, params }: RouteContext & Authent
     try {
         const item = await prisma.errorItem.findUnique({
             where: { id },
-            select: { userId: true, shortId: true, questionText: true, answerText: true, analysis: true, svgAnimation: true, svgAnimationEn: true },
+            select: { ...errorItemAccessSelect(user.id), shortId: true, questionText: true, answerText: true, analysis: true, svgAnimation: true, svgAnimationEn: true },
         });
-        if (!item || item.userId !== user.id) {
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
         const svgAnimation = item[field];

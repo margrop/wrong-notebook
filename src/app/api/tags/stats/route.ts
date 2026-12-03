@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
+import { accessibleErrorItemWhere, getNotebookAccessSets } from "@/lib/notebook-access";
 import type { TagStats } from "@/types/api";
 
 const logger = createLogger('api:tags:stats');
@@ -18,12 +19,14 @@ export const dynamic = "force-dynamic";
 async function handleGet(request: Request, { user }: AuthenticatedContext) {
     const tagSetParam = new URL(request.url).searchParams.get('tagSet')?.trim();
 
-    // 按标签关系统计（knowledgePoints 已弃用，只保留双写）；只计当前用户自己的错题
+    // 按标签关系统计（knowledgePoints 已弃用，只保留双写）；计当前账号可访问的错题（自有 + 共享）
+    const access = await getNotebookAccessSets(user.id);
+    const itemWhere = accessibleErrorItemWhere(user.id, access.readIds);
     const [total, tags] = await Promise.all([
-        prisma.errorItem.count({ where: { userId: user.id } }),
+        prisma.errorItem.count({ where: itemWhere }),
         prisma.knowledgeTag.findMany({
             where: {
-                errorItems: { some: { userId: user.id } },
+                errorItems: { some: itemWhere },
                 ...(tagSetParam ? { tagSet: tagSetParam } : {}),
             },
             select: {
@@ -31,7 +34,7 @@ async function handleGet(request: Request, { user }: AuthenticatedContext) {
                 name: true,
                 subject: true,
                 tagSet: true,
-                _count: { select: { errorItems: { where: { userId: user.id } } } },
+                _count: { select: { errorItems: { where: itemWhere } } },
             },
         }),
     ]);

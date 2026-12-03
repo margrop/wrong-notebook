@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { batchMoveSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
+import { canWriteNotebook, getNotebookAccessSets, getNotebookRole, writableErrorItemWhere } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:batch-move');
 
@@ -22,14 +23,14 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         }
         const { ids, subjectId } = parsed.data;
 
-        // 目标错题本必须属于当前用户，与单题修改的权限规则一致
-        const targetNotebook = await prisma.subject.findUnique({ where: { id: subjectId } });
-        if (!targetNotebook || targetNotebook.userId !== user.id) {
+        // 目标错题本须可写（所有者或 edit 成员），与单题修改的权限规则一致
+        if (!canWriteNotebook(await getNotebookRole(user.id, subjectId))) {
             return forbidden("Not authorized to move to this notebook");
         }
 
+        const access = await getNotebookAccessSets(user.id);
         const owned = await prisma.errorItem.findMany({
-            where: { id: { in: ids }, userId: user.id },
+            where: { id: { in: ids }, ...writableErrorItemWhere(user.id, access.writeIds) },
             select: { id: true },
         });
         const ownedIds = owned.map((item) => item.id);
@@ -38,7 +39,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         let movedCount = 0;
         if (ownedIds.length > 0) {
             const result = await prisma.errorItem.updateMany({
-                where: { id: { in: ownedIds }, userId: user.id },
+                where: { id: { in: ownedIds }, ...writableErrorItemWhere(user.id, access.writeIds) },
                 data: { subjectId },
             });
             movedCount = result.count;

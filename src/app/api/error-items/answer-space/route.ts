@@ -7,6 +7,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { PRINT_PREVIEW_PAGE_SIZE } from "@/lib/constants/pagination";
 import { MAX_CUSTOM_ANSWER_SPACE_PX, MIN_CUSTOM_ANSWER_SPACE_PX } from "@/lib/exam/exam-answer-space";
+import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:answer-space');
 
@@ -34,9 +35,11 @@ export const PUT = withUser(async (req: Request, { user }: AuthenticatedContext)
         for (const { id, answerSpacePx } of parsed.data.items) {
             idsByValue.set(answerSpacePx, [...(idsByValue.get(answerSpacePx) ?? []), id]);
         }
+        const access = await getNotebookAccessSets(user.id);
+        const writableWhere = writableErrorItemWhere(user.id, access.writeIds);
         const results = await prisma.$transaction(
             Array.from(idsByValue, ([answerSpacePx, ids]) => prisma.errorItem.updateMany({
-                where: { id: { in: ids }, userId: user.id },
+                where: { id: { in: ids }, ...writableWhere },
                 data: { answerSpacePx },
             })),
         );

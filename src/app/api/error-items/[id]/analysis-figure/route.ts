@@ -9,6 +9,7 @@ import { describeQuestion, findRunningTask, reserveBackgroundTask, runReservedTa
 import { serializeWrite } from "@/lib/db-write-queue";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:analysis-figure');
 
@@ -28,9 +29,9 @@ async function handlePost(
     try {
         const item = await prisma.errorItem.findUnique({
             where: { id },
-            select: { userId: true, shortId: true, questionText: true, analysis: true, figureSvg: true },
+            select: { ...errorItemAccessSelect(user.id), shortId: true, questionText: true, analysis: true, figureSvg: true },
         });
-        if (!item || item.userId !== user.id) {
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
         if (!item.analysis?.trim()) {

@@ -5,6 +5,7 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { updateNotesSchema } from "@/lib/schemas/error-items";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:notes');
 
@@ -20,8 +21,8 @@ export const PATCH = withUser(async (req: Request, { user, params }: RouteContex
         }
         const { userNotes } = parsed.data;
 
-        const existing = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true } });
-        if (!existing || existing.userId !== user.id) {
+        const existing = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
+        if (!existing || !canWriteNotebook(resolveErrorItemRole(user.id, existing))) {
             return notFound("Item not found");
         }
 

@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { isShortId } from "@/lib/short-id/short-id";
 import { parseSeqNoQuery } from "@/lib/seq-no/seq-no";
+import { errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:short');
 
@@ -24,12 +25,12 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
             return notFound("Item not found");
         }
 
-        const select = { id: true, userId: true, subjectId: true, shortId: true } as const;
+        const select = { id: true, shortId: true, ...errorItemAccessSelect(user.id) } as const;
         const bySeqNo = seqNo !== null
             ? await prisma.errorItem.findUnique({ where: { userId_seqNo: { userId: user.id, seqNo } }, select })
             : null;
         const item = bySeqNo ?? (isShortId(shortId) ? await prisma.errorItem.findUnique({ where: { shortId }, select }) : null);
-        if (!item || item.userId !== user.id) {
+        if (!item || !resolveErrorItemRole(user.id, item)) {
             return notFound("Item not found");
         }
 

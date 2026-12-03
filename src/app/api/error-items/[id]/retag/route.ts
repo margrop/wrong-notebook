@@ -9,6 +9,7 @@ import { previewRetagErrorItem, retagErrorItem } from "@/lib/tags/retag";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { retagSchema } from "@/lib/schemas/error-items";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:retag');
 
@@ -28,8 +29,8 @@ async function handlePost(
     try {
         const parsed = retagSchema.safeParse(await req.json().catch(() => ({})));
         const preview = parsed.success && parsed.data.preview === true;
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: { userId: true, shortId: true, questionText: true } });
-        if (!item || item.userId !== user.id) {
+        const item = await prisma.errorItem.findUnique({ where: { id }, select: { ...errorItemAccessSelect(user.id), shortId: true, questionText: true } });
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
 

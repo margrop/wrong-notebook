@@ -327,8 +327,9 @@ export async function startRetagJob(userId: string, subjectId: string, taskHandl
         return existing;
     }
 
+    // 共享错题本的题可能由成员创建（userId 不同），批量标注按错题本取全部题目
     const items = await prisma.errorItem.findMany({
-        where: { userId, subjectId },
+        where: { subjectId },
         select: { id: true },
         orderBy: { createdAt: 'asc' },
     });
