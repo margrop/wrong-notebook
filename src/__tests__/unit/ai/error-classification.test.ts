@@ -13,6 +13,8 @@ describe('parseErrorCode', () => {
             'AI_AUTH_ERROR',
             'AI_SERVICE_UNAVAILABLE',
             'AI_UNKNOWN_ERROR',
+            'AI_OUTPUT_TRUNCATED',
+            'AI_IMAGE_NOT_SUPPORTED',
         ])('已含 %s 时原样返回', (code) => {
             expect(parseErrorCode(new Error(`something ${code} happened`))).toBe(code);
         });

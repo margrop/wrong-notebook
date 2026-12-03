@@ -46,7 +46,8 @@ async function handlePost(request: Request) {
         // 辅助函数：判断错误是否为配置/连接问题（不应继续文本测试）
         const isConfigError = (errorCode: string) => {
             return ['AI_AUTH_ERROR', 'AI_CONNECTION_FAILED', 'AI_TIMEOUT_ERROR',
-                'AI_QUOTA_EXCEEDED', 'AI_PERMISSION_DENIED', 'AI_SERVICE_UNAVAILABLE'].includes(errorCode);
+                'AI_QUOTA_EXCEEDED', 'AI_PERMISSION_DENIED', 'AI_SERVICE_UNAVAILABLE',
+                'AI_NOT_FOUND'].includes(errorCode);
         };
 
         // 优化策略：先视觉测试，成功则一步完成；失败则根据错误类型决定是否进行文本测试
