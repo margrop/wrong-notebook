@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# PR 上有新提交时取消同一 PR 的旧运行；main 与版本标签不取消也不串行排队
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   publication-check:
     runs-on: ubuntu-latest
@@ -215,14 +220,14 @@ jobs:
           node-version: '24'
           cache: 'npm'
 
-      - name: Cache Next.js build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore Next.js build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ github.workspace }}/.next/e2e-cache
-          key: e2e-nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          path: ${{ github.workspace }}/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
-            e2e-nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
-            e2e-nextjs-${{ runner.os }}-
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nextjs-${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -243,6 +248,7 @@ jobs:
         run: npm run test:e2e
         env:
           CI: true
+          E2E_CACHE_READONLY: '1'
 
       - name: Upload Playwright Report
         if: failure()
