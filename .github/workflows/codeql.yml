@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# 同分支/PR 有新推送时取消旧扫描；每周定时扫描单独一组不取消
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
 jobs:
   analyze:
     runs-on: ubuntu-latest
