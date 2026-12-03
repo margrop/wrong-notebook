@@ -35,12 +35,35 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
         }
 
         const raw = Buffer.from(await req.arrayBuffer());
+        // chunked 请求没有 Content-Length，按实际收到的原始体积再校验一次
+        if (raw.length > MAX_BACKUP_IMPORT_BYTES) {
+            return badRequest(`Request body too large (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
+        }
         const gzipped = raw.length > 1 && raw[0] === 0x1f && raw[1] === 0x8b;
-        const decompressed = gzipped ? gunzipSync(raw) : raw;
+        let decompressed: Buffer;
+        if (gzipped) {
+            try {
+                // 解压时就限制输出，避免高压缩比的小文件在长度校验前撑爆内存
+                decompressed = gunzipSync(raw, { maxOutputLength: MAX_BACKUP_IMPORT_BYTES });
+            } catch (error) {
+                if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE') {
+                    return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
+                }
+                logger.warn({ error, userId: user.id }, 'Invalid gzip backup');
+                return badRequest("Invalid gzip backup file");
+            }
+        } else {
+            decompressed = raw;
+        }
         if (decompressed.length > MAX_BACKUP_IMPORT_BYTES) {
             return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
         }
-        const rawBody: unknown = JSON.parse(decompressed.toString('utf8'));
+        let rawBody: unknown;
+        try {
+            rawBody = JSON.parse(decompressed.toString('utf8'));
+        } catch {
+            return badRequest("Invalid JSON in backup file");
+        }
         const parsed = parseBackupFile(rawBody);
         if (!parsed.success) {
             return badRequest("Invalid import data format");

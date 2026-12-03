@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
@@ -1266,5 +1266,44 @@ describe('跨账号合并导入', () => {
 
         expect(response.status).toBe(400);
         expect(await database.errorItem.count({ where: { userId: 'user-1' } })).toBe(0);
+    });
+});
+
+describe('备份导入体积与格式防护', () => {
+    const importRaw = (body: Uint8Array, contentType = 'application/json') =>
+        IMPORT(new Request('http://localhost/api/import', {
+            method: 'POST',
+            body,
+            headers: { 'Content-Type': contentType },
+        }));
+
+    it('gzip 解压结果超限时在解压阶段返回 400，不等到长度校验', async () => {
+        // 高压缩比的 gzip 炸弹：压缩后很小，解压后超过上限
+        const bomb = gzipSync(Buffer.alloc(MAX_BACKUP_IMPORT_BYTES + 1024));
+        const response = await importRaw(bomb, 'application/gzip');
+
+        expect(response.status).toBe(400);
+        expect((await response.json()).message).toContain('after decompression');
+    }, 30_000);
+
+    it('没有 Content-Length 的 chunked 原始请求体超限时返回 400', async () => {
+        const response = await importRaw(Buffer.alloc(MAX_BACKUP_IMPORT_BYTES + 1));
+
+        expect(response.status).toBe(400);
+        expect((await response.json()).message).toContain('Request body too large');
+    }, 30_000);
+
+    it('损坏的 gzip 返回 400 而非 500', async () => {
+        const response = await importRaw(Buffer.from([0x1f, 0x8b, 0x00, 0x00, 0x00]), 'application/gzip');
+
+        expect(response.status).toBe(400);
+        expect((await response.json()).message).toContain('Invalid gzip');
+    });
+
+    it('非法 JSON 返回 400 而非 500', async () => {
+        const response = await importRaw(Buffer.from('{"user":'));
+
+        expect(response.status).toBe(400);
+        expect((await response.json()).message).toContain('Invalid JSON');
     });
 });
