@@ -19,10 +19,12 @@ interface SubQuestionsCardProps {
     item: ErrorItemDetail;
     /** 保存字段到服务端并合并到页面状态，失败时抛出 */
     saveFields: (fields: Partial<ErrorItemDetail>) => Promise<void>;
+    /** 共享只读成员：隐藏编辑小问入口 */
+    readOnly?: boolean;
 }
 
 /** 多小问题目的分区展示与人工修正：整题题干、原图与来源仍显示在上方题目卡片 */
-export function SubQuestionsCard({ item, saveFields }: SubQuestionsCardProps) {
+export function SubQuestionsCard({ item, saveFields, readOnly = false }: SubQuestionsCardProps) {
     const { t } = useLanguage();
     const questions = parseSubQuestions(item.subQuestions);
     const [editing, setEditing] = useState(false);
@@ -69,7 +71,7 @@ export function SubQuestionsCard({ item, saveFields }: SubQuestionsCardProps) {
                 <CardHeader>
                     <SectionHeader
                         title={<CardTitle>{t.detail.subQuestions.title}</CardTitle>}
-                        actions={!editing && <EditButton onClick={startEditing} ariaLabel={t.detail.subQuestions.edit} />}
+                        actions={!readOnly && !editing && <EditButton onClick={startEditing} ariaLabel={t.detail.subQuestions.edit} />}
                     />
                 </CardHeader>
                 <CardContent className="space-y-5">

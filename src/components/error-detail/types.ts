@@ -10,6 +10,10 @@ export interface ErrorItemDetail {
     id: string;
     /** 服务端最后更新时间；保存时用作并发编辑校验 */
     updatedAt?: string;
+    /** 当前用户对该题所属错题本的角色；无错题本的旧数据按创建者判定 */
+    role?: 'owner' | 'edit' | 'read';
+    /** 是否可修改；只读共享成员为 false */
+    canWrite?: boolean;
     shortId?: string | null;
     seqNo?: number | null;
     questionText: string;

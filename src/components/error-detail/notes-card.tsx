@@ -11,10 +11,12 @@ import { useEditableField } from "./use-editable-field";
 interface NotesCardProps {
     item: ErrorItemDetail;
     onUpdate: UpdateErrorItem;
+    /** 共享只读成员：隐藏编辑入口 */
+    readOnly?: boolean;
 }
 
 /** 我的笔记（纯文本） */
-export function NotesCard({ item, onUpdate }: NotesCardProps) {
+export function NotesCard({ item, onUpdate, readOnly = false }: NotesCardProps) {
     const { t } = useLanguage();
     const field = useEditableField({
         read: () => item.userNotes || "",
@@ -28,7 +30,7 @@ export function NotesCard({ item, onUpdate }: NotesCardProps) {
 
     return (
         <Card>
-            <CardHeader><SectionHeader title={<CardTitle>{t.detail.yourNotes}</CardTitle>} actions={!field.editing && <EditButton onClick={field.start} label={t.detail.editNotes} ariaLabel={`${t.common?.edit || "Edit"} ${t.detail.yourNotes}`} />} /></CardHeader>
+            <CardHeader><SectionHeader title={<CardTitle>{t.detail.yourNotes}</CardTitle>} actions={!readOnly && !field.editing && <EditButton onClick={field.start} label={t.detail.editNotes} ariaLabel={`${t.common?.edit || "Edit"} ${t.detail.yourNotes}`} />} /></CardHeader>
             <CardContent>
                 {field.editing ? (
                     <div className="space-y-3">

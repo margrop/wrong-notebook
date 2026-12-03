@@ -17,10 +17,12 @@ interface WrongAnswerCardProps {
     item: ErrorItemDetail;
     saveFields: (fields: Partial<ErrorItemDetail>) => Promise<void>;
     onEnlarge: (src: string) => void;
+    /** 共享只读成员：隐藏编辑入口 */
+    readOnly?: boolean;
 }
 
 /** 我的答案：作答状态与错误解答原文，填写原文时作答状态自动改为做错了 */
-export function WrongAnswerCard({ item, saveFields, onEnlarge }: WrongAnswerCardProps) {
+export function WrongAnswerCard({ item, saveFields, onEnlarge, readOnly = false }: WrongAnswerCardProps) {
     const { t, language } = useLanguage();
     const [showImage, setShowImage] = useState(false);
     const field = useEditableField({
@@ -31,7 +33,7 @@ export function WrongAnswerCard({ item, saveFields, onEnlarge }: WrongAnswerCard
 
     return (
         <Card>
-            <CardHeader><SectionHeader title={<CardTitle>{t.editor?.wrongAnswerText || "Wrong Answer / Work"}</CardTitle>} actions={!field.editing && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.editor?.wrongAnswerText || "Wrong Answer / Work"}`} />} /></CardHeader>
+            <CardHeader><SectionHeader title={<CardTitle>{t.editor?.wrongAnswerText || "Wrong Answer / Work"}</CardTitle>} actions={!readOnly && !field.editing && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.editor?.wrongAnswerText || "Wrong Answer / Work"}`} />} /></CardHeader>
             <CardContent className="space-y-4">
                 {field.editing ? (
                     <div className="space-y-4">

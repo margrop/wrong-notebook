@@ -27,6 +27,8 @@ interface SvgAnimationExplainerProps {
     hasOtherLanguage?: boolean;
     /** 生成或删除后回调该语言的新动画（删除后为 null） */
     onChange: (language: Language, svgAnimation: string | null) => void;
+    /** 共享只读成员：隐藏生成/重写/删除与语音操作，仅保留播放 */
+    readOnly?: boolean;
 }
 
 /**
@@ -34,7 +36,7 @@ interface SvgAnimationExplainerProps {
  * 未生成时显示生成入口；已生成时可播放/暂停、拖动进度、重新生成和删除（删除需二次确认，只删除当前语言的动画）。
  * 已有动画可单独补写或重写语音讲解稿，画面不变；使用云端语音时可重新生成讲解语音。
  */
-export function SvgAnimationExplainer({ errorItemId, svgAnimation, hasOtherLanguage, onChange }: SvgAnimationExplainerProps) {
+export function SvgAnimationExplainer({ errorItemId, svgAnimation, hasOtherLanguage, onChange, readOnly = false }: SvgAnimationExplainerProps) {
     const { t, language } = useLanguage();
     const [generating, setGenerating] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -150,10 +152,12 @@ export function SvgAnimationExplainer({ errorItemId, svgAnimation, hasOtherLangu
                         <Clapperboard className="h-4 w-4" />
                         <span>{t.svgAnimation.title}</span>
                     </div>
-                    <Button variant="outline" size="sm" onClick={handleGenerate} disabled={generating || !!generateRunning}>
-                        {generating || !!generateRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Clapperboard className="mr-2 h-4 w-4" />}
-                        {generating || !!generateRunning ? t.svgAnimation.generating : t.svgAnimation.generate}
-                    </Button>
+                    {!readOnly && (
+                        <Button variant="outline" size="sm" onClick={handleGenerate} disabled={generating || !!generateRunning}>
+                            {generating || !!generateRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Clapperboard className="mr-2 h-4 w-4" />}
+                            {generating || !!generateRunning ? t.svgAnimation.generating : t.svgAnimation.generate}
+                        </Button>
+                    )}
                 </div>
                 {error && <p className="text-xs text-destructive mt-2">{error}</p>}
                 <p className="text-xs text-muted-foreground mt-2">{hasOtherLanguage ? t.svgAnimation.otherLanguageAvailable : t.svgAnimation.hint}</p>
@@ -169,28 +173,30 @@ export function SvgAnimationExplainer({ errorItemId, svgAnimation, hasOtherLangu
                     <span className="text-xs font-medium text-muted-foreground">{t.svgAnimation.title}</span>
                     {busy && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
                 </div>
-                <div className="flex flex-wrap items-center gap-1">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 px-2 text-xs gap-1"
-                        onClick={handleNarration}
-                        disabled={busy}
-                        title={t.svgAnimation.narrationHint}
-                    >
-                        {narrating || !!narrationRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <AudioLines className="h-3.5 w-3.5" />}
-                        <span>{narrating || !!narrationRunning ? t.svgAnimation.narrationGenerating : hasNarration ? t.svgAnimation.narrationRegenerate : t.svgAnimation.narrationGenerate}</span>
-                    </Button>
-                    <RegenerateVoiceButton svg={svgAnimation} errorItemId={errorItemId} disabled={busy} onBusyChange={setVoicing} />
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={handleGenerate} disabled={busy}>
-                        {generating || !!generateRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                        <span>{generating || !!generateRunning ? t.svgAnimation.generating : t.svgAnimation.regenerate}</span>
-                    </Button>
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive" onClick={handleDelete} disabled={busy}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>{t.svgAnimation.delete}</span>
-                    </Button>
-                </div>
+                {!readOnly && (
+                    <div className="flex flex-wrap items-center gap-1">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1"
+                            onClick={handleNarration}
+                            disabled={busy}
+                            title={t.svgAnimation.narrationHint}
+                        >
+                            {narrating || !!narrationRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <AudioLines className="h-3.5 w-3.5" />}
+                            <span>{narrating || !!narrationRunning ? t.svgAnimation.narrationGenerating : hasNarration ? t.svgAnimation.narrationRegenerate : t.svgAnimation.narrationGenerate}</span>
+                        </Button>
+                        <RegenerateVoiceButton svg={svgAnimation} errorItemId={errorItemId} disabled={busy} onBusyChange={setVoicing} />
+                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={handleGenerate} disabled={busy}>
+                            {generating || !!generateRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                            <span>{generating || !!generateRunning ? t.svgAnimation.generating : t.svgAnimation.regenerate}</span>
+                        </Button>
+                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive" onClick={handleDelete} disabled={busy}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>{t.svgAnimation.delete}</span>
+                        </Button>
+                    </div>
+                )}
             </div>
             {error && <p className="px-3 pt-2 text-xs text-destructive">{error}</p>}
             <div className="p-2 sm:p-3">

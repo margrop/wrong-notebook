@@ -19,6 +19,8 @@ interface QuestionMetadataProps {
     item: ErrorItemDetail;
     /** 保存后重新加载错题（错题本名称等需要从服务端取） */
     onChanged: () => Promise<void> | void;
+    /** 共享只读成员：隐藏编辑入口 */
+    readOnly?: boolean;
 }
 
 interface MetadataForm {
@@ -30,7 +32,7 @@ interface MetadataForm {
 }
 
 /** 题目信息：所属错题本、题型、年级学期、卷别 */
-export function QuestionMetadata({ item, onChanged }: QuestionMetadataProps) {
+export function QuestionMetadata({ item, onChanged, readOnly = false }: QuestionMetadataProps) {
     const { t, language } = useLanguage();
     const notSet = t.common?.notSet || "Not set";
     const { groups } = usePaperGroups();
@@ -79,7 +81,7 @@ export function QuestionMetadata({ item, onChanged }: QuestionMetadataProps) {
         <div className="space-y-2 pt-4 border-t">
             <SectionHeader
                 title={<h4 className="text-sm font-semibold">{t.detail?.questionInfo || "Question Info"}</h4>}
-                actions={!field.editing && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.detail?.questionInfo || "Question Info"}`} />}
+                actions={!readOnly && !field.editing && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.detail?.questionInfo || "Question Info"}`} />}
             />
             {field.editing ? (
                 <div className="space-y-3">

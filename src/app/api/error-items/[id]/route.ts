@@ -36,12 +36,13 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
             return notFound("Item not found");
         }
 
-        // 所有者或共享成员可读；只读成员也可查看
-        if (!(await getErrorItemRole(user.id, id))) {
+        // 所有者或共享成员可读；只读成员也可查看。附带角色供前端隐藏写操作入口
+        const role = await getErrorItemRole(user.id, id);
+        if (!role) {
             return forbidden("Not authorized to access this item");
         }
 
-        return NextResponse.json(errorItem);
+        return NextResponse.json({ ...errorItem, role, canWrite: canWriteNotebook(role) });
     } catch (error) {
         logger.error({ error }, 'Error fetching item');
         return internalError("Failed to fetch error item");

@@ -162,6 +162,9 @@ export default function ErrorDetailPage() {
     if (loading) return <PageLoading label={t.common.loading} />;
     if (!item) return <EmptyState icon={FileQuestion} title={t.detail.notFound || "Item not found"} className="m-4 md:m-8" />;
 
+    // 只读共享成员可查看与练习，但不能修改题目内容或生成/删除配图与动画
+    const readOnly = item.canWrite === false;
+
     return (
         <main className="min-h-screen">
             <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 md:px-8 md:py-8">
@@ -175,11 +178,11 @@ export default function ErrorDetailPage() {
                         </Link>
                         <h1 className="text-2xl font-bold tracking-tight">{t.detail.title}</h1>
                         <ShortIdBadge shortId={item.shortId} seqNo={item.seqNo} />
-                        <DifficultyStars size="md" value={item.difficultyStars} onChange={handleDifficultyChange} disabled={savingDifficulty} />
+                        <DifficultyStars size="md" value={item.difficultyStars} onChange={handleDifficultyChange} disabled={savingDifficulty || readOnly} />
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                        <FixLatexButton errorItemId={item.id} fields={item} onDone={updateItem} onReload={reload} />
+                        {!readOnly && <FixLatexButton errorItemId={item.id} fields={item} onDone={updateItem} onReload={reload} />}
                         <Link href={`/practice?id=${item.id}`}>
                             <Button variant="outline" size="sm">
                                 <RefreshCw className="mr-2 h-4 w-4" />
@@ -187,18 +190,20 @@ export default function ErrorDetailPage() {
                             </Button>
                         </Link>
                         {masteryStatus && <MasteryStatusBadge status={masteryStatus} className="h-8 self-center px-3" />}
-                        <Button variant="ghost" size="sm" onClick={deleteItem} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            {t.detail.delete || "Delete"}
-                        </Button>
+                        {!readOnly && (
+                            <Button variant="ghost" size="sm" onClick={deleteItem} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                {t.detail.delete || "Delete"}
+                            </Button>
+                        )}
                     </div>
                 </div>
 
                 {/* 桌面双列：左侧题目与作答，右侧解析与错因，题目和解析同屏可见；移动端按自然阅读顺序堆叠 */}
                 <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
                     <div className="space-y-6">
-                        <QuestionCard item={item} educationStage={educationStage} saveFields={saveFields} onUpdate={updateItem} reload={reload} onEnlarge={setViewerImageUrl} />
-                        <SubQuestionsCard item={item} saveFields={saveFields} />
+                        <QuestionCard item={item} educationStage={educationStage} saveFields={saveFields} onUpdate={updateItem} reload={reload} onEnlarge={setViewerImageUrl} readOnly={readOnly} />
+                        <SubQuestionsCard item={item} saveFields={saveFields} readOnly={readOnly} />
 
                         <MarkdownFieldCard
                             title={t.detail.correctAnswer}
@@ -210,6 +215,7 @@ export default function ErrorDetailPage() {
                             cardClassName="border-primary/20"
                             titleClassName="text-primary"
                             contentClassName="font-semibold"
+                            readOnly={readOnly}
                             headerActions={<RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />}
                         >
                             {item.referenceImageUrl && (
@@ -218,7 +224,7 @@ export default function ErrorDetailPage() {
                                 </div>
                             )}
                         </MarkdownFieldCard>
-                        <WrongAnswerCard item={item} saveFields={saveFields} onEnlarge={setViewerImageUrl} />
+                        <WrongAnswerCard item={item} saveFields={saveFields} onEnlarge={setViewerImageUrl} readOnly={readOnly} />
                     </div>
 
                     <div className="space-y-6">
@@ -229,6 +235,7 @@ export default function ErrorDetailPage() {
                             logLabel="analysis"
                             rows={12}
                             placeholder="Enter analysis..."
+                            readOnly={readOnly}
                             headerActions={<GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />}
                         >
                             {item.analysisFigureSvg && (
@@ -245,6 +252,7 @@ export default function ErrorDetailPage() {
                             rows={8}
                             editorLabel={t.editor?.mistakeAnalysis || "Mistake Cause Analysis"}
                             emptyText={t.detail?.noMistakeAnalysis || "No mistake analysis yet."}
+                            readOnly={readOnly}
                         />
                         <MasteryPanel errorItemId={item.id} subQuestions={item.subQuestions} onMasteryStatusChange={setMasteryStatus} />
                     </div>
@@ -259,12 +267,13 @@ export default function ErrorDetailPage() {
                             svgAnimation={language === 'en' ? item.svgAnimationEn : item.svgAnimation}
                             hasOtherLanguage={!!(language === 'en' ? item.svgAnimation : item.svgAnimationEn)}
                             onChange={handleSvgAnimationChange}
+                            readOnly={readOnly}
                         />
                     )}
 
-                    {geogebraEnabled && <GeogebraSection errorItemId={item.id} commands={item.geogebraCommands} onUpdate={updateItem} />}
+                    {geogebraEnabled && <GeogebraSection errorItemId={item.id} commands={item.geogebraCommands} onUpdate={updateItem} readOnly={readOnly} />}
 
-                    <NotesCard item={item} onUpdate={updateItem} />
+                    <NotesCard item={item} onUpdate={updateItem} readOnly={readOnly} />
                 </div>
             </div>
 
