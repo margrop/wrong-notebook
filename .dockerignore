@@ -1,7 +1,7 @@
-# Docker 构建时排除的文件
-Dockerfile
+# Docker 构建时排除的文件（保留 Dockerfile 与 docker-compose.yml 供 ci 阶段单元测试校验）
 .dockerignore
 docker-compose*.yml
+!docker-compose.yml
 
 #依赖和构建产物
 node_modules
@@ -13,9 +13,13 @@ dist-scripts
 data
 certs
 
-# 安装包构建配置与产物（保留单元测试所需的 packaging/runtime、群晖/威联通套件定义、NAS 容器控制脚本与安卓 bridge）
+# 安装包构建配置与产物（保留单元测试所需的 packaging/runtime、desktop、fnos、群晖/威联通套件定义、NAS 容器控制脚本与安卓 bridge）
 packaging/*
 !packaging/runtime
+!packaging/desktop
+packaging/desktop/node_modules
+packaging/desktop/dist
+!packaging/fnos
 !packaging/synology
 !packaging/qnap
 !packaging/docker
