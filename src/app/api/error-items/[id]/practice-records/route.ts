@@ -43,6 +43,8 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
                         mistakeAnalysis: true,
                         originalImageUrl: true,
                         figureSvg: true,
+                        subResults: true,
+                        score: true,
                         createdAt: true,
                         examQuestion: { select: { paperId: true, order: true, paper: { select: { title: true } } } },
                     },

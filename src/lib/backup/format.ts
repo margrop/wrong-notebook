@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 27;
+export const BACKUP_VERSION = 28;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -205,6 +205,10 @@ export interface BackupPracticeRecord {
     examQuestionId?: string | null;
     /** 独立生成题 ID；第 16 版起导出 */
     practiceQuestionId?: string | null;
+    /** 逐小问结果 JSON；第 28 版起导出，旧版缺省为整题记录 */
+    subResults?: string | null;
+    /** 本次作答的整题得分（各小问得分之和）；第 28 版起导出，旧版缺省为 null */
+    score?: number | null;
     createdAt: string | Date;
 }
 

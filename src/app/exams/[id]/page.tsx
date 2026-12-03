@@ -14,13 +14,15 @@ import { PageLoading } from "@/components/ui/page-loading";
 import { ExamFigureScaleBar } from "@/components/exam/exam-figure-scale-bar";
 import { ExamStatusBadge } from "@/components/exam/exam-status-badge";
 import { ExamDetailQuestions } from "./exam-detail-questions";
+import { createSubQuestionResultDraft, draftToSubResultsPayload } from "@/components/sub-question-result-editor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
-import type { ExamPaperDetail, PracticeResult } from "@/types/api";
+import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
+import type { ExamPaperDetail } from "@/types/api";
 import { confirmDialog, toast } from "@/lib/feedback";
 
 const POLL_INTERVAL_MS = 3000;
@@ -34,8 +36,8 @@ export default function ExamDetailPage() {
     const [paper, setPaper] = useState<ExamPaperDetail | null>(null);
     usePageTitle(t.exam.title, paper?.title);
     const [notFound, setNotFound] = useState(false);
-    // 录入模式下各题的待保存结果；null 表示未在录入
-    const [draft, setDraft] = useState<Record<string, PracticeResult | null> | null>(null);
+    // 录入模式下各题的待保存结果；null 表示未在录入。多小问题目保存逐问草稿
+    const [draft, setDraft] = useState<Record<string, ExamResultDraft> | null>(null);
     const [takenAt, setTakenAt] = useState(formatDateTime(new Date(), "yyyy-MM-dd", timeZone));
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
@@ -75,7 +77,15 @@ export default function ExamDetailPage() {
     const recordable = paper.questions.filter((question) => question.status === "ready" && question.errorItemId);
     const figureQuestions = paper.questions.filter((question) => question.status === "ready" && Boolean(question.figureSvg || question.figureImage));
 
-    const selectedCount = draft ? recordable.filter((question) => draft[question.id]).length : 0;
+    const isDraftSelected = (question: typeof recordable[number]) => {
+        const entry = draft?.[question.id];
+        if (!entry) return false;
+        if ((question.subQuestions?.length ?? 0) > 0) {
+            return draftToSubResultsPayload(entry.subResults ?? createSubQuestionResultDraft(question.subQuestions ?? [])) !== null;
+        }
+        return Boolean(entry.result);
+    };
+    const selectedCount = draft ? recordable.filter(isDraftSelected).length : 0;
 
     // 每次录入都是新的一次作答，从空白开始
     const startRecording = () => {
@@ -92,8 +102,17 @@ export default function ExamDetailPage() {
             await apiClient.post(`/api/exams/${paper.id}/results`, {
                 takenAt: answeredDateToISOString(takenAt, timeZone),
                 results: recordable
-                    .filter((question) => draft[question.id])
-                    .map((question) => ({ questionId: question.id, result: draft[question.id] })),
+                    .filter(isDraftSelected)
+                    .map((question) => {
+                        const entry = draft[question.id];
+                        if ((question.subQuestions?.length ?? 0) > 0) {
+                            return {
+                                questionId: question.id,
+                                subResults: draftToSubResultsPayload(entry.subResults ?? createSubQuestionResultDraft(question.subQuestions ?? [])),
+                            };
+                        }
+                        return { questionId: question.id, result: entry.result ?? null };
+                    }),
             });
             setDraft(null);
             setMessage(t.exam.resultsSaved);
@@ -268,7 +287,8 @@ export default function ExamDetailPage() {
                     groupByType={paper.groupByType}
                     questions={paper.questions}
                     draft={draft}
-                    onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: result } : prev))}
+                    onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))}
+                    onSubResultChange={(questionId, value: SubQuestionResultDraft[]) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], subResults: value } } : prev))}
                     onDeleteAttempt={deleteAttempt}
                     onRegenerated={load}
                     uniformPreview={uniformPreview}

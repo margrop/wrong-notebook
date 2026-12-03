@@ -455,6 +455,53 @@ describe('/api/exams', () => {
         }));
     });
 
+    it('GET 详情返回题目小问边界与历次逐问结果', async () => {
+        mocks.examPaper.findUnique.mockResolvedValue({
+            id: 'p1',
+            userId: 'user-1',
+            status: 'ready',
+            mode: 'original',
+            groupByType: false,
+            questions: [{
+                id: 'q1',
+                order: 0,
+                sourceShortId: 'AbC234',
+                questionText: '整题',
+                answerText: '整题答案',
+                figureScale: 100,
+                figureAlign: 'center',
+                score: 5,
+                errorItem: {
+                    id: 'ei1', shortId: 'AbC234', seqNo: 42, questionType: null,
+                    subQuestions: JSON.stringify([
+                        { index: 1, stem: '求 x', answer: 'x=1' },
+                        { index: 2, stem: '求 y', answer: 'y=2' },
+                    ]),
+                    subject: { name: '数学' },
+                },
+                practiceRecords: [{
+                    id: 'a1', result: 'wrong', createdAt: '2026-10-18T04:00:00.000Z',
+                    subResults: JSON.stringify([
+                        { index: 1, result: 'correct', score: 2, wrongAnswerText: null, mistakeAnalysis: null },
+                        { index: 2, result: 'wrong', score: 1, wrongAnswerText: null, mistakeAnalysis: '符号写反' },
+                    ]),
+                    score: 3,
+                }],
+            }],
+        });
+
+        const response = await DETAIL(new Request('http://localhost'), params('p1'));
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.questions[0].subQuestions).toEqual([
+            { index: 1, stem: '求 x', answer: 'x=1' },
+            { index: 2, stem: '求 y', answer: 'y=2' },
+        ]);
+        expect(data.questions[0].attempts[0]).toMatchObject({ result: 'wrong', score: 3 });
+        expect(data.questions[0].attempts[0].subResults).toContain('"index":2');
+    });
+
     it('DELETE 只删除自己的试卷', async () => {
         mocks.examPaper.findUnique.mockResolvedValue({ userId: 'user-1' });
 
@@ -779,6 +826,97 @@ describe('/api/exams', () => {
             expect(mocks.tx.practiceRecord.delete).not.toHaveBeenCalled();
             expect(mocks.tx.examPaper.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { resultsRecordedAt: expect.any(Date) } });
             expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith(['e1', 'e2']);
+        });
+
+        it('原题直出按已保存的小问逐问记录，整题结果与得分汇总', async () => {
+            const subPaper = {
+                ...paper,
+                mode: 'original',
+                questions: [{
+                    id: 'q1', errorItemId: 'e1', questionText: '整题', answerText: '整题答案', analysis: '整题解析', figureSvg: null,
+                    errorItem: {
+                        subQuestions: JSON.stringify([
+                            { index: 1, stem: '求 x', answer: 'x=1' },
+                            { index: 2, stem: '求 y', answer: 'y=2' },
+                        ]),
+                        subject: { name: '数学' },
+                    },
+                }],
+            };
+            mocks.examPaper.findUnique.mockResolvedValue(subPaper);
+
+            const response = await RESULTS(json('http://localhost', 'POST', {
+                takenAt: '2026-10-18T04:00:00.000Z',
+                results: [{
+                    questionId: 'q1',
+                    subResults: [
+                        { index: 1, result: 'correct', score: 2 },
+                        { index: 2, result: 'wrong', score: 1, mistakeAnalysis: '符号写反' },
+                    ],
+                }],
+            }), params('p1'));
+
+            expect(response.status).toBe(200);
+            const data = mocks.tx.practiceRecord.create.mock.calls[0][0].data;
+            expect(data).toMatchObject({ result: 'wrong', isCorrect: false, score: 3, source: 'exam' });
+            expect(JSON.parse(data.subResults)).toEqual([
+                { index: 1, result: 'correct', score: 2, wrongAnswerText: null, mistakeAnalysis: null },
+                { index: 2, result: 'wrong', score: 1, wrongAnswerText: null, mistakeAnalysis: '符号写反' },
+            ]);
+            expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith(['e1']);
+        });
+
+        it('逐问结果与题目小问边界不一致时返回 400', async () => {
+            const subPaper = {
+                ...paper,
+                mode: 'original',
+                questions: [{
+                    id: 'q1', errorItemId: 'e1', questionText: '整题', answerText: '整题答案', analysis: '整题解析', figureSvg: null,
+                    errorItem: {
+                        subQuestions: JSON.stringify([
+                            { index: 1, stem: '求 x', answer: 'x=1' },
+                            { index: 2, stem: '求 y', answer: 'y=2' },
+                        ]),
+                        subject: { name: '数学' },
+                    },
+                }],
+            };
+            mocks.examPaper.findUnique.mockResolvedValue(subPaper);
+
+            const response = await RESULTS(json('http://localhost', 'POST', {
+                results: [{ questionId: 'q1', subResults: [{ index: 1, result: 'correct' }] }],
+            }), params('p1'));
+
+            expect(response.status).toBe(400);
+            expect(mocks.tx.practiceRecord.create).not.toHaveBeenCalled();
+        });
+
+        it('举一反三题目按生成文字拆分小问后逐问记录', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue({
+                ...paper,
+                mode: 'generate',
+                questions: [{
+                    id: 'q1', errorItemId: 'e1',
+                    questionText: '（1）求 x 的值\n（2）求 y 的值',
+                    answerText: '（1）x = 1\n（2）y = 2',
+                    analysis: '解析', figureSvg: null, errorItem: { subQuestions: null, subject: { name: '数学' } },
+                }],
+            });
+
+            const response = await RESULTS(json('http://localhost', 'POST', {
+                results: [{
+                    questionId: 'q1',
+                    subResults: [
+                        { index: 1, result: 'correct' },
+                        { index: 2, result: 'not_attempted' },
+                    ],
+                }],
+            }), params('p1'));
+
+            expect(response.status).toBe(200);
+            const data = mocks.tx.practiceRecord.create.mock.calls[0][0].data;
+            expect(data).toMatchObject({ result: 'wrong', isCorrect: false });
+            expect(JSON.parse(data.subResults).map((item: { result: string }) => item.result)).toEqual(['correct', 'not_attempted']);
         });
 
         it('同一题再次录入会追加新记录', async () => {

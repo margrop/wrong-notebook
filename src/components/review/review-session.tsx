@@ -7,12 +7,18 @@ import { QuestionFigure } from "@/components/question-figure";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { SubQuestionResultEditor, createSubQuestionResultDraft, draftToSubResultsPayload } from "@/components/sub-question-result-editor";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/lib/constants/pagination";
 import { toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { parseSubQuestions } from "@/lib/question/sub-questions";
+import type { SubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import type { DueReviewItem, PaginatedResponse, PracticeResult } from "@/types/api";
+
+/** 逐小问 AI 判题的超时时间，与练习判题一致 */
+const REVIEW_AI_TIMEOUT = 180000;
 
 interface ReviewSessionProps {
     /** 结束顺序复习并回到列表 */
@@ -24,7 +30,7 @@ interface ReviewSessionProps {
  * 做对直接标记为已掌握；做错要求填写错因，随作答记录保存。
  */
 export function ReviewSession({ onClose }: ReviewSessionProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [items, setItems] = useState<DueReviewItem[] | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -35,6 +41,8 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [completed, setCompleted] = useState(false);
+    // 多小问题目的逐问结果草稿；单问题目保持整题按钮
+    const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
     // 顺序模式读取全部到期错题，跨分页保持最早到期的在前
     const load = useCallback(async () => {
@@ -70,12 +78,40 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
         setWrongMode(false);
         setReason("");
         setSaveError(null);
+        setSubDraft([]);
     };
 
     const goNext = (currentIndex: number) => {
         resetQuestion();
         if (!items || currentIndex + 1 >= items.length) setCompleted(true);
         else setIndex(currentIndex + 1);
+    };
+
+    /** 多小问题目：逐问标记后整题结果由服务端汇总，错因随各问结果保存 */
+    const recordSubResults = async () => {
+        const item = items?.[index];
+        if (!item) return;
+        const payload = draftToSubResultsPayload(subDraft);
+        if (!payload) {
+            setSaveError(t.subQuestionResults.needAll);
+            return;
+        }
+        setSaving(true);
+        setSaveError(null);
+        try {
+            await apiClient.post("/api/practice/record", {
+                errorItemId: item.id,
+                source: "review",
+                subResults: payload,
+            });
+            toast.success(t.review.sessionResultSaved);
+            goNext(index);
+        } catch (error) {
+            frontendLogger.error('[ReviewSession]', 'Failed to save review sub results', { error });
+            setSaveError(t.review.sessionSaveFailed);
+        } finally {
+            setSaving(false);
+        }
     };
 
     const record = async (result: PracticeResult, mistakeAnalysis?: string) => {
@@ -133,6 +169,7 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
     }
 
     const item = items[index];
+    const subQuestions = parseSubQuestions(item.subQuestions);
     const progress = t.review.sessionProgress
         .replace("{current}", String(index + 1))
         .replace("{total}", String(items.length));
@@ -180,46 +217,74 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
                                 <MarkdownRenderer content={item.analysis} />
                             </div>
                         )}
-                        <div className="flex flex-col justify-center gap-2 sm:flex-row">
-                            <Button
-                                onClick={() => void record("correct")}
-                                disabled={saving}
-                                className="bg-green-600 hover:bg-green-700"
-                            >
-                                <CheckCircle className="mr-2 h-4 w-4" />
-                                {t.review.sessionCorrect}
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => setWrongMode(true)}
-                                disabled={saving}
-                                className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
-                            >
-                                <XCircle className="mr-2 h-4 w-4" />
-                                {t.review.sessionWrong}
-                            </Button>
-                        </div>
-                        {wrongMode && (
-                            <div className="space-y-2 rounded-md border bg-muted/20 p-3">
-                                <label htmlFor="review-wrong-reason" className="text-sm font-medium">
-                                    {t.review.sessionReason}
-                                </label>
-                                <Textarea
-                                    id="review-wrong-reason"
-                                    value={reason}
-                                    onChange={(event) => setReason(event.target.value)}
-                                    placeholder={t.review.sessionReasonPlaceholder}
-                                    rows={3}
+                        {subQuestions.length > 0 ? (
+                            <div className="space-y-3">
+                                <SubQuestionResultEditor
+                                    questions={subQuestions}
+                                    value={subDraft.length > 0 ? subDraft : createSubQuestionResultDraft(subQuestions)}
+                                    onChange={setSubDraft}
                                     disabled={saving}
+                                    onGradeSub={async (subQuestionIndex, userAnswer) => {
+                                        const graded = await apiClient.post<{ correct: boolean; reason: string }>("/api/practice/grade", {
+                                            errorItemId: item.id,
+                                            subQuestionIndex,
+                                            userAnswer,
+                                            language,
+                                        }, { timeout: REVIEW_AI_TIMEOUT, recoverable: true });
+                                        return graded;
+                                    }}
                                 />
-                                <Button
-                                    onClick={() => void record("wrong", reason.trim())}
-                                    disabled={saving || !reason.trim()}
-                                >
-                                    {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                    {t.review.sessionSaveWrong}
-                                </Button>
+                                <div className="flex justify-end">
+                                    <Button onClick={() => void recordSubResults()} disabled={saving}>
+                                        {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        {t.review.sessionSaveSubResults}
+                                    </Button>
+                                </div>
                             </div>
+                        ) : (
+                            <>
+                                <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                                    <Button
+                                        onClick={() => void record("correct")}
+                                        disabled={saving}
+                                        className="bg-green-600 hover:bg-green-700"
+                                    >
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {t.review.sessionCorrect}
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setWrongMode(true)}
+                                        disabled={saving}
+                                        className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+                                    >
+                                        <XCircle className="mr-2 h-4 w-4" />
+                                        {t.review.sessionWrong}
+                                    </Button>
+                                </div>
+                                {wrongMode && (
+                                    <div className="space-y-2 rounded-md border bg-muted/20 p-3">
+                                        <label htmlFor="review-wrong-reason" className="text-sm font-medium">
+                                            {t.review.sessionReason}
+                                        </label>
+                                        <Textarea
+                                            id="review-wrong-reason"
+                                            value={reason}
+                                            onChange={(event) => setReason(event.target.value)}
+                                            placeholder={t.review.sessionReasonPlaceholder}
+                                            rows={3}
+                                            disabled={saving}
+                                        />
+                                        <Button
+                                            onClick={() => void record("wrong", reason.trim())}
+                                            disabled={saving || !reason.trim()}
+                                        >
+                                            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                            {t.review.sessionSaveWrong}
+                                        </Button>
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 )}

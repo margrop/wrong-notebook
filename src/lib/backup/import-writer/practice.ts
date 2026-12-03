@@ -36,6 +36,8 @@ export async function importPracticeRecords(ctx: ImportContext): Promise<void> {
                     figureSvg: sanitizeFigureSvg(raw.figureSvg),
                     source: record.source,
                     examQuestionId,
+                    ...(record.subResults ? { subResults: record.subResults } : {}),
+                    ...(record.score !== null ? { score: record.score } : {}),
                 } : {}),
                 createdAt: record.createdAt,
             },

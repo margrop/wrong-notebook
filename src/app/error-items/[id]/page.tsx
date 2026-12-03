@@ -246,7 +246,7 @@ export default function ErrorDetailPage() {
                             editorLabel={t.editor?.mistakeAnalysis || "Mistake Cause Analysis"}
                             emptyText={t.detail?.noMistakeAnalysis || "No mistake analysis yet."}
                         />
-                        <MasteryPanel errorItemId={item.id} onMasteryStatusChange={setMasteryStatus} />
+                        <MasteryPanel errorItemId={item.id} subQuestions={item.subQuestions} onMasteryStatusChange={setMasteryStatus} />
                     </div>
                 </div>
 

@@ -12,6 +12,8 @@ import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-typ
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, normalizeFigureSource } from "@/lib/figure-scale";
 import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
 import { BANK_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
+import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
+import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
 import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
@@ -635,7 +637,12 @@ async function refreshPaperStatus(paperId: string): Promise<void> {
 
 export interface ExamResultInput {
     questionId: string;
-    result: 'correct' | 'wrong' | 'not_attempted' | null;
+    /** 整题结果；提供逐小问结果时由服务端汇总 */
+    result?: 'correct' | 'wrong' | 'not_attempted' | null;
+    /** 逐小问结果：index/result/score/wrongAnswerText/mistakeAnalysis */
+    subResults?: unknown[];
+    /** 本次作答的整题得分；有小问结果时以各小问得分之和为准 */
+    score?: number;
 }
 
 /**
@@ -657,7 +664,7 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
                     answerText: true,
                     analysis: true,
                     figureSvg: true,
-                    errorItem: { select: { subject: { select: { name: true } } } },
+                    errorItem: { select: { subQuestions: true, subject: { select: { name: true } } } },
                 },
             },
         },
@@ -673,10 +680,29 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
     const affected = new Set<string>();
 
     await prisma.$transaction(async (tx) => {
-        for (const { questionId, result } of results) {
+        for (const { questionId, result, subResults: rawSubResults, score } of results) {
             const question = questionMap.get(questionId);
             // 原题已删除的题目无法计入举一反三记录
-            if (!question?.errorItemId || result === null) continue;
+            if (!question?.errorItemId) continue;
+
+            let effectiveResult = result ?? null;
+            let effectiveScore = score ?? null;
+            let serializedSubResults: string | null = null;
+            if (rawSubResults && rawSubResults.length > 0) {
+                // 原题直出模式沿用错题已保存的小问（含人工修正的边界），举一反三题按题目文字拆分
+                const subQuestions = paper.mode === 'original'
+                    ? parseSubQuestions(question.errorItem?.subQuestions)
+                    : splitSubQuestions(question.questionText, question.answerText);
+                if (subQuestions.length === 0) throw new Error('SUB_RESULTS_INVALID');
+                const normalized = normalizeSubResults(rawSubResults, subQuestions);
+                if (missingSubQuestionIndexes(normalized, subQuestions).length > 0) throw new Error('SUB_RESULTS_INVALID');
+                const derived = deriveSubResultOutcome(normalized);
+                effectiveResult = derived.result;
+                effectiveScore = derived.score;
+                serializedSubResults = serializeSubResults(normalized);
+            }
+            // 未选择整题结果且无小问结果时跳过
+            if (effectiveResult === null) continue;
 
             await tx.practiceRecord.create({
                 data: {
@@ -684,8 +710,8 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
                     errorItemId: question.errorItemId,
                     examQuestionId: question.id,
                     source: 'exam',
-                    result,
-                    isCorrect: result === 'correct',
+                    result: effectiveResult,
+                    isCorrect: effectiveResult === 'correct',
                     createdAt: takenAt,
                     difficulty: recordDifficulty,
                     subject: question.errorItem?.subject?.name ?? null,
@@ -693,6 +719,8 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
                     answerText: question.answerText,
                     analysis: question.analysis,
                     figureSvg: question.figureSvg,
+                    ...(serializedSubResults ? { subResults: serializedSubResults } : {}),
+                    ...(effectiveScore !== null ? { score: effectiveScore } : {}),
                 },
             });
             affected.add(question.errorItemId);
