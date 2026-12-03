@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
 
 const PREFERRED_PORT = 39300;
 const HOST = '127.0.0.1';
@@ -137,16 +138,17 @@ function createWindow() {
     });
     win.once('ready-to-show', () => win.show());
     win.on('closed', () => { win = null; });
-    // 站内链接留在窗口内，其他链接交给系统浏览器
+    // 站内链接留在窗口内，其他 http/https 链接交给系统浏览器；其余协议（file、smb、javascript 等）静默拦截
     win.webContents.setWindowOpenHandler(({ url }) => {
-        if (baseUrl && url.startsWith(baseUrl)) return { action: 'allow' };
-        shell.openExternal(url);
+        if (isSameOrigin(url, baseUrl)) return { action: 'allow' };
+        if (isSafeExternalUrl(url)) shell.openExternal(url);
         return { action: 'deny' };
     });
     win.webContents.on('will-navigate', (event, url) => {
-        if (url.startsWith('data:') || (baseUrl && url.startsWith(baseUrl))) return;
+        // data: 只用于服务就绪前的加载过渡页；启动地址确定后不再放行
+        if (isSameOrigin(url, baseUrl) || (!baseUrl && url.startsWith('data:'))) return;
         event.preventDefault();
-        shell.openExternal(url);
+        if (isSafeExternalUrl(url)) shell.openExternal(url);
     });
     if (baseUrl) win.loadURL(baseUrl);
     else win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(LOADING_HTML)}`);
