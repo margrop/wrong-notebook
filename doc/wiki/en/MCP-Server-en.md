@@ -33,6 +33,14 @@ Either request header works:
 
 The key is compared in constant time. A wrong key or a missing/disabled account returns `401`. The key travels in request headers, so use HTTPS across networks and keep it out of logs.
 
+## Rate limiting
+
+Limits are kept in process memory per client IP (the first address in `cf-connecting-ip`, `x-real-ip` or `x-forwarded-for`) and reset on restart:
+
+- At most 120 requests per minute per IP; beyond that the endpoint returns HTTP `429` with JSON-RPC error code `-32000` and a `Retry-After` header in seconds. The limit leaves room for an external agent polling background tasks.
+- After 20 failed authentication attempts from one IP within 15 minutes, that IP is locked; during the lock even a correct key returns `429` (code `-32001`) until the window expires. A successful authentication clears the failure count for that IP, so occasional wrong keys do not accumulate into a lock.
+- When no client IP can be read (a direct connection without a reverse proxy), IP limits are skipped so callers do not share one counter.
+
 ## Client setup
 
 Claude Code:

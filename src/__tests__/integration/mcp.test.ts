@@ -54,6 +54,7 @@ import { POST as MCP_POST, GET as MCP_GET } from '@/app/api/mcp/route';
 import { createErrorResponse } from '@/lib/api-errors';
 import { resetBackgroundTasksForTest } from '@/lib/background-tasks';
 import { waitForImportTaskForTest } from '@/lib/import/import-tasks';
+import { mcpAuthFailureIpLimiter, mcpIpLimiter } from '@/lib/rate-limit';
 
 let database: PrismaClient;
 let directory: string;
@@ -219,6 +220,61 @@ describe('MCP 服务', () => {
             { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
         ));
         expect(response.status).toBe(503);
+    });
+
+    it('同一 IP 连续鉴权失败 20 次后返回 429 与 Retry-After', async () => {
+        const ip = '203.0.113.20';
+        mcpAuthFailureIpLimiter.reset(ip);
+        mcpIpLimiter.reset(ip);
+        const body = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } };
+        for (let i = 0; i < 20; i++) {
+            const response = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+            expect(response.status).toBe(401);
+        }
+        // 锁定后即使密钥正确也先按 IP 拒绝
+        const limited = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip }));
+        expect(limited.status).toBe(429);
+        expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+        const payload = await limited.json() as { error: { code: number; message: string } };
+        expect(payload.error.code).toBe(-32001);
+        expect(payload.error.message).toContain('authentication');
+        mcpAuthFailureIpLimiter.reset(ip);
+        mcpIpLimiter.reset(ip);
+    });
+
+    it('同一 IP 每分钟超过 120 个请求返回 429 与 Retry-After', async () => {
+        const ip = '203.0.113.21';
+        mcpAuthFailureIpLimiter.reset(ip);
+        mcpIpLimiter.reset(ip);
+        for (let i = 0; i < 120; i++) mcpIpLimiter.hit(ip);
+        const limited = await MCP_POST(mcpRequest(
+            { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
+            { 'x-real-ip': ip },
+        ));
+        expect(limited.status).toBe(429);
+        expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+        const payload = await limited.json() as { error: { code: number; message: string } };
+        expect(payload.error.code).toBe(-32000);
+        expect(payload.error.message).toContain('Too many MCP requests');
+        mcpIpLimiter.reset(ip);
+    });
+
+    it('鉴权成功后清零同一 IP 的失败计数，偶发错误密钥不累积', async () => {
+        const ip = '203.0.113.22';
+        mcpAuthFailureIpLimiter.reset(ip);
+        mcpIpLimiter.reset(ip);
+        const body = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } };
+        for (let i = 0; i < 19; i++) {
+            await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+        }
+        const ok = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip }));
+        expect(ok.status).toBe(200);
+        // 若未清零，这次失败会把计数推到 20 并锁定
+        const lastFailure = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+        expect(lastFailure.status).toBe(401);
+        expect(mcpAuthFailureIpLimiter.retryAfter(ip)).toBe(0);
+        mcpAuthFailureIpLimiter.reset(ip);
+        mcpIpLimiter.reset(ip);
     });
 
     it('初始化返回服务信息，工具清单包含全部工具', async () => {

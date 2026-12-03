@@ -113,3 +113,7 @@ export const registerIpLimiter = new RateLimiter({ limit: 10, windowMs: 60 * 60 
 export const telemetryIpLimiter = new RateLimiter({ limit: 60, windowMs: 60 * 1000 });
 /** Openclaw 批量上传：同一来源 IP 每分钟最多 30 个请求 */
 export const openclawIpLimiter = new RateLimiter({ limit: 30, windowMs: 60 * 1000 });
+/** MCP 请求：同一来源 IP 每分钟最多 120 个，留足外部 agent 正常轮询后台任务的余量 */
+export const mcpIpLimiter = new RateLimiter({ limit: 120, windowMs: 60 * 1000 });
+/** MCP 鉴权失败：同一来源 IP 15 分钟内错 20 次即锁定，防止暴力尝试集成密钥 */
+export const mcpAuthFailureIpLimiter = new RateLimiter({ limit: 20, windowMs: FIFTEEN_MINUTES });
