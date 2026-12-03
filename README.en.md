@@ -532,6 +532,7 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `NEXTAUTH_SECRET` | Auth secret | None | Encrypts sessions; required in production. Generate with `openssl rand -base64 32` |
 | `NEXTAUTH_URL` | Public URL | None | The URL users visit, e.g. `http://your-domain:3000` |
 | `AUTH_TRUST_HOST` | Trust host header | `true` in the Docker image | When `true`, the URL is inferred from the request; suits Docker and reverse proxies |
+| `TRUSTED_PROXY_HEADERS` | Trusted proxy IP headers | `x-forwarded-for` | Comma-separated proxy headers, reading the rightmost address. Only `x-forwarded-for` is trusted by default; add `cf-connecting-ip` behind Cloudflare. Empty means all proxy headers are ignored (account limits still apply) |
 | `LOG_LEVEL` | Log level | `debug` in development / `info` in production | `trace`, `debug`, `info`, `warn`, `error` or `fatal`; see [LOGGING_GUIDE.md](doc/LOGGING_GUIDE.md) (Chinese) |
 | `DEBUG_DB` | SQL logs | `false` | When `true`, logs database queries |
 | `HTTP_PROXY` / `HTTPS_PROXY` | Proxy | None | Proxy for requests to AI services |

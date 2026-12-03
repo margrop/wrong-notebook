@@ -1,7 +1,7 @@
 /**
  * 登录、注册失败限流：计数、锁定、过期与客户端 IP 识别
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { User } from 'next-auth';
 
 const mocks = vi.hoisted(() => ({
@@ -52,12 +52,36 @@ describe('RateLimiter', () => {
 });
 
 describe('getClientIp', () => {
-    it('依次取 Cloudflare、x-real-ip、x-forwarded-for 的第一个地址', () => {
-        expect(getClientIp(new Headers({ 'cf-connecting-ip': '1.1.1.1', 'x-real-ip': '2.2.2.2' }))).toBe('1.1.1.1');
-        expect(getClientIp({ 'x-real-ip': '2.2.2.2' })).toBe('2.2.2.2');
-        expect(getClientIp({ 'x-forwarded-for': ' 3.3.3.3, 10.0.0.1' })).toBe('3.3.3.3');
+    const original = process.env.TRUSTED_PROXY_HEADERS;
+
+    afterEach(() => {
+        if (original === undefined) delete process.env.TRUSTED_PROXY_HEADERS;
+        else process.env.TRUSTED_PROXY_HEADERS = original;
+    });
+
+    it('默认只信任 x-forwarded-for 的最右地址，伪造 Cloudflare 头不生效', () => {
+        expect(getClientIp(new Headers({
+            'cf-connecting-ip': '1.1.1.1',
+            'x-real-ip': '2.2.2.2',
+            'x-forwarded-for': ' 3.3.3.3, 10.0.0.1',
+        }))).toBe('10.0.0.1');
+        // 只有未被信任的头时取不到 IP，避免客户端变换头值绕过限流
+        expect(getClientIp(new Headers({ 'cf-connecting-ip': '1.1.1.1' }))).toBeNull();
+        expect(getClientIp({ 'x-real-ip': '2.2.2.2' })).toBeNull();
+        expect(getClientIp({ 'X-Forwarded-For': '3.3.3.3' })).toBe('3.3.3.3');
         expect(getClientIp(undefined)).toBeNull();
         expect(getClientIp({})).toBeNull();
+    });
+
+    it('显式启用 Cloudflare 与 x-real-ip 后按配置顺序读取', () => {
+        process.env.TRUSTED_PROXY_HEADERS = 'cf-connecting-ip,x-real-ip,x-forwarded-for';
+        expect(getClientIp(new Headers({ 'cf-connecting-ip': '1.1.1.1', 'x-real-ip': '2.2.2.2' }))).toBe('1.1.1.1');
+        expect(getClientIp({ 'X-Real-IP': '2.2.2.2' })).toBe('2.2.2.2');
+    });
+
+    it('配置为空时完全忽略代理头', () => {
+        process.env.TRUSTED_PROXY_HEADERS = '';
+        expect(getClientIp({ 'x-forwarded-for': '3.3.3.3' })).toBeNull();
     });
 });
 
@@ -73,7 +97,7 @@ describe('登录失败锁定', () => {
 
     it('同一账号密码错 5 次后，即使密码正确也拒绝，且不再校验密码', async () => {
         mocks.compare.mockResolvedValue(false);
-        const req = { headers: { 'x-real-ip': '9.9.9.9' } };
+        const req = { headers: { 'x-forwarded-for': '9.9.9.9' } };
         for (let i = 0; i < 5; i++) {
             await expect(authorize({ email: 'kid@example.com', password: 'wrong' }, req)).resolves.toBeNull();
         }
@@ -86,7 +110,7 @@ describe('登录失败锁定', () => {
     });
 
     it('登录成功后清零账号的失败次数', async () => {
-        const req = { headers: { 'x-real-ip': '9.9.9.9' } };
+        const req = { headers: { 'x-forwarded-for': '9.9.9.9' } };
         mocks.compare.mockResolvedValue(false);
         for (let i = 0; i < 4; i++) await authorize({ email: 'kid@example.com', password: 'wrong' }, req);
 
@@ -110,7 +134,7 @@ describe('登录失败锁定', () => {
 
     it('不存在的账号也计入来源 IP 的失败次数', async () => {
         mocks.findUnique.mockResolvedValue(null);
-        const req = { headers: { 'x-real-ip': '9.9.9.9' } };
+        const req = { headers: { 'x-forwarded-for': '9.9.9.9' } };
         for (let i = 0; i < 20; i++) {
             await authorize({ email: `nobody${i}@example.com`, password: 'x' }, req);
         }
