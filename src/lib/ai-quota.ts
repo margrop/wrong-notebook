@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { NextResponse } from "next/server";
 import { createErrorResponse, ErrorCode } from "@/lib/api-errors";
 import type { ApiErrorResponse } from "@/lib/api-errors";

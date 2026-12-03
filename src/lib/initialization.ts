@@ -1,3 +1,5 @@
+import "server-only";
+
 import { acceptEula } from "@/lib/eula/server";
 import { prisma } from "@/lib/prisma";
 import { readInitialAdmin, removeInitialAdmin } from "@/lib/initial-admin";

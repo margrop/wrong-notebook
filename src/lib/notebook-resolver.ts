@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { inferSubjectFromName } from "@/lib/tags/knowledge-tags";

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { getAIService } from "@/lib/ai";

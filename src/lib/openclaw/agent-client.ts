@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createLogger } from '@/lib/logger';
 import { getErrorMessage } from '@/lib/error-message';
 

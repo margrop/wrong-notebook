@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 进程内数据库写入队列（SQLite）。
  *

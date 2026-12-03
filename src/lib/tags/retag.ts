@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "@/lib/prisma";
 import { getAIService } from "@/lib/ai";
 import type { AiCallScope } from "@/lib/ai";

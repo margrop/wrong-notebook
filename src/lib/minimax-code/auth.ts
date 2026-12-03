@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * MiniMax Code 登录流程与 Access Token 管理（中国站与国际站分别登录）：
  *   - 设备码登录：start 保存待授权记录，poll 轮询到授权后写入账号

@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 设置页显示的 MiniMax Code 账号状态：登录状态、剩余积分与今天的签到情况（实时查询）。
  * 不返回任何 Token。

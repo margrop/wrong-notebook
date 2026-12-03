@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 从数据库获取 AI 分析所需的标签
  * 替代原有的 getMathTagsByGrade 函数
