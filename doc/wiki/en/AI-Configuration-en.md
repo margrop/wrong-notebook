@@ -44,6 +44,12 @@ For a gateway that supports Responses, choose “OpenAI Responses API (compatibl
 
 Local Ollama connects through the OpenAI-compatible API. Pull a vision-capable model first (`ollama pull qwen3-vl:8b`), then choose Ollama under **Settings → AI Provider**; leaving the base URL and model empty uses the defaults. The app calls it from the server, so under Docker `localhost` points at the container: enter the host's LAN address (for example `http://ollama-host.example.com:11434/v1`) and set Ollama's `OLLAMA_HOST` to `0.0.0.0`. Recognition accuracy depends on the chosen model's vision ability.
 
+## Thinking level
+
+Reasoning models let you pick a thinking level below the model field under **Settings → AI Provider**: Low (faster, cheaper), Medium (balanced) and High (deeper, slower). Options follow the capability reported in the provider's model list; refreshing the list updates them while keeping the saved level, and **Default (unset)** uses the provider's default behaviour.
+
+Each channel sends the level in its own format: OpenAI / Compatible, Azure and Responses use `reasoning_effort` / `reasoning.effort`; Anthropic uses `output_config.effort`; Gemini 2.5 uses `thinkingBudget`, and Gemini 3+ uses `thinkingLevel`. Connection tests and normal calls use the same level; thinking time and tokens count toward the provider's quota.
+
 ## MiniMax Code OAuth
 
 MiniMax Code OAuth calls models after you sign in with a MiniMax Code account, so no API key is needed:

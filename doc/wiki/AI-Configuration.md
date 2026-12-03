@@ -44,6 +44,12 @@ OpenAI 兼容服务的 Base URL 应包含其要求的 API 路径；Anthropic 兼
 
 本地 Ollama 通过 OpenAI 兼容接口接入。先 `ollama pull qwen3-vl:8b` 拉取支持图片输入的模型，再在「设置 → AI 设置」选择 Ollama；Base URL 和模型留空时用默认值。应用在服务端发起调用：Docker 部署时 `localhost` 指向容器，需填宿主机的局域网地址（如 `http://ollama-host.example.com:11434/v1`），并把 Ollama 的 `OLLAMA_HOST` 设为 `0.0.0.0`。识别准确率取决于所选模型的视觉能力。
 
+## 思考等级
+
+推理模型可在「设置 → AI 设置」的模型字段下方选择思考等级：低（更快、更省）、中（平衡）、高（更深入、更慢）。可选项按当前模型在服务商模型列表中反馈的能力显示，刷新模型列表会更新；已保存的等级会保留，「默认（未设置）」沿用服务商默认行为。
+
+各渠道按自己的接口格式发送：OpenAI / Compatible、Azure 与 Responses 使用 `reasoning_effort` / `reasoning.effort`，Anthropic 使用 `output_config.effort`，Gemini 2.5 使用 `thinkingBudget`，Gemini 3 起使用 `thinkingLevel`。连接测试与正常调用使用同一档位；思考耗时与 token 计入服务商额度。
+
 ## MiniMax Code OAuth
 
 MiniMax Code OAuth 用 MiniMax Code 账号登录后调用模型，不需要 API Key：
