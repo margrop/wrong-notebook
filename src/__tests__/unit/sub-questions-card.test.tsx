@@ -69,6 +69,32 @@ describe('小问分区卡片', () => {
         expect(document.body.textContent).not.toContain('小问');
     });
 
+    it('展示逐问知识点，编辑边界时保留标签', async () => {
+        const saveFields = vi.fn(async () => undefined);
+        await render(itemWith(JSON.stringify([
+            { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'], auxTags: ['坐标系'] },
+            { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
+        ])), saveFields);
+        expect(document.body.textContent).toContain('小问知识点');
+        expect(document.body.textContent).toContain('轴对称');
+        expect(document.body.textContent).toContain('坐标系');
+
+        await act(async () => findButton('编辑')!.click());
+        const textareas = [...document.querySelectorAll('textarea')];
+        await act(async () => {
+            const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+            setter.call(textareas[0], '作轴对称图形（含作图）');
+            textareas[0].dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await act(async () => findButton('保存')!.click());
+        expect(saveFields).toHaveBeenCalledWith({
+            subQuestions: JSON.stringify([
+                { index: 1, stem: '作轴对称图形（含作图）', answer: '图略', tags: ['轴对称'], auxTags: ['坐标系'] },
+                { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
+            ]),
+        });
+    });
+
     it('编辑后保存小问边界与内容', async () => {
         const saveFields = vi.fn(async () => undefined);
         await render(itemWith(JSON.stringify([

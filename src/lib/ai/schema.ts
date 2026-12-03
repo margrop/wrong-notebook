@@ -161,11 +161,32 @@ export function parseDifficultyStars(value: unknown): number | null {
     return rounded >= MIN_DIFFICULTY_STARS && rounded <= MAX_DIFFICULTY_STARS ? rounded : null;
 }
 
+/** 单个小问的 AI 知识点建议：tags 为核心，auxTags 为辅助 */
+export interface SubQuestionTagSuggestion {
+    index: number;
+    tags: string[];
+    auxTags: string[];
+}
+
 export interface TagSuggestionResult {
     tags: string[];
     difficultyStars: number | null;
     /** AI 判断的题型 key（内置或 custom_N），未给出或无法识别时为空 */
     questionType: string | null;
+    /** 多小问题目逐问建议；单小问或旧版模型未输出时为空 */
+    subTags?: SubQuestionTagSuggestion[];
+}
+
+/** 按可选清单过滤标签名：复用已有标签优先，allowCustom 时保留自行命名的名称 */
+function filterSuggestionTags(values: string[], allowed: Set<string>, allowCustom: boolean): string[] {
+    const known: string[] = [];
+    const created: string[] = [];
+    for (const tag of values.map((value) => value.trim())) {
+        if (!tag || known.includes(tag) || created.includes(tag)) continue;
+        if (allowed.has(tag)) known.push(tag);
+        else if (allowCustom) created.push(tag);
+    }
+    return (allowCustom ? [...known, ...created] : known).slice(0, MAX_KNOWLEDGE_TAGS);
 }
 
 /**
@@ -177,21 +198,26 @@ export function parseTagSuggestion(text: string, allowedTags: string[], allowCus
         tags: z.array(z.string()),
         difficultyStars: z.unknown().optional(),
         questionType: z.unknown().optional(),
+        subTags: z.array(z.object({
+            index: z.coerce.number().int().min(1).max(MAX_SUB_QUESTIONS),
+            tags: z.array(z.string()).optional(),
+            auxTags: z.array(z.string()).optional(),
+        })).optional(),
     }).parse(extractJsonObject(text));
     const allowed = new Set(allowedTags);
-    const known: string[] = [];
-    const created: string[] = [];
-    for (const tag of parsed.tags.map((value) => value.trim())) {
-        if (!tag || known.includes(tag) || created.includes(tag)) continue;
-        if (allowed.has(tag)) known.push(tag);
-        else if (allowCustom) created.push(tag);
-    }
-    // 复用已有标签优先，让同一错题本的知识点名称逐步收敛
-    const result = allowCustom ? [...known, ...created] : known;
+    const subTags = (parsed.subTags ?? [])
+        .map((entry) => ({
+            index: entry.index,
+            tags: filterSuggestionTags(entry.tags ?? [], allowed, allowCustom),
+            auxTags: filterSuggestionTags(entry.auxTags ?? [], allowed, allowCustom),
+        }))
+        .filter((entry) => entry.tags.length > 0 || entry.auxTags.length > 0)
+        .sort((a, b) => a.index - b.index);
     return {
-        tags: result.slice(0, MAX_KNOWLEDGE_TAGS),
+        tags: filterSuggestionTags(parsed.tags, allowed, allowCustom),
         difficultyStars: parseDifficultyStars(parsed.difficultyStars),
         questionType: parseQuestionType(parsed.questionType),
+        ...(subTags.length > 0 ? { subTags } : {}),
     };
 }
 

@@ -132,12 +132,12 @@ describe('parseQuestionResponse', () => {
         );
     });
 
-    it('解析 sub_questions 标签中的小问 JSON', () => {
-        const xml = BASE_XML + '<sub_questions>[{"index":1,"stem":"求 x","answer":"x=1"},{"index":2,"stem":"求 y","answer":"y=2"}]</sub_questions>';
+    it('解析 sub_questions 标签中的小问 JSON 与逐问知识点', () => {
+        const xml = BASE_XML + '<sub_questions>[{"index":1,"stem":"求 x","answer":"x=1","tags":["一元一次方程"]},{"index":2,"stem":"求 y","answer":"y=2","auxTags":["代入消元"]}]</sub_questions>';
         const result = parseQuestionResponse(xml);
         expect(result.subQuestions).toEqual([
-            { index: 1, stem: '求 x', answer: 'x=1' },
-            { index: 2, stem: '求 y', answer: 'y=2' },
+            { index: 1, stem: '求 x', answer: 'x=1', tags: ['一元一次方程'] },
+            { index: 2, stem: '求 y', answer: 'y=2', auxTags: ['代入消元'] },
         ]);
     });
 
@@ -242,5 +242,17 @@ describe('parseTagSuggestion', () => {
     it('允许自行命名时也最多五个且忽略空白名称', () => {
         const result = parseTagSuggestion('{"tags": [" ", "a", "b", "c", "d", "e", "f"]}', [], true);
         expect(result.tags).toEqual(['a', 'b', 'c', 'd', 'e']);
+    });
+
+    it('解析逐问知识点并过滤清单外名称、按序号排序', () => {
+        const result = parseTagSuggestion(
+            '{"tags": ["加法"], "subTags": [{"index": 2, "tags": ["植树问题", "自创"], "auxTags": ["加法"]}, {"index": 1, "tags": ["加法"], "auxTags": []}]}',
+            allowed,
+        );
+        expect(result.subTags).toEqual([
+            { index: 1, tags: ['加法'], auxTags: [] },
+            { index: 2, tags: ['植树问题'], auxTags: ['加法'] },
+        ]);
+        expect(parseTagSuggestion('{"tags": ["加法"]}', allowed).subTags).toBeUndefined();
     });
 });

@@ -345,6 +345,8 @@ export interface WeakTagItem {
 export interface WeakTagsData {
     weakTags: WeakTagItem[];
     range: StatsRange;
+    /** 统计口径：item 整题 | sub 按小问 */
+    scope?: 'item' | 'sub';
     subjectId?: string;
     subjectName?: string;
 }

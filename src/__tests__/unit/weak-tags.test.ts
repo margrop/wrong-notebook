@@ -167,3 +167,111 @@ describe('buildWeakTags', () => {
         expect(result[0].subjectName).toBe('Unknown');
     });
 });
+
+describe('buildWeakTags 按小问口径', () => {
+    const recentStart = new Date('2026-11-01T00:00:00Z');
+    const recentEnd = new Date('2026-12-01T00:00:00Z');
+    const subQuestions = JSON.stringify([
+        { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'] },
+        { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+    ]);
+
+    it('只按各小问自身的标签与作答证据计掌握度', () => {
+        const items = [makeItem({
+            tags: [{ name: '轴对称', tagSet: 'default' }],
+            subjectTagSet: 'default',
+            subQuestions,
+            practiceHistory: [{
+                result: 'wrong',
+                difficulty: 'medium',
+                source: 'practice',
+                createdAt: '2026-11-10T08:00:00Z',
+                subResults: JSON.stringify([
+                    { index: 1, result: 'correct' },
+                    { index: 2, result: 'wrong' },
+                ]),
+            }],
+        })];
+        const result = buildWeakTags(items, {
+            masteryThreshold: 50,
+            scope: 'sub',
+            recentStart,
+            recentEnd,
+        });
+        // 第 1 问做对，其知识点不算薄弱；第 2 问做错才计入
+        expect(result.map(entry => entry.tag)).toEqual(['将军饮马']);
+        expect(result[0]).toMatchObject({ total: 1, unmastered: 1, recentAttempted: 1, recentCorrect: 0 });
+    });
+
+    it('同一标签同时出现在两个小问时合并两问证据', () => {
+        const items = [makeItem({
+            tags: [{ name: '轴对称', tagSet: 'default' }],
+            subjectTagSet: 'default',
+            subQuestions: JSON.stringify([
+                { index: 1, stem: '第 1 问', answer: '', tags: ['轴对称'] },
+                { index: 2, stem: '第 2 问', answer: '', tags: ['轴对称'] },
+            ]),
+            practiceHistory: [{
+                result: 'wrong',
+                difficulty: 'medium',
+                source: 'practice',
+                createdAt: '2026-11-10T08:00:00Z',
+                subResults: JSON.stringify([
+                    { index: 1, result: 'correct' },
+                    { index: 2, result: 'wrong' },
+                ]),
+            }],
+        })];
+        const result = buildWeakTags(items, {
+            masteryThreshold: 50,
+            scope: 'sub',
+            recentStart,
+            recentEnd,
+        });
+        // 该题计一次，两问的近期证据合并：1 对 1 错
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({ total: 1, unmastered: 1, recentAttempted: 2, recentCorrect: 1 });
+    });
+
+    it('旧数据没有逐问标签时回退整题标签与整题结果', () => {
+        const items = [makeItem({
+            tags: [{ name: '一元一次方程', tagSet: 'default' }],
+            subjectTagSet: 'default',
+            subQuestions: JSON.stringify([
+                { index: 1, stem: '第 1 问', answer: '' },
+                { index: 2, stem: '第 2 问', answer: '' },
+            ]),
+            practiceHistory: [{
+                result: 'wrong',
+                difficulty: 'medium',
+                source: 'practice',
+                createdAt: '2026-11-10T08:00:00Z',
+                subResults: null,
+            }],
+        })];
+        const result = buildWeakTags(items, {
+            masteryThreshold: 50,
+            scope: 'sub',
+            recentStart,
+            recentEnd,
+        });
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({ tag: '一元一次方程', total: 1, unmastered: 1 });
+    });
+
+    it('逐问标签来自错题本体系，按学科与体系分组', () => {
+        const items = [
+            makeItem({ id: 'a', subjectId: 'sub-1', subjectTagSet: 'default', subQuestions, tags: [] }),
+            makeItem({ id: 'b', subjectId: 'sub-2', subjectName: '物理', subjectTagSet: 'cnm', subQuestions, tags: [] }),
+        ];
+        const result = buildWeakTags(items, {
+            masteryThreshold: 50,
+            scope: 'sub',
+            recentStart,
+            recentEnd,
+        });
+        expect(result).toHaveLength(4);
+        expect(result.filter(entry => entry.tagSet === 'default')).toHaveLength(2);
+        expect(result.filter(entry => entry.tagSet === 'cnm')).toHaveLength(2);
+    });
+});

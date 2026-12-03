@@ -131,7 +131,7 @@ beforeEach(async () => {
             id: 'item-1', shortId: 'AbC234', userId: 'user-1', subjectId: 'math', originalImageUrl: 'data:image/png;base64,dGVzdA==',
             questionText: '求解 x + 2 = 5', answerText: 'x = 3', analysis: '移项', wrongAnswerText: 'x = 7', mistakeAnalysis: '符号错误',
             subQuestions: JSON.stringify([
-                { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+                { index: 1, stem: '求 x 的值', answer: 'x = 3', tags: ['一元一次方程'], auxTags: ['移项'] },
                 { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
             ]),
             mistakeStatus: 'wrong_attempt', source: '期中考试', errorType: '计算', userNotes: '注意符号', gradeSemester: '初二上',
@@ -263,13 +263,13 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 27 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
+    it('导出文件使用第 29 版格式，包含 tagSet、小问、练习生成题、试卷配图、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(28);
+        expect(backup.version).toBe(29);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
-                { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+                { index: 1, stem: '求 x 的值', answer: 'x = 3', tags: ['一元一次方程'], auxTags: ['移项'] },
                 { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
             ]));
         expect(backup.customQuestionTypes).toEqual([
@@ -653,7 +653,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         await importBackup(backup);
         const restored = await database.errorItem.findFirstOrThrow({ where: { userId: 'user-1', shortId: 'AbC234' } });
         expect(restored.subQuestions).toBe(JSON.stringify([
-            { index: 1, stem: '求 x 的值', answer: 'x = 3' },
+            { index: 1, stem: '求 x 的值', answer: 'x = 3', tags: ['一元一次方程'], auxTags: ['移项'] },
             { index: 2, stem: '检验结果', answer: '3 + 2 = 5' },
         ]));
 
@@ -1079,7 +1079,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(28);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(29);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

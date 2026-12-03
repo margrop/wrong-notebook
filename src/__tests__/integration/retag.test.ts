@@ -403,3 +403,67 @@ describe('知识点重新生成', () => {
         expect(mocks.errorItem.findMany).not.toHaveBeenCalled();
     });
 });
+
+describe('知识点重新生成：多小问逐问标签', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        resetBackgroundTasksForTest();
+        mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
+        mocks.prisma.customQuestionType.findMany.mockResolvedValue([]);
+        mocks.consumeAiQuota.mockResolvedValue(null);
+        mocks.getScopeTagsFromDB.mockResolvedValue(['轴对称', '将军饮马', '坐标系']);
+        mocks.getUserScopeTagsFromDB.mockResolvedValue([]);
+        mocks.resolveOrCreateTags.mockImplementation(async (_tx: unknown, input: { tagNames: string[] }) =>
+            input.tagNames.map((name) => ({ id: `created:${name}` })));
+        mocks.prisma.$transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback(mocks.prisma));
+        mocks.paperGroup.findFirst.mockImplementation(async (args: { where?: { key?: string } }) => {
+            if (args?.where?.key === 'a') return { id: 'group-a' };
+            if (args?.where?.key === 'b') return { id: 'group-b' };
+            return null;
+        });
+    });
+
+    it('把逐问标签写入小问 JSON，并并入整题标签关系', async () => {
+        const subQuestions = JSON.stringify([
+            { index: 1, stem: '作轴对称图形', answer: '图略' },
+            { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
+        ]);
+        mocks.errorItem.findUnique.mockResolvedValue({
+            ...item,
+            tags: [],
+            subQuestions,
+        });
+        mocks.suggestKnowledgeTags.mockResolvedValue({
+            tags: ['轴对称'],
+            subTags: [
+                { index: 1, tags: ['轴对称'], auxTags: ['坐标系'] },
+                { index: 2, tags: ['将军饮马'], auxTags: [] },
+            ],
+            difficultyStars: 3,
+            questionType: 'solution',
+        });
+        mocks.knowledgeTag.findMany.mockResolvedValue([
+            { id: 'tag-axis', name: '轴对称' },
+            { id: 'tag-coord', name: '坐标系' },
+            { id: 'tag-min', name: '将军饮马' },
+        ]);
+
+        const response = await RETAG_ITEM(new Request('http://localhost', { method: 'POST' }), params('e1'));
+        expect(response.status).toBe(200);
+
+        expect(mocks.suggestKnowledgeTags.mock.calls[0][0]).toMatchObject({
+            subQuestions: [
+                { index: 1, stem: '作轴对称图形', answer: '图略' },
+                { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
+            ],
+        });
+        const update = mocks.errorItem.update.mock.calls[0][0];
+        expect(JSON.parse(update.data.subQuestions)).toEqual([
+            { index: 1, stem: '作轴对称图形', answer: '图略', tags: ['轴对称'], auxTags: ['坐标系'] },
+            { index: 2, stem: '求 PA+PB 最小', answer: 'P 点', tags: ['将军饮马'] },
+        ]);
+        expect(update.data.tags.connect).toEqual([
+            { id: 'tag-axis' }, { id: 'tag-coord' }, { id: 'tag-min' },
+        ]);
+    });
+});
