@@ -20,6 +20,9 @@ export const DEFAULT_MAX_OUTPUT_TOKENS = 262144;
 /** 接口拒绝上限且读不出具体数字时，依次尝试的更小上限 */
 export const FALLBACK_MAX_OUTPUT_TOKENS = [65536, 32768, 8192] as const;
 
+/** max_tokens 超限后的最大降级重试次数；异常网关持续报错时按此上限退出，避免无限循环 */
+export const MAX_LIMIT_RETRIES = 5;
+
 /** 运行期从接口错误中读出的模型输出上限，按模型名记录 */
 const learnedLimits = new Map<string, number>();
 
@@ -64,6 +67,7 @@ async function callWithinModelLimit<T>(
     model?: string
 ): Promise<T> {
     let current = limit;
+    let retries = 0;
     for (;;) {
         try {
             return await call(current);
@@ -71,11 +75,13 @@ async function callWithinModelLimit<T>(
             const message = getErrorMessage(error);
             const parsed = parseMaxOutputTokensFromError(message, current);
             const next = parsed ?? (isMaxTokensError(message) ? FALLBACK_MAX_OUTPUT_TOKENS.find((value) => value < current) : undefined);
-            if (!next) throw error;
+            // 第三方网关可能返回非递减或非正的上限，硬性守卫确保重试必然收敛
+            if (!next || next <= 0 || next >= current || retries >= MAX_LIMIT_RETRIES) throw error;
             const key = model?.trim().toLowerCase();
             if (key && parsed) learnedLimits.set(key, parsed);
             logger.warn({ model, requested: current, adjusted: next }, 'max_tokens exceeds model limit, retrying with model limit');
             current = next;
+            retries += 1;
         }
     }
 }
