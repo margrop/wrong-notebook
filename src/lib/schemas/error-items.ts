@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MIN_PAGE_SIZE, MAX_PAGE_SIZE } from "@/lib/constants/pagination";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
+import { MAX_SUB_QUESTIONS, SubQuestionSchema } from "@/lib/question/sub-questions";
 
 /** PUT /api/error-items/:id 请求体（所有字段可选，前端按需发送） */
 export const updateErrorItemSchema = z.object({
@@ -27,6 +28,12 @@ export const updateErrorItemSchema = z.object({
         { message: "figureAlign must be left, center, or right" },
     ),
     figureSource: z.enum(["svg", "image", "upload"]).optional(),
+    /** 人工修正后的小问列表；null 表示恢复为整题（旧单问题目） */
+    subQuestions: z.union([
+        z.array(SubQuestionSchema).max(MAX_SUB_QUESTIONS),
+        z.string(),
+        z.null(),
+    ]).optional(),
 });
 
 /** PATCH /api/error-items/:id/notes 请求体 */

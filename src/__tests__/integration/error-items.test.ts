@@ -339,6 +339,52 @@ describe('/api/error-items', () => {
             expect(response.status).toBe(201);
             expect(mocks.mockPrismaErrorItem.create.mock.calls[0][0].data.paperLevel).toBe(legacyGroupId);
         });
+        it('保存识别给出的小问结构，整题题干与答案仍保留', async () => {
+            mocks.mockPrismaErrorItem.create.mockResolvedValue({ id: 'new-item', userId: 'user-123' });
+            const response = await POST(new Request('http://localhost/api/error-items', {
+                method: 'POST',
+                body: JSON.stringify({
+                    questionText: '（1）求 x；（2）求 y。',
+                    answerText: '（1）x=1；（2）y=2。',
+                    subQuestions: [
+                        { index: 1, stem: '求 x', answer: 'x=1' },
+                        { index: 2, stem: '求 y', answer: 'y=2' },
+                    ],
+                }),
+            }));
+            expect(response.status).toBe(201);
+            const data = mocks.mockPrismaErrorItem.create.mock.calls[0][0].data;
+            expect(data.questionText).toBe('（1）求 x；（2）求 y。');
+            expect(data.answerText).toBe('（1）x=1；（2）y=2。');
+            expect(data.subQuestions).toBe(JSON.stringify([
+                { index: 1, stem: '求 x', answer: 'x=1' },
+                { index: 2, stem: '求 y', answer: 'y=2' },
+            ]));
+        });
+
+        it('未提供结构化小问时按题干编号自动拆分', async () => {
+            mocks.mockPrismaErrorItem.create.mockResolvedValue({ id: 'new-item', userId: 'user-123' });
+            const response = await POST(new Request('http://localhost/api/error-items', {
+                method: 'POST',
+                body: JSON.stringify({ questionText: '（1）求 x；\n（2）求 y。', answerText: '' }),
+            }));
+            expect(response.status).toBe(201);
+            expect(mocks.mockPrismaErrorItem.create.mock.calls[0][0].data.subQuestions).toBe(JSON.stringify([
+                { index: 1, stem: '求 x；', answer: '' },
+                { index: 2, stem: '求 y。', answer: '' },
+            ]));
+        });
+
+        it('单问题目不写小问字段，旧行为不变', async () => {
+            mocks.mockPrismaErrorItem.create.mockResolvedValue({ id: 'new-item', userId: 'user-123' });
+            const response = await POST(new Request('http://localhost/api/error-items', {
+                method: 'POST',
+                body: JSON.stringify({ questionText: '求函数最小值。', answerText: '0' }),
+            }));
+            expect(response.status).toBe(201);
+            expect(mocks.mockPrismaErrorItem.create.mock.calls[0][0].data.subQuestions).toBeNull();
+        });
+
         it('应该成功创建错题', async () => {
             const errorItemData = {
                 questionText: '求解 x + 2 = 5',
@@ -734,6 +780,55 @@ describe('/api/error-items', () => {
             await PUT(new Request('http://localhost/api/error-items/e1', { method: 'PUT', body: JSON.stringify({ difficultyStars: paperLevel === 'group-b' ? 2 : 5 }) }), { params: Promise.resolve({ id: 'e1' }) });
             expect(mocks.mockPrismaErrorItem.update.mock.calls[0][0].data).not.toHaveProperty('paperLevel');
         });
+        it('人工修正小问边界与内容时规范化后写入', async () => {
+            const item = { id: 'e1', userId: 'user-123', subQuestions: null };
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue(item);
+            mocks.mockPrismaErrorItem.update.mockResolvedValue({ id: 'e1' });
+            const response = await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    subQuestions: [
+                        { index: 2, stem: ' 第二问 ', answer: '2' },
+                        { index: 1, stem: '第一问', answer: '' },
+                    ],
+                }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(200);
+            expect(mocks.mockPrismaErrorItem.update.mock.calls[0][0].data).toEqual({
+                subQuestions: JSON.stringify([
+                    { index: 1, stem: '第二问', answer: '2' },
+                    { index: 2, stem: '第一问', answer: '' },
+                ]),
+            });
+        });
+
+        it('小问为空数组或 null 时恢复为整题展示', async () => {
+            const item = { id: 'e1', userId: 'user-123' };
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue(item);
+            mocks.mockPrismaErrorItem.update.mockResolvedValue({ id: 'e1' });
+            await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT', body: JSON.stringify({ subQuestions: [] }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT', body: JSON.stringify({ subQuestions: null }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(mocks.mockPrismaErrorItem.update.mock.calls.map(([args]) => args.data.subQuestions)).toEqual([null, null]);
+        });
+
+        it('小问题干为空或超过 10 问时拒绝更新', async () => {
+            const response = await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT',
+                body: JSON.stringify({ subQuestions: [{ index: 1, stem: '', answer: '' }] }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(400);
+            const tooMany = Array.from({ length: 11 }, (_, position) => ({ index: position + 1, stem: `问${position + 1}`, answer: '' }));
+            const second = await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT', body: JSON.stringify({ subQuestions: tooMany }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(second.status).toBe(400);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
+        });
+
         it('只保存错因分析时沿用原作答状态', async () => {
             mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({ id: 'e1', userId: 'user-123', wrongAnswerText: null, mistakeAnalysis: null, mistakeStatus: 'not_attempted' });
             mocks.mockPrismaErrorItem.update.mockResolvedValue({ id: 'e1' });

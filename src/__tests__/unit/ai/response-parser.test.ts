@@ -132,6 +132,21 @@ describe('parseQuestionResponse', () => {
         );
     });
 
+    it('解析 sub_questions 标签中的小问 JSON', () => {
+        const xml = BASE_XML + '<sub_questions>[{"index":1,"stem":"求 x","answer":"x=1"},{"index":2,"stem":"求 y","answer":"y=2"}]</sub_questions>';
+        const result = parseQuestionResponse(xml);
+        expect(result.subQuestions).toEqual([
+            { index: 1, stem: '求 x', answer: 'x=1' },
+            { index: 2, stem: '求 y', answer: 'y=2' },
+        ]);
+    });
+
+    it('sub_questions 缺失或非法时返回空数组', () => {
+        expect(parseQuestionResponse(BASE_XML).subQuestions).toEqual([]);
+        const xml = BASE_XML + '<sub_questions>not-json</sub_questions>';
+        expect(parseQuestionResponse(xml).subQuestions).toEqual([]);
+    });
+
     it('缺少 subject 时默认为其他', () => {
         expect(parseQuestionResponse(BASE_XML).subject).toBe('其他');
     });

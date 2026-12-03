@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { sanitizeFigureSvg } from '../figure-svg';
 import { parseRecognizedGrade } from '@/lib/question/question-grade';
 import { normalizeQuestionType } from '@/lib/question/question-type';
+import { MAX_SUB_QUESTIONS, SubQuestionSchema } from '@/lib/question/sub-questions';
 
 /**
  * Zod schema for validating AI-parsed questions
@@ -28,6 +29,8 @@ export const ParsedQuestionSchema = z.object({
     figureSvg: z.string().nullable().optional(), // AI 重绘的 SVG 配图（已净化）
     figureImage: z.string().nullable().optional(), // 识别时裁剪的原配图（PNG data URI），重绘失败或选择原图时显示
     source: z.string().trim().max(200).nullish(), // 用户填写的错题来源（如「期中试卷」），AI 不输出
+    /** 多小问题目按编号拆出的独立小问；单小问或旧版模型未输出时为空 */
+    subQuestions: z.array(SubQuestionSchema).max(MAX_SUB_QUESTIONS).optional(),
 });
 
 /**

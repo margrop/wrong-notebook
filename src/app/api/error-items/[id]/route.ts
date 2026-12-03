@@ -11,6 +11,7 @@ import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
+import { serializeSubQuestions } from "@/lib/question/sub-questions";
 
 const logger = createLogger('api:error-items:id');
 
@@ -54,7 +55,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         if (!parsed.success) {
             return validationError("Invalid request body", parsed.error.issues);
         }
-        const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source } = parsed.data;
+        const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source, subQuestions } = parsed.data;
         const { figureScale, figureAlign, figureSource } = parsed.data;
         if (figureScale !== undefined && !isValidFigureScale(figureScale)) {
             return badRequest("figureScale must be an integer from 10 to 200");
@@ -140,6 +141,8 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         if (difficultyStars !== undefined) updateData.difficultyStars = difficultyStars;
         if (normalizedQuestionType !== undefined) updateData.questionType = normalizedQuestionType;
         if (source !== undefined) updateData.source = source?.trim() || null;
+        // 人工修正小问边界与内容；null/空数组恢复为整题展示
+        if (subQuestions !== undefined) updateData.subQuestions = serializeSubQuestions(subQuestions);
 
         logger.info({ id }, 'Updating error item');
 

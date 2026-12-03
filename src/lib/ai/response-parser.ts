@@ -20,6 +20,7 @@ import {
 } from "./schema";
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { parseRecognizedGrade } from "@/lib/question/question-grade";
+import { parseSubQuestions } from "@/lib/question/sub-questions";
 import { stripDottedQuestionNumber } from "@/lib/question-split/text";
 import { createLogger } from "../logger";
 
@@ -71,6 +72,8 @@ export function parseQuestionResponse(text: string): ParsedQuestion {
     const wrongAnswerText = extractTag(text, "wrong_answer_text") || "";
     const mistakeAnalysis = extractTag(text, "mistake_analysis") || "";
     const mistakeStatusRaw = extractTag(text, "mistake_status");
+    // 小问标签内是 JSON 数组（输出协议中唯一允许 JSON 的标签）；格式错误时按未拆分处理
+    const subQuestions = parseSubQuestions(extractTag(text, "sub_questions"));
 
     // Basic Validation
     if (!questionText || !answerText || !analysis) {
@@ -106,6 +109,7 @@ export function parseQuestionResponse(text: string): ParsedQuestion {
         gradeSemester: parseRecognizedGrade(extractTag(text, "grade_semester")),
         difficultyStars: parseDifficultyStars(extractTag(text, "difficulty_stars")),
         questionType: parseQuestionType(extractTag(text, "question_type")),
+        subQuestions,
         ...parseFigure(extractTag(text, "has_figure"), extractTag(text, "figure_svg")),
     };
 
