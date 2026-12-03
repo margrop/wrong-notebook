@@ -80,6 +80,7 @@ export const aiTestBodySchema = z.object({
     endpoint: optionalText(500),
     deploymentName: optionalText(200),
     apiVersion: optionalText(50),
+    thinkingLevel: z.enum(['low', 'medium', 'high']).optional(),
     language: optionalLanguage,
 });
 

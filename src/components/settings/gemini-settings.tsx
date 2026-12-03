@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { FieldLabel } from "@/components/settings/field-label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProviderDocs } from "@/lib/ai/provider-docs";
+import type { ThinkingLevel } from "@/lib/ai/thinking-level";
 import type { AppConfig } from "@/types/api";
 
 type GeminiConfig = NonNullable<AppConfig["gemini"]>;
@@ -21,6 +22,7 @@ export function GeminiSettings({ value, onChange }: GeminiSettingsProps) {
     const { t } = useLanguage();
     const docs = getProviderDocs("gemini");
     const update = (key: keyof GeminiConfig, next: string) => onChange({ ...value, [key]: next });
+    const updateThinkingLevel = (level: ThinkingLevel | undefined) => onChange({ ...value, thinkingLevel: level });
 
     return (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
@@ -46,6 +48,8 @@ export function GeminiSettings({ value, onChange }: GeminiSettingsProps) {
                 baseUrl={value?.baseUrl}
                 currentModel={value?.model}
                 onModelChange={(model) => update('model', model)}
+                thinkingLevel={value?.thinkingLevel}
+                onThinkingLevelChange={updateThinkingLevel}
                 docsHref={docs?.models}
             />
         </div>

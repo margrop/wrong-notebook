@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MiniMaxCodeCheckin } from "@/components/settings/minimax-code-checkin";
+import { ThinkingLevelSelector } from "@/components/settings/thinking-level-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { resolveThinkingCapability } from "@/lib/ai/thinking-level";
+import type { ThinkingLevel } from "@/lib/ai/thinking-level";
 import { DEFAULT_MINIMAX_CODE_GLOBAL_MODEL, DEFAULT_MINIMAX_CODE_MODEL, MINIMAX_CODE_GLOBAL_MODELS, MINIMAX_CODE_MODELS } from "@/lib/minimax-code/constants";
 import type { MiniMaxCodeConfig, MiniMaxCodeSite } from "@/lib/minimax-code/constants";
 import { useMiniMaxCodeAccount } from "@/lib/hooks/use-minimax-code-account";
@@ -124,6 +127,15 @@ export function MiniMaxCodeSettings({ site = 'cn', value, onChange }: MiniMaxCod
                 </datalist>
                 <p className="text-xs text-muted-foreground">{global ? texts?.globalModelHint : texts?.modelHint}</p>
             </div>
+
+            <ThinkingLevelSelector
+                value={value?.thinkingLevel}
+                onChange={(level: ThinkingLevel | undefined) => onChange({ ...value, thinkingLevel: level })}
+                supported={resolveThinkingCapability(
+                    global ? 'minimax-code-global' : 'minimax-code',
+                    value?.model || (global ? DEFAULT_MINIMAX_CODE_GLOBAL_MODEL : DEFAULT_MINIMAX_CODE_MODEL),
+                ).supported}
+            />
 
             <p className="text-xs text-muted-foreground">{global ? texts?.globalRisk : texts?.risk}</p>
         </div>

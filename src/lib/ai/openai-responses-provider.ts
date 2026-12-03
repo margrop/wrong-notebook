@@ -9,7 +9,8 @@ import { compactUsage, readRequestId } from './completion';
 import type { CompletionResult } from './completion';
 import { AI_IMAGE_NOT_SUPPORTED, isImageUnsupportedError } from './question-split';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
-import type { VendorConfig } from './vendor-presets';
+import type { ThinkingLevel } from './thinking-level';
+import type { ResolvedVendorConfig } from './vendor-presets';
 
 /** Responses API 的单轮文字和图片输入适配器 */
 export class OpenAIResponsesProvider extends BaseAIProvider {
@@ -17,10 +18,13 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
     protected readonly configuredModel: string;
     private readonly client: OpenAI;
 
-    constructor({ apiKey, baseUrl, model }: Required<VendorConfig>) {
+    private readonly thinkingLevel?: ThinkingLevel;
+
+    constructor({ apiKey, baseUrl, model, thinkingLevel }: ResolvedVendorConfig) {
         super();
         if (!apiKey) throw new Error('AI_AUTH_ERROR: OPENAI_RESPONSES_API_KEY is required');
         this.configuredModel = model;
+        this.thinkingLevel = thinkingLevel;
         this.client = new OpenAI({ apiKey, baseURL: normalizeHttpBaseUrl(baseUrl) });
     }
 
@@ -46,6 +50,7 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
                 input: [{ role: 'user', content }],
                 max_output_tokens: maxTokens,
                 store: false,
+                ...(this.thinkingLevel ? { reasoning: { effort: this.thinkingLevel } } : {}),
             }, { signal: request.signal }).withResponse();
 
             // HTTP 成功时仍要检查生成状态；输出用尽且已有正文时沿用现有的部分解析逻辑。

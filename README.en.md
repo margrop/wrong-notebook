@@ -463,6 +463,12 @@ Both channels take an API key on the settings page; leaving the base URL and mod
 
 Every Volcengine account gets a [free inference quota](https://www.volcengine.com/docs/82379/1399514) for each model (500,000 tokens per model, per the official docs). Turn on worry-free trial mode under Activation Management in the Ark console: calls only use the free quota and pause when it is nearly used up, so you are never charged. Choose the **Volcengine (free trial)** channel and enter your Ark API key. To keep going after the quota runs out, verify your identity and switch to the **Volcengine Doubao** channel or the matching plan channel.
 
+#### Thinking level
+
+Reasoning models let you pick a thinking level below the model field under **Settings → AI Provider**: Low (faster, cheaper), Medium (balanced) and High (deeper, slower). Options follow the capability reported in the provider's model list; refreshing the list updates them while keeping the saved level, and **Default (unset)** uses the provider's default behaviour.
+
+Each channel sends the level in its own format: OpenAI / Compatible, Azure and Responses use `reasoning_effort` / `reasoning.effort`; Anthropic uses `output_config.effort`; Gemini 2.5 uses `thinkingBudget`, and Gemini 3+ uses `thinkingLevel`. Connection tests and normal calls use the same level; thinking time and tokens count toward the provider's quota, and lower levels usually respond faster.
+
 ### 🔊 Cloud voice narration
 
 Animation narration uses the browser's voice by default (free, but stiff). Admins can switch to cloud TTS (natural, just like a real person) under **Settings → AI → Voice narration**:

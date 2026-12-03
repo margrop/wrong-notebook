@@ -8,6 +8,8 @@ import { BaseAIProvider } from './base-provider';
 import { createLogger } from '../logger';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
+import { normalizeThinkingLevel } from './thinking-level';
+import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
 
@@ -35,6 +37,8 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     protected model: string;
     protected baseURL: string;
     protected apiKey: string;
+    /** 思考等级；发送为 reasoning_effort */
+    protected thinkingLevel?: ThinkingLevel;
     private isLongCat: boolean;
 
     constructor(config?: AIConfig) {
@@ -49,6 +53,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         this.model = config?.model || DEFAULT_OPENAI_MODEL;
         this.baseURL = baseURL || 'https://api.openai.com/v1';
         this.apiKey = apiKey;
+        this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
         this.isLongCat = this.baseURL.includes('longcat.chat');
         this.openai = this.createClient(config);
 
@@ -149,6 +154,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                         model: this.model,
                         messages: adaptedMessages,
                         max_tokens: maxTokens,
+                        ...(this.thinkingLevel ? { reasoning_effort: this.thinkingLevel } : {}),
                     }),
                     signal: request.signal,
                 });
@@ -177,6 +183,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                     { role: "user", content: userContent },
                 ],
                 max_tokens: maxTokens,
+                ...(this.thinkingLevel ? { reasoning_effort: this.thinkingLevel } : {}),
             }, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             return data;

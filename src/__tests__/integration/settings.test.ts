@@ -285,6 +285,46 @@ describe('/api/settings', () => {
             );
         });
 
+        it('保存各渠道思考等级，拒绝非法值且不写配置', async () => {
+            const saved = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({
+                    gemini: { thinkingLevel: 'high' },
+                    anthropic: { thinkingLevel: 'medium' },
+                    azure: { thinkingLevel: 'low' },
+                    deepseek: { thinkingLevel: 'high' },
+                    'openai-responses': { thinkingLevel: 'medium' },
+                    minimaxCode: { thinkingLevel: 'low' },
+                    openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.1-sol', thinkingLevel: 'high' }] },
+                }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+            expect(saved.status).toBe(200);
+            const updateCall = mocks.mockUpdateAppConfig.mock.calls[0][0];
+            expect(updateCall.gemini?.thinkingLevel).toBe('high');
+            expect(updateCall.anthropic?.thinkingLevel).toBe('medium');
+            expect(updateCall.azure?.thinkingLevel).toBe('low');
+            expect(updateCall.deepseek?.thinkingLevel).toBe('high');
+            expect(updateCall['openai-responses']?.thinkingLevel).toBe('medium');
+            expect(updateCall.minimaxCode?.thinkingLevel).toBe('low');
+            expect(updateCall.openai?.instances?.[0]?.thinkingLevel).toBe('high');
+
+            mocks.mockUpdateAppConfig.mockClear();
+            for (const body of [
+                { gemini: { thinkingLevel: 'xhigh' } },
+                { anthropic: { thinkingLevel: 'max' } },
+                { openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.1-sol', thinkingLevel: 'none' }] } },
+            ]) {
+                const invalid = await POST(new Request('http://localhost/api/settings', {
+                    method: 'POST',
+                    body: JSON.stringify(body),
+                    headers: { 'Content-Type': 'application/json' },
+                }));
+                expect(invalid.status).toBe(400);
+            }
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
+        });
+
         it('应该保留掩码 API Key（********）的原有值', async () => {
             const request = new Request('http://localhost/api/settings', {
                 method: 'POST',

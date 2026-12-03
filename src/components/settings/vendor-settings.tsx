@@ -8,6 +8,7 @@ import { FieldLabel } from "@/components/settings/field-label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { VENDOR_PRESETS } from "@/lib/ai/vendor-presets";
 import type { VendorConfig, VendorPreset, VendorProviderId } from "@/lib/ai/vendor-presets";
+import type { ThinkingLevel } from "@/lib/ai/thinking-level";
 
 interface VendorSettingsProps {
     provider: VendorProviderId;
@@ -20,6 +21,7 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
     const { t } = useLanguage();
     const preset: VendorPreset = VENDOR_PRESETS[provider];
     const update = (key: keyof VendorConfig, next: string) => onChange({ ...value, [key]: next });
+    const updateThinkingLevel = (level: ThinkingLevel | undefined) => onChange({ ...value, thinkingLevel: level });
     // 各渠道特有的地址说明
     const baseUrlHints: Partial<Record<VendorProviderId, string>> = {
         qwen: t.settings?.ai?.qwenBaseUrlHint,
@@ -74,6 +76,8 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
                 baseUrl={value?.baseUrl}
                 currentModel={value?.model || preset.model}
                 onModelChange={(model) => update("model", model)}
+                thinkingLevel={value?.thinkingLevel}
+                onThinkingLevelChange={updateThinkingLevel}
                 docsHref={preset.docs.models}
             />
         </div>

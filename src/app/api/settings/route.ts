@@ -15,15 +15,19 @@ import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
 
 const logger = createLogger('api:settings');
 
+const thinkingLevelSchema = z.enum(['low', 'medium', 'high']);
+
 const minimaxCodeSchema = z.object({
     model: z.string().trim().max(100).optional(),
     autoCheckin: z.boolean().optional(),
+    thinkingLevel: thinkingLevelSchema.optional(),
 });
 
 const openaiResponsesSchema = z.object({
     apiKey: z.string().trim().max(500).optional(),
     baseUrl: z.string().trim().max(500).pipe(z.union([z.literal(''), z.url({ protocol: /^https?$/ })])).optional(),
     model: z.string().trim().max(200).optional(),
+    thinkingLevel: thinkingLevelSchema.optional(),
 });
 
 /** 渠道分工：空字符串表示跟随默认渠道，其余必须为内置渠道 */
@@ -107,6 +111,19 @@ async function handlePost(req: Request) {
             const parsed = ttsSchema.safeParse(body.tts);
             if (!parsed.success) return badRequest('INVALID_TTS_CONFIG');
             body.tts = parsed.data;
+        }
+        // 思考等级只接受 low / medium / high；各渠道配置与 OpenAI 实例逐项校验
+        const channels = ['gemini', 'azure', 'anthropic', ...VENDOR_PROVIDER_IDS];
+        for (const id of channels) {
+            const level = body[id]?.thinkingLevel;
+            if (level !== undefined && !thinkingLevelSchema.safeParse(level).success) {
+                return badRequest('INVALID_AI_THINKING_LEVEL');
+            }
+        }
+        if (body.openai?.instances?.some((instance: OpenAIInstance) =>
+            instance.thinkingLevel !== undefined && !thinkingLevelSchema.safeParse(instance.thinkingLevel).success
+        )) {
+            return badRequest('INVALID_AI_THINKING_LEVEL');
         }
         const currentConfig = getAppConfig();
 

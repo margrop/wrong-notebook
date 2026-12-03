@@ -1,6 +1,7 @@
 import { isVendorProvider } from "@/lib/ai/vendor-presets";
 import { resolveProviderAssignment } from "@/lib/ai/routing";
 import type { AiProviderId } from "@/lib/config/types";
+import type { ThinkingLevel } from "@/lib/ai/thinking-level";
 import type { AppConfig } from "@/types/api";
 
 /** /api/ai/test 的请求体 */
@@ -14,6 +15,8 @@ export interface AITestRequest {
     endpoint?: string;
     deploymentName?: string;
     apiVersion?: string;
+    /** 思考等级；与正常调用使用同一档位 */
+    thinkingLevel?: ThinkingLevel;
     // 语言
     language?: 'zh' | 'en';
 }
@@ -42,7 +45,7 @@ export function buildProviderTestRequest(config: AppConfig, provider: AiProvider
     if (provider === 'openai') {
         const instance = config.openai?.instances?.find((item) => item.id === config.openai?.activeInstanceId);
         if (!instance?.apiKey) return { ok: false, error: 'API_KEY_REQUIRED' };
-        return { ok: true, body: { provider, apiKey: instance.apiKey, baseUrl: instance.baseUrl, model: instance.model, language } };
+        return { ok: true, body: { provider, apiKey: instance.apiKey, baseUrl: instance.baseUrl, model: instance.model, thinkingLevel: instance.thinkingLevel, language } };
     }
 
     if (provider === 'azure') {
@@ -50,23 +53,23 @@ export function buildProviderTestRequest(config: AppConfig, provider: AiProvider
         if (!azure?.apiKey || !azure.endpoint || !azure.deploymentName) return { ok: false, error: 'AZURE_CONFIG_INCOMPLETE' };
         return {
             ok: true,
-            body: { provider, apiKey: azure.apiKey, endpoint: azure.endpoint, deploymentName: azure.deploymentName, apiVersion: azure.apiVersion, model: azure.model, language },
+            body: { provider, apiKey: azure.apiKey, endpoint: azure.endpoint, deploymentName: azure.deploymentName, apiVersion: azure.apiVersion, model: azure.model, thinkingLevel: azure.thinkingLevel, language },
         };
     }
 
     // MiniMax Code 使用服务端保存的登录凭据，只需要模型（两个站点各自读取配置）
     if (provider === 'minimax-code') {
-        return { ok: true, body: { provider, model: config.minimaxCode?.model, language } };
+        return { ok: true, body: { provider, model: config.minimaxCode?.model, thinkingLevel: config.minimaxCode?.thinkingLevel, language } };
     }
     if (provider === 'minimax-code-global') {
-        return { ok: true, body: { provider, model: config.minimaxCodeGlobal?.model, language } };
+        return { ok: true, body: { provider, model: config.minimaxCodeGlobal?.model, thinkingLevel: config.minimaxCodeGlobal?.thinkingLevel, language } };
     }
 
     // Gemini、Anthropic 与国产大模型渠道的配置结构相同：apiKey、baseUrl、model
     if (provider === 'gemini' || provider === 'anthropic' || isVendorProvider(provider)) {
         const settings = config[provider];
         if (!settings?.apiKey) return { ok: false, error: 'API_KEY_REQUIRED' };
-        return { ok: true, body: { provider, apiKey: settings.apiKey, baseUrl: settings.baseUrl, model: settings.model, language } };
+        return { ok: true, body: { provider, apiKey: settings.apiKey, baseUrl: settings.baseUrl, model: settings.model, thinkingLevel: settings.thinkingLevel, language } };
     }
 
     return { ok: false, error: 'UNSUPPORTED_PROVIDER' };

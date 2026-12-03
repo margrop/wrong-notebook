@@ -86,6 +86,18 @@ describe('OpenAI Provider 响应解析', () => {
             await expect(provider.generateSimilarQuestion('原题', [])).rejects.toThrow('AI_RESPONSE_ERROR');
         });
 
+        it('按设置发送 reasoning_effort，未设置时不发送', async () => {
+            const response = { choices: [{ finish_reason: 'stop', message: { content: '<question_text>Q</question_text><answer_text>A</answer_text><analysis>An</analysis><subject>数学</subject>' } }] };
+            mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-6.1-sol', thinkingLevel: 'high' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('high');
+
+            mockCompletionCreate.mockClear();
+            mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('reasoning_effort');
+        });
+
         it.each([
             ['choices 为 null', { choices: null }],
             ['choices 为空数组', { choices: [] }],

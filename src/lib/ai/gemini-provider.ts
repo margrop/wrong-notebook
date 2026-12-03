@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel as GeminiThinkingLevel } from "@google/genai";
 import type { AIConfig } from "./types";
 import type { CompletionRequest } from './base-provider';
 import type { CompletionResult } from './completion';
@@ -6,6 +6,8 @@ import { compactUsage, readRequestId } from './completion';
 import { BaseAIProvider } from './base-provider';
 import { createLogger } from '../logger';
 import { AI_OUTPUT_TRUNCATED } from './truncation';
+import { geminiThinkingConfig, normalizeThinkingLevel } from './thinking-level';
+import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:gemini');
 
@@ -23,6 +25,8 @@ export class GeminiProvider extends BaseAIProvider {
     private ai: GoogleGenAI;
     private modelName: string;
     private baseUrl: string;
+    /** 思考等级；按模型版本发送 thinkingLevel 或 thinkingBudget */
+    private thinkingLevel?: ThinkingLevel;
 
     constructor(config?: AIConfig) {
         super();
@@ -44,6 +48,7 @@ export class GeminiProvider extends BaseAIProvider {
 
         this.modelName = config?.model || 'gemini-2.0-flash';
         this.baseUrl = baseUrl || 'https://generativelanguage.googleapis.com';
+        this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
 
         logger.info({
             provider: 'Gemini',
@@ -59,9 +64,14 @@ export class GeminiProvider extends BaseAIProvider {
     /** 发送一次单轮请求，返回正文、token 用量与请求 ID；对可重试错误做指数退避重试（1s/2s/4s，最多 3 次） */
     protected async complete(request: CompletionRequest): Promise<CompletionResult> {
         const contents = this.buildContents(request);
+        const thinkingConfig = this.thinkingConfig();
         const response = await this.retryOperation(() => this.ai.models.generateContent({
             model: this.modelName,
-            config: { systemInstruction: request.system, abortSignal: request.signal },
+            config: {
+                systemInstruction: request.system,
+                abortSignal: request.signal,
+                ...(thinkingConfig ? { thinkingConfig } : {}),
+            },
             contents,
         }), 3, request.signal);
 
@@ -78,6 +88,21 @@ export class GeminiProvider extends BaseAIProvider {
             model: response.modelVersion || undefined,
             requestId: readRequestId(response.sdkHttpResponse?.headers) || response.responseId || undefined,
         };
+    }
+
+    /** Gemini 3 起用 SDK 的枚举档位；2.5 按 token 预算发送 */
+    private thinkingConfig(): { thinkingLevel: GeminiThinkingLevel } | { thinkingBudget: number } | undefined {
+        if (!this.thinkingLevel) return undefined;
+        const configured = geminiThinkingConfig(this.modelName, this.thinkingLevel);
+        if ('thinkingLevel' in configured) {
+            const levels = {
+                low: GeminiThinkingLevel.LOW,
+                medium: GeminiThinkingLevel.MEDIUM,
+                high: GeminiThinkingLevel.HIGH,
+            } as const;
+            return { thinkingLevel: levels[configured.thinkingLevel] };
+        }
+        return configured;
     }
 
     /** 按请求构建 Gemini contents：文字在前，图片以 inlineData 按顺序附加在后（多页分题逐页附上） */
