@@ -7,6 +7,7 @@ import { sanitizeFigureImage, sanitizeUploadedFigureImage } from "@/lib/figure-i
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
+import { parsePrintRegions, serializePrintRegions } from "@/lib/exam/exam-regions";
 import { normalizeExamScore } from "@/lib/exam/exam-score";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { mapSubjectIds } from "@/lib/backup/import-parser";
@@ -109,6 +110,8 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                     answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),
                     score: normalizeExamScore(question.score ?? null),
                     questionType: normalizeQuestionType(question.questionType),
+                    // 旧备份无该字段；格式不合法的区域按未记录处理
+                    printRegions: serializePrintRegions(parsePrintRegions(question.printRegions) ?? []),
                     error: question.error,
                 },
             });

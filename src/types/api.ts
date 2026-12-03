@@ -532,6 +532,8 @@ export interface ExamQuestionDetail {
     figureAlign?: 'left' | 'center' | 'right' | string;
     /** 打印时手动设置的题下留白（px），为空时按全局档位 */
     answerSpacePx?: number | null;
+    /** 打印定位二维码开启时保存的题目区域 JSON（页号 + 归一化坐标）；关闭标记后保留 */
+    printRegions?: string | null;
     /** 每题分值（最多一位小数），空表示未设分值 */
     score?: number | null;
     /** 创建时快照的题型 key（内置 key 或 custom_N），空表示旧数据未快照 */

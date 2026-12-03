@@ -547,6 +547,51 @@ describe('/api/exams', () => {
         });
     });
 
+    describe('PATCH 保存试卷题目打印定位区域', () => {
+        const fragments = [
+            { page: 1, x: 0.1, y: 0.2, w: 0.8, h: 0.3 },
+            { page: 2, x: 0.1, y: 0, w: 0.8, h: 0.2 },
+        ];
+
+        it('按题写入归一化坐标 JSON，未命中的题不计数', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue({ userId: 'user-1' });
+            mocks.examQuestion.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+
+            const response = await UPDATE_SCALE(json('http://localhost', 'PATCH', {
+                printRegions: [
+                    { questionId: 'q1', fragments },
+                    { questionId: 'q-other', fragments },
+                ],
+            }), params('p1'));
+
+            expect(response.status).toBe(200);
+            expect(await response.json()).toEqual({ updated: 1 });
+            expect(mocks.examQuestion.updateMany).toHaveBeenNthCalledWith(1, {
+                where: { id: 'q1', paperId: 'p1' },
+                data: { printRegions: JSON.stringify(fragments) },
+            });
+        });
+
+        it('校验页号、坐标范围、片段数量与试卷归属', async () => {
+            for (const fragments of [
+                [],
+                [{ page: 0, x: 0.1, y: 0.1, w: 0.5, h: 0.5 }],
+                [{ page: 1, x: 1.2, y: 0.1, w: 0.5, h: 0.5 }],
+                [{ page: 1, x: 0.1, y: 0.1, w: 0, h: 0.5 }],
+            ]) {
+                expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', {
+                    printRegions: [{ questionId: 'q1', fragments }],
+                }), params('p1'))).status).toBe(400);
+            }
+            expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', { printRegions: [] }), params('p1'))).status).toBe(400);
+
+            mocks.examPaper.findUnique.mockResolvedValueOnce({ userId: 'other' });
+            expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', {
+                printRegions: [{ questionId: 'q1', fragments }],
+            }), params('p1'))).status).toBe(404);
+        });
+    });
+
     describe('PATCH 保存试卷题目分值', () => {
         it('设置、批量统一与清空单题分值', async () => {
             mocks.examPaper.findUnique.mockResolvedValue({ userId: 'user-1' });

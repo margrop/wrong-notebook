@@ -7,6 +7,7 @@ import { generateExamPaper, isPaperGenerating } from "@/lib/exam/exam";
 import { FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE, normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import type { FigureAlign } from "@/lib/figure-scale";
 import { MAX_CUSTOM_ANSWER_SPACE_PX, MIN_CUSTOM_ANSWER_SPACE_PX, normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
+import { MAX_PRINT_REGION_FRAGMENTS, serializePrintRegions } from "@/lib/exam/exam-regions";
 import { MAX_EXAM_SCORE, MIN_EXAM_SCORE, normalizeExamScore } from "@/lib/exam/exam-score";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { withUser } from "@/lib/api-handler";
@@ -44,6 +45,23 @@ const updateScoreSchema = z.object({
 /** 按题型分大题开关；与配图、分值更新互不影响 */
 const updateGroupByTypeSchema = z.object({
     groupByType: z.boolean(),
+}).strict();
+
+/** 打印定位区域片段：页号从 1 开始，坐标归一化到 0～1 */
+const printRegionFragmentSchema = z.object({
+    page: z.number().int().min(1),
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    w: z.number().positive().max(1),
+    h: z.number().positive().max(1),
+});
+
+/** 批量保存每题打印区域；只改本卷题目，未命中的题静默跳过 */
+const updatePrintRegionsSchema = z.object({
+    printRegions: z.array(z.object({
+        questionId: z.string().min(1).max(200),
+        fragments: z.array(printRegionFragmentSchema).min(1).max(MAX_PRINT_REGION_FRAGMENTS),
+    })).min(1).max(2000),
 }).strict();
 
 /**
@@ -129,6 +147,27 @@ export const PATCH = withUser(async (
                 data: { groupByType: groupParsed.data.groupByType },
             });
             return NextResponse.json({ groupByType: groupParsed.data.groupByType });
+        }
+
+        // 打印定位区域：请求体含 printRegions 时批量保存，与其他分支互斥
+        if (typeof body === 'object' && body !== null && 'printRegions' in body) {
+            const regionsParsed = updatePrintRegionsSchema.safeParse(body);
+            if (!regionsParsed.success) {
+                return validationError("Invalid exam paper update", regionsParsed.error.issues);
+            }
+            const paper = await prisma.examPaper.findUnique({ where: { id }, select: { userId: true } });
+            if (!paper || paper.userId !== user.id) {
+                return notFound("Exam paper not found");
+            }
+            let updated = 0;
+            for (const { questionId, fragments } of regionsParsed.data.printRegions) {
+                const { count } = await prisma.examQuestion.updateMany({
+                    where: { id: questionId, paperId: id },
+                    data: { printRegions: serializePrintRegions(fragments) },
+                });
+                if (count > 0) updated += 1;
+            }
+            return NextResponse.json({ updated });
         }
 
         // 分值设置与配图/留白设置互斥，先按分值 schema 尝试解析

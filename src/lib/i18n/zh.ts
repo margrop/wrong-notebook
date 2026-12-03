@@ -2033,6 +2033,7 @@ export const zh = {
             back: "返回",
             printTitle: "打印预览",
             includeAnswers: "包含答案页",
+            showQuestionMarkers: "每题打印定位二维码",
             answerSpace: "留白",
             answerSpaceAuto: "按题型自动",
             answerSpaceNone: "固定：不留白",

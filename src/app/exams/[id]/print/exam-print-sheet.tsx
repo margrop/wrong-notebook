@@ -2,6 +2,7 @@
 
 import { forwardRef } from "react";
 import { FigureScaleEditor } from "@/components/error-detail/figure-scale-editor";
+import { ExamQuestionQrMarker } from "@/components/exam/exam-question-qr-marker";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { AnswerSpaceControl } from "@/components/print-preview/answer-space-control";
 import { PrintQuestionText } from "@/components/print-preview/print-question-text";
@@ -20,6 +21,8 @@ import type { ExamPaperDetail, ExamQuestionDetail } from "@/types/api";
 interface ExamPrintSheetProps {
     paper: ExamPaperDetail;
     includeAnswers: boolean;
+    /** 每题边缘打印定位二维码；关闭时版面与旧版一致 */
+    showMarkers?: boolean;
     answerSpace: AnswerSpaceMode;
     customSpaces: Record<string, number>;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
@@ -29,10 +32,12 @@ interface ExamPrintSheetProps {
 }
 
 interface ExamPrintQuestionProps {
+    paperId: string;
     question: ExamQuestionDetail;
     /** 显示题号：不分组时为组内序号 + 1，分组时为全卷连续编号 */
     displayNumber: number;
     scoreUnit: string;
+    showMarkers: boolean;
     answerSpace: AnswerSpaceMode;
     customSpaces: Record<string, number>;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
@@ -43,9 +48,11 @@ interface ExamPrintQuestionProps {
 
 /** 打印中的一道题目：题号与分值行、题干、配图与留白 */
 function ExamPrintQuestion({
+    paperId,
     question,
     displayNumber,
     scoreUnit,
+    showMarkers,
     answerSpace,
     customSpaces,
     uniformPreview,
@@ -57,13 +64,14 @@ function ExamPrintQuestion({
     const questionNo = useQuestionNo();
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
     return (
-        <section className="exam-question">
+        <section className="exam-question" data-question-id={question.id}>
             <div className="exam-question-head">
                 <span>
                     {displayNumber}.
                     {typeof question.score === 'number' && `（${formatExamScore(question.score)} ${scoreUnit}）`}
                 </span>
                 <span className="exam-source">{t.exam.sourceLabel}: {sourceNo}</span>
+                {showMarkers && <ExamQuestionQrMarker paperId={paperId} questionId={question.id} />}
             </div>
             <PrintQuestionText content={question.figureSvg || question.figureImage || question.figureUploadImage
                 ? stripFigureDescriptions(question.questionText!)
@@ -127,6 +135,7 @@ function ExamPrintSectionHeader({ section }: { section: ExamSection<ExamQuestion
 export const ExamPrintSheet = forwardRef<HTMLDivElement, ExamPrintSheetProps>(function ExamPrintSheet({
     paper,
     includeAnswers,
+    showMarkers = false,
     answerSpace,
     customSpaces,
     uniformPreview,
@@ -147,9 +156,11 @@ export const ExamPrintSheet = forwardRef<HTMLDivElement, ExamPrintSheetProps>(fu
     const renderQuestion = (question: ExamQuestionDetail, displayNumber: number) => (
         <ExamPrintQuestion
             key={question.id}
+            paperId={paper.id}
             question={question}
             displayNumber={displayNumber}
             scoreUnit={scoreUnit}
+            showMarkers={showMarkers}
             answerSpace={answerSpace}
             customSpaces={customSpaces}
             uniformPreview={uniformPreview}
