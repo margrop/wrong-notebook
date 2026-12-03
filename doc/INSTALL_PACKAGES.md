@@ -76,7 +76,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 
 1. 先在 App Center 安装 **Container Station**。
 2. App Center →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-QNAP-<版本>-x86_64.qpkg`（Intel / AMD）或 `-arm64.qpkg`（64 位 ARM）；不依赖 NAS 的 Node.js。
-3. 套件脚本检查 Docker、加载内置的同版本镜像（本地已有该版本时直接使用，归档不可用时才联网拉取）、生成 `NEXTAUTH_SECRET`、映射主机端口 `39300` → 容器 `3000`，数据放在 `/share/Container/wrong-notebook/{data,config}`。
+3. 套件脚本检查 Docker、加载内置的同版本镜像（本地已有该版本时直接使用，归档不可用时才联网拉取）、生成 `NEXTAUTH_SECRET`、映射主机端口 `39300` → 容器 `3000`，数据放在 `/share/Container/wrong-notebook/{data,config}`；无 Container 共享目录时回退到 `/share/Public/wrong-notebook`。
 4. App Center 的打开链接进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据；卸载套件保留数据目录，重装后可继续使用。
 
 套件只管理容器，不内置 Node.js；需保持 Container Station 运行。

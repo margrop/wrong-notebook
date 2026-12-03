@@ -37,9 +37,9 @@ own() {
     fi
 }
 
-# 未设置 NEXTAUTH_SECRET 时在数据目录生成并保存，重启和升级后保持不变（与安装包启动器一致）
+# 未设置 NEXTAUTH_SECRET 时读取或生成密钥文件；NEXTAUTH_SECRET_FILE 供 NAS 套件避免命令行明文传密钥
+SECRET_FILE="${NEXTAUTH_SECRET_FILE:-/app/data/.nextauth_secret}"
 if [ -z "${NEXTAUTH_SECRET:-}" ]; then
-    SECRET_FILE="/app/data/.nextauth_secret"
     if [ ! -s "$SECRET_FILE" ]; then
         echo "[Entrypoint] NEXTAUTH_SECRET 未设置，生成并保存到 $SECRET_FILE"
         (umask 077 && openssl rand -base64 32 > "$SECRET_FILE")
