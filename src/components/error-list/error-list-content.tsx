@@ -22,6 +22,7 @@ import {
     parsePageSizeOption,
 } from "@/lib/constants/pagination";
 import { buildErrorListParams } from "@/lib/error-list/error-list-filters";
+import { useBatchRunner } from "@/lib/hooks/use-batch-runner";
 import { countActiveFilters, createSavedFilterView, mergeSavedFilterView, readSavedFilterViews, removeSavedFilterView, writeSavedFilterViews } from "@/lib/error-list/saved-filter-views";
 import { LIST_POSITION_ALL_SCOPE, listPositionKey, readListPosition, writeListPosition } from "@/lib/error-list/list-position";
 import { NO_QUESTION_TYPE } from "@/lib/question/question-type";
@@ -32,6 +33,7 @@ import { locateByShortId } from "@/lib/short-id/short-id-client";
 import { isShortId } from "@/lib/short-id/short-id-format";
 import type { ErrorListFilters, PaperLevelFilter as PaperLevel, TimeFilter } from "@/lib/error-list/error-list-filters";
 import type { SavedFilterView } from "@/lib/error-list/saved-filter-views";
+import type { BatchChunkResult, BatchRunSummary } from "@/lib/error-list/batch-operation";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { ErrorItemSummary, PaginatedResponse } from "@/types/api";
 
@@ -82,7 +84,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
     // 多选模式状态
     const [isSelectMode, setIsSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-    const [isDeleting, setIsDeleting] = useState(false);
+    const deleteRunner = useBatchRunner();
     // 常用筛选视图与移动端筛选抽屉
     const [savedViews, setSavedViews] = useState<SavedFilterView[]>([]);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -181,24 +183,72 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
         }
     }, [filters, page, pageSize]);
 
+    /** 删除结果：失败项保留选中以便重试；全部成功才退出多选 */
+    const finishBatchDelete = (summary: BatchRunSummary) => {
+        fetchItems();
+        if (summary.cancelled) {
+            toast.info(t.notebook.batchCancelled);
+            setSelectedIds(new Set(summary.failed));
+            return;
+        }
+        if (summary.failed.length > 0) {
+            toast.warning(t.notebook.batchDeletePartial
+                .replace("{deleted}", String(summary.deleted))
+                .replace("{failed}", String(summary.failed.length)));
+            setSelectedIds(new Set(summary.failed));
+            return;
+        }
+        toast.success(t.notebook?.batchDeleteSuccess || "Deleted successfully");
+        setIsSelectMode(false);
+        setSelectedIds(new Set());
+        deleteRunner.reset();
+    };
+
     const handleBatchDelete = async () => {
         if (selectedIds.size === 0) return;
 
         const confirmMsg = (t.notebook?.confirmBatchDelete || "Delete {count} items?").replace("{count}", selectedIds.size.toString());
         if (!(await confirmDialog(confirmMsg, { destructive: true }))) return;
 
-        setIsDeleting(true);
         try {
-            await apiClient.post("/api/error-items/batch-delete", { ids: Array.from(selectedIds) });
-            toast.success(t.notebook?.batchDeleteSuccess || "Deleted successfully");
-            setIsSelectMode(false);
-            setSelectedIds(new Set());
-            fetchItems();
+            const summary = await deleteRunner.run(Array.from(selectedIds), (chunk, signal) => apiClient.post<BatchChunkResult>(
+                "/api/error-items/batch-delete",
+                { ids: chunk },
+                { signal },
+            ));
+            finishBatchDelete(summary);
         } catch (error) {
             frontendLogger.error('[ErrorList]', 'Batch delete failed', { error });
             toast.error(t.common?.messages?.deleteFailed || "Delete failed");
-        } finally {
-            setIsDeleting(false);
+        }
+    };
+
+    const handleDeleteRetry = async () => {
+        try {
+            const summary = await deleteRunner.retry();
+            if (summary) finishBatchDelete(summary);
+        } catch (error) {
+            frontendLogger.error('[ErrorList]', 'Batch delete retry failed', { error });
+            toast.error(t.common?.messages?.deleteFailed || "Delete failed");
+        }
+    };
+
+    /** 全选当前筛选结果：只取 id，选中后可跨页批量编辑、移动、删除或导出 */
+    const handleSelectAll = async () => {
+        try {
+            const params = buildErrorListParams(filters);
+            params.append("idsOnly", "true");
+            const response = await apiClient.get<{ ids: string[]; total: number; truncated: boolean }>(
+                `/api/error-items/list?${params.toString()}`,
+            );
+            setSelectedIds(new Set(response.ids));
+            toast.success(t.notebook.selectAllSuccess.replace("{count}", String(response.ids.length)));
+            if (response.truncated) {
+                toast.warning(t.notebook.selectAllTruncated.replace("{count}", String(response.ids.length)));
+            }
+        } catch (error) {
+            frontendLogger.error('[ErrorList]', 'Select all failed', { error });
+            toast.error(t.notebook.selectAllFailed);
         }
     };
 
@@ -431,7 +481,18 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', i
             <Pagination page={page} totalPages={totalPages} total={total} pageSize={pageSize} onPageChange={setPage} />
 
             {isSelectMode && (
-                <ErrorListSelectionBar selectedIds={[...selectedIds]} deleting={isDeleting} onCancel={toggleSelectMode} onDelete={handleBatchDelete} onMoved={handleBatchMoved} onEdited={handleBatchEdited} />
+                <ErrorListSelectionBar
+                    selectedIds={[...selectedIds]}
+                    deleting={deleteRunner.state.running}
+                    onCancel={toggleSelectMode}
+                    onDelete={handleBatchDelete}
+                    onMoved={handleBatchMoved}
+                    onEdited={handleBatchEdited}
+                    onSelectAll={handleSelectAll}
+                    batchState={deleteRunner.state}
+                    onCancelBatch={deleteRunner.cancel}
+                    onRetryBatch={handleDeleteRetry}
+                />
             )}
         </div>
     );

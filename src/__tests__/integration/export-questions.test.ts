@@ -170,6 +170,31 @@ describe('POST /api/error-items/export-questions', () => {
         expect(parsed.questions[1].text).toBe('题目二');
     });
 
+    it('超过单批上限时按 100 分批读取，千级导出不一次性加载全部字段', async () => {
+        const ids = Array.from({ length: 150 }, (_, index) => `bulk-${index}`);
+        await database.errorItem.createMany({
+            data: ids.map((id, index) => ({
+                id,
+                userId: 'user-1',
+                subjectId: 'math',
+                originalImageUrl: `data:image/png;base64,${index}`,
+                questionText: `批量题目 ${index}`,
+            })),
+        });
+        const spy = vi.spyOn(database.errorItem, 'findMany');
+
+        const response = await exportQuestions({ ids });
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.questions).toHaveLength(150);
+        expect(data.questions.map((question: { text: string }) => question.text)).toEqual(
+            ids.map((_, index) => `批量题目 ${index}`),
+        );
+        expect(spy).toHaveBeenCalledTimes(2);
+        spy.mockRestore();
+    });
+
     it('所有 id 都不属于当前用户时返回空 questions 数组', async () => {
         const response = await exportQuestions({ ids: ['item-3'] });
         expect(response.status).toBe(200);

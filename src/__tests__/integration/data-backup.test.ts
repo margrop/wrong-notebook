@@ -233,6 +233,26 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(await database.knowledgeTag.count({ where: { name: '我的句式笔记' } })).toBe(1);
     });
 
+    it('千级备份按 200 分批读取错题，不一次性加载全部大字段', async () => {
+        await database.errorItem.createMany({
+            data: Array.from({ length: 250 }, (_, index) => ({
+                id: `bulk-backup-${index}`,
+                userId: 'user-1',
+                subjectId: 'math',
+                originalImageUrl: `data:image/png;base64,${index}`,
+                questionText: `备份题目 ${index}`,
+            })),
+        });
+        const spy = vi.spyOn(database.errorItem, 'findMany');
+
+        const backup = await exportBackup();
+
+        expect(backup.errorItems).toHaveLength(252);
+        const exportCalls = spy.mock.calls.filter(([args]) => args?.take === 200 && args?.include?.tags === true);
+        expect(exportCalls).toHaveLength(2);
+        spy.mockRestore();
+    });
+
     it('导出文件使用第 25 版格式，包含 tagSet、练习生成题、试卷配图、题库来源、自定义题型与空的 extensions', async () => {
         const backup = await exportBackup();
         expect(backup.version).toBe(25);

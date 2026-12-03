@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { gzipSync } from "node:zlib";
 import { internalError, forbidden } from "@/lib/api-errors";
@@ -19,6 +20,30 @@ import { rowsBucket } from "@/lib/telemetry/schema";
 import { recordEvent } from "@/lib/telemetry/server";
 
 const logger = createLogger('api:export');
+
+/** 备份逐批读取错题，千级数据时不一次性把全部原图、动画等大字段载入内存 */
+const EXPORT_ERROR_ITEM_BATCH_SIZE = 200;
+
+type ExportErrorItemRow = Prisma.ErrorItemGetPayload<{ include: { tags: true } }>;
+
+/** 按 id 游标分批读取错题及标签，顺序稳定且不依赖 OFFSET */
+async function fetchExportErrorItems(where: { userId?: string }): Promise<ExportErrorItemRow[]> {
+    const rows: ExportErrorItemRow[] = [];
+    let cursor: string | undefined;
+    for (;;) {
+        const batch = await prisma.errorItem.findMany({
+            where,
+            include: { tags: true },
+            orderBy: { id: 'asc' },
+            take: EXPORT_ERROR_ITEM_BATCH_SIZE,
+            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        });
+        rows.push(...batch);
+        if (batch.length < EXPORT_ERROR_ITEM_BATCH_SIZE) break;
+        cursor = batch[batch.length - 1].id;
+    }
+    return rows;
+}
 
 export const GET = withUser(async (req: Request, { user, session }: AuthenticatedContext) => {
     const { searchParams } = new URL(req.url);
@@ -51,12 +76,7 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             },
         });
 
-        const errorItems = await prisma.errorItem.findMany({
-            where: userFilter,
-            include: {
-                tags: true,
-            },
-        });
+        const errorItems = await fetchExportErrorItems(userFilter);
 
         const reviewSchedules = await prisma.reviewSchedule.findMany({
             where: exportAll

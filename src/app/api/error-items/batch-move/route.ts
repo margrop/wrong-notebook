@@ -5,6 +5,7 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { batchMoveSchema } from "@/lib/schemas/error-items";
+import { buildBatchResults } from "@/lib/error-list/batch-operation";
 
 const logger = createLogger('api:error-items:batch-move');
 
@@ -44,7 +45,11 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         }
 
         logger.info({ userId: user.id, subjectId, movedCount, failedCount: failed.length }, 'Batch move completed');
-        return NextResponse.json({ moved: movedCount, failed });
+        return NextResponse.json({
+            moved: movedCount,
+            failed,
+            results: buildBatchResults(ids, new Set(ownedIds)),
+        });
     } catch (error) {
         logger.error({ error }, 'Error in batch move');
         return internalError("Failed to move items");
