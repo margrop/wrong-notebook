@@ -66,8 +66,11 @@ export interface BankExamSourceItem {
  * 只使用错题本的学段与学科限定题库范围；题库没有掌握度，scope 与 lastResult 不参与筛选。
  */
 export async function selectBankExamSourceItems(userId: string, selection: ExamSelection): Promise<BankExamSourceItem[]> {
+    const sharedIds = selection.accessibleSubjectIds ?? [];
     const notebooks = await prisma.subject.findMany({
-        where: { id: { in: selection.subjectIds }, userId },
+        where: sharedIds.length > 0
+            ? { id: { in: selection.subjectIds }, OR: [{ userId }, { id: { in: sharedIds } }] }
+            : { id: { in: selection.subjectIds }, userId },
         select: { stage: true, subjectKey: true },
     });
     if (notebooks.length === 0) return [];

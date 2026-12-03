@@ -8,6 +8,8 @@ export interface KnowledgeTag {
 /** 错题详情页使用的错题数据（GET /api/error-items/[id]） */
 export interface ErrorItemDetail {
     id: string;
+    /** 服务端最后更新时间；保存时用作并发编辑校验 */
+    updatedAt?: string;
     shortId?: string | null;
     seqNo?: number | null;
     questionText: string;

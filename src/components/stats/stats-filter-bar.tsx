@@ -99,7 +99,11 @@ export function StatsFilterBar() {
                         {t.stats?.allSubjects || "All Subjects"}
                     </SelectItem>
                     {subjects.map(s => (
-                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                        <SelectItem key={s.id} value={s.id}>
+                            {s.role && s.role !== "owner" && s.ownerName
+                                ? `${s.name} · ${t.notebooks.sharing.sharedBy.replace("{name}", s.ownerName)}`
+                                : s.name}
+                        </SelectItem>
                     ))}
                 </SelectContent>
             </Select>

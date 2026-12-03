@@ -88,11 +88,14 @@ export default function ErrorDetailPage() {
         setItem((current) => current && { ...current, ...fields });
     }, []);
 
-    // 保存字段并合并到页面状态，失败时抛出，由各卡片提示
+    // 保存字段并合并到页面状态，失败时抛出，由各卡片提示；带上读取时的 updatedAt 供并发编辑校验
     const saveFields = async (fields: Partial<ErrorItemDetail>) => {
         if (!item) return;
-        await apiClient.put(`/api/error-items/${item.id}`, fields);
-        updateItem(fields);
+        const updated = await apiClient.put<Pick<ErrorItemDetail, "updatedAt">>(`/api/error-items/${item.id}`, {
+            ...fields,
+            ...(item.updatedAt ? { expectedUpdatedAt: item.updatedAt } : {}),
+        });
+        updateItem({ ...fields, ...(updated.updatedAt ? { updatedAt: updated.updatedAt } : {}) });
     };
 
     const reload = async () => {

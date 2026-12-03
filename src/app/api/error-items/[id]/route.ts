@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
-import { forbidden, notFound, badRequest, validationError, internalError } from "@/lib/api-errors";
+import { forbidden, notFound, badRequest, validationError, conflict, internalError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
@@ -56,7 +56,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         if (!parsed.success) {
             return validationError("Invalid request body", parsed.error.issues);
         }
-        const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source, subQuestions } = parsed.data;
+        const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source, subQuestions, expectedUpdatedAt } = parsed.data;
         const { figureScale, figureAlign, figureSource } = parsed.data;
         if (figureScale !== undefined && !isValidFigureScale(figureScale)) {
             return badRequest("figureScale must be an integer from 10 to 200");
@@ -94,6 +94,11 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
 
         if (!canWriteNotebook(await getErrorItemRole(user.id, id))) {
             return forbidden("Not authorized to update this item");
+        }
+
+        // 共享成员可能同时编辑同一题：客户端带上读取时的 updatedAt，过期则返回 409 由前端重新加载
+        if (expectedUpdatedAt && errorItem.updatedAt.getTime() !== new Date(expectedUpdatedAt).getTime()) {
+            return conflict("ITEM_UPDATED_BY_OTHER");
         }
 
         // 构建更新数据

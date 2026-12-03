@@ -41,6 +41,14 @@ function makeRequest(url: string): Request {
     return new Request(url);
 }
 
+/** 薄弱知识点查询的可读错题条件：自有或已接受共享错题本 */
+const ACCESS_WHERE = {
+    OR: [
+        { userId: 'user-123' },
+        { subject: { shares: { some: { memberId: 'user-123', status: 'active' } } } },
+    ],
+};
+
 describe('/api/stats/weak-tags', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -85,11 +93,12 @@ describe('/api/stats/weak-tags', () => {
             'subjectId',
             'tags',
         ]);
-        // result 非空的总记录数
+        // result 非空且属于当前账号的记录数
         expect(query.select._count).toEqual({
-            select: { practiceRecords: { where: { result: { not: null } } } },
+            select: { practiceRecords: { where: { result: { not: null }, userId: 'user-123' } } },
         });
         // 近 30 天窗口用正向白名单：嵌套关系的否定过滤会让 Prisma 无法拆分查询（错题多时触发参数上限）
+        expect(query.select.practiceRecords.where.userId).toBe('user-123');
         expect(query.select.practiceRecords.where.result).toEqual({ in: ['correct', 'wrong', 'not_attempted'] });
         expect(query.select.practiceRecords.where.createdAt).toEqual({
             gte: expect.any(Date),
@@ -122,7 +131,7 @@ describe('/api/stats/weak-tags', () => {
     it('all 范围不过滤 createdAt', async () => {
         await GET(makeRequest('http://localhost/api/stats/weak-tags?range=all'));
         const query = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
-        expect(query.where).toEqual({ userId: 'user-123' });
+        expect(query.where).toEqual(ACCESS_WHERE);
     });
 
     it('传入合法 subjectId 时按学科筛选，并返回学科信息', async () => {
@@ -148,7 +157,7 @@ describe('/api/stats/weak-tags', () => {
 
         const query = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
         expect(query.where).toEqual({
-            userId: 'user-123',
+            ...ACCESS_WHERE,
             subjectId: 'sub-1',
             createdAt: { gte: expect.any(Date) },
         });
@@ -171,18 +180,19 @@ describe('/api/stats/weak-tags', () => {
 
         const query = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
         expect(query.where).toEqual({
-            userId: 'user-123',
+            ...ACCESS_WHERE,
             createdAt: { gte: expect.any(Date) },
         });
     });
 
-    it('只查询当前用户的错题（userId 隔离他人数据）', async () => {
+    it('查询自有与共享错题本（不串入其他账号的私有错题本）', async () => {
         await GET(makeRequest('http://localhost/api/stats/weak-tags'));
 
         const query = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
-        expect(query.where.userId).toBe('user-123');
-        // 查询条件里没有 OR/AND 之类的跨用户入口
-        expect(Object.keys(query.where).sort()).toEqual(['createdAt', 'userId']);
+        expect(query.where).toEqual({
+            ...ACCESS_WHERE,
+            createdAt: { gte: expect.any(Date) },
+        });
     });
 
     it('聚合返回排序后的前 10 条且不含已掌握组', async () => {

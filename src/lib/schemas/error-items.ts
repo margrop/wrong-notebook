@@ -28,6 +28,8 @@ export const updateErrorItemSchema = z.object({
         { message: "figureAlign must be left, center, or right" },
     ),
     figureSource: z.enum(["svg", "image", "upload"]).optional(),
+    /** 并发编辑保护：客户端读取时的 updatedAt；服务端已更新则返回 409 */
+    expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
     /** 人工修正后的小问列表；null 表示恢复为整题（旧单问题目） */
     subQuestions: z.union([
         z.array(SubQuestionSchema).max(MAX_SUB_QUESTIONS),

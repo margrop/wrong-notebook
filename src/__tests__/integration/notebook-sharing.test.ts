@@ -19,6 +19,12 @@ vi.mock('@/lib/prisma', () => ({ get prisma() { return mocks.prisma; } }));
 vi.mock('@/lib/logger', () => ({ createLogger: () => mocks.logger }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
 vi.mock('next-auth', () => ({ getServerSession: vi.fn(() => Promise.resolve(mocks.session)) }));
+vi.mock('@/lib/config', () => ({ getAppTimeZone: () => 'Asia/Shanghai' }));
+vi.mock('@/lib/mastery', () => ({
+    PRACTICE_RESULTS: ['correct', 'wrong', 'not_attempted'],
+    getMasteryThreshold: vi.fn(async () => 50),
+    scheduleMasteryEvaluation: vi.fn(),
+}));
 
 import { GET as LIST_NOTEBOOKS } from '@/app/api/notebooks/route';
 import { GET as GET_NOTEBOOK, PUT as RENAME_NOTEBOOK, DELETE as DELETE_NOTEBOOK } from '@/app/api/notebooks/[id]/route';
@@ -27,6 +33,11 @@ import { GET as LIST_INVITATIONS, POST as RESPOND_INVITATION } from '@/app/api/n
 import { GET as LIST_ITEMS } from '@/app/api/error-items/list/route';
 import { GET as GET_ITEM, PUT as UPDATE_ITEM } from '@/app/api/error-items/[id]/route';
 import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
+import { POST as CREATE_EXAM } from '@/app/api/exams/route';
+import { GET as REVIEW_DUE } from '@/app/api/review/due/route';
+import { POST as RECORD_PRACTICE } from '@/app/api/practice/record/route';
+import { GET as ANALYTICS } from '@/app/api/analytics/route';
+import { GET as PRACTICE_STATS } from '@/app/api/stats/practice/route';
 
 let database: PrismaClient;
 let directory: string;
@@ -74,7 +85,15 @@ async function seedNotebook(ownerId: string, name = '共享数学') {
         data: { userId: ownerId, name, stage: 'junior_high', subjectKey: 'math' },
     });
     const item = await database.errorItem.create({
-        data: { userId: ownerId, subjectId: notebook.id, questionText: '共享题目', originalImageUrl: 'data:image/png;base64,AA==' },
+        data: {
+            userId: ownerId,
+            subjectId: notebook.id,
+            questionText: '共享题目',
+            originalImageUrl: 'data:image/png;base64,AA==',
+            shortId: notebook.id.slice(-6),
+            // 三天前录入：今日复习应到期
+            createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        },
     });
     return { notebook, item };
 }
@@ -180,5 +199,62 @@ describe('错题本共享', () => {
         expect(duplicate.status).toBe(409);
         const members = await (await LIST_SHARES(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`), params(notebook.id))).json();
         expect(members.shares).toContainEqual(expect.objectContaining({ memberId: bob.id, status: 'active', memberName: 'Bob' }));
+    });
+
+    it('共享错题本可用于组卷、复习、练习与统计，并发编辑返回冲突', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'read' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        // 只读成员可从共享错题本组卷（原题直出，不调用 AI）
+        const created = await CREATE_EXAM(new Request('http://localhost/api/exams', json({
+            subjectIds: [notebook.id], scope: 'all', count: 1, mode: 'original',
+        })));
+        expect(created.status).toBe(201);
+        const paper = await created.json();
+        const question = await database.examQuestion.findFirst({
+            where: { paperId: paper.id },
+            select: { errorItemId: true, sourceShortId: true },
+        });
+        expect(question).toMatchObject({ errorItemId: item.id, sourceShortId: item.shortId });
+        expect((await database.examPaper.findUnique({ where: { id: paper.id } }))?.userId).toBe(bob.id);
+
+        // 今日复习包含共享错题
+        const due = await (await REVIEW_DUE(new Request('http://localhost/api/review/due'))).json();
+        expect(due.items.map((row: { id: string }) => row.id)).toContain(item.id);
+
+        // 只读成员可记录自己的作答，记录归属成员而非所有者
+        const recorded = await RECORD_PRACTICE(new Request('http://localhost/api/practice/record', json({
+            errorItemId: item.id, result: 'correct', source: 'review',
+        })));
+        expect(recorded.status).toBe(200);
+        const record = await database.practiceRecord.findFirst({ where: { errorItemId: item.id } });
+        expect(record).toMatchObject({ userId: bob.id, errorItemId: item.id, result: 'correct' });
+
+        // 统计可按共享错题本筛选，且不串入他人的私有错题本
+        const analytics = await (await ANALYTICS(new Request(`http://localhost/api/analytics?subjectId=${notebook.id}`))).json();
+        expect(analytics.totalErrors).toBe(1);
+        const practiceStats = await (await PRACTICE_STATS(new Request(`http://localhost/api/stats/practice?subjectId=${notebook.id}&range=all`))).json();
+        expect(practiceStats.overallStats.total).toBe(1);
+
+        // 所有者改为可编辑后，两人同时编辑同一题：过期版本返回 409，重新读取后可保存
+        signInAs(alice);
+        await UPDATE_ROLE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ shareId: invited.id, role: 'edit' })), params(notebook.id));
+        signInAs(bob);
+        const stale = await (await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).json();
+        signInAs(alice);
+        expect((await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '所有者改题' })), params(item.id))).status).toBe(200);
+        signInAs(bob);
+        const conflictResponse = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({
+            questionText: '成员旧版改题', expectedUpdatedAt: stale.updatedAt,
+        })), params(item.id));
+        expect(conflictResponse.status).toBe(409);
+        const current = await (await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).json();
+        const saved = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({
+            questionText: '成员新版改题', expectedUpdatedAt: current.updatedAt,
+        })), params(item.id));
+        expect(saved.status).toBe(200);
     });
 });

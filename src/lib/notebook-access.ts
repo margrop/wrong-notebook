@@ -149,6 +149,19 @@ export function subjectAccessSelect(userId: string) {
     } as const;
 }
 
+/**
+ * 可读错题条件：自己创建的题，或位于已接受共享的错题本中的题。
+ * 用关系过滤直接按当前用户与 active 共享判断，适合统计、复习等不预先取错题本 ID 的查询。
+ */
+export function accessibleErrorItemOwnerOrShareWhere(userId: string): Prisma.ErrorItemWhereInput {
+    return {
+        OR: [
+            { userId },
+            { subject: { shares: { some: { memberId: userId, status: "active" } } } },
+        ],
+    };
+}
+
 /** 可读错题条件：自己创建的题，或位于可读错题本（自有/共享）中的题 */
 export function accessibleErrorItemWhere(userId: string, readIds: string[]): Prisma.ErrorItemWhereInput {
     if (readIds.length === 0) return { userId };
