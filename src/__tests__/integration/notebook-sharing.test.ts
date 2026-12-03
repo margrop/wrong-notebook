@@ -38,6 +38,7 @@ import { GET as REVIEW_DUE } from '@/app/api/review/due/route';
 import { POST as RECORD_PRACTICE } from '@/app/api/practice/record/route';
 import { GET as ANALYTICS } from '@/app/api/analytics/route';
 import { GET as PRACTICE_STATS } from '@/app/api/stats/practice/route';
+import { DELETE as CLEAR_ITEMS } from '@/app/api/error-items/clear/route';
 
 let database: PrismaClient;
 let directory: string;
@@ -154,6 +155,66 @@ describe('错题本共享', () => {
         expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(403);
         const afterRemoval = await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json();
         expect(afterRemoval.items).toHaveLength(0);
+    });
+
+    it('成员录入的题在移除共享后归错题本所有，清空只删除自有错题本', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'edit' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        // 可编辑成员在他人错题本录入题目
+        const memberItem = await database.errorItem.create({
+            data: {
+                userId: bob.id, subjectId: notebook.id, questionText: 'Bob 在 Alice 本录入',
+                originalImageUrl: 'data:image/png;base64,AA==',
+            },
+        });
+        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${memberItem.id}`), params(memberItem.id))).status).toBe(200);
+        expect((await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json()).items)
+            .toContainEqual(expect.objectContaining({ id: memberItem.id }));
+
+        // 所有者移除成员后，成员录入的题不再归其所有
+        signInAs(alice);
+        const removed = await REMOVE_SHARE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares?shareId=${invited.id}`), params(notebook.id));
+        expect(removed.status).toBe(200);
+        signInAs(bob);
+        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${memberItem.id}`), params(memberItem.id))).status).toBe(403);
+        expect((await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${memberItem.id}`, json({ questionText: '前成员改题' })), params(memberItem.id))).status).toBe(403);
+        expect((await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json()).items).toHaveLength(0);
+        expect((await (await ANALYTICS(new Request('http://localhost/api/analytics'))).json()).totalErrors).toBe(0);
+
+        // 所有者仍能看到成员录入的题
+        signInAs(alice);
+        expect((await (await LIST_ITEMS(new Request('http://localhost/api/error-items/list'))).json()).items.map((row: { id: string }) => row.id))
+            .toEqual(expect.arrayContaining([item.id, memberItem.id]));
+
+        // 前成员清空数据：删除自己的无错题本旧题与自有错题本题目，不动他人错题本中的题
+        const bobNotebook = await database.subject.create({
+            data: { userId: bob.id, name: 'Bob 数学', stage: 'junior_high', subjectKey: 'math' },
+        });
+        const bobLegacy = await database.errorItem.create({
+            data: { userId: bob.id, subjectId: null, questionText: 'Bob 旧题', originalImageUrl: 'data:image/png;base64,AA==' },
+        });
+        const bobOwnItem = await database.errorItem.create({
+            data: { userId: bob.id, subjectId: bobNotebook.id, questionText: 'Bob 自有题', originalImageUrl: 'data:image/png;base64,AA==' },
+        });
+        signInAs(bob);
+        expect((await CLEAR_ITEMS()).status).toBe(200);
+        expect(await database.errorItem.findUnique({ where: { id: bobLegacy.id } })).toBeNull();
+        expect(await database.errorItem.findUnique({ where: { id: bobOwnItem.id } })).toBeNull();
+        expect(await database.errorItem.findUnique({ where: { id: memberItem.id } })).not.toBeNull();
+
+        // 所有者清空时删除自有错题本中的全部题目（含成员录入），不影响他人的自有错题本
+        const bobOwnAfterClear = await database.errorItem.create({
+            data: { userId: bob.id, subjectId: bobNotebook.id, questionText: 'Bob 清空后新增', originalImageUrl: 'data:image/png;base64,AA==' },
+        });
+        signInAs(alice);
+        expect((await CLEAR_ITEMS()).status).toBe(200);
+        expect(await database.errorItem.findUnique({ where: { id: item.id } })).toBeNull();
+        expect(await database.errorItem.findUnique({ where: { id: memberItem.id } })).toBeNull();
+        expect(await database.errorItem.findUnique({ where: { id: bobOwnAfterClear.id } })).not.toBeNull();
     });
 
     it('非成员访问返回 403，其他用户列表保持隔离', async () => {

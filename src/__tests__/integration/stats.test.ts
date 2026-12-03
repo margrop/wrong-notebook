@@ -679,7 +679,12 @@ describe('/api/stats', () => {
             await DELETE_ERROR_ITEMS();
 
             expect(mocks.mockPrismaErrorItem.deleteMany).toHaveBeenCalledWith({
-                where: { userId: 'user-123' },
+                where: {
+                    OR: [
+                        { userId: 'user-123', subjectId: null },
+                        { subject: { userId: 'user-123' } },
+                    ],
+                },
             });
         });
 

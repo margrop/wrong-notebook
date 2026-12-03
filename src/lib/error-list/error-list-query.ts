@@ -81,10 +81,11 @@ export async function buildErrorListWhere(
     deps: ErrorListQueryDeps,
     accessibleSubjectIds: string[] = []
 ): Promise<Prisma.ErrorItemWhereInput> {
-    // 共享错题本的题可能由成员创建（ErrorItem.userId 不同），按可访问错题本一并聚合
+    // 共享错题本的题可能由成员创建（ErrorItem.userId 不同），按可访问错题本一并聚合；
+    // 创建者分支只兜底无错题本的历史数据，成员被移除后不再看到留在他人错题本中的题
     const whereClause: Prisma.ErrorItemWhereInput = accessibleSubjectIds.length === 0
-        ? { userId }
-        : { OR: [{ userId }, { subjectId: { in: accessibleSubjectIds } }] };
+        ? { userId, subjectId: null }
+        : { OR: [{ userId, subjectId: null }, { subjectId: { in: accessibleSubjectIds } }] };
 
     if (params.subjectId) {
         whereClause.subjectId = params.subjectId;

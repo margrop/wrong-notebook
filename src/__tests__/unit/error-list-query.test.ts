@@ -121,10 +121,18 @@ describe('parseErrorListQueryParams', () => {
 // ─── buildErrorListWhere ────────────────────────────────────────────────────
 
 describe('buildErrorListWhere', () => {
-    it('无筛选条件时仅返回 userId', async () => {
+    it('无筛选条件时只兜底无错题本的自己的题', async () => {
         const deps = makeDeps();
         const where = await buildErrorListWhere(baseParams, 'u1', 50, deps);
-        expect(where).toEqual({ userId: 'u1' });
+        expect(where).toEqual({ userId: 'u1', subjectId: null });
+    });
+
+    it('有可访问错题本时聚合错题本题目，创建者分支不含他人错题本中的题', async () => {
+        const deps = makeDeps();
+        const where = await buildErrorListWhere(baseParams, 'u1', 50, deps, ['n1', 'n2']);
+        expect(where).toEqual({
+            OR: [{ userId: 'u1', subjectId: null }, { subjectId: { in: ['n1', 'n2'] } }],
+        });
     });
 
     it('按学科筛选', async () => {
@@ -336,7 +344,7 @@ describe('buildErrorListWhere', () => {
         const where = await buildErrorListWhere(
             { ...baseParams, questionTypes: [] }, 'u1', 50, deps
         );
-        expect(where).toEqual({ userId: 'u1' });
+        expect(where).toEqual({ userId: 'u1', subjectId: null });
     });
 
     it('questionTypes 与其他 AND 条件共存', async () => {
