@@ -290,12 +290,16 @@ describe('错题本共享', () => {
         expect(due.items.map((row: { id: string }) => row.id)).toContain(item.id);
 
         // 只读成员可记录自己的作答，记录归属成员而非所有者
+        const masteryFields = { masteryProbability: true, masteryLevel: true, masterySource: true, masteryReason: true, masteryEvaluatedAt: true } as const;
+        const masteryBefore = await database.errorItem.findUnique({ where: { id: item.id }, select: masteryFields });
         const recorded = await RECORD_PRACTICE(new Request('http://localhost/api/practice/record', json({
             errorItemId: item.id, result: 'correct', source: 'review',
         })));
         expect(recorded.status).toBe(200);
         const record = await database.practiceRecord.findFirst({ where: { errorItemId: item.id } });
         expect(record).toMatchObject({ userId: bob.id, errorItemId: item.id, result: 'correct' });
+        // 只读成员不改写所有者的掌握度
+        expect(await database.errorItem.findUnique({ where: { id: item.id }, select: masteryFields })).toEqual(masteryBefore);
 
         // 统计可按共享错题本筛选，且不串入他人的私有错题本
         const analytics = await (await ANALYTICS(new Request(`http://localhost/api/analytics?subjectId=${notebook.id}`))).json();
@@ -307,6 +311,13 @@ describe('错题本共享', () => {
         signInAs(alice);
         await UPDATE_ROLE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ shareId: invited.id, role: 'edit' })), params(notebook.id));
         signInAs(bob);
+        // 可编辑成员的复习作答仍更新错题掌握度
+        expect((await RECORD_PRACTICE(new Request('http://localhost/api/practice/record', json({
+            errorItemId: item.id, result: 'correct', source: 'review',
+        })))).status).toBe(200);
+        expect(await database.errorItem.findUnique({
+            where: { id: item.id }, select: { masteryProbability: true, masteryLevel: true },
+        })).toMatchObject({ masteryProbability: 1, masteryLevel: 2 });
         const stale = await (await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).json();
         signInAs(alice);
         expect((await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '所有者改题' })), params(item.id))).status).toBe(200);

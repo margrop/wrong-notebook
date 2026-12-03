@@ -8,7 +8,8 @@ import { createLogger } from "@/lib/logger";
 import { PRACTICE_RESULTS, scheduleMasteryEvaluation } from "@/lib/mastery";
 import { masteryLevelOf } from "@/lib/mastery-status";
 import { MAX_FIGURE_SVG_LENGTH, sanitizeFigureSvg } from "@/lib/figure-svg";
-import { resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
+import { canWriteNotebook, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
+import type { NotebookRole } from "@/lib/notebook-access";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
 import type { SubQuestion } from "@/lib/question/sub-questions";
@@ -57,6 +58,8 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
         let score = parsed.data.score ?? null;
         // 关联原题的小问边界；有 practiceQuestionId 时按题目文字拆分，手动/复习时用错题已保存的小问
         let itemSubQuestions: SubQuestion[] = [];
+        // 关联原题的共享角色；只读成员只记录自己的作答，不改写所有者的掌握度
+        let itemRole: NotebookRole | null = null;
 
         const userId = user.id;
 
@@ -92,9 +95,11 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
                     subject: { select: { name: true, ...subjectAccessSelect(userId) } },
                 },
             });
-            if (!item || !resolveErrorItemRole(userId, item)) {
+            const role = item ? resolveErrorItemRole(userId, item) : null;
+            if (!item || !role) {
                 return notFound("Item not found");
             }
+            itemRole = role;
             subject ??= item.subject?.name ?? null;
             itemSubQuestions = parseSubQuestions(item.subQuestions);
         }
@@ -144,7 +149,8 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
             },
         });
 
-        if (errorItemId && result) {
+        // 只读共享成员只写自己的 PracticeRecord；掌握度属于错题本体，仅所有者与可编辑成员可更新
+        if (errorItemId && result && canWriteNotebook(itemRole)) {
             if (source === 'review' && result === 'correct') {
                 // 顺序复习中明确做对，直接标记为已掌握，不必等待后台评估
                 await prisma.errorItem.update({
