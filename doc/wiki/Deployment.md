@@ -193,7 +193,7 @@ DSM 7.2 及以上使用 Container Manager；旧版 DSM 的 Docker 套件操作�
 应用也提供内置 HTTPS，参考仓库中的 [`docker-compose.https.yml`](https://github.com/margrop/wrong-notebook/blob/main/docker-compose.https.yml)：
 
 - 设置 `HTTPS_ENABLED=true`、`CERT_DOMAIN` 和正确的 `NEXTAUTH_URL`。
-- 映射容器 `443` 端口，将证书目录挂载到 `/app/certs`。
+- 将宿主 `443` 映射到容器内非特权端口 `8443`，并将证书目录挂载到 `/app/certs`。
 - 自定义证书文件名为 `cert.pem` 和 `key.pem`；缺失时启动脚本会尝试生成自签名证书。
 
 自签名证书需要客户端正确配置并信任。HTTPS 是屏幕截图的必要条件之一，移动浏览器仍可能不支持 `getDisplayMedia()`。更多说明见 [HTTPS 配置文档](https://github.com/margrop/wrong-notebook/blob/main/doc/HTTPS_SETUP.md)。
