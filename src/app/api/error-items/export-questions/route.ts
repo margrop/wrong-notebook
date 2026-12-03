@@ -18,6 +18,7 @@ const EXPORT_QUESTIONS_CHUNK_SIZE = 100;
 const exportQuestionsSchema = z.object({
     ids: z.array(z.string().min(1)).min(1).max(2000),
     includeImages: z.boolean().optional(),
+    includeFigures: z.boolean().optional(),
 });
 
 export const POST = withUser(async (req: Request, { user }: AuthenticatedContext) => {
@@ -26,7 +27,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         if (!parsed.success) {
             return validationError("EXPORT_QUESTIONS_INVALID_INPUT", parsed.error.issues);
         }
-        const { ids, includeImages } = parsed.data;
+        const { ids, includeImages, includeFigures } = parsed.data;
 
         // 只查询属于当前用户的错题，不存在的 id 静默忽略。
         // 按批读取，千级导出时不一次性把全部原图等大字段载入内存。
@@ -41,6 +42,9 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
             gradeSemester: string | null;
             source: string | null;
             figureSvg: string | null;
+            figureImage: string | null;
+            figureUploadImage: string | null;
+            figureSource: string | null;
             originalImageUrl: string;
             subject: { name: string } | null;
             tags: { name: string }[];
@@ -60,6 +64,9 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                     gradeSemester: true,
                     source: true,
                     figureSvg: true,
+                    figureImage: true,
+                    figureUploadImage: true,
+                    figureSource: true,
                     originalImageUrl: true,
                     subject: { select: { name: true } },
                     tags: { select: { name: true } },
@@ -90,10 +97,13 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                 gradeSemester: item.gradeSemester,
                 source: item.source,
                 figureSvg: item.figureSvg,
+                figureImage: item.figureImage,
+                figureUploadImage: item.figureUploadImage,
+                figureSource: item.figureSource,
                 originalImageUrl: item.originalImageUrl,
                 subjectName: item.subject?.name ?? null,
                 tags: item.tags,
-            }, includeImages);
+            }, includeImages, includeFigures);
             if (mapped === null) {
                 skipped += 1;
             } else {

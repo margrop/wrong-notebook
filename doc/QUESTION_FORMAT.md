@@ -17,9 +17,10 @@
 
 ### JSON
 
-题目交换格式 JSON v1 文件，字段最全（含 `material`、`figureSvg`、`images`、`extensions` 等全部字段），适合备份题目内容或导入其他系统。
+题目交换格式 JSON v1 文件，字段最全（含 `material`、`figureSvg`、`figureImage`、`images`、`extensions` 等全部字段），适合备份题目内容或导入其他系统。
 
 - 只导出属于当前用户的错题；不属于自己的 id 会被静默忽略。
+- 默认导出当前显示的题目配图：`figureSvg` 或 `figureImage`，并以 `figureSource` 标明来源；上传配图按 `figureImage`（来源 `image`）导出，不含整题拍照原图。
 - 可选「包含原图」：开启后，若 `originalImageUrl` 是 `data:image/png|jpeg|webp` 的 base64 内嵌图片，则放入 `images` 字段。
 - 题干为空的题目会被跳过，跳过数量在响应头 `X-Export-Skipped` 中返回。
 - 导出结果可直接被 `parseQuestionFile` 解析，实现往返闭环。
@@ -40,8 +41,9 @@
 - 可自定义文档标题（默认「错题导出 yyyy-MM-dd」）。
 - 按 section（无则按题型显示名，再无则不分组）分组，组标题为「第X大题 …」；题号连续（1．2． …）。
 - 可选「包含答案与解析」（默认开启）：统一放在文末「参考答案」部分，按「N．答案：… 解析：…」格式书写，可被导入端按题号回填。
-- 可选「包含原图」：图片按宽度上限等比缩放插入；webp 不写入。
-- LaTeX 公式（$…$、$$…$$）以原文保留；`figureSvg` 不导出；Markdown 粗体/斜体标记原样保留。
+- 默认「包含题目配图」：按 `figureSource` 选择 SVG 或图片配图，SVG 在浏览器中渲染为白底 PNG 后插入；上传配图同样以图片插入。可关闭此选项。
+- 可选「包含拍照原图」：`images` 按宽度上限等比缩放插入；webp 先转为 JPEG。
+- LaTeX 公式（$…$、$$…$$）以原文保留；`figureSvg` 标记本身不写入文档（已渲染为 PNG）；Markdown 粗体/斜体标记原样保留。
 
 **与完整备份的区别**：题目交换格式只包含题目内容（题干、答案、解析、知识点、难度等），不含练习记录、复习计划、试卷、用户偏好等数据。完整备份请使用「设置 → 数据管理 → 导出数据」。
 
@@ -91,6 +93,8 @@
 | source | string | 200 | 来源（如「2025 期中」） |
 | questionType | string | 100 | 题型（字符串，先原样保留） |
 | figureSvg | string | 100000 | 配图 SVG（与保存题目时的 `MAX_FIGURE_SVG_LENGTH` 一致） |
+| figureImage | string | 约 5MB 字符 | 裁剪或上传的配图 data URL，仅允许 `data:image/png|jpeg|webp;base64` 前缀 |
+| figureSource | `"svg"` \| `"image"` | — | 导出时当前显示的配图来源；上传配图导出为 `image` |
 | images | { dataUrl: string, alt?: string }[] | 10 张、单张约 5MB 字符 | 内嵌图片，仅允许 `data:image/png|jpeg|webp;base64` 前缀 |
 | extensions | Record<string, unknown> | — | 第三方扩展字段，解析器原样保留 |
 

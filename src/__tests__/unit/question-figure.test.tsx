@@ -80,8 +80,7 @@ describe('题目配图', () => {
                 />
             </LanguageProvider>,
         );
-        expect(textWithoutFigure).toContain('src="/photo.png"');
-        expect(textWithoutFigure).toContain('max-width:70%');
+        expect(textWithoutFigure).not.toContain('/photo.png');
 
         // 关闭「原题图片」后，题干无配图时不再补拍原图，仅图片模式也不渲染原图
         const textWithoutOriginal = renderToStaticMarkup(
