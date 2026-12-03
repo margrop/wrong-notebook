@@ -36,9 +36,33 @@ fi
 PORT="${TRIM_SERVICE_PORT:-39300}"
 LOG="${DATA_DIR}/wrong-notebook.log"
 PID_FILE="${DATA_DIR}/wrong-notebook.pid"
+LOG_MAX_BYTES=10485760
+# 停服最多等 20 秒优雅退出，超时后 SIGKILL，避免 restart/升级时端口与 SQLite 锁冲突
+STOP_TIMEOUT_SECONDS=20
 
 is_running() {
     [ -f "${PID_FILE}" ] && kill -0 "$(cat "${PID_FILE}")" 2>/dev/null
+}
+
+# 长期运行日志超过 10 MB 时轮转为 .1，保留一份历史，避免写满应用数据盘
+rotate_log() {
+    [ -f "${LOG}" ] || return 0
+    local size
+    size="$(wc -c < "${LOG}" 2>/dev/null || echo 0)"
+    if [ "${size:-0}" -gt "${LOG_MAX_BYTES}" ]; then
+        mv -f "${LOG}" "${LOG}.1"
+    fi
+}
+
+# 优先 curl；无 curl 时用 Node 24 内置 fetch，避免空等健康检查
+healthy() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -sf --connect-timeout 2 --max-time 3 "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1
+    else
+        HEALTH_PORT="${PORT}" "${NODE_BIN}" -e \
+            'fetch("http://127.0.0.1:" + process.env.HEALTH_PORT + "/api/health", { signal: AbortSignal.timeout(3000) }).then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))' \
+            >/dev/null 2>&1
+    fi
 }
 
 start() {
@@ -47,12 +71,13 @@ start() {
         echo "already running (pid $(cat "${PID_FILE}"))"
         return 0
     fi
+    rotate_log
     cd "${SRC_DIR}"
     WN_PLATFORM=fnos nohup "${NODE_BIN}" launcher.js --port "${PORT}" --host 0.0.0.0 --data-dir "${DATA_DIR}" >> "${LOG}" 2>&1 &
     echo $! > "${PID_FILE}"
     # 首次启动需要复制数据库并执行迁移，留足时间
     for _ in $(seq 1 90); do
-        if curl -sf "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
+        if healthy; then
             echo "started (pid $(cat "${PID_FILE}"))"
             return 0
         fi
@@ -67,10 +92,23 @@ start() {
 }
 
 stop() {
+    local pid=""
     if [ -f "${PID_FILE}" ]; then
-        kill "$(cat "${PID_FILE}")" 2>/dev/null || true
-        rm -f "${PID_FILE}"
+        pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
     fi
+    if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+        kill "${pid}" 2>/dev/null || true
+        # 等旧进程真正退出，restart/升级紧接着启动时不会撞端口或并发迁移
+        for _ in $(seq 1 "${STOP_TIMEOUT_SECONDS}"); do
+            kill -0 "${pid}" 2>/dev/null || break
+            sleep 1
+        done
+        if kill -0 "${pid}" 2>/dev/null; then
+            kill -9 "${pid}" 2>/dev/null || true
+            sleep 1
+        fi
+    fi
+    rm -f "${PID_FILE}"
     pkill -f "${SRC_DIR}/launcher.js" 2>/dev/null || true
     pkill -f "launcher.js --port ${PORT} --host 0.0.0.0 --data-dir ${DATA_DIR}" 2>/dev/null || true
     echo "stopped"
