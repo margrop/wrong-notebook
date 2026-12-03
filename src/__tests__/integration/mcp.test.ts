@@ -228,11 +228,11 @@ describe('MCP 服务', () => {
         mcpIpLimiter.reset(ip);
         const body = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } };
         for (let i = 0; i < 20; i++) {
-            const response = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+            const response = await MCP_POST(mcpRequest(body, { 'x-forwarded-for': ip, 'Authorization': 'Bearer wrong-key' }));
             expect(response.status).toBe(401);
         }
         // 锁定后即使密钥正确也先按 IP 拒绝
-        const limited = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip }));
+        const limited = await MCP_POST(mcpRequest(body, { 'x-forwarded-for': ip }));
         expect(limited.status).toBe(429);
         expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
         const payload = await limited.json() as { error: { code: number; message: string } };
@@ -249,7 +249,7 @@ describe('MCP 服务', () => {
         for (let i = 0; i < 120; i++) mcpIpLimiter.hit(ip);
         const limited = await MCP_POST(mcpRequest(
             { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
-            { 'x-real-ip': ip },
+            { 'x-forwarded-for': ip },
         ));
         expect(limited.status).toBe(429);
         expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
@@ -265,12 +265,12 @@ describe('MCP 服务', () => {
         mcpIpLimiter.reset(ip);
         const body = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } };
         for (let i = 0; i < 19; i++) {
-            await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+            await MCP_POST(mcpRequest(body, { 'x-forwarded-for': ip, 'Authorization': 'Bearer wrong-key' }));
         }
-        const ok = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip }));
+        const ok = await MCP_POST(mcpRequest(body, { 'x-forwarded-for': ip }));
         expect(ok.status).toBe(200);
         // 若未清零，这次失败会把计数推到 20 并锁定
-        const lastFailure = await MCP_POST(mcpRequest(body, { 'x-real-ip': ip, 'Authorization': 'Bearer wrong-key' }));
+        const lastFailure = await MCP_POST(mcpRequest(body, { 'x-forwarded-for': ip, 'Authorization': 'Bearer wrong-key' }));
         expect(lastFailure.status).toBe(401);
         expect(mcpAuthFailureIpLimiter.retryAfter(ip)).toBe(0);
         mcpAuthFailureIpLimiter.reset(ip);

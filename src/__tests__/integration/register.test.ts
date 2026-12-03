@@ -64,7 +64,7 @@ describe('/api/register', () => {
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ id: 'exists' });
             const send = () => POST(new Request('http://localhost/api/register', {
                 method: 'POST',
-                headers: { 'x-real-ip': '5.5.5.5' },
+                headers: { 'x-forwarded-for': '5.5.5.5' },
                 body: JSON.stringify(validUserData),
             }));
             for (let i = 0; i < 10; i++) {
