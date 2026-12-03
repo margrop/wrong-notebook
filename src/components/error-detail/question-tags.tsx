@@ -16,10 +16,12 @@ interface QuestionTagsProps {
     educationStage?: string;
     /** 标签保存或 AI 重新识别后重新加载错题 */
     onChanged: () => Promise<void> | void;
+    /** 共享只读成员：隐藏编辑与 AI 重标注入口 */
+    readOnly?: boolean;
 }
 
 /** 题目的知识点标签：查看、手动编辑或由 AI 重新识别 */
-export function QuestionTags({ item, educationStage, onChanged }: QuestionTagsProps) {
+export function QuestionTags({ item, educationStage, onChanged, readOnly = false }: QuestionTagsProps) {
     const { t } = useLanguage();
     const tags = getItemTags(item);
     const field = useEditableField<string[]>({
@@ -38,7 +40,7 @@ export function QuestionTags({ item, educationStage, onChanged }: QuestionTagsPr
         <div className="space-y-2">
             <SectionHeader
                 title={<h4 className="text-sm font-semibold">{t.editor?.tags || "Knowledge Tags"}</h4>}
-                actions={!field.editing && <div className="flex"><RetagItemButton errorItemId={item.id} onDone={onChanged} onReload={onChanged} /><EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.editor?.tags || "Knowledge Tags"}`} /></div>}
+                actions={!readOnly && !field.editing && <div className="flex"><RetagItemButton errorItemId={item.id} onDone={onChanged} onReload={onChanged} /><EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${t.editor?.tags || "Knowledge Tags"}`} /></div>}
             />
             {field.editing ? (
                 <div className="space-y-3">

@@ -124,8 +124,10 @@ describe('错题本共享', () => {
         const notebooks = await (await LIST_NOTEBOOKS(new Request('http://localhost/api/notebooks'))).json();
         expect(notebooks).toContainEqual(expect.objectContaining({ id: notebook.id, role: 'read' }));
 
-        // 只读成员可读详情，但不能修改
-        expect((await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(200);
+        // 只读成员可读详情（附带角色供前端隐藏写入口），但不能修改
+        const detail = await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id));
+        expect(detail.status).toBe(200);
+        expect(await detail.json()).toMatchObject({ id: item.id, role: 'read', canWrite: false });
         const denied = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '改题' })), params(item.id));
         expect(denied.status).toBe(403);
 
@@ -137,6 +139,7 @@ describe('错题本共享', () => {
         const updated = await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '成员改题' })), params(item.id));
         expect(updated.status).toBe(200);
         expect((await database.errorItem.findUnique({ where: { id: item.id } }))?.questionText).toBe('成员改题');
+        expect(await (await GET_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).json()).toMatchObject({ role: 'edit', canWrite: true });
 
         // 只读成员批量删除不生效
         signInAs(alice);

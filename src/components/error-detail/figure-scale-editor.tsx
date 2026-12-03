@@ -37,6 +37,8 @@ interface FigureScaleEditorProps {
     onSave: (scale: number, align: FigureAlign) => Promise<void>;
     /** 切换显示来源时保存；为空时不显示切换按钮 */
     onSaveSource?: (source: FigureSource) => Promise<void>;
+    /** 共享只读成员：只显示配图，不显示比例/位置/来源调整控件 */
+    readOnly?: boolean;
 }
 
 /** 预览当前题目的配图比例与显示位置，保存后用于详情显示和文字打印。 */
@@ -51,6 +53,7 @@ export function FigureScaleEditor({
     previewAlignOverride,
     onSave,
     onSaveSource,
+    readOnly = false,
 }: FigureScaleEditorProps) {
     const { t } = useLanguage();
     const inputId = useId();
@@ -114,7 +117,7 @@ export function FigureScaleEditor({
     return (
         <div>
             <QuestionFigure svg={svg} image={image} uploadImage={uploadImage} source={effectiveSource} scale={effectiveScale} align={effectiveAlign} />
-            <form onSubmit={save} className="figure-scale-editor-controls space-y-2 rounded-md border p-3 print:hidden">
+            {!readOnly && (<form onSubmit={save} className="figure-scale-editor-controls space-y-2 rounded-md border p-3 print:hidden">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <label htmlFor={inputId}>{t.figure.scale}</label>
                     <Input
@@ -199,7 +202,7 @@ export function FigureScaleEditor({
                     className="block h-6 w-full max-w-sm accent-primary"
                 />
                 <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">{t.figure.scaleHint}</p>
-            </form>
+            </form>)}
         </div>
     );
 }
