@@ -9,7 +9,7 @@ import { createLogger } from "@/lib/logger"
 import { DEFAULT_ADMIN_PASSWORD, isDefaultAdminPassword } from "@/lib/default-admin"
 import { TOO_MANY_ATTEMPTS } from "@/lib/auth-errors"
 import { getClientIp, loginAccountLimiter, loginIpLimiter } from "@/lib/rate-limit"
-import { useSecureAuthCookie } from "@/lib/auth-cookie"
+import { secureAuthCookie } from "@/lib/auth-cookie"
 
 const logger = createLogger('auth');
 
@@ -34,7 +34,7 @@ export const authOptions: NextAuthOptions = {
                 path: "/",
                 // Only use secure cookies if explicitly running on HTTPS (via NEXTAUTH_URL)
                 // This enables HTTP local IP access in Docker/Production if NEXTAUTH_URL is unset
-                secure: useSecureAuthCookie(),
+                secure: secureAuthCookie(),
             },
         },
     },

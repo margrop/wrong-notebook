@@ -8,7 +8,7 @@
  * 2. NEXTAUTH_URL 显式声明 https 时加 secure；
  * 3. 路由层能拿到请求时，按请求协议是否为 https 判定。
  */
-export function useSecureAuthCookie(request?: Request): boolean {
+export function secureAuthCookie(request?: Request): boolean {
     if (process.env.NODE_ENV !== "production") return false;
     if (process.env.NEXTAUTH_URL?.startsWith("https")) return true;
     if (!request) return false;

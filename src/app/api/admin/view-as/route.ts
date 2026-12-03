@@ -6,7 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { validationError } from "@/lib/api-errors";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_VIEW_AS_COOKIE, ADMIN_VIEW_AS_MAX_AGE } from "@/lib/admin-view-as";
-import { useSecureAuthCookie } from "@/lib/auth-cookie";
+import { secureAuthCookie } from "@/lib/auth-cookie";
 
 const bodySchema = z.object({ userId: z.string().min(1) });
 
@@ -43,7 +43,7 @@ export const POST = withAdmin(async (req: Request) => {
     store.set(ADMIN_VIEW_AS_COOKIE, target.id, {
         httpOnly: true,
         sameSite: "lax",
-        secure: useSecureAuthCookie(req),
+        secure: secureAuthCookie(req),
         path: "/",
         maxAge: ADMIN_VIEW_AS_MAX_AGE,
     });
