@@ -98,10 +98,11 @@ export interface ErrorItemAccessFields {
  * 无错题本的旧数据按创建者判定。共享查询须已按当前用户与 active 过滤。
  */
 export function resolveErrorItemRole(userId: string, item: ErrorItemAccessFields): NotebookRole | null {
-    if (item.subjectId && item.subject) {
+    if (item.subjectId) {
+        if (!item.subject) return null;
         if (item.subject.userId === userId) return "owner";
         const shareRole = item.subject.shares?.[0]?.role;
-        if (isNotebookShareRole(shareRole)) return shareRole;
+        return isNotebookShareRole(shareRole) ? shareRole : null;
     }
     return item.userId === userId ? "owner" : null;
 }
@@ -156,16 +157,18 @@ export function subjectAccessSelect(userId: string) {
 export function accessibleErrorItemOwnerOrShareWhere(userId: string): Prisma.ErrorItemWhereInput {
     return {
         OR: [
-            { userId },
+            // 仅兜底无错题本的历史数据：有错题本的题以错题本归属为准，成员被移除后不再归其所有
+            { userId, subjectId: null },
+            { subject: { userId } },
             { subject: { shares: { some: { memberId: userId, status: "active" } } } },
         ],
     };
 }
 
-/** 可读错题条件：自己创建的题，或位于可读错题本（自有/共享）中的题 */
+/** 可读错题条件：无错题本的自己的题，或位于可读错题本（自有/共享）中的题 */
 export function accessibleErrorItemWhere(userId: string, readIds: string[]): Prisma.ErrorItemWhereInput {
-    if (readIds.length === 0) return { userId };
-    return { OR: [{ userId }, { subjectId: { in: readIds } }] };
+    if (readIds.length === 0) return { userId, subjectId: null };
+    return { OR: [{ userId, subjectId: null }, { subjectId: { in: readIds } }] };
 }
 
 /** 可写错题条件：无错题本的自己的题，或位于自有/edit 共享错题本中的题 */
