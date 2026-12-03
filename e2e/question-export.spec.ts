@@ -91,7 +91,7 @@ test('[E2E-F6-1] 多选 3 题导出 JSON：不勾/勾选「包含原图」均正
 
     // 第二次导出：勾选「包含原图」（仅第 2 题 A 有 data URL 原图）
     const dialog2 = await openExportDialogPickFormat(page, 'JSON');
-    await dialog2.getByLabel('包含原图（文件会变大）').check();
+    await dialog2.getByLabel('包含拍照原图（整题照片，文件会变大）').check();
     const second = await captureDownload(page, () => dialog2.getByRole('button', { name: '导出', exact: true }).click());
     const file2 = JSON.parse(second.buffer.toString('utf8')) as { questions: Array<{ text: string; images?: Array<{ dataUrl: string }> }> };
     expect(file2.questions).toHaveLength(3);
@@ -165,7 +165,7 @@ test('[E2E-F6-3] 多选 3 题导出 Word：默认不含答案；勾选「包含�
     // 第二次：勾选「包含答案与解析」和「包含原图」
     const dialog2 = await openExportDialogPickFormat(page, 'Word');
     await dialog2.getByLabel('包含答案与解析（放在文末「参考答案」部分）').check();
-    await dialog2.getByLabel('包含原图（文件会变大）').check();
+    await dialog2.getByLabel('包含拍照原图（整题照片，文件会变大）').check();
     const second = await captureDownload(page, () => dialog2.getByRole('button', { name: '导出', exact: true }).click());
     const entries2 = unzipDocx(second.buffer);
     const documentXml2 = entries2['word/document.xml'] ?? '';

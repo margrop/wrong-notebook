@@ -26,14 +26,15 @@ test.describe('E7 题型筛选与试卷分值', () => {
         await createSixItems(scenario);
         await scenario.login(page);
         await page.goto(`/notebooks/${scenario.book.id}`);
+        const itemCards = page.locator('a[href^="/error-items/"] [data-slot="card"]');
         // 先看到 6 道
-        await expect(page.locator('[data-slot="card"]')).toHaveCount(6);
+        await expect(itemCards).toHaveCount(6);
         // 点「单选题」按钮
         await page.getByRole('button', { name: '单选题', exact: true }).click();
-        await expect(page.locator('[data-slot="card"]')).toHaveCount(3);
+        await expect(itemCards).toHaveCount(3);
         // 再加选「未设置」
         await page.getByRole('button', { name: '未设置', exact: true }).click();
-        await expect(page.locator('[data-slot="card"]')).toHaveCount(4);
+        await expect(itemCards).toHaveCount(4);
     });
 
     test('[E2E-F7-2] 原题直出 + 同时生成 A/B 卷', async ({ page, scenario }) => {
