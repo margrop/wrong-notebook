@@ -218,6 +218,8 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
 
         setIsScreenshotting(true);
 
+        let stream: MediaStream | null = null;
+        let video: HTMLVideoElement | null = null;
         try {
             // 创建 CaptureController 来控制焦点行为
             let controller: CaptureController | undefined;
@@ -239,7 +241,7 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
                 displayMediaOptions.controller = controller;
             }
 
-            const stream = await navigator.mediaDevices.getDisplayMedia(displayMediaOptions);
+            stream = await navigator.mediaDevices.getDisplayMedia(displayMediaOptions);
 
             // 获取视频轨道并检查捕获类型
             const [videoTrack] = stream.getVideoTracks();
@@ -257,45 +259,43 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
             }
 
             // 创建视频元素
-            const video = document.createElement('video');
-            video.srcObject = stream;
-            video.muted = true;
-            video.autoplay = true;
-            video.playsInline = true;
+            const capturedVideo = document.createElement('video');
+            video = capturedVideo;
+            capturedVideo.srcObject = stream;
+            capturedVideo.muted = true;
+            capturedVideo.autoplay = true;
+            capturedVideo.playsInline = true;
 
             // 等待视频准备并播放
             await new Promise<void>((resolve, reject) => {
-                video.onloadedmetadata = () => {
-                    video.play().then(() => {
+                capturedVideo.onloadedmetadata = () => {
+                    capturedVideo.play().then(() => {
                         resolve();
                     }).catch(reject);
                 };
-                video.onerror = reject;
+                capturedVideo.onerror = reject;
             });
 
             // 等待一帧渲染（确保稳定）
             await new Promise(resolve => setTimeout(resolve, 500));
 
             // 检查视频尺寸
-            if (video.videoWidth === 0 || video.videoHeight === 0) {
-                throw new Error('视频没有有效尺寸');
+            if (capturedVideo.videoWidth === 0 || capturedVideo.videoHeight === 0) {
+                throw new Error(t.upload.screenshotInvalidSize);
             }
 
             // 创建canvas并捕获
             const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
+            canvas.width = capturedVideo.videoWidth;
+            canvas.height = capturedVideo.videoHeight;
 
             const ctx = canvas.getContext('2d');
             if (!ctx) {
-                throw new Error('无法获取canvas上下文');
+                throw new Error(t.upload.screenshotNoCanvas);
             }
 
             // 绘制视频帧
-            ctx.drawImage(video, 0, 0);
-
-            // 停止屏幕共享
-            stream.getTracks().forEach(track => track.stop());
+            ctx.drawImage(capturedVideo, 0, 0);
 
             // 转换为blob并创建文件
             canvas.toBlob((blob) => {
@@ -306,7 +306,7 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
                     onImageSelect(file);
                     frontendLogger.info('[UploadZone]', 'Screenshot captured', undefined, { sendToBackend: false });
                 } else {
-                    toast.error('截图转换失败');
+                    toast.error(t.upload.screenshotConvertFailed);
                 }
             }, 'image/png', 1.0);
 
@@ -320,6 +320,9 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
                 }
             }
         } finally {
+            // 任何异常分支都要停止屏幕共享，避免系统「正在共享屏幕」指示条常驻
+            stream?.getTracks().forEach(track => track.stop());
+            if (video) video.srcObject = null;
             setIsScreenshotting(false);
         }
     };
