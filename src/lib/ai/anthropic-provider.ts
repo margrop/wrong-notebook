@@ -9,6 +9,7 @@ import { trimTrailingSlashes } from '../utils';
 import { withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
 import { normalizeThinkingLevel } from './thinking-level';
+import { parseImagePayload } from './image-data-url';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:anthropic');
@@ -22,8 +23,8 @@ const REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
 type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp';
 type UserContent = string | Anthropic.ContentBlockParam[];
 
-function toImageMediaType(mimeType: string | undefined): ImageMediaType {
-    const normalized = (mimeType || '').toLowerCase();
+function toImageMediaType(mimeType: string): ImageMediaType {
+    const normalized = mimeType.toLowerCase();
     if (normalized === 'image/png' || normalized === 'image/gif' || normalized === 'image/webp') {
         return normalized;
     }
@@ -31,14 +32,14 @@ function toImageMediaType(mimeType: string | undefined): ImageMediaType {
 }
 
 function imageBlock(base64: string, mimeType?: string): Anthropic.ImageBlockParam {
-    // 兼容 data URL（data:image/png;base64,xxx）和纯 base64
-    const match = base64.match(/^data:([^;]+);base64,([\s\S]*)$/);
+    // 兼容 data URL（data:image/png;base64,xxx）和纯 base64；声明类型优先于传入类型
+    const payload = parseImagePayload(base64, mimeType);
     return {
         type: 'image',
         source: {
             type: 'base64',
-            media_type: toImageMediaType(match ? match[1] : mimeType),
-            data: match ? match[2] : base64,
+            media_type: toImageMediaType(payload.mimeType),
+            data: payload.data,
         },
     };
 }

@@ -7,6 +7,7 @@ import { BaseAIProvider } from './base-provider';
 import { createLogger } from '../logger';
 import { AI_OUTPUT_TRUNCATED } from './truncation';
 import { geminiThinkingConfig, normalizeThinkingLevel } from './thinking-level';
+import { parseImagePayload } from './image-data-url';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:gemini');
@@ -113,15 +114,14 @@ export class GeminiProvider extends BaseAIProvider {
         if (images.length === 0) {
             return request.user;
         }
-        // 兼容 data URL（data:image/xxx;base64,...）前缀：去掉前缀，声明类型沿用传入的 mimeType（缺省 image/jpeg）
+        // 兼容 data URL（data:image/xxx;base64,...）前缀：按声明类型剥离前缀，
+        // 未声明时沿用传入的 mimeType（缺省 image/jpeg）；含 `+`/`-` 的子类型也能匹配
         const contents: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
             { text: request.user },
-            ...images.map((image) => ({
-                inlineData: {
-                    data: image.base64.replace(/^data:image\/\w+;base64,/, ''),
-                    mimeType: image.mimeType || 'image/jpeg',
-                },
-            })),
+            ...images.map((image) => {
+                const payload = parseImagePayload(image.base64, image.mimeType);
+                return { inlineData: { mimeType: payload.mimeType, data: payload.data } };
+            }),
         ];
         // 原 Gemini 的 generateFigureSvg 不在图片后附加额外文字（extraUserText 是 Anthropic 的行为），这里按 task 忽略
         if (request.extraUserText && request.task !== 'figure') {
