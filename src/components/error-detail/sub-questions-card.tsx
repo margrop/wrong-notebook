@@ -143,7 +143,7 @@ export function SubQuestionsCard({ item, saveFields, readOnly = false }: SubQues
                             <Plus className="h-4 w-4 mr-1" />
                             {t.detail.subQuestions.add}
                         </Button>
-                        <SaveCancelButtons onSave={() => void save()} onCancel={() => setEditing(false)}>
+                        <SaveCancelButtons onSave={() => void save()} onCancel={() => setEditing(false)} disabled={saving}>
                             {saving && <span className="text-sm text-muted-foreground">{t.detail.subQuestions.saving}</span>}
                         </SaveCancelButtons>
                     </div>

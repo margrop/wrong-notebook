@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, FileQuestion, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, FileQuestion, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import { GeogebraSection } from "@/components/error-detail/geogebra-section";
 import { ImageViewer } from "@/components/error-detail/image-viewer";
@@ -53,6 +53,7 @@ export default function ErrorDetailPage() {
     // 复习状态由举一反三记录和掌握概率决定，随掌握面板的数据更新
     const [masteryStatus, setMasteryStatus] = useState<MasteryStatus | null>(null);
     const [savingDifficulty, setSavingDifficulty] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     // 保存冲突校验使用的最新读取版本；其他接口只返回局部字段时异步回读刷新
     const updatedAtRef = useRef<string | undefined>(undefined);
     const pendingUpdatedAt = useRef<Promise<void> | null>(null);
@@ -146,9 +147,10 @@ export default function ErrorDetailPage() {
     }, [updateItem]);
 
     const deleteItem = async () => {
-        if (!item) return;
+        if (!item || deleting) return;
         if (!(await confirmDialog(t.common?.messages?.confirmDelete || 'Are you sure you want to delete this error item?', { destructive: true }))) return;
 
+        setDeleting(true);
         try {
             await apiClient.delete(`/api/error-items/${item.id}/delete`);
             toast.success(t.common?.messages?.deleteSuccess || 'Deleted successfully');
@@ -156,6 +158,8 @@ export default function ErrorDetailPage() {
         } catch (error) {
             frontendLogger.error('[ErrorDetail]', 'Failed to delete error item', { error });
             toast.error(t.common?.messages?.deleteFailed || 'Delete failed');
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -191,8 +195,8 @@ export default function ErrorDetailPage() {
                         </Link>
                         {masteryStatus && <MasteryStatusBadge status={masteryStatus} className="h-8 self-center px-3" />}
                         {!readOnly && (
-                            <Button variant="ghost" size="sm" onClick={deleteItem} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
-                                <Trash2 className="mr-2 h-4 w-4" />
+                            <Button variant="ghost" size="sm" onClick={deleteItem} disabled={deleting} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
+                                {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                                 {t.detail.delete || "Delete"}
                             </Button>
                         )}

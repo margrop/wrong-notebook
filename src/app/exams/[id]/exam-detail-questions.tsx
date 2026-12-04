@@ -16,6 +16,8 @@ interface ExamDetailQuestionsProps {
     paperMode: ExamMode;
     /** 是否按题型分大题显示 */
     groupByType: boolean;
+    /** 分组设置保存中，禁用开关避免连点 */
+    groupByTypeSaving: boolean;
     questions: ExamQuestionDetail[];
     /** 录入模式下的待保存结果；null 表示非录入模式 */
     draft: Record<string, ExamResultDraft> | null;
@@ -66,7 +68,7 @@ function GroupedQuestions({
     onSaveFigureScale,
     onSaveFigureSource,
     onSaveScore,
-}: Omit<ExamDetailQuestionsProps, "groupByType" | "questions" | "onSaveUniformScore" | "onSaveGroupByType"> & {
+}: Omit<ExamDetailQuestionsProps, "groupByType" | "groupByTypeSaving" | "questions" | "onSaveUniformScore" | "onSaveGroupByType"> & {
     sections: ExamSection<ExamQuestionDetail>[];
 }) {
     const renderQuestion = (item: ExamSectionItem<ExamQuestionDetail>) => (
@@ -105,6 +107,7 @@ export function ExamDetailQuestions({
     paperId,
     paperMode,
     groupByType,
+    groupByTypeSaving,
     questions,
     draft,
     onResultChange,
@@ -135,7 +138,7 @@ export function ExamDetailQuestions({
                 <label className="flex items-center gap-2 text-sm" title={t.exam.groupByTypeHint}>
                     <Checkbox
                         checked={groupByType}
-                        disabled={Boolean(draft)}
+                        disabled={Boolean(draft) || groupByTypeSaving}
                         onCheckedChange={(value) => void onSaveGroupByType(value === true)}
                     />
                     {t.exam.groupByType}

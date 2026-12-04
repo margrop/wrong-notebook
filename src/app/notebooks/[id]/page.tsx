@@ -30,6 +30,7 @@ export default function NotebookDetailPage() {
     usePageTitle(t.notebooks.title, notebook?.name);
     const [loading, setLoading] = useState(true);
     const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     // 批量重新生成知识点后递增，用于刷新题目列表
     const [listVersion, setListVersion] = useState(0);
 
@@ -60,7 +61,8 @@ export default function NotebookDetailPage() {
     };
 
     const handleDelete = async () => {
-        if (!notebook) return;
+        if (!notebook || deleting) return;
+        setDeleting(true);
         try {
             // 列表中可能刚删过题目，先取最新题目数再判断
             const latest = await apiClient.get<Notebook>(`/api/notebooks/${notebook.id}`);
@@ -74,6 +76,8 @@ export default function NotebookDetailPage() {
         } catch (error) {
             frontendLogger.error('[NotebookDetail]', 'Failed to delete notebook', { error });
             toast.error(getApiErrorMessage(error) || t.notebooks?.deleteError || "Failed to delete");
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -100,6 +104,7 @@ export default function NotebookDetailPage() {
                             className="shrink-0 text-muted-foreground"
                             onClick={() => setRenameDialogOpen(true)}
                             title={t.notebooks?.rename || "Rename"}
+                            aria-label={t.notebooks?.rename || "Rename"}
                         >
                             <Pencil className="h-4 w-4" />
                         </Button>
@@ -127,6 +132,7 @@ export default function NotebookDetailPage() {
                                     size="sm"
                                     className="text-destructive hover:text-destructive"
                                     onClick={handleDelete}
+                                    disabled={deleting}
                                     aria-label={t.common.delete}
                                 >
                                     <Trash2 className="h-4 w-4" />

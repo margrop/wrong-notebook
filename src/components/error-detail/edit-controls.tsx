@@ -23,16 +23,18 @@ export function EditButton({ onClick, label, ariaLabel }: EditButtonProps) {
 interface SaveCancelButtonsProps {
     onSave: () => void;
     onCancel: () => void;
+    /** 提交中禁用保存与取消，避免连点触发并发请求或关闭弹窗 */
+    disabled?: boolean;
     /** 跟在保存、取消后面的其他按钮 */
     children?: ReactNode;
 }
 
-export function SaveCancelButtons({ onSave, onCancel, children }: SaveCancelButtonsProps) {
+export function SaveCancelButtons({ onSave, onCancel, disabled = false, children }: SaveCancelButtonsProps) {
     const { t } = useLanguage();
     return (
         <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={onSave}><Save className="h-4 w-4 mr-1" />{t.common?.save || "Save"}</Button>
-            <Button size="sm" variant="outline" onClick={onCancel}><X className="h-4 w-4 mr-1" />{t.common?.cancel || "Cancel"}</Button>
+            <Button size="sm" onClick={onSave} disabled={disabled}><Save className="h-4 w-4 mr-1" />{t.common?.save || "Save"}</Button>
+            <Button size="sm" variant="outline" onClick={onCancel} disabled={disabled}><X className="h-4 w-4 mr-1" />{t.common?.cancel || "Cancel"}</Button>
             {children}
         </div>
     );

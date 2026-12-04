@@ -2123,6 +2123,7 @@ export const en = {
             questionFailed: "Generation failed",
             questionPending: "Generating…",
             retryFailed: "Regenerate failed questions",
+            retryFailedError: "Failed to regenerate; check your network and retry.",
             regenerateQuestion: "Regenerate question",
             regenerateAnswer: "Regenerate solution",
             regenerating: "Generating…",
@@ -2133,6 +2134,7 @@ export const en = {
             print: "Print / Export",
             delete: "Delete",
             deleteConfirm: "Delete this exam? Entered results stay in each question's history.",
+            deleteFailed: "Failed to delete the exam; check your network and retry.",
             showAnswer: "Answer",
             recordResults: "Enter Results",
             takenAt: "Exam date",
@@ -2182,6 +2184,7 @@ export const en = {
             // 按题型分大题
             groupByType: "Group by question type",
             groupByTypeHint: "Questions are grouped into sections like Single Choice and Fill in the Blank; numbering continues across sections, and printing uses the same sections.",
+            saveGroupByTypeFailed: "Failed to save the grouping setting; check your network and retry.",
             sectionSummary: "{count} question(s)",
             sectionSummaryScored: "{count} question(s), {total} pts in total",
             sectionSummaryUnscored: "{count} question(s) without score",
