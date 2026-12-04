@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">错题本</string>
+    <string name="app_name">AI错题本</string>
     <string name="setup_title">连接服务器</string>
     <string name="setup_description">输入错题本服务器地址（Docker、npm、桌面版或飞牛OS 部署均可），手机或平板需要能访问到该地址。</string>
     <string name="setup_hint">例如 http://192.168.1.10:3000</string>
@@ -24,8 +24,8 @@
     <string name="camera_unavailable">无法打开相机，请从相册或文件中选择照片。</string>
     <string name="no_app_for_action">没有可以处理此操作的应用</string>
     <string name="share_title">分享</string>
-    <string name="app_name_client">错题本客户端</string>
-    <string name="error_local_title">错题本启动失败</string>
+    <string name="app_name_client">AI错题本客户端</string>
+    <string name="error_local_title">AI错题本启动失败</string>
     <string name="starting_unpack">首次启动或升级后正在准备，请稍候…</string>
-    <string name="starting_server">正在启动错题本…</string>
+    <string name="starting_server">正在启动AI错题本…</string>
 </resources>

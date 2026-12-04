@@ -19,7 +19,7 @@ export const zh = {
             names: ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级", "初一", "初二", "初三", "高一", "高二", "高三", "大一", "大二", "大三", "大四"],
         },
         pageTitle: {
-            base: "AI智能错题本",
+            base: "AI错题本",
             home: "录入错题",
             addError: "录入错题",
             examPrint: "打印",
@@ -191,7 +191,7 @@ export const zh = {
             outdatedBrowser: "浏览器内核版本过旧（{version}），部分界面可能错位或显示异常。请升级浏览器后重新打开。",
         },
         app: {
-            title: "智能错题本",
+            title: "AI错题本",
             subtitle: "AI 驱动的题目分析与智能复习",
             dragDrop: "拖拽图片到此处，或点击浏览",
             analyzing: "AI 正在分析...",
@@ -1057,7 +1057,7 @@ export const zh = {
                 title: "关于",
                 version: "当前版本",
                 github: "GitHub 仓库",
-                desc: "智能错题本 - AI 驱动的学习助手",
+                desc: "AI错题本 - AI 驱动的学习助手",
                 releaseNotes: "发行说明",
                 feedback: "问题反馈",
                 copyright: "© 2026 margrop · 基于 wttwins/wrong-notebook 扩展 · MIT 许可证",
