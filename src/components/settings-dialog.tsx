@@ -53,7 +53,7 @@ interface SettingsTabProps {
 
 function SettingsTab({ value, icon, label }: SettingsTabProps) {
     return (
-        <TabsTrigger value={value} className="shrink-0 gap-1 px-2 text-xs sm:gap-2 sm:px-3 sm:text-sm">
+        <TabsTrigger value={value} className="shrink-0 gap-1 px-2 text-xs lg:gap-2 lg:px-3 lg:text-sm">
             {icon}
             <span className="whitespace-nowrap">{label}</span>
         </TabsTrigger>
@@ -133,7 +133,7 @@ export function SettingsDialog() {
                     <span className="sr-only">{t.settings?.title || "Settings"}</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent ref={dialogContentRef} className="w-[calc(100vw-2rem)] sm:max-w-[900px] max-h-[85vh] overflow-y-auto">
+            <DialogContent ref={dialogContentRef} className="w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] lg:max-w-[900px] max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{t.settings?.title || "Settings"}</DialogTitle>
                     <DialogDescription>
