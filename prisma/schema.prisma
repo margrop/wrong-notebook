@@ -286,7 +286,8 @@ model ErrorItem {
   
   // 列表、统计都按用户取错题并按时间排序；SQLite 不会自动给外键建索引
   @@index([userId, createdAt])
-  @@index([subjectId])
+  // 共享成员按错题本读取并按创建时间排序（不带 userId 条件）
+  @@index([subjectId, createdAt])
   // 常用筛选 + 按时间排序：覆盖 (userId, 筛选列, createdAt) 的查询，避免取到候选后临时排序
   @@index([userId, subjectId, createdAt])
   @@index([userId, paperLevel, createdAt])
@@ -432,6 +433,8 @@ model ExamQuestion {
   answerCrops   ExamAnswerCrop[]
 
   @@index([paperId, order])
+  // onDelete: SetNull 时 SQLite 不会自动建外键索引；删除错题需按 errorItemId 定位试卷题目
+  @@index([errorItemId])
 }
 
 /// 试卷作答照片：拍照批改上传的整页照片，按页保存并检测定位二维码锚点
@@ -496,7 +499,6 @@ model AiDailyUsage {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, day])
-  @@index([userId, day])
 }
 
 // 每次 AI 补全的 token 用量（含后台自动的掌握概率评估）；一次用户操作可能对应多次补全
