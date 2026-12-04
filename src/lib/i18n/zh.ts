@@ -2122,6 +2122,7 @@ export const zh = {
             questionFailed: "生成失败",
             questionPending: "生成中…",
             retryFailed: "重新生成失败的题",
+            retryFailedError: "重新生成失败，请检查网络后重试",
             regenerateQuestion: "重新生成题目",
             regenerateAnswer: "重新生成解答",
             regenerating: "生成中…",
@@ -2132,6 +2133,7 @@ export const zh = {
             print: "打印 / 导出",
             delete: "删除",
             deleteConfirm: "确定删除这份试卷吗？已录入的结果仍保留在各题的举一反三记录中。",
+            deleteFailed: "删除试卷失败，请检查网络后重试",
             showAnswer: "答案",
             recordResults: "录入结果",
             takenAt: "考试日期",
@@ -2181,6 +2183,7 @@ export const zh = {
             // 按题型分大题
             groupByType: "按题型分大题",
             groupByTypeHint: "开启后题目按题型分为选择题、填空题等大题，题号全卷连续编号，打印同样分组。",
+            saveGroupByTypeFailed: "保存分组设置失败，请检查网络后重试",
             sectionSummary: "共 {count} 题",
             sectionSummaryScored: "共 {count} 题，共 {total} 分",
             sectionSummaryUnscored: "{count} 题未设分值",

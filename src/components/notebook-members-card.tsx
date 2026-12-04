@@ -26,6 +26,7 @@ export function NotebookMembersCard({ notebook, onChanged, onLeft }: NotebookMem
     const [role, setRole] = useState<"read" | "edit">("read");
     const [inviting, setInviting] = useState(false);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [leaving, setLeaving] = useState(false);
 
     const sharing = t.notebooks.sharing;
     const isOwner = notebook.role === "owner";
@@ -74,14 +75,17 @@ export function NotebookMembersCard({ notebook, onChanged, onLeft }: NotebookMem
     };
 
     const leave = async () => {
-        if (!notebook.shareId) return;
+        if (!notebook.shareId || leaving) return;
         if (!(await confirmDialog(sharing.leaveConfirm, { destructive: true }))) return;
+        setLeaving(true);
         try {
             await apiClient.delete(`/api/notebooks/${notebook.id}/shares?shareId=${encodeURIComponent(notebook.shareId)}`);
             toast.success(sharing.removeSuccess);
             onLeft();
         } catch (error) {
             toast.error(getApiErrorMessage(error) || sharing.removeFailed);
+        } finally {
+            setLeaving(false);
         }
     };
 
@@ -99,7 +103,7 @@ export function NotebookMembersCard({ notebook, onChanged, onLeft }: NotebookMem
                         {notebook.role === "read" && (
                             <p className="text-xs text-muted-foreground">{sharing.readOnlyHint}</p>
                         )}
-                        <Button variant="outline" size="sm" onClick={() => void leave()}>
+                        <Button variant="outline" size="sm" onClick={() => void leave()} disabled={leaving}>
                             <LogOut className="h-4 w-4" />
                             {sharing.leave}
                         </Button>

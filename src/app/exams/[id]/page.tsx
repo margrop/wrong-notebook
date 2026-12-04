@@ -19,6 +19,7 @@ import { createSubQuestionResultDraft, draftToSubResultsPayload } from "@/compon
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { getApiErrorMessage } from "@/lib/error-message";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
@@ -41,6 +42,8 @@ export default function ExamDetailPage() {
     const [draft, setDraft] = useState<Record<string, ExamResultDraft> | null>(null);
     const [takenAt, setTakenAt] = useState(formatDateTime(new Date(), "yyyy-MM-dd", timeZone));
     const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [savingGroupByType, setSavingGroupByType] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
     const [answerUploadOpen, setAnswerUploadOpen] = useState(false);
@@ -144,16 +147,24 @@ export default function ExamDetailPage() {
                 toast.info(t.errors.TASK_ALREADY_RUNNING);
                 await refreshRetryTask();
             } else {
-                throw error;
+                toast.error(getApiErrorMessage(error) || t.exam.retryFailedError);
             }
         }
         await load();
     };
 
     const deletePaper = async () => {
+        if (deleting) return;
         if (!(await confirmDialog(t.exam.deleteConfirm, { destructive: true }))) return;
-        await apiClient.delete(`/api/exams/${paper.id}`);
-        router.push("/exams");
+        setDeleting(true);
+        try {
+            await apiClient.delete(`/api/exams/${paper.id}`);
+            router.push("/exams");
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.exam.deleteFailed);
+        } finally {
+            setDeleting(false);
+        }
     };
 
     const saveQuestionFigureScale = async (questionId: string, figureScale: number, figureAlign: FigureAlign) => {
@@ -197,8 +208,16 @@ export default function ExamDetailPage() {
     };
 
     const saveGroupByType = async (groupByType: boolean) => {
-        await apiClient.patch(`/api/exams/${paper.id}`, { groupByType });
-        setPaper((prev) => (prev ? { ...prev, groupByType } : prev));
+        if (savingGroupByType) return;
+        setSavingGroupByType(true);
+        try {
+            await apiClient.patch(`/api/exams/${paper.id}`, { groupByType });
+            setPaper((prev) => (prev ? { ...prev, groupByType } : prev));
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.exam.saveGroupByTypeFailed);
+        } finally {
+            setSavingGroupByType(false);
+        }
     };
 
     const readyScoreSummary = summarizeExamScores(
@@ -233,12 +252,19 @@ export default function ExamDetailPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <Link href={`/exams/${paper.id}/print`}>
-                        <Button variant="outline" size="sm" disabled={readyCount === 0}>
+                    {readyCount === 0 ? (
+                        <Button variant="outline" size="sm" disabled>
                             <Printer className="mr-2 h-4 w-4" />
                             {t.exam.print}
                         </Button>
-                    </Link>
+                    ) : (
+                        <Link href={`/exams/${paper.id}/print`}>
+                            <Button variant="outline" size="sm">
+                                <Printer className="mr-2 h-4 w-4" />
+                                {t.exam.print}
+                            </Button>
+                        </Link>
+                    )}
                     {readyCount > 0 && (
                         <Button variant="outline" size="sm" onClick={() => setAnswerUploadOpen(true)}>
                             <ImagePlus className="mr-2 h-4 w-4" />
@@ -257,8 +283,8 @@ export default function ExamDetailPage() {
                             {retryRunning ? t.exam.questionPending : t.exam.retryFailed}
                         </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={deletePaper} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 sm:ml-auto">
-                        <Trash2 className="mr-2 h-4 w-4" />
+                    <Button variant="ghost" size="sm" onClick={deletePaper} disabled={deleting} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 sm:ml-auto">
+                        {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                         {t.exam.delete}
                     </Button>
                 </div>
@@ -293,6 +319,7 @@ export default function ExamDetailPage() {
                     paperId={paper.id}
                     paperMode={paper.mode}
                     groupByType={paper.groupByType}
+                    groupByTypeSaving={savingGroupByType}
                     questions={paper.questions}
                     draft={draft}
                     onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))}
