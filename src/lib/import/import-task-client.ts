@@ -68,9 +68,15 @@ export async function createImportTask(input: CreateImportTaskInput, clientReque
 }
 
 /** 读取任务；状态轮询不带图片，校对页加载时传 image: true 取一次图片 */
-export async function fetchImportTask(id: string, options: { image?: boolean } = {}): Promise<ImportTaskDetail> {
+export async function fetchImportTask(
+    id: string,
+    options: { image?: boolean; signal?: AbortSignal } = {},
+): Promise<ImportTaskDetail> {
     const query = options.image ? "?include=image" : "";
-    const { task } = await apiClient.get<{ task: ImportTaskDetail }>(`/api/import-tasks/${encodeURIComponent(id)}${query}`);
+    const { task } = await apiClient.get<{ task: ImportTaskDetail }>(
+        `/api/import-tasks/${encodeURIComponent(id)}${query}`,
+        { signal: options.signal },
+    );
     return task;
 }
 

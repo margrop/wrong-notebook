@@ -36,17 +36,46 @@ interface BatchItem {
 /** 查询任务结果的间隔 */
 const POLL_MS = 2500;
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** 可中止的等待：组件卸载时立即结束定时器，不再继续轮询 */
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    if (signal.aborted) {
+        resolve();
+        return promise;
+    }
+    function onAbort() {
+        clearTimeout(timer);
+        resolve();
+    }
+    const timer = setTimeout(() => {
+        signal.removeEventListener("abort", onAbort);
+        resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+    return promise;
+}
 
-/** 等待服务端任务结束（页面在后台时暂停查询，回到前台后继续） */
-async function waitForTask(id: string, onStatus: (task: ImportTaskDetail) => void): Promise<ImportTaskDetail> {
+/** 等待服务端任务结束（页面在后台时暂停查询，回到前台后继续）；中止时返回 null */
+async function waitForTask(
+    id: string,
+    onStatus: (task: ImportTaskDetail) => void,
+    signal: AbortSignal,
+): Promise<ImportTaskDetail | null> {
     for (;;) {
+        if (signal.aborted) return null;
         if (document.visibilityState !== "hidden") {
-            const task = await fetchImportTask(id);
-            onStatus(task);
-            if (task.status !== "analyzing" && task.status !== "saving") return task;
+            try {
+                const task = await fetchImportTask(id, { signal });
+                if (signal.aborted) return null;
+                onStatus(task);
+                if (task.status !== "analyzing" && task.status !== "saving") return task;
+            } catch (error) {
+                // 卸载触发的 AbortError 不算任务失败，保留未读状态供识别任务页查看
+                if (signal.aborted) return null;
+                throw error;
+            }
         }
-        await sleep(POLL_MS);
+        await sleep(POLL_MS, signal);
     }
 }
 
@@ -54,10 +83,15 @@ async function waitForTask(id: string, onStatus: (task: ImportTaskDetail) => voi
 const UPLOAD_CONCURRENCY = 2;
 
 /** 按并发上限依次执行 */
-async function runWithConcurrency(indexes: number[], limit: number, run: (index: number) => Promise<void>) {
+async function runWithConcurrency(
+    indexes: number[],
+    limit: number,
+    run: (index: number) => Promise<void>,
+    shouldStop: () => boolean,
+) {
     const queue = [...indexes];
     const worker = async () => {
-        while (queue.length > 0) await run(queue.shift()!);
+        while (queue.length > 0 && !shouldStop()) await run(queue.shift()!);
     };
     await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
 }
@@ -71,8 +105,22 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
     const [items, setItems] = useState<BatchItem[]>(() => images.map(() => ({ status: "pending" })));
     const startedRef = useRef(false);
     const taskIds = useRef<Array<string | undefined>>([]);
+    const cancelledRef = useRef(false);
+    const abortRef = useRef<AbortController | null>(null);
+
+    // 卸载时中止轮询与定时器；之后不再更新面板状态，也不自动标记任务已读
+    useEffect(() => {
+        cancelledRef.current = false;
+        const controller = new AbortController();
+        abortRef.current = controller;
+        return () => {
+            cancelledRef.current = true;
+            controller.abort();
+        };
+    }, []);
 
     const updateItem = useCallback((index: number, patch: Partial<BatchItem>) => {
+        if (cancelledRef.current) return;
         setItems((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
     }, []);
 
@@ -86,6 +134,7 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
 
     /** 第一步：上传并创建任务（已上传过的改为重试服务端任务）；返回是否已落库 */
     const submit = useCallback(async (index: number): Promise<boolean> => {
+        if (cancelledRef.current) return false;
         updateItem(index, { status: "uploading", error: undefined });
         try {
             const existing = taskIds.current[index];
@@ -120,7 +169,13 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
         const taskId = taskIds.current[index];
         if (!taskId) return;
         try {
-            const task = await waitForTask(taskId, (current) => updateItem(index, { status: current.status === "saving" ? "saving" : "analyzing" }));
+            const task = await waitForTask(
+                taskId,
+                (current) => updateItem(index, { status: current.status === "saving" ? "saving" : "analyzing" }),
+                abortRef.current?.signal ?? new AbortController().signal,
+            );
+            // 组件已卸载：保留服务端任务的未读状态，由识别任务页展示
+            if (!task || cancelledRef.current) return;
             if (task.status !== "saved" || !task.errorItemId) throw { data: { message: task.error || "QUESTION_SAVE_FAILED" } };
             markImportTaskRead(taskId).catch(() => undefined);
             updateItem(index, {
@@ -136,7 +191,7 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
         const submitted: number[] = [];
         await runWithConcurrency(indexes, UPLOAD_CONCURRENCY, async (index) => {
             if (await submit(index)) submitted.push(index);
-        });
+        }, () => cancelledRef.current);
         await Promise.all(submitted.map(watch));
     }, [submit, watch]);
 
