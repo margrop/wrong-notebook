@@ -90,13 +90,25 @@ async function pruneCache(): Promise<void> {
     }
 }
 
-/** 写入一段语音和描述文件；先写临时文件再改名，避免读到写了一半的音频 */
+/** 写入一段语音和描述文件；先写唯一临时文件再原子改名，避免并发写同一 id 互相覆盖 */
 async function writeSpeech(id: string, source: SpeechSource, audio: Buffer): Promise<void> {
     await fs.mkdir(cacheDir(), { recursive: true });
-    const tmp = `${audioPath(id)}.${process.pid}.tmp`;
-    await fs.writeFile(metaPath(id), JSON.stringify(source));
-    await fs.writeFile(tmp, audio);
-    await fs.rename(tmp, audioPath(id));
+    const suffix = `${process.pid}.${crypto.randomUUID()}`;
+    const audioTmp = `${audioPath(id)}.${suffix}.tmp`;
+    const metaTmp = `${metaPath(id)}.${suffix}.tmp`;
+    try {
+        // 先落音频再落描述：描述文件失败时不会留下指向不存在音频的孤儿元数据
+        await fs.writeFile(audioTmp, audio);
+        await fs.writeFile(metaTmp, JSON.stringify(source));
+        await fs.rename(audioTmp, audioPath(id));
+        await fs.rename(metaTmp, metaPath(id));
+    } catch (error) {
+        await Promise.all([
+            fs.rm(audioTmp, { force: true }).catch(() => undefined),
+            fs.rm(metaTmp, { force: true }).catch(() => undefined),
+        ]);
+        throw error;
+    }
 }
 
 /** 语音文件的版本（修改时间），重新合成后变化，前端据此绕过浏览器缓存 */

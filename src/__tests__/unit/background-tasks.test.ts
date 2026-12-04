@@ -209,4 +209,22 @@ describe('后台事务持久化', () => {
         resetBackgroundTasksForTest({ file });
         expect(listBackgroundTasks('u1')).toEqual([]);
     });
+
+    it('单用户已结束事务超过上限时只保留最新记录', () => {
+        vi.useFakeTimers();
+        for (let i = 0; i < 36; i++) {
+            startBackgroundTask({ userId: 'u1', kind: 'reanswer', subject: `t${i}` }).succeed();
+            vi.advanceTimersByTime(1);
+        }
+        // 另一个用户的记录不受影响
+        startBackgroundTask({ userId: 'u2', kind: 'reanswer', subject: 'other' }).succeed();
+        flushBackgroundTasksForTest();
+
+        const saved = JSON.parse(readFileSync(file, 'utf8')) as Array<{ userId: string; subject: string; finishedAt: string | null }>;
+        const u1 = saved.filter((task) => task.userId === 'u1' && task.finishedAt);
+        expect(u1).toHaveLength(30);
+        expect(u1.map((task) => task.subject)).toContain('t35');
+        expect(u1.map((task) => task.subject)).not.toContain('t5');
+        expect(saved.filter((task) => task.userId === 'u2')).toHaveLength(1);
+    });
 });
