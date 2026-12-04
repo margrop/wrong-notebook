@@ -247,7 +247,7 @@ export default function ExamDetailPage() {
                                 <span>
                                     {t.exam.totalScore.replace("{total}", formatExamScore(readyScoreSummary.total))}
                                     {readyScoreSummary.unscored > 0 && (
-                                        <span className="text-xs">（{t.exam.totalScoreUnscored.replace("{count}", String(readyScoreSummary.unscored))}）</span>
+                                        <span className="text-xs">{t.exam.parenthesizedUnscored.replace("{count}", String(readyScoreSummary.unscored))}</span>
                                     )}
                                 </span>
                             )}

@@ -47,7 +47,7 @@ function SectionHeader({ section }: { section: ExamSection<ExamQuestionDetail> }
             <span className="text-sm text-muted-foreground">
                 {summary}
                 {section.scoreTotal !== null && section.unscored > 0 && (
-                    <span>（{t.exam.sectionSummaryUnscored.replace("{count}", String(section.unscored))}）</span>
+                    <span>{t.exam.parenthesizedUnscored.replace("{count}", String(section.unscored))}</span>
                 )}
             </span>
         </div>

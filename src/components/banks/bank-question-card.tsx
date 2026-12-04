@@ -10,7 +10,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
-import { GRADE_NAMES } from "@/lib/grade-options";
 import { QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH } from "@/lib/question/question-type";
 import type { QuestionType } from "@/lib/question/question-type";
 import type { BankQuestionRow } from "@/lib/question-bank/types";
@@ -69,12 +68,13 @@ export function BankQuestionCard({ bankId, question, notebooks, onChanged, canMa
     };
 
     const questionTypeNames = language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN;
-    const gradeName = question.grade ? GRADE_NAMES[question.grade - 1] : null;
+    const gradeName = question.grade ? t.gradeSelection.names[question.grade - 1] : null;
+    const semesterName = question.semester === "上" ? t.gradeSelection.firstSemester : question.semester === "下" ? t.gradeSelection.secondSemester : question.semester ?? "";
 
     return (
         <div className="space-y-3 rounded-lg border border-border p-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {gradeName && <span>{gradeName}{question.semester ?? ""}</span>}
+                {gradeName && <span>{gradeName}{semesterName}</span>}
                 {question.questionType && <span>{questionTypeNames[question.questionType as QuestionType] ?? question.questionType}</span>}
                 <DifficultyStars value={question.difficultyStars} showUnrated={false} />
                 {question.source && <span className="truncate">{question.source}</span>}

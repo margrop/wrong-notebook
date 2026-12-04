@@ -40,12 +40,12 @@ export function MobileNavPreferenceSetting() {
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="exams">{t.settings?.general?.mobileNavFourthOptions?.exams || "试卷"}</SelectItem>
-                    <SelectItem value="review">{t.settings?.general?.mobileNavFourthOptions?.review || "复习"}</SelectItem>
+                    <SelectItem value="exams">{t.settings?.general?.mobileNavFourthOptions?.exams || "Exams"}</SelectItem>
+                    <SelectItem value="review">{t.settings?.general?.mobileNavFourthOptions?.review || "Review"}</SelectItem>
                 </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-                {t.settings?.general?.mobileNavFourthDesc || "选择手机底部导航栏的第 4 个入口，默认为试卷。"}
+                {t.settings?.general?.mobileNavFourthDesc || "Choose the 4th entry in the mobile bottom navigation. Exams is the default."}
             </p>
             {message && <p className="text-xs text-muted-foreground" role="status">{message}</p>}
         </div>

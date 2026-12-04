@@ -68,7 +68,7 @@ function ExamPrintQuestion({
             <div className="exam-question-head">
                 <span>
                     {displayNumber}.
-                    {typeof question.score === 'number' && `（${formatExamScore(question.score)} ${scoreUnit}）`}
+                    {typeof question.score === 'number' && t.exam.parenthesizedScore.replace("{score}", formatExamScore(question.score)).replace("{unit}", scoreUnit)}
                 </span>
                 <span className="exam-source">{t.exam.sourceLabel}: {sourceNo}</span>
                 {showMarkers && <ExamQuestionQrMarker paperId={paperId} questionId={question.id} />}
@@ -124,7 +124,7 @@ function ExamPrintSectionHeader({ section }: { section: ExamSection<ExamQuestion
             <span className="exam-section-summary">
                 {summary}
                 {section.scoreTotal !== null && section.unscored > 0 && (
-                    <span>（{t.exam.sectionSummaryUnscored.replace("{count}", String(section.unscored))}）</span>
+                    <span>{t.exam.parenthesizedUnscored.replace("{count}", String(section.unscored))}</span>
                 )}
             </span>
         </div>
@@ -149,7 +149,7 @@ export const ExamPrintSheet = forwardRef<HTMLDivElement, ExamPrintSheetProps>(fu
     const questions = paper.questions.filter((question) => question.status === "ready" && question.questionText);
     // 满分只统计已设分值的题目；全部未设时不显示满分行，打印与旧版一致
     const fullScore = summarizeExamScores(questions.map((question) => question.score ?? null)).total;
-    const scoreUnit = language === "en" ? "pts" : "分";
+    const scoreUnit = t.exam.scoreUnit;
     // 按题型分大题：开启且全卷均为就绪题目时才分组（与非分组打印的过滤口径一致）
     const sections = paper.groupByType ? groupExamQuestions(questions, language, customTypes) : null;
 

@@ -44,6 +44,7 @@ interface DraftItemCardProps {
 
 /** 题目原图缩略图：点击放大，可删除 */
 function ItemImageThumbnail({ image, alt, onRemove }: { image: string; alt: string; onRemove: () => void }) {
+    const { t } = useLanguage();
     const [enlarged, setEnlarged] = useState(false);
     return (
         <div className="relative inline-block">
@@ -61,7 +62,7 @@ function ItemImageThumbnail({ image, alt, onRemove }: { image: string; alt: stri
                 variant="ghost"
                 className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-background border shadow-sm"
                 onClick={onRemove}
-                aria-label="删除图片"
+                aria-label={t.importBatch.removeImage}
             >
                 <X className="h-3 w-3" />
             </Button>
@@ -70,7 +71,7 @@ function ItemImageThumbnail({ image, alt, onRemove }: { image: string; alt: stri
                     type="button"
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
                     onClick={() => setEnlarged(false)}
-                    aria-label="关闭大图"
+                    aria-label={t.importBatch.closeImage}
                 >
                     <img src={image} alt={alt} className="max-h-full max-w-full object-contain" />
                 </button>
