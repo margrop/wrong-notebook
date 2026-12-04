@@ -52,16 +52,16 @@ async function submitWithPassword(password: string) {
 }
 
 describe('注销账号设置', () => {
-    it('管理员的注销按钮不可用，并说明原因', async () => {
-        await render(true);
+    it('学生账号的注销按钮不可用，并说明原因', async () => {
+        await render(false);
 
         expect(container.querySelector<HTMLButtonElement>('button')!.disabled).toBe(true);
-        expect(container.textContent).toContain('管理员账号不能自助注销');
+        expect(container.textContent).toContain('学生账号不能自助注销');
     });
 
-    it('普通用户输入密码后注销并退出登录', async () => {
+    it('管理员输入密码后注销并退出登录', async () => {
         vi.mocked(apiClient.delete).mockResolvedValue({ success: true });
-        await render(false);
+        await render(true);
 
         await submitWithPassword('secret1');
 
@@ -71,7 +71,7 @@ describe('注销账号设置', () => {
 
     it('密码错误时提示并保持登录', async () => {
         vi.mocked(apiClient.delete).mockRejectedValue(new ApiError(400, 'Bad Request', { message: 'Incorrect password' }));
-        await render(false);
+        await render(true);
 
         await submitWithPassword('wrong');
 

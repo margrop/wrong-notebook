@@ -1335,7 +1335,7 @@ export const en = {
             deleteAccount: {
                 title: "Delete Account",
                 desc: "Permanently delete your account and all of its data (questions, notebooks, tags, practice records, exam papers, etc.). This cannot be undone. Export your data first if you want to keep it.",
-                adminDisabled: "Administrator accounts cannot be deleted by themselves. Use System Initialization to clear data.",
+                studentDisabled: "Student accounts cannot self-delete; ask an administrator to delete the account.",
                 confirmTitle: "Delete your account?",
                 confirmDesc: "Your account and all of its data will be permanently deleted and cannot be recovered. Enter your current password to confirm.",
                 passwordLabel: "Current password",

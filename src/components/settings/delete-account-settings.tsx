@@ -17,7 +17,7 @@ interface DeleteAccountSettingsProps {
     isAdmin: boolean;
 }
 
-/** 注销账号：普通用户输入密码后永久删除账号及数据；管理员只显示不可注销的说明 */
+/** 注销账号：管理员输入密码后永久删除账号及数据；学生账号不能自助注销 */
 export function DeleteAccountSettings({ isAdmin }: DeleteAccountSettingsProps) {
     const { t } = useLanguage();
     const text = t.settings.deleteAccount;
@@ -58,7 +58,7 @@ export function DeleteAccountSettings({ isAdmin }: DeleteAccountSettingsProps) {
                     variant="destructive"
                     size="sm"
                     className="bg-red-700 hover:bg-red-800"
-                    disabled={isAdmin}
+                    disabled={!isAdmin}
                     onClick={() => setOpen(true)}
                     aria-label={text.title}
                 >
@@ -66,7 +66,7 @@ export function DeleteAccountSettings({ isAdmin }: DeleteAccountSettingsProps) {
                 </Button>
             </div>
             <p className="text-xs mt-2 text-red-800 dark:text-red-200 font-medium">
-                {isAdmin ? text.adminDisabled : text.desc}
+                {isAdmin ? text.desc : text.studentDisabled}
             </p>
 
             <Dialog open={open} onOpenChange={handleOpenChange}>

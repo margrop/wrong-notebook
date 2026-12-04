@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoading } from "@/components/ui/page-loading";
@@ -25,6 +26,8 @@ import { frontendLogger } from "@/lib/frontend-logger";
 export default function NotebookDetailPage() {
     const params = useParams();
     const router = useRouter();
+    const { data: session } = useSession();
+    const isAdmin = session?.user?.role === "admin";
     const { t } = useLanguage();
     const [notebook, setNotebook] = useState<Notebook | null>(null);
     usePageTitle(t.notebooks.title, notebook?.name);
@@ -126,7 +129,7 @@ export default function NotebookDetailPage() {
                     }
                     actions={
                         <>
-                            {isOwner && (
+                            {isOwner && isAdmin && (
                                 <Button
                                     variant="outline"
                                     size="sm"
