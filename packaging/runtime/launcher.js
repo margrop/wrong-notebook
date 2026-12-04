@@ -25,13 +25,37 @@ function parseArgs(argv) {
     const opts = {};
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
-        const [key, inline] = arg.split('=', 2);
-        const next = () => (inline !== undefined ? inline : argv[++i]);
-        if (key === '--port' || key === '-p') opts.port = next();
-        else if (key === '--host' || key === '-H') opts.host = next();
-        else if (key === '--data-dir' || key === '-d') opts.dataDir = next();
+        // 用 indexOf 而不是 split('=', 2)：值本身可能含等号（如 --data-dir=/srv/a=b/data）
+        const separator = arg.indexOf('=');
+        const key = separator === -1 ? arg : arg.slice(0, separator);
+        let value = separator === -1 ? undefined : arg.slice(separator + 1);
+        if (key === '--port' || key === '-p' || key === '--host' || key === '-H' || key === '--data-dir' || key === '-d') {
+            if (value === undefined) {
+                if (i + 1 >= argv.length) throw new Error(`${key} 缺少参数值`);
+                value = argv[++i];
+            }
+            if (!value) throw new Error(`${key} 缺少参数值`);
+            if (key === '--port' || key === '-p') opts.port = value;
+            else if (key === '--host' || key === '-H') opts.host = value;
+            else opts.dataDir = value;
+        } else {
+            throw new Error(`未知参数：${arg}`);
+        }
+    }
+    if (opts.port !== undefined) {
+        if (!/^\d+$/.test(opts.port) || Number(opts.port) < 1 || Number(opts.port) > 65535) {
+            throw new Error(`端口必须是 1-65535 的整数，当前为 ${opts.port}`);
+        }
     }
     return opts;
+}
+
+/** 安装包依赖 Module.registerHooks（Node.js 22.15+），在任何数据库操作前先校验 */
+function assertNodeVersion() {
+    const Module = require('node:module');
+    if (typeof Module.registerHooks !== 'function') {
+        throw new Error(`需要 Node.js 22.15 或更高版本（当前 ${process.version}）`);
+    }
 }
 
 function defaultDataDir() {
@@ -113,10 +137,8 @@ function ensurePrismaClient(env) {
  * 飞牛OS 打包也不接受符号链接，因此安装包不带这些链接，改为在解析失败时去掉哈希后缀再解析。
  */
 function installExternalAliasResolver() {
+    assertNodeVersion();
     const Module = require('node:module');
-    if (typeof Module.registerHooks !== 'function') {
-        throw new Error(`需要 Node.js 22.15 或更高版本（当前 ${process.version}）`);
-    }
     const alias = /^((?:@[^/]+\/)?[^/]+)-[0-9a-f]{16}(\/.*)?$/;
     // 同时作用于 require 和 import（bcryptjs 3 为 ESM，由 import() 加载）
     Module.registerHooks({
@@ -147,6 +169,7 @@ function useBundledQueryEngine(env) {
 }
 
 function prepare(options = {}) {
+    assertNodeVersion();
     const dataDir = path.resolve(options.dataDir || defaultDataDir());
     const configDir = path.join(dataDir, 'config');
     fs.mkdirSync(configDir, { recursive: true });
@@ -211,7 +234,7 @@ function start(options = {}) {
     require(path.join(APP_DIR, 'server.js'));
 }
 
-module.exports = { prepare, start, parseArgs, defaultDataDir, sqliteUrl, ensureSecret };
+module.exports = { prepare, start, parseArgs, assertNodeVersion, defaultDataDir, sqliteUrl, ensureSecret };
 
 if (require.main === module) {
     try {

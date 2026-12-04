@@ -5,15 +5,29 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'module';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const launcher = require('../../../packaging/runtime/launcher.js') as {
     parseArgs: (argv: string[]) => { port?: string; host?: string; dataDir?: string };
+    assertNodeVersion: () => void;
     sqliteUrl: (file: string) => string;
     ensureSecret: (dataDir: string) => string;
 };
+const binSource = path.resolve(__dirname, '../../../packaging/npm/bin/wrong-notebook.js');
+const launcherSource = path.resolve(__dirname, '../../../packaging/runtime/launcher.js');
+
+/** npm 发布时 bin 与 launcher.js、package.json 同在包根目录，测试按同样结构搭建临时包 */
+function makeBundleBin(): { bin: string; dir: string } {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'launcher-bin-'));
+    fs.mkdirSync(path.join(dir, 'bin'));
+    fs.copyFileSync(binSource, path.join(dir, 'bin', 'wrong-notebook.js'));
+    fs.copyFileSync(launcherSource, path.join(dir, 'launcher.js'));
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'wrong-notebook', version: 'test' }));
+    return { bin: path.join(dir, 'bin', 'wrong-notebook.js'), dir };
+}
 
 describe('package launcher', () => {
     it('解析长短参数和等号写法', () => {
@@ -25,8 +39,50 @@ describe('package launcher', () => {
         expect(launcher.parseArgs(['-p=3001', '-d', 'data'])).toEqual({ port: '3001', dataDir: 'data' });
     });
 
-    it('忽略未知参数', () => {
-        expect(launcher.parseArgs(['--verbose', 'start'])).toEqual({});
+    it('参数值中的等号不被截断', () => {
+        expect(launcher.parseArgs(['--data-dir=/tmp/a=b/data'])).toEqual({ dataDir: '/tmp/a=b/data' });
+    });
+
+    it('未知参数、缺值与非法端口给出明确错误', () => {
+        expect(() => launcher.parseArgs(['--verbose'])).toThrow('未知参数：--verbose');
+        expect(() => launcher.parseArgs(['start'])).toThrow('未知参数：start');
+        expect(() => launcher.parseArgs(['--port'])).toThrow('缺少参数值');
+        expect(() => launcher.parseArgs(['--port', '0'])).toThrow('1-65535');
+        expect(() => launcher.parseArgs(['--port', '70000'])).toThrow('1-65535');
+        expect(() => launcher.parseArgs(['-p=abc'])).toThrow('1-65535');
+    });
+
+    it('当前 Node 满足安装包要求', () => {
+        expect(() => launcher.assertNodeVersion()).not.toThrow();
+    });
+
+    it('CLI 任意位置出现 --help 只打印帮助，不启动服务', () => {
+        const bundle = makeBundleBin();
+        try {
+            for (const argv of [['start', '--help'], ['--port', '8080', '--help']]) {
+                const result = spawnSync(process.execPath, [bundle.bin, ...argv], { encoding: 'utf8', timeout: 5000 });
+                expect(result.status, argv.join(' ')).toBe(0);
+                expect(result.stdout).toContain('用法：');
+                expect(result.stdout).toContain('--data-dir');
+            }
+        } finally {
+            fs.rmSync(bundle.dir, { recursive: true, force: true });
+        }
+    });
+
+    it('CLI 对未知参数与非法端口以非零码退出', () => {
+        const bundle = makeBundleBin();
+        try {
+            const unknown = spawnSync(process.execPath, [bundle.bin, 'start', '--ports', '8080'], { encoding: 'utf8', timeout: 5000 });
+            expect(unknown.status).toBe(1);
+            expect(unknown.stderr).toContain('未知参数：--ports');
+
+            const badPort = spawnSync(process.execPath, [bundle.bin, 'start', '--port', '70000'], { encoding: 'utf8', timeout: 5000 });
+            expect(badPort.status).toBe(1);
+            expect(badPort.stderr).toContain('1-65535');
+        } finally {
+            fs.rmSync(bundle.dir, { recursive: true, force: true });
+        }
     });
 
     it('SQLite 地址使用正斜杠', () => {
