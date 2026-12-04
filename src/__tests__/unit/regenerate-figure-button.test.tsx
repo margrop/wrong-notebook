@@ -5,7 +5,7 @@
  * - 收到 TASK_ALREADY_RUNNING 时提示并进入等待
  * - 任务结束后重新加载配图数据
  */
-import { act } from 'react';
+import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     postMock: vi.fn(),
     getMock: vi.fn(),
+}));
+
+const cropMocks = vi.hoisted(() => ({
+    prepareImage: vi.fn(),
+    renderRegion: vi.fn(),
+    dispose: vi.fn(),
+    onRegionsSelected: null as ((regions: { x: number; y: number; width: number; height: number }[]) => void) | null,
+    ImageDecodeError: class ImageDecodeError extends Error {
+        code: string;
+        format: string;
+        constructor(code: string, format: string) {
+            super('ImageDecodeError');
+            this.code = code;
+            this.format = format;
+        }
+    },
 }));
 
 vi.mock('@/lib/api-client', () => ({
@@ -33,6 +49,17 @@ vi.mock('@/lib/api-client', () => ({
 }));
 vi.mock('@/lib/frontend-logger', () => ({ frontendLogger: { error: vi.fn(), warn: vi.fn() } }));
 vi.mock('@/lib/feedback', () => ({ toast: { info: vi.fn(), error: vi.fn(), warning: vi.fn(), success: vi.fn() } }));
+vi.mock('@/lib/image-pipeline', () => ({
+    ImageDecodeError: cropMocks.ImageDecodeError,
+    prepareImage: cropMocks.prepareImage,
+    renderRegion: cropMocks.renderRegion,
+}));
+vi.mock('@/components/image-cropper', () => ({
+    ImageCropper: (props: { onRegionsSelected: (regions: { x: number; y: number; width: number; height: number }[]) => void }) => {
+        cropMocks.onRegionsSelected = props.onRegionsSelected;
+        return null;
+    },
+}));
 
 import { RegenerateFigureButton } from '@/components/regenerate-figure-button';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -60,6 +87,10 @@ const figureTask = (errorItemId: string): BackgroundTask => ({
 beforeEach(async () => {
     mocks.postMock.mockReset();
     mocks.getMock.mockReset();
+    cropMocks.prepareImage.mockReset();
+    cropMocks.renderRegion.mockReset();
+    cropMocks.dispose.mockReset();
+    cropMocks.onRegionsSelected = null;
     container = document.createElement('div');
     document.body.appendChild(container);
     // 重置 store 缓存为空任务列表，避免测试间污染
@@ -138,5 +169,54 @@ describe('RegenerateFigureButton 防重复', () => {
         // 按钮应进入等待状态
         await act(async () => { await backgroundTaskStore.refresh(); });
         expect(container.querySelector('button')!.disabled).toBe(true);
+    });
+
+    it('框选渲染完成前不释放 PreparedImage，完成后只释放一次', async () => {
+        const errorItemId = 'e1';
+        const onDone = vi.fn();
+        const prepared = {
+            source: {} as never,
+            width: 4000,
+            height: 3000,
+            format: 'png',
+            decoder: 'native',
+            previewUrl: 'blob:preview',
+            sourceType: 'image/png',
+            sourceBytes: 1,
+            timings: { read: 0, convert: 0 },
+            dispose: cropMocks.dispose,
+        };
+        cropMocks.prepareImage.mockResolvedValue(prepared);
+        const { promise: renderPromise, resolve: resolveRender } = Promise.withResolvers<{ dataUrl: string; width: number; height: number; bytes: number; quality: number }>();
+        cropMocks.renderRegion.mockReturnValue(renderPromise);
+        mocks.postMock.mockResolvedValue({ hasFigure: true, figureSvg: '<svg/>' });
+
+        await act(async () => {
+            root = createRoot(container);
+            root.render(createElement(LanguageProvider, null,
+                createElement(RegenerateFigureButton, {
+                    errorItemId,
+                    originalImageUrl: 'data:image/png;base64,iVBORw0KGgo=',
+                    onDone,
+                })));
+        });
+
+        await act(async () => { container.querySelector('button')!.click(); });
+        expect(cropMocks.onRegionsSelected).not.toBeNull();
+
+        act(() => { cropMocks.onRegionsSelected!([{ x: 0, y: 0, width: 100, height: 100 }]); });
+        expect(cropMocks.renderRegion).toHaveBeenCalledTimes(1);
+        // 渲染仍挂起（可能正等待降采样重试），ImageBitmap 不能提前关闭
+        expect(cropMocks.dispose).not.toHaveBeenCalled();
+
+        await act(async () => {
+            resolveRender({ dataUrl: 'data:image/png;base64,QUJD', width: 100, height: 100, bytes: 3, quality: 0.8 });
+        });
+        expect(cropMocks.dispose).toHaveBeenCalledTimes(1);
+        expect(mocks.postMock).toHaveBeenCalledWith(
+            `/api/error-items/${errorItemId}/figure`,
+            { imageBase64: 'data:image/png;base64,QUJD' },
+            { recoverable: true },
+        );
     });
 });
