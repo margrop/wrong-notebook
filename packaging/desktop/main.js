@@ -99,7 +99,7 @@ async function startServer() {
     server.on('exit', (code) => {
         log.write(`[desktop] 服务进程退出，退出码 ${code}\n`);
         if (!quitting) {
-            dialog.showErrorBox('小马AI错题本服务已停止', `服务进程意外退出（退出码 ${code}）。\n日志：${logFile}`);
+            dialog.showErrorBox('小马错题本服务已停止', `服务进程意外退出（退出码 ${code}）。\n日志：${logFile}`);
             app.quit();
         }
     });
@@ -172,11 +172,11 @@ function shutdownServer(timeoutMs = 5000) {
     });
 }
 
-const LOADING_HTML = `<!doctype html><meta charset="utf-8"><title>小马AI错题本</title>
+const LOADING_HTML = `<!doctype html><meta charset="utf-8"><title>小马错题本</title>
 <style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
 font-family:system-ui,sans-serif;color:#555;background:#fafafa}
 @media(prefers-color-scheme:dark){body{background:#1f1f1f;color:#ccc}}</style>
-<p>小马AI错题本正在启动，首次运行需要初始化数据库，请稍候…</p>`;
+<p>小马错题本正在启动，首次运行需要初始化数据库，请稍候…</p>`;
 
 let recoveryPromptOpen = false;
 
@@ -276,7 +276,7 @@ function createWindow() {
         height: 860,
         minWidth: 360,
         minHeight: 560,
-        title: '小马AI错题本',
+        title: '小马错题本',
         icon: path.join(__dirname, 'icon.png'),
         autoHideMenuBar: true,
         show: false,
@@ -300,7 +300,7 @@ async function boot() {
     } catch (error) {
         // 启动期间用户已关闭窗口（window-all-closed 触发退出）时不再误弹启动失败
         if (quitting) return;
-        dialog.showErrorBox('小马AI错题本启动失败', String(error.message || error));
+        dialog.showErrorBox('小马错题本启动失败', String(error.message || error));
         quitting = true;
         app.quit();
         return;

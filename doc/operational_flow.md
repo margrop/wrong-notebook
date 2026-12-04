@@ -1,8 +1,8 @@
-# 小马AI错题本 (Pony AI Wrong Notebook) - 项目深度分析与操作流
+# 小马错题本 (Pony AI Wrong Notebook) - 项目深度分析与操作流
 
 ## 1. 项目概览
 
-**小马AI错题本（Pony AI Wrong Notebook）** 是一个基于 Next.js 全栈框架开发的智能错题管理系统。它利用 AI (Google Gemini / OpenAI) 强大的多模态能力，实现了从错题录入、智能分析、分类管理到针对性练习的全流程闭环。
+**小马错题本（Pony AI Wrong Notebook）** 是一个基于 Next.js 全栈框架开发的智能错题管理系统。它利用 AI (Google Gemini / OpenAI) 强大的多模态能力，实现了从错题录入、智能分析、分类管理到针对性练习的全流程闭环。
 
 ### 核心价值
 *   **自动化录入**：通过 OCR 和 AI 语义分析，极大降低了错题整理的时间成本。

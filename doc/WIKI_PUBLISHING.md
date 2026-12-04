@@ -23,7 +23,7 @@ wiki_task_dir="$(mktemp -d)"
 git clone git@github.com:margrop/wrong-notebook.wiki.git "$wiki_task_dir/wiki"
 ```
 
-复制 `doc/wiki/*.md` 与 `doc/wiki/en/*.md` 后检查 Wiki 工作副本的 `git status` 与完整差异，确认导航、截图和页面名；仅暂存这次准备发布的文件，提交信息使用中文，例如 `docs: 更新小马AI错题本中文 Wiki`。
+复制 `doc/wiki/*.md` 与 `doc/wiki/en/*.md` 后检查 Wiki 工作副本的 `git status` 与完整差异，确认导航、截图和页面名；仅暂存这次准备发布的文件，提交信息使用中文，例如 `docs: 更新小马错题本中文 Wiki`。
 
 公开历史检查脚本可以从应用源码仓库调用，但工作目录必须位于实际待发布的 Wiki 仓库，传入 Wiki 提交引用：
 

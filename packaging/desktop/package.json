@@ -64,7 +64,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "小马AI错题本",
+      "shortcutName": "小马错题本",
       "artifactName": "WrongNotebook-Win-Setup-${version}-${arch}.${ext}"
     },
     "portable": {
@@ -83,7 +83,7 @@
     "linux": {
       "category": "Education",
       "executableName": "wrong-notebook",
-      "synopsis": "小马AI错题本",
+      "synopsis": "小马错题本",
       "target": [
         "AppImage",
         "deb"

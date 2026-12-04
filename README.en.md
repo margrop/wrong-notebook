@@ -2,7 +2,7 @@
   <img src="public/icons/icon.png" width="128" height="128" alt="Pony AI Wrong Notebook app icon">
 </p>
 
-# Pony AI Wrong Notebook (小马AI错题本)
+# Pony AI Wrong Notebook (小马错题本)
 
 [简体中文](README.md) | **English**
 
