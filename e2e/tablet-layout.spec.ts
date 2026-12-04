@@ -45,6 +45,7 @@ test('平板竖屏顶部 7 个导航入口、设置页签与筛选行均可达�
         await expect(dialog).toBeVisible();
         const tabsList = dialog.getByRole('tablist');
         await expect(tabsList).toBeVisible();
+        expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
         expect(await tabsList.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
         const tabs = dialog.getByRole('tab');
         await expect(tabs).toHaveCount(8);
