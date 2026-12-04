@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     mockPrismaUser: {
         findMany: vi.fn(),
         findUnique: vi.fn(),
+        create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
     },
@@ -50,7 +51,7 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 // Import after mocks
-import { GET } from '@/app/api/admin/users/route';
+import { GET, POST } from '@/app/api/admin/users/route';
 import { PATCH, DELETE } from '@/app/api/admin/users/[id]/route';
 import { getServerSession } from 'next-auth';
 
@@ -121,6 +122,69 @@ describe('/api/admin/users', () => {
             const response = await GET();
 
             expect(response.status).toBe(401);
+        });
+    });
+
+    describe('POST /api/admin/users', () => {
+        const createRequest = (body: unknown) => new Request('http://localhost/api/admin/users', {
+            method: 'POST',
+            body: JSON.stringify(body),
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+        it('管理员可创建普通学生账户且响应不含密码', async () => {
+            mocks.mockPrismaUser.create.mockResolvedValue({
+                id: 'child-id',
+                name: 'Child',
+                email: 'child@example.com',
+                role: 'user',
+                isActive: true,
+                createdAt: new Date(),
+            });
+
+            const response = await POST(createRequest({ email: 'Child@Example.com', name: ' Child ', password: 'secret123' }));
+            const data = await response.json();
+
+            expect(response.status).toBe(201);
+            expect(data).toMatchObject({ id: 'child-id', role: 'user' });
+            expect(data).not.toHaveProperty('password');
+            expect(mocks.mockPrismaUser.create).toHaveBeenCalledWith({
+                data: expect.objectContaining({
+                    email: 'child@example.com',
+                    name: 'Child',
+                    role: 'user',
+                    password: expect.not.stringMatching(/^secret123$/),
+                }),
+                select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
+            });
+        });
+
+        it('邮箱重复时返回 409', async () => {
+            mocks.mockPrismaUser.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }));
+
+            const response = await POST(createRequest({ email: 'child@example.com', name: 'Child', password: 'secret123' }));
+
+            expect(response.status).toBe(409);
+        });
+
+        it('密码少于 6 位时返回 400 且不创建', async () => {
+            const response = await POST(createRequest({ email: 'child@example.com', name: 'Child', password: '12345' }));
+
+            expect(response.status).toBe(400);
+            expect(mocks.mockPrismaUser.create).not.toHaveBeenCalled();
+        });
+
+        it('普通用户不能创建账户', async () => {
+            vi.mocked(getServerSession).mockResolvedValue({
+                user: { id: 'user-id', email: 'user@example.com', role: 'user' },
+                expires: '2025-12-31',
+            });
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...mocks.adminDbUser, id: 'user-id', email: 'user@example.com', role: 'user' });
+
+            const response = await POST(createRequest({ email: 'child@example.com', name: 'Child', password: 'secret123' }));
+
+            expect(response.status).toBe(403);
+            expect(mocks.mockPrismaUser.create).not.toHaveBeenCalled();
         });
     });
 
