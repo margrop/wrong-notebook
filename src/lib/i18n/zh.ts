@@ -620,6 +620,8 @@ export const zh = {
             selector: {
                 placeholder: "选择错题本",
                 empty: "暂无错题本",
+                auto: "自动按学科归档",
+                targetLabel: "目标错题本",
             }
         },
         banks: {

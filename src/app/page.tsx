@@ -10,11 +10,13 @@ import { FileImportPanel } from "@/components/file-import/file-import-panel";
 import { HomeHero } from "@/components/home-hero";
 import { ImageCropper } from "@/components/image-cropper";
 import { ImportResultBanner } from "@/components/import-result-banner";
+import { NotebookSelector } from "@/components/notebook-selector";
 import { PendingImportTask } from "@/components/import-tasks/pending-import-task";
 import { QuestionPartsBar } from "@/components/question-parts-bar";
 import { QuestionSaveError } from "@/components/question-save-error";
 import { TextInputZone } from "@/components/text-input-zone";
 import { UploadZone } from "@/components/upload-zone";
+import { Label } from "@/components/ui/label";
 import { PageLoading } from "@/components/ui/page-loading";
 import { ProgressFeedback } from "@/components/ui/progress-feedback";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -54,14 +56,14 @@ function HomeContent() {
     const [inputMode, setInputMode] = useStoredChoice<HomeInputMode>(INPUT_MODE_STORAGE_KEY, HOME_INPUT_MODES, "image");
     // 拍照录入的错题来源，随任务保存
     const [photoSource, setPhotoSource] = useState("");
-
-    const targetNotebookId = initialNotebookId;
+    // 拍照与文字录入的目标错题本；空值表示按学科自动归档，URL 带 notebook 时预选
+    const [targetNotebookId, setTargetNotebookId] = useState<string | null>(initialNotebookId);
     const targetNotebook = targetNotebookId ? notebooks.find(n => n.id === targetNotebookId) : undefined;
 
     const flow = useQuestionImport({
         logPrefix: '[Home]',
         analyzeSubjectId: targetNotebookId,
-        importSubjectId: initialNotebookId,
+        importSubjectId: targetNotebookId,
         textNotebook: targetNotebook && { id: targetNotebook.id, name: targetNotebook.name },
         source: photoSource.trim() || null,
     });
@@ -108,7 +110,7 @@ function HomeContent() {
                             notebookCount={notebooks.length}
                             itemCount={totalItems}
                             dueCount={dueCount}
-                            targetNotebook={initialNotebookId ? targetNotebook?.name : undefined}
+                            targetNotebook={targetNotebook?.name}
                         />
 
                         <div className="space-y-4">
@@ -122,10 +124,22 @@ function HomeContent() {
                                 <ImportResultBanner imported={flow.lastImported} onDismiss={flow.dismissImported} />
                             )}
 
+                            {(inputMode === "image" || inputMode === "text") && (
+                                <div className="space-y-2" data-testid="home-target-notebook">
+                                    <Label>{t.notebooks?.selector?.targetLabel || "Target notebook"}</Label>
+                                    <NotebookSelector
+                                        value={targetNotebookId ?? "auto"}
+                                        onChange={(value) => setTargetNotebookId(value === "auto" ? null : value)}
+                                        allowAuto
+                                        className="w-full sm:w-64"
+                                    />
+                                </div>
+                            )}
+
                             {flow.batchImages ? (
                                 <BatchImportPanel
                                     images={flow.batchImages}
-                                    subjectId={initialNotebookId}
+                                    subjectId={targetNotebookId}
                                     source={photoSource}
                                     onClose={flow.closeBatch}
                                 />

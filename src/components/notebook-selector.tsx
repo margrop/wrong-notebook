@@ -18,9 +18,12 @@ interface NotebookSelectorProps {
     value?: string;
     onChange: (value: string) => void;
     className?: string;
+    /** 提供「自动按学科归档」选项，选中的值为 auto */
+    allowAuto?: boolean;
+    autoLabel?: string;
 }
 
-export function NotebookSelector({ value, onChange, className }: NotebookSelectorProps) {
+export function NotebookSelector({ value, onChange, className, allowAuto = false, autoLabel }: NotebookSelectorProps) {
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
     const { t } = useLanguage();
 
@@ -46,7 +49,10 @@ export function NotebookSelector({ value, onChange, className }: NotebookSelecto
                 </div>
             </SelectTrigger>
             <SelectContent>
-                {notebooks.length === 0 ? (
+                {allowAuto && (
+                    <SelectItem value="auto">{autoLabel || t.notebooks?.selector?.auto || "Auto by subject"}</SelectItem>
+                )}
+                {notebooks.length === 0 && !allowAuto ? (
                     <div className="p-2 text-sm text-muted-foreground text-center">
                         {t.notebooks?.selector?.empty || "No notebooks available"}
                     </div>
