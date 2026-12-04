@@ -9,18 +9,14 @@ import { sanitizeFigureSvg } from './figure-svg';
 /** 单个动画讲解的最大长度（字符） */
 export const MAX_SVG_ANIMATION_LENGTH = 200_000;
 
-// 改写链接属性的动画（<animate attributeName="href" …>、<set attributeName="xlink:href" …>）
-const HREF_ANIMATIONS = /<(animate|set)\b[^>]*attributeName\s*=\s*["']?(?:xlink:)?href["']?[^>]*?(\/>|>[\s\S]*?<\/\1\s*>)/gi;
-
 /**
  * 从 AI 回复中取出动画 SVG 并净化；没有有效 SVG 或超长时返回 null。
- * 其中的语音讲解稿会重新规范化，无效时删除。
+ * 其中的语音讲解稿会重新规范化，无效时删除。改写 href 的动画已在 figure-svg 净化时移除。
  */
 export function sanitizeSvgAnimation(raw: unknown): string | null {
     const svg = sanitizeFigureSvg(raw, MAX_SVG_ANIMATION_LENGTH);
     if (!svg) return null;
-    const clean = svg.replace(HREF_ANIMATIONS, '');
-    return embedNarration(clean, getEmbeddedNarration(clean));
+    return embedNarration(svg, getEmbeddedNarration(svg));
 }
 
 /** 语音讲解稿的一段：动画播放到 begin 秒时朗读 text */

@@ -66,6 +66,21 @@ describe('sanitizeFigureSvg', () => {
         expect(clean).toContain('<rect x="1" width="5" height="5"/>');
     });
 
+    it('斜杠分隔的 href 与改写 href 的动画会被剥离', () => {
+        const dirty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+            + '<a/href="javascript:alert(1)"><circle cx="5" cy="5" r="4"/></a>'
+            + '<use/href="https://evil.example/x.svg#a"/>'
+            + '<a/href="jav&#x09;ascript:alert(1)"><rect x="1" y="1" width="5" height="5"/></a>'
+            + '<rect x="6" y="6" width="3" height="3"><set attributeName="href" to="https://evil.example" begin="1s"/></rect>'
+            + '<animate attributeName="xlink:href" to="#other" begin="0s"/>'
+            + '</svg>';
+        const clean = sanitizeFigureSvg(dirty)!;
+
+        expect(clean).not.toMatch(/href=|javascript|evil\.example|attributeName="(xlink:)?href"/i);
+        expect(clean).toContain('<circle');
+        expect(clean).toContain('<rect x="1" y="1"');
+    });
+
     it('没有图形元素、不是 SVG、超长或不是字符串时返回 null', () => {
         expect(sanitizeFigureSvg('<svg xmlns="http://www.w3.org/2000/svg"></svg>')).toBeNull();
         expect(sanitizeFigureSvg('<svg><script>alert(1)</script></svg>')).toBeNull();
