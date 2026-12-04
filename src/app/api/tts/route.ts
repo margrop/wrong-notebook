@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
-import { badRequest } from "@/lib/api-errors";
-import { getTtsMode, synthesizeSpeech } from "@/lib/tts/speech-cache";
+import { badRequest, tooManyRequests } from "@/lib/api-errors";
+import { getCachedSpeech, getTtsMode, synthesizeSpeech } from "@/lib/tts/speech-cache";
+import { ttsSynthesisUserLimiter } from "@/lib/rate-limit";
 import { speechErrorResponse, speechLanguageSchema, speechTextSchema } from "@/lib/tts/request";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 
@@ -37,8 +38,18 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
     if (!parsed.success) {
         return badRequest("INVALID_TTS_TEXT");
     }
+    const { text, language, regenerate = false } = parsed.data;
     try {
-        const result = await synthesizeSpeech(parsed.data.text, parsed.data.language, { regenerate: parsed.data.regenerate });
+        if (getTtsMode() === 'browser') return badRequest("TTS_DISABLED");
+        // 命中缓存且不强制重新合成时直接返回，不触发外部付费合成，也不占用频控
+        if (!regenerate) {
+            const cached = await getCachedSpeech(text, language);
+            if (cached) return NextResponse.json(cached);
+        }
+        const retryAfter = ttsSynthesisUserLimiter.retryAfter(user.id);
+        if (retryAfter > 0) return tooManyRequests(retryAfter);
+        ttsSynthesisUserLimiter.hit(user.id);
+        const result = await synthesizeSpeech(text, language, { regenerate });
         if (!result) return badRequest("TTS_DISABLED");
         return NextResponse.json(result);
     } catch (error) {

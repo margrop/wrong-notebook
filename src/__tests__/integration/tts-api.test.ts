@@ -40,6 +40,7 @@ import { GET as getAudio } from '@/app/api/tts/[id]/route';
 import { POST as batch } from '@/app/api/tts/batch/route';
 import { POST as status } from '@/app/api/tts/status/route';
 import { listBackgroundTasks, resetBackgroundTasksForTest } from '@/lib/background-tasks';
+import { ttsSynthesisUserLimiter } from '@/lib/rate-limit';
 import { measureLoudness } from '@/lib/tts/loudness';
 import { looksLikeMp3 } from '@/lib/tts/mp3';
 import type { PcmAudio } from '@/lib/tts/wav';
@@ -72,6 +73,8 @@ const audio = (id: string, headers: Record<string, string> = {}) =>
 beforeEach(() => {
     vi.clearAllMocks();
     mocks.encoded.length = 0;
+    ttsSynthesisUserLimiter.reset('user-1');
+    ttsSynthesisUserLimiter.reset('admin-1');
     resetBackgroundTasksForTest();
     mocks.errorItem.findUnique.mockResolvedValue({ userId: 'user-1', shortId: 'AbC234', questionText: '求解 x + 2 = 5' });
     mocks.session = { user: { email: 'user@example.com' }, expires: '2099-01-01' };
@@ -116,6 +119,28 @@ describe('云端语音接口', () => {
         expect(second.id).toBe(first.id);
         expect(second.version).toBeGreaterThanOrEqual(first.version);
         expect(mocks.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('缓存命中不占用合成频控，高频重新生成时返回 429', async () => {
+        const { id } = await (await post({ text: '频控测试', language: 'zh' })).json();
+        expect(mocks.fetch).toHaveBeenCalledTimes(1);
+
+        // 连续读取缓存 31 次（超过每分钟 30 段的上限）仍应正常返回
+        for (let i = 0; i < 31; i++) {
+            const cached = await post({ text: '频控测试', language: 'zh' });
+            expect(cached.status).toBe(200);
+            expect(await cached.json()).toEqual({ id, version: expect.any(Number) });
+        }
+        expect(mocks.fetch).toHaveBeenCalledTimes(1);
+
+        // 每分钟 30 段：首次合成占 1 段，再重新生成 29 次后达到上限
+        for (let i = 0; i < 29; i++) {
+            expect((await post({ text: '频控测试', language: 'zh', regenerate: true })).status).toBe(200);
+        }
+        const limited = await post({ text: '频控测试', language: 'zh', regenerate: true });
+        expect(limited.status).toBe(429);
+        expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+        expect(await limited.json()).toMatchObject({ code: 'TOO_MANY_REQUESTS' });
     });
 
     it('OpenAI 语音使用当前激活的 OpenAI 实例的 Key 和地址', async () => {
@@ -223,6 +248,34 @@ describe('整个动画的语音', () => {
 
         await postTo(batch, { texts: ['已有一段', '新的一段'], language: 'zh', regenerate: true });
         expect(mocks.fetch).toHaveBeenCalledTimes(4);
+    });
+
+    it('批量按实际外部合成的段落计数，超出每分钟上限返回 429', async () => {
+        const firstTexts = Array.from({ length: 20 }, (_, index) => `批量频控一-${index}`);
+        expect((await postTo(batch, { texts: firstTexts, language: 'zh' })).status).toBe(200);
+
+        const secondTexts = Array.from({ length: 10 }, (_, index) => `批量频控二-${index}`);
+        expect((await postTo(batch, { texts: secondTexts, language: 'zh' })).status).toBe(200);
+
+        const limited = await postTo(batch, { texts: ['批量频控三'], language: 'zh' });
+        expect(limited.status).toBe(429);
+        expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+        expect(mocks.fetch).toHaveBeenCalledTimes(30);
+    });
+
+    it('共享错题本成员合成语音时后台任务显示题目说明与跳转', async () => {
+        mocks.errorItem.findUnique.mockResolvedValue({
+            userId: 'creator-2', subjectId: 'sub-1', shortId: 'Sh1234', questionText: '共享题',
+            subject: { userId: 'owner-2', shares: [{ role: 'read' }] },
+        });
+
+        expect((await postTo(batch, { texts: ['共享语音'], language: 'zh', errorItemId: 'item-shared' })).status).toBe(200);
+
+        const [task] = listBackgroundTasks('user-1');
+        expect(task).toMatchObject({
+            kind: 'tts_voice', status: 'succeeded',
+            subject: expect.stringContaining('Sh1234'), link: '/error-items/item-shared',
+        });
     });
 
     it('别人的错题不显示题目说明；失败时任务标记失败，管理员看到服务商报错', async () => {
