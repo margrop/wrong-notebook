@@ -129,7 +129,7 @@ export function TextInputZone({ onSubmit, isAnalyzing, defaultNotebookName, onCr
                         onChange={(e) => setQuestionText(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder={t.app?.textInputPlaceholder || "Paste or type question text here..."}
-                        className="min-h-[200px] resize-y font-mono text-sm"
+                        className="min-h-[200px] resize-y font-mono text-base md:text-sm"
                         disabled={busy}
                     />
                 </div>

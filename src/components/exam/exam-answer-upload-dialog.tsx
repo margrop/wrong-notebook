@@ -252,7 +252,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                 <label className="flex items-center gap-2 text-sm">
                                     {messages.selectSheet}
                                     <select
-                                        className="rounded-md border bg-background px-2 py-1 text-sm"
+                                        className="rounded-md border bg-background px-2 py-1 text-base md:text-sm"
                                         value={manualSheet.id}
                                         onChange={(event) => setManual({ questionId: manual.questionId, sheetId: event.target.value })}
                                     >

@@ -34,7 +34,7 @@ interface MarkdownFieldCardProps {
 export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeholder, editorLabel, emptyText, cardClassName, titleClassName, contentClassName, headerActions, children, readOnly = false }: MarkdownFieldCardProps) {
     const { t } = useLanguage();
     const field = useEditableField({ read: () => value || "", save: onSave, logLabel });
-    const editor = <MarkdownEditor value={field.value} onChange={field.setValue} placeholder={placeholder} rows={rows} className="w-full font-mono text-sm" />;
+    const editor = <MarkdownEditor value={field.value} onChange={field.setValue} placeholder={placeholder} rows={rows} className="w-full font-mono text-base md:text-sm" />;
 
     return (
         <Card className={cardClassName}>

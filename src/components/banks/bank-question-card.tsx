@@ -113,7 +113,7 @@ export function BankQuestionCard({ bankId, question, notebooks, onChanged, canMa
                 <select
                     value={notebookId}
                     onChange={(event) => setNotebookId(event.target.value)}
-                    className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+                    className="rounded-md border border-border bg-background px-2 py-1 text-base md:text-sm"
                     aria-label={t.banks.targetNotebook}
                 >
                     {notebooks.map((notebook) => (

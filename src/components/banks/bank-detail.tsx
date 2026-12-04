@@ -201,7 +201,7 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
                         <select
                             value={grade}
                             onChange={(event) => setGrade(event.target.value)}
-                            className="rounded-md border border-border bg-background px-3 py-2"
+                            className="rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm"
                         >
                             <option value="">{t.banks.allGrades}</option>
                             {grades.map((value) => (

@@ -80,7 +80,7 @@ export function QuestionGradeSetting() {
                 <Label htmlFor="question-grade-mode">{t.questionGrade.label}</Label>
                 <select id="question-grade-mode" value={value.gradeRecognitionMode} disabled={disabled}
                     onChange={(event) => { setValue({ ...value, gradeRecognitionMode: event.target.value as GradeRecognitionMode }); setMessage(null); }}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50">
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-base md:text-sm disabled:opacity-50">
                     <option value="fixed">{t.questionGrade.fixed}</option>
                     <option value="ai">{t.questionGrade.ai}</option>
                 </select>

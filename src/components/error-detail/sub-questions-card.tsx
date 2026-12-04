@@ -128,14 +128,14 @@ export function SubQuestionsCard({ item, saveFields, readOnly = false }: SubQues
                                     onChange={(event) => updateDraft(position, "stem", event.target.value)}
                                     placeholder={t.detail.subQuestions.stemPlaceholder}
                                     rows={3}
-                                    className="font-mono text-sm"
+                                    className="font-mono text-base md:text-sm"
                                 />
                                 <Textarea
                                     value={question.answer}
                                     onChange={(event) => updateDraft(position, "answer", event.target.value)}
                                     placeholder={t.detail.subQuestions.answerPlaceholder}
                                     rows={2}
-                                    className="font-mono text-sm"
+                                    className="font-mono text-base md:text-sm"
                                 />
                             </div>
                         ))}

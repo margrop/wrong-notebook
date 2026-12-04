@@ -188,7 +188,7 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
                             value={data.questionText}
                             onChange={(questionText) => update({ questionText })}
                             textareaRef={questionTextRef}
-                            className="min-h-[150px] font-mono text-sm"
+                            className="min-h-[150px] font-mono text-base md:text-sm"
                             placeholder={markdownPlaceholder}
                         />
                         <PinyinToolbar
@@ -232,12 +232,12 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
 
                     <div className="space-y-2">
                         <Label>{t.editor.answer}</Label>
-                        <MarkdownEditor value={data.answerText} onChange={(answerText) => update({ answerText })} className="min-h-[100px] font-mono text-sm" placeholder={markdownPlaceholder} />
+                        <MarkdownEditor value={data.answerText} onChange={(answerText) => update({ answerText })} className="min-h-[100px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
                     </div>
 
                     <div className="space-y-2">
                         <Label>{t.editor.analysis}</Label>
-                        <MarkdownEditor value={data.analysis} onChange={(analysis) => update({ analysis })} className="min-h-[200px] font-mono text-sm" placeholder={markdownPlaceholder} />
+                        <MarkdownEditor value={data.analysis} onChange={(analysis) => update({ analysis })} className="min-h-[200px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
                     </div>
 
                     <MistakeFields data={data} onChange={update} />

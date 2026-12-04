@@ -74,7 +74,7 @@ export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustom
                             onChange({ answerSpace: e.target.value });
                         }
                     }}
-                    className="bg-background border rounded px-2 py-0.5 text-xs sm:text-sm"
+                    className="bg-background border rounded px-2 py-0.5 text-base md:text-sm"
                 >
                     <option value="auto">{t.exam.answerSpaceAuto}</option>
                     <option value="none">{t.exam.answerSpaceNone}</option>

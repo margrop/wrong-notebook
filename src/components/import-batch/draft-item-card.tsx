@@ -191,7 +191,7 @@ export function DraftItemCard({ item, index, total, source, expanded, onToggleEx
                                 aria-label={t.importBatch.questionText}
                                 value={item.text}
                                 onChange={(event) => onEdit((draft) => updateItem(draft, item.key, { text: event.target.value }), `text-${item.key}`)}
-                                className="min-h-28 font-mono text-sm"
+                                className="min-h-28 font-mono text-base md:text-sm"
                             />
                             <PinyinToolbar
                                 value={item.text}

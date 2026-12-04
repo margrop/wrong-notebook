@@ -16,7 +16,7 @@ export function GradeSemesterSelect({ id, value, onChange, disabled }: GradeSeme
     return (
         <select id={id} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled}
             aria-label={t.editor.gradeSemester}
-            className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50">
+            className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base md:text-sm disabled:opacity-50">
             <option value="">{t.common.notSet}</option>
             {value && !GRADE_SEMESTERS.includes(value) && <option value={value}>{value}</option>}
             {GRADE_NAMES.flatMap((grade, index) => ['上', '下'].map((semester, semesterIndex) => (

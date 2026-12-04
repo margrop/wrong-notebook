@@ -57,7 +57,7 @@ export function DifficultySelect({ value, onChange, disabled }: DifficultyPicker
         <select
             value={value}
             onChange={(e) => onChange(e.target.value as PracticeDifficulty)}
-            className="h-8 text-xs border rounded px-2 bg-background"
+            className="h-8 text-base md:text-sm border rounded px-2 bg-background"
             disabled={disabled}
         >
             <option value="easy">{t.practice.difficulty?.easy || "Easy"}</option>
