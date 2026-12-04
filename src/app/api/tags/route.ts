@@ -113,13 +113,13 @@ async function handleGet(request: NextRequest, { user }: AuthenticatedContext) {
     });
 
     if (flat) {
-        // 返回扁平列表 (仅叶子节点，即实际的知识点)
-        const leafTags = tags.filter(t =>
-            !tags.some(other => other.parentId === t.id)
-        );
+        // 返回扁平列表 (仅叶子节点，即实际的知识点)：先建父节点集合与 id 映射，整体 O(N)
+        const parentIds = new Set(tags.map(t => t.parentId).filter((id): id is string => id !== null));
+        const byId = new Map(tags.map(t => [t.id, t]));
+        const leafTags = tags.filter(t => !parentIds.has(t.id));
         return NextResponse.json({
             tags: leafTags.map(t => {
-                const parent = t.parentId ? tags.find(p => p.id === t.parentId) : null;
+                const parent = t.parentId ? byId.get(t.parentId) : null;
                 return {
                     id: t.id,
                     name: t.name,
