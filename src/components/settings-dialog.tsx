@@ -17,6 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UserManagement } from "@/components/admin/user-management";
 import { AboutSettings } from "@/components/settings/about-settings";
+import { AccountLogoutSetting } from "@/components/settings/account-logout-setting";
 import { AccountSettings } from "@/components/settings/account-settings";
 import { AiProviderSettings } from "@/components/settings/ai-provider-settings";
 import { CnmTagImportSettings } from "@/components/settings/cnm-tag-import-settings";
@@ -165,6 +166,7 @@ export function SettingsDialog() {
                     <TabsContent value="account" className="space-y-4 py-4">
                         <AccountSettings />
                         <AiConsentSetting />
+                        <AccountLogoutSetting />
                     </TabsContent>
 
                     <TabsContent value="ai" className="space-y-4 py-4">

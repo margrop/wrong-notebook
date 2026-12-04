@@ -201,6 +201,9 @@ export const zh = {
             tags: "标签管理",
             stats: "统计中心",
             logout: "退出登录",
+            share: "分享",
+            shareCopied: "链接已复制到剪贴板",
+            shareCopyManual: "请复制以下链接分享：",
             uploadNew: "上传新题",
             directInput: "直接录入",
             addError: "添加错题",
@@ -1063,6 +1066,7 @@ export const zh = {
                 firstSemester: "上学期",
                 secondSemester: "下学期",
                 gradeAppliedHint: "新录入的错题将默认使用该年级，也可在常规设置中配置 AI 年级识别。",
+                logoutDesc: "退出当前账号并返回登录页面。",
             },
             ai: {
                 anthropicBaseUrlHint: "留空使用官方接口；兼容服务请填写不含 /v1 的地址（如 https://api.example.com/anthropic）。",

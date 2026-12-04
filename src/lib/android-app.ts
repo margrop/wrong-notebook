@@ -11,6 +11,8 @@ export interface AndroidAppBridge {
     getDeviceType(): string;
     /** 是否为内置服务端的单机版；早期客户端版没有此方法 */
     isStandalone?(): boolean;
+    /** 打开系统原生分享面板；早期安卓安装包没有此方法 */
+    share?(title: string, text: string, url: string): void;
 }
 
 type WindowWithAndroidBridge = Window & { WrongNotebookAndroid?: AndroidAppBridge };

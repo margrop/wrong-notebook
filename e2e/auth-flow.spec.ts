@@ -86,7 +86,11 @@ test.describe('Authentication Flow', () => {
         await expect(page.locator('body')).toContainText(user.name);
 
         // --- Logout User ---
-        await page.locator('button[title*="Logout"], button[title*="退出"]').click();
+        await page.getByRole('button', { name: /^(设置|Settings)$/ }).click();
+        const userSettings = page.getByRole('dialog');
+        await expect(userSettings).toBeVisible({ timeout: 5000 });
+        await userSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
+        await userSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
         await page.waitForURL('**/login');
 
         // --- Login as Admin ---
@@ -127,12 +131,9 @@ test.describe('Authentication Flow', () => {
         await expect(page.locator('tr').filter({ hasText: user.email })).not.toBeVisible({ timeout: 5000 });
 
         // --- Logout Admin ---
-        // Close dialog first
-        await page.keyboard.press('Escape');
-        await expect(page.getByRole('dialog')).not.toBeVisible();
-
-        // Click Logout
-        await page.locator('button[title*="Logout"], button[title*="退出"]').click();
+        const adminSettings = page.getByRole('dialog');
+        await adminSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
+        await adminSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
         await page.waitForURL('**/login');
 
     });

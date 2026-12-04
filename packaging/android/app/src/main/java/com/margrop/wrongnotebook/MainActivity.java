@@ -259,6 +259,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void shareContent(String title, String text, String url) {
+        String safeTitle = title == null ? "" : title.trim();
+        String safeText = text == null ? "" : text.trim();
+        String safeUrl = url == null ? "" : url.trim();
+
+        StringBuilder body = new StringBuilder();
+        if (!safeText.isEmpty()) body.append(safeText);
+        if (!safeUrl.isEmpty() && !safeText.contains(safeUrl)) {
+            if (body.length() > 0) body.append("\n");
+            body.append(safeUrl);
+        }
+        String shareText = body.length() > 0 ? body.toString() : safeTitle;
+        if (shareText.isEmpty()) return;
+
+        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+        sendIntent.setType("text/plain");
+        if (!safeTitle.isEmpty()) sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+        sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+        CharSequence chooserTitle = safeTitle.isEmpty() ? getString(R.string.share_title) : safeTitle;
+        try {
+            startActivity(Intent.createChooser(sendIntent, chooserTitle));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_app_for_action, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void showError(String description) {
         errorMessage.setText(BuildConfig.STANDALONE ? description : serverUrl + "\n" + description);
         errorView.setVisibility(View.VISIBLE);
@@ -697,6 +724,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void print() {
             runForTrustedPage(MainActivity.this::printPage);
+        }
+
+        @JavascriptInterface
+        public void share(String title, String text, String url) {
+            runForTrustedPage(() -> shareContent(title, text, url));
         }
 
         @JavascriptInterface

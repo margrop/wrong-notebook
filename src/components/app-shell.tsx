@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
-import { LogOut, Shield } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Share2, Shield } from "lucide-react";
 import { AdminViewAsBanner } from "@/components/admin/admin-view-as-banner";
 import { EulaUpgradeDialog } from "@/components/eula/eula-upgrade-dialog";
 import { ImportTasksIndicator } from "@/components/import-tasks/import-tasks-indicator";
@@ -18,6 +18,7 @@ import { APP_BRAND, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-n
 import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
+import { shareCurrentPage } from "@/lib/share-page";
 import { cn } from "@/lib/utils";
 
 /** 全局导航外壳：桌面端顶部导航栏，移动端顶部标题栏 + 底部标签栏 */
@@ -99,12 +100,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="rounded-full text-foreground hover:text-destructive"
-                            onClick={() => signOut({ callbackUrl: "/login" })}
-                            title={t.app.logout}
+                            className="rounded-full text-foreground"
+                            onClick={() => void shareCurrentPage({
+                                fallbackTitle: t.app.title,
+                                copiedMessage: t.app.shareCopied,
+                                manualCopyPrompt: t.app.shareCopyManual,
+                            })}
+                            title={t.app.share}
+                            aria-label={t.app.share}
                         >
-                            <LogOut className="h-5 w-5" />
-                            <span className="sr-only">{t.app.logout}</span>
+                            <Share2 className="h-5 w-5" />
+                            <span className="sr-only">{t.app.share}</span>
                         </Button>
                     </div>
                 </div>
