@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- 服务端多部署在局域网，允许 HTTP；HTTPS 同时信任用户安装的证书（自签名 CA） -->
+    <!-- 客户端版连接局域网服务器，允许 HTTP；HTTPS 同时信任用户安装的证书（自签名 CA）。
+         单机版在 src/standalone/res/xml/network_security_config.xml 覆盖为仅 127.0.0.1 明文 -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
