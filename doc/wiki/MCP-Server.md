@@ -106,11 +106,11 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 
 | 工具 | 作用 | 主要参数 |
 | --- | --- | --- |
-| `list_notebooks` | 列出错题本与题目数 | 无 |
+| `list_notebooks` | 列出自有与已接受共享的错题本、题目数与角色 | 无 |
 | `create_notebook` | 创建错题本 | `name`、`stage`、`subjectKey`、`tagSet` |
-| `list_questions` | 筛选、搜索与分页错题 | `notebookId`、`query`、`tag`、`chapter`、`mastery`、`timeRange`、`gradeSemester`、`paperLevel`、`questionTypes`、`page`、`pageSize` |
-| `get_question` | 读取单题正文、答案、解析、标签与掌握状态 | `id`（CUID 或 6 位短 ID）、`includeImage` |
-| `add_question` | 新增错题；未知知识点会按标签体系创建 | 题目文字/图片、`knowledgePoints`、`notebookId` 或 `subjectName`、`gradeSemester`、难度与题型、`figureSvg`、`figureImage`、`figureSource` 等 |
+| `list_questions` | 筛选、搜索与分页自有及共享错题 | `notebookId`、`query`、`tag`、`chapter`、`mastery`、`timeRange`、`gradeSemester`、`paperLevel`、`questionTypes`、`page`、`pageSize` |
+| `get_question` | 读取自有及共享单题正文、答案、解析、标签与掌握状态 | `id`（CUID 或 6 位短 ID）、`includeImage` |
+| `add_question` | 在可写错题本新增错题；未知知识点会按标签体系创建 | 题目文字/图片、`knowledgePoints`、`notebookId` 或 `subjectName`、`gradeSemester`、难度与题型、`figureSvg`、`figureImage`、`figureSource` 等 |
 | `list_tags` | 列出知识点标签 | `subject`、`tagSet`、`query`、`flat`（默认叶子列表） |
 | `list_due_reviews` | 今日待复习错题 | `notebookId`、`page`、`pageSize` |
 | `get_weak_tags` | 薄弱知识点排行 | `notebookId`、`range`（`7d`/`30d`/`6m`/`all`）、`limit` |
@@ -124,9 +124,9 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 | `list_review_candidates` | 按知识点、上次作答结果与题量选到期复习题 | `notebookId`、`tag`、`lastResult`、`page`、`pageSize` |
 | `get_mastery_stats` | 按学科、年级与知识点返回掌握分布与薄弱点 | `notebookId`、`gradeSemester`、`tag`、`range`、`limit` |
 | `add_questions_batch` | 一次新增最多 100 题，逐条复用判重、标签与年级规则 | `notebookId` 或 `subjectName`、`questions`（每题字段同 `add_question`） |
-| `update_questions_batch` | 一次修改最多 100 题；逐题独立事务并返回逐条结果 | `ids`（CUID 或 6 位短 ID）、`source`、`gradeSemester`、`paperLevel`、`knowledgePoints`（`null` 清空）、`questionType`、`difficultyStars`、`mistakeStatus`、`masteryLevel` |
-| `delete_questions_batch` | 一次删除最多 100 题 | `ids` |
-| `move_questions_batch` | 一次把最多 100 题移动到指定错题本，标签保持不变 | `ids`、`subjectId` |
+| `update_questions_batch` | 一次修改最多 100 道可写错题；逐题独立事务并返回逐条结果 | `ids`（CUID 或 6 位短 ID）、`source`、`gradeSemester`、`paperLevel`、`knowledgePoints`（`null` 清空）、`questionType`、`difficultyStars`、`mistakeStatus`、`masteryLevel` |
+| `delete_questions_batch` | 一次删除最多 100 道可写错题 | `ids` |
+| `move_questions_batch` | 一次把最多 100 道可写错题移动到可写错题本，标签保持不变 | `ids`、`subjectId` |
 | `create_import_task` | 创建文字或图片识别导入任务，后台 OCR/解析并入库或等待校对 | `questionText` 或 `imageBase64`、`clientRequestId`、`notebookId`、`referenceNotebookId`、`paperLevel`、`source`、`language`、`mode` |
 | `get_import_task` | 读取导入任务状态、识别结果、错误与已入库题目 | `id` |
 | `retry_import_task` | 重试失败的导入任务；已有识别结果时只重试保存 | `id` |
@@ -143,6 +143,7 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 补充约定：
 
 - 工具结果均为 JSON 文本；客户端按 JSON 解析。调用失败返回 `isError: true`。
+- 共享错题本：`list_notebooks`、`list_questions`、`get_question` 可读自有与已接受共享（`role` 为 `owner`/`edit`/`read`）；`add_question`、`add_questions_batch`、`update_questions_batch`、`delete_questions_batch`、`move_questions_batch` 要求错题本与题目可写（`owner` 或 `edit`），只读成员的写入按失败返回。
 - `add_question` 沿用「添加错题」接口的判重、年级与卷别规则；重复题返回 `duplicate` 并记录一次做错。未填 `gradeSemester` 且账号使用「AI 识别」年级规则时，会补充一次 AI 识别并计入每日用量；账号尚未同意 AI 数据授权时，需要 AI 的调用失败。
 - `get_question` 默认不返回原图；`includeImage: true` 时可能返回很大的 Base64 data URL。
 - `add_question` 的配图可用 `figureSvg`（AI 重绘）与 `figureImage`（裁剪原图，PNG data URI）分别传入，`figureSource` 选择界面显示来源（`svg` 默认，`image` 为原图）。`figureSvg` 支持内嵌位图，即 `<image href="data:image/png;base64,…">`（PNG/JPEG/GIF/WebP/AVIF），外部链接会被净化掉。

@@ -2,6 +2,8 @@ import "server-only";
 
 import type { User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { accessibleSubjectWhere, isNotebookShareRole } from "@/lib/notebook-access";
+import type { NotebookRole } from "@/lib/notebook-access";
 import type { NotebookStage, NotebookSubject } from "@/lib/notebook-scope";
 import { createNotebookSchema } from "@/lib/schemas/notebooks";
 import { McpToolError } from "./shared";
@@ -14,18 +16,37 @@ export interface NotebookSummary {
     tagSet: string;
     questionCount: number;
     createdAt: Date;
+    role: NotebookRole | null;
 }
 
 export async function listNotebooks(userId: string): Promise<NotebookSummary[]> {
     const notebooks = await prisma.subject.findMany({
-        where: { userId },
-        include: { _count: { select: { errorItems: true } } },
+        where: accessibleSubjectWhere(userId),
+        select: {
+            id: true,
+            name: true,
+            stage: true,
+            subjectKey: true,
+            tagSet: true,
+            createdAt: true,
+            userId: true,
+            shares: {
+                where: { memberId: userId, status: "active" },
+                select: { role: true },
+                take: 1,
+            },
+            _count: { select: { errorItems: true } },
+        },
         orderBy: { createdAt: "desc" },
     });
-    return notebooks.map(({ _count, ...notebook }) => ({
-        ...notebook,
-        questionCount: _count.errorItems,
-    }));
+    return notebooks.map(({ _count, userId: ownerId, shares, ...notebook }) => {
+        const shareRole = shares[0]?.role;
+        return {
+            ...notebook,
+            questionCount: _count.errorItems,
+            role: ownerId === userId ? "owner" : isNotebookShareRole(shareRole) ? shareRole : null,
+        };
+    });
 }
 
 export interface CreateNotebookInput {
@@ -55,5 +76,5 @@ export async function createNotebook(user: User, input: CreateNotebookInput): Pr
         include: { _count: { select: { errorItems: true } } },
     });
     const { _count, ...created } = notebook;
-    return { ...created, questionCount: _count.errorItems };
+    return { ...created, questionCount: _count.errorItems, role: "owner" };
 }

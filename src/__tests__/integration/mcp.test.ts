@@ -159,6 +159,39 @@ async function addErrorItem(questionText = '解方程 x+1=2') {
     return data.question.id;
 }
 
+/** 创建他人错题本并共享给 MCP 固定账号（user-1），返回其中的错题 */
+async function createSharedQuestion(role: 'read' | 'edit') {
+    const owner = await database.user.create({
+        data: { id: 'owner-2', email: 'owner2@example.com', password: 'test-only', name: 'Owner2', masteryThreshold: 50 },
+    });
+    const notebook = await database.subject.create({
+        data: {
+            id: 'shared-math',
+            name: '共享数学',
+            userId: owner.id,
+            subjectKey: 'math',
+            tagSet: 'default',
+            stage: 'junior_high',
+        },
+    });
+    const item = await database.errorItem.create({
+        data: {
+            id: 'shared-item',
+            shortId: 'abc123',
+            userId: owner.id,
+            subjectId: notebook.id,
+            originalImageUrl: 'data:image/png;base64,AA==',
+            questionText: '共享错题',
+            answerText: '42',
+            gradeSemester: '七年级上',
+        },
+    });
+    await database.notebookShare.create({
+        data: { subjectId: notebook.id, memberId: 'user-1', invitedById: owner.id, role, status: 'active' },
+    });
+    return item;
+}
+
 beforeAll(async () => {
     directory = mkdtempSync(join(tmpdir(), 'wrong-notebook-mcp-test-'));
     const url = `file:${join(directory, 'test.db')}`;
@@ -545,6 +578,60 @@ describe('MCP 服务', () => {
         const detailData = toolJson(detail.result!) as { question: { answerText: string; subject: { name: string } } };
         expect(detailData.question.answerText).toBe('4');
         expect(detailData.question.subject.name).toBe('数学');
+    });
+
+    it('共享错题本可读：list_notebooks 带角色，list_questions 与 get_question 一致', async () => {
+        await createSharedQuestion('read');
+
+        const notebooks = toolJson((await callTool('list_notebooks')).result!) as {
+            notebooks: { id: string; role: string }[];
+        };
+        expect(notebooks.notebooks).toContainEqual(expect.objectContaining({ id: 'math', role: 'owner' }));
+        expect(notebooks.notebooks).toContainEqual(expect.objectContaining({ id: 'shared-math', role: 'read' }));
+
+        const list = await callTool('list_questions', {});
+        const listData = toolJson(list.result!) as { items: { id: string; questionText: string }[] };
+        expect(listData.items).toContainEqual(expect.objectContaining({ id: 'shared-item', questionText: '共享错题' }));
+
+        const detail = await callTool('get_question', { id: 'abc123' });
+        const detailData = toolJson(detail.result!) as { question: { questionText: string; subject: { name: string } } };
+        expect(detailData.question.questionText).toBe('共享错题');
+        expect(detailData.question.subject.name).toBe('共享数学');
+    });
+
+    it('只读共享成员通过 MCP 写入被拒绝，可编辑成员可修改', async () => {
+        await createSharedQuestion('read');
+
+        const add = await callTool('add_question', { notebookId: 'shared-math', questionText: '只读成员新增' });
+        expect(add.result?.isError).toBe(true);
+        expect(add.result?.content[0].text).toContain('not writable');
+
+        const update = await callTool('update_questions_batch', { ids: ['abc123'], source: '只读修改' });
+        const updateData = toolJson(update.result!) as { updated: number; failed: number; results: { error?: string }[] };
+        expect(updateData.updated).toBe(0);
+        expect(updateData.failed).toBe(1);
+        expect(updateData.results[0].error).toContain('not writable');
+
+        const deleted = await callTool('delete_questions_batch', { ids: ['abc123'] });
+        const deleteData = toolJson(deleted.result!) as { deleted: number; failed: string[] };
+        expect(deleteData.deleted).toBe(0);
+        expect(deleteData.failed).toEqual(['abc123']);
+
+        const moved = await callTool('move_questions_batch', { ids: ['abc123'], subjectId: 'math' });
+        const moveData = toolJson(moved.result!) as { moved: number; failed: string[] };
+        expect(moveData.moved).toBe(0);
+        expect(moveData.failed).toEqual(['abc123']);
+        expect(await database.errorItem.findUnique({ where: { id: 'shared-item' } })).not.toBeNull();
+
+        await database.notebookShare.update({
+            where: { subjectId_memberId: { subjectId: 'shared-math', memberId: 'user-1' } },
+            data: { role: 'edit' },
+        });
+        const edited = await callTool('update_questions_batch', { ids: ['abc123'], source: '可编辑修改' });
+        const editedData = toolJson(edited.result!) as { updated: number; failed: number };
+        expect(editedData.updated).toBe(1);
+        expect(editedData.failed).toBe(0);
+        expect((await database.errorItem.findUnique({ where: { id: 'shared-item' } }))?.source).toBe('可编辑修改');
     });
 
     it('list_tags 返回叶子知识点标签', async () => {

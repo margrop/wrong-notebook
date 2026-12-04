@@ -9,6 +9,15 @@ import { buildErrorListWhere, parseErrorListQueryParams } from "@/lib/error-list
 import type { ErrorListQueryParams } from "@/lib/error-list/error-list-query";
 import { ERROR_ITEM_LIST_SELECT } from "@/lib/error-list/error-list-select";
 import { getErrorMessage } from "@/lib/error-message";
+import {
+    accessibleErrorItemOwnerOrShareWhere,
+    canWriteNotebook,
+    getNotebookAccessSets,
+    getNotebookRole,
+    resolveErrorItemRole,
+    subjectAccessSelect,
+    writableErrorItemWhere,
+} from "@/lib/notebook-access";
 import { PRACTICE_RECORD_COUNT, masteryStatusOf } from "@/lib/mastery-status";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
@@ -48,7 +57,8 @@ export async function listQuestions(user: User, input: ListQuestionsInput) {
     if (input.pageSize !== undefined) params.set("pageSize", String(input.pageSize));
 
     const query: ErrorListQueryParams = parseErrorListQueryParams(params);
-    const where = await buildErrorListWhere(query, user.id, user.masteryThreshold, prisma);
+    const { readIds } = await getNotebookAccessSets(user.id);
+    const where = await buildErrorListWhere(query, user.id, user.masteryThreshold, prisma, readIds);
 
     const select = {
         ...ERROR_ITEM_LIST_SELECT,
@@ -102,22 +112,30 @@ export async function getQuestion(userId: string, masteryThreshold: number, inpu
         masteryReason: true,
         createdAt: true,
         updatedAt: true,
-        subject: { select: { id: true, name: true } },
+        userId: true,
+        subjectId: true,
+        subject: { select: { id: true, name: true, ...subjectAccessSelect(userId) } },
         tags: { select: { id: true, name: true } },
         _count: PRACTICE_RECORD_COUNT,
         ...(input.includeImage ? { originalImageUrl: true } : {}),
     } satisfies Prisma.ErrorItemSelect;
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId, OR: [{ id: input.id }, { shortId: input.id }] },
+        where: {
+            AND: [
+                { OR: [{ id: input.id }, { shortId: input.id }] },
+                accessibleErrorItemOwnerOrShareWhere(userId),
+            ],
+        },
         select,
     });
-    if (!item) {
+    if (!item || !resolveErrorItemRole(userId, item)) {
         throw new McpToolError(`Question "${input.id}" not found`);
     }
-    const { _count, ...rest } = item;
+    const { _count, userId: _ownerId, subjectId: _subjectId, subject, ...rest } = item;
     return {
         ...rest,
+        subject: subject ? { id: subject.id, name: subject.name } : null,
         practiceRecordCount: _count.practiceRecords,
         masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold),
     };
@@ -149,12 +167,9 @@ export interface AddQuestionInput {
 
 export async function addQuestion(user: User, input: AddQuestionInput): Promise<SaveQuestionResult> {
     if (input.notebookId) {
-        const notebook = await prisma.subject.findFirst({
-            where: { id: input.notebookId, userId: user.id },
-            select: { id: true },
-        });
-        if (!notebook) {
-            throw new McpToolError(`Notebook "${input.notebookId}" not found for this user`);
+        const role = await getNotebookRole(user.id, input.notebookId);
+        if (!canWriteNotebook(role)) {
+            throw new McpToolError(`Notebook "${input.notebookId}" not found or not writable for this user`);
         }
     }
 
@@ -297,13 +312,19 @@ export async function updateQuestionsBatch(user: User, input: BatchUpdateQuestio
         }
     }
 
+    const { writeIds } = await getNotebookAccessSets(user.id);
     const results: BatchUpdateQuestionsResult["results"] = [];
     let updated = 0;
     let failed = 0;
 
     for (const id of ids) {
         const item = await prisma.errorItem.findFirst({
-            where: { userId: user.id, OR: [{ id }, { shortId: id }] },
+            where: {
+                AND: [
+                    { OR: [{ id }, { shortId: id }] },
+                    writableErrorItemWhere(user.id, writeIds),
+                ],
+            },
             select: {
                 id: true,
                 shortId: true,
@@ -314,7 +335,7 @@ export async function updateQuestionsBatch(user: User, input: BatchUpdateQuestio
         });
         if (!item) {
             failed += 1;
-            results.push({ id, status: "failed", error: "Question not found for this user" });
+            results.push({ id, status: "failed", error: "Question not found or not writable for this user" });
             continue;
         }
 
@@ -367,10 +388,20 @@ export async function updateQuestionsBatch(user: User, input: BatchUpdateQuestio
     return { total: ids.length, updated, failed, results };
 }
 
-/** 把输入 id（CUID 或短 ID）映射到当前用户的错题；返回归属映射与失败列表 */
-async function resolveOwnedErrorItems(userId: string, ids: string[]): Promise<{ ownedIds: string[]; failed: string[] }> {
+/** 把输入 id（CUID 或短 ID）映射到当前用户可写的错题；返回映射、可写错题本集合与失败列表 */
+async function resolveWritableErrorItems(userId: string, ids: string[]): Promise<{
+    writableIds: string[];
+    writeIds: string[];
+    failed: string[];
+}> {
+    const { writeIds } = await getNotebookAccessSets(userId);
     const found = await prisma.errorItem.findMany({
-        where: { userId, OR: [{ id: { in: ids } }, { shortId: { in: ids } }] },
+        where: {
+            AND: [
+                { OR: [{ id: { in: ids } }, { shortId: { in: ids } }] },
+                writableErrorItemWhere(userId, writeIds),
+            ],
+        },
         select: { id: true, shortId: true },
     });
     const byInput = new Map<string, string>();
@@ -378,22 +409,29 @@ async function resolveOwnedErrorItems(userId: string, ids: string[]): Promise<{ 
         byInput.set(item.id, item.id);
         if (item.shortId) byInput.set(item.shortId, item.id);
     }
-    const ownedIds = [...new Set(ids.map((id) => byInput.get(id)).filter((id): id is string => !!id))];
+    const writableIds = [...new Set(ids.map((id) => byInput.get(id)).filter((id): id is string => !!id))];
     const failed = ids.filter((id) => !byInput.has(id));
-    return { ownedIds, failed };
+    return { writableIds, writeIds, failed };
 }
 
 export type BatchDeleteQuestionsInput = z.input<typeof batchDeleteSchema>;
 
-/** 一次删除多道错题；返回实际删除数与未找到/不属于当前用户的 id */
+/** 一次删除多道错题；返回实际删除数与未找到/不可写的 id */
 export async function deleteQuestionsBatch(user: User, input: BatchDeleteQuestionsInput) {
     const parsed = batchDeleteSchema.safeParse(input);
     if (!parsed.success) {
         throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch delete input");
     }
-    const { ownedIds, failed } = await resolveOwnedErrorItems(user.id, parsed.data.ids);
-    const deleted = ownedIds.length > 0
-        ? (await prisma.errorItem.deleteMany({ where: { id: { in: ownedIds }, userId: user.id } })).count
+    const { writableIds, writeIds, failed } = await resolveWritableErrorItems(user.id, parsed.data.ids);
+    const deleted = writableIds.length > 0
+        ? (await prisma.errorItem.deleteMany({
+            where: {
+                AND: [
+                    { id: { in: writableIds } },
+                    writableErrorItemWhere(user.id, writeIds),
+                ],
+            },
+        })).count
         : 0;
     return { deleted, failed };
 }
@@ -407,17 +445,19 @@ export async function moveQuestionsBatch(user: User, input: BatchMoveQuestionsIn
         throw new McpToolError(parsed.error.issues[0]?.message ?? "Invalid batch move input");
     }
     const { ids, subjectId } = parsed.data;
-    const target = await prisma.subject.findUnique({
-        where: { id: subjectId },
-        select: { userId: true },
-    });
-    if (!target || target.userId !== user.id) {
-        throw new McpToolError(`Notebook "${subjectId}" not found for this user`);
+    const targetRole = await getNotebookRole(user.id, subjectId);
+    if (!canWriteNotebook(targetRole)) {
+        throw new McpToolError(`Notebook "${subjectId}" not found or not writable for this user`);
     }
-    const { ownedIds, failed } = await resolveOwnedErrorItems(user.id, ids);
-    const moved = ownedIds.length > 0
+    const { writableIds, writeIds, failed } = await resolveWritableErrorItems(user.id, ids);
+    const moved = writableIds.length > 0
         ? (await prisma.errorItem.updateMany({
-            where: { id: { in: ownedIds }, userId: user.id },
+            where: {
+                AND: [
+                    { id: { in: writableIds } },
+                    writableErrorItemWhere(user.id, writeIds),
+                ],
+            },
             data: { subjectId },
         })).count
         : 0;

@@ -106,11 +106,11 @@ Change `method` to `tools/list` to list tools. Call a tool:
 
 | Tool | Purpose | Main arguments |
 | --- | --- | --- |
-| `list_notebooks` | List notebooks with question counts | none |
+| `list_notebooks` | List owned and accepted shared notebooks with question counts and role | none |
 | `create_notebook` | Create a notebook | `name`, `stage`, `subjectKey`, `tagSet` |
-| `list_questions` | Filter, search and paginate questions | `notebookId`, `query`, `tag`, `chapter`, `mastery`, `timeRange`, `gradeSemester`, `paperLevel`, `questionTypes`, `page`, `pageSize` |
-| `get_question` | Read one question's text, answer, analysis, tags and mastery status | `id` (CUID or 6-character short ID), `includeImage` |
-| `add_question` | Add a question; unknown knowledge points are created in the tag set | question text/image, `knowledgePoints`, `notebookId` or `subjectName`, `gradeSemester`, difficulty and type, `figureSvg`, `figureImage`, `figureSource`, etc. |
+| `list_questions` | Filter, search and paginate questions in owned and shared notebooks | `notebookId`, `query`, `tag`, `chapter`, `mastery`, `timeRange`, `gradeSemester`, `paperLevel`, `questionTypes`, `page`, `pageSize` |
+| `get_question` | Read one question from an owned or shared notebook with text, answer, analysis, tags and mastery status | `id` (CUID or 6-character short ID), `includeImage` |
+| `add_question` | Add a question to a writable notebook; unknown knowledge points are created in the tag set | question text/image, `knowledgePoints`, `notebookId` or `subjectName`, `gradeSemester`, difficulty and type, `figureSvg`, `figureImage`, `figureSource`, etc. |
 | `list_tags` | List knowledge tags | `subject`, `tagSet`, `query`, `flat` (leaf list by default) |
 | `list_due_reviews` | Questions due for review today | `notebookId`, `page`, `pageSize` |
 | `get_weak_tags` | Rank weak knowledge points | `notebookId`, `range` (`7d`/`30d`/`6m`/`all`), `limit` |
@@ -124,9 +124,9 @@ Change `method` to `tools/list` to list tools. Call a tool:
 | `list_review_candidates` | Select due reviews by tag, last result and question count | `notebookId`, `tag`, `lastResult`, `page`, `pageSize` |
 | `get_mastery_stats` | Mastery distribution and weak points by subject, grade and tag | `notebookId`, `gradeSemester`, `tag`, `range`, `limit` |
 | `add_questions_batch` | Add up to 100 questions in one call, reusing duplicate, tag and grade rules per item | `notebookId` or `subjectName`, `questions` (same fields as `add_question`) |
-| `update_questions_batch` | Update up to 100 questions; each item in its own transaction with per-item results | `ids` (CUID or 6-character short ID), `source`, `gradeSemester`, `paperLevel`, `knowledgePoints` (`null` clears), `questionType`, `difficultyStars`, `mistakeStatus`, `masteryLevel` |
-| `delete_questions_batch` | Delete up to 100 questions in one call | `ids` |
-| `move_questions_batch` | Move up to 100 questions to a target notebook, keeping tags | `ids`, `subjectId` |
+| `update_questions_batch` | Update up to 100 writable questions; each item in its own transaction with per-item results | `ids` (CUID or 6-character short ID), `source`, `gradeSemester`, `paperLevel`, `knowledgePoints` (`null` clears), `questionType`, `difficultyStars`, `mistakeStatus`, `masteryLevel` |
+| `delete_questions_batch` | Delete up to 100 writable questions in one call | `ids` |
+| `move_questions_batch` | Move up to 100 writable questions to a writable target notebook, keeping tags | `ids`, `subjectId` |
 | `create_import_task` | Create a text or image OCR/analysis import task that saves or waits for review | `questionText` or `imageBase64`, `clientRequestId`, `notebookId`, `referenceNotebookId`, `paperLevel`, `source`, `language`, `mode` |
 | `get_import_task` | Read import task status, recognized result, error and saved question | `id` |
 | `retry_import_task` | Retry a failed import task; only saving is retried when a result exists | `id` |
@@ -143,6 +143,7 @@ Change `method` to `tools/list` to list tools. Call a tool:
 Notes:
 
 - Tool results are JSON text; clients parse the JSON. Failures return `isError: true`.
+- Shared notebooks: `list_notebooks`, `list_questions` and `get_question` can read owned and accepted shared notebooks (`role` is `owner`/`edit`/`read`); `add_question`, `add_questions_batch`, `update_questions_batch`, `delete_questions_batch` and `move_questions_batch` require a writable notebook and question (`owner` or `edit`), so read-only member writes are returned as failures.
 - `add_question` follows the same duplicate detection, grade and paper-group rules as the Add Question API. A duplicate returns `duplicate` and records another wrong attempt. When `gradeSemester` is omitted and the account uses AI grade recognition, one extra AI call counts against the daily quota; if the account has not accepted AI data consent, AI-dependent calls fail.
 - `get_question` omits the original image by default; `includeImage: true` may return a large Base64 data URL.
 - `add_question` accepts figures separately: `figureSvg` (AI redraw) and `figureImage` (the cropped original figure as a PNG data URI), with `figureSource` selecting the displayed source (`svg` by default; `image` for the original crop). `figureSvg` may embed a bitmap via `<image href="data:image/png;base64,…">` (PNG/JPEG/GIF/WebP/AVIF); external links are stripped by sanitization.

@@ -83,7 +83,7 @@ export function createMcpServer(user: User): McpServer {
         "list_notebooks",
         {
             title: "List notebooks",
-            description: "List the user's wrong-notebooks (错题本) with stage, subject and question count. Returns JSON.",
+            description: "List wrong-notebooks (错题本) the account owns or has accepted shared access to, with stage, subject, question count and role (owner/edit/read). Returns JSON.",
             annotations: { readOnlyHint: true },
         },
         async () => jsonResult({ notebooks: await listNotebooks(user.id) }),
@@ -110,7 +110,7 @@ export function createMcpServer(user: User): McpServer {
         "list_questions",
         {
             title: "List / search questions",
-            description: "List error questions with filters and pagination. Use notebookId, query text, tag name, mastery status, time range, grade semester, paper level or question types. Returns compact cards as JSON with masteryStatus.",
+            description: "List error questions in owned and accepted shared notebooks with filters and pagination. Use notebookId, query text, tag name, mastery status, time range, grade semester, paper level or question types. Returns compact cards as JSON with masteryStatus.",
             inputSchema: {
                 notebookId: z.string().optional().describe("Notebook (subject) id"),
                 query: z.string().optional().describe("Text search in question, analysis, wrong answer and knowledge points; a 6-character short id also matches"),
@@ -133,7 +133,7 @@ export function createMcpServer(user: User): McpServer {
         "get_question",
         {
             title: "Get question",
-            description: "Get one question by CUID id or 6-character shortId, including question text, answer, analysis, mistake notes, tags, notebook and mastery status. Set includeImage=true to also return the original image data URL or URL. Returns JSON.",
+            description: "Get one question from an owned or accepted shared notebook by CUID id or 6-character shortId, including question text, answer, analysis, mistake notes, tags, notebook and mastery status. Set includeImage=true to also return the original image data URL or URL. Returns JSON.",
             inputSchema: {
                 id: z.string().min(1).describe("Question CUID or shortId"),
                 includeImage: z.boolean().optional().describe("Include originalImageUrl (may be large base64)"),
@@ -149,7 +149,7 @@ export function createMcpServer(user: User): McpServer {
         "add_question",
         {
             title: "Add question",
-            description: "Add an error question to a notebook. Provide questionText and/or originalImageUrl. knowledgePoints are tag names; unknown names are created under the notebook's tag set. Duplicate detection applies. If gradeSemester is omitted and the account uses AI grade recognition, one AI call counts against quota. Returns JSON with created or duplicate status.",
+            description: "Add an error question to an owned or editable shared notebook. Provide questionText and/or originalImageUrl. knowledgePoints are tag names; unknown names are created under the notebook's tag set. Duplicate detection applies. If gradeSemester is omitted and the account uses AI grade recognition, one AI call counts against quota. Returns JSON with created or duplicate status.",
             inputSchema: {
                 notebookId: z.string().optional().describe("Target notebook id; omit to use subjectName"),
                 subjectName: z.string().optional().describe("Notebook name; creates it if missing when notebookId is omitted"),
@@ -441,7 +441,7 @@ export function createMcpServer(user: User): McpServer {
         "update_questions_batch",
         {
             title: "Update questions in batch",
-            description: "Update up to 100 owned questions by CUID or 6-character shortId. Fields: source, gradeSemester, paperLevel, knowledgePoints (null clears tags), questionType, difficultyStars, mistakeStatus, masteryLevel. At least one field is required. Each item is updated independently; returns JSON with total/updated/failed and per-id results including tags.",
+            description: "Update up to 100 writable questions (owned notebooks or edit-role shared notebooks) by CUID or 6-character shortId. Fields: source, gradeSemester, paperLevel, knowledgePoints (null clears tags), questionType, difficultyStars, mistakeStatus, masteryLevel. At least one field is required. Each item is updated independently; returns JSON with total/updated/failed and per-id results including tags.",
             inputSchema: {
                 ids: z.array(z.string().trim().min(1)).min(1).max(100).describe("CUID or 6-character shortId list"),
                 source: z.string().trim().max(200).nullable().optional(),
@@ -461,7 +461,7 @@ export function createMcpServer(user: User): McpServer {
         "delete_questions_batch",
         {
             title: "Delete questions in batch",
-            description: "Delete up to 100 owned questions by CUID or 6-character shortId in one call. Returns JSON with deleted count and failed ids (not found or owned by another user).",
+            description: "Delete up to 100 writable questions (owned notebooks or edit-role shared notebooks) by CUID or 6-character shortId in one call. Returns JSON with deleted count and failed ids (not found or not writable).",
             inputSchema: {
                 ids: z.array(z.string().trim().min(1)).min(1).max(100),
             },
@@ -473,10 +473,10 @@ export function createMcpServer(user: User): McpServer {
         "move_questions_batch",
         {
             title: "Move questions to notebook in batch",
-            description: "Move up to 100 owned questions to another owned notebook by CUID or 6-character shortId. Knowledge tags are kept. Returns JSON with moved count and failed ids.",
+            description: "Move up to 100 writable questions to another writable notebook by CUID or 6-character shortId. Knowledge tags are kept. Returns JSON with moved count and failed ids.",
             inputSchema: {
                 ids: z.array(z.string().trim().min(1)).min(1).max(100),
-                subjectId: z.string().trim().min(1).describe("Target notebook id owned by the user"),
+                subjectId: z.string().trim().min(1).describe("Target notebook id with owner or edit role"),
             },
         },
         async (args) => jsonResult(await moveQuestionsBatch(user, args)),
