@@ -11,6 +11,7 @@ import type { NarrationSegment } from '../svg-animation';
 import { parseLatexFix } from './latex-fix';
 import { getAppConfig } from '../config';
 import { parseGradeRecognition, parseMasteryEvaluation, parseAnswerGrading, parseExamAnswerGrading, normalizeSubject, parseTagSuggestion, parseDifficultyStars, parseQuestionType, parseFigure } from './schema';
+import { extractJsonObject } from './json';
 import { extractTag, parseQuestionResponse, splitKnowledgePoints } from './response-parser';
 import { prefetchSubjectTags } from './tag-service';
 import { createLogger } from '../logger';
@@ -603,17 +604,4 @@ export abstract class BaseAIProvider implements AIService {
     }
 }
 
-/** 从模型回复中提取 JSON 对象（兼容 markdown 代码块） */
-function extractJsonObject(text: string): Record<string, unknown> {
-    let jsonStr = text.trim();
-    const jsonMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-        jsonStr = jsonMatch[1].trim();
-    }
-    const objStart = jsonStr.indexOf('{');
-    const objEnd = jsonStr.lastIndexOf('}');
-    if (objStart !== -1 && objEnd !== -1) {
-        jsonStr = jsonStr.substring(objStart, objEnd + 1);
-    }
-    return JSON.parse(jsonStr);
-}
+

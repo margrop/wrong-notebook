@@ -247,6 +247,13 @@ describe('分题结果校验', () => {
         expect(result.warnings).toContain('truncated');
     });
 
+    it('单反斜杠 LaTeX 题目文本可解析', () => {
+        const reply = '```json\n{"questions":[{"label":"1","text":"求 \\frac{1}{2} 的值","regions":[{"x":0,"y":0,"w":500,"h":200}]}]}\n```';
+        const result = parseQuestionSplit(reply, { kind: 'image', imageBase64: 'x', mimeType: 'image/jpeg', language: 'zh' });
+        expect(result.questions[0].text).toBe('求 \\frac{1}{2} 的值');
+        expect(result.warnings).not.toContain('truncated');
+    });
+
     it('图片分题：题干开头的题号与点后空格去掉（label 已单独记录）', () => {
         const result = parseQuestionSplit(JSON.stringify({ quality: 'clear', questions: [
             { label: '1', text: '1. 求长方形的面积。', regions: [{ x: 0, y: 0, w: 500, h: 200 }] },

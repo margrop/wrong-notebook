@@ -70,6 +70,11 @@ describe("parseSubQuestions / normalizeSubQuestions", () => {
         expect(parseSubQuestions("")).toEqual([]);
     });
 
+    it("单反斜杠 LaTeX 小问 JSON 可解析且公式保留", () => {
+        const raw = '[{"index":1,"stem":"求 \\sqrt{2} 的值","answer":"\\frac{1}{2}"}]';
+        expect(parseSubQuestions(raw)).toEqual([{ index: 1, stem: "求 \\sqrt{2} 的值", answer: "\\frac{1}{2}" }]);
+    });
+
     it("忽略空题干并去掉首尾空白", () => {
         expect(normalizeSubQuestions([
             { index: 1, stem: "  第一问  ", answer: " 答案 " },

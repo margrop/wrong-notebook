@@ -3,7 +3,7 @@
  * 模型输出不可信：只接受输入中出现过的 id，每个 id 取第一项；文字的安全校验由调用方按原文进行。
  */
 import { z } from 'zod';
-import { stripThinkingTags } from './schema';
+import { extractJsonObject, stripThinkingTags } from './json';
 
 export type TextFixInput = Array<{ id: string; text: string }>;
 export type TextFixResult = Array<{ id: string; text: string; uncertain: string[] }>;
@@ -16,18 +16,12 @@ const rawItem = z.object({
 const rawResult = z.object({ questions: z.array(z.unknown()) });
 
 function readJson(text: string): z.infer<typeof rawResult> {
-    let body = stripThinkingTags(text);
-    const block = body.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (block) body = block[1];
-    const start = body.indexOf('{');
-    const end = body.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-        try {
-            const parsed = rawResult.safeParse(JSON.parse(body.slice(start, end + 1)));
-            if (parsed.success) return parsed.data;
-        } catch {
-            // 落到下面统一报错
-        }
+    const body = stripThinkingTags(text);
+    try {
+        const parsed = rawResult.safeParse(extractJsonObject(body));
+        if (parsed.success) return parsed.data;
+    } catch {
+        // 落到下面统一报错
     }
     throw new Error('AI_RESPONSE_ERROR: invalid text fix output');
 }

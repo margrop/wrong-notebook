@@ -16,8 +16,8 @@ import {
     parseDifficultyStars,
     parseFigure,
     parseQuestionType,
-    stripThinkingTags,
 } from "./schema";
+import { stripThinkingTags } from './json';
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { parseRecognizedGrade } from "@/lib/question/question-grade";
 import { parseSubQuestions } from "@/lib/question/sub-questions";
