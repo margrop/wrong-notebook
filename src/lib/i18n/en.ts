@@ -19,7 +19,7 @@ export const en = {
             names: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Junior High Grade 1", "Junior High Grade 2", "Junior High Grade 3", "Senior High Grade 1", "Senior High Grade 2", "Senior High Grade 3", "Freshman", "Sophomore", "Junior", "Senior"],
         },
         pageTitle: {
-            base: "Pony AI Wrong Notebook",
+            base: "PonyNote",
             home: "Add Mistakes",
             addError: "Add Mistakes",
             examPrint: "Print",
@@ -187,11 +187,11 @@ export const en = {
             dark: "Dark",
         },
         browserSupport: {
-            outdatedWebView: "The Android System WebView on this phone is outdated ({version}), so some screens may be misplaced or display incorrectly. Update \"Android System WebView\" in your app store, then reopen Pony AI Wrong Notebook.",
+            outdatedWebView: "The Android System WebView on this phone is outdated ({version}), so some screens may be misplaced or display incorrectly. Update \"Android System WebView\" in your app store, then reopen PonyNote.",
             outdatedBrowser: "Your browser engine is outdated ({version}), so some screens may be misplaced or display incorrectly. Update your browser, then reopen this page.",
         },
         app: {
-            title: "Pony AI Wrong Notebook",
+            title: "PonyNote",
             subtitle: "AI-powered analysis and intelligent review",
             dragDrop: "Drag and drop an image here, or click to browse",
             analyzing: "AI is analyzing...",
@@ -1079,7 +1079,7 @@ export const en = {
                 title: "About",
                 version: "Version",
                 github: "GitHub Repository",
-                desc: "Pony AI Wrong Notebook - AI-powered learning assistant",
+                desc: "PonyNote - AI-powered learning assistant",
                 releaseNotes: "Release Notes",
                 feedback: "Feedback",
                 copyright: "© 2026 margrop · Based on wttwins/wrong-notebook · MIT License",
@@ -1644,7 +1644,7 @@ export const en = {
             seniorHigh: "Senior High",
             university: "University",
             login: {
-                title: "Login to Pony AI Wrong Notebook",
+                title: "Login to PonyNote",
                 failed: "Login failed, please check your credentials",
                 tooManyAttempts: "Too many failed attempts. Please try again in 15 minutes.",
                 error: "An error occurred, please try again",

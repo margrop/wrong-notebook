@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pony Wrong Notebook</string>
+    <string name="app_name">PonyNote</string>
     <string name="setup_title">Connect to server</string>
-    <string name="setup_description">Enter the address of your Pony AI Wrong Notebook server (Docker, npm, desktop app or fnOS). The phone or tablet must be able to reach it.</string>
+    <string name="setup_description">Enter the address of your PonyNote server (Docker, npm, desktop app or fnOS). The phone or tablet must be able to reach it.</string>
     <string name="setup_hint">e.g. http://192.168.1.10:3000</string>
     <string name="setup_connect">Connect</string>
     <string name="setup_checking">Checking server…</string>
     <string name="setup_invalid_url">Enter a valid http:// or https:// address</string>
     <string name="setup_check_failed_title">Cannot verify server</string>
     <string name="setup_check_failed_message">%1$s\n\nUse this address anyway?</string>
-    <string name="setup_not_wrong_notebook">The address responded, but it does not look like a Pony AI Wrong Notebook server.</string>
+    <string name="setup_not_wrong_notebook">The address responded, but it does not look like a PonyNote server.</string>
     <string name="setup_use_anyway">Use anyway</string>
     <string name="cancel">Cancel</string>
     <string name="error_title">Cannot reach the server</string>
@@ -27,8 +27,8 @@
     <string name="camera_unavailable">Camera is unavailable. Choose a photo from the album or a file instead.</string>
     <string name="no_app_for_action">No app can handle this action</string>
     <string name="share_title">Share</string>
-    <string name="app_name_client">Pony Wrong Notebook Client</string>
-    <string name="error_local_title">Pony AI Wrong Notebook failed to start</string>
+    <string name="app_name_client">PonyNote Client</string>
+    <string name="error_local_title">PonyNote failed to start</string>
     <string name="starting_unpack">Preparing for first launch or update…</string>
-    <string name="starting_server">Starting Pony AI Wrong Notebook…</string>
+    <string name="starting_server">Starting PonyNote…</string>
 </resources>

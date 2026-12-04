@@ -45,9 +45,9 @@
     <script>
         if (!/^zh/i.test(navigator.language || '')) {
             document.documentElement.lang = 'en';
-            document.title = 'Pony AI Wrong Notebook';
+            document.title = 'PonyNote';
             document.getElementById('title').textContent = 'Cannot reach the server';
-            document.getElementById('message').textContent = 'Check your network connection or make sure the Pony AI Wrong Notebook server is running, then try again.';
+            document.getElementById('message').textContent = 'Check your network connection or make sure the PonyNote server is running, then try again.';
             document.getElementById('retry').textContent = 'Retry';
         }
         document.getElementById('retry').addEventListener('click', function () {
