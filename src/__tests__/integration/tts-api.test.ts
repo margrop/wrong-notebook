@@ -121,6 +121,24 @@ describe('云端语音接口', () => {
         expect(mocks.fetch).toHaveBeenCalledTimes(2);
     });
 
+    it('并发合成不同讲解时各自原子写盘，不残留临时文件', async () => {
+        const [first, second] = await Promise.all([
+            post({ text: '并发讲解一', language: 'zh' }),
+            post({ text: '并发讲解二', language: 'zh' }),
+        ]);
+        expect(first.status).toBe(200);
+        expect(second.status).toBe(200);
+        const ids = [(await first.json()).id, (await second.json()).id] as string[];
+        expect(new Set(ids).size).toBe(2);
+
+        const names = fs.readdirSync(path.join(configDir, 'tts-cache'));
+        expect(names.filter((name) => name.endsWith('.tmp'))).toEqual([]);
+        for (const id of ids) {
+            expect(names).toContain(`${id}.mp3`);
+            expect(names).toContain(`${id}.json`);
+        }
+    });
+
     it('缓存命中不占用合成频控，高频重新生成时返回 429', async () => {
         const { id } = await (await post({ text: '频控测试', language: 'zh' })).json();
         expect(mocks.fetch).toHaveBeenCalledTimes(1);

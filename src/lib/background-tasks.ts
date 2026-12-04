@@ -20,6 +20,7 @@
 
 import "server-only";
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createLogger } from "@/lib/logger";
@@ -169,13 +170,14 @@ function saveNow() {
     saveTimer = null;
     const file = persistenceFile();
     if (!file) return;
+    // 唯一临时名，避免并发/多次写盘共用同一路径；失败时清理残留临时文件
+    const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
     try {
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        // 先写临时文件再改名，避免写到一半时进程退出留下损坏的文件
-        const temp = `${file}.${process.pid}.tmp`;
         fs.writeFileSync(temp, JSON.stringify([...tasks.values()]));
         fs.renameSync(temp, file);
     } catch (error) {
+        fs.rmSync(temp, { force: true });
         logger.warn({ error }, 'Failed to save background tasks');
     }
 }
@@ -193,6 +195,22 @@ function prune(now: number) {
     for (const [id, task] of tasks) {
         if (task.finishedAt && now - Date.parse(task.finishedAt) > FINISHED_TASK_TTL_MS) {
             tasks.delete(id);
+            removed = true;
+        }
+    }
+    // 按用户保留最新的已结束事务；超过上限的最旧记录同步从内存与持久化文件淘汰
+    const finishedByUser = new Map<string, StoredTask[]>();
+    for (const task of tasks.values()) {
+        if (!task.finishedAt) continue;
+        const list = finishedByUser.get(task.userId);
+        if (list) list.push(task);
+        else finishedByUser.set(task.userId, [task]);
+    }
+    for (const list of finishedByUser.values()) {
+        if (list.length <= MAX_FINISHED_PER_USER) continue;
+        list.sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));
+        for (const task of list.slice(MAX_FINISHED_PER_USER)) {
+            tasks.delete(task.id);
             removed = true;
         }
     }
@@ -247,6 +265,8 @@ function createTask(input: BackgroundTaskInput, target: string | null): Backgrou
         task.error = error;
         task.finishedAt = new Date().toISOString();
         if (status === 'succeeded') storeResult(result);
+        // 结束后立即按用户上限裁剪，避免已结束任务在下次创建前超过上限
+        prune(Date.now());
         scheduleSave();
     };
     return {
