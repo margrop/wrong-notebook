@@ -2485,6 +2485,12 @@ export const zh = {
             retry: "重试",
             home: "返回首页",
         },
+        notFoundPage: {
+            title: "页面不存在",
+            desc: "访问的地址可能写错，或页面已移动、删除。",
+            home: "返回首页",
+            notebooks: "查看错题本",
+        },
         eula: {
             pageTitle: "使用协议",
             title: "使用协议",
