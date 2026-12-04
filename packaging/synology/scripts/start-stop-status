@@ -5,9 +5,13 @@ set -eu
 
 WN_HOST_PORT=39300
 
-# 端口有 HTTP 响应即视为运行中（数据库迁移期间健康检查尚未就绪，也算已启动）
+# 仅健康检查返回 200 且 status=ok 时视为运行中；数据库迁移未就绪时返回 503，继续等待
 responding() {
-    curl -s -o /dev/null --max-time 5 "http://127.0.0.1:${WN_HOST_PORT}/api/health" 2>/dev/null
+    body="$(curl -sf --max-time 5 "http://127.0.0.1:${WN_HOST_PORT}/api/health" 2>/dev/null)" || return 1
+    case "$body" in
+        *'"status":"ok"'*) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
 wait_responding() {

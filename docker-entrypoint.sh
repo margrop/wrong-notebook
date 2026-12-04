@@ -140,15 +140,21 @@ as_user node "$SEED_UNIVERSITY_GRADES_SCRIPT"
 # 非 root 运行时默认 8443，compose 将宿主 443 映射到该端口
 HTTPS_PORT="${HTTPS_PORT:-8443}"
 export HTTPS_PORT
-CERT_DIR="/app/certs"
+CERT_DIR="${CERT_DIR:-/app/certs}"
 CERT_FILE="$CERT_DIR/cert.pem"
 KEY_FILE="$CERT_DIR/key.pem"
 
 if [ "$HTTPS_ENABLED" = "true" ]; then
     echo "[Entrypoint] HTTPS enabled"
-    
-    # 确保证书目录存在
-    mkdir -p "$CERT_DIR"
+
+    # 非 root 启动（如群晖套件用户）时 /app 只读，无法在 /app/certs 建证书；回退到可写的配置目录
+    if ! mkdir -p "$CERT_DIR" 2>/dev/null || [ ! -w "$CERT_DIR" ]; then
+        CERT_DIR="${CONFIG_PATH}/certs"
+        CERT_FILE="$CERT_DIR/cert.pem"
+        KEY_FILE="$CERT_DIR/key.pem"
+        mkdir -p "$CERT_DIR"
+        echo "[Entrypoint] 默认证书目录不可写，改用 $CERT_DIR"
+    fi
     own "$CERT_DIR"
     
     # 检查证书是否存在
