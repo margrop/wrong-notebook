@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     generateAnalyzeRequest, generateSimilarQuestionRequest, generateReanswerRequest,
-    generateGradeRecognitionRequest, generateGradingRequest, generateMasteryRequest,
+    generateGradeRecognitionRequest, generateGradingRequest, generateExamGradingRequest, generateMasteryRequest,
     generateTagSuggestRequest, generateGeogebraRequest, generateFigureRequest, generateFigureFixRequest, generateFigureReviewRequest,
     generateLatexFixRequest, generateSvgAnimationRequest, generateSvgNarrationRequest,
 } from '@/lib/ai/prompt-requests';
@@ -21,6 +21,7 @@ const requests: Array<[string, () => PromptRequest]> = [
     ['重新解题', () => generateReanswerRequest('en', material, material, { candidateTags })],
     ['年级', () => generateGradeRecognitionRequest(material)],
     ['判题', () => generateGradingRequest({ questionText: material, answerText: material, analysis: material, userAnswer: material })],
+    ['试卷批改', () => generateExamGradingRequest({ questionText: material, answerText: material, analysis: material, questionType: material, studentAnswerText: material, subQuestions: [{ index: 1, questionText: material, answerText: material, studentAnswerText: material }] })],
     ['掌握度', () => generateMasteryRequest({ questionText: material, knowledgePoints: [material], ruleProbability: 0.6, history: [{ date: '2026-10-01T00:00:00Z', difficulty: material, source: material, result: 'correct' }], evaluatedAt: '2026-10-31T00:00:00Z' })],
     ['标签', () => generateTagSuggestRequest({ questionText: material, answerText: material, analysis: material, wrongAnswerText: material, mistakeAnalysis: material, subject: material, allowedTags: [material] })],
     ['GeoGebra', () => generateGeogebraRequest(material, material, material, material)],
@@ -53,6 +54,27 @@ describe('AI 请求的材料边界', () => {
         expect(request.system).not.toContain(material);
         expect(request.system).toContain('SIMILAR');
         expect(JSON.parse(request.user).data.difficulty).toBe('medium');
+    });
+
+    it('试卷批改只把作答图随请求发送，JSON 数据不重复携带图片', () => {
+        const request = generateExamGradingRequest({ questionText: '题目', answerText: '答案', imageBase64: 'QUJD', mimeType: 'image/png' });
+        const data = JSON.parse(request.user).data;
+        expect(data.imageBase64).toBeUndefined();
+        expect(data.mimeType).toBeUndefined();
+        expect(request.system).toContain('图片为本题作答区域');
+    });
+
+    it('试卷批改按题型与多小问选择判定规则，题型名称不进入系统提示词', () => {
+        const choice = generateExamGradingRequest({ questionText: 'q', answerText: 'a', questionType: '选择题' });
+        expect(choice.system).toContain('只看学生最终选择的选项内容');
+        const fill = generateExamGradingRequest({ questionText: 'q', answerText: 'a', questionType: '填空题' });
+        expect(fill.system).toContain('逐空核对');
+        const multi = generateExamGradingRequest({
+            questionText: 'q', answerText: 'a',
+            subQuestions: [{ index: 1, questionText: '小问一', answerText: '1' }, { index: 2, questionText: '小问二', answerText: '2' }],
+        });
+        expect(multi.system).toContain('逐问判定');
+        expect(JSON.parse(multi.user).data.subQuestions).toHaveLength(2);
     });
 
     it('配图画布只接受合理范围内的整数尺寸', () => {

@@ -3,14 +3,14 @@ import { embedNarration, getSvgAnimationDuration } from '../svg-animation';
 import {
     createPromptRequest, promptDataReference as ref,
     generateAnalyzePrompt, generateSimilarQuestionPrompt, generateReanswerPrompt,
-    generateGeogebraPrompt, generateMasteryPrompt, generateGradingPrompt,
+    generateGeogebraPrompt, generateMasteryPrompt, generateGradingPrompt, generateExamGradingPrompt,
     generateTagSuggestPrompt, generateFigurePrompt, generateFigureFixPrompt, generateFigureReviewPrompt, generateAnalysisFigurePrompt, generateSvgAnimationPrompt,
     generateSvgNarrationPrompt, generateLatexFixPrompt, generateGradeRecognitionPrompt, generateQuestionSplitPrompt,
     generateTextFixPrompt,
     SVG_ANIMATION_REQUEST, SVG_NARRATION_REQUEST,
 } from './prompts';
 import type { FigureCanvas, PromptOptions, PromptRequest, LatexFixField } from './prompts';
-import type { AnswerGradingInput, GradeLevel, MasteryEvaluationInput, TagSuggestionInput } from './types';
+import type { AnswerGradingInput, ExamAnswerGradingInput, GradeLevel, MasteryEvaluationInput, TagSuggestionInput } from './types';
 import type { LatexFixInput } from './latex-fix';
 import type { QuestionSplitInput } from './question-split';
 import { splitImagePages } from './question-split';
@@ -101,6 +101,22 @@ export function generateGradingRequest(input: AnswerGradingInput): PromptRequest
         questionText: ref('questionText'), answerText: ref('answerText'), analysis: ref('analysis'),
         userAnswer: ref('userAnswer'), language: input.language,
     }), { ...input });
+}
+
+/** 试卷逐题批改：作答图片只随请求发送，不重复放入 JSON 数据消息 */
+export function generateExamGradingRequest(input: ExamAnswerGradingInput): PromptRequest {
+    return createPromptRequest(generateExamGradingPrompt({
+        questionText: ref('questionText'), answerText: ref('answerText'), analysis: ref('analysis'),
+        questionType: input.questionType, studentAnswerText: input.studentAnswerText,
+        subQuestions: input.subQuestions, hasImage: !!input.imageBase64, language: input.language,
+    }), {
+        questionText: input.questionText,
+        answerText: input.answerText,
+        analysis: input.analysis ?? null,
+        questionType: input.questionType ?? null,
+        studentAnswerText: input.studentAnswerText ?? null,
+        subQuestions: input.subQuestions ?? [],
+    });
 }
 
 export function generateMasteryRequest(input: MasteryEvaluationInput): PromptRequest {

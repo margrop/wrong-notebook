@@ -13,6 +13,7 @@ export * from './latex-fix';
 export * from './svg-animation';
 export * from './mastery';
 export * from './grading';
+export * from './exam-grading';
 export * from './tag-suggest';
 export * from './question-split';
 export * from './text-fix';

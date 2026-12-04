@@ -4,7 +4,7 @@
  * 测试 Zod 验证 schema，特别是新增的错因分析字段
  */
 import { describe, it, expect } from 'vitest';
-import { ParsedQuestionSchema, safeParseParsedQuestion, parseMasteryEvaluation, extractJsonObject, normalizeSubject, parseTagSuggestion, parseDifficultyStars, parseQuestionType, stripThinkingTags } from '@/lib/ai/schema';
+import { ParsedQuestionSchema, safeParseParsedQuestion, parseMasteryEvaluation, parseExamAnswerGrading, extractJsonObject, normalizeSubject, parseTagSuggestion, parseDifficultyStars, parseQuestionType, stripThinkingTags } from '@/lib/ai/schema';
 
 describe('ParsedQuestionSchema 验证', () => {
     const validBaseQuestion = {
@@ -166,6 +166,29 @@ describe('掌握概率解析与学科规范化', () => {
         expect(normalizeSubject(' 物理 ')).toBe('物理');
         expect(normalizeSubject('天文')).toBeUndefined();
         expect(normalizeSubject(null)).toBeUndefined();
+    });
+});
+
+describe('试卷逐题批改结果解析', () => {
+    it('兼容代码块并保留多小问逐问结果，得分取整', () => {
+        const text = '```json\n{"verdict":"partial","score":"72.6","comment":"过程缺一步","subResults":[{"index":"1","verdict":"correct","score":100,"comment":"第一问正确"},{"index":2,"verdict":"wrong","score":20.4,"comment":"第二问计算错误"}]}\n```';
+        expect(parseExamAnswerGrading(text)).toEqual({
+            verdict: 'partial', score: 73, comment: '过程缺一步',
+            subResults: [
+                { index: 1, verdict: 'correct', score: 100, comment: '第一问正确' },
+                { index: 2, verdict: 'wrong', score: 20, comment: '第二问计算错误' },
+            ],
+        });
+    });
+
+    it('缺少 subResults 时按无小问处理', () => {
+        expect(parseExamAnswerGrading('{"verdict":"wrong","score":0,"comment":"未作答"}').subResults).toEqual([]);
+    });
+
+    it('非法判定、越界得分或缺少评语时报错', () => {
+        expect(() => parseExamAnswerGrading('{"verdict":"unknown","score":50,"comment":"x"}')).toThrow();
+        expect(() => parseExamAnswerGrading('{"verdict":"correct","score":101,"comment":"x"}')).toThrow();
+        expect(() => parseExamAnswerGrading('{"verdict":"correct","score":50}')).toThrow();
     });
 });
 
