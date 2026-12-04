@@ -1,8 +1,9 @@
 "use client";
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,12 +38,24 @@ function PracticeContent() {
         return <div className="p-8 text-center">{t.practice.invalidRequest || "Invalid Request"}</div>;
     }
 
+    // 有站内来源时返回上一页；从书签或新标签直达时回到原错题详情
+    const goBack = () => {
+        if (typeof window !== "undefined" && document.referrer.startsWith(window.location.origin)) router.back();
+        else router.push(`/error-items/${errorItemId}`);
+    };
+
     return (
         <div className="max-w-3xl mx-auto space-y-8">
-            <div className="flex justify-between items-center mb-4">
-                <Button variant="ghost" onClick={() => router.back()}>
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <Button variant="ghost" onClick={goBack}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {t.common?.back || "Back"}
+                </Button>
+                <Button variant="ghost" size="sm" asChild>
+                    <Link href={`/error-items/${errorItemId}`}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        {t.practice.viewOriginal || t.practice.history?.viewOriginal || "View original"}
+                    </Link>
                 </Button>
             </div>
             <div className="text-center space-y-4">
@@ -77,7 +90,7 @@ function PracticeContent() {
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <Card className="border-primary/50 shadow-lg">
                         <CardHeader>
-                            <CardTitle className="flex justify-between items-center">
+                            <CardTitle className="flex flex-wrap justify-between items-center gap-2" data-testid="practice-question-title">
                                 <span>{t.app.practiceProblem}</span>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <PracticeSourcePicker value={session.source} onChange={session.setSource} disabled={loading} />
@@ -108,6 +121,12 @@ function PracticeContent() {
                                 placeholder={t.app.answerPlaceholder || "Enter your answer..."}
                                 value={session.userAnswer}
                                 onChange={(e) => session.setUserAnswer(e.target.value)}
+                                onKeyDown={(event) => {
+                                    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                                    if (session.isSubmitted || session.grading || !session.userAnswer.trim()) return;
+                                    event.preventDefault();
+                                    void session.submitAnswer();
+                                }}
                                 disabled={session.isSubmitted}
                                 className="text-lg"
                             />

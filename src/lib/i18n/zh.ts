@@ -760,6 +760,7 @@ export const zh = {
             sourceBank: "从真题库选题",
             sourceBankVariant: "真题库变式",
             lastGeneratedAt: "生成于 {time}，点击「重新生成」可换一道新题。",
+            viewOriginal: "查看原题",
             history: {
                 title: "智能练习",
                 subtitle: "查看已生成的变式题，按错题本、知识点、难度与作答状态筛选；同一道题可重复作答，无需重新出题。",
