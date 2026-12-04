@@ -3,6 +3,8 @@ import { importImage } from './support/flows';
 import { acceptConfirmDialog } from './helpers';
 
 test('没有卷别分组时也能首次校对保存，随后刷新并删除', async ({ page, scenario }) => {
+    // 只有管理员账号在错题与错题本详情页保留删除入口
+    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin' } });
     await scenario.db.paperGroup.deleteMany({ where: { userId: scenario.user.id } });
     const item = await importImage(page, scenario, true);
     const group = await scenario.db.paperGroup.findUniqueOrThrow({ where: { userId_key: { userId: scenario.user.id, key: 'a' } } });
