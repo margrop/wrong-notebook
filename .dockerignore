@@ -24,8 +24,13 @@ packaging/desktop/dist
 !packaging/synology
 !packaging/qnap
 !packaging/docker
+!packaging/android/app/src/main/AndroidManifest.xml
 !packaging/android/app/src/main/assets/bridge.js
+!packaging/android/app/src/main/java/com/margrop/wrongnotebook/FileChooserMode.java
+!packaging/android/app/src/main/java/com/margrop/wrongnotebook/LocalServer.java
 !packaging/android/app/src/main/java/com/margrop/wrongnotebook/MainActivity.java
+!packaging/android/app/src/main/res/layout/activity_main.xml
+!packaging/android/app/src/main/res/layout/activity_setup.xml
 !packaging/android/app/src/main/res/xml/network_security_config.xml
 !packaging/android/app/src/standalone/res/xml/network_security_config.xml
 
