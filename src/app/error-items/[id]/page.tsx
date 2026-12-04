@@ -71,6 +71,8 @@ export default function ErrorDetailPage() {
     // 保存冲突校验使用的最新读取版本；其他接口只返回局部字段时异步回读刷新
     const updatedAtRef = useRef<string | undefined>(undefined);
     const pendingUpdatedAt = useRef<Promise<void> | null>(null);
+    // 连续切题时同一页面保持挂载：请求序号用于丢弃过期响应，避免旧题覆盖当前题
+    const itemRequestSeq = useRef(0);
 
     const currentItemId = typeof params.id === "string" ? params.id : "";
 
@@ -93,22 +95,37 @@ export default function ErrorDetailPage() {
     }, [queuePosition, router]);
 
     const fetchItem = useCallback(async (id: string) => {
+        const seq = ++itemRequestSeq.current;
         try {
             const data = await apiClient.get<ErrorItemDetail>(`/api/error-items/${id}`);
+            // 切题或卸载后到达的旧响应不能覆盖当前题目的内容与版本号
+            if (seq !== itemRequestSeq.current) return;
             setItem(data);
             updatedAtRef.current = data.updatedAt;
         } catch (error) {
+            // 旧题请求失败时仍会触发 effect cleanup，不能把用户从当前题踢回列表
+            if (seq !== itemRequestSeq.current) return;
             frontendLogger.error('[ErrorDetail]', 'Failed to fetch error item', { error });
             toast.error(t.common?.messages?.loadFailed || 'Failed to load item');
             router.push("/notebooks");
         } finally {
-            setLoading(false);
+            if (seq === itemRequestSeq.current) setLoading(false);
         }
     }, [router, t]);
 
     useEffect(() => {
+        // 切题后先清掉上一题，避免旧内容短暂显示在新题地址下
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：切换题目时重置状态
+        setItem(null);
+        updatedAtRef.current = undefined;
+        setLoading(true);
+    }, [params.id]);
+
+    useEffect(() => {
+        let cancelled = false;
         apiClient.get<UserProfile>("/api/user")
             .then(user => {
+                if (cancelled) return;
                 if (user && user.educationStage) {
                     setEducationStage(user.educationStage);
                 }
@@ -118,7 +135,6 @@ export default function ErrorDetailPage() {
             .catch(err => frontendLogger.error('[ErrorDetail]', 'Failed to fetch user info', { error: err }));
 
         // 全局设置决定学生端答案/解析是否默认折叠；管理员视角始终展开
-        let cancelled = false;
         apiClient.get<{ collapseAnswersForStudents?: boolean }>("/api/settings")
             .then(settings => {
                 // 会话角色到达后 effect 会重跑，旧请求不能覆盖新的判断
@@ -130,7 +146,11 @@ export default function ErrorDetailPage() {
             // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
             fetchItem(params.id as string);
         }
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+            // 卸载或切题时让尚未返回的题目请求失效
+            itemRequestSeq.current += 1;
+        };
     }, [params.id, fetchItem, session?.user?.role]);
 
     const updateItem = useCallback((fields: Partial<ErrorItemDetail>) => {
