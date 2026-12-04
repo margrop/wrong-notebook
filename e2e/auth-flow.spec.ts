@@ -100,23 +100,24 @@ test.describe('Authentication Flow', () => {
         await page.locator('button[type="submit"]').click();
 
         // Verify Admin Login and Home Page
-        await page.waitForURL('**/');
+        await page.waitForURL('**/admin');
 
         // --- Go to Settings > User Management ---
         // Open Settings (Button with gear icon, sr-only text "Settings" or "设置")
         await page.getByRole('button').filter({ has: page.locator('svg.lucide-settings') }).click();
 
         // Wait for Dialog
-        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
+        const adminSettings = page.getByRole('dialog');
+        await expect(adminSettings).toBeVisible({ timeout: 5000 });
 
         // Click "User Management" / "用户管理" Tab
-        await page.getByRole('tab', { name: /User Management|用户管理/ }).click();
+        await adminSettings.getByRole('tab', { name: /User Management|用户管理/ }).click();
 
         // 等待用户列表加载
 
         // --- Delete User 'jason' ---
-        // Find row with 'jason@qq.com'
-        const userRow = page.locator('tr').filter({ hasText: user.email });
+        // 管理后台首页也有用户表，只在设置对话框内定位目标行，避免读到未刷新的旧行
+        const userRow = adminSettings.locator('tr').filter({ hasText: user.email });
 
         // 使用更长的超时时间等待用户行出现
         await expect(userRow).toBeVisible({ timeout: 10000 });
@@ -129,10 +130,9 @@ test.describe('Authentication Flow', () => {
         await acceptConfirmDialog(page);
 
         // Verify user is gone
-        await expect(page.locator('tr').filter({ hasText: user.email })).not.toBeVisible({ timeout: 5000 });
+        await expect(adminSettings.locator('tr').filter({ hasText: user.email })).not.toBeVisible({ timeout: 5000 });
 
         // --- Logout Admin ---
-        const adminSettings = page.getByRole('dialog');
         await adminSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
         await adminSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
         await acceptConfirmDialog(page);

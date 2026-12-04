@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +60,9 @@ export default function LoginPage() {
             } else if (result?.error) {
                 setError(t.auth?.login?.failed || 'Login failed');
             } else {
-                router.push("/");
+                // 管理员登录后直接进入管理后台；学生仍落在学习首页
+                const session = await getSession();
+                router.push(session?.user?.role === "admin" ? "/admin" : "/");
                 router.refresh();
             }
         } catch {

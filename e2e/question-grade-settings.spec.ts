@@ -14,7 +14,7 @@ for (const viewport of [{ name: '桌面', width: 1280, height: 900 }, { name: '�
         await page.getByLabel(/邮箱|Email/).fill('admin@localhost');
         await page.getByLabel(/^密码$|^Password$/).fill(ADMIN_PASSWORD);
         await page.getByRole('button', { name: /登录|Login/ }).click();
-        await page.waitForURL('**/');
+        await page.waitForURL('**/admin');
 
         const original = await (await page.request.get('/api/user')).json();
         const ids: string[] = [];
