@@ -175,9 +175,24 @@ async function handleDelete(
         return badRequest("Cannot delete notebook with error items. Please move or delete all items first.");
     }
 
-    await prisma.subject.delete({
-        where: { id },
+    // 非空校验与删除放进同一条件写操作：并发写入的错题不会被数据库级联静默清空
+    const deleted = await prisma.subject.deleteMany({
+        where: { id, userId: user.id, errorItems: { none: {} } },
     });
+    if (deleted.count === 0) {
+        // 校验后有人写入错题或被并发删除：重新查询区分 404/403/400
+        const current = await prisma.subject.findUnique({
+            where: { id },
+            include: { _count: { select: { errorItems: true } } },
+        });
+        if (!current) {
+            return notFound("Notebook not found");
+        }
+        if (current.userId !== user.id) {
+            return forbidden("Not authorized to delete this notebook");
+        }
+        return badRequest("Cannot delete notebook with error items. Please move or delete all items first.");
+    }
 
     return NextResponse.json({ message: "Notebook deleted successfully" });
 }
