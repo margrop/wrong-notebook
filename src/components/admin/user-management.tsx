@@ -133,6 +133,7 @@ export function UserManagement() {
             await apiClient.post("/api/admin/view-as", { userId: user.id });
             toast.success(t.admin.viewAs?.switched?.replace("{name}", user.name || user.email) || t.admin.viewAs?.enter);
             // 整页跳转以关闭设置对话框并刷新会话视角
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 需要整页导航关闭跨路由残留的设置对话框
             window.location.assign("/notebooks");
         } catch (error) {
             frontendLogger.error('[UserManagement]', 'Failed to switch to child account', { error });
