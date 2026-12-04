@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle, Eye, Loader2, SkipForward, XCircle } from "lucide-react";
+import { CheckCircle, Eye, ExternalLink, Image as ImageIcon, Loader2, SkipForward, XCircle } from "lucide-react";
+import Link from "next/link";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { ImageViewer } from "@/components/error-detail/image-viewer";
 import { QuestionFigure } from "@/components/question-figure";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,6 +43,8 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [completed, setCompleted] = useState(false);
+    /** 顺序复习中查看原题图片的浮层地址 */
+    const [viewerSrc, setViewerSrc] = useState<string | null>(null);
     // 多小问题目的逐问结果草稿；单问题目保持整题按钮
     const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
@@ -198,6 +202,21 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
                     )}
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2">
+                    {item.originalImageUrl && (
+                        <Button variant="outline" size="sm" onClick={() => setViewerSrc(item.originalImageUrl)}>
+                            <ImageIcon className="mr-1.5 h-4 w-4" />
+                            {t.replaceImage.view}
+                        </Button>
+                    )}
+                    <Link href={`/error-items/${item.id}`}>
+                        <Button variant="outline" size="sm">
+                            <ExternalLink className="mr-1.5 h-4 w-4" />
+                            {t.practice.viewOriginal}
+                        </Button>
+                    </Link>
+                </div>
+
                 {!revealed ? (
                     <div className="flex justify-center">
                         <Button variant="outline" onClick={() => setRevealed(true)}>
@@ -297,6 +316,7 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
                         {t.review.sessionSkip}
                     </Button>
                 </div>
+                <ImageViewer src={viewerSrc} onClose={() => setViewerSrc(null)} />
             </CardContent>
         </Card>
     );

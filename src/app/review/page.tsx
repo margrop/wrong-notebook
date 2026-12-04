@@ -79,6 +79,12 @@ function ReviewContent() {
 
     const hasDue = !!data && data.total > 0;
 
+    /** 复习卡片的知识点标签跳转到所属错题本，并按标签筛选 */
+    const openTag = (item: DueReviewItem, tag: string) => {
+        const query = `tag=${encodeURIComponent(tag)}`;
+        router.push(item.subjectId ? `/notebooks/${item.subjectId}?${query}` : `/notebooks?${query}`);
+    };
+
     return (
         <>
             <PageHeader
@@ -146,7 +152,7 @@ function ReviewContent() {
                             {data.items.map((item) => (
                                 <div key={item.id} className="flex flex-col gap-2">
                                     <div className="flex-1">
-                                        <ErrorItemCard item={item} selectMode={false} selected={false} onToggleSelect={() => {}} selectedTag={null} onTagClick={() => {}} />
+                                        <ErrorItemCard item={item} selectMode={false} selected={false} onToggleSelect={() => {}} selectedTag={null} onTagClick={(tag) => openTag(item, tag)} />
                                     </div>
                                     <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
                                         <span>
