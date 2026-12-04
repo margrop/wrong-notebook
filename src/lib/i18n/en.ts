@@ -2486,6 +2486,12 @@ export const en = {
             retry: "Retry",
             home: "Back to home",
         },
+        notFoundPage: {
+            title: "Page not found",
+            desc: "The address may be mistyped, or the page has moved or been deleted.",
+            home: "Back to home",
+            notebooks: "Open notebooks",
+        },
         eula: {
             pageTitle: "Administrator Agreement",
             title: "Administrator Agreement",
