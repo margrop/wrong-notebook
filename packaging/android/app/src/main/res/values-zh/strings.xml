@@ -15,6 +15,8 @@
     <string name="error_title">无法连接到服务器</string>
     <string name="error_retry">重试</string>
     <string name="error_change_server">更换服务器</string>
+    <string name="error_copy_log">复制日志</string>
+    <string name="error_log_copied">已复制日志</string>
     <string name="ssl_title">证书不受信任</string>
     <string name="ssl_message">%1$s 的证书不受信任（可能是自签名证书）。只有确认是自己的服务器时才继续。</string>
     <string name="ssl_continue">继续</string>

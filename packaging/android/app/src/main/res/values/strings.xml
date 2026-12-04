@@ -15,6 +15,8 @@
     <string name="error_title">Cannot reach the server</string>
     <string name="error_retry">Retry</string>
     <string name="error_change_server">Change server</string>
+    <string name="error_copy_log">Copy log</string>
+    <string name="error_log_copied">Log copied</string>
     <string name="ssl_title">Untrusted certificate</string>
     <string name="ssl_message">The certificate of %1$s is not trusted (it may be self-signed). Continue only if this is your own server.</string>
     <string name="ssl_continue">Continue</string>

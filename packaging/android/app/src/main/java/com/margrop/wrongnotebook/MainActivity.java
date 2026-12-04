@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -144,6 +145,7 @@ public class MainActivity extends Activity {
                 webView.reload();
             }
         });
+        findViewById(R.id.copy_log).setOnClickListener(v -> copyErrorLog());
         View changeServer = findViewById(R.id.change_server);
         if (BuildConfig.STANDALONE) {
             errorTitle.setText(R.string.error_local_title);
@@ -351,6 +353,13 @@ public class MainActivity extends Activity {
         errorMessage.setText(BuildConfig.STANDALONE ? description : serverUrl + "\n" + description);
         errorView.setVisibility(View.VISIBLE);
         progress.setVisibility(View.GONE);
+    }
+
+    /** 报错页日志可长按选择；另提供一键复制，方便反馈启动失败 */
+    private void copyErrorLog() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.error_title), errorMessage.getText()));
+        Toast.makeText(this, R.string.error_log_copied, Toast.LENGTH_SHORT).show();
     }
 
     private String readAsset(String name) {
