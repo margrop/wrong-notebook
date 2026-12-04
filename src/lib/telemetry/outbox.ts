@@ -2,6 +2,8 @@ import "server-only";
 
 import { getAppVersion } from "@/lib/app-version";
 import { getAppConfig, updateAppConfig } from "@/lib/config";
+import { isProviderConfigured } from "@/lib/ai/routing";
+import { readMiniMaxCodeState } from "@/lib/minimax-code/store";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { MAX_BATCH_ITEMS, utcDay } from "@/lib/telemetry/ingest-contract";
@@ -57,23 +59,13 @@ export function telemetryPlatform(): TelemetryPlatform {
 }
 
 /** 当前 AI 服务商是否已配置（只看是否填了 Key 或完成登录，不外发任何配置内容） */
-function isAiConfigured(): boolean {
+export function isAiConfigured(): boolean {
     const config = getAppConfig();
-    switch (config.aiProvider) {
-        case "openai":
-            return !!config.openai?.instances?.some((instance) => instance.id === config.openai?.activeInstanceId && instance.apiKey);
-        case "gemini":
-            return !!config.gemini?.apiKey;
-        case "azure":
-            return !!config.azure?.apiKey && !!config.azure?.endpoint;
-        case "anthropic":
-            return !!config.anthropic?.apiKey;
-        case "minimax-code":
-        case "minimax-code-global":
-            return true;
-        default:
-            return !!config[config.aiProvider]?.apiKey;
+    if (config.aiProvider === "minimax-code" || config.aiProvider === "minimax-code-global") {
+        const site = config.aiProvider === "minimax-code-global" ? "global" : "cn";
+        return Boolean(readMiniMaxCodeState(site).account?.accessToken);
     }
+    return isProviderConfigured(config, config.aiProvider);
 }
 
 /** 每个 UTC 日第一次外发前写一条 instance_alive（用于统计日活实例，不需要实例 ID） */

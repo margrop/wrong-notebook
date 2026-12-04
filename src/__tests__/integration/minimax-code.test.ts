@@ -81,6 +81,16 @@ afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });
 });
 
+describe('凭据落盘', () => {
+    it('原子写入后只保留状态文件且权限为 0600', () => {
+        saveAccount();
+
+        expect(fs.readdirSync(dir)).toEqual(['minimax-code.json']);
+        const mode = fs.statSync(path.join(dir, 'minimax-code.json')).mode & 0o777;
+        expect(mode).toBe(0o600);
+    });
+});
+
 describe('权限', () => {
     it('未登录返回 401，普通用户返回 403', async () => {
         mocks.getServerSession.mockResolvedValue(null);

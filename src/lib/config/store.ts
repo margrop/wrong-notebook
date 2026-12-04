@@ -2,7 +2,7 @@ import "server-only";
 
 import fs from 'fs';
 import path from 'path';
-import { randomUUID } from 'crypto';
+import { writeFileAtomicSync, MAX_ATOMIC_RENAME_RETRIES } from '../atomic-file';
 import { createLogger } from '../logger';
 import { DEFAULT_QUESTION_NUMBERING, isQuestionNumbering } from "../seq-no/seq-no-format";
 import type { QuestionNumbering } from "../seq-no/seq-no-format";
@@ -38,50 +38,11 @@ function readConfigFile(): string | null {
 }
 
 /** Windows NTFS 上杀毒扫描或并发读取可能让 rename 短暂失败，按次数与间隔重试 */
-export const MAX_CONFIG_RENAME_RETRIES = 5;
-const RENAME_RETRY_DELAY_MS = 50;
-const TRANSIENT_RENAME_CODES: Record<string, true> = { EPERM: true, EBUSY: true, EACCES: true };
-
-/** 同步等待：配置写入在主线程，重试间隔必须短且不能引入异步时序 */
-function sleepSync(ms: number): void {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
-
-function renameConfigFile(tmp: string, file: string): void {
-    let lastError: NodeJS.ErrnoException | undefined;
-    for (let attempt = 0; attempt <= MAX_CONFIG_RENAME_RETRIES; attempt += 1) {
-        try {
-            fs.renameSync(tmp, file);
-            return;
-        } catch (error) {
-            lastError = error as NodeJS.ErrnoException;
-            if (attempt === MAX_CONFIG_RENAME_RETRIES || !TRANSIENT_RENAME_CODES[lastError.code ?? '']) break;
-            sleepSync(RENAME_RETRY_DELAY_MS);
-        }
-    }
-    throw lastError ?? new Error('CONFIG_RENAME_FAILED');
-}
+export const MAX_CONFIG_RENAME_RETRIES = MAX_ATOMIC_RENAME_RETRIES;
 
 /** 先写临时文件再改名替换，避免其他请求读到写了一半的配置 */
 function writeConfigFile(config: unknown): void {
-    const file = configFilePath();
-    const directory = path.dirname(file);
-    // 唯一后缀避免同进程并发写入互相覆盖
-    const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`;
-    fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-    fs.chmodSync(directory, 0o700);
-    try {
-        fs.writeFileSync(tmp, JSON.stringify(config, null, 2), { mode: 0o600 });
-        fs.chmodSync(tmp, 0o600);
-        renameConfigFile(tmp, file);
-    } finally {
-        // 写入或改名失败时清理临时文件，不污染 config 目录
-        try {
-            fs.rmSync(tmp, { force: true });
-        } catch {
-            // 清理失败不影响主流程，临时文件仍可被后续排查
-        }
-    }
+    writeFileAtomicSync(configFilePath(), JSON.stringify(config, null, 2), { mode: 0o600, directoryMode: 0o700 });
 }
 
 export function getAppConfig(): AppConfig {
