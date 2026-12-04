@@ -99,6 +99,8 @@ model BankQuestion {
 
   @@index([bankId, stage, subjectKey])
   @@index([bankId, grade])
+  // 题库按导入顺序/时间分页读取
+  @@index([bankId, createdAt])
 }
 
 // 统一知识点标签表 (支持无限层级)
@@ -138,6 +140,9 @@ model KnowledgeTag {
   @@index([tagSet])
   // 按标签名精确/包含筛选错题时不必回表扫全表
   @@index([name])
+  // 系统标签按学科/体系筛选；用户自定义标签按账号清理与读取
+  @@index([subject, tagSet, isSystem])
+  @@index([userId])
 }
 
 model Subject {
@@ -292,6 +297,10 @@ model ErrorItem {
   @@index([userId, subjectId, createdAt])
   @@index([userId, paperLevel, createdAt])
   @@index([userId, questionType, createdAt])
+  // 试卷等级跨账号筛选、掌握度重评估队列与全站时间统计
+  @@index([paperLevel])
+  @@index([userId, masteryEvaluatedAt])
+  @@index([createdAt])
   @@unique([userId, seqNo])
 }
 
@@ -486,6 +495,8 @@ model AiUsage {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+  // 全站按时间统计/清理 AI 用量
+  @@index([createdAt])
 }
 
 /// 每个用户按应用时区记录当天已预占的 AI 次数，供额度检查原子递增；属于运行统计，不进入备份

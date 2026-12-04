@@ -85,9 +85,20 @@ function expectConstraints() {
             'ErrorItem_userId_subjectId_createdAt_idx',
             'ErrorItem_userId_paperLevel_createdAt_idx',
             'ErrorItem_userId_questionType_createdAt_idx',
+            'ErrorItem_paperLevel_idx',
+            'ErrorItem_userId_masteryEvaluatedAt_idx',
+            'ErrorItem_createdAt_idx',
         ]));
     expect(database!.prepare('PRAGMA index_list("KnowledgeTag")').all().map((index) => index.name))
-        .toContain('KnowledgeTag_name_idx');
+        .toEqual(expect.arrayContaining([
+            'KnowledgeTag_name_idx',
+            'KnowledgeTag_subject_tagSet_isSystem_idx',
+            'KnowledgeTag_userId_idx',
+        ]));
+    expect(database!.prepare('PRAGMA index_list("BankQuestion")').all().map((index) => index.name))
+        .toContain('BankQuestion_bankId_createdAt_idx');
+    expect(database!.prepare('PRAGMA index_list("AiUsage")').all().map((index) => index.name))
+        .toContain('AiUsage_createdAt_idx');
     expect(database!.prepare('PRAGMA index_list("PaperGroup")').all().map((index) => index.name))
         .toEqual(expect.arrayContaining(['PaperGroup_userId_key_key', 'PaperGroup_userId_name_key', 'PaperGroup_userId_order_idx']));
     // 删除错题置空试卷外键时按 errorItemId 定位，不再全表扫描
@@ -102,6 +113,18 @@ function expectConstraints() {
     const plan = database!.prepare('EXPLAIN QUERY PLAN SELECT id FROM "ErrorItem" WHERE "subjectId" = ? ORDER BY "createdAt" DESC')
         .all('math') as { detail: string }[];
     expect(plan.map((row) => row.detail).join('\n')).not.toContain('USE TEMP B-TREE FOR ORDER BY');
+    // 掌握度评估队列、题库分页与标签筛选均命中新增索引
+    const plans = [
+        ['SELECT id FROM "ErrorItem" WHERE "userId" = ? AND "masteryEvaluatedAt" IS NOT NULL ORDER BY "masteryEvaluatedAt"', ['user-1']],
+        ['SELECT id FROM "BankQuestion" WHERE "bankId" = ? ORDER BY "createdAt"', ['bank-1']],
+        ['SELECT id FROM "KnowledgeTag" WHERE "subject" = ? AND "tagSet" = ? AND "isSystem" = 1', ['math', 'default']],
+    ] as const;
+    for (const [sql, params] of plans) {
+        const detail = (database!.prepare('EXPLAIN QUERY PLAN ' + sql).all(...params) as { detail: string }[])
+            .map((row) => row.detail).join('\n');
+        expect(detail).toContain('USING');
+        expect(detail).not.toContain('USE TEMP B-TREE FOR ORDER BY');
+    }
 }
 
 beforeEach(() => {
