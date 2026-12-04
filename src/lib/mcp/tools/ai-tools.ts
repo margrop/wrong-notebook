@@ -18,6 +18,8 @@ import type { BackgroundTaskKind } from "@/lib/background-tasks";
 import { serializeWrite } from "@/lib/db-write-queue";
 import { countLatexIssues, findLatexIssuesByField, isAcceptableLatexFix, LATEX_FIELDS } from "@/lib/latex-check";
 import type { LatexField } from "@/lib/latex-check";
+import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import type { ErrorItemAccessFields } from "@/lib/notebook-access";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import {
@@ -42,6 +44,13 @@ export interface McpAiTaskStart {
 async function assertNotebookOwned(userId: string, notebookId: string): Promise<void> {
     const notebook = await prisma.subject.findFirst({ where: { id: notebookId, userId }, select: { id: true } });
     if (!notebook) throw new McpToolError(`Notebook "${notebookId}" not found for this user`);
+}
+
+/** 校验错题写权限：共享错题本按错题本归属与当前用户角色判定，只读或被移除成员不得改写原题 */
+function assertWritableItem(userId: string, item: ErrorItemAccessFields, id: string): void {
+    if (!canWriteNotebook(resolveErrorItemRole(userId, item))) {
+        throw new McpToolError(`Question "${id}" is not writable for this user`);
+    }
 }
 
 /** 解析 data URL 或裸 Base64；未给出 MIME 时按 JPEG 处理 */
@@ -171,7 +180,7 @@ export async function reanswerQuestionForMcp(user: User, input: ReanswerQuestion
     const { id, language = 'zh', save = true, async: isAsync } = parsed.data;
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id }, { shortId: id }] },
+        where: { OR: [{ id }, { shortId: id }] },
         select: {
             id: true,
             shortId: true,
@@ -180,10 +189,21 @@ export async function reanswerQuestionForMcp(user: User, input: ReanswerQuestion
             gradeSemester: true,
             questionType: true,
             tags: { select: { name: true } },
-            subject: { select: { name: true, stage: true, subjectKey: true } },
+            userId: true,
+            subjectId: true,
+            subject: {
+                select: {
+                    userId: true,
+                    name: true,
+                    stage: true,
+                    subjectKey: true,
+                    shares: { where: { memberId: user.id, status: "active" }, select: { role: true }, take: 1 },
+                },
+            },
         },
     });
     if (!item) throw new McpToolError(`Question "${id}" not found`);
+    assertWritableItem(user.id, item, id);
     if (!item.questionText?.trim()) throw new McpToolError('NO_QUESTION_TEXT');
 
     const scope = item.subject ? resolveNotebookScope(item.subject) : null;
@@ -227,10 +247,11 @@ export async function retagQuestionForMcp(user: User, input: RetagQuestionMcpInp
     const { id, preview = false } = parsed.data;
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id }, { shortId: id }] },
-        select: { id: true, shortId: true, questionText: true },
+        where: { OR: [{ id }, { shortId: id }] },
+        select: { ...errorItemAccessSelect(user.id), id: true, shortId: true, questionText: true },
     });
     if (!item) throw new McpToolError(`Question "${id}" not found`);
+    assertWritableItem(user.id, item, id);
 
     const result = await runMcpAiTask(
         user,
@@ -256,10 +277,11 @@ export async function redrawFigureForMcp(user: User, input: RedrawFigureMcpInput
     const { id, imageBase64, async: isAsync } = parsed.data;
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id }, { shortId: id }] },
-        select: { id: true, shortId: true, questionText: true, originalImageUrl: true },
+        where: { OR: [{ id }, { shortId: id }] },
+        select: { ...errorItemAccessSelect(user.id), id: true, shortId: true, questionText: true, originalImageUrl: true },
     });
     if (!item) throw new McpToolError(`Question "${id}" not found`);
+    assertWritableItem(user.id, item, id);
 
     const sourceImage = imageBase64 ?? (item.originalImageUrl?.startsWith('data:') ? item.originalImageUrl : null);
     if (!sourceImage) throw new McpToolError('NO_ORIGINAL_IMAGE');
@@ -300,8 +322,9 @@ export async function fixLatexForMcp(user: User, input: FixLatexMcpInput) {
     if (!parsed.success) throw new McpToolError(parsed.error.issues[0]?.message ?? 'Invalid LaTeX fix request');
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id: parsed.data.id }, { shortId: parsed.data.id }] },
+        where: { OR: [{ id: parsed.data.id }, { shortId: parsed.data.id }] },
         select: {
+            ...errorItemAccessSelect(user.id),
             id: true,
             shortId: true,
             questionText: true,
@@ -312,6 +335,7 @@ export async function fixLatexForMcp(user: User, input: FixLatexMcpInput) {
         },
     });
     if (!item) throw new McpToolError(`Question "${parsed.data.id}" not found`);
+    assertWritableItem(user.id, item, parsed.data.id);
 
     const issuesBefore = findLatexIssuesByField(item);
     const totalBefore = countLatexIssues(issuesBefore);
@@ -366,8 +390,9 @@ export async function generateSvgAnimationForMcp(user: User, input: SvgAnimation
     const { id, language = 'zh', async: isAsync } = parsed.data;
 
     const item = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id }, { shortId: id }] },
+        where: { OR: [{ id }, { shortId: id }] },
         select: {
+            ...errorItemAccessSelect(user.id),
             id: true,
             shortId: true,
             questionText: true,
@@ -377,6 +402,7 @@ export async function generateSvgAnimationForMcp(user: User, input: SvgAnimation
         },
     });
     if (!item) throw new McpToolError(`Question "${id}" not found`);
+    assertWritableItem(user.id, item, id);
     if (!item.questionText?.trim()) throw new McpToolError('NO_QUESTION_TEXT');
 
     const field = language === 'en' ? 'svgAnimationEn' : 'svgAnimation';
@@ -419,14 +445,31 @@ export async function analyzeGeogebraForMcp(user: User, input: GeogebraMcpInput)
 
     let item: {
         id: string; shortId: string | null; questionText: string | null; answerText: string | null; analysis: string | null;
-        subject: { name: string } | null;
+        userId: string; subjectId: string | null;
+        subject: { userId: string; name: string; shares: { role: string }[] } | null;
     } | null = null;
     if (id) {
         item = await prisma.errorItem.findFirst({
-            where: { userId: user.id, OR: [{ id }, { shortId: id }] },
-            select: { id: true, shortId: true, questionText: true, answerText: true, analysis: true, subject: { select: { name: true } } },
+            where: { OR: [{ id }, { shortId: id }] },
+            select: {
+                id: true,
+                shortId: true,
+                questionText: true,
+                answerText: true,
+                analysis: true,
+                userId: true,
+                subjectId: true,
+                subject: {
+                    select: {
+                        userId: true,
+                        name: true,
+                        shares: { where: { memberId: user.id, status: "active" }, select: { role: true }, take: 1 },
+                    },
+                },
+            },
         });
         if (!item) throw new McpToolError(`Question "${id}" not found`);
+        assertWritableItem(user.id, item, id);
         const subjectName = item.subject?.name || '';
         const isMathRelated = subjectName.includes('数学') || subjectName.toLowerCase().includes('math')
             || subjectName.includes('物理') || subjectName.toLowerCase().includes('physics');

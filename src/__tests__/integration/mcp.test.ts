@@ -667,6 +667,63 @@ describe('MCP 服务', () => {
         expect((await database.errorItem.findUnique({ where: { id: 'shared-item' } }))?.source).toBe('可编辑修改');
     });
 
+    it('共享错题本被降级或移除后 MCP AI 写工具与练习工具按角色拦截', async () => {
+        await createSharedQuestion('read');
+
+        const writeTools: [string, Record<string, unknown>][] = [
+            ['reanswer_question', { id: 'abc123' }],
+            ['retag_question', { id: 'abc123' }],
+            ['redraw_figure', { id: 'abc123' }],
+            ['fix_latex', { id: 'abc123' }],
+            ['generate_svg_animation', { id: 'abc123' }],
+            ['analyze_geogebra', { id: 'abc123' }],
+        ];
+        for (const [name, args] of writeTools) {
+            const response = await callTool(name, args);
+            expect(response.result?.isError).toBe(true);
+            expect(response.result?.content[0].text).toContain('not writable');
+        }
+        expect(mocks.reanswerQuestion).not.toHaveBeenCalled();
+        expect(mocks.suggestKnowledgeTags).not.toHaveBeenCalled();
+        expect(mocks.generateFigureSvg).not.toHaveBeenCalled();
+        expect(mocks.fixLatex).not.toHaveBeenCalled();
+        expect(mocks.generateSvgAnimation).not.toHaveBeenCalled();
+        expect(mocks.analyzeForGeogebra).not.toHaveBeenCalled();
+        expect(await database.errorItem.findUnique({
+            where: { id: 'shared-item' },
+            select: { answerText: true, figureSvg: true, svgAnimation: true, geogebraCommands: true },
+        })).toMatchObject({ answerText: '42', figureSvg: null, svgAnimation: null, geogebraCommands: null });
+
+        // 提升为可编辑成员后可以正常改写
+        await database.notebookShare.update({
+            where: { subjectId_memberId: { subjectId: 'shared-math', memberId: 'user-1' } },
+            data: { role: 'edit' },
+        });
+        mocks.reanswerQuestion.mockResolvedValue(reanswerResult({ answerText: '成员重新解答' }));
+        const edited = await callTool('reanswer_question', { id: 'abc123' });
+        const editedData = toolJson(edited.result!) as { saved: boolean };
+        expect(editedData.saved).toBe(true);
+        expect((await database.errorItem.findUnique({ where: { id: 'shared-item' } }))?.answerText).toBe('成员重新解答');
+
+        // 移除共享后，读写练习工具都不能再基于该题
+        await database.notebookShare.delete({
+            where: { subjectId_memberId: { subjectId: 'shared-math', memberId: 'user-1' } },
+        });
+        mocks.consumeAiQuota.mockClear();
+        const readTools: [string, Record<string, unknown>][] = [
+            ['generate_variant', { errorItemId: 'abc123' }],
+            ['get_variant', { errorItemId: 'abc123' }],
+            ['grade_answer', { errorItemId: 'abc123', userAnswer: '42' }],
+            ['record_practice_result', { errorItemId: 'abc123', result: 'correct' }],
+        ];
+        for (const [name, args] of readTools) {
+            const response = await callTool(name, args);
+            expect(response.result?.isError).toBe(true);
+            expect(response.result?.content[0].text.toLowerCase()).toContain('not found');
+        }
+        expect(mocks.consumeAiQuota).not.toHaveBeenCalled();
+    });
+
     it('list_tags 返回叶子知识点标签', async () => {
         await database.knowledgeTag.create({
             data: { name: '一元一次方程', subject: 'math', isSystem: false, userId: 'user-1', tagSet: 'default' },
