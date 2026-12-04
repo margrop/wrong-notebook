@@ -18,7 +18,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Trash2, Ban, CheckCircle, Loader2 } from "lucide-react";
+import { Trash2, Ban, CheckCircle, Loader2, ArrowRightLeft, UserPlus } from "lucide-react";
+import { AdminCreateUserDialog } from "@/components/admin/admin-create-user-dialog";
 import { AiConcurrencyLimitSetting } from "@/components/admin/ai-concurrency-limit-setting";
 import { AiUsageToday } from "@/components/admin/ai-usage-today";
 import { apiClient } from "@/lib/api-client";
@@ -37,6 +38,7 @@ export function UserManagement() {
     const [savingRegistration, setSavingRegistration] = useState(false);
     const [aiDailyLimit, setAiDailyLimit] = useState("0");
     const [savingLimit, setSavingLimit] = useState(false);
+    const [createOpen, setCreateOpen] = useState(false);
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -125,12 +127,34 @@ export function UserManagement() {
         }
     };
 
+    // 以目标学生身份查看并切换到学习界面；管理接口仍按管理员会话鉴权
+    const handleSwitchUser = async (user: AdminUser) => {
+        try {
+            await apiClient.post("/api/admin/view-as", { userId: user.id });
+            toast.success(t.admin.viewAs?.switched?.replace("{name}", user.name || user.email) || t.admin.viewAs?.enter);
+            // 整页跳转以关闭设置对话框并刷新会话视角
+            window.location.assign("/notebooks");
+        } catch (error) {
+            frontendLogger.error('[UserManagement]', 'Failed to switch to child account', { error });
+            toast.error(t.admin.viewAs?.enterFailed || t.common.error);
+        }
+    };
+
     if (loading) {
         return <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
     }
 
     return (
         <div className="space-y-4">
+            {/* 管理员集中创建孩子账户；创建后可在列表中切换查看 */}
+            <div className="flex justify-end">
+                <Button size="sm" onClick={() => setCreateOpen(true)}>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    {t.admin.createUser || "Create student account"}
+                </Button>
+            </div>
+            <AdminCreateUserDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={fetchUsers} />
+
             {/* 注册开关 */}
             <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                 <div className="space-y-0.5">
@@ -208,6 +232,14 @@ export function UserManagement() {
                                 <Button
                                     variant="ghost"
                                     size="sm"
+                                    onClick={() => handleSwitchUser(user)}
+                                    title={t.admin.viewAs?.switch || "Switch to this account"}
+                                >
+                                    <ArrowRightLeft className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => handleToggleStatus(user)}
                                     disabled={user.id === session?.user?.id}
                                 >
@@ -276,6 +308,14 @@ export function UserManagement() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right space-x-2">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleSwitchUser(user)}
+                                        title={t.admin.viewAs?.switch || "Switch to this account"}
+                                    >
+                                        <ArrowRightLeft className="h-4 w-4" />
+                                    </Button>
                                     <Button
                                         variant="ghost"
                                         size="sm"
