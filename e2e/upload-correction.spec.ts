@@ -6,7 +6,17 @@ test('没有卷别分组时也能首次校对保存，随后刷新并删除', as
     // 只有管理员账号在错题与错题本详情页保留删除入口
     await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin' } });
     await scenario.db.paperGroup.deleteMany({ where: { userId: scenario.user.id } });
-    const item = await importImage(page, scenario, true);
+    const item = await importImage(page, scenario, true, async (correctionPage) => {
+        // 桌面顶部保存栏；手机端底部固定保存栏
+        const mobileSaveBar = correctionPage.getByTestId('correction-mobile-save-bar');
+        await expect(mobileSaveBar).toBeHidden();
+        await correctionPage.setViewportSize({ width: 390, height: 844 });
+        await expect(mobileSaveBar).toBeVisible();
+        await expect(mobileSaveBar.getByRole('button', { name: /保存|Save/ })).toBeVisible();
+        await expect(mobileSaveBar.getByRole('button', { name: /取消|Cancel/ })).toBeVisible();
+        await correctionPage.setViewportSize({ width: 1280, height: 900 });
+        await expect(mobileSaveBar).toBeHidden();
+    });
     const group = await scenario.db.paperGroup.findUniqueOrThrow({ where: { userId_key: { userId: scenario.user.id, key: 'a' } } });
     expect(item.paperLevel).toBe(group.id);
     await expect(page.getByText('校对后的方程', { exact: false })).toBeVisible();

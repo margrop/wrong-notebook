@@ -450,6 +450,8 @@ export const en = {
             subtitle: "Review and master your past mistakes.",
             addNew: "Add New Wrong Answer",
             search: "Search questions or tags...",
+            clearSearch: "Clear search",
+            moreActions: "More",
             filter: "Filter",
             filtersTitle: "Filter conditions",
             applyFilters: "Show results",
