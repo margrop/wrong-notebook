@@ -620,6 +620,8 @@ export const en = {
             selector: {
                 placeholder: "Select Notebook",
                 empty: "No notebooks available",
+                auto: "Auto by subject",
+                targetLabel: "Target notebook",
             }
         },
         banks: {

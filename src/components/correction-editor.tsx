@@ -61,6 +61,15 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
     });
     const gradeEdited = useRef(false);
     const questionTextRef = useRef<HTMLTextAreaElement>(null);
+    // 校对页内容尚未入库，刷新或关闭前提示，避免误丢已校对内容
+    useEffect(() => {
+        const handler = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = "";
+        };
+        window.addEventListener("beforeunload", handler);
+        return () => window.removeEventListener("beforeunload", handler);
+    }, []);
     const update = (fields: Partial<CorrectionDraft>) => {
         if ('gradeSemester' in fields) gradeEdited.current = true;
         setData(prev => ({ ...prev, ...fields }));
