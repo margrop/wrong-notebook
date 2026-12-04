@@ -50,8 +50,8 @@ test('Admin can configure OpenAI settings with multi-instance support', async ({
     await page.locator('input[placeholder="https://api.openai.com/v1"]').fill(baseURL);
 
     // Model Name Input
-    // Placeholder for OpenAI custom model input is "gpt-6.1-sol"
-    await page.locator('input[placeholder="gpt-6.1-sol"]').fill(modelName);
+    // Placeholder for OpenAI custom model input is "gpt-6.2-sol"
+    await page.locator('input[placeholder="gpt-6.2-sol"]').fill(modelName);
 
     // 7. Save Settings
     const savedResponse = page.waitForResponse((response) => response.url().endsWith('/api/settings') && response.request().method() === 'POST');
@@ -82,5 +82,5 @@ test('Admin can configure OpenAI settings with multi-instance support', async ({
     await expect(page.locator('button[role="combobox"]').first()).toHaveText('OpenAI / Compatible');
     await expect(page.locator('input[placeholder="sk-..."]')).toHaveValue(apiKey);
     await expect(page.locator('input[placeholder="https://api.openai.com/v1"]')).toHaveValue(baseURL);
-    await expect(page.locator('input[placeholder="gpt-6.1-sol"]')).toHaveValue(modelName);
+    await expect(page.locator('input[placeholder="gpt-6.2-sol"]')).toHaveValue(modelName);
 });
