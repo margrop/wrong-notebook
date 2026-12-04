@@ -85,7 +85,7 @@ export const GET = withUser(async (
                     orderBy: { order: 'asc' },
                     include: {
                         errorItem: { select: { id: true, shortId: true, seqNo: true, questionType: true, subQuestions: true, subject: { select: { name: true } } } },
-                        practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true, subResults: true, score: true } },
+                        practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true, subResults: true, score: true, mistakeAnalysis: true, wrongAnswerText: true } },
                         answerCrops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, questionId: true, image: true, source: true } },
                     },
                 },

@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { answeredDateToISOString, formatDateTime } from "@/lib/date-time";
-import { ClipboardCheck, ImagePlus, Loader2, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ClipboardCheck, ImagePlus, Loader2, Printer, RotateCcw, Save, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,8 +24,9 @@ import { getApiErrorMessage } from "@/lib/error-message";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
+import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
-import type { ExamPaperDetail } from "@/types/api";
+import type { ExamGradingResponse, ExamPaperDetail } from "@/types/api";
 import { confirmDialog, toast } from "@/lib/feedback";
 
 const POLL_INTERVAL_MS = 3000;
@@ -52,6 +53,7 @@ export default function ExamDetailPage() {
     const [message, setMessage] = useState<string | null>(null);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
     const [answerUploadOpen, setAnswerUploadOpen] = useState(false);
+    const [gradingAll, setGradingAll] = useState(false);
 
     // 重试失败题目：同一试卷同一时刻只允许一个生成任务；刷新后若任务仍在进行，禁用按钮
     const retryTarget = `exam-paper:${paperId}:generate`;
@@ -86,6 +88,12 @@ export default function ExamDetailPage() {
     const hasFailed = paper.questions.some((question) => question.status === "failed");
     const recordable = paper.questions.filter((question) => question.status === "ready" && question.errorItemId);
     const figureQuestions = paper.questions.filter((question) => question.status === "ready" && Boolean(question.figureSvg || question.figureImage));
+    // 可批量 AI 批改的题：已生成、已有作答切图且尚未录入任何结果
+    const gradeableCount = paper.questions.filter((question) =>
+        question.status === "ready"
+        && (question.answerCrops?.length ?? 0) > 0
+        && question.attempts.length === 0
+    ).length;
 
     const isDraftSelected = (question: typeof recordable[number]) => {
         const entry = draft?.[question.id];
@@ -141,6 +149,42 @@ export default function ExamDetailPage() {
             await load();
         } catch {
             setMessage(t.mastery.deleteRecordFailed);
+        }
+    };
+
+    /** 人工修正某次作答判定；保存后刷新详情，掌握概率由后台重新评估 */
+    const updateAttempt = async (attemptId: string, patch: ExamAttemptPatch) => {
+        await apiClient.patch(`/api/practice/record/${attemptId}`, patch);
+        await load();
+    };
+
+    /** 批量 AI 批改尚未录入结果的作答切图；失败的题保留已成功的记录 */
+    const gradeAnswerCrops = async () => {
+        if (gradingAll) return;
+        const targets = paper.questions.filter((question) =>
+            question.status === "ready"
+            && (question.answerCrops?.length ?? 0) > 0
+            && question.attempts.length === 0
+        );
+        if (targets.length === 0) return;
+        setGradingAll(true);
+        try {
+            const result = await apiClient.post<ExamGradingResponse>(`/api/exams/${paper.id}/grade`, {
+                questionIds: targets.map((question) => question.id),
+                language,
+            }, { timeout: 600000, recoverable: true });
+            if (result.failures.length === 0) {
+                toast.success(t.exam.aiGradeDone.replace("{count}", String(result.graded.length)));
+            } else {
+                toast.info(t.exam.aiGradePartial
+                    .replace("{count}", String(result.graded.length))
+                    .replace("{failed}", String(result.failures.length)));
+            }
+            await load();
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.exam.aiGradeFailed);
+        } finally {
+            setGradingAll(false);
         }
     };
 
@@ -280,6 +324,12 @@ export default function ExamDetailPage() {
                             {t.exam.answerUpload.entry}
                         </Button>
                     )}
+                    {gradeableCount > 0 && !draft && (
+                        <Button variant="outline" size="sm" onClick={() => void gradeAnswerCrops()} disabled={gradingAll}>
+                            {gradingAll ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            {gradingAll ? t.exam.aiGrading : t.exam.aiGradeAll}
+                        </Button>
+                    )}
                     {!draft && recordable.length > 0 && (
                         <Button size="sm" onClick={startRecording}>
                             <ClipboardCheck className="mr-2 h-4 w-4" />
@@ -335,6 +385,7 @@ export default function ExamDetailPage() {
                     onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))}
                     onSubResultChange={(questionId, value: SubQuestionResultDraft[]) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], subResults: value } } : prev))}
                     onDeleteAttempt={deleteAttempt}
+                    onUpdateAttempt={updateAttempt}
                     onRegenerated={load}
                     uniformPreview={uniformPreview}
                     onSaveFigureScale={saveQuestionFigureScale}

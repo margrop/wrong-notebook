@@ -7,6 +7,7 @@ import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
+import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
@@ -24,6 +25,7 @@ interface ExamDetailQuestionsProps {
     onResultChange: (questionId: string, result: PracticeResult) => void;
     onSubResultChange: (questionId: string, draft: SubQuestionResultDraft[]) => void;
     onDeleteAttempt: (attemptId: string) => void;
+    onUpdateAttempt: (attemptId: string, patch: ExamAttemptPatch) => Promise<void>;
     onRegenerated: () => void;
     uniformPreview: { scale: number | null; align: FigureAlign | null };
     onSaveFigureScale: (questionId: string, figureScale: number, figureAlign: FigureAlign) => Promise<void>;
@@ -65,6 +67,7 @@ function GroupedQuestions({
     onResultChange,
     onSubResultChange,
     onDeleteAttempt,
+    onUpdateAttempt,
     onRegenerated,
     uniformPreview,
     onSaveFigureScale,
@@ -85,6 +88,7 @@ function GroupedQuestions({
             onResultChange={(result) => onResultChange(item.question.id, result)}
             onSubResultChange={(value) => onSubResultChange(item.question.id, value)}
             onDeleteAttempt={onDeleteAttempt}
+            onUpdateAttempt={onUpdateAttempt}
             onRegenerated={onRegenerated}
             previewFigureScale={uniformPreview.scale}
             previewFigureAlign={uniformPreview.align}
@@ -117,6 +121,7 @@ export function ExamDetailQuestions({
     onResultChange,
     onSubResultChange,
     onDeleteAttempt,
+    onUpdateAttempt,
     onRegenerated,
     uniformPreview,
     onSaveFigureScale,
@@ -158,6 +163,7 @@ export function ExamDetailQuestions({
                     onResultChange={onResultChange}
                     onSubResultChange={onSubResultChange}
                     onDeleteAttempt={onDeleteAttempt}
+                    onUpdateAttempt={onUpdateAttempt}
                     onRegenerated={onRegenerated}
                     uniformPreview={uniformPreview}
                     onSaveFigureScale={onSaveFigureScale}
@@ -176,6 +182,7 @@ export function ExamDetailQuestions({
                         onResultChange={(result) => onResultChange(question.id, result)}
                         onSubResultChange={(value) => onSubResultChange(question.id, value)}
                         onDeleteAttempt={onDeleteAttempt}
+                        onUpdateAttempt={onUpdateAttempt}
                         onRegenerated={onRegenerated}
                         previewFigureScale={uniformPreview.scale}
                         previewFigureAlign={uniformPreview.align}
