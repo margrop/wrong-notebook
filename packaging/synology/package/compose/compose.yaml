@@ -15,3 +15,9 @@ services:
       CONFIG_DIR: /app/data/config
       PRESERVE_EXISTING_DATA: "true"
       AUTH_TRUST_HOST: "true"
+      WN_PLATFORM: synology
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
