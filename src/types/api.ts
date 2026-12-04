@@ -242,6 +242,8 @@ export interface AppConfig extends VendorConfigs {
     questionNumbering?: QuestionNumbering;
     /** AI 配图比对校正：重绘配图后把原图与结果并排交给 AI 比对并修正差异；默认关闭 */
     figureReview?: boolean;
+    /** 学生端答案与解析默认折叠；管理员视角始终展开 */
+    collapseAnswersForStudents?: boolean;
     /** 管理员完成（或跳过）安装向导的时间，ISO 字符串；未设置时新安装会自动进入向导 */
     setupCompletedAt?: string;
     openai?: {

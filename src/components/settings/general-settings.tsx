@@ -4,6 +4,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { DuplicateThresholdSetting } from "@/components/settings/duplicate-threshold-setting";
 import { GeogebraPreferenceSetting } from "@/components/settings/geogebra-preference-setting";
 import { ImportPreferenceSetting } from "@/components/settings/import-preference-setting";
@@ -60,6 +61,19 @@ export function GeneralSettings({ config, setConfig, isAdmin, disabled }: Genera
             <MobileNavPreferenceSetting />
 
             <FigureReviewSetting value={config.figureReview === true} onChange={(value) => setConfig((current) => ({ ...current, figureReview: value }))} disabled={!isAdmin || disabled} />
+            {/* 学生端答案折叠为全局设置，管理员可关闭；管理员自身视角始终展开 */}
+            <div className="space-y-2 pt-4 border-t">
+                <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="collapse-answers-for-students">{t.settings.general.collapseAnswersLabel}</Label>
+                    <Switch
+                        id="collapse-answers-for-students"
+                        checked={config.collapseAnswersForStudents !== false}
+                        onCheckedChange={(value) => setConfig((current) => ({ ...current, collapseAnswersForStudents: value }))}
+                        disabled={!isAdmin || disabled}
+                    />
+                </div>
+                <p className="text-xs text-muted-foreground">{t.settings.general.collapseAnswersDesc}</p>
+            </div>
             {/* AI 超时是全局配置，只有管理员可以修改 */}
             {isAdmin && (
                 <div className="space-y-2 pt-4 border-t">

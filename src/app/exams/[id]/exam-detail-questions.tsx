@@ -31,6 +31,8 @@ interface ExamDetailQuestionsProps {
     onSaveScore: (questionId: string, score: number | null) => Promise<void>;
     onSaveUniformScore: (score: number | null) => Promise<void>;
     onSaveGroupByType: (groupByType: boolean) => Promise<void>;
+    /** 答案与解析初始展开（管理员视角不受限） */
+    defaultShowAnswer?: boolean;
 }
 
 /** 大题标题行：题型名 + 题数与分值小计（未全部设分值时注明未设分值题数） */
@@ -68,6 +70,7 @@ function GroupedQuestions({
     onSaveFigureScale,
     onSaveFigureSource,
     onSaveScore,
+    defaultShowAnswer,
 }: Omit<ExamDetailQuestionsProps, "groupByType" | "groupByTypeSaving" | "questions" | "onSaveUniformScore" | "onSaveGroupByType"> & {
     sections: ExamSection<ExamQuestionDetail>[];
 }) {
@@ -88,6 +91,7 @@ function GroupedQuestions({
             onSaveFigureScale={onSaveFigureScale}
             onSaveFigureSource={onSaveFigureSource}
             onSaveScore={onSaveScore}
+            defaultShowAnswer={defaultShowAnswer}
         />
     );
     return (
@@ -120,6 +124,7 @@ export function ExamDetailQuestions({
     onSaveScore,
     onSaveUniformScore,
     onSaveGroupByType,
+    defaultShowAnswer,
 }: ExamDetailQuestionsProps) {
     const { t, language } = useLanguage();
     const { types: customTypes } = useQuestionTypes();
@@ -158,6 +163,7 @@ export function ExamDetailQuestions({
                     onSaveFigureScale={onSaveFigureScale}
                     onSaveFigureSource={onSaveFigureSource}
                     onSaveScore={onSaveScore}
+                    defaultShowAnswer={defaultShowAnswer}
                 />
             ) : (
                 questions.map((question) => (
@@ -176,6 +182,7 @@ export function ExamDetailQuestions({
                         onSaveFigureScale={onSaveFigureScale}
                         onSaveFigureSource={onSaveFigureSource}
                         onSaveScore={onSaveScore}
+                        defaultShowAnswer={defaultShowAnswer}
                     />
                 ))
             )}

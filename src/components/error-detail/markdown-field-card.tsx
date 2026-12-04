@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EditButton, SaveCancelButtons, SectionHeader } from "./edit-controls";
@@ -28,20 +31,38 @@ interface MarkdownFieldCardProps {
     children?: ReactNode;
     /** 共享只读成员：隐藏编辑按钮与标题右侧的 AI 写操作 */
     readOnly?: boolean;
+    /** 学生视角可折叠：查看状态下默认收起，点击标题右侧按钮展开 */
+    collapsible?: boolean;
+    /** 初始是否收起；仅 collapsible 时生效 */
+    defaultCollapsed?: boolean;
 }
 
 /** 可编辑的 Markdown 字段卡片：答案、解析、错因分析等 */
-export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeholder, editorLabel, emptyText, cardClassName, titleClassName, contentClassName, headerActions, children, readOnly = false }: MarkdownFieldCardProps) {
+export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeholder, editorLabel, emptyText, cardClassName, titleClassName, contentClassName, headerActions, children, readOnly = false, collapsible = false, defaultCollapsed = false }: MarkdownFieldCardProps) {
     const { t } = useLanguage();
     const field = useEditableField({ read: () => value || "", save: onSave, logLabel });
+    const [collapsed, setCollapsed] = useState(collapsible && defaultCollapsed);
+    // 页面先按未加载角色渲染、会话到达后再确定折叠策略；跟随 prop 同步初始状态
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 跟随页面异步加载后的折叠策略
+        setCollapsed(collapsible && defaultCollapsed);
+    }, [collapsible, defaultCollapsed]);
     const editor = <MarkdownEditor value={field.value} onChange={field.setValue} placeholder={placeholder} rows={rows} className="w-full font-mono text-base md:text-sm" />;
+
+    // 展开/收起按钮在查看状态显示；编辑时内容必须完整可见
+    const collapseToggle = collapsible && !field.editing ? (
+        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setCollapsed((current) => !current)}>
+            {collapsed ? <ChevronDown className="mr-1 h-3.5 w-3.5" /> : <ChevronUp className="mr-1 h-3.5 w-3.5" />}
+            {collapsed ? t.common?.expand || "Expand" : t.common?.collapse || "Collapse"}
+        </Button>
+    ) : null;
 
     return (
         <Card className={cardClassName}>
             <CardHeader>
                 <SectionHeader
                     title={<CardTitle className={titleClassName}>{title}</CardTitle>}
-                    actions={!readOnly && !field.editing && <div className="flex flex-wrap justify-end">{headerActions}<EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${title}`} /></div>}
+                    actions={!field.editing && <div className="flex flex-wrap justify-end">{collapseToggle}{!readOnly && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${title}`} />}{headerActions}</div>}
                 />
             </CardHeader>
             <CardContent className="space-y-4">
@@ -50,10 +71,15 @@ export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeh
                         {editorLabel ? <div className="space-y-2"><label className="text-sm text-muted-foreground">{editorLabel}</label>{editor}</div> : editor}
                         <SaveCancelButtons onSave={field.submit} onCancel={field.cancel} />
                     </div>
+                ) : collapsed ? (
+                    <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground" onClick={() => setCollapsed(false)}>
+                        <ChevronDown className="mr-1 h-4 w-4" />
+                        {t.common?.expand || "Expand"}
+                    </Button>
                 ) : (!value && emptyText) ? (
                     <p className="text-sm text-muted-foreground italic">{emptyText}</p>
                 ) : <MarkdownRenderer content={value} className={contentClassName} />}
-                {children}
+                {!collapsed && children}
             </CardContent>
         </Card>
     );

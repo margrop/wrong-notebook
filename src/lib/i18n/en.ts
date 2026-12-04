@@ -1057,6 +1057,8 @@ export const en = {
                 },
                 figureReviewLabel: "AI figure self-check",
                 figureReviewDesc: "After redrawing a figure, send the original and the redrawn result side by side to AI for comparison, correcting differences in arrow directions, connections and labels. Adds one AI call per figure and takes longer; off by default.",
+                collapseAnswersLabel: "Collapse answers for students by default",
+                collapseAnswersDesc: "When students view an error item or exam, answers and analysis start collapsed and must be expanded manually, so they do not see the solution immediately. Admin views always show them.",
                 invalidTimeZone: "Enter a valid IANA time zone, such as Asia/Shanghai.",
                 timeoutLabel: "AI Analysis Timeout (Seconds)",
                 timeoutDesc: "Increase this value if you experience frequent timeouts during AI analysis.",

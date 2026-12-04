@@ -25,6 +25,7 @@ vi.mock("next/navigation", () => ({
     useParams: () => ({ id: "paper-1" }),
     useRouter: () => ({ push: mocks.push }),
 }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { role: "admin" } } }) }));
 vi.mock("@/lib/api-client", () => ({
     apiClient: { get: mocks.get, post: mocks.post, patch: mocks.patch, delete: mocks.delete },
     ApiError: class ApiError extends Error {

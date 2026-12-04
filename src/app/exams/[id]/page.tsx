@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { answeredDateToISOString, formatDateTime } from "@/lib/date-time";
 import { ClipboardCheck, ImagePlus, Loader2, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
@@ -34,6 +35,9 @@ export default function ExamDetailPage() {
     const params = useParams();
     const router = useRouter();
     const { t, language } = useLanguage();
+    const { data: session } = useSession();
+    // 管理员视角不受学生端折叠设置限制
+    const isAdmin = session?.user?.role === "admin";
     const paperId = params.id as string;
     const [paper, setPaper] = useState<ExamPaperDetail | null>(null);
     usePageTitle(t.exam.title, paper?.title);
@@ -325,6 +329,7 @@ export default function ExamDetailPage() {
                     paperMode={paper.mode}
                     groupByType={paper.groupByType}
                     groupByTypeSaving={savingGroupByType}
+                    defaultShowAnswer={isAdmin}
                     questions={paper.questions}
                     draft={draft}
                     onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))}

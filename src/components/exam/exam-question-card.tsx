@@ -52,6 +52,8 @@ interface ExamQuestionCardProps {
     onSaveFigureSource?: (questionId: string, source: FigureSource) => Promise<void>;
     /** 单题保存分值；null 表示清空该题分值 */
     onSaveScore?: (questionId: string, score: number | null) => Promise<void>;
+    /** 答案与解析初始展开（管理员视角不受限） */
+    defaultShowAnswer?: boolean;
 }
 
 export function ExamQuestionCard({
@@ -69,12 +71,13 @@ export function ExamQuestionCard({
     onSaveFigureScale,
     onSaveFigureSource,
     onSaveScore,
+    defaultShowAnswer = false,
 }: ExamQuestionCardProps) {
     const { t } = useLanguage();
     const { timeZone } = useTimeZone();
     const questionNo = useQuestionNo();
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
-    const [showAnswer, setShowAnswer] = useState(false);
+    const [showAnswer, setShowAnswer] = useState(defaultShowAnswer);
     const isEditing = editingResult !== undefined;
     // AI 错误码（如 AI_AUTH_ERROR: ...）映射为界面提示
     const errorText = (() => {
