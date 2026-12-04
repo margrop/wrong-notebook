@@ -26,7 +26,7 @@ test('[E2E-M07] 其他账号备份合并到当前账号并在同邮箱空账号�
             answerText: '答案', analysis: '解析', figureSvg: FIGURE, figureScale: 75, figureAlign: 'right' } } } });
     await scenario.login(page);
     await page.goto('/');
-    const dialog = await openSettings(page, '危险');
+    const dialog = await openSettings(page, '数据与备份');
     const downloadPromise = page.waitForEvent('download');
     await dialog.getByRole('button', { name: '导出数据', exact: true }).click();
     const download = await downloadPromise;
@@ -47,7 +47,7 @@ test('[E2E-M07] 其他账号备份合并到当前账号并在同邮箱空账号�
         await scenario.guardPage(foreign);
         await scenario.login(foreign, true);
         await foreign.goto('/');
-        const settings = await openSettings(foreign, '危险');
+        const settings = await openSettings(foreign, '数据与备份');
         // 新账号可自动初始化默认空本和默认卷别，再导入其他账号的备份。
         expect((await foreign.request.get('/api/notebooks')).ok()).toBeTruthy();
         expect((await foreign.request.get('/api/paper-groups')).ok()).toBeTruthy();
@@ -71,7 +71,7 @@ test('[E2E-M07] 其他账号备份合并到当前账号并在同邮箱空账号�
     await scenario.login(page);
     const receiver = page;
     await receiver.goto('/');
-    const settings = await openSettings(receiver, '危险');
+    const settings = await openSettings(receiver, '数据与备份');
     await settings.locator('input[type="file"]').setInputFiles(file);
     await settings.getByRole('button', { name: '导入数据', exact: true }).click();
     const imported = receiver.waitForResponse((response) => response.url().includes('/api/import') && response.request().method() === 'POST');

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { AlertTriangle, BarChart3, Bot, Info, Languages, Loader2, MessageSquareText, Settings, Shield, User, Wand2 } from "lucide-react";
+import { AlertTriangle, BarChart3, Bot, DatabaseBackup, Info, Languages, Loader2, MessageSquareText, Settings, Shield, User, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -145,6 +145,7 @@ export function SettingsDialog() {
                     <TabsList className="sticky top-0 z-10 flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto bg-card py-1 lg:justify-center">
                         <SettingsTab value="general" icon={<Languages className="h-4 w-4" />} label={t.settings?.tabs?.general || "General"} />
                         <SettingsTab value="account" icon={<User className="h-4 w-4" />} label={t.settings?.tabs?.account || "Account"} />
+                        <SettingsTab value="data" icon={<DatabaseBackup className="h-4 w-4" />} label={t.settings?.tabs?.data || "Data & Backup"} />
                         {isAdmin && (
                             <>
                                 <SettingsTab value="ai" icon={<Bot className="h-4 w-4" />} label={t.settings?.tabs?.ai || "AI Provider"} />
@@ -215,9 +216,12 @@ export function SettingsDialog() {
                         </TabsContent>
                     )}
 
+                    <TabsContent value="data" className="space-y-4 py-4">
+                        <DataBackupSettings isAdmin={isAdmin} userId={userId} userEmail={userEmail} />
+                    </TabsContent>
+
                     <TabsContent value="danger" className="space-y-4 py-4">
                         <div className="space-y-3">
-                            <DataBackupSettings isAdmin={isAdmin} userId={userId} userEmail={userEmail} />
                             <DangerZoneSettings isAdmin={isAdmin} />
                             <DeleteAccountSettings isAdmin={isAdmin} />
                         </div>

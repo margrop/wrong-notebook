@@ -1061,6 +1061,7 @@ export const en = {
             tabs: {
                 general: "General",
                 account: "Account",
+                data: "Data & Backup",
                 ai: "AI Provider",
                 prompts: "Prompts",
                 admin: "User Management",
