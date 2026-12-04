@@ -37,6 +37,28 @@ own() {
     fi
 }
 
+# 迁移、种子脚本及数据目录写操作统一以运行用户执行：
+# root 启动时经 su-exec 降权，避免新建 dev.db-wal/dev.db-shm 等文件属主为 root，
+# 降权后 SQLite 写入报 SQLITE_READONLY；非 root 启动时直接执行。
+as_user() {
+    if [ -n "$RUN_AS" ]; then
+        $RUN_AS "$@"
+    else
+        "$@"
+    fi
+}
+
+# 以运行用户写入数据目录的标记文件（版本号等），避免 root 直接重定向创建文件
+write_marker() {
+    file="$1"
+    value="$2"
+    if [ -n "$RUN_AS" ]; then
+        printf '%s\n' "$value" | $RUN_AS tee "$file" > /dev/null
+    else
+        printf '%s\n' "$value" > "$file"
+    fi
+}
+
 # 未设置 NEXTAUTH_SECRET 时读取或生成密钥文件；NEXTAUTH_SECRET_FILE 供 NAS 套件避免命令行明文传密钥
 SECRET_FILE="${NEXTAUTH_SECRET_FILE:-/app/data/.nextauth_secret}"
 if [ -z "${NEXTAUTH_SECRET:-}" ]; then
@@ -60,9 +82,9 @@ if [ ! -s "$TARGET_DB" ]; then
         # Ensure correct permissions
         own "$TARGET_DB"
         # Mark as seeded since pre-packaged DB includes seed data
-        touch "$SEED_MARKER"
+        as_user touch "$SEED_MARKER"
         # Record initial version
-        echo "$CURRENT_VERSION" > "$VERSION_FILE"
+        write_marker "$VERSION_FILE" "$CURRENT_VERSION"
     else
         echo "[Entrypoint] Source database not found at $SOURCE_DB. Initializing with migrations."
     fi
@@ -80,7 +102,7 @@ fi
 # Run migrations to ensure DB schema is available and up to date.
 echo "[Entrypoint] Running database migrations to sync schema..."
 cd /app
-if ! $PRISMA_BIN migrate deploy --schema=./prisma/schema.prisma; then
+if ! as_user $PRISMA_BIN migrate deploy --schema=./prisma/schema.prisma; then
     echo "[Entrypoint] Database migration failed; refusing to start." >&2
     exit 1
 fi
@@ -91,9 +113,9 @@ if [ "$DB_ALREADY_EXISTS" = "true" ] && [ "${PRESERVE_EXISTING_DATA:-false}" = "
     echo "[Entrypoint] Preserving existing accounts; skipping admin seed."
 else
     echo "[Entrypoint] Restoring admin role for the existing default admin, if any..."
-    node "$SEED_ADMIN_SCRIPT"
+    as_user node "$SEED_ADMIN_SCRIPT"
 fi
-touch "$SEED_MARKER" 2>/dev/null
+as_user touch "$SEED_MARKER" 2>/dev/null
 
 # Check if version changed - rebuild system tags automatically
 if [ "$PREVIOUS_VERSION" != "$CURRENT_VERSION" ]; then
@@ -102,17 +124,17 @@ if [ "$PREVIOUS_VERSION" != "$CURRENT_VERSION" ]; then
         echo "[Entrypoint] Preserving existing system tags and associations."
     else
         echo "[Entrypoint] Rebuilding system tags to sync with new version..."
-        node "$REBUILD_TAGS_SCRIPT"
+        as_user node "$REBUILD_TAGS_SCRIPT"
     fi
     # Update version marker
-    echo "$CURRENT_VERSION" > "$VERSION_FILE"
+    write_marker "$VERSION_FILE" "$CURRENT_VERSION"
 fi
 
 # 旧安装保留标签时也增量补齐语文课程，不重建已有标签或修改题目关联。
-node "$SEED_CHINESE_TAGS_SCRIPT"
+as_user node "$SEED_CHINESE_TAGS_SCRIPT"
 
 # 同样增量补齐大学年级根节点，供大学错题本挂载 AI 生成的标签。
-node "$SEED_UNIVERSITY_GRADES_SCRIPT"
+as_user node "$SEED_UNIVERSITY_GRADES_SCRIPT"
 
 # HTTPS Setup
 # 非 root 运行时默认 8443，compose 将宿主 443 映射到该端口

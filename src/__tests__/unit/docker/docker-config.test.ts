@@ -233,3 +233,67 @@ describe('docker 镜像配置目录与凭据', () => {
         expect(read('doc/HTTPS_SETUP.md')).not.toContain('your_secret_key');
     });
 });
+
+describe('docker-entrypoint 迁移与种子以运行用户执行', () => {
+    // 取出 as_user/write_marker 两个 helper 的实际脚本内容，按真实定义执行
+    const helpers = (): string => {
+        const lines = read('docker-entrypoint.sh').split('\n');
+        const start = lines.findIndex((line) => line.trim() === 'as_user() {');
+        if (start === -1) throw new Error('未找到 as_user');
+        const marker = lines.findIndex((line, index) => index > start && line.trim() === 'write_marker() {');
+        if (marker === -1) throw new Error('未找到 write_marker');
+        const end = lines.findIndex((line, index) => index > marker && line.trim() === '}');
+        if (end === -1) throw new Error('未找到 write_marker 结尾');
+        return lines.slice(start, end + 1).join('\n');
+    };
+
+    async function runHelpers(runAs: string): Promise<{ status: number | null; stdout: string; stderr: string; versionFile: string; touchFile: string }> {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-entrypoint-'));
+        tempDirs.push(dir);
+        const versionFile = path.join(dir, '.app_version');
+        const touchFile = path.join(dir, '.seed_completed');
+        const command = `set -e
+RUN_AS="${runAs}"
+${helpers()}
+as_user touch "${touchFile}"
+write_marker "${versionFile}" "v2026.12.4-1"
+`;
+        const result = await runShell(command, { ...process.env }, 5000);
+        return { ...result, versionFile, touchFile };
+    }
+
+    it('root 启动时经降权前缀执行命令并写入标记', async () => {
+        const result = await runHelpers('env');
+        expect(result.status, result.stderr).toBe(0);
+        expect(fs.existsSync(result.touchFile)).toBe(true);
+        expect(fs.readFileSync(result.versionFile, 'utf8')).toBe('v2026.12.4-1\n');
+    });
+
+    it('非 root 启动时直接执行命令并写入标记', async () => {
+        const result = await runHelpers('');
+        expect(result.status, result.stderr).toBe(0);
+        expect(fs.existsSync(result.touchFile)).toBe(true);
+        expect(fs.readFileSync(result.versionFile, 'utf8')).toBe('v2026.12.4-1\n');
+    });
+
+    it('迁移与种子脚本均经 as_user 执行', () => {
+        const script = read('docker-entrypoint.sh');
+        for (const command of [
+            'as_user $PRISMA_BIN migrate deploy',
+            'as_user node "$SEED_ADMIN_SCRIPT"',
+            'as_user node "$REBUILD_TAGS_SCRIPT"',
+            'as_user node "$SEED_CHINESE_TAGS_SCRIPT"',
+            'as_user node "$SEED_UNIVERSITY_GRADES_SCRIPT"',
+        ]) {
+            expect(script).toContain(command);
+        }
+    });
+
+    it('数据目录标记由 write_marker 写入，不再由 root 直接重定向', () => {
+        const script = read('docker-entrypoint.sh');
+        expect(script).toContain('write_marker "$VERSION_FILE" "$CURRENT_VERSION"');
+        expect(script).not.toContain('echo "$CURRENT_VERSION" > "$VERSION_FILE"');
+        expect(script).not.toMatch(/^\s*touch "\$SEED_MARKER"/m);
+        expect(script).toContain('as_user touch "$SEED_MARKER"');
+    });
+});
