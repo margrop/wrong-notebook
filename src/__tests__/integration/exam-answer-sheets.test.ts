@@ -114,4 +114,27 @@ describe('/api/exams/:id/answer-sheets', () => {
         const missingSheet = await DELETE(new Request('http://localhost/api/exams/p1/answer-sheets', { method: 'DELETE' }), params('p1'));
         expect(missingSheet.status).toBe(400);
     });
+
+    it('请求体超过 25MB 或单页切图超过 100 张时返回 400', async () => {
+        const oversized = new Request('http://localhost/api/exams/p1/answer-sheets', {
+            method: 'POST',
+            body: '{}',
+            headers: { 'Content-Type': 'application/json', 'Content-Length': String(26 * 1024 * 1024) },
+        });
+        const oversizedPost = await POST(oversized, params('p1'));
+        expect(oversizedPost.status).toBe(400);
+        expect(mocks.tx.examAnswerSheet.create).not.toHaveBeenCalled();
+
+        const oversizedPatch = await PATCH(new Request('http://localhost/api/exams/p1/answer-sheets', {
+            method: 'PATCH',
+            body: '{}',
+            headers: { 'Content-Type': 'application/json', 'Content-Length': String(26 * 1024 * 1024) },
+        }), params('p1'));
+        expect(oversizedPatch.status).toBe(400);
+
+        const crops = Array.from({ length: 101 }, () => ({ questionId: 'q1', image: cropImage, source: 'qr' }));
+        const tooMany = await POST(json('http://localhost/api/exams/p1/answer-sheets', 'POST', { ...sheetBody, crops }), params('p1'));
+        expect(tooMany.status).toBe(400);
+        expect(mocks.tx.examAnswerSheet.create).not.toHaveBeenCalled();
+    });
 });

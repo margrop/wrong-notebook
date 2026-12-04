@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { notFound, validationError, internalError } from "@/lib/api-errors";
+import { notFound, validationError, internalError, badRequest } from "@/lib/api-errors";
+import { readJsonBody, RequestBodyTooLargeError } from "@/lib/request-body";
 import { createLogger } from "@/lib/logger";
 import { MAX_QR_MODULE_COUNT, MIN_QR_MODULE_COUNT, serializeQrAnchors } from "@/lib/exam/exam-answer-crop";
 import { withUser } from "@/lib/api-handler";
@@ -12,8 +13,11 @@ const logger = createLogger('api:exams:answer-sheets');
 /** 整页照片压缩后的 JPEG data URI；上限保证一次上传与试卷详情响应体积可控 */
 const MAX_SHEET_IMAGE_CHARS = 6_000_000;
 const MAX_CROP_IMAGE_CHARS = 1_500_000;
+/** 原始 JSON 体积上限：在解析前拒绝超大载荷，避免 500 张切图累积到数百 MB */
+const MAX_ANSWER_SHEET_BODY_BYTES = 25 * 1024 * 1024;
 const MAX_SHEETS_PER_PAPER = 200;
-const MAX_CROPS_PER_SHEET = 500;
+/** 单页切图数量与单卷题数（MAX_EXAM_QUESTIONS=50）匹配，避免单请求无限膨胀 */
+const MAX_CROPS_PER_SHEET = 100;
 const MAX_ANCHORS_PER_SHEET = 500;
 const MAX_PHOTO_SIDE = 10_000;
 
@@ -98,7 +102,14 @@ export const POST = withUser(async (
 ) => {
     const { id } = await params;
     try {
-        const parsed = createSheetSchema.safeParse(await req.json());
+        let rawBody: unknown;
+        try {
+            rawBody = await readJsonBody(req, MAX_ANSWER_SHEET_BODY_BYTES);
+        } catch (error) {
+            if (error instanceof RequestBodyTooLargeError) return badRequest("ANSWER_SHEET_BODY_TOO_LARGE");
+            throw error;
+        }
+        const parsed = createSheetSchema.safeParse(rawBody);
         if (!parsed.success) {
             return validationError("Invalid exam answer sheet", parsed.error.issues);
         }
@@ -147,7 +158,14 @@ export const PATCH = withUser(async (
 ) => {
     const { id } = await params;
     try {
-        const parsed = updateCropsSchema.safeParse(await req.json());
+        let rawBody: unknown;
+        try {
+            rawBody = await readJsonBody(req, MAX_ANSWER_SHEET_BODY_BYTES);
+        } catch (error) {
+            if (error instanceof RequestBodyTooLargeError) return badRequest("ANSWER_SHEET_BODY_TOO_LARGE");
+            throw error;
+        }
+        const parsed = updateCropsSchema.safeParse(rawBody);
         if (!parsed.success) {
             return validationError("Invalid exam answer sheet update", parsed.error.issues);
         }

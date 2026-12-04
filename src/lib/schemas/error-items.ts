@@ -4,17 +4,34 @@ import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { MAX_SUB_QUESTIONS, SubQuestionSchema } from "@/lib/question/sub-questions";
 import { MAX_GEOGEBRA_COMMANDS_LENGTH } from "@/lib/question/input-limits";
 
+/** 单题标签数量与单个标签长度上限（与批量更新一致） */
+export const MAX_ERROR_ITEM_TAGS = 50;
+export const MAX_ERROR_ITEM_TAG_LENGTH = 200;
+/** 字符串形式的标签 JSON 原始长度上限，避免超大载荷进入解析 */
+export const MAX_ERROR_ITEM_TAGS_JSON_LENGTH = 12_000;
+/** 题目正文与答案长度上限（与入库校验一致） */
+export const MAX_ERROR_ITEM_TEXT_LENGTH = 20_000;
+export const MAX_ERROR_ITEM_ANALYSIS_LENGTH = 50_000;
+
+/** 标签名列表：数组形式与字符串 JSON 解析后共用同一上限 */
+export const errorItemTagListSchema = z.array(
+    z.string().trim().min(1).max(MAX_ERROR_ITEM_TAG_LENGTH),
+).max(MAX_ERROR_ITEM_TAGS);
+
 /** PUT /api/error-items/:id 请求体（所有字段可选，前端按需发送） */
 export const updateErrorItemSchema = z.object({
-    knowledgePoints: z.union([z.array(z.string()), z.string()]).nullable().optional(),
+    knowledgePoints: z.union([
+        errorItemTagListSchema,
+        z.string().max(MAX_ERROR_ITEM_TAGS_JSON_LENGTH),
+    ]).nullable().optional(),
     gradeSemester: z.string().nullable().optional(),
     paperLevel: z.string().nullable().optional(),
-    questionText: z.string().optional(),
-    answerText: z.string().optional(),
-    analysis: z.string().optional(),
+    questionText: z.string().max(MAX_ERROR_ITEM_TEXT_LENGTH).optional(),
+    answerText: z.string().max(MAX_ERROR_ITEM_TEXT_LENGTH).optional(),
+    analysis: z.string().max(MAX_ERROR_ITEM_ANALYSIS_LENGTH).optional(),
     subjectId: z.string().optional(),
-    wrongAnswerText: z.string().nullable().optional(),
-    mistakeAnalysis: z.string().nullable().optional(),
+    wrongAnswerText: z.string().max(MAX_ERROR_ITEM_TEXT_LENGTH).nullable().optional(),
+    mistakeAnalysis: z.string().max(MAX_ERROR_ITEM_ANALYSIS_LENGTH).nullable().optional(),
     mistakeStatus: z.string().nullable().optional(),
     geogebraCommands: z.string().max(MAX_GEOGEBRA_COMMANDS_LENGTH).nullable().optional(),
     difficultyStars: z.number().int().min(1).max(5).nullable().optional(),
