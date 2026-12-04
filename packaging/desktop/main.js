@@ -7,12 +7,13 @@
  *   - 全新安装还没有管理员时，直接打开一次性初始化链接设置管理员账号
  *   - 外部链接用系统浏览器打开；退出时结束服务进程
  */
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
+const { cleanServerEnv, isAllowedPermission } = require('./runtime-policy');
 
 const PREFERRED_PORT = 39300;
 const HOST = '127.0.0.1';
@@ -71,7 +72,12 @@ async function startServer() {
         '--data-dir', dataDir,
     ], {
         cwd: serverRoot,
-        env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', NEXTAUTH_URL: baseUrl, WN_PLATFORM: 'desktop' },
+        env: {
+            ...cleanServerEnv(process.env),
+            ELECTRON_RUN_AS_NODE: '1',
+            NEXTAUTH_URL: baseUrl,
+            WN_PLATFORM: 'desktop',
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
     });
@@ -124,6 +130,58 @@ font-family:system-ui,sans-serif;color:#555;background:#fafafa}
 @media(prefers-color-scheme:dark){body{background:#1f1f1f;color:#ccc}}</style>
 <p>小马AI错题本正在启动，首次运行需要初始化数据库，请稍候…</p>`;
 
+/**
+ * 主窗口与站内新窗口共用的导航处理：外链交给系统浏览器，右键菜单提供复制/粘贴/打开链接。
+ * 站内子窗口同样注册，避免打印预览等窗口直接导航到外网。
+ */
+function attachNavigationHandlers(contents) {
+    contents.setWindowOpenHandler(({ url }) => {
+        if (isSameOrigin(url, baseUrl)) {
+            return {
+                action: 'allow',
+                overrideBrowserWindowOptions: {
+                    autoHideMenuBar: true,
+                    webPreferences: { contextIsolation: true, sandbox: true },
+                },
+            };
+        }
+        if (isSafeExternalUrl(url)) shell.openExternal(url);
+        return { action: 'deny' };
+    });
+    contents.on('will-navigate', (event, url) => {
+        // data: 只用于服务就绪前的加载过渡页；启动地址确定后不再放行
+        if (isSameOrigin(url, baseUrl) || (!baseUrl && url.startsWith('data:'))) return;
+        event.preventDefault();
+        if (isSafeExternalUrl(url)) shell.openExternal(url);
+    });
+    contents.on('did-create-window', (child) => {
+        if (child && child.webContents) attachNavigationHandlers(child.webContents);
+    });
+    contents.on('context-menu', (event, params) => {
+        const template = [];
+        if (params.selectionText) template.push({ role: 'copy', label: '复制' });
+        if (params.isEditable) {
+            template.push({ role: 'cut', label: '剪切' }, { role: 'paste', label: '粘贴' });
+        }
+        template.push({ role: 'selectAll', label: '全选' });
+        if (params.linkURL && isSafeExternalUrl(params.linkURL)) {
+            template.push({ type: 'separator' }, {
+                label: '在浏览器中打开',
+                click: () => shell.openExternal(params.linkURL),
+            });
+        }
+        Menu.buildFromTemplate(template).popup({ window: BrowserWindow.fromWebContents(contents) || undefined });
+    });
+}
+
+/** 渲染进程默认自动批准所有权限请求；这里只放行同源页面的剪贴板与音视频 */
+function configureSession() {
+    session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
+        const url = (details && details.requestingUrl) || (contents && contents.getURL()) || '';
+        callback(isAllowedPermission(url, baseUrl, permission));
+    });
+}
+
 function createWindow() {
     win = new BrowserWindow({
         width: 1280,
@@ -138,18 +196,7 @@ function createWindow() {
     });
     win.once('ready-to-show', () => win.show());
     win.on('closed', () => { win = null; });
-    // 站内链接留在窗口内，其他 http/https 链接交给系统浏览器；其余协议（file、smb、javascript 等）静默拦截
-    win.webContents.setWindowOpenHandler(({ url }) => {
-        if (isSameOrigin(url, baseUrl)) return { action: 'allow' };
-        if (isSafeExternalUrl(url)) shell.openExternal(url);
-        return { action: 'deny' };
-    });
-    win.webContents.on('will-navigate', (event, url) => {
-        // data: 只用于服务就绪前的加载过渡页；启动地址确定后不再放行
-        if (isSameOrigin(url, baseUrl) || (!baseUrl && url.startsWith('data:'))) return;
-        event.preventDefault();
-        if (isSafeExternalUrl(url)) shell.openExternal(url);
-    });
+    attachNavigationHandlers(win.webContents);
     if (baseUrl) win.loadURL(baseUrl);
     else win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(LOADING_HTML)}`);
 }
@@ -157,6 +204,7 @@ function createWindow() {
 async function boot() {
     // macOS 保留默认菜单以支持复制粘贴等快捷键；其他平台隐藏菜单栏
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
+    configureSession();
     createWindow();
     try {
         await startServer();
