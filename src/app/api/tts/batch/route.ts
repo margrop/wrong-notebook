@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { badRequest } from "@/lib/api-errors";
+import { badRequest, taskAlreadyRunning, tooManyRequests } from "@/lib/api-errors";
 import { describeQuestion, findRunningTask, reserveBackgroundTask, runReservedTask, trackBackgroundTask } from "@/lib/background-tasks";
-import { taskAlreadyRunning } from "@/lib/api-errors";
+import { errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 import { getCachedSpeech, getTtsMode, synthesizeSpeech } from "@/lib/tts/speech-cache";
 import type { SpeechResult } from "@/lib/tts/speech-cache";
+import { ttsSynthesisUserLimiter } from "@/lib/rate-limit";
 import { speechErrorResponse, speechLanguageSchema, speechTextsSchema } from "@/lib/tts/request";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { withUser } from "@/lib/api-handler";
@@ -22,11 +23,14 @@ const bodySchema = z.object({
     errorItemId: z.string().max(100).optional(),
 });
 
-/** 后台任务显示的题目说明和跳转页面；不是本人的错题时不显示 */
+/** 后台任务显示的题目说明和跳转页面；当前用户可读（自有或共享错题本）时显示 */
 async function taskTarget(errorItemId: string | undefined, userId: string) {
     if (!errorItemId) return {};
-    const item = await prisma.errorItem.findUnique({ where: { id: errorItemId }, select: { userId: true, shortId: true, questionText: true } });
-    if (!item || item.userId !== userId) return {};
+    const item = await prisma.errorItem.findUnique({
+        where: { id: errorItemId },
+        select: { ...errorItemAccessSelect(userId), shortId: true, questionText: true },
+    });
+    if (!item || !resolveErrorItemRole(userId, item)) return {};
     return { subject: describeQuestion(item), link: `/error-items/${errorItemId}` };
 }
 
@@ -50,6 +54,12 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
         if (!regenerate && cached.every((item) => item)) {
             return NextResponse.json({ items: cached });
         }
+
+        // 只为真正触发外部合成的段落计数，缓存命中的段落不占用频控
+        const synthesisCount = regenerate ? texts.length : cached.filter((item) => !item).length;
+        const retryAfter = ttsSynthesisUserLimiter.retryAfter(user.id);
+        if (retryAfter > 0) return tooManyRequests(retryAfter);
+        for (let index = 0; index < synthesisCount; index++) ttsSynthesisUserLimiter.hit(user.id);
 
         // 无 errorItemId 时无法稳定标识对象，保留原 trackBackgroundTask 行为（不按 target 防重复）
         if (!errorItemId) {
