@@ -107,6 +107,37 @@ export function parseAnswerGrading(text: string): { correct: boolean; reason: st
     return AnswerGradingSchema.parse(extractJsonObject(text));
 }
 
+export const ExamGradingVerdictSchema = z.enum(['correct', 'partial', 'wrong']);
+
+/** 单小问判定结果；score 为 0~100 的百分比 */
+export const ExamSubQuestionGradingSchema = z.object({
+    index: z.coerce.number().int().min(1),
+    verdict: ExamGradingVerdictSchema,
+    score: z.coerce.number().min(0).max(100),
+    comment: z.string().trim().min(1).max(500),
+});
+
+/** 试卷逐题批改的结构化结果；AI 未给出 subResults 时按无小问处理 */
+export const ExamAnswerGradingSchema = z.object({
+    verdict: ExamGradingVerdictSchema,
+    score: z.coerce.number().min(0).max(100),
+    comment: z.string().trim().min(1).max(500),
+    subResults: z.array(ExamSubQuestionGradingSchema).default([]),
+});
+
+/**
+ * 解析 AI 试卷批改回复，得分取整并限制在 0~100
+ */
+export function parseExamAnswerGrading(text: string): { verdict: 'correct' | 'partial' | 'wrong'; score: number; comment: string; subResults: Array<{ index: number; verdict: 'correct' | 'partial' | 'wrong'; score: number; comment: string }> } {
+    const parsed = ExamAnswerGradingSchema.parse(extractJsonObject(text));
+    return {
+        verdict: parsed.verdict,
+        score: Math.round(parsed.score),
+        comment: parsed.comment,
+        subResults: parsed.subResults.map((part) => ({ ...part, score: Math.round(part.score) })),
+    };
+}
+
 /**
  * 解析 AI 掌握概率评估回复，返回 0~1 的概率
  */

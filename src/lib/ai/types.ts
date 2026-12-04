@@ -84,6 +84,52 @@ export interface AnswerGradingResult {
     reason: string;
 }
 
+/** 试卷逐题批改的判定结果 */
+export type ExamGradingVerdict = 'correct' | 'partial' | 'wrong';
+
+/** 多小问题目中的一个小问，index 从 1 开始 */
+export interface ExamSubQuestionGradingInput {
+    index: number;
+    questionText: string;
+    answerText: string;
+    /** 学生在该小问上的作答文字（未 OCR 时为空，由作答图判定） */
+    studentAnswerText?: string | null;
+}
+
+/** 试卷逐题批改输入：作答图或文字至少提供一项 */
+export interface ExamAnswerGradingInput {
+    questionText: string;
+    answerText: string;
+    analysis?: string | null;
+    /** 题型名称（选择题/填空题/解答题等）；为空时按通用规则判定 */
+    questionType?: string | null;
+    /** 切出的作答区域图片（base64，不含 data URI 前缀） */
+    imageBase64?: string | null;
+    mimeType?: string;
+    /** 已 OCR 或人工录入的作答文字 */
+    studentAnswerText?: string | null;
+    /** 多小问逐问作答；为空时按整题判定 */
+    subQuestions?: readonly ExamSubQuestionGradingInput[] | null;
+    language?: 'zh' | 'en';
+}
+
+export interface ExamSubQuestionGradingResult {
+    index: number;
+    verdict: ExamGradingVerdict;
+    /** 该小问得分百分比 0~100 */
+    score: number;
+    comment: string;
+}
+
+export interface ExamAnswerGradingResult {
+    verdict: ExamGradingVerdict;
+    /** 整题得分百分比 0~100（多小问时为各问综合） */
+    score: number;
+    comment: string;
+    /** 多小问逐问结果；单小问或整题判定时为空数组 */
+    subResults: ExamSubQuestionGradingResult[];
+}
+
 export interface MasteryEvaluationResult {
     probability: number; // 0~1
     reason: string;
@@ -138,6 +184,8 @@ export interface AIService {
     evaluateMastery(input: MasteryEvaluationInput): Promise<MasteryEvaluationResult>;
     /** 对照标准答案判定学生答案是否正确 */
     gradeAnswer(input: AnswerGradingInput): Promise<AnswerGradingResult>;
+    /** 试卷逐题批改：按作答图/文字给出 correct/partial/wrong、得分建议与评语，多小问逐问判定 */
+    gradeExamAnswer(input: ExamAnswerGradingInput): Promise<ExamAnswerGradingResult>;
     /** 从标签库中选知识点，并评定难度星级 */
     suggestKnowledgeTags(input: TagSuggestionInput): Promise<TagSuggestionResult>;
     /** 把多题文字（按行号）或一张多题图片分成独立的题目；图片分题必须把图片随请求发给模型 */

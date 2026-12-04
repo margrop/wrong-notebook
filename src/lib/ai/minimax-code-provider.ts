@@ -90,6 +90,10 @@ export class MiniMaxCodeProvider implements AIService {
         return this.run((p) => p.gradeAnswer(...args));
     }
 
+    gradeExamAnswer(...args: Parameters<AIService['gradeExamAnswer']>) {
+        return this.run((p) => p.gradeExamAnswer(...args));
+    }
+
     suggestKnowledgeTags(...args: Parameters<AIService['suggestKnowledgeTags']>) {
         return this.run((p) => p.suggestKnowledgeTags(...args));
     }

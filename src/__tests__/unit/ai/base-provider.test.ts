@@ -1,7 +1,7 @@
 /**
  * BaseAIProvider 单元测试
  *
- * 用最小测试子类验证：14 个业务方法调用 complete 时传入的 task/system/user/image 正确；
+ * 用最小测试子类验证：15 个业务方法调用 complete 时传入的 task/system/user/image 正确；
  * 空响应抛错；异常经 handleError 后抛出。
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -254,6 +254,37 @@ describe('BaseAIProvider', () => {
         it('task 为 grading', async () => {
             await provider.gradeAnswer({ questionText: 'q', answerText: 'a', userAnswer: 'b' });
             expect(provider.completeText).toHaveBeenCalledWith(expect.objectContaining({ task: 'grading' }));
+        });
+    });
+
+    describe('gradeExamAnswer', () => {
+        it('复用 grading 任务并随作答图发送图片，返回结构化判定', async () => {
+            provider.completeText.mockResolvedValueOnce('{"verdict":"partial","score":70,"comment":"过程有缺","subResults":[]}');
+            const result = await provider.gradeExamAnswer({ questionText: 'q', answerText: 'a', imageBase64: 'QUJD', mimeType: 'image/jpeg' });
+            expect(provider.completeText).toHaveBeenCalledWith(expect.objectContaining({
+                task: 'grading', system: expect.any(String), user: expect.any(String),
+                image: { base64: 'QUJD', mimeType: 'image/jpeg' },
+            }));
+            expect(result).toEqual({ verdict: 'partial', score: 70, comment: '过程有缺', subResults: [] });
+        });
+
+        it('只有文字作答时不附带图片，小问进入数据消息', async () => {
+            provider.completeText.mockResolvedValueOnce('{"verdict":"correct","score":100,"comment":"全对","subResults":[{"index":1,"verdict":"correct","score":100,"comment":"第一问正确"}]}');
+            const result = await provider.gradeExamAnswer({
+                questionText: 'q', answerText: 'a', studentAnswerText: '学生答案',
+                subQuestions: [{ index: 1, questionText: '小问', answerText: '1', studentAnswerText: '1' }],
+            });
+            const request = provider.completeText.mock.calls[0][0];
+            expect(request.image).toBeUndefined();
+            expect(JSON.parse(request.user).data.studentAnswerText).toBe('学生答案');
+            expect(result.subResults).toHaveLength(1);
+        });
+
+        it('返回格式错误或空响应时抛错', async () => {
+            provider.completeText.mockResolvedValueOnce('{"verdict":"unknown","score":50,"comment":"x"}');
+            await expect(provider.gradeExamAnswer({ questionText: 'q', answerText: 'a' })).rejects.toThrow();
+            provider.completeText.mockResolvedValueOnce('');
+            await expect(provider.gradeExamAnswer({ questionText: 'q', answerText: 'a' })).rejects.toThrow();
         });
     });
 
