@@ -47,6 +47,8 @@ interface ErrorListContentProps {
     tagSet?: string;
     /** 只读共享错题本：隐藏多选与批量操作入口 */
     readOnly?: boolean;
+    /** 仅所有者或管理员可批量删除 */
+    canDelete?: boolean;
     /** 首次进入时的初始筛选（由外层从 URL 解析后传入），之后改筛选不回写 */
     initialMastery?: MasteryStatus;
     initialTag?: string;
@@ -62,7 +64,7 @@ function toUiQuestionTypes(values: ErrorListFilters["questionTypes"]): string[] 
     return values.map((value) => value === "none" ? NO_QUESTION_TYPE : value);
 }
 
-export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', readOnly = false, initialMastery, initialTag }: ErrorListContentProps) {
+export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', readOnly = false, canDelete = true, initialMastery, initialTag }: ErrorListContentProps) {
     const { t } = useLanguage();
     const router = useRouter();
     const pathname = usePathname() || (subjectId ? `/notebooks/${subjectId}` : "/notebooks");
@@ -559,6 +561,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
                     selectedIds={[...selectedIds]}
                     deleting={deleteRunner.state.running}
                     onCancel={toggleSelectMode}
+                    canDelete={canDelete}
                     onDelete={handleBatchDelete}
                     onMoved={handleBatchMoved}
                     onEdited={handleBatchEdited}

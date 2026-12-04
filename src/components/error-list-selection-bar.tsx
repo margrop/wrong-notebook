@@ -16,6 +16,8 @@ interface ErrorListSelectionBarProps {
     selectedIds: string[];
     deleting: boolean;
     onCancel: () => void;
+    /** 仅所有者或管理员可批量删除 */
+    canDelete: boolean;
     onDelete: () => void;
     /** 批量移动成功后由列表退出多选模式并刷新 */
     onMoved: () => void;
@@ -33,6 +35,7 @@ export function ErrorListSelectionBar({
     selectedIds,
     deleting,
     onCancel,
+    canDelete,
     onDelete,
     onMoved,
     onEdited,
@@ -88,9 +91,11 @@ export function ErrorListSelectionBar({
                         {t.notebook.batchEdit}
                     </Button>
                     <Button variant="outline" onClick={onCancel} disabled={deleting}><X className="mr-2 h-4 w-4" />{t.notebook.cancelSelect}</Button>
-                    <Button variant="destructive" onClick={onDelete} disabled={selectedIds.length === 0 || deleting}>
-                        <Trash2 className="mr-2 h-4 w-4" />{t.notebook.deleteSelected}
-                    </Button>
+                    {canDelete && (
+                        <Button variant="destructive" onClick={onDelete} disabled={selectedIds.length === 0 || deleting}>
+                            <Trash2 className="mr-2 h-4 w-4" />{t.notebook.deleteSelected}
+                        </Button>
+                    )}
                 </div>
 
                 {/* 手机端只保留高频图标操作，导出/移动/批量编辑收进「更多」，避免多行悬浮栏遮住列表 */}
@@ -154,17 +159,19 @@ export function ErrorListSelectionBar({
                     >
                         <X className="h-4 w-4" />
                     </Button>
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        className="h-9 w-9 p-0"
-                        onClick={onDelete}
-                        disabled={selectedIds.length === 0 || deleting}
-                        aria-label={t.notebook.deleteSelected}
-                        title={t.notebook.deleteSelected}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {canDelete && (
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            className="h-9 w-9 p-0"
+                            onClick={onDelete}
+                            disabled={selectedIds.length === 0 || deleting}
+                            aria-label={t.notebook.deleteSelected}
+                            title={t.notebook.deleteSelected}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             </div>
 

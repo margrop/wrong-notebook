@@ -145,7 +145,7 @@ export default function NotebookDetailPage() {
                                 </span>
                                 {shareCount > 0 && <span className="sm:hidden">{shareCount}</span>}
                             </Button>
-                            {isOwner && isAdmin && (
+                            {(isOwner || isAdmin) && (
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -179,6 +179,7 @@ export default function NotebookDetailPage() {
                     subjectName={notebook.name}
                     tagSet={notebook.tagSet || 'default'}
                     readOnly={role === "read"}
+                    canDelete={isOwner || isAdmin}
                 />
 
                 {isOwner && (
