@@ -57,6 +57,8 @@ if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, `E2E_REPORT_D
 
 let exitCode = 1;
 let built = false;
+const sharedCache = join(root, '.next/e2e-cache');
+const buildCache = join(root, '.next/cache');
 try {
     // 仅复制应用源码与依赖，不带入本机配置、环境文件、数据库或 Git 历史。
     const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
@@ -75,8 +77,6 @@ try {
     await run(process.execPath, [join(app, 'scripts/prepare-e2e.js')], { env: environment });
     // 从生产构建启动应用，测试专用支持代码不进入生产源码。
     // 优先使用历史 E2E 缓存，否则回退复用 CI 构建阶段恢复的 .next/cache。
-    const sharedCache = join(root, '.next/e2e-cache');
-    const buildCache = join(root, '.next/cache');
     const sourceCache = existsSync(sharedCache) ? sharedCache : (existsSync(buildCache) ? buildCache : null);
     if (process.env.CI && sourceCache) {
         mkdirSync(join(app, '.next'), { recursive: true });
