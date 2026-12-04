@@ -234,6 +234,12 @@ describe('BaseAIProvider', () => {
             await provider.analyzeForGeogebra('题目', '答案', '解析');
             expect(provider.completeText).toHaveBeenCalledWith(expect.objectContaining({ task: 'geogebra' }));
         });
+
+        it('剥离思考块后只解析正文 JSON', async () => {
+            provider.completeText.mockResolvedValueOnce('<thinking>{"suitable":false,"commands":["误提取"]}</thinking>{"suitable":true,"commands":["a=1"],"description":"描述"}');
+            const result = await provider.analyzeForGeogebra('题目', '答案', '解析');
+            expect(result).toEqual({ suitable: true, commands: ['a=1'], description: '描述' });
+        });
     });
 
     describe('evaluateMastery', () => {

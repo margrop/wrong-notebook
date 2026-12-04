@@ -65,6 +65,11 @@ describe('LaTeX 修复提示词与解析', () => {
         expect(parseLatexFix('<answer_text>\n$\\frac{1}{2}$\n</answer_text><analysis>  </analysis>', input)).toEqual({ answerText: '$\\frac{1}{2}$' });
     });
 
+    it('剥离思考块中的伪标签，只取正文', () => {
+        expect(parseLatexFix('<thinking><answer_text>伪修复</answer_text></thinking><answer_text>$\\frac{1}{2}$</answer_text>', input))
+            .toEqual({ answerText: '$\\frac{1}{2}$' });
+    });
+
     it('规范中的反斜杠命令保持原样，重新解题提示词要求完整解答并包含规范', () => {
         expect(LATEX_RULES).toContain('\\frac');
         expect(LATEX_RULES).toContain('\\begin{cases}');

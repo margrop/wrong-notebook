@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { sanitizeFigureSvg } from '../figure-svg';
+import { extractJsonObject } from './json';
 import { parseRecognizedGrade } from '@/lib/question/question-grade';
 import { normalizeQuestionType } from '@/lib/question/question-type';
 import { MAX_SUB_QUESTIONS, SubQuestionSchema } from '@/lib/question/sub-questions';
@@ -64,30 +65,6 @@ export const MasteryEvaluationSchema = z.object({
     probability: z.coerce.number().min(0).max(100),
     reason: z.string().trim().min(1).max(500),
 });
-
-/**
- * 过滤推理模型在回复文本中输出的 <think> / <thinking> 思考过程块
- */
-export function stripThinkingTags(text: string): string {
-    return text.replace(/<(think|thinking)\b[^>]*>[\s\S]*?<\/\1>/gi, '').trim();
-}
-
-/**
- * 从 AI 文本回复中提取 JSON 对象（兼容 markdown 代码块和前后多余文本）
- */
-export function extractJsonObject(text: string): unknown {
-    let jsonStr = stripThinkingTags(text);
-    const blockMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (blockMatch) {
-        jsonStr = blockMatch[1].trim();
-    }
-    const start = jsonStr.indexOf('{');
-    const end = jsonStr.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-        jsonStr = jsonStr.substring(start, end + 1);
-    }
-    return JSON.parse(jsonStr);
-}
 
 /** 识别失败保留空年级，格式错误仍按 AI 返回异常处理。 */
 export function parseGradeRecognition(text: string): string | null {

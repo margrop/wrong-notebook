@@ -8,7 +8,7 @@
  * - JSON 被截断时只保留完整的题目并提示，没有任何有效题目时视为返回异常。
  */
 import { z } from 'zod';
-import { stripThinkingTags } from './schema';
+import { extractJsonObject, stripThinkingTags } from './json';
 import { joinLines, MAX_SPLIT_QUESTIONS, stripDottedQuestionNumber, stripQuestionNumber } from '../question-split/text';
 import type { DraftItemFlag, DraftRegion, DraftWarning } from '../question-split/draft';
 import { MAX_ITEM_REGIONS, MIN_REGION_SIZE } from '../question-split/draft';
@@ -122,18 +122,12 @@ function salvageQuestions(text: string): unknown[] {
 
 /** 解析模型回复中的 JSON；被截断时尽量取回完整的题目 */
 function readJson(text: string): { value: z.infer<typeof rawResult>; truncated: boolean } {
-    let body = stripThinkingTags(text);
-    const block = body.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (block) body = block[1];
-    const start = body.indexOf('{');
-    const end = body.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-        try {
-            const parsed = rawResult.safeParse(JSON.parse(body.slice(start, end + 1)));
-            if (parsed.success) return { value: parsed.data, truncated: false };
-        } catch {
-            // 继续尝试取回截断的内容
-        }
+    const body = stripThinkingTags(text);
+    try {
+        const parsed = rawResult.safeParse(extractJsonObject(body));
+        if (parsed.success) return { value: parsed.data, truncated: false };
+    } catch {
+        // 继续尝试取回截断的内容
     }
     const salvaged = salvageQuestions(body);
     if (salvaged.length === 0) throw new Error('AI_RESPONSE_ERROR: invalid question split output');

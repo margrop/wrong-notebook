@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseJsonValue } from "@/lib/ai/json";
 
 /** 单题最多拆分的小问数；超出时只保留前 10 问，与圈码编号一致 */
 export const MAX_SUB_QUESTIONS = 10;
@@ -100,7 +101,7 @@ export function splitSubQuestions(questionText: string | null | undefined, answe
 export function parseSubQuestions(raw: string | null | undefined): SubQuestion[] {
     if (!raw) return [];
     try {
-        return normalizeSubQuestions(JSON.parse(raw));
+        return normalizeSubQuestions(parseJsonValue(raw));
     } catch {
         return [];
     }

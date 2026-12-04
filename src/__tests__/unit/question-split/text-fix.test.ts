@@ -99,4 +99,8 @@ describe('修正文字的请求与回复', () => {
     it('回复无法解析时报格式错误', () => {
         expect(() => parseTextFix('不是 JSON', [{ id: 'q1', text: 'a' }])).toThrow('AI_RESPONSE_ERROR');
     });
+    it('修复单反斜杠 LaTeX 后解析修正文本', () => {
+        const reply = '```json\n{"questions":[{"id":"q1","text":"\\frac{1}{2} 化简"}]}\n```';
+        expect(parseTextFix(reply, [{ id: 'q1', text: 'a' }])).toEqual([{ id: 'q1', text: '\\frac{1}{2} 化简', uncertain: [] }]);
+    });
 });

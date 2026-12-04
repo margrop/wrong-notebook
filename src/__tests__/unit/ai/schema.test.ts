@@ -4,7 +4,8 @@
  * 测试 Zod 验证 schema，特别是新增的错因分析字段
  */
 import { describe, it, expect } from 'vitest';
-import { ParsedQuestionSchema, safeParseParsedQuestion, parseMasteryEvaluation, parseExamAnswerGrading, extractJsonObject, normalizeSubject, parseTagSuggestion, parseDifficultyStars, parseQuestionType, stripThinkingTags } from '@/lib/ai/schema';
+import { ParsedQuestionSchema, safeParseParsedQuestion, parseMasteryEvaluation, parseExamAnswerGrading, normalizeSubject, parseTagSuggestion, parseDifficultyStars, parseQuestionType } from '@/lib/ai/schema';
+import { extractJsonObject, stripThinkingTags } from '@/lib/ai/json';
 
 describe('ParsedQuestionSchema 验证', () => {
     const validBaseQuestion = {
@@ -146,6 +147,27 @@ describe('ParsedQuestionSchema 验证', () => {
             });
             expect(result.success).toBe(false);
         });
+    });
+});
+
+describe('JSON 提取的 LaTeX 与代码块容错', () => {
+    it('修复单反斜杠 LaTeX，保留公式正文', () => {
+        const raw = '{"questionText":"求 \\frac{1}{2}","answerText":"\\sqrt{2}","analysis":"\\theta \\alpha \\begin{aligned}","comment":"\\neq \\cdot \\left \\times"}';
+        expect(extractJsonObject(raw)).toEqual({
+            questionText: '求 \\frac{1}{2}',
+            answerText: '\\sqrt{2}',
+            analysis: '\\theta \\alpha \\begin{aligned}',
+            comment: '\\neq \\cdot \\left \\times',
+        });
+    });
+
+    it('保留合法 JSON 的换行转义', () => {
+        expect(extractJsonObject('{"text":"第一行\\n第二行"}')).toEqual({ text: '第一行\n第二行' });
+    });
+
+    it('字段内嵌代码块时按最外层花括号解析，不被内层围栏截断', () => {
+        const raw = '```json\n{"questionText":"示例：\\n```js\\nconst a = 1\\n```","answerText":"A"}\n```';
+        expect(extractJsonObject(raw)).toEqual({ questionText: '示例：\n```js\nconst a = 1\n```', answerText: 'A' });
     });
 });
 
