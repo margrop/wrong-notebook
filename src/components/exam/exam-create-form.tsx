@@ -299,7 +299,7 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                                     id="exam-difficulty"
                                     value={difficulty}
                                     onChange={(e) => updatePreferences({ difficulty: e.target.value as ExamFormDifficulty })}
-                                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                                    className="h-9 w-full rounded-md border bg-background px-3 text-base md:text-sm"
                                 >
                                     {DIFFICULTIES.map((value) => (
                                         <option key={value} value={value}>{difficultyLabels[value]}</option>

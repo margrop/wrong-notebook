@@ -168,7 +168,7 @@ export function BankImportPanel({ notebooks, onImported }: BankImportPanelProps)
                                 <select
                                     value={notebookId}
                                     onChange={(event) => setNotebookId(event.target.value)}
-                                    className="w-full rounded-md border border-border bg-background px-3 py-2"
+                                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm"
                                 >
                                     {notebooks.map((notebook) => (
                                         <option key={notebook.id} value={notebook.id}>{notebook.name}</option>

@@ -129,7 +129,7 @@ export function NotebookMembersCard({ notebook, onChanged, onLeft }: NotebookMem
                                 id="share-role"
                                 value={role}
                                 onChange={(event) => setRole(event.target.value as "read" | "edit")}
-                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-base md:text-sm"
                                 disabled={inviting}
                             >
                                 <option value="read">{sharing.roleRead}</option>
@@ -160,7 +160,7 @@ export function NotebookMembersCard({ notebook, onChanged, onLeft }: NotebookMem
                                         <select
                                             value={share.role}
                                             onChange={(event) => void updateRole(share, event.target.value as "read" | "edit")}
-                                            className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+                                            className="h-8 rounded-md border border-input bg-background px-2 text-base md:text-sm"
                                             disabled={busyId === share.id || share.status !== "active"}
                                             aria-label={sharing.inviteRole}
                                         >

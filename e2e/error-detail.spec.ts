@@ -268,3 +268,70 @@ test('多小问题目在详情页分区展示并可人工修正边界与内容',
     expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
     expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
 });
+
+test('移动端大图查看器关闭按钮在安全区内、锁定滚动、Esc 与双击缩放；编辑控件字号不低于 16px', async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    const notebookRes = await page.request.post('/api/notebooks', {
+        data: { name: `大图查看器测试-${Date.now()}`, stage: 'junior_high', subjectKey: 'physics' },
+    });
+    expect(notebookRes.ok()).toBeTruthy();
+    const notebook = await notebookRes.json();
+    const originalImageUrl = `data:image/jpeg;base64,${readFileSync(resolve('src/__tests__/fixtures/images/orientation-6.jpg')).toString('base64')}`;
+    const itemRes = await page.request.post('/api/error-items', {
+        data: {
+            subjectId: notebook.id,
+            questionText: `大图查看器题目 ${Date.now() % 1000}`,
+            answerText: 's = vt',
+            analysis: '路程等于速度乘以时间。',
+            knowledgePoints: ['匀速直线运动'],
+            originalImageUrl,
+        },
+    });
+    expect(itemRes.ok()).toBeTruthy();
+    const item = await itemRes.json();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/error-items/${item.id}`);
+    await expect(page.getByRole('heading', { name: '错题详情' })).toBeVisible({ timeout: 15000 });
+    await card(page, '题目').getByRole('button', { name: '查看原题图片' }).click();
+    await page.getByRole('img', { name: '原始问题' }).click();
+
+    const viewer = page.getByRole('img', { name: 'Full size' });
+    await expect(viewer).toBeVisible();
+    const close = page.getByRole('button', { name: /关闭|Close/ });
+    const closeBox = await close.boundingBox();
+    expect(closeBox).not.toBeNull();
+    expect(closeBox!.x).toBeGreaterThanOrEqual(0);
+    expect(closeBox!.x + closeBox!.width).toBeLessThanOrEqual(390);
+    expect(closeBox!.y).toBeGreaterThanOrEqual(0);
+    expect(closeBox!.y + closeBox!.height).toBeLessThanOrEqual(844);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    await viewer.dblclick();
+    expect(await viewer.getAttribute('style')).toContain('scale(2)');
+    await page.keyboard.press('Escape');
+    await expect(close).not.toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+    // iOS Safari 聚焦 <16px 的表单控件会强制放大页面：移动端 textarea 与原生 select 均为 16px
+    await page.getByTitle('编辑 题目').click();
+    const questionEditor = card(page, '题目').locator('textarea');
+    expect(await questionEditor.evaluate((element) => getComputedStyle(element).fontSize)).toBe('16px');
+    await card(page, '题目').getByRole('button', { name: '取消' }).click();
+    await page.getByTitle('编辑 试题信息').click();
+    const gradeSelect = page.getByRole('combobox', { name: '年级/学期' });
+    expect(await gradeSelect.evaluate((element) => getComputedStyle(element).fontSize)).toBe('16px');
+    await card(page, '题目').getByRole('button', { name: '取消' }).click();
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByTitle('编辑 题目').click();
+    expect(await questionEditor.evaluate((element) => getComputedStyle(element).fontSize)).toBe('14px');
+    await card(page, '题目').getByRole('button', { name: '取消' }).click();
+    await page.getByTitle('编辑 试题信息').click();
+    expect(await gradeSelect.evaluate((element) => getComputedStyle(element).fontSize)).toBe('14px');
+    await card(page, '题目').getByRole('button', { name: '取消' }).click();
+
+    expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
+    expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
+});

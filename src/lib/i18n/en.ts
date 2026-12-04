@@ -712,6 +712,7 @@ export const en = {
             noMistakeAnalysis: "No mistake analysis yet.",
             close: "Close",
             clickOutside: "Click outside to close",
+            zoomHint: "Double-click or scroll to zoom; press Esc to close",
             subQuestions: {
                 title: "Sub-questions",
                 edit: "Edit sub-questions",

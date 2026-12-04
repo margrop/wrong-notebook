@@ -712,6 +712,7 @@ export const zh = {
             noMistakeAnalysis: "暂无错因分析",
             close: "✕ 关闭",
             clickOutside: "点击图片外部区域关闭",
+            zoomHint: "双击或滚轮缩放，按 Esc 关闭",
             subQuestions: {
                 title: "小问",
                 edit: "编辑小问",

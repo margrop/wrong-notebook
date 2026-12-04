@@ -38,7 +38,7 @@ export function WrongAnswerCard({ item, saveFields, onEnlarge, readOnly = false 
                 {field.editing ? (
                     <div className="space-y-4">
                         <div className="space-y-2"><label className="text-sm text-muted-foreground">{t.editor?.mistakeStatus || "Attempt Status"}</label><Select value={field.value.status} onValueChange={(status) => field.setValue({ ...field.value, status })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="not_attempted">{t.editor?.mistakeStatuses?.notAttempted || "Not attempted"}</SelectItem><SelectItem value="wrong_attempt">{t.editor?.mistakeStatuses?.wrongAttempt || "Wrong attempt"}</SelectItem><SelectItem value="unknown">{t.editor?.mistakeStatuses?.unknown || "Unknown"}</SelectItem></SelectContent></Select></div>
-                        <div className="space-y-2"><label className="text-sm text-muted-foreground">{t.editor?.wrongAnswerText || "Wrong Answer / Work"}</label><MarkdownEditor value={field.value.text} onChange={text => field.setValue({ text, status: text.trim() ? "wrong_attempt" : field.value.status })} rows={5} className="w-full font-mono text-sm" /></div>
+                        <div className="space-y-2"><label className="text-sm text-muted-foreground">{t.editor?.wrongAnswerText || "Wrong Answer / Work"}</label><MarkdownEditor value={field.value.text} onChange={text => field.setValue({ text, status: text.trim() ? "wrong_attempt" : field.value.status })} rows={5} className="w-full font-mono text-base md:text-sm" /></div>
                         <SaveCancelButtons onSave={field.submit} onCancel={field.cancel} />
                     </div>
                 ) : (
