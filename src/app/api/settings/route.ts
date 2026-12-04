@@ -6,6 +6,7 @@ import { getAppConfig, updateAppConfig } from "@/lib/config";
 import { isValidConcurrencyLimit } from "@/lib/ai-concurrency-limit";
 import { badRequest, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
+import type { AppConfig } from "@/lib/config";
 import type { OpenAIInstance } from "@/types/api";
 import { isValidTimeZone } from "@/lib/date-time";
 import { VENDOR_PROVIDER_IDS } from "@/lib/ai/vendor-presets";
@@ -40,7 +41,7 @@ const routingSchema = z.object({
 const cloudTtsSchema = z.object({
     model: z.string().trim().max(100).optional(),
     voice: z.string().trim().max(200).optional(),
-    endpoint: z.union([z.literal(''), z.string().trim().url().max(500)]).optional(),
+    endpoint: z.union([z.literal(''), z.string().trim().max(500).pipe(z.url({ protocol: /^https?$/ }))]).optional(),
     apiKey: z.string().trim().max(500).optional(),
 });
 
@@ -48,6 +49,34 @@ const ttsSchema = z.object({
     mode: z.enum(TTS_MODES).optional(),
     ...Object.fromEntries(CLOUD_TTS_PROVIDERS.map((id) => [id, cloudTtsSchema.optional()])),
 });
+
+/** AI 超时按毫秒保存；0 表示留空回退默认值，上限与设置界面的 600 秒一致 */
+const timeoutsSchema = z.object({
+    analyze: z.number().int().min(0).max(600_000).optional(),
+}).strict();
+
+/** 通用设置允许写入的顶层字段；未知字段一律丢弃，避免任意键写进 app-config.json */
+const SETTINGS_FIELDS = new Set<string>([
+    'aiProvider',
+    'allowRegistration',
+    'aiDailyLimit',
+    'aiConcurrencyLimit',
+    'timeZone',
+    'questionNumbering',
+    'figureReview',
+    'setupCompletedAt',
+    'openai',
+    'gemini',
+    'azure',
+    'anthropic',
+    'minimaxCode',
+    'minimaxCodeGlobal',
+    'routing',
+    'prompts',
+    'timeouts',
+    'tts',
+    ...VENDOR_PROVIDER_IDS,
+]);
 
 export const dynamic = 'force-dynamic';
 
@@ -66,10 +95,25 @@ export const GET = withUser(async (_req: Request, { session }: AuthenticatedCont
 
 async function handlePost(req: Request) {
     try {
-        const body = await req.json();
+        const rawBody: unknown = await req.json().catch(() => null);
+        if (typeof rawBody !== 'object' || rawBody === null || Array.isArray(rawBody)) {
+            return badRequest('INVALID_SETTINGS_PAYLOAD');
+        }
+        const body = rawBody as Partial<AppConfig> & Record<string, unknown>;
         // 协议同意状态与遥测开关只能经专用接口修改（需同意协议才能开启外发）
         delete body.eula;
         delete body.telemetry;
+        for (const key of Object.keys(body)) {
+            if (!SETTINGS_FIELDS.has(key)) delete body[key];
+        }
+        if (body.aiProvider !== undefined && !AI_PROVIDER_IDS.includes(body.aiProvider)) {
+            return badRequest('INVALID_AI_PROVIDER');
+        }
+        if (body.timeouts !== undefined) {
+            const parsed = timeoutsSchema.safeParse(body.timeouts);
+            if (!parsed.success) return badRequest('INVALID_TIMEOUTS');
+            body.timeouts = parsed.data;
+        }
         if (body.timeZone !== undefined) {
             if (!isValidTimeZone(body.timeZone)) return badRequest('INVALID_TIME_ZONE');
             body.timeZone = body.timeZone.trim();
@@ -115,7 +159,8 @@ async function handlePost(req: Request) {
         // 思考等级只接受 low / medium / high；各渠道配置与 OpenAI 实例逐项校验
         const channels = ['gemini', 'azure', 'anthropic', ...VENDOR_PROVIDER_IDS];
         for (const id of channels) {
-            const level = body[id]?.thinkingLevel;
+            const channel = body[id] as { thinkingLevel?: unknown } | undefined;
+            const level = channel?.thinkingLevel;
             if (level !== undefined && !thinkingLevelSchema.safeParse(level).success) {
                 return badRequest('INVALID_AI_THINKING_LEVEL');
             }

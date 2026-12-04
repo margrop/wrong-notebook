@@ -136,3 +136,5 @@ export const ttsSynthesisUserLimiter = new RateLimiter({ limit: 30, windowMs: 60
 export const mcpIpLimiter = new RateLimiter({ limit: 120, windowMs: 60 * 1000 });
 /** MCP 鉴权失败：同一来源 IP 15 分钟内错 20 次即锁定，防止暴力尝试集成密钥 */
 export const mcpAuthFailureIpLimiter = new RateLimiter({ limit: 20, windowMs: FIFTEEN_MINUTES });
+/** 前端日志上报：同一用户每分钟最多 120 次，防止刷爆日志文件与调试缓冲 */
+export const frontendLogUserLimiter = new RateLimiter({ limit: 120, windowMs: 60 * 1000 });

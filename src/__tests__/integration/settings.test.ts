@@ -207,6 +207,67 @@ describe('/api/settings', () => {
             expect(response.status).toBe(403);
             expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
         });
+        it('请求体非对象时返回 400，且不写配置', async () => {
+            const nullBody = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify(null) }));
+            expect(nullBody.status).toBe(400);
+            expect((await nullBody.json()).message).toBe('INVALID_SETTINGS_PAYLOAD');
+
+            const arrayBody = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify([1, 2]) }));
+            expect(arrayBody.status).toBe(400);
+
+            const brokenJson = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: '{bad' }));
+            expect(brokenJson.status).toBe(400);
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
+        });
+
+        it('未知顶层字段被白名单丢弃，不写入配置', async () => {
+            const response = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ allowRegistration: true, evil: 'x', nested: { any: 1 } }),
+            }));
+
+            expect(response.status).toBe(200);
+            expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith({ allowRegistration: true });
+        });
+
+        it('非法 aiProvider 与 timeouts 返回 400，且不写配置', async () => {
+            const badProvider = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ aiProvider: 'not-a-provider' }),
+            }));
+            expect(badProvider.status).toBe(400);
+            expect((await badProvider.json()).message).toBe('INVALID_AI_PROVIDER');
+
+            const badTimeout = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ timeouts: { analyze: -1 } }),
+            }));
+            expect(badTimeout.status).toBe(400);
+            expect((await badTimeout.json()).message).toBe('INVALID_TIMEOUTS');
+
+            const unknownTimeout = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ timeouts: { other: 1000 } }),
+            }));
+            expect(unknownTimeout.status).toBe(400);
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
+        });
+
+        it('云端语音接口地址仅接受 http/https', async () => {
+            const invalid = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ tts: { minimax: { endpoint: 'file:///tmp/tts' } } }),
+            }));
+            expect(invalid.status).toBe(400);
+            expect((await invalid.json()).message).toBe('INVALID_TTS_CONFIG');
+
+            const valid = await POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ tts: { minimax: { endpoint: 'https://tts.example.com/v1' } } }),
+            }));
+            expect(valid.status).toBe(200);
+        });
+
         it('应该成功更新 AI 提供商', async () => {
             const request = new Request('http://localhost/api/settings', {
                 method: 'POST',
