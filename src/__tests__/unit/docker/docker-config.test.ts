@@ -219,6 +219,17 @@ describe('docker 镜像配置目录与凭据', () => {
         expect(ignore).not.toContain('config/minimax-code.json');
     });
 
+    it('.dockerignore 保留镜像单元测试所需的配置文件与文档', () => {
+        const ignore = read('.dockerignore');
+        expect(ignore).not.toMatch(/^\.dockerignore$/m);
+        expect(ignore).toContain('!docker-compose.yml');
+        expect(ignore).toContain('!docker-compose.https.yml');
+        expect(ignore).toContain('!doc/HTTPS_SETUP.md');
+        expect(ignore).toContain('!packaging/android/app/src/main/java/com/margrop/wrongnotebook/MainActivity.java');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/xml/network_security_config.xml');
+        expect(ignore).toContain('!packaging/android/app/src/standalone/res/xml/network_security_config.xml');
+    });
+
     it('docker-compose.https.yml 无弱密钥、无 version 字段并带日志轮转', () => {
         const compose = read('docker-compose.https.yml');
         expect(compose).not.toMatch(/^version:/m);
