@@ -9,7 +9,7 @@ import { resolveOrCreateTags, inferTagScope } from "@/lib/tags/tag-resolver";
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
-import { updateErrorItemSchema } from "@/lib/schemas/error-items";
+import { errorItemTagListSchema, updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { serializeSubQuestions } from "@/lib/question/sub-questions";
 import { canWriteNotebook, getErrorItemRole, getNotebookRole } from "@/lib/notebook-access";
@@ -59,6 +59,27 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         }
         const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source, subQuestions, expectedUpdatedAt } = parsed.data;
         const { figureScale, figureAlign, figureSource } = parsed.data;
+        // 字符串形式的标签 JSON 先解析并按数组上限校验，避免非法 JSON 返回 500 或超大数组进入事务
+        let tagNames: string[] | undefined;
+        if (knowledgePoints !== undefined) {
+            if (Array.isArray(knowledgePoints)) {
+                tagNames = knowledgePoints;
+            } else if (typeof knowledgePoints === 'string') {
+                let parsedTags: unknown;
+                try {
+                    parsedTags = JSON.parse(knowledgePoints);
+                } catch {
+                    return badRequest("Invalid knowledgePoints JSON");
+                }
+                const tagList = errorItemTagListSchema.safeParse(parsedTags);
+                if (!tagList.success) {
+                    return validationError("Invalid knowledgePoints", tagList.error.issues);
+                }
+                tagNames = tagList.data;
+            } else {
+                tagNames = [];
+            }
+        }
         if (figureScale !== undefined && !isValidFigureScale(figureScale)) {
             return badRequest("figureScale must be an integer from 10 to 200");
         }
@@ -155,13 +176,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         // 将「解析标签 + 更新错题记录（含标签 set/connect）」放入同一事务，保证中途失败不会留下新建的孤立标签或半更新状态
         const updated = await prisma.$transaction(async (tx) => {
             // 处理 knowledgePoints (标签)
-            if (knowledgePoints !== undefined) {
-                const tagNames: string[] = Array.isArray(knowledgePoints)
-                    ? knowledgePoints
-                    : typeof knowledgePoints === 'string'
-                        ? JSON.parse(knowledgePoints)
-                        : [];
-
+            if (tagNames !== undefined) {
                 // 推断学科和标签体系
                 const { subjectKey, tagSet } = inferTagScope(errorItem.subject);
 

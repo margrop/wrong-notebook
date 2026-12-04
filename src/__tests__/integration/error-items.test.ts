@@ -872,6 +872,33 @@ describe('/api/error-items', () => {
             expect(data.knowledgePoints).toContain('新知识点1');
         });
 
+        it('知识点超过 50 个、非法 JSON 或正文超长时返回 400', async () => {
+            const existingItem = { id: 'error-item-1', userId: 'user-123' };
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue(existingItem);
+
+            const tooMany = await PUT(new Request('http://localhost/api/error-items/error-item-1', {
+                method: 'PUT',
+                body: JSON.stringify({ knowledgePoints: Array.from({ length: 51 }, (_, index) => `标签${index}`) }),
+                headers: { 'Content-Type': 'application/json' },
+            }), { params: Promise.resolve({ id: 'error-item-1' }) });
+            expect(tooMany.status).toBe(400);
+
+            const invalidJson = await PUT(new Request('http://localhost/api/error-items/error-item-1', {
+                method: 'PUT',
+                body: JSON.stringify({ knowledgePoints: 'not-json' }),
+                headers: { 'Content-Type': 'application/json' },
+            }), { params: Promise.resolve({ id: 'error-item-1' }) });
+            expect(invalidJson.status).toBe(400);
+
+            const longText = await PUT(new Request('http://localhost/api/error-items/error-item-1', {
+                method: 'PUT',
+                body: JSON.stringify({ questionText: 'x'.repeat(20_001) }),
+                headers: { 'Content-Type': 'application/json' },
+            }), { params: Promise.resolve({ id: 'error-item-1' }) });
+            expect(longText.status).toBe(400);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
+        });
+
         it('应该成功更新年级学期', async () => {
             const existingItem = {
                 id: 'error-item-1',
