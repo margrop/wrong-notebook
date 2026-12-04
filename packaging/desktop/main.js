@@ -11,7 +11,7 @@ const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron')
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
 const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure } = require('./runtime-policy');
 
@@ -30,6 +30,11 @@ let server = null;
 let baseUrl = '';
 let dataDir = '';
 let quitting = false;
+/** spawn 失败（ENOENT/EACCES 等）时记录，让 waitForHealthy 立即报错而不是等满 180 秒 */
+let serverError = null;
+/** 退出流程正在等待服务进程结束；再次 before-quit 时只阻止退出，不重复启动等待 */
+let shutdownPromise = null;
+let exitConfirmed = false;
 
 function findFreePort(port, attempts = 50) {
     return new Promise((resolve, reject) => {
@@ -46,6 +51,7 @@ function findFreePort(port, attempts = 50) {
 async function waitForHealthy(url, timeoutMs) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
+        if (serverError) throw new Error(`服务进程启动失败：${serverError.message}`);
         if (!server || server.exitCode !== null) throw new Error('服务进程已退出');
         try {
             const res = await fetch(`${url}/api/health`);
@@ -86,6 +92,10 @@ async function startServer() {
     });
     server.stdout.pipe(log);
     server.stderr.pipe(log);
+    server.on('error', (error) => {
+        serverError = error;
+        log.write(`[desktop] 服务进程启动失败：${error.message}\n`);
+    });
     server.on('exit', (code) => {
         log.write(`[desktop] 服务进程退出，退出码 ${code}\n`);
         if (!quitting) {
@@ -123,8 +133,43 @@ function startUrl() {
     return /^[\w-]{16,128}$/.test(token) ? `${baseUrl}/initialize?token=${token}` : baseUrl;
 }
 
-function stopServer() {
-    if (server && server.exitCode === null) server.kill();
+/**
+ * 结束服务进程并等待其退出：Windows 下 launcher 派生的 prisma/seed 子进程需要 taskkill /T /F 清理，
+ * 避免孤儿进程占用端口、锁住 SQLite WAL 或让升级/卸载报文件被占用。
+ */
+function shutdownServer(timeoutMs = 5000) {
+    if (!server || server.exitCode !== null || serverError) return Promise.resolve();
+    const child = server;
+    return new Promise((resolve) => {
+        let settled = false;
+        let forceTimer = null;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(forceTimer);
+            resolve();
+        };
+        child.once('exit', finish);
+        try {
+            child.kill();
+        } catch {
+            // 进程已退出
+        }
+        forceTimer = setTimeout(() => {
+            if (settled || child.exitCode !== null) return;
+            try {
+                if (process.platform === 'win32') {
+                    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+                } else {
+                    child.kill('SIGKILL');
+                }
+            } catch {
+                // 进程已不存在
+            }
+            // 强杀后再等最多 1 秒；仍未退出则放行主进程，避免永久挂起
+            setTimeout(finish, 1000);
+        }, timeoutMs);
+    });
 }
 
 const LOADING_HTML = `<!doctype html><meta charset="utf-8"><title>小马AI错题本</title>
@@ -240,7 +285,8 @@ function createWindow() {
     win.once('ready-to-show', () => win.show());
     win.on('closed', () => { win = null; });
     attachNavigationHandlers(win.webContents);
-    if (baseUrl) win.loadURL(baseUrl);
+    // 服务已就绪时统一走 startUrl：全新安装期间关窗再重开仍进入一次性初始化页
+    if (baseUrl) win.loadURL(startUrl());
     else win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(LOADING_HTML)}`);
 }
 
@@ -252,9 +298,10 @@ async function boot() {
     try {
         await startServer();
     } catch (error) {
+        // 启动期间用户已关闭窗口（window-all-closed 触发退出）时不再误弹启动失败
+        if (quitting) return;
         dialog.showErrorBox('小马AI错题本启动失败', String(error.message || error));
         quitting = true;
-        stopServer();
         app.quit();
         return;
     }
@@ -280,8 +327,15 @@ if (!app.requestSingleInstanceLock()) {
     app.on('window-all-closed', () => {
         if (process.platform !== 'darwin') app.quit();
     });
-    app.on('before-quit', () => {
+    app.on('before-quit', (event) => {
         quitting = true;
-        stopServer();
+        // 服务已退出或已经确认过退出：放行
+        if (exitConfirmed || !server || server.exitCode !== null) return;
+        event.preventDefault();
+        if (shutdownPromise) return;
+        shutdownPromise = shutdownServer().then(() => {
+            exitConfirmed = true;
+            app.quit();
+        });
     });
 }

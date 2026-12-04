@@ -43,6 +43,31 @@ describe("桌面壳渲染进程崩溃恢复", () => {
     });
 });
 
+describe("桌面壳退出与服务进程生命周期", () => {
+    it("before-quit 先阻止退出，等待服务进程结束后再退出", () => {
+        expect(mainJs).toContain("app.on('before-quit', (event) =>");
+        expect(mainJs).toContain("event.preventDefault();");
+        expect(mainJs).toContain("shutdownServer().then(() =>");
+        expect(mainJs).toContain("exitConfirmed = true;");
+    });
+
+    it("Windows 下清理 launcher 派生的子进程，超时强杀避免永久挂起", () => {
+        expect(mainJs).toContain("spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']");
+        expect(mainJs).toContain("child.kill('SIGKILL')");
+        expect(mainJs).toContain("setTimeout(finish, 1000)");
+    });
+
+    it("监听 spawn 错误并让健康检查立即报错", () => {
+        expect(mainJs).toContain("server.on('error'");
+        expect(mainJs).toContain("if (serverError) throw new Error(`服务进程启动失败");
+    });
+
+    it("启动期退出不误弹启动失败，服务就绪后重开窗口进入初始化页", () => {
+        expect(mainJs).toContain("if (quitting) return;");
+        expect(mainJs).toContain("if (baseUrl) win.loadURL(startUrl());");
+    });
+});
+
 describe("桌面壳 second-instance 冷启动守卫", () => {
     it("app 未就绪时直接返回，不创建窗口", () => {
         expect(mainJs).toContain("if (!app.isReady()) return;");
