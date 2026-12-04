@@ -96,7 +96,9 @@
         "libnss3",
         "libgtk-3-0",
         "libxss1",
-        "libasound2 | libasound2t64"
+        "libasound2 | libasound2t64",
+        "libgbm1",
+        "xdg-utils"
       ]
     }
   }
