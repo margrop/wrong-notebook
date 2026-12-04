@@ -760,6 +760,7 @@ export const en = {
             sourceBank: "Pick from question bank",
             sourceBankVariant: "Variant from bank",
             lastGeneratedAt: "Generated at {time}. Click Regenerate for a new question.",
+            viewOriginal: "View original",
             history: {
                 title: "Smart Practice",
                 subtitle: "Browse generated variants by notebook, knowledge point, difficulty and attempt status; repeat a question without generating it again.",
