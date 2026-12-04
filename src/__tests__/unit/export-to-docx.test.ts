@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * to-docx.ts 的单元测试：
  * 1. 纯函数：中文数字、图片尺寸读取（PNG/JPEG 头）、等比缩放、data URL 解码、分组；

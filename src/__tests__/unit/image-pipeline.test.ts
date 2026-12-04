@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 图片处理流程的纯函数：按文件头识别真实格式（使用 macOS 生成的真实 HEIC 文件）、输出尺寸限制
  */

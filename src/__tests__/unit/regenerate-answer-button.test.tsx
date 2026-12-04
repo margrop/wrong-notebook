@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * RegenerateAnswerButton：按目标防重复
  * - 刷新页面后若同 target 任务仍在进行，按钮显示进行中并禁用

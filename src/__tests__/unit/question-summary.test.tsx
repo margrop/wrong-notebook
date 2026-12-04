@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 错题卡片题干摘要：文字去掉 Markdown 格式，公式交给 KaTeX 渲染
  */

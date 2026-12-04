@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 后台任务共享轮询 store：与「后台任务」按钮和 useRunningTask 共用一份结果，
  * 有 running 任务时快轮询、无任务时慢轮询；页面不可见时暂停；refresh() 手动刷新

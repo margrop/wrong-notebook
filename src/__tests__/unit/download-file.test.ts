@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 文件下载：安卓 App 走原生保存并等待结果，普通浏览器走 anchor 下载；
  * 返回 false 表示用户在安卓「另存为」中取消，调用方不应提示成功。

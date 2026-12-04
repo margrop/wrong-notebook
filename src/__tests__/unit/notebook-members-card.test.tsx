@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 共享成员卡片：退出共享提交中禁用按钮，失败提示错误
  */

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * svg-narration 浏览器语音工具：语音选择与 iOS 解锁
  */

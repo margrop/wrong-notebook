@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * ExamQuestionRegenerate：试卷单题「重新生成」按钮接入 useRunningTask 防重复。
  * - useRunningTask 收到与服务端约定一致的 target

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * metafile（WMF/EMF）渲染的单元测试。
  * 纯计算部分直接断言；渲染路径注入假渲染器与假光栅化，避免依赖真实 DOM/canvas。

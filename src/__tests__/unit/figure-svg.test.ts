@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { figureSvgToDataUri, MAX_FIGURE_SVG_LENGTH, repairDuplicateSvgAttributes, sanitizeFigureSvg } from '@/lib/figure-svg';
 import { parseFigure } from '@/lib/ai/schema';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 页面埋点：会话内一次 app_opened；页面枚举变化时才记 page_viewed，未登录不记
  */

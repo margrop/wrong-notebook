@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { MAX_SVG_ANIMATION_LENGTH, sanitizeSvgAnimation } from '@/lib/svg-animation';
 import { generateSvgAnimationPrompt } from '@/lib/ai/prompts';

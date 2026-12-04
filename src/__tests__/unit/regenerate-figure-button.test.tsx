@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * RegenerateFigureButton：重绘配图按钮的防重复行为
  * - 页面加载时若已有同 target 任务在进行，按钮显示进行中并禁用

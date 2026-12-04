@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * useFileImport 扫描版 PDF 分支测试：
  * - PDF_NO_TEXT_LAYER 时进入 scanned-pdf 阶段（不是死路）；

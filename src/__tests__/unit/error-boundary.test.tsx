@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 渲染错误兜底页面：展示文案、上报匿名错误、点击重试调用 reset
  */

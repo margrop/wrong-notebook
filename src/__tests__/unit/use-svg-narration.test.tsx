@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SVG 动画语音讲解：按时间朗读、等待朗读时暂停画面、停止与开关
  */

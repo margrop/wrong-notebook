@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 多小问录入器可同时渲染多份：得分输入 id 唯一，label 指向自身输入
  */
