@@ -138,6 +138,7 @@ node scripts/package/build.mjs bundle                 # 构建通用服务端包
 node scripts/package/build.mjs npm                    # dist/wrong-notebook-<版本>.tgz
 node scripts/package/build.mjs desktop --mac --arm64  # 参数原样传给 electron-builder
 node scripts/package/build.mjs fnos --arch x86        # 需要 PATH 中有 fnpack（1.3.4+）；签名可传 --key/--cert 或环境变量 FNOS_SIGN_KEY/FNOS_SIGN_CERT
+node scripts/package/fnos-screenshots.mjs              # 生成飞牛OS 应用中心桌面/平板/手机三端上架截图到 dist/fnos-screenshots/
 node scripts/package/build.mjs synology                # 群晖 SPK（noarch，安装时在线拉取镜像），无需 bundle
 node scripts/package/build.mjs synology --arch x86_64 --image image.tar.gz  # 内置镜像的群晖 SPK，qnap 同
 node scripts/package/build.mjs qnap                    # 威联通 QPKG，需要 PATH 中有 QDK qbuild
@@ -202,6 +203,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |
 | `packaging/fnos/` | 飞牛OS manifest、生命周期脚本、安装向导和图标 |
+| `scripts/package/fnos-screenshots.mjs` | 采集飞牛OS 上架所需桌面（1920×1080）、平板（1600×1200）、手机（750×1624）三端截图 |
 | `packaging/android/` | 安卓 App Gradle 工程（单机版 / 客户端版 × 手机版 / 平板版） |
 | `scripts/package/android-runtime.mjs` | 组装安卓单机版内置的 Node.js、Prisma 引擎和服务端 |
 | `scripts/package/build-android-prisma-engines.sh` | 交叉编译安卓 Prisma 引擎 |
