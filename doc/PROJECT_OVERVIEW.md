@@ -1,4 +1,4 @@
-# 小马错题本 (Pony AI Wrong Notebook) — 项目概览
+# 小马错题本 (PonyNote) — 项目概览
 
 > 基于 AI 的智能错题管理系统，帮助学生高效整理、分析和复习错题。
 > 版本: 1.5.5 | 框架: Next.js 16 (App Router) | 语言: TypeScript (strict)

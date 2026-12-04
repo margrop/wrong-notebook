@@ -29,7 +29,7 @@ export function AboutSettings() {
     return (
         <div className="flex flex-col items-center justify-center space-y-6 py-8 text-center bg-muted/30 rounded-lg border">
             <div className="space-y-2">
-                <h3 className="text-2xl font-bold">{t.app?.title || "Pony AI Wrong Notebook"}</h3>
+                <h3 className="text-2xl font-bold">{t.app?.title || "PonyNote"}</h3>
                 <p className="text-muted-foreground">
                     {t.settings?.about?.desc || "AI-powered learning assistant"}
                 </p>

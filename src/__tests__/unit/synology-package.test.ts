@@ -47,7 +47,7 @@ describe('synology package', () => {
         expect(info.package).toBe('wrongnotebook');
         expect(info.displayname).toBe('小马错题本');
         expect(info.displayname_chs).toBe('小马错题本');
-        expect(info.displayname_enu).toBe('Pony AI Wrong Notebook');
+        expect(info.displayname_enu).toBe('PonyNote');
         expect(info.os_min_ver).toBe('7.2.1-69057');
         expect(info.install_dep_packages).toBe('ContainerManager>=20.10.23-1432');
         // 打开按钮直达容器映射的 39300；主菜单图标仍由 dsmuidir 提供
