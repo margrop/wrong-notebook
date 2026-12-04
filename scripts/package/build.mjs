@@ -25,6 +25,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildAndroidRuntime } from './android-runtime.mjs';
 import { androidVersionCode } from './android-version.mjs';
+import { qnapVersion, synologyVersion } from './nas-version.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = path.join(ROOT, 'dist');
@@ -356,16 +357,8 @@ function buildFnos() {
     log(`飞牛OS 安装包已生成：${path.relative(ROOT, out)}`);
 }
 
-/** 群晖版本号需 [feature]-[build]；预览版已有序号，正式版补 -1（镜像标签仍用原始版本） */
-function synologyVersion(value) {
-    return value.includes('-') ? value : `${value}-1`;
-}
+// 群晖与威联通的版本号规则见 nas-version.mjs：正式版 build 号必须大于同日预览版，QPKG_VER 不截断。
 
-/** QPKG 的 QPKG_VER 最长 10 个字符；去掉年份前缀，镜像标签仍用完整版本 */
-function qnapVersion(value) {
-    const short = value.replace(/^20/, '');
-    return short.length <= 10 ? short : short.slice(0, 10);
-}
 
 /**
  * NAS 套件内置的镜像归档：`docker save` 格式并经 gzip 压缩，其中的镜像名须为

@@ -70,7 +70,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 - SPK 外层是未压缩的 tar；用 gzip 压缩时套件中心提示「套件文件格式不正确」，`build.mjs` 打包后会检查。
 - 第三方套件不能以 root 运行（`conf/privilege` 为 `run-as: package`），套件脚本无法调用 docker。容器由 `conf/resource` 的 `docker-project` 资源按 `package/compose/compose.yaml` 创建，并随套件启停；`start-stop-status` 只按端口是否响应报告状态。
 - `docker-project` 会强制容器以套件用户运行，镜像入口脚本在非 root 下不改属主、不降权；数据卷因此使用套件用户可写的套件数据目录，配置经 `CONFIG_DIR` 放在其中。
-- `INFO` 不声明 `adminport`：Container Manager 会为容器端口登记服务，卸载后登记仍在，声明同一端口会让重装报端口冲突。入口改由 `dsmuidir`（`package/ui/config`）提供主菜单图标。
+- `INFO` 声明 `adminprotocol`、`adminport` 与 `adminurl`，让套件中心的「打开」按钮直接指向 `http://<NAS>:39300/`；主菜单图标仍由 `dsmuidir`（`package/ui/config`）提供。若重装时套件中心提示端口已被旧容器登记占用，先在 Container Manager 中删除旧的 `wrong-notebook` 项目再安装。
 
 ### 威联通 QTS
 

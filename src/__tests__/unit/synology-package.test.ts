@@ -42,13 +42,15 @@ describe('synology package', () => {
         expect(compose).toContain('"39300:3000"');
     });
 
-    it('INFO 依赖 Container Manager，且不声明 adminport', () => {
+    it('INFO 依赖 Container Manager，并声明套件中心的打开入口', () => {
         const info = parseInfo();
         expect(info.package).toBe('wrongnotebook');
         expect(info.os_min_ver).toBe('7.2.1-69057');
         expect(info.install_dep_packages).toBe('ContainerManager>=20.10.23-1432');
-        // 容器端口已由 Container Manager 登记，再声明 adminport 会在重装时报端口冲突
-        expect(info.adminport).toBeUndefined();
+        // 打开按钮直达容器映射的 39300；主菜单图标仍由 dsmuidir 提供
+        expect(info.adminprotocol).toBe('http');
+        expect(info.adminport).toBe('39300');
+        expect(info.adminurl).toBe('/');
         expect(info.dsmuidir).toBe('ui');
     });
 
