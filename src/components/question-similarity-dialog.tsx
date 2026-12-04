@@ -14,10 +14,12 @@ import type { QuestionSimilarityResponse } from '@/types/api';
 
 interface QuestionSimilarityDialogProps {
     ids: string[];
+    /** 手机多选栏使用图标按钮，节省横向空间 */
+    compact?: boolean;
 }
 
 /** 对比结果与阈值调整放在同一处，保存后重新读取服务端判重结果。 */
-export function QuestionSimilarityDialog({ ids }: QuestionSimilarityDialogProps) {
+export function QuestionSimilarityDialog({ ids, compact = false }: QuestionSimilarityDialogProps) {
     const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [data, setData] = useState<QuestionSimilarityResponse | null>(null);
@@ -50,9 +52,16 @@ export function QuestionSimilarityDialog({ ids }: QuestionSimilarityDialogProps)
     return (
         <Dialog open={open} onOpenChange={(value) => { setOpen(value); if (value) refresh(); }}>
             <DialogTrigger asChild>
-                <Button variant="outline" disabled={ids.length !== 2} title={t.questionSimilarity.selectTwo}>
-                    <GitCompareArrows className="mr-2 h-4 w-4" />
-                    {t.questionSimilarity.title}
+                <Button
+                    variant="outline"
+                    size={compact ? "sm" : undefined}
+                    className={compact ? "h-9 w-9 p-0" : undefined}
+                    disabled={ids.length !== 2}
+                    title={compact ? t.questionSimilarity.title : t.questionSimilarity.selectTwo}
+                    aria-label={compact ? t.questionSimilarity.title : undefined}
+                >
+                    <GitCompareArrows className={compact ? "h-4 w-4" : "mr-2 h-4 w-4"} />
+                    {!compact && t.questionSimilarity.title}
                 </Button>
             </DialogTrigger>
             <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-3xl max-h-[85vh] overflow-y-auto">

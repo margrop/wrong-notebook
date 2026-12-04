@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRightLeft, FileJson, ListChecks, PencilLine, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, FileJson, ListChecks, MoreHorizontal, PencilLine, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BatchEditDialog } from "@/components/error-list/batch-edit-dialog";
 import { BatchProgress } from "@/components/error-list/batch-progress";
 import { ExportQuestionsDialog } from "@/components/error-list/export-questions-dialog";
 import { MoveToNotebookDialog } from "@/components/error-list/move-to-notebook-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { QuestionSimilarityDialog } from "@/components/question-similarity-dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { BatchRunnerState } from "@/lib/hooks/use-batch-runner";
@@ -46,13 +47,13 @@ export function ErrorListSelectionBar({
     const [editDialogOpen, setEditDialogOpen] = useState(false);
 
     return (
-        <div className="pb-safe fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 p-4 shadow-lg backdrop-blur">
-            <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div data-testid="error-list-selection-bar" className="pb-safe fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 p-3 shadow-lg backdrop-blur sm:p-4">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="space-y-1 text-sm text-muted-foreground">
                     <p>{t.notebook.selectedCount.replace("{count}", String(selectedIds.length))}</p>
-                    <p className="text-xs">{t.questionSimilarity.selectTwo}</p>
+                    <p className="hidden text-xs sm:block">{t.questionSimilarity.selectTwo}</p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="hidden flex-wrap gap-2 sm:flex">
                     <QuestionSimilarityDialog ids={selectedIds} />
                     <Button
                         variant="outline"
@@ -91,9 +92,83 @@ export function ErrorListSelectionBar({
                         <Trash2 className="mr-2 h-4 w-4" />{t.notebook.deleteSelected}
                     </Button>
                 </div>
+
+                {/* 手机端只保留高频图标操作，导出/移动/批量编辑收进「更多」，避免多行悬浮栏遮住列表 */}
+                <div className="flex items-center gap-2 sm:hidden">
+                    <QuestionSimilarityDialog ids={selectedIds} compact />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-9 w-9 p-0"
+                        onClick={onSelectAll}
+                        disabled={deleting}
+                        aria-label={t.notebook.selectAll}
+                        title={t.notebook.selectAll}
+                    >
+                        <ListChecks className="h-4 w-4" />
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-9 w-9 p-0"
+                                aria-label={t.notebook.moreActions}
+                                title={t.notebook.moreActions}
+                            >
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" side="top" className="w-52">
+                            <DropdownMenuItem
+                                onClick={() => setExportDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <FileJson className="mr-2 h-4 w-4" />
+                                {t.notebook.exportJson}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => setMoveDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                {t.notebook.moveToNotebook}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => setEditDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <PencilLine className="mr-2 h-4 w-4" />
+                                {t.notebook.batchEdit}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="ml-auto h-9 w-9 p-0"
+                        onClick={onCancel}
+                        disabled={deleting}
+                        aria-label={t.notebook.cancelSelect}
+                        title={t.notebook.cancelSelect}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        className="h-9 w-9 p-0"
+                        onClick={onDelete}
+                        disabled={selectedIds.length === 0 || deleting}
+                        aria-label={t.notebook.deleteSelected}
+                        title={t.notebook.deleteSelected}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
             </div>
 
-            <div className="mx-auto mt-3 max-w-6xl">
+            <div className="mx-auto mt-2 max-w-6xl sm:mt-3">
                 <BatchProgress
                     done={batchState.done}
                     total={batchState.total}
