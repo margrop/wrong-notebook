@@ -174,6 +174,33 @@ describe('/api/register', () => {
             expect(response.status).toBe(400);
         });
 
+        it('应该拒绝超过 128 字符的密码', async () => {
+            const request = new Request('http://localhost/api/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    ...validUserData,
+                    password: 'a'.repeat(129),
+                }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            expect((await POST(request)).status).toBe(400);
+        });
+
+        it('并发注册同一邮箱撞唯一约束时返回 409', async () => {
+            mocks.mockPrismaUser.findUnique.mockResolvedValue(null);
+            mocks.mockPrismaUser.create.mockRejectedValue(Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }));
+
+            const response = await POST(new Request('http://localhost/api/register', {
+                method: 'POST',
+                body: JSON.stringify(validUserData),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+
+            expect(response.status).toBe(409);
+            expect((await response.json()).message).toBe('User with this email already exists');
+        });
+
         it('应该拒绝空用户名', async () => {
             const request = new Request('http://localhost/api/register', {
                 method: 'POST',

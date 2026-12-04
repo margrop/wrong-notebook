@@ -19,9 +19,9 @@ import { MOBILE_NAV_FOURTH_OPTIONS } from "@/lib/mobile-nav";
 const logger = createLogger('api:user');
 
 const userUpdateSchema = z.object({
-    name: z.string().optional(),
+    name: z.string().max(100).optional(),
     email: z.string().trim().toLowerCase().max(254).optional(),
-    password: z.string().optional(),
+    password: z.string().max(128).optional(),
     /** 修改密码时必须提供并校验当前密码；管理员首次修改默认密码除外 */
     currentPassword: z.string().optional(),
     educationStage: z.preprocess((val) => (val === '' ? undefined : val), z.enum(["primary", "junior_high", "senior_high", "university"]).optional()),
