@@ -44,6 +44,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 
 let container: HTMLDivElement;
 let root: Root;
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 
 beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -57,6 +58,8 @@ afterEach(async () => {
     container.remove();
     vi.clearAllMocks();
     vi.unstubAllGlobals();
+    if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+    else delete (navigator as unknown as Record<string, unknown>).clipboard;
 });
 
 describe("AppShell 顶栏与设置退出入口", () => {
@@ -82,6 +85,100 @@ describe("AppShell 顶栏与设置退出入口", () => {
             shareButton!.click();
         });
         expect(mocks.shareCurrentPage).toHaveBeenCalledTimes(1);
+        expect(mocks.shareCurrentPage).toHaveBeenCalledWith(expect.objectContaining({
+            onWeChatGuide: expect.any(Function),
+            onManualCopy: expect.any(Function),
+        }));
+    });
+
+    it("无法调用系统分享与自动复制时展示内置弹窗，全选完整链接并提供复制按钮", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, "clipboard", {
+            value: { writeText },
+            configurable: true,
+            writable: true,
+        });
+        const shareUrl = "http://192.168.1.88:3000/error-items/abc";
+        mocks.shareCurrentPage.mockImplementationOnce(async (options: { onManualCopy?: (payload: { url: string; title: string }) => void }) => {
+            options.onManualCopy?.({ url: shareUrl, title: "错题详情" });
+            return "prompt";
+        });
+
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+
+        const header = container.querySelector("header")!;
+        const shareButton = header.querySelector<HTMLButtonElement>('button[aria-label="分享"]')!;
+        await act(async () => {
+            shareButton.click();
+        });
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        });
+
+        const dialog = document.querySelector('[role="dialog"]');
+        expect(dialog).not.toBeNull();
+        expect(dialog!.textContent).toContain("分享链接");
+
+        const input = dialog!.querySelector<HTMLInputElement>("input[readonly]")!;
+        expect(input.value).toBe(shareUrl);
+        expect(input.selectionStart).toBe(0);
+        expect(input.selectionEnd).toBe(shareUrl.length);
+
+        const copyButton = [...dialog!.querySelectorAll("button")].find((btn) => btn.textContent?.includes("复制链接"));
+        expect(copyButton).toBeDefined();
+        await act(async () => {
+            copyButton!.click();
+        });
+        expect(writeText).toHaveBeenCalledWith(shareUrl);
+
+        const closeButton = [...dialog!.querySelectorAll("button")].find((btn) => btn.textContent?.trim() === "关闭");
+        expect(closeButton).toBeDefined();
+        await act(async () => {
+            closeButton!.click();
+        });
+        expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+
+    it("微信浏览器引导回调触发后展示引导浮层并支持关闭", async () => {
+        mocks.shareCurrentPage.mockImplementationOnce(async (options: { onWeChatGuide?: (payload: { url: string; title: string; copied: boolean }) => void }) => {
+            options.onWeChatGuide?.({ url: "https://notebook.example.test/errors/1", title: "错题", copied: true });
+            return "wechat-guide";
+        });
+
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+
+        const header = container.querySelector("header")!;
+        const shareButton = header.querySelector<HTMLButtonElement>('button[aria-label="分享"]')!;
+        await act(async () => {
+            shareButton.click();
+        });
+
+        const dialog = document.querySelector('[role="dialog"][aria-label="在微信中分享"]');
+        expect(dialog).not.toBeNull();
+        expect(dialog!.textContent).toContain("链接已复制到剪贴板");
+
+        const closeButton = [...dialog!.querySelectorAll("button")].find((btn) => btn.textContent?.includes("知道了"));
+        expect(closeButton).toBeDefined();
+        await act(async () => {
+            closeButton!.click();
+        });
+        expect(document.querySelector('[role="dialog"][aria-label="在微信中分享"]')).toBeNull();
     });
 
     it("打开设置并切换到账户标签页后可点击退出登录", async () => {
