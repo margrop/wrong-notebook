@@ -255,6 +255,39 @@ describe('MCP 服务', () => {
         expect(response.status).toBe(503);
     });
 
+    it('MCP_USER_EMAIL 为邮箱时规范化大小写且不回退匹配其他用户的 name', async () => {
+        await database.user.create({
+            data: { id: 'user-2', email: 'other@example.com', name: 'MCP@EXAMPLE.COM', password: 'test-only' },
+        });
+        vi.stubEnv('MCP_USER_EMAIL', 'MCP@EXAMPLE.COM');
+
+        const init = await MCP_POST(mcpRequest(
+            { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
+        ));
+        expect(init.status).toBe(200);
+
+        const notebooks = toolJson((await callTool('list_notebooks')).result!) as {
+            notebooks: { id: string; role: string }[];
+        };
+        expect(notebooks.notebooks).toContainEqual(expect.objectContaining({ id: 'math', role: 'owner' }));
+    });
+
+    it('MCP_USER_EMAIL 按用户名命中多个启用账号时拒绝认证', async () => {
+        await database.user.createMany({ data: [
+            { id: 'dup-1', email: 'dup1@example.com', name: 'DupName', password: 'test-only' },
+            { id: 'dup-2', email: 'dup2@example.com', name: 'DupName', password: 'test-only' },
+        ] });
+        vi.stubEnv('MCP_USER_EMAIL', 'DupName');
+
+        const response = await MCP_POST(mcpRequest(
+            { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
+        ));
+
+        expect(response.status).toBe(401);
+        const body = await response.json() as { error: { message: string } };
+        expect(body.error.message).toContain('multiple active usernames');
+    });
+
     it('同一 IP 连续鉴权失败 20 次后返回 429 与 Retry-After', async () => {
         const ip = '203.0.113.20';
         mcpAuthFailureIpLimiter.reset(ip);

@@ -2,7 +2,10 @@ import "server-only";
 
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { createLogger } from "@/lib/logger";
 import type { User } from "@prisma/client";
+
+const logger = createLogger('mcp:auth');
 
 /** MCP 服务配置：集成密钥与固定目标账号 */
 export interface McpConfig {
@@ -43,6 +46,7 @@ export type McpAuthResult =
 
 /**
  * 校验集成密钥并解析 MCP_USER_EMAIL（邮箱或用户名）对应的启用账号。
+ * 邮箱按规范化小写后精确查找，不回退匹配其他用户的 name；用户名不唯一时拒绝认证。
  * 未配置时返回 503；密钥错误或账号不存在/已停用时返回 401。
  */
 export async function authenticateMcpRequest(req: Request): Promise<McpAuthResult> {
@@ -60,12 +64,26 @@ export async function authenticateMcpRequest(req: Request): Promise<McpAuthResul
         return { ok: false, status: 401, message: "Missing or invalid MCP API key" };
     }
 
-    const user = await prisma.user.findFirst({
-        where: {
-            OR: [{ email: config.userEmail }, { name: config.userEmail }],
-            isActive: true,
-        },
-    });
+    let user: User | null;
+    if (config.userEmail.includes('@')) {
+        user = await prisma.user.findUnique({ where: { email: config.userEmail.toLowerCase() } });
+        if (!user || !user.isActive) user = null;
+    } else {
+        const matches = await prisma.user.findMany({
+            where: { name: config.userEmail, isActive: true },
+            take: 2,
+        });
+        if (matches.length > 1) {
+            logger.warn({ userEmail: config.userEmail }, 'MCP_USER_EMAIL matches multiple active usernames');
+            return {
+                ok: false,
+                status: 401,
+                message: "MCP user matches multiple active usernames; set MCP_USER_EMAIL to the account email",
+            };
+        }
+        user = matches[0] ?? null;
+    }
+
     if (!user) {
         return { ok: false, status: 401, message: "MCP user not found or disabled" };
     }
