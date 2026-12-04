@@ -18,9 +18,9 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
 
     return (
         <div className="space-y-3">
-            {/* 桌面端表格 */}
-            <div className="hidden md:block border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
+            {/* 桌面端表格：平板竖屏保持卡片，宽屏表格可横向滚动，避免操作列被裁切 */}
+            <div className="hidden lg:block border rounded-lg overflow-x-auto" data-testid="admin-user-table">
+                <table className="w-full min-w-[720px] text-sm">
                     <thead className="bg-muted/50">
                         <tr>
                             <th className="text-left p-3 font-medium">{t.admin?.dashboard?.userName || "Username"}</th>
@@ -72,8 +72,8 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                 </table>
             </div>
 
-            {/* 移动端卡片 */}
-            <div className="md:hidden space-y-3">
+            {/* 移动端卡片（含 768~1023px 平板竖屏） */}
+            <div className="lg:hidden space-y-3" data-testid="admin-user-cards">
                 {users.map((user) => (
                     <Card key={user.id} className="border-0 shadow-sm">
                         <CardContent className="p-4">
