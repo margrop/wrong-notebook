@@ -220,6 +220,7 @@ beforeEach(async () => {
     resetBackgroundTasksForTest();
     vi.stubEnv('MCP_API_KEY', API_KEY);
     vi.stubEnv('MCP_USER_EMAIL', 'mcp@example.com');
+    vi.stubEnv('MCP_ALLOWED_EMAILS', '');
     await database.user.deleteMany();
     await database.user.create({
         data: { id: 'user-1', email: 'mcp@example.com', password: 'test-only', masteryThreshold: 50 },
@@ -392,7 +393,58 @@ describe('MCP 服务', () => {
             'analyze_geogebra',
             'split_questions',
             'get_background_task',
+            'list_routable_accounts',
         ]));
+    });
+
+    it('MCP_ALLOWED_EMAILS 允许按 account 切换目标账号', async () => {
+        await database.user.create({
+            data: { id: 'child-1', email: 'child@example.com', name: '小明', password: 'test-only', masteryThreshold: 50 },
+        });
+        await database.subject.create({
+            data: { id: 'child-math', name: '数学', userId: 'child-1', subjectKey: 'math', tagSet: 'default', stage: 'junior_high' },
+        });
+        vi.stubEnv('MCP_ALLOWED_EMAILS', 'child@example.com');
+
+        const accounts = toolJson((await callTool('list_routable_accounts')).result!) as {
+            defaultAccount: { email: string };
+            routingEnabled: boolean;
+            accounts: { email: string }[];
+        };
+        expect(accounts.routingEnabled).toBe(true);
+        expect(accounts.defaultAccount.email).toBe('mcp@example.com');
+        expect(accounts.accounts.map((account) => account.email)).toEqual(
+            expect.arrayContaining(['mcp@example.com', 'child@example.com']),
+        );
+
+        const childNotebooks = toolJson((await callTool('list_notebooks', { account: 'child@example.com' })).result!) as {
+            notebooks: { id: string }[];
+        };
+        expect(childNotebooks.notebooks.map((notebook) => notebook.id)).toEqual(['child-math']);
+        const defaultNotebooks = toolJson((await callTool('list_notebooks')).result!) as { notebooks: { id: string }[] };
+        expect(defaultNotebooks.notebooks.map((notebook) => notebook.id)).toEqual(['math']);
+    });
+
+    it('未配置 MCP_ALLOWED_EMAILS 时指定其他账号返回工具错误', async () => {
+        await database.user.create({
+            data: { id: 'child-1', email: 'child@example.com', password: 'test-only' },
+        });
+
+        const response = await callTool('list_notebooks', { account: 'child@example.com' });
+        expect(response.result?.isError).toBe(true);
+        expect(response.result?.content[0].text).toContain('MCP_ALLOWED_EMAILS is not configured');
+    });
+
+    it('account 不在 MCP_ALLOWED_EMAILS 白名单时返回工具错误', async () => {
+        await database.user.createMany({ data: [
+            { id: 'child-1', email: 'child@example.com', password: 'test-only' },
+            { id: 'other-1', email: 'other@example.com', password: 'test-only' },
+        ] });
+        vi.stubEnv('MCP_ALLOWED_EMAILS', 'child@example.com');
+
+        const response = await callTool('list_notebooks', { account: 'other@example.com' });
+        expect(response.result?.isError).toBe(true);
+        expect(response.result?.content[0].text).toContain('not listed in MCP_ALLOWED_EMAILS');
     });
 
     it('list_notebooks 返回当前账号的错题本', async () => {
