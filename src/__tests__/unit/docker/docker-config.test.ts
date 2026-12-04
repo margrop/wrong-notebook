@@ -203,3 +203,33 @@ ${certBlock()}
         expect(result.stdout).toContain('证书生成失败');
     });
 });
+
+describe('docker 镜像配置目录与凭据', () => {
+    it('最终镜像只创建空 /app/config，不复制本机 config 目录', () => {
+        const dockerfile = read('Dockerfile');
+        expect(dockerfile).not.toMatch(/COPY[^\n]*config\s+\.\/config/);
+        expect(dockerfile).toContain('mkdir -p /app/data /app/config');
+        expect(dockerfile).toContain('chown -R nextjs:nodejs /app/data /app/config');
+    });
+
+    it('.dockerignore 忽略整个 config 目录', () => {
+        const ignore = read('.dockerignore');
+        expect(ignore).toMatch(/^config\/$/m);
+        expect(ignore).not.toContain('config/app-config.json');
+        expect(ignore).not.toContain('config/minimax-code.json');
+    });
+
+    it('docker-compose.https.yml 无弱密钥、无 version 字段并带日志轮转', () => {
+        const compose = read('docker-compose.https.yml');
+        expect(compose).not.toMatch(/^version:/m);
+        expect(compose).not.toContain('your_secret_key');
+        expect(compose).toContain('logging:');
+        expect(compose).toContain('max-size: "10m"');
+        expect(compose).toContain('max-file: "3"');
+        expect(compose).toContain('"443:8443"');
+    });
+
+    it('HTTPS 文档示例不含硬编码弱密钥', () => {
+        expect(read('doc/HTTPS_SETUP.md')).not.toContain('your_secret_key');
+    });
+});

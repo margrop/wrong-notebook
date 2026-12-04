@@ -69,8 +69,14 @@ services:
       - HTTPS_ENABLED=true
       - CERT_DOMAIN=YOUR_IP_OR_DOMAIN  # 替换为你的 IP 或域名
       - NEXTAUTH_URL=https://YOUR_IP_OR_DOMAIN
-      - NEXTAUTH_SECRET=your_secret_key
+      # NEXTAUTH_SECRET 留空时容器首次启动自动生成并保存到数据卷
+      #- NEXTAUTH_SECRET=可选，留空自动生成
       - AUTH_TRUST_HOST=true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - ./certs:/app/certs  # 证书持久化
 ```
