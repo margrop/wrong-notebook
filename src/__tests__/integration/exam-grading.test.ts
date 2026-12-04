@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => {
         tx,
         user: { findUnique: vi.fn() },
         examPaper: { findUnique: vi.fn() },
+        errorItem: { findMany: vi.fn() },
         practiceRecord: { findUnique: vi.fn(), update: vi.fn() },
         transaction: vi.fn(async (arg: (client: typeof tx) => Promise<unknown>) => arg(tx)),
         gradeExamAnswer: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock('@/lib/prisma', () => ({
     prisma: {
         user: mocks.user,
         examPaper: mocks.examPaper,
+        errorItem: mocks.errorItem,
         practiceRecord: mocks.practiceRecord,
         $transaction: mocks.transaction,
     },
@@ -77,6 +79,9 @@ describe('/api/exams/:id/grade', () => {
         mocks.gradeExamAnswer.mockResolvedValue({ verdict: 'correct', score: 80, comment: '解题完整', subResults: [] });
         mocks.consumeAiQuota.mockResolvedValue(null);
         mocks.tx.practiceRecord.create.mockResolvedValue({ id: 'record-1' });
+        // 掌握度触发前按 id 查询写权限；默认当前用户为各错题所有者
+        mocks.errorItem.findMany.mockImplementation(async ({ where }: { where: { id?: { in?: string[] } } }) =>
+            (where.id?.in ?? []).map((id) => ({ id, userId: 'user-1', subjectId: null })));
     });
 
     it('单题批改：写入判定、按分值换算得分与评语，并重新评估掌握概率', async () => {

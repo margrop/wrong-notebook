@@ -28,6 +28,7 @@ import { getAIService } from '@/lib/ai';
 import { DEFAULT_MASTERY_THRESHOLD, computeRuleMastery, countByMasteryStatus, evaluateErrorItemMastery, isPracticeResult, masteryLevelFor } from '@/lib/mastery';
 
 const record = (result: string, difficulty = 'medium', day = 1) => ({
+    userId: 'user-1',
     result,
     difficulty,
     source: 'practice',
@@ -110,6 +111,7 @@ describe('evaluateErrorItemMastery', () => {
             userId: 'user-1',
             questionText: '题目',
             mistakeStatus: 'wrong_attempt',
+            subjectId: null,
             user: { masteryThreshold: 50, aiDataConsentAt: new Date() },
             tags: [{ name: '方程' }],
             practiceRecords: [record('correct', 'hard', 1), record('correct', 'hard', 2)],
@@ -132,8 +134,10 @@ describe('evaluateErrorItemMastery', () => {
     it('按错题所属用户的阈值标记 masteryLevel', async () => {
         mocks.findUnique.mockResolvedValue({
             id: 'item-1',
+            userId: 'user-1',
             questionText: '题目',
             mistakeStatus: null,
+            subjectId: null,
             user: { masteryThreshold: 90, aiDataConsentAt: new Date() },
             tags: [],
             practiceRecords: [record('correct', 'hard', 1)],
@@ -148,8 +152,10 @@ describe('evaluateErrorItemMastery', () => {
     it('用户未同意 AI 数据授权时不调用 AI，按规则估算', async () => {
         mocks.findUnique.mockResolvedValue({
             id: 'item-1',
+            userId: 'user-1',
             questionText: '题目',
             mistakeStatus: null,
+            subjectId: null,
             user: { masteryThreshold: 50, aiDataConsentAt: null },
             tags: [],
             practiceRecords: [record('correct', 'hard', 1)],
@@ -164,8 +170,10 @@ describe('evaluateErrorItemMastery', () => {
     it('AI 失败时使用规则公式兜底', async () => {
         mocks.findUnique.mockResolvedValue({
             id: 'item-1',
+            userId: 'user-1',
             questionText: '题目',
             mistakeStatus: null,
+            subjectId: null,
             user: { masteryThreshold: 50 },
             tags: [],
             practiceRecords: [record('wrong')],
@@ -180,8 +188,33 @@ describe('evaluateErrorItemMastery', () => {
         expect(data.masteryProbability).toBe(computeRuleMastery([{ result: 'wrong', difficulty: 'medium' }]));
     });
 
+    it('共享错题本只纳入所有者与可编辑成员的练习记录', async () => {
+        mocks.findUnique.mockResolvedValue({
+            id: 'item-1',
+            userId: 'owner-1',
+            questionText: '题目',
+            mistakeStatus: null,
+            subjectId: 'nb-1',
+            subject: { userId: 'owner-1', shares: [{ memberId: 'editor-1' }] },
+            user: { masteryThreshold: 50, aiDataConsentAt: null },
+            tags: [],
+            practiceRecords: [
+                { ...record('correct', 'hard', 1), userId: 'reader-1' },
+                { ...record('wrong', 'hard', 2), userId: 'editor-1' },
+                { ...record('correct', 'hard', 3), userId: 'removed-1' },
+            ],
+        });
+
+        await evaluateErrorItemMastery('item-1');
+
+        // 只读与被移除成员的记录不参与规则估算，历史只剩编辑成员的一次做错
+        const data = mocks.update.mock.calls[0][0].data;
+        expect(data.masteryProbability).toBe(computeRuleMastery([{ result: 'wrong', difficulty: 'hard' }]));
+        expect(data.masteryReason).toBe('共练习 1 次，做对 0 次（规则估算）');
+    });
+
     it('记录全部删除后清空掌握概率，恢复为待复习', async () => {
-        mocks.findUnique.mockResolvedValue({ id: 'item-1', questionText: '', mistakeStatus: null, user: { masteryThreshold: 50 }, tags: [], practiceRecords: [] });
+        mocks.findUnique.mockResolvedValue({ id: 'item-1', userId: 'user-1', subjectId: null, questionText: '', mistakeStatus: null, user: { masteryThreshold: 50 }, tags: [], practiceRecords: [] });
 
         await evaluateErrorItemMastery('item-1');
 

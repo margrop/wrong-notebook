@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { internalError, notFound, validationError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
+import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { MAX_SUB_RESULT_TEXT_LENGTH } from "@/lib/question/sub-results";
 
 const logger = createLogger('api:practice:record:id');
@@ -57,7 +58,9 @@ export const PATCH = withUser<RouteContext>(async (req, ctx) => {
             },
         });
         if (record.errorItemId) {
-            scheduleMasteryEvaluation([record.errorItemId]);
+            // 只读或被移除成员改删自己的练习记录时不得覆写他人错题的掌握度
+            const writableIds = await getWritableErrorItemIds(user.id, [record.errorItemId]);
+            if (writableIds.length > 0) scheduleMasteryEvaluation(writableIds);
         }
 
         return NextResponse.json({ success: true });
@@ -85,7 +88,9 @@ async function handleDelete(
 
     await prisma.practiceRecord.delete({ where: { id } });
     if (record.errorItemId) {
-        scheduleMasteryEvaluation([record.errorItemId]);
+        // 只读或被移除成员删除自己的练习记录时不得覆写他人错题的掌握度
+        const writableIds = await getWritableErrorItemIds(user.id, [record.errorItemId]);
+        if (writableIds.length > 0) scheduleMasteryEvaluation(writableIds);
     }
 
     return NextResponse.json({ success: true });

@@ -694,6 +694,13 @@ describe('MCP 服务', () => {
             select: { answerText: true, figureSvg: true, svgAnimation: true, geogebraCommands: true },
         })).toMatchObject({ answerText: '42', figureSvg: null, svgAnimation: null, geogebraCommands: null });
 
+        // 只读成员可通过练习工具记录自己的作答，但错题掌握度不变
+        const masteryFields = { masteryProbability: true, masteryLevel: true, masterySource: true, masteryReason: true, masteryEvaluatedAt: true } as const;
+        const masteryBefore = await database.errorItem.findUnique({ where: { id: 'shared-item' }, select: masteryFields });
+        const recorded = await callTool('record_practice_result', { errorItemId: 'abc123', result: 'correct' });
+        expect(recorded.result?.isError).toBeFalsy();
+        expect(await database.errorItem.findUnique({ where: { id: 'shared-item' }, select: masteryFields })).toEqual(masteryBefore);
+
         // 提升为可编辑成员后可以正常改写
         await database.notebookShare.update({
             where: { subjectId_memberId: { subjectId: 'shared-math', memberId: 'user-1' } },

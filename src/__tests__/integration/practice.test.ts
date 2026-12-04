@@ -8,6 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const mocks = vi.hoisted(() => ({
     mockPrismaErrorItem: {
         findUnique: vi.fn(),
+        findMany: vi.fn(),
         update: vi.fn(),
     },
     mockPrismaPracticeQuestion: {
@@ -1217,6 +1218,7 @@ describe('/api/practice', () => {
 
         it('删除自己的记录并重新评估原题', async () => {
             mocks.mockPrismaPracticeRecord.findUnique.mockResolvedValue({ userId: 'user-123', errorItemId: 'error-item-1' });
+            mocks.mockPrismaErrorItem.findMany.mockResolvedValue([{ id: 'error-item-1', userId: 'user-123', subjectId: null }]);
 
             const response = await RECORD_DELETE(new Request('http://localhost'), params('record-1'));
 

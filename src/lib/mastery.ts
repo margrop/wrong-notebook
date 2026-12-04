@@ -78,12 +78,20 @@ export async function evaluateErrorItemMastery(errorItemId: string): Promise<voi
             userId: true,
             questionText: true,
             mistakeStatus: true,
+            subjectId: true,
+            subject: {
+                select: {
+                    userId: true,
+                    // 仅 active edit 成员有权改写错题本内错题的掌握度；只读与已移除成员的历史记录不参与计算
+                    shares: { where: { status: 'active', role: 'edit' }, select: { memberId: true } },
+                },
+            },
             user: { select: { masteryThreshold: true, aiDataConsentAt: true } },
             tags: { select: { name: true } },
             practiceRecords: {
                 where: { result: { not: null } },
                 orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-                select: { result: true, difficulty: true, source: true, createdAt: true },
+                select: { userId: true, result: true, difficulty: true, source: true, createdAt: true },
             },
         },
     });
@@ -91,8 +99,13 @@ export async function evaluateErrorItemMastery(errorItemId: string): Promise<voi
         return;
     }
 
+    // 无错题本的旧数据按创建者；有错题本时按错题本所有者与可编辑成员，排除只读/已移除成员的记录
+    const writableUserIds = item.subjectId && item.subject
+        ? new Set([item.subject.userId, ...item.subject.shares.map((share) => share.memberId)])
+        : new Set([item.userId]);
+
     const history: MasteryHistoryEntry[] = item.practiceRecords
-        .filter((record) => isPracticeResult(record.result))
+        .filter((record) => writableUserIds.has(record.userId) && isPracticeResult(record.result))
         .map((record) => ({
             date: record.createdAt.toISOString(),
             difficulty: record.difficulty,
