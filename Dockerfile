@@ -78,8 +78,8 @@ ENV WN_PLATFORM=docker
 RUN apk add --no-cache su-exec openssl \
     && addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs \
-    && mkdir -p /app/data \
-    && chown -R nextjs:nodejs /app/data
+    && mkdir -p /app/data /app/config \
+    && chown -R nextjs:nodejs /app/data /app/config
 
 # Copy Prisma CLI and engine files from deps (cached across source changes)
 COPY --from=deps --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
@@ -91,9 +91,8 @@ COPY --from=db-builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=db-builder --chown=nextjs:nodejs /app/dist-scripts ./dist-scripts
 COPY --from=db-builder --chown=nextjs:nodejs /app/scripts/seed-admin.js ./dist-scripts/scripts/seed-admin.js
 
-# Copy static assets, config and entrypoint scripts
+# Copy static assets and entrypoint scripts; /app/config 由运行时挂载，构建时只留空目录
 COPY public ./public
-COPY --chown=nextjs:nodejs config ./config
 COPY --chown=nextjs:nodejs --chmod=755 docker-entrypoint.sh ./
 COPY --chown=nextjs:nodejs https-server.js ./
 
