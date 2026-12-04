@@ -19,6 +19,27 @@ const IMAGE_DATA_URI = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i;
 
 const MAX_SANITIZE_PASSES = 10;
 
+// 改写链接属性的动画（<animate attributeName="href" …>、<set attributeName="xlink:href" …>）
+const HREF_ANIMATIONS = /<(animate|set)\b[^>]*attributeName\s*=\s*["']?(?:xlink:)?href["']?[^>]*?(\/>|>[\s\S]*?<\/\1\s*>)/gi;
+
+// href 属性边界可为空白或斜杠（如 <a/href="…">）；属性值可能是实体编码或含控制字符
+const HREF_ATTRIBUTE = /([\s/])(?:xlink:)?href\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+)/gi;
+const XML_ENTITY = /&(?:#x([0-9a-f]+)|#(\d+)|(lt|gt|amp|quot|apos));/gi;
+const XML_ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+
+/** 解码 href 值中的常见实体并去掉空白/控制字符，避免 jav&#x09;ascript: 一类绕过 */
+function normalizedHref(raw: string): string {
+    return raw
+        .replace(/^["']|["']$/g, '')
+        .replace(XML_ENTITY, (_entity, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
+            if (hex) return String.fromCodePoint(parseInt(hex, 16));
+            if (decimal) return String.fromCodePoint(Number(decimal));
+            return XML_ENTITIES[name?.toLowerCase() ?? ''] ?? '';
+        })
+        .replace(/[\u0000-\u0020]/g, '')
+        .trim();
+}
+
 // 属性值都带引号的开始标签；不带引号的写法不处理，原样保留
 const START_TAG = /<([a-zA-Z][\w:.-]*)((?:\s+[^\s=>/"']+\s*=\s*(?:"[^"]*"|'[^']*'))+)\s*(\/?)>/g;
 const ATTRIBUTE = /([^\s=>/"']+)\s*=\s*("[^"]*"|'[^']*')/g;
@@ -149,10 +170,12 @@ export function sanitizeFigureSvg(raw: unknown, maxLength: number = MAX_FIGURE_S
         // 事件属性（onload 等）：按标签逐个属性解析剥离，避免全局多字符替换残留绕过
         svg = stripEventHandlerAttributes(svg);
         // 只允许指向本文档内部的链接（#id）和内嵌位图的 data URI，去掉外部与 javascript: 链接
-        svg = svg.replace(/\s+(?:xlink:)?href\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+)/gi, (attribute, raw: string) => {
-            const value = raw.replace(/^["']|["']$/g, '').trim();
-            return value.startsWith('#') || IMAGE_DATA_URI.test(value) ? attribute : '';
+        svg = svg.replace(HREF_ATTRIBUTE, (attribute, separator, raw: string) => {
+            const value = normalizedHref(raw);
+            return value.startsWith('#') || IMAGE_DATA_URI.test(value) ? attribute : separator;
         });
+        // 静态配图同样去掉会改写 href 的 <animate>/<set>，避免导出或单独打开 SVG 时被改写
+        svg = svg.replace(HREF_ANIMATIONS, '');
         // 样式中的外部资源与脚本
         svg = svg.replace(/@import[^;]*;?/gi, '');
         svg = svg.replace(/url\(\s*(['"]?)(?!#)[^)]*\)/gi, 'none');
