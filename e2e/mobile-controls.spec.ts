@@ -23,6 +23,52 @@ test.describe('手机端基础控件', () => {
         await expect(page.getByRole('tab', { name: '导入题库文件' })).toBeVisible();
     });
 
+    test('[E2E-M12] 手机端多选栏保持单行且弹窗不超出视口', async ({ page, scenario }) => {
+        test.setTimeout(90000);
+        const first = await scenario.item('A');
+        const second = await scenario.item('B');
+        await scenario.login(page);
+        await page.goto(`/notebooks/${scenario.book.id}`);
+        await expect(page.getByText(first.questionText!, { exact: false })).toBeVisible({ timeout: 15000 });
+
+        await page.getByRole('button', { name: '更多', exact: true }).first().click();
+        await page.getByRole('menuitem', { name: '多选', exact: true }).click();
+        for (const item of [first, second]) {
+            await page.locator('a', { hasText: item.questionText! }).locator('..').getByRole('checkbox').click();
+        }
+
+        const bar = page.getByTestId('error-list-selection-bar');
+        await expect(bar.getByText('已选 2 项')).toBeVisible();
+        const barBox = await bar.boundingBox();
+        expect(barBox).not.toBeNull();
+        // 375×667 下悬浮栏收敛为单行图标操作，不再折成三行遮住列表
+        expect(barBox!.height).toBeLessThan(120);
+        const visibleButtons = bar.getByRole('button');
+        for (const button of await visibleButtons.all()) {
+            const box = await button.boundingBox();
+            if (!box) continue;
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(375 + 1);
+        }
+
+        // 次要操作收进「更多」，批量编辑弹窗可完整滚动且不越出视口
+        await bar.getByRole('button', { name: '更多', exact: true }).click();
+        await expect(page.getByRole('menuitem', { name: '导出 JSON' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: '移动到错题本' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: '批量编辑' })).toBeVisible();
+        await page.getByRole('menuitem', { name: '批量编辑' }).click();
+
+        const dialog = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '批量编辑 2 道错题' }) });
+        await expect(dialog).toBeVisible();
+        const dialogBox = await dialog.boundingBox();
+        expect(dialogBox).not.toBeNull();
+        expect(dialogBox!.y).toBeGreaterThanOrEqual(0);
+        expect(dialogBox!.y + dialogBox!.height).toBeLessThanOrEqual(667 + 1);
+        expect(dialogBox!.height).toBeLessThanOrEqual(667 * 0.9 + 1);
+        await dialog.getByRole('button', { name: '保存修改', exact: true }).scrollIntoViewIfNeeded();
+        await expect(dialog.getByRole('button', { name: '保存修改', exact: true })).toBeVisible();
+    });
+
     test('[E2E-M11] 子页面页头在手机端返回按钮与标题同行', async ({ page, scenario }) => {
         test.setTimeout(90000);
         await scenario.login(page);

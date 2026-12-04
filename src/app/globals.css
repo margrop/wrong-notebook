@@ -141,6 +141,18 @@
     @apply bg-background text-foreground;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* 弹窗默认限制在可视高度内并可滚动；优先动态视口，旧内核回退静态视口 */
+  .dialog-viewport-limit {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @supports (height: 90dvh) {
+    .dialog-viewport-limit {
+      max-height: 90dvh;
+    }
+  }
 }
 
 /* 移动端底部导航与系统安全区之间的留白 */
