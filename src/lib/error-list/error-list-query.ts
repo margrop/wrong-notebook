@@ -309,20 +309,22 @@ async function findChapterDescendantTagIds(
 
     if (!chapterTag) return [];
 
-    // 2. 递归查找所有后代标签
+    // 2. 按层级批量查找后代标签：每层一次查询，查询次数等于树深度，而非节点数
     const descendantIds: string[] = [chapterTag.id];
-    const queue: string[] = [chapterTag.id];
+    let currentLevel: string[] = [chapterTag.id];
 
-    while (queue.length > 0) {
-        const parentId = queue.shift()!;
+    while (currentLevel.length > 0) {
         const children = await deps.knowledgeTag.findMany({
-            where: { parentId: parentId },
+            where: { parentId: { in: currentLevel } },
             select: { id: true }
         });
+        if (children.length === 0) break;
+        const nextLevel: string[] = [];
         for (const child of children) {
             descendantIds.push(child.id);
-            queue.push(child.id);
+            nextLevel.push(child.id);
         }
+        currentLevel = nextLevel;
     }
 
     return descendantIds;

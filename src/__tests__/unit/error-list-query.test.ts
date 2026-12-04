@@ -20,8 +20,8 @@ function makeDeps(overrides: {
 } {
     const findFirst = vi.fn().mockResolvedValue(overrides.findFirstResult ?? null);
     const findMany = vi.fn().mockImplementation(
-        ({ where }: { where: { parentId: string } }) =>
-            Promise.resolve(overrides.childrenMap?.[where.parentId] ?? [])
+        ({ where }: { where: { parentId: { in: string[] } } }) =>
+            Promise.resolve((where.parentId.in ?? []).flatMap((id) => overrides.childrenMap?.[id] ?? []))
     );
     return { knowledgeTag: { findFirst, findMany }, findFirst, findMany };
 }
@@ -258,6 +258,29 @@ describe('buildErrorListWhere', () => {
             { ...baseParams, chapter: '章' }, 'u1', 50, deps
         );
         expect(where.tags).toEqual({ some: { id: { in: ['a', 'b', 'c'] } } });
+    });
+
+    it('chapter 筛选：查询次数按树深度而非节点数增长', async () => {
+        const deps = makeDeps({
+            findFirstResult: { id: 'a' },
+            childrenMap: {
+                a: [{ id: 'b1' }, { id: 'b2' }],
+                b1: [{ id: 'c1' }],
+                b2: [{ id: 'c2' }],
+                c1: [{ id: 'd1' }],
+                c2: [{ id: 'd2' }],
+            },
+        });
+        const where = await buildErrorListWhere(
+            { ...baseParams, chapter: '章' }, 'u1', 50, deps
+        );
+
+        // 根 + 3 层后代 = 4 层，每层一次批量查询；共 7 个后代节点
+        expect(where.tags).toEqual({ some: { id: { in: ['a', 'b1', 'b2', 'c1', 'c2', 'd1', 'd2'] } } });
+        expect(deps.findMany).toHaveBeenCalledTimes(4);
+        for (const call of deps.findMany.mock.calls) {
+            expect(call[0].where.parentId.in).toBeInstanceOf(Array);
+        }
     });
 
     it('tag 筛选（无 chapter）：标签关系 + 旧 knowledgePoints 字段 OR 匹配', async () => {
