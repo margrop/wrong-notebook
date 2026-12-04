@@ -203,15 +203,15 @@ const deleteAccountSchema = z.object({
 
 /**
  * DELETE /api/user
- * 普通用户注销自己的账号：校验密码后删除用户，名下数据由数据库级联删除。
- * 管理员不能自助注销，避免实例失去管理员；清空数据请使用系统初始化。
+ * 管理员注销自己的账号：校验密码后删除用户，名下数据由数据库级联删除。
+ * 学生账号不能自助注销，由管理员在用户管理中删除。
  */
 async function handleDelete(req: Request, { user, session }: AuthenticatedContext) {
     if (session.user.id !== user.id) {
         return forbidden("Cannot delete another account while viewing as it");
     }
-    if (user.role === 'admin') {
-        return forbidden("Administrators cannot delete their own account");
+    if (user.role !== 'admin') {
+        return forbidden("Student accounts cannot self-delete");
     }
 
     const parsed = deleteAccountSchema.safeParse(await req.json().catch(() => null));

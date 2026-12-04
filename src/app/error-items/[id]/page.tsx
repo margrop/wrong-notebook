@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { ArrowLeft, FileQuestion, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import { GeogebraSection } from "@/components/error-detail/geogebra-section";
@@ -37,6 +38,8 @@ import type { UserProfile } from "@/types/api";
 export default function ErrorDetailPage() {
     const params = useParams();
     const router = useRouter();
+    const { data: session } = useSession();
+    const isAdmin = session?.user?.role === "admin";
     const { t, language } = useLanguage();
     const [item, setItem] = useState<ErrorItemDetail | null>(null);
     const questionNoOf = useQuestionNo();
@@ -194,7 +197,7 @@ export default function ErrorDetailPage() {
                             </Button>
                         </Link>
                         {masteryStatus && <MasteryStatusBadge status={masteryStatus} className="h-8 self-center px-3" />}
-                        {!readOnly && (
+                        {!readOnly && isAdmin && (
                             <Button variant="ghost" size="sm" onClick={deleteItem} disabled={deleting} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
                                 {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                                 {t.detail.delete || "Delete"}

@@ -1334,7 +1334,7 @@ export const zh = {
             deleteAccount: {
                 title: "注销账号",
                 desc: "永久删除您的账号及名下所有数据（错题、错题本、标签、练习记录、试卷等），不可恢复。如需保留，请先导出数据。",
-                adminDisabled: "管理员账号不能自助注销。如需清空数据，请使用系统初始化。",
+                studentDisabled: "学生账号不能自助注销；如需注销请联系管理员。",
                 confirmTitle: "确认注销账号",
                 confirmDesc: "注销后账号和所有数据将被永久删除，无法恢复。请输入当前密码以确认。",
                 passwordLabel: "当前密码",
