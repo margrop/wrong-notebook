@@ -109,6 +109,11 @@
             .then(function (blob) { return saveBlob(blob, name); })
             .catch(function (error) {
                 console.error('[WrongNotebookAndroid] download failed', error);
+                // 拉取失败时通知原生提示用户；bridge 未提供该方法时不影响原始错误
+                try {
+                    bridge.notifyDownloadFailed();
+                } catch (ignored) {
+                }
                 throw error;
             });
     }

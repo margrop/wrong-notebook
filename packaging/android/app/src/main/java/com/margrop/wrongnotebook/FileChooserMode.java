@@ -66,7 +66,8 @@ final class FileChooserMode {
 
     /**
      * 文件选择器的 MIME 过滤：不限类型时返回空数组（显示全部文件）；接受图片时为 image/* 加 HEIC/HEIF；
-     * 扩展名换成对应 MIME，无法换算的类型存在时不过滤，避免把可用文件藏起来。
+     * 扩展名换成对应 MIME（图片、PDF、JSON 及常见文档），无法换算的类型跳过自身，
+     * 保留已识别的类型；全部无法换算时返回空数组，避免把可用文件藏起来。
      */
     static String[] fileMimeTypes(String[] acceptTypes) {
         List<String> types = normalize(acceptTypes);
@@ -75,14 +76,43 @@ final class FileChooserMode {
             if (type.equals("*/*")) return new String[0];
             if (type.contains("/")) {
                 mimes.add(type);
-            } else if (type.matches("\\.(jpe?g)")) {
+            } else if (type.matches("\\.(jpe?g|jfif)")) {
                 mimes.add("image/jpeg");
             } else if (type.matches("\\.(png|gif|webp|bmp)")) {
                 mimes.add("image/" + type.substring(1));
+            } else if (type.equals(".svg")) {
+                mimes.add("image/svg+xml");
             } else if (type.matches("\\.(heic|heif)")) {
                 mimes.add("image/" + type.substring(1));
+            } else if (type.matches("\\.(tif|tiff)")) {
+                mimes.add("image/tiff");
+            } else if (type.equals(".pdf")) {
+                mimes.add("application/pdf");
+            } else if (type.equals(".json")) {
+                mimes.add("application/json");
+            } else if (type.equals(".txt")) {
+                mimes.add("text/plain");
+            } else if (type.equals(".csv")) {
+                mimes.add("text/csv");
+            } else if (type.equals(".md")) {
+                mimes.add("text/markdown");
+            } else if (type.equals(".doc")) {
+                mimes.add("application/msword");
+            } else if (type.equals(".docx")) {
+                mimes.add("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            } else if (type.equals(".xls")) {
+                mimes.add("application/vnd.ms-excel");
+            } else if (type.equals(".xlsx")) {
+                mimes.add("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            } else if (type.equals(".ppt")) {
+                mimes.add("application/vnd.ms-powerpoint");
+            } else if (type.equals(".pptx")) {
+                mimes.add("application/vnd.openxmlformats-officedocument.presentationml.presentation");
+            } else if (type.equals(".zip")) {
+                mimes.add("application/zip");
             } else {
-                return new String[0];
+                // 未知扩展名只跳过自身，保留前面已识别的 MIME，避免整组过滤退化为 */*
+                continue;
             }
         }
         for (String mime : new ArrayList<>(mimes)) {

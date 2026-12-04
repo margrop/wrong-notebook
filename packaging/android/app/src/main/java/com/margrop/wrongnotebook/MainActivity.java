@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -17,6 +18,8 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.View;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.SslErrorHandler;
@@ -93,6 +96,8 @@ public class MainActivity extends Activity {
     private boolean pageReady;
     /** 当前主帧页面是否与 serverUrl 同源；在 UI 线程随导航更新，Bridge 后台线程读取 */
     private volatile boolean trustedPage;
+    /** Android 13+ 预测性返回回调；旧系统仍走 onBackPressed */
+    private OnBackInvokedCallback backCallback;
     /** 本次保存已写入 pending.tmp 的字节数 */
     private long pendingSaveBytes;
     /** 保存结果先缓存，页面重新加载时在 onPageFinished 补发 */
@@ -129,6 +134,9 @@ public class MainActivity extends Activity {
             }
         }
 
+        // 低内存回收或相机异常退出后，cache/camera 里的临时照片不再有用，启动时清理
+        executor.execute(this::cleanCameraCache);
+
         findViewById(R.id.retry).setOnClickListener(v -> {
             errorView.setVisibility(View.GONE);
             if (BuildConfig.STANDALONE) {
@@ -137,6 +145,7 @@ public class MainActivity extends Activity {
                 webView.reload();
             }
         });
+        findViewById(R.id.copy_log).setOnClickListener(v -> copyErrorLog());
         View changeServer = findViewById(R.id.change_server);
         if (BuildConfig.STANDALONE) {
             errorTitle.setText(R.string.error_local_title);
@@ -146,6 +155,7 @@ public class MainActivity extends Activity {
         }
 
         configureWebView();
+        configureBackNavigation();
         boolean restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null;
         if (BuildConfig.STANDALONE) {
             startLocalServer(!restored);
@@ -178,10 +188,23 @@ public class MainActivity extends Activity {
                 if (error != null) {
                     showError(error);
                 } else if (load) {
-                    webView.loadUrl(LocalServer.startUrl(this));
+                    // 后台被回收后服务端重启：停留在当前业务路由，避免跳回首页丢掉录入/作答页面
+                    if (shouldReloadCurrentPage()) {
+                        webView.reload();
+                    } else {
+                        webView.loadUrl(LocalServer.startUrl(this));
+                    }
                 }
             });
         });
+    }
+
+    /** 当前页面是否仍是本服务的业务页（非空白、非错误页），重启服务端后可原地刷新 */
+    private boolean shouldReloadCurrentPage() {
+        String current = webView.getUrl();
+        return errorView.getVisibility() != View.VISIBLE
+                && current != null
+                && ServerConfig.isSameOrigin(Uri.parse(current), serverUrl);
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -239,18 +262,42 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         closePendingSaveStream();
         executor.shutdown();
+        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+        }
         if (webView != null) webView.destroy();
         super.onDestroy();
+    }
+
+    /**
+     * Android 13+ 的预测性返回手势通过 OnBackInvokedCallback 分发；注册后系统不再调用 onBackPressed，
+     * 旧系统（API 32 及以下）仍走 onBackPressed。
+     */
+    private void configureBackNavigation() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCallback = this::handleBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
+    }
+
+    /** WebView 有历史且不在报错页时后退，否则退出应用 */
+    private void handleBack() {
+        if (webView != null && errorView.getVisibility() != View.VISIBLE && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            finish();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && errorView.getVisibility() != View.VISIBLE && webView.canGoBack()) {
-            webView.goBack();
-            return;
-        }
-        super.onBackPressed();
+        handleBack();
     }
 
     private void openSetup() {
@@ -306,6 +353,13 @@ public class MainActivity extends Activity {
         errorMessage.setText(BuildConfig.STANDALONE ? description : serverUrl + "\n" + description);
         errorView.setVisibility(View.VISIBLE);
         progress.setVisibility(View.GONE);
+    }
+
+    /** 报错页日志可长按选择；另提供一键复制，方便反馈启动失败 */
+    private void copyErrorLog() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.error_title), errorMessage.getText()));
+        Toast.makeText(this, R.string.error_log_copied, Toast.LENGTH_SHORT).show();
     }
 
     private String readAsset(String name) {
@@ -515,14 +569,20 @@ public class MainActivity extends Activity {
 
     // ---------- 选择图片 / 拍照上传 ----------
 
-    private Intent createCameraIntent() {
+    /** 删除 cache/camera 下的残留照片；在后台线程调用 */
+    private void cleanCameraCache() {
         File dir = new File(getCacheDir(), "camera");
-        if (!dir.isDirectory() && !dir.mkdirs()) return null;
         File[] old = dir.listFiles();
         if (old != null) {
             for (File file : old) //noinspection ResultOfMethodCallIgnored
                 file.delete();
         }
+    }
+
+    private Intent createCameraIntent() {
+        File dir = new File(getCacheDir(), "camera");
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        cleanCameraCache();
         cameraFile = new File(dir, "photo-" + System.currentTimeMillis() + ".jpg");
         cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".files", cameraFile);
         Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -628,8 +688,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQUEST_FILE_CHOOSER) {
-            if (fileCallback != null) fileCallback.onReceiveValue(parseChooserResult(resultCode, data));
+            Uri[] uris = parseChooserResult(resultCode, data);
+            if (fileCallback != null) fileCallback.onReceiveValue(uris);
             fileCallback = null;
+            // 本次拍照结果已消费，清空状态，避免下一次选图误用上次的临时照片
+            cameraFile = null;
+            cameraUri = null;
             return;
         }
         if (requestCode == REQUEST_SAVE_FILE) {
@@ -759,6 +823,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void print() {
             runForTrustedPage(MainActivity.this::printPage);
+        }
+
+        /** 网页拉取下载内容失败时提示用户，避免导出/下载静默失败 */
+        @JavascriptInterface
+        public void notifyDownloadFailed() {
+            runForTrustedPage(() -> Toast.makeText(
+                    MainActivity.this, R.string.download_failed, Toast.LENGTH_SHORT).show());
         }
 
         @JavascriptInterface

@@ -21,7 +21,8 @@ if [ -z "$ndk" ] || [ ! -d "$ndk/toolchains/llvm/prebuilt" ]; then
 fi
 commit="$(node -p "require('$root/node_modules/@prisma/engines-version/package.json').prisma.enginesVersion")"
 target=aarch64-linux-android
-api=24
+# 与单机版 minSdk 26 对齐；Android 15+ 的 16KB 页设备要求 LOAD 段按 16KB 对齐
+api=26
 
 work="${PRISMA_ENGINES_WORK_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/prisma-engines.XXXXXX")}"
 mkdir -p "$work" "$out"
@@ -50,6 +51,8 @@ export RANLIB="$bin/llvm-ranlib"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/$target$api-clang"
 export GIT_HASH="$commit"
 export CARGO_TARGET_DIR="$work/target"
+# Android 15+ 的 16KB 页设备要求 ELF LOAD 段 p_align ≥ 0x4000，否则加载 .so 直接失败
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-C link-arg=-Wl,-z,max-page-size=16384"
 
 cd "$src"
 echo "[engines] 编译查询引擎和迁移引擎（Rust ${toolchain}，${target}）"
@@ -60,4 +63,14 @@ cp "$CARGO_TARGET_DIR/$target/release/libquery_engine.so" "$out/libquery_engine.
 cp "$CARGO_TARGET_DIR/$target/release/schema-engine" "$out/schema-engine"
 cp "$src/LICENSE" "$out/LICENSE"
 echo "$commit" > "$out/COMMIT"
+
+# 打包前先确认 LOAD 段对齐，避免在 16KB 页设备上启动时才暴露
+for file in "$out/libquery_engine.so" "$out/schema-engine"; do
+    for value in "$("$bin/llvm-readelf" -lW "$file" | awk '$1 == "LOAD" { print $NF }')"; do
+        if (( value < 0x4000 )); then
+            echo "[engines] $(basename "$file") 的 LOAD 段对齐 $value 小于 16KB（0x4000）" >&2
+            exit 1
+        fi
+    done
+done
 echo "[engines] 已输出到 $out"
