@@ -45,14 +45,22 @@ describe('模型思考能力', () => {
     });
 
     it('没有模型列表反馈时按常见模型名推断', () => {
-        expect(resolveThinkingCapability('openai', 'gpt-6.1-sol')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('openai', 'gpt-6.2-sol')).toEqual({ supported: true, source: 'model' });
         expect(resolveThinkingCapability('openai', 'gpt-4o')).toEqual({ supported: false, source: 'model' });
         expect(resolveThinkingCapability('azure', 'o3-mini')).toEqual({ supported: true, source: 'model' });
         expect(resolveThinkingCapability('anthropic', 'claude-sonnet-5-5')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('gemini', 'gemini-4-hydrogen')).toEqual({ supported: true, source: 'model' });
         expect(resolveThinkingCapability('gemini', 'gemini-2.5-flash')).toEqual({ supported: true, source: 'model' });
         expect(resolveThinkingCapability('gemini', 'gemini-2.0-flash')).toEqual({ supported: false, source: 'model' });
         expect(resolveThinkingCapability('deepseek', 'deepseek-reasoner')).toEqual({ supported: true, source: 'model' });
         expect(resolveThinkingCapability('deepseek', 'deepseek-v4-flash')).toEqual({ supported: false, source: 'model' });
+        expect(resolveThinkingCapability('qwen', 'qwen4-max')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('glm', 'glm-5.4')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('kimi', 'kimi-k3.1-pro')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('minimax', 'MiniMax-M4')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('minimax', 'MiniMax-M3.1-Flash')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('stepfun', 'step-5')).toEqual({ supported: true, source: 'model' });
+        expect(resolveThinkingCapability('volcengine', 'doubao-seed-evolving')).toEqual({ supported: true, source: 'model' });
     });
 });
 

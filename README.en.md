@@ -404,16 +404,16 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 
 | Provider | Recommended setup | Default base URL | Default model |
 | :--- | :--- | :--- | :--- |
-| MiniMax | [MiniMax platform](https://platform.minimax.io) | `https://api.minimax.cn/v1` (international `https://api.minimax.io/v1`) | `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth | **Free account**, browser sign-in; see [below](#minimax-code-oauth) | Fixed endpoint | `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth (international) | **Free account**, overseas network required, separate browser sign-in; see [below](#minimax-code-oauth-international) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M3.1-Flash` |
+| MiniMax | [MiniMax platform](https://platform.minimax.io) | `https://api.minimax.cn/v1` (international `https://api.minimax.io/v1`) | `MiniMax-M4` |
+| MiniMax Code OAuth | **Free account**, browser sign-in; see [below](#minimax-code-oauth) | Fixed endpoint | `MiniMax-M4` |
+| MiniMax Code OAuth (international) | **Free account**, overseas network required, separate browser sign-in; see [below](#minimax-code-oauth-international) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M4` |
 | SiliconFlow (China site) | **Free text models** after identity verification; see [below](#siliconflow) | `https://api.siliconflow.cn/v1` | `THUDM/GLM-Z1-9B-0414` |
-| SiliconFlow (international) | **$1 credit** for new users, then pay-as-you-go; see [below](#siliconflow) | `https://api.siliconflow.com/v1` | `Qwen/Qwen2.5-VL-7B-Instruct` |
-| Zhipu GLM | [Z.ai platform](https://z.ai) | `https://open.bigmodel.cn/api/paas/v4` (international `https://api.z.ai/api/paas/v4`) | `glm-5.3-flash` |
-| DeepSeek | [DeepSeek platform](https://platform.deepseek.com) | `https://api.deepseek.com` | `deepseek-v4-flash` |
+| SiliconFlow (international) | **$1 credit** for new users, then pay-as-you-go; see [below](#siliconflow) | `https://api.siliconflow.com/v1` | `Qwen/Qwen3-VL-8B-Instruct` |
+| Zhipu GLM | [Z.ai platform](https://z.ai) | `https://open.bigmodel.cn/api/paas/v4` (international `https://api.z.ai/api/paas/v4`) | `glm-5.4` |
+| DeepSeek | [DeepSeek platform](https://platform.deepseek.com) | `https://api.deepseek.com` | `deepseek-flash` |
 | Kimi | [Kimi platform](https://platform.kimi.com) | `https://api.moonshot.cn/v1` (international `https://api.moonshot.ai/v1`) | `kimi-k3.1-pro` |
-| Qwen | [Alibaba Cloud Model Studio](https://bailian.console.aliyun.com), Token Plan recommended | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` (pay-as-you-go `https://dashscope.aliyuncs.com/compatible-mode/v1`) | `qwen3.8-max` |
-| StepFun | [StepFun platform](https://platform.stepfun.com), Step Plan recommended | `https://api.stepfun.com/step_plan/v1` (pay-as-you-go `https://api.stepfun.com/v1`, international `https://api.stepfun.ai/v1`) | `step-5-preview` |
+| Qwen | [Alibaba Cloud Model Studio](https://bailian.console.aliyun.com), Token Plan recommended | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` (pay-as-you-go `https://dashscope.aliyuncs.com/compatible-mode/v1`) | `qwen4-max` |
+| StepFun | [StepFun platform](https://platform.stepfun.com), Step Plan recommended | `https://api.stepfun.com/step_plan/v1` (pay-as-you-go `https://api.stepfun.com/v1`, international `https://api.stepfun.ai/v1`) | `step-5` |
 | Volcengine Doubao | [Volcengine Ark](https://console.volcengine.com/ark), pay-as-you-go | `https://ark.cn-beijing.volces.com/api/v3` (international `https://ark.ap-southeast.bytepluses.com/api/v3`) | `doubao-seed-evolving` |
 | Volcengine Agent Plan | Dedicated [Agent Plan](https://ark.volcengine.com/region:cn-beijing/docs/82379/2160841?lang=zh) key; the plan includes Doubao speech synthesis | `https://ark.cn-beijing.volces.com/api/plan/v3` | `doubao-seed-evolving` |
 | Volcengine Coding Plan | [Coding Plan](https://www.volcengine.com/docs/82379/1928261), Ark API key | `https://ark.cn-beijing.volces.com/api/coding/v3` (do not change it to `/api/v3`, which is not counted toward the plan) | `doubao-seed-evolving` |
@@ -421,9 +421,9 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 | Ollama (local) | [Ollama](https://ollama.com) running on the local machine, with a vision-capable model | `http://localhost:11434/v1` (for Docker, the host address) | `qwen3-vl:8b` |
 | Anthropic and compatible APIs | [Claude Console](https://platform.claude.com/) | `https://api.anthropic.com` (without `/v1`) | `claude-sonnet-5-5` |
 | Azure OpenAI | Azure portal → OpenAI resource → Keys and Endpoint | Your resource endpoint and deployment name | Deployment name |
-| OpenAI and compatible APIs (Chat Completions) | [OpenAI Platform](https://platform.openai.com/api-keys); several configurations can be added and switched | `https://api.openai.com/v1` | `gpt-6.1-sol` |
-| OpenAI Responses API (compatible) | API key from [OpenAI Platform](https://platform.openai.com/api-keys) or a compatible gateway | `https://api.openai.com/v1` | `gpt-6.1-sol` |
-| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Official URL | `gemini-2.5-flash` (`gemini-3.8-flash` recommended) |
+| OpenAI and compatible APIs (Chat Completions) | [OpenAI Platform](https://platform.openai.com/api-keys); several configurations can be added and switched | `https://api.openai.com/v1` | `gpt-6.2-sol` |
+| OpenAI Responses API (compatible) | API key from [OpenAI Platform](https://platform.openai.com/api-keys) or a compatible gateway | `https://api.openai.com/v1` | `gpt-6.2-sol` |
+| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Official URL | `gemini-4-hydrogen` |
 
 > **Compatible APIs**: in Settings → AI Provider, select “OpenAI / Compatible” for Chat Completions, “OpenAI Responses API (compatible)” for Responses, or “Anthropic / Compatible” for Anthropic Messages. For a Responses gateway, enter its base URL (for example, `https://api.example.com/v1`); the app appends `/responses`. Enter the provider's full model ID and choose a model that accepts images if you need image recognition. Thinking output from reasoning models is ignored.
 
@@ -435,7 +435,7 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 
 - **Automatic daily check-in**: once signed in, the app checks in every day and collects the MiniMax Code check-in credits (streaks earn more), so you don't need to open the client.
 - **Uses free credits**: AI calls such as recognition, explanations, similar-question practice and grading use the account's free credits. The remaining credits are shown on the settings page.
-- **Default model `MiniMax-M3.1-Flash`**: tested and working, with image input; `MiniMax-M3`, `MiniMax-M2.7` and others are also available.
+- **Default model `MiniMax-M4`**: natively multimodal with image input; `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7` and others are also available.
 
 To set it up, choose MiniMax Code OAuth in "Settings → AI Provider", click "Sign in with browser" and finish authorizing on the MiniMax page that opens. The settings page shows the login status, the remaining credits and whether today's check-in was done automatically.
 
@@ -446,7 +446,7 @@ The credentials are stored in `minimax-code.json` in the server's config directo
 **Signed in separately from the China site**: the international site uses `account.minimax.io` and `agent.minimax.io`; its account, credits and credentials are separate from the China site (`account.minimax.cn` / `agent.minimax.cn`) and cannot be exchanged. Choose "MiniMax Code OAuth (international)" under **Settings → AI Provider** and sign in on its own page. The settings page shows the login status, remaining credits and today's check-in, and toggles daily auto check-in independently.
 
 - **Overseas network required**: requests from mainland China to `account.minimax.io` are redirected to the China site, and the resulting credentials do not work on the international API. Use an overseas network or proxy, and make the server use the same route (for example via `HTTPS_PROXY`).
-- **Fixed endpoint and default model**: the model endpoint is `https://agent.minimax.io/mavis/api/v1/llm`, and the default model is again `MiniMax-M3.1-Flash`; `MiniMax-M3`, `MiniMax-M3.1-Flash-Preview` and other international models are available, as shown by the model hint on the settings page.
+- **Fixed endpoint and default model**: the model endpoint is `https://agent.minimax.io/mavis/api/v1/llm`, and the default model is again `MiniMax-M4`; `MiniMax-M3.1-Flash`, `MiniMax-M3` and other international models are available, as shown by the model hint on the settings page.
 - **Separate configuration**: the international model and auto check-in use `MINIMAX_CODE_GLOBAL_MODEL` and `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`; the China site keeps `MINIMAX_CODE_MODEL` and `MINIMAX_CODE_AUTO_CHECKIN`. Both credentials live in separate sections of `minimax-code.json` and do not affect each other.
 
 Login, check-in and credit rules are the same as on the China site. This channel also uses the MiniMax Code desktop client's OAuth device authorization rather than an official open API; MiniMax may change or restrict it at any time, so follow its terms of service.
@@ -457,7 +457,7 @@ SiliconFlow is split into China-site and international channels with separate ac
 
 - **China site (`https://api.siliconflow.cn/v1`)**: after registration and identity verification, free text models are available, including `THUDM/GLM-Z1-9B-0414` (default), `THUDM/GLM-4-9B-0414`, `Qwen/Qwen2.5-7B-Instruct`, `Qwen/Qwen3-8B`, `Qwen/Qwen3.5-4B`, `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` and `XingChenAGI/Xing4.0-29B`. They accept text only and have fixed rate limits, which suits text-only work such as solving, grading and tagging.
 - **Vision on the China site**: the free models cannot see images. For photo recognition and figure redrawing, switch to a paid vision model with the same key, or route image recognition to another channel under **Channel routing**.
-- **International (`https://api.siliconflow.com/v1`)**: register separately; new users get a $1 trial credit, then pay as you go. There are no permanently free text models. The default `Qwen/Qwen2.5-VL-7B-Instruct` accepts images and is inexpensive, so the credit can cover an initial try at recognition and explanations.
+- **International (`https://api.siliconflow.com/v1`)**: register separately; new users get a $1 trial credit, then pay as you go. There are no permanently free text models. The default `Qwen/Qwen3-VL-8B-Instruct` accepts images and is inexpensive, so the credit can cover an initial try at recognition and explanations.
 
 Both channels take an API key on the settings page; leaving the base URL and model empty uses the defaults above. Get keys from the [China console](https://cloud.siliconflow.cn/account/ak) and the [international console](https://cloud.siliconflow.com/account/ak). Free-model availability, credit eligibility and rate limits are shown in your SiliconFlow account.
 
@@ -549,22 +549,22 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | Variable | Description | Default | Notes |
 | :--- | :--- | :--- | :--- |
 | `AI_PROVIDER` | AI provider | `minimax` | `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `anthropic`, `azure`, `openai`, `openai-responses` or `gemini` |
-| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | URL `https://api.minimax.cn/v1`, model `MiniMax-M3.1-Flash` | URL and model are optional |
-| `MINIMAX_CODE_MODEL` | MiniMax Code (China site) model | `MiniMax-M3.1-Flash` | The account signs in from the web settings; no API key needed |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | URL `https://api.minimax.cn/v1`, model `MiniMax-M4` | URL and model are optional |
+| `MINIMAX_CODE_MODEL` | MiniMax Code (China site) model | `MiniMax-M4` | The account signs in from the web settings; no API key needed |
 | `MINIMAX_CODE_AUTO_CHECKIN` | MiniMax Code (China site) daily auto check-in | `true` | Set to `false` to turn it off |
-| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code (international) model | `MiniMax-M3.1-Flash` | Separate browser sign-in; overseas network required |
+| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code (international) model | `MiniMax-M4` | Separate browser sign-in; overseas network required |
 | `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN` | MiniMax Code (international) daily auto check-in | `true` | Set to `false` to turn it off |
-| `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | Zhipu GLM | URL `https://open.bigmodel.cn/api/paas/v4`, model `glm-5.3-flash` | URL and model are optional |
-| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | URL `https://api.deepseek.com`, model `deepseek-v4-flash` | URL and model are optional |
+| `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | Zhipu GLM | URL `https://open.bigmodel.cn/api/paas/v4`, model `glm-5.4` | URL and model are optional |
+| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | URL `https://api.deepseek.com`, model `deepseek-flash` | URL and model are optional |
 | `KIMI_API_KEY` / `KIMI_BASE_URL` / `KIMI_MODEL` | Kimi | URL `https://api.moonshot.cn/v1`, model `kimi-k3.1-pro` | URL and model are optional |
-| `QWEN_API_KEY` / `QWEN_BASE_URL` / `QWEN_MODEL` | Qwen | URL `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` (Model Studio Token Plan), model `qwen3.8-max` | Pay-as-you-go keys use `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| `STEPFUN_API_KEY` / `STEPFUN_BASE_URL` / `STEPFUN_MODEL` | StepFun | URL `https://api.stepfun.com/step_plan/v1` (Step Plan), model `step-5-preview` | Pay-as-you-go keys use `https://api.stepfun.com/v1`; international `https://api.stepfun.ai/v1` |
+| `QWEN_API_KEY` / `QWEN_BASE_URL` / `QWEN_MODEL` | Qwen | URL `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` (Model Studio Token Plan), model `qwen4-max` | Pay-as-you-go keys use `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `STEPFUN_API_KEY` / `STEPFUN_BASE_URL` / `STEPFUN_MODEL` | StepFun | URL `https://api.stepfun.com/step_plan/v1` (Step Plan), model `step-5` | Pay-as-you-go keys use `https://api.stepfun.com/v1`; international `https://api.stepfun.ai/v1` |
 | `VOLCENGINE_API_KEY` / `VOLCENGINE_BASE_URL` / `VOLCENGINE_MODEL` | Volcengine Doubao | URL `https://ark.cn-beijing.volces.com/api/v3`, model `doubao-seed-evolving` | Pay-as-you-go; with an Agent Plan or similar subscription, choose the matching plan channel; international `https://ark.ap-southeast.bytepluses.com/api/v3` |
 | `VOLCENGINE_AGENT_API_KEY` / `VOLCENGINE_AGENT_BASE_URL` / `VOLCENGINE_AGENT_MODEL` | Volcengine Agent Plan | URL `https://ark.cn-beijing.volces.com/api/plan/v3`, model `doubao-seed-evolving` | The plan's dedicated API key from the Agent Plan page; the plan includes Doubao speech synthesis |
 | `VOLCENGINE_CODING_API_KEY` / `VOLCENGINE_CODING_BASE_URL` / `VOLCENGINE_CODING_MODEL` | Volcengine Coding Plan | URL `https://ark.cn-beijing.volces.com/api/coding/v3`, model `doubao-seed-evolving` | Ark API key; do not change it to `/api/v3` (not counted toward the plan); the plan does not include speech synthesis |
 | `VOLCENGINE_FREE_API_KEY` / `VOLCENGINE_FREE_BASE_URL` / `VOLCENGINE_FREE_MODEL` | Volcengine (free trial) | URL `https://ark.cn-beijing.volces.com/api/v3`, model `doubao-seed-evolving` | Free inference quota for new users; with worry-free trial mode on, calls pause when it runs out |
 | `SILICONFLOW_API_KEY` / `SILICONFLOW_BASE_URL` / `SILICONFLOW_MODEL` | SiliconFlow (China site) | URL `https://api.siliconflow.cn/v1`, model `THUDM/GLM-Z1-9B-0414` | Free text models after identity verification; vision needs a paid model or another channel |
-| `SILICONFLOW_GLOBAL_API_KEY` / `SILICONFLOW_GLOBAL_BASE_URL` / `SILICONFLOW_GLOBAL_MODEL` | SiliconFlow (international) | URL `https://api.siliconflow.com/v1`, model `Qwen/Qwen2.5-VL-7B-Instruct` | Separate account; $1 credit for new users, then pay-as-you-go |
+| `SILICONFLOW_GLOBAL_API_KEY` / `SILICONFLOW_GLOBAL_BASE_URL` / `SILICONFLOW_GLOBAL_MODEL` | SiliconFlow (international) | URL `https://api.siliconflow.com/v1`, model `Qwen/Qwen3-VL-8B-Instruct` | Separate account; $1 credit for new users, then pay-as-you-go |
 | `VOLCENGINE_TTS_API_KEY` | Doubao Speech API key | None | Used when cloud voice is Volcengine Doubao Speech; different from the Volcengine Ark key |
 | `ANTHROPIC_API_KEY` | Anthropic API key | None | From the [Claude Console](https://platform.claude.com/) |
 | `ANTHROPIC_BASE_URL` | API URL | `https://api.anthropic.com` | For compatible services, use the URL without `/v1` |
@@ -576,11 +576,11 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `AZURE_OPENAI_MODEL` | Model name | `gpt-4o` | Display only |
 | `OPENAI_API_KEY` | OpenAI API key | None | From [OpenAI Platform](https://platform.openai.com/api-keys) |
 | `OPENAI_BASE_URL` | OpenAI API URL | `https://api.openai.com/v1` | Set to the provider's URL for compatible services |
-| `OPENAI_MODEL` | OpenAI model | `gpt-6.1-sol` | For compatible services, use the platform's model ID |
-| `OPENAI_RESPONSES_API_KEY` / `OPENAI_RESPONSES_BASE_URL` / `OPENAI_RESPONSES_MODEL` | OpenAI Responses API | URL `https://api.openai.com/v1`, model `gpt-6.1-sol` | Select `AI_PROVIDER=openai-responses`; URL and model are optional |
+| `OPENAI_MODEL` | OpenAI model | `gpt-6.2-sol` | For compatible services, use the platform's model ID |
+| `OPENAI_RESPONSES_API_KEY` / `OPENAI_RESPONSES_BASE_URL` / `OPENAI_RESPONSES_MODEL` | OpenAI Responses API | URL `https://api.openai.com/v1`, model `gpt-6.2-sol` | Select `AI_PROVIDER=openai-responses`; URL and model are optional |
 | `GOOGLE_API_KEY` | Gemini API key | None | From [Google AI Studio](https://aistudio.google.com/apikey) |
 | `GEMINI_BASE_URL` | Gemini API URL | Official URL | Usually unchanged |
-| `GEMINI_MODEL` | Gemini model | `gemini-2.5-flash` | `gemini-3.8-flash` recommended |
+| `GEMINI_MODEL` | Gemini model | `gemini-4-hydrogen` | e.g. `gemini-4-neon`, `gemini-3.8-flash` |
 
 **Openclaw integration** (optional)
 

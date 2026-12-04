@@ -222,8 +222,8 @@ describe('config module', () => {
             const { getAppConfig } = await import('@/lib/config');
             const config = getAppConfig();
 
-            expect(config.openai?.instances?.[0]?.model).toBe('gpt-6.1-sol');
-            expect(config.gemini?.model).toBe('gemini-2.5-flash');
+            expect(config.openai?.instances?.[0]?.model).toBe('gpt-6.2-sol');
+            expect(config.gemini?.model).toBe('gemini-4-hydrogen');
         });
 
         it('国产大模型渠道读取 <PREFIX>_API_KEY / _BASE_URL / _MODEL 环境变量', async () => {

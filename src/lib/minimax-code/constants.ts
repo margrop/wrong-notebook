@@ -25,15 +25,15 @@ export const MINIMAX_CODE_SITES: Record<MiniMaxCodeSite, MiniMaxCodeSiteConfig> 
         accountBase: 'https://account.minimax.cn',
         agentBase: 'https://agent.minimax.cn',
         llmBaseUrl: 'https://agent.minimax.cn/mavis/api/v1/llm',
-        defaultModel: 'MiniMax-M3.1-Flash',
-        models: ['MiniMax-M3.1-Flash', 'MiniMax-M3', 'MiniMax-M2.7-highspeed', 'MiniMax-M2.7'],
+        defaultModel: 'MiniMax-M4',
+        models: ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3', 'MiniMax-M2.7-highspeed', 'MiniMax-M2.7'],
     },
     global: {
         accountBase: 'https://account.minimax.io',
         agentBase: 'https://agent.minimax.io',
         llmBaseUrl: 'https://agent.minimax.io/mavis/api/v1/llm',
-        defaultModel: 'MiniMax-M3.1-Flash',
-        models: ['MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'MiniMax-M3', 'MiniMax-M2.7-highspeed', 'MiniMax-M2.7'],
+        defaultModel: 'MiniMax-M4',
+        models: ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'MiniMax-M3', 'MiniMax-M2.7-highspeed', 'MiniMax-M2.7'],
     },
 };
 

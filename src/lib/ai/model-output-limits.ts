@@ -12,9 +12,9 @@ interface ModelOutputLimit {
 }
 
 /**
- * 按顺序匹配，先写更具体的规则。数据核对于 2026-10-31：
+ * 按顺序匹配，先写更具体的规则。数据核对于 2026-12-04：
  * 官方文档标注“K”的按 1000 换算（宁可略低，超限时 truncation.ts 会从报错中读出真实上限）。
- * 官方未公布的模型（MiniMax、Kimi K3、千问 3.8）取第三方渠道数据中较低的值；阶跃星辰未收录。
+ * 官方未公布的模型（MiniMax、Kimi K3、千问 3.8/4）取第三方渠道数据中较低的值。
  */
 const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     // Anthropic Claude（platform.claude.com 模型总览）：5 系列与 4.6 及以后为 128K；4.5、Sonnet 4 为 64K；Opus 4 / 4.1 为 32K
@@ -52,10 +52,13 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /^doubao-seed-character/, maxOutputTokens: 32000 },
     { pattern: /^doubao-seed-(evolving|2-1)/, maxOutputTokens: 256000 },
     { pattern: /^doubao-seed-2-0/, maxOutputTokens: 128000 },
+    // 阶跃星辰 StepFun（官方文档）：Step 5 系列最大输出 64K
+    { pattern: /^step-5/, maxOutputTokens: 64000 },
     // 官方未公布，取第三方数据的较低值
+    { pattern: /^minimax-m4/, maxOutputTokens: 262144 },
     { pattern: /^minimax-m3/, maxOutputTokens: 128000 },
     { pattern: /^kimi-k3/, maxOutputTokens: 131072 },
-    { pattern: /^qwen3\.8-max/, maxOutputTokens: 128000 },
+    { pattern: /^qwen(4|3\.8)-max/, maxOutputTokens: 128000 },
 ];
 
 /** 返回已知模型的最大输出 token；未知模型返回 undefined */

@@ -55,7 +55,7 @@ export function OpenAIInstanceSettings({ value, onChange }: OpenAIInstanceSettin
             name: `Instance ${instances.length + 1}`,
             apiKey: '',
             baseUrl: 'https://api.openai.com/v1',
-            model: 'gpt-6.1-sol',
+            model: 'gpt-6.2-sol',
         };
         onChange({ instances: [...instances, instance], activeInstanceId: instance.id });
     };

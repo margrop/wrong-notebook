@@ -402,16 +402,16 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 | 提供商 | 推荐方式 | 默认 Base URL | 默认模型 |
 | :--- | :--- | :--- | :--- |
-| MiniMax | [MiniMax 开放平台](https://platform.minimax.cn) | `https://api.minimax.cn/v1`（国际站 `https://api.minimax.io/v1`） | `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth | **免费账号**，网页登录，见[下文](#minimax-code-oauth) | 固定接口 | `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth（国际站） | **免费账号**，需海外网络，单独网页登录，见[下文](#minimax-code-oauth国际站) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M3.1-Flash` |
+| MiniMax | [MiniMax 开放平台](https://platform.minimax.cn) | `https://api.minimax.cn/v1`（国际站 `https://api.minimax.io/v1`） | `MiniMax-M4` |
+| MiniMax Code OAuth | **免费账号**，网页登录，见[下文](#minimax-code-oauth) | 固定接口 | `MiniMax-M4` |
+| MiniMax Code OAuth（国际站） | **免费账号**，需海外网络，单独网页登录，见[下文](#minimax-code-oauth国际站) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M4` |
 | 硅基流动 SiliconFlow（国内站） | 实名认证后有**免费文字模型**，见[下文](#硅基流动) | `https://api.siliconflow.cn/v1` | `THUDM/GLM-Z1-9B-0414` |
-| 硅基流动（国际站） | 新用户 **$1 赠金**，按量付费，见[下文](#硅基流动) | `https://api.siliconflow.com/v1` | `Qwen/Qwen2.5-VL-7B-Instruct` |
-| 智谱 GLM | [智谱开放平台](https://open.bigmodel.cn) | `https://open.bigmodel.cn/api/paas/v4`（国际站 `https://api.z.ai/api/paas/v4`） | `glm-5.3-flash` |
-| DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com) | `https://api.deepseek.com` | `deepseek-v4-flash` |
+| 硅基流动（国际站） | 新用户 **$1 赠金**，按量付费，见[下文](#硅基流动) | `https://api.siliconflow.com/v1` | `Qwen/Qwen3-VL-8B-Instruct` |
+| 智谱 GLM | [智谱开放平台](https://open.bigmodel.cn) | `https://open.bigmodel.cn/api/paas/v4`（国际站 `https://api.z.ai/api/paas/v4`） | `glm-5.4` |
+| DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com) | `https://api.deepseek.com` | `deepseek-flash` |
 | Kimi | [Kimi 开放平台](https://platform.kimi.com) | `https://api.moonshot.cn/v1`（国际站 `https://api.moonshot.ai/v1`） | `kimi-k3.1-pro` |
-| 千问 Qwen | [阿里云百炼](https://bailian.console.aliyun.com)，推荐 Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`（按量付费 `https://dashscope.aliyuncs.com/compatible-mode/v1`） | `qwen3.8-max` |
-| 阶跃星辰 StepFun | [阶跃星辰开放平台](https://platform.stepfun.com)，推荐 Step Plan | `https://api.stepfun.com/step_plan/v1`（按量付费 `https://api.stepfun.com/v1`，国际站 `https://api.stepfun.ai/v1`） | `step-5-preview` |
+| 千问 Qwen | [阿里云百炼](https://bailian.console.aliyun.com)，推荐 Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`（按量付费 `https://dashscope.aliyuncs.com/compatible-mode/v1`） | `qwen4-max` |
+| 阶跃星辰 StepFun | [阶跃星辰开放平台](https://platform.stepfun.com)，推荐 Step Plan | `https://api.stepfun.com/step_plan/v1`（按量付费 `https://api.stepfun.com/v1`，国际站 `https://api.stepfun.ai/v1`） | `step-5` |
 | 火山引擎 豆包 | [火山方舟](https://console.volcengine.com/ark)，按量付费 | `https://ark.cn-beijing.volces.com/api/v3`（国际站 `https://ark.ap-southeast.bytepluses.com/api/v3`） | `doubao-seed-evolving` |
 | 火山引擎 Agent Plan | [Agent Plan](https://ark.volcengine.com/region:cn-beijing/docs/82379/2160841?lang=zh) 专属 Key，套餐含豆包语音合成 | `https://ark.cn-beijing.volces.com/api/plan/v3` | `doubao-seed-evolving` |
 | 火山引擎 Coding Plan | [Coding Plan](https://www.volcengine.com/docs/82379/1928261)，方舟 API Key | `https://ark.cn-beijing.volces.com/api/coding/v3`（不要改成 `/api/v3`，否则不计入套餐） | `doubao-seed-evolving` |
@@ -419,9 +419,9 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | Ollama（本地） | 本机运行 [Ollama](https://ollama.com)，需支持图片输入的模型 | `http://localhost:11434/v1`（Docker 部署填宿主机地址） | `qwen3-vl:8b` |
 | Anthropic 及兼容接口 | [Claude Console](https://platform.claude.com/) | `https://api.anthropic.com`（不含 `/v1`） | `claude-sonnet-5-5` |
 | Azure OpenAI | Azure 门户 → OpenAI 资源 → 密钥和终结点 | 填写资源 Endpoint 和部署名称 | 部署名称 |
-| OpenAI 及兼容接口（Chat Completions） | [OpenAI Platform](https://platform.openai.com/api-keys)，可添加多个配置并切换 | `https://api.openai.com/v1` | `gpt-6.1-sol` |
-| OpenAI Responses API（通用） | [OpenAI Platform](https://platform.openai.com/api-keys) 或兼容网关的 API Key | `https://api.openai.com/v1` | `gpt-6.1-sol` |
-| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | 官方地址 | `gemini-2.5-flash`（推荐 `gemini-3.8-flash`） |
+| OpenAI 及兼容接口（Chat Completions） | [OpenAI Platform](https://platform.openai.com/api-keys)，可添加多个配置并切换 | `https://api.openai.com/v1` | `gpt-6.2-sol` |
+| OpenAI Responses API（通用） | [OpenAI Platform](https://platform.openai.com/api-keys) 或兼容网关的 API Key | `https://api.openai.com/v1` | `gpt-6.2-sol` |
+| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | 官方地址 | `gemini-4-hydrogen` |
 
 > **兼容接口**：在「设置 → AI 设置」中，Chat Completions 服务选择「OpenAI / Compatible」，Responses 服务选择「OpenAI Responses API（通用）」，Anthropic Messages 服务选择「Anthropic / Compatible」。Responses 渠道可把 Base URL 改为网关地址（如 `https://api.example.com/v1`），应用会拼接 `/responses`。模型填写对应服务的完整 ID；识图需要支持图片输入的模型。推理模型返回的思考内容会被自动忽略。
 
@@ -433,7 +433,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 - **每天自动签到**：登录后应用每天自动签到，领取 MiniMax Code 的签到积分（连续签到奖励更多），不用手动打开客户端。
 - **消耗免费积分**：识题、解析、举一反三、判题等 AI 调用消耗的是账号的免费积分额度；剩余积分随时可在设置页查看。
-- **默认模型 `MiniMax-M3.1-Flash`**：已实测可用，支持图片识别；也可选 `MiniMax-M3`、`MiniMax-M2.7` 等。
+- **默认模型 `MiniMax-M4`**：支持原生多模态图片识别；也可选 `MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7` 等。
 
 使用方法：在“设置 → AI 设置”中选择 MiniMax Code OAuth，点击“网页登录”，在打开的 MiniMax 页面完成授权即可；设置页会显示登录状态、剩余积分和今天是否已自动签到。
 
@@ -444,7 +444,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 **与国内站分开登录**：国际站使用 `account.minimax.io` 和 `agent.minimax.io`，账号、积分与登录凭据都和国内站（`account.minimax.cn` / `agent.minimax.cn`）分开，不能互换使用。在「设置 → AI 设置」选择「MiniMax Code OAuth（国际站）」后单独网页登录，设置页同样显示登录状态、剩余积分和今日签到，并独立开关每日自动签到。
 
 - **需要海外网络**：从中国大陆访问 `account.minimax.io` 会被重定向到国内站，拿到的凭据在国际站接口无效；请通过海外网络或代理使用，并让服务端走同一网络（可用 `HTTPS_PROXY`）。
-- **固定接口与默认模型**：模型接口为 `https://agent.minimax.io/mavis/api/v1/llm`，默认模型同样是 `MiniMax-M3.1-Flash`；可选 `MiniMax-M3`、`MiniMax-M3.1-Flash-Preview` 等国际站模型，以设置页的模型提示为准。
+- **固定接口与默认模型**：模型接口为 `https://agent.minimax.io/mavis/api/v1/llm`，默认模型同样是 `MiniMax-M4`；可选 `MiniMax-M3.1-Flash`、`MiniMax-M3` 等国际站模型，以设置页的模型提示为准。
 - **配置分开**：国际站模型和自动签到用 `MINIMAX_CODE_GLOBAL_MODEL`、`MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`，国内站继续用 `MINIMAX_CODE_MODEL`、`MINIMAX_CODE_AUTO_CHECKIN`。两个站的凭据都存放在 `minimax-code.json` 的不同区块中，互不影响。
 
 登录、签到和积分规则与国内站相同，也使用 MiniMax Code 桌面客户端的 OAuth 设备码授权，不是官方开放接口；MiniMax 可能随时调整或限制，请遵守其服务条款。
@@ -455,7 +455,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 - **国内站（`https://api.siliconflow.cn/v1`）**：注册并完成实名认证后，可使用免费的文字模型，如 `THUDM/GLM-Z1-9B-0414`（默认）、`THUDM/GLM-4-9B-0414`、`Qwen/Qwen2.5-7B-Instruct`、`Qwen/Qwen3-8B`、`Qwen/Qwen3.5-4B`、`deepseek-ai/DeepSeek-R1-0528-Qwen3-8B`、`XingChenAGI/Xing4.0-29B`。这些模型都只支持文字输入，且有固定速率限制，适合解题、判分、知识点等纯文字任务。
 - **国内站图片识别**：免费模型不能看图。拍照识别、配图重绘等需要图片输入的任务，可在同一 Key 下改用付费的视觉模型，或在「渠道分工」中把图片识别交给其他渠道。
-- **国际站（`https://api.siliconflow.com/v1`）**：独立注册，新用户有 $1 体验赠金，之后按量付费；国际站没有长期免费的文字模型。默认模型 `Qwen/Qwen2.5-VL-7B-Instruct` 支持图片输入、价格较低，赠金可用于先体验识题与解析。
+- **国际站（`https://api.siliconflow.com/v1`）**：独立注册，新用户有 $1 体验赠金，之后按量付费；国际站没有长期免费的文字模型。默认模型 `Qwen/Qwen3-VL-8B-Instruct` 支持图片输入、价格较低，赠金可用于先体验识题与解析。
 
 两个渠道都在设置页填写 API Key，Base URL 和模型留空时使用上表默认值；API Key 分别从 [国内站控制台](https://cloud.siliconflow.cn/account/ak) 和 [国际站控制台](https://cloud.siliconflow.com/account/ak) 获取。免费模型、赠金资格和速率限制以硅基流动账户页面显示为准。
 
@@ -547,22 +547,22 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | 环境变量 | 描述 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `AI_PROVIDER` | AI 提供商 | `minimax` | 可选 `minimax`、`minimax-code`、`minimax-code-global`、`glm`、`deepseek`、`kimi`、`qwen`、`stepfun`、`volcengine`、`volcengine-agent`、`volcengine-coding`、`volcengine-free`、`siliconflow`、`siliconflow-global`、`ollama`、`anthropic`、`azure`、`openai`、`openai-responses`、`gemini` |
-| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | 地址 `https://api.minimax.cn/v1`，模型 `MiniMax-M3.1-Flash` | 地址和模型可留空 |
-| `MINIMAX_CODE_MODEL` | MiniMax Code（国内站）模型 | `MiniMax-M3.1-Flash` | 账号在网页设置中登录，无需 API Key |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | 地址 `https://api.minimax.cn/v1`，模型 `MiniMax-M4` | 地址和模型可留空 |
+| `MINIMAX_CODE_MODEL` | MiniMax Code（国内站）模型 | `MiniMax-M4` | 账号在网页设置中登录，无需 API Key |
 | `MINIMAX_CODE_AUTO_CHECKIN` | MiniMax Code（国内站）每日自动签到 | `true` | 设为 `false` 关闭 |
-| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code（国际站）模型 | `MiniMax-M3.1-Flash` | 国际站单独网页登录，需海外网络 |
+| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code（国际站）模型 | `MiniMax-M4` | 国际站单独网页登录，需海外网络 |
 | `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN` | MiniMax Code（国际站）每日自动签到 | `true` | 设为 `false` 关闭 |
-| `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | 智谱 GLM | 地址 `https://open.bigmodel.cn/api/paas/v4`，模型 `glm-5.3-flash` | 地址和模型可留空 |
-| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | 地址 `https://api.deepseek.com`，模型 `deepseek-v4-flash` | 地址和模型可留空 |
+| `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | 智谱 GLM | 地址 `https://open.bigmodel.cn/api/paas/v4`，模型 `glm-5.4` | 地址和模型可留空 |
+| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | 地址 `https://api.deepseek.com`，模型 `deepseek-flash` | 地址和模型可留空 |
 | `KIMI_API_KEY` / `KIMI_BASE_URL` / `KIMI_MODEL` | Kimi | 地址 `https://api.moonshot.cn/v1`，模型 `kimi-k3.1-pro` | 地址和模型可留空 |
-| `QWEN_API_KEY` / `QWEN_BASE_URL` / `QWEN_MODEL` | 千问 Qwen | 地址 `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`（百炼 Token Plan），模型 `qwen3.8-max` | 按量付费的 Key 改填 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| `STEPFUN_API_KEY` / `STEPFUN_BASE_URL` / `STEPFUN_MODEL` | 阶跃星辰 StepFun | 地址 `https://api.stepfun.com/step_plan/v1`（Step Plan 套餐），模型 `step-5-preview` | 按量付费改填 `https://api.stepfun.com/v1`，国际站 `https://api.stepfun.ai/v1` |
+| `QWEN_API_KEY` / `QWEN_BASE_URL` / `QWEN_MODEL` | 千问 Qwen | 地址 `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`（百炼 Token Plan），模型 `qwen4-max` | 按量付费的 Key 改填 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `STEPFUN_API_KEY` / `STEPFUN_BASE_URL` / `STEPFUN_MODEL` | 阶跃星辰 StepFun | 地址 `https://api.stepfun.com/step_plan/v1`（Step Plan 套餐），模型 `step-5` | 按量付费改填 `https://api.stepfun.com/v1`，国际站 `https://api.stepfun.ai/v1` |
 | `VOLCENGINE_API_KEY` / `VOLCENGINE_BASE_URL` / `VOLCENGINE_MODEL` | 火山引擎 豆包 | 地址 `https://ark.cn-beijing.volces.com/api/v3`，模型 `doubao-seed-evolving` | 按量付费；订阅 Agent Plan 等套餐时选择对应的套餐渠道；国际站 `https://ark.ap-southeast.bytepluses.com/api/v3` |
 | `VOLCENGINE_AGENT_API_KEY` / `VOLCENGINE_AGENT_BASE_URL` / `VOLCENGINE_AGENT_MODEL` | 火山引擎 Agent Plan | 地址 `https://ark.cn-beijing.volces.com/api/plan/v3`，模型 `doubao-seed-evolving` | Agent Plan 管理页的专属 API Key；套餐含豆包语音合成 |
 | `VOLCENGINE_CODING_API_KEY` / `VOLCENGINE_CODING_BASE_URL` / `VOLCENGINE_CODING_MODEL` | 火山引擎 Coding Plan | 地址 `https://ark.cn-beijing.volces.com/api/coding/v3`，模型 `doubao-seed-evolving` | 方舟 API Key；不要改成 `/api/v3`（不计入套餐）；套餐不含语音合成 |
 | `VOLCENGINE_FREE_API_KEY` / `VOLCENGINE_FREE_BASE_URL` / `VOLCENGINE_FREE_MODEL` | 火山引擎（免费试用） | 地址 `https://ark.cn-beijing.volces.com/api/v3`，模型 `doubao-seed-evolving` | 新用户免费推理额度，开启「安心体验模式」后用完自动暂停 |
 | `SILICONFLOW_API_KEY` / `SILICONFLOW_BASE_URL` / `SILICONFLOW_MODEL` | 硅基流动 SiliconFlow（国内站） | 地址 `https://api.siliconflow.cn/v1`，模型 `THUDM/GLM-Z1-9B-0414` | 实名认证后免费文字模型；图片识别需付费视觉模型或改用其他渠道 |
-| `SILICONFLOW_GLOBAL_API_KEY` / `SILICONFLOW_GLOBAL_BASE_URL` / `SILICONFLOW_GLOBAL_MODEL` | 硅基流动（国际站） | 地址 `https://api.siliconflow.com/v1`，模型 `Qwen/Qwen2.5-VL-7B-Instruct` | 独立账号；新用户 $1 赠金，之后按量付费 |
+| `SILICONFLOW_GLOBAL_API_KEY` / `SILICONFLOW_GLOBAL_BASE_URL` / `SILICONFLOW_GLOBAL_MODEL` | 硅基流动（国际站） | 地址 `https://api.siliconflow.com/v1`，模型 `Qwen/Qwen3-VL-8B-Instruct` | 独立账号；新用户 $1 赠金，之后按量付费 |
 | `VOLCENGINE_TTS_API_KEY` | 豆包语音 API Key | 无 | 云端语音选择火山引擎豆包语音时使用，与火山方舟的 Key 不同 |
 | `ANTHROPIC_API_KEY` | Anthropic API Key | 无 | 从 [Claude Console](https://platform.claude.com/) 获取 |
 | `ANTHROPIC_BASE_URL` | API 地址 | `https://api.anthropic.com` | 兼容服务填写不含 `/v1` 的地址 |
@@ -574,11 +574,11 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `AZURE_OPENAI_MODEL` | 模型名称 | `gpt-4o` | 仅用于显示 |
 | `OPENAI_API_KEY` | OpenAI API Key | 无 | 从 [OpenAI Platform](https://platform.openai.com/api-keys) 获取 |
 | `OPENAI_BASE_URL` | OpenAI API 地址 | `https://api.openai.com/v1` | 使用兼容服务时填写其地址 |
-| `OPENAI_MODEL` | OpenAI 模型 | `gpt-6.1-sol` | 兼容服务填写对应平台的模型 ID |
-| `OPENAI_RESPONSES_API_KEY` / `OPENAI_RESPONSES_BASE_URL` / `OPENAI_RESPONSES_MODEL` | OpenAI Responses API | 地址 `https://api.openai.com/v1`，模型 `gpt-6.1-sol` | 使用 `AI_PROVIDER=openai-responses`；地址和模型可留空 |
+| `OPENAI_MODEL` | OpenAI 模型 | `gpt-6.2-sol` | 兼容服务填写对应平台的模型 ID |
+| `OPENAI_RESPONSES_API_KEY` / `OPENAI_RESPONSES_BASE_URL` / `OPENAI_RESPONSES_MODEL` | OpenAI Responses API | 地址 `https://api.openai.com/v1`，模型 `gpt-6.2-sol` | 使用 `AI_PROVIDER=openai-responses`；地址和模型可留空 |
 | `GOOGLE_API_KEY` | Gemini API Key | 无 | 从 [Google AI Studio](https://aistudio.google.com/apikey) 获取 |
 | `GEMINI_BASE_URL` | Gemini API 地址 | 官方地址 | 通常无需修改 |
-| `GEMINI_MODEL` | Gemini 模型 | `gemini-2.5-flash` | 推荐 `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Gemini 模型 | `gemini-4-hydrogen` | 如 `gemini-4-neon`、`gemini-3.8-flash` |
 
 **Openclaw 集成**（可选）
 

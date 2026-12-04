@@ -69,7 +69,7 @@ const ANTHROPIC_THINKING = /^claude-(opus|sonnet|fable|mythos|haiku)-(3-7|[4-9])
 const GEMINI_THINKING = /gemini-(2\.5|3|4|5)/i;
 const OPENAI_THINKING = /^(o[1-9]|gpt-(5|6|7))/i;
 /** OpenAI 兼容渠道的推理模型族；只列明确以思考为卖点的名称，避免把普通模型误判为支持 */
-const COMPATIBLE_THINKING = /(^|\/)(deepseek-(reasoner|r1)|qwq|qwen3|glm-(4\.5|4\.6|5|6)|kimi-k2|kimi-k3|minimax-m[2-9]|doubao-seed|step-[3-9])(-|$|\/)/i;
+const COMPATIBLE_THINKING = /(^|\/)(deepseek-(reasoner|r1)|qwq|qwen(3|4)(\.\d+)?|glm-(4\.[5-9]|[56](\.\d+)?)|kimi-k[23](\.\d+)?|minimax-m[2-9](\.\d+)?|doubao-seed|step-[3-9](\.\d+)?)(-|$|\/)/i;
 
 function inferThinkingSupport(provider: AiProviderId, model: string): boolean {
     if (provider === 'anthropic') return ANTHROPIC_THINKING.test(model);

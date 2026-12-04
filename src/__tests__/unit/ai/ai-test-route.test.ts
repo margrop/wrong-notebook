@@ -74,7 +74,7 @@ describe('POST /api/ai/test', () => {
         const data = await response.json();
 
         expect(response.status).toBe(200);
-        expect(data).toMatchObject({ success: true, visionSupport: true, modelInfo: 'MiniMax-M3.1-Flash' });
+        expect(data).toMatchObject({ success: true, visionSupport: true, modelInfo: 'MiniMax-M4' });
     });
 
     it('MiniMax Code 国际站不需要 apiKey，使用国际站登录凭据', async () => {
@@ -85,7 +85,7 @@ describe('POST /api/ai/test', () => {
 
         const data = await (await POST(makeRequest({ provider: 'minimax-code-global' }))).json();
 
-        expect(data).toMatchObject({ success: true, visionSupport: true, modelInfo: 'MiniMax-M3.1-Flash' });
+        expect(data).toMatchObject({ success: true, visionSupport: true, modelInfo: 'MiniMax-M4' });
         expect(mocks.withAccessToken.mock.calls[0][0]).toBe('global');
     });
 
