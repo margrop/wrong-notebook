@@ -291,15 +291,18 @@ describe('withUser 与 withRecoverableResponse 组合', () => {
 
         // 组合顺序：withRecoverableResponse(withUser(handler))
         const wrapped = withRecoverableResponse(handler);
+        const requestId = 'a'.repeat(32);
 
-        // 未登录时不暂存
+        // 未登录时即使带请求编号也不暂存
         mocks.getServerSession.mockResolvedValue(null);
-        const unauthResponse = await wrapped(new Request('http://localhost/api/test'));
+        const unauthResponse = await wrapped(new Request('http://localhost/api/test', {
+            headers: { 'x-request-id': requestId },
+        }));
         expect(unauthResponse.status).toBe(401);
+        expect(getStoredResponse(requestId)).toBeNull();
 
         // 已登录时暂存响应
         mocks.getServerSession.mockResolvedValue(loggedInSession);
-        const requestId = 'a'.repeat(32);
         const okResponse = await wrapped(new Request('http://localhost/api/test', {
             headers: { 'x-request-id': requestId },
         }));

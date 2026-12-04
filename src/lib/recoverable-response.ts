@@ -9,6 +9,8 @@ import "server-only";
  *
  * 只保存在当前进程内存中（生产环境为单个容器），服务重启后清空；请求编号由前端随机生成，只有发起请求的页面知道。
  */
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { createLogger } from "@/lib/logger";
 
 const logger = createLogger('recoverable-response');
@@ -30,6 +32,8 @@ export type StoredResponse =
     | { state: 'done'; status: number; body: unknown };
 
 interface Entry {
+    /** 发起请求的登录账号（管理员 view-as 时为管理员本人） */
+    userId: string;
     startedAt: number;
     finishedAt: number | null;
     status: number;
@@ -59,6 +63,16 @@ export function parseRequestId(value: string | null | undefined): string | null 
     return id && REQUEST_ID_PATTERN.test(id) ? id : null;
 }
 
+/** 请求归属账号；未登录时返回 null，不占用恢复缓存配额 */
+async function resolveRequestOwner(): Promise<string | null> {
+    try {
+        const session = await getServerSession(authOptions);
+        return session?.user?.id ?? session?.user?.email ?? null;
+    } catch {
+        return null;
+    }
+}
+
 async function readBody(response: Response): Promise<unknown> {
     const text = await response.text();
     if (text.length > MAX_BODY_LENGTH) throw new Error('RESPONSE_TOO_LARGE');
@@ -75,12 +89,24 @@ export function withRecoverableResponse<R extends Request, A extends unknown[]>(
         const id = parseRequestId(req.headers.get(REQUEST_ID_HEADER));
         if (!id) return handler(req, ...args);
 
+        // 未认证请求不登记，避免匿名请求刷满 200 条上限并驱逐在线用户的缓存
+        const owner = await resolveRequestOwner();
+        if (!owner) return handler(req, ...args);
+
         const now = Date.now();
         prune(now);
-        const entry: Entry = { startedAt: now, finishedAt: null, status: 0, body: null };
+        // 已存在的编号不被新请求覆盖，避免不同请求的响应互相串换
+        if (entries.has(id)) return handler(req, ...args);
+
+        const entry: Entry = { userId: owner, startedAt: now, finishedAt: null, status: 0, body: null };
         entries.set(id, entry);
         try {
             const response = await handler(req, ...args);
+            // 鉴权失败不保留，前端按原状态处理，也不占用 15 分钟的缓存名额
+            if (response.status === 401 || response.status === 403) {
+                entries.delete(id);
+                return response;
+            }
             try {
                 entry.body = await readBody(response.clone());
                 entry.status = response.status;
@@ -102,6 +128,14 @@ export function getStoredResponse(id: string): StoredResponse | null {
     prune(Date.now());
     const entry = entries.get(id);
     if (!entry) return null;
+    return entry.finishedAt === null ? { state: 'running' } : { state: 'done', status: entry.status, body: entry.body };
+}
+
+/** 按请求编号与归属账号查询；其他账号使用同一编号时返回 null（404），防止读取他人的响应 */
+export function getStoredResponseForUser(id: string, userId: string): StoredResponse | null {
+    prune(Date.now());
+    const entry = entries.get(id);
+    if (!entry || entry.userId !== userId) return null;
     return entry.finishedAt === null ? { state: 'running' } : { state: 'done', status: entry.status, body: entry.body };
 }
 
