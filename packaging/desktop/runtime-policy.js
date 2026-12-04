@@ -33,4 +33,15 @@ function isAllowedPermission(url, baseUrl, permission) {
     return ALLOWED_PERMISSIONS.includes(permission) && isSameOrigin(url, baseUrl);
 }
 
-module.exports = { SERVER_ENV_DENYLIST, ALLOWED_PERMISSIONS, cleanServerEnv, isAllowedPermission };
+/** ERR_ABORTED 表示主动取消/替换的导航，不应弹出加载失败提示 */
+function isIgnorableLoadFailure(errorCode) {
+    return errorCode === -3;
+}
+
+module.exports = {
+    SERVER_ENV_DENYLIST,
+    ALLOWED_PERMISSIONS,
+    cleanServerEnv,
+    isAllowedPermission,
+    isIgnorableLoadFailure,
+};

@@ -13,7 +13,10 @@ const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
-const { cleanServerEnv, isAllowedPermission } = require('./runtime-policy');
+const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure } = require('./runtime-policy');
+
+// 系统全局代理或代理软件残留配置会劫持回环地址，导致内置服务窗口白屏或 502；固定直连本机
+app.commandLine.appendSwitch('proxy-bypass-list', '127.0.0.1;localhost;<local>');
 
 const PREFERRED_PORT = 39300;
 const HOST = '127.0.0.1';
@@ -130,6 +133,33 @@ font-family:system-ui,sans-serif;color:#555;background:#fafafa}
 @media(prefers-color-scheme:dark){body{background:#1f1f1f;color:#ccc}}</style>
 <p>小马AI错题本正在启动，首次运行需要初始化数据库，请稍候…</p>`;
 
+let recoveryPromptOpen = false;
+
+/** 渲染进程崩溃或主帧加载失败时提示并可一键重载；同时只保留一个对话框 */
+function offerReload(contents, title, detail) {
+    if (quitting || !contents || contents.isDestroyed() || recoveryPromptOpen) return;
+    recoveryPromptOpen = true;
+    const owner = BrowserWindow.fromWebContents(contents) || undefined;
+    const options = {
+        type: 'error',
+        title,
+        message: title,
+        detail,
+        buttons: ['重新加载', '退出'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true,
+    };
+    const prompted = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
+    prompted.then(({ response }) => {
+        recoveryPromptOpen = false;
+        if (response === 0 && !contents.isDestroyed()) contents.reload();
+        else app.quit();
+    }).catch(() => {
+        recoveryPromptOpen = false;
+    });
+}
+
 /**
  * 主窗口与站内新窗口共用的导航处理：外链交给系统浏览器，右键菜单提供复制/粘贴/打开链接。
  * 站内子窗口同样注册，避免打印预览等窗口直接导航到外网。
@@ -156,6 +186,19 @@ function attachNavigationHandlers(contents) {
     });
     contents.on('did-create-window', (child) => {
         if (child && child.webContents) attachNavigationHandlers(child.webContents);
+    });
+    contents.on('render-process-gone', (event, details) => {
+        if (quitting || (details && details.reason === 'clean-exit')) return;
+        const reason = (details && details.reason) || 'unknown';
+        offerReload(contents, '页面进程异常退出', `渲染进程已退出（${reason}），可重新加载页面。`);
+    });
+    contents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+        if (!isMainFrame || quitting || isIgnorableLoadFailure(errorCode)) return;
+        offerReload(
+            contents,
+            '页面加载失败',
+            `${errorDescription || '加载失败'}（${errorCode}）\n${validatedURL || ''}`,
+        );
     });
     contents.on('context-menu', (event, params) => {
         const template = [];
@@ -222,6 +265,8 @@ if (!app.requestSingleInstanceLock()) {
     app.quit();
 } else {
     app.on('second-instance', () => {
+        // 冷启动瞬间连续启动时可能早于 app.whenReady，此时创建窗口会抛异常
+        if (!app.isReady()) return;
         if (!win) createWindow();
         else {
             if (win.isMinimized()) win.restore();
