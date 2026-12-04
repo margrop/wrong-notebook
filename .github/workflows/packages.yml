@@ -688,4 +688,18 @@ jobs:
           # Release 通常已由 release.yml 创建；不存在时先创建
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes ""
-          gh release upload "$GITHUB_REF_NAME" assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          # 逐个上传并在遇到临时网络超时（如 HTTP 408）时重试
+          for file in assets/*; do
+            [ -f "$file" ] || continue
+            for attempt in 1 2 3; do
+              if gh release upload "$GITHUB_REF_NAME" "$file" --clobber --repo "$GITHUB_REPOSITORY"; then
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "上传失败：$file" >&2
+                exit 1
+              fi
+              echo "::warning::上传 $file 失败（第 ${attempt} 次），5 秒后重试"
+              sleep 5
+            done
+          done
