@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/icons/icon.png" width="128" height="128" alt="小马AI错题本应用图标">
+  <img src="public/icons/icon.png" width="128" height="128" alt="小马错题本应用图标">
 </p>
 
-# 小马AI错题本 (Pony AI Wrong Notebook)
+# 小马错题本 (Pony AI Wrong Notebook)
 
 **简体中文** | [English](README.en.md)
 
@@ -340,7 +340,7 @@ wrong-notebook --port 3000
 
 DSM 7.2 及以上使用 **Container Manager**（旧版为 Docker 套件）。建议数据目录为 `/volume1/docker/wrong-notebook/{data,config}`；先在 File Station 或 SSH 中创建，其他存储卷路径相应替换。
 
-**套件安装（推荐）**：先安装 Container Manager，然后在套件中心 →「手动安装」选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD 机型）或 `-arm64.spk`（64 位 ARM 机型）。需要 DSM 7.2.1 及以上。套件在 Container Manager 中创建项目 `wrong-notebook`，加载套件内置的同版本镜像（安装时无需联网拉取），把主机端口 `39300` 映射到容器 `3000`，数据放在套件数据目录 `/volumeN/@appdata/wrongnotebook`；从 DSM 主菜单的「小马AI错题本」图标或 `http://NAS地址:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据，卸载套件保留数据目录。
+**套件安装（推荐）**：先安装 Container Manager，然后在套件中心 →「手动安装」选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD 机型）或 `-arm64.spk`（64 位 ARM 机型）。需要 DSM 7.2.1 及以上。套件在 Container Manager 中创建项目 `wrong-notebook`，加载套件内置的同版本镜像（安装时无需联网拉取），把主机端口 `39300` 映射到容器 `3000`，数据放在套件数据目录 `/volumeN/@appdata/wrongnotebook`；从 DSM 主菜单的「小马错题本」图标或 `http://NAS地址:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据，卸载套件保留数据目录。
 
 手动容器方式：
 
@@ -712,7 +712,7 @@ E2E 启动器会在系统临时目录复制应用和依赖、执行正式迁移�
 
 使用中遇到问题、想分享用法或提建议，欢迎加入 QQ 群 **964325781**，或用 QQ 扫描下方二维码。Bug 和功能需求仍建议提交到 [Issues](https://github.com/margrop/wrong-notebook/issues)，方便跟踪处理；在群里发截图前请隐去孩子姓名、学校、账号和访问地址。
 
-<img src="doc/images/qq-group.webp" alt="小马AI错题本用户交流 QQ 群二维码，群号 964325781" width="240">
+<img src="doc/images/qq-group.webp" alt="小马错题本用户交流 QQ 群二维码，群号 964325781" width="240">
 
 也可以在 X 上关注作者 [@MargropMe](https://x.com/MargropMe)，获取更新动态或私信交流。
 
@@ -720,9 +720,9 @@ E2E 启动器会在系统临时目录复制应用和依赖、执行正式迁移�
 
 ## ☕ 支持项目
 
-如果小马AI错题本帮你节省了整理错题和复习的时间，欢迎用支付宝请作者喝杯咖啡，或帮忙分担测试不同 AI 模型识题、解题效果的 Token 费用。感谢你的支持！
+如果小马错题本帮你节省了整理错题和复习的时间，欢迎用支付宝请作者喝杯咖啡，或帮忙分担测试不同 AI 模型识题、解题效果的 Token 费用。感谢你的支持！
 
-<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="支付宝收款码，自愿支持小马AI错题本开发" width="320"></a>
+<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="支付宝收款码，自愿支持小马错题本开发" width="320"></a>
 
 在手机上可以点开原图保存，再打开支付宝「扫一扫」从相册选取。
 

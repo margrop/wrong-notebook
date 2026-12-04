@@ -1,7 +1,7 @@
 appname               = com.margrop.wrongnotebook
 version               = 0.0.0
-display_name          = 小马AI错题本
-desc                  = 小马AI错题本：上传题目图片，由 AI 识别、解析并标注知识点，支持错题管理、练习、统计与打印导出（端口 39300）
+display_name          = 小马错题本
+desc                  = 小马错题本：上传题目图片，由 AI 识别、解析并标注知识点，支持错题管理、练习、统计与打印导出（端口 39300）
 platform              = x86
 source                = thirdparty
 maintainer            = margrop

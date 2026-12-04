@@ -45,8 +45,8 @@ describe('synology package', () => {
     it('INFO 依赖 Container Manager，并声明套件中心的打开入口与展示名称', () => {
         const info = parseInfo();
         expect(info.package).toBe('wrongnotebook');
-        expect(info.displayname).toBe('小马AI错题本');
-        expect(info.displayname_chs).toBe('小马AI错题本');
+        expect(info.displayname).toBe('小马错题本');
+        expect(info.displayname_chs).toBe('小马错题本');
         expect(info.displayname_enu).toBe('Pony AI Wrong Notebook');
         expect(info.os_min_ver).toBe('7.2.1-69057');
         expect(info.install_dep_packages).toBe('ContainerManager>=20.10.23-1432');
@@ -62,7 +62,7 @@ describe('synology package', () => {
             '.url': Record<string, { title?: string; type: string; protocol: string; port: string; url: string }>;
         };
         const app = config['.url'][parseInfo().dsmappname];
-        expect(app).toMatchObject({ title: '小马AI错题本', type: 'url', protocol: 'http', port: '39300', url: '/' });
+        expect(app).toMatchObject({ title: '小马错题本', type: 'url', protocol: 'http', port: '39300', url: '/' });
         for (const size of [16, 24, 32, 48, 64, 72, 256]) {
             expect(fs.existsSync(path.join(root, `package/ui/images/icon_${size}.png`))).toBe(true);
         }
