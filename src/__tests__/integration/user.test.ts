@@ -404,6 +404,26 @@ describe('/api/user', () => {
             expect(data.message).toBe('Password must be at least 6 characters');
         });
 
+        it('应该拒绝超过 128 字符的密码', async () => {
+            const response = await PATCH(new Request('http://localhost/api/user', {
+                method: 'PATCH',
+                body: JSON.stringify({ password: 'a'.repeat(129) }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+
+            expect(response.status).toBe(400);
+        });
+
+        it('应该拒绝超过 100 字符的昵称', async () => {
+            const response = await PATCH(new Request('http://localhost/api/user', {
+                method: 'PATCH',
+                body: JSON.stringify({ name: '名'.repeat(101) }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+
+            expect(response.status).toBe(400);
+        });
+
         it('应该成功更新密码（>=6字符）', async () => {
             const updatedUser = {
                 name: 'Test User',

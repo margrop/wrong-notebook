@@ -236,6 +236,13 @@ describe('POST /api/initialize', () => {
         expect(await database.user.count()).toBe(0);
     });
 
+    it('拒绝超过 128 字符的密码', async () => {
+        const token = ensureSetupToken();
+
+        expect((await initialize({ ...valid(token), password: 'a'.repeat(129) })).status).toBe(400);
+        expect(await database.user.count()).toBe(0);
+    });
+
     it('邮箱已被普通用户占用时返回 ALREADY_EXISTS，不改动其账号，令牌保留', async () => {
         const token = ensureSetupToken();
         await database.user.create({ data: { email: 'owner@example.com', password: 'keep', role: 'user' } });
