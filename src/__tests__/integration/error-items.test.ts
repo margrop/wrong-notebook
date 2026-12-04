@@ -1565,7 +1565,7 @@ describe('/api/error-items', () => {
             const data = await response.json();
 
             expect(response.status).toBe(403);
-            expect(data.message).toContain('Not authorized');
+            expect(data.message).toContain('Only the owner or an administrator');
             expect(mocks.mockPrismaErrorItem.delete).not.toHaveBeenCalled();
         });
 
