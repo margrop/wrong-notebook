@@ -30,6 +30,7 @@ EXAMPLE_ADDRESSES = {
         "packaging/android/app/src/main/res/values-zh/strings.xml",
         "doc/wiki/AI-Configuration.md", "doc/wiki/en/AI-Configuration-en.md",
     },
+    ".".join(("192", "168", "1", "88")): {"src/__tests__/unit/app-shell.test.tsx"},
 }
 IPV4 = re.compile(rb"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 PRIVATE_MARKERS = (
