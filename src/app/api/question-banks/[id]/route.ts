@@ -113,14 +113,21 @@ export const PATCH = withAdmin(async (req: Request, { params }: RouteContext & A
             const existing = await prisma.questionBank.findFirst({ where: { name }, select: { id: true } });
             if (existing) return conflict('BANK_NAME_EXISTS');
         }
-        const updated = await prisma.questionBank.update({
-            where: { id },
-            data: {
-                ...(name ? { name } : {}),
-                ...(parsed.data.description !== undefined ? { description: parsed.data.description?.trim() || null } : {}),
-            },
-        });
-        return NextResponse.json(toSummary(updated));
+        try {
+            const updated = await prisma.questionBank.update({
+                where: { id },
+                data: {
+                    ...(name ? { name } : {}),
+                    ...(parsed.data.description !== undefined ? { description: parsed.data.description?.trim() || null } : {}),
+                },
+            });
+            return NextResponse.json(toSummary(updated));
+        } catch (error) {
+            // 并发重命名撞唯一约束时按业务错误返回，而不是 500
+            const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
+            if (code === 'P2002') return conflict('BANK_NAME_EXISTS');
+            throw error;
+        }
     } catch (error) {
         logger.error({ error }, 'Failed to update question bank');
         return internalError('Failed to update question bank');

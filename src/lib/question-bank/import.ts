@@ -3,7 +3,7 @@
  * 默认只进入真题库，不产生错题。
  */
 import "server-only";
-import type { User } from "@prisma/client";
+import type { QuestionBank, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createLogger } from "@/lib/logger";
 import { SUBJECT_DISPLAY_NAMES, isNotebookSubject } from "@/lib/notebook-scope";
@@ -71,41 +71,56 @@ export async function importQuestionBank(options: ImportBankOptions): Promise<Im
         return { ok: false, code: "BANK_EMPTY", message: name };
     }
 
-    const bank = await prisma.questionBank.create({
-        data: {
-            name,
-            description,
-            stage: file.meta.stage,
-            subjectKey: isNotebookSubject(file.meta.subject) ? file.meta.subject : null,
-            gradeRange: JSON.stringify(file.meta.grades),
-            source: file.meta.source,
-            sourceUrl: file.meta.sourceUrl ?? null,
-            license: file.meta.license,
-            formatVersion: 1,
-            questionCount: file.questions.length,
-        },
-    });
+    let bank: QuestionBank;
+    try {
+        // 题库与题目同一事务写入：题目写入失败时整体回滚，不留 questionCount > 0 的空壳题库
+        bank = await prisma.$transaction(async (tx) => {
+            const created = await tx.questionBank.create({
+                data: {
+                    name,
+                    description,
+                    stage: file.meta.stage,
+                    subjectKey: isNotebookSubject(file.meta.subject) ? file.meta.subject : null,
+                    gradeRange: JSON.stringify(file.meta.grades),
+                    source: file.meta.source,
+                    sourceUrl: file.meta.sourceUrl ?? null,
+                    license: file.meta.license,
+                    formatVersion: 1,
+                    questionCount: file.questions.length,
+                },
+            });
 
-    await prisma.bankQuestion.createMany({
-        data: file.questions.map((question) => ({
-            bankId: bank.id,
-            externalId: question.externalId,
-            stage: question.stage,
-            subjectKey: question.subjectKey,
-            grade: question.grade,
-            semester: question.semester,
-            questionType: question.questionType,
-            difficultyStars: question.difficultyStars,
-            text: question.text,
-            material: question.material,
-            optionsJson: question.optionsJson,
-            answer: question.answer,
-            analysis: question.analysis,
-            knowledgePoints: JSON.stringify(question.knowledgePoints),
-            source: question.source,
-            figureSvg: question.figureSvg,
-        })),
-    });
+            await tx.bankQuestion.createMany({
+                data: file.questions.map((question) => ({
+                    bankId: created.id,
+                    externalId: question.externalId,
+                    stage: question.stage,
+                    subjectKey: question.subjectKey,
+                    grade: question.grade,
+                    semester: question.semester,
+                    questionType: question.questionType,
+                    difficultyStars: question.difficultyStars,
+                    text: question.text,
+                    material: question.material,
+                    optionsJson: question.optionsJson,
+                    answer: question.answer,
+                    analysis: question.analysis,
+                    knowledgePoints: JSON.stringify(question.knowledgePoints),
+                    source: question.source,
+                    figureSvg: question.figureSvg,
+                })),
+            });
+
+            return created;
+        }, { timeout: 30_000 });
+    } catch (error) {
+        // 并发导入同名题库时先查后建的窗口内会撞唯一约束，按业务错误返回
+        const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+        if (code === "P2002") {
+            return { ok: false, code: "BANK_NAME_EXISTS", message: name };
+        }
+        throw error;
+    }
 
     let errorItemsCreated = 0;
     let duplicates = 0;
