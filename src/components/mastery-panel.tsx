@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { formatDateTime } from "@/lib/date-time";
@@ -42,10 +42,14 @@ export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange 
     const [expanded, setExpanded] = useState<string | null>(null);
     const [polls, setPolls] = useState(0);
     const [adding, setAdding] = useState(false);
+    // 切题时组件保持挂载：请求序号用于丢弃上一题的晚到响应
+    const loadSeq = useRef(0);
 
     const load = useCallback(() => {
+        const seq = ++loadSeq.current;
         apiClient.get<PracticeHistoryResponse>(`/api/error-items/${errorItemId}/practice-records`)
             .then((result) => {
+                if (seq !== loadSeq.current) return;
                 setData(result);
                 onMasteryStatusChange?.(result.masteryStatus);
             })
@@ -53,7 +57,13 @@ export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange 
             .catch(() => undefined);
     }, [errorItemId, onMasteryStatusChange]);
 
-    useEffect(load, [load]);
+    useEffect(() => {
+        load();
+        return () => {
+            // 切题或卸载后让尚未返回的记录请求失效
+            loadSeq.current += 1;
+        };
+    }, [load]);
 
     // 新增或删除记录后重新加载，并重新开始等待后台评估
     const reload = () => {
