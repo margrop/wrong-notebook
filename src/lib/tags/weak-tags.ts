@@ -76,20 +76,12 @@ function groupKey(subjectId: string | null, tagSet: string, tagName: string): st
     return JSON.stringify([subjectId, tagSet, tagName]);
 }
 
-/**
- * 把错题按（学科、体系、标签名）分组并排序，取未掌握数 > 0 的前 limit 个。
- * 排序：unmastered 降序 → 近期错误率降序 → total 降序 → 标签名（中文按拼音）。
- * 调用方负责：错题已按创建时间范围与学科筛选、recentResults 已限定在近 30 天且排除 duplicate_import。
- */
-export function buildWeakTags(
+/** 按整题口径把一批错题累加进分组表 */
+function accumulateItemTags(
+    grouped: Map<string, WeakTagGroup>,
     items: WeakTagSourceItem[],
-    options: BuildWeakTagsOptions,
-    limit = 10,
-): WeakTagEntry[] {
-    if (options.scope === 'sub') return buildSubWeakTags(items, options, limit);
-    const { masteryThreshold } = options;
-    const grouped = new Map<string, WeakTagGroup>();
-
+    masteryThreshold: number,
+): void {
     for (const item of items) {
         const status = masteryStatusOf(item.practiceRecordCount, item.masteryProbability, masteryThreshold);
         const isUnmastered = status !== 'mastered';
@@ -124,7 +116,10 @@ export function buildWeakTags(
             }
         }
     }
+}
 
+/** 按分组表生成排序后的前 limit 条 */
+function finalizeWeakTags(grouped: Map<string, WeakTagGroup>, limit: number): WeakTagEntry[] {
     const list: WeakTagGroup[] = [];
     for (const entry of grouped.values()) {
         if (entry.unmastered <= 0) continue;
@@ -145,6 +140,42 @@ export function buildWeakTags(
         ...entry,
         unmasteredRatio: entry.total > 0 ? entry.unmastered / entry.total : 0,
     }));
+}
+
+/** 可增量累加的薄弱知识点聚合器：调用方按批 add，最后 result，避免攒全量错题数组 */
+export interface WeakTagAccumulator {
+    add(items: WeakTagSourceItem[]): void;
+    result(limit?: number): WeakTagEntry[];
+}
+
+/**
+ * 创建薄弱知识点聚合器。
+ * 排序：unmastered 降序 → 近期错误率降序 → total 降序 → 标签名（中文按拼音）。
+ * 调用方负责：错题已按创建时间范围与学科筛选、recentResults 已限定在近 30 天且排除 duplicate_import。
+ */
+export function createWeakTagAccumulator(options: BuildWeakTagsOptions): WeakTagAccumulator {
+    const grouped = new Map<string, WeakTagGroup>();
+    const scope = options.scope ?? 'item';
+    return {
+        add(items) {
+            if (scope === 'sub') accumulateSubTags(grouped, items, options);
+            else accumulateItemTags(grouped, items, options.masteryThreshold);
+        },
+        result(limit = 10) {
+            return finalizeWeakTags(grouped, limit);
+        },
+    };
+}
+
+/** 一次性聚合：等价于创建聚合器、add 全部条目后再 result */
+export function buildWeakTags(
+    items: WeakTagSourceItem[],
+    options: BuildWeakTagsOptions,
+    limit = 10,
+): WeakTagEntry[] {
+    const accumulator = createWeakTagAccumulator(options);
+    accumulator.add(items);
+    return accumulator.result(limit);
 }
 
 interface SubTagSource {
@@ -185,15 +216,14 @@ function recordTime(record: WeakTagPracticeEntry): number | null {
  * 按小问口径聚合：知识点只统计自身小问的作答证据，整题做错不会套到其他做对的小问。
  * 无逐问标签的旧数据回退整题标签与整题结果，保证历史统计不回退。
  */
-function buildSubWeakTags(
+function accumulateSubTags(
+    grouped: Map<string, WeakTagGroup>,
     items: WeakTagSourceItem[],
     options: BuildWeakTagsOptions,
-    limit: number,
-): WeakTagEntry[] {
+): void {
     const { masteryThreshold, recentStart, recentEnd } = options;
     const recentStartMs = recentStart?.getTime() ?? null;
     const recentEndMs = recentEnd?.getTime() ?? null;
-    const grouped = new Map<string, WeakTagGroup>();
 
     for (const item of items) {
         const sources = subTagSourcesOf(item);
@@ -250,25 +280,4 @@ function buildSubWeakTags(
             }
         }
     }
-
-    const list: WeakTagGroup[] = [];
-    for (const entry of grouped.values()) {
-        if (entry.unmastered <= 0) continue;
-        entry.recentErrorRate = entry.recentAttempted > 0
-            ? 1 - entry.recentCorrect / entry.recentAttempted
-            : 1;
-        list.push(entry);
-    }
-
-    list.sort((a, b) =>
-        b.unmastered - a.unmastered
-        || b.recentErrorRate - a.recentErrorRate
-        || b.total - a.total
-        || a.tag.localeCompare(b.tag, 'zh'),
-    );
-
-    return list.slice(0, limit).map(entry => ({
-        ...entry,
-        unmasteredRatio: entry.total > 0 ? entry.unmastered / entry.total : 0,
-    }));
 }

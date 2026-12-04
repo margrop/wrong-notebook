@@ -170,17 +170,9 @@ describe('/api/stats', () => {
             mocks.mockPrismaSubject.findFirst.mockResolvedValue({ id: 'sub-1', name: '数学' });
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue({ createdAt: new Date('2026-10-01T00:00:00Z') });
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: '数学', errorItem: null },
-                ])
-                .mockResolvedValueOnce([
-                    { createdAt: new Date('2026-10-15T04:00:00Z'), result: 'correct', isCorrect: true, difficulty: 'easy' },
-                ]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(1)
-                .mockResolvedValueOnce(1)
-                .mockResolvedValueOnce(1);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date('2026-10-15T04:00:00Z'), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: null },
+            ]);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice?subjectId=sub-1'));
             const data = await response.json();
@@ -196,16 +188,10 @@ describe('/api/stats', () => {
             mocks.mockPrismaSubject.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: '数学', errorItem: null },
-                    { subject: '英语', errorItem: null },
-                ])
-                .mockResolvedValueOnce([]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(2)
-                .mockResolvedValueOnce(1)
-                .mockResolvedValueOnce(2);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date('2026-10-15T04:00:00Z'), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: null },
+                { id: 'r2', createdAt: new Date('2026-10-15T05:00:00Z'), result: 'wrong', isCorrect: false, difficulty: 'medium', subject: '英语', errorItem: null },
+            ]);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice?subjectId=other-sub'));
             const data = await response.json();
@@ -236,7 +222,7 @@ describe('/api/stats', () => {
             });
         });
 
-        it('回归：带 subjectId 时 correct/attempted 的 count 必须同时包含学科条件和结果条件', async () => {
+        it('回归：带 subjectId 时单次游标扫描同时包含学科条件且不再重复 count/groupBy', async () => {
             mocks.mockPrismaSubject.findFirst.mockResolvedValue({ id: 'sub-1', name: '数学' });
             // 非 all 范围不应触发 findFirst 查询最早记录
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
@@ -248,39 +234,50 @@ describe('/api/stats', () => {
 
             // 非 all 范围不应查最早记录
             expect(mocks.mockPrismaPracticeRecord.findFirst).not.toHaveBeenCalled();
+            // 只扫描一次；count/groupBy 不再使用
+            expect(mocks.mockPrismaPracticeRecord.findMany).toHaveBeenCalledTimes(1);
+            expect(mocks.mockPrismaPracticeRecord.count).not.toHaveBeenCalled();
+            expect(mocks.mockPrismaPracticeRecord.groupBy).not.toHaveBeenCalled();
 
-            // 3 次 count：total、correct、attempted
-            expect(mocks.mockPrismaPracticeRecord.count).toHaveBeenCalledTimes(3);
-            const countCalls = mocks.mockPrismaPracticeRecord.count.mock.calls;
-            // total：不含结果条件
-            expect(countCalls[0][0].where).toMatchObject({
+            const scan = mocks.mockPrismaPracticeRecord.findMany.mock.calls[0][0];
+            expect(scan.where).toMatchObject({
                 userId: 'user-123',
                 OR: [
                     { errorItem: { subjectId: 'sub-1' } },
                     { errorItem: null, subject: '数学' },
                 ],
             });
-            expect(countCalls[0][0].where.AND).toBeUndefined();
-            // correct/attempted：用 AND 组合，同时含学科筛选与结果条件
-            for (const idx of [1, 2]) {
-                const where = countCalls[idx][0].where;
-                expect(where.AND).toBeDefined();
-                expect(where.AND).toHaveLength(2);
-                // AND 的第一项是 scopedWhere（含学科 OR）
-                expect(where.AND[0]).toMatchObject({
-                    userId: 'user-123',
-                    OR: [
-                        { errorItem: { subjectId: 'sub-1' } },
-                        { errorItem: null, subject: '数学' },
-                    ],
-                });
-                // AND 的第二项是 CORRECT/ATTEMPTED 条件（含 OR）
-                expect(where.AND[1].OR).toBeDefined();
-            }
-            // correct 的 OR 第一项为 result: 'correct'
-            expect(countCalls[1][0].where.AND[1].OR[0]).toEqual({ result: 'correct' });
-            // attempted 的 OR 第一项为 result: { in: ['correct', 'wrong'] }
-            expect(countCalls[2][0].where.AND[1].OR[0]).toEqual({ result: { in: ['correct', 'wrong'] } });
+            expect(scan.orderBy).toEqual({ id: 'asc' });
+            expect(scan).not.toHaveProperty('skip');
+        });
+
+        it('记录超过一批时使用主键游标，不再使用 OFFSET', async () => {
+            mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
+            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
+            const batch = Array.from({ length: 500 }, (_, i) => ({
+                id: `r${String(i).padStart(4, '0')}`,
+                createdAt: new Date(),
+                result: null,
+                isCorrect: null,
+                difficulty: 'easy',
+                subject: '数学',
+                errorItem: null,
+            }));
+            let scanCalls = 0;
+            mocks.mockPrismaPracticeRecord.findMany.mockImplementation(async () => {
+                scanCalls += 1;
+                return scanCalls === 1 ? batch : [batch[batch.length - 1]];
+            });
+
+            const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data.overallStats.total).toBe(501);
+            expect(mocks.mockPrismaPracticeRecord.findMany).toHaveBeenCalledTimes(2);
+            const scans = mocks.mockPrismaPracticeRecord.findMany.mock.calls;
+            expect(scans[0][0]).not.toHaveProperty('skip');
+            expect(scans[1][0]).toMatchObject({ cursor: { id: 'r0499' }, skip: 1 });
         });
 
         it('按北京时间归属月份，月末 UTC 时间正确计入下个月', async () => {
@@ -288,10 +285,9 @@ describe('/api/stats', () => {
             vi.setSystemTime(new Date('2026-09-30T16:30:00Z'));
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            // findMany 第一次：学科分布；第二次：范围内活动
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([])
-                .mockResolvedValueOnce([{ createdAt: new Date('2026-09-30T16:01:00Z'), result: 'correct', isCorrect: true, difficulty: 'medium' }]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date('2026-09-30T16:01:00Z'), result: 'correct', isCorrect: true, difficulty: 'medium', subject: '数学', errorItem: null },
+            ]);
             mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
             try {
                 const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice?range=6m'));
@@ -304,68 +300,31 @@ describe('/api/stats', () => {
 
         it('应该排除 duplicate_import 来源的记录', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
-            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValueOnce([
-                { difficulty: 'medium', _count: { id: 5 } },
+            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'medium', subject: '数学', errorItem: null },
             ]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([])
-                .mockResolvedValueOnce([
-                    { createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'medium' },
-                ]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(8)
-                .mockResolvedValueOnce(5)
-                .mockResolvedValueOnce(5);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
             expect(response.status).toBe(200);
 
             // 所有查询都应包含排除 duplicate_import 的条件
-            expect(mocks.mockPrismaPracticeRecord.groupBy).toHaveBeenCalledTimes(1);
-            for (const call of mocks.mockPrismaPracticeRecord.groupBy.mock.calls) {
-                expect(call[0].where.source).toEqual({ not: 'duplicate_import' });
-            }
-            expect(mocks.mockPrismaPracticeRecord.findMany).toHaveBeenCalledTimes(2);
+            // 唯一一次扫描、groupBy/count 均已合并
+            expect(mocks.mockPrismaPracticeRecord.groupBy).not.toHaveBeenCalled();
+            expect(mocks.mockPrismaPracticeRecord.findMany).toHaveBeenCalledTimes(1);
             for (const call of mocks.mockPrismaPracticeRecord.findMany.mock.calls) {
                 expect(call[0].where.source).toEqual({ not: 'duplicate_import' });
             }
-            expect(mocks.mockPrismaPracticeRecord.count).toHaveBeenCalledTimes(3);
-            for (const call of mocks.mockPrismaPracticeRecord.count.mock.calls) {
-                const where = call[0].where;
-                // total 的 source 在顶层；correct/attempted 的 source 在 AND[0]（scopedWhere）中
-                if (where.AND) {
-                    expect(where.AND[0].source).toEqual({ not: 'duplicate_import' });
-                } else {
-                    expect(where.source).toEqual({ not: 'duplicate_import' });
-                }
-            }
+            expect(mocks.mockPrismaPracticeRecord.count).not.toHaveBeenCalled();
         });
 
         it('应该返回练习统计数据', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
-            // groupBy 现在仅按 difficulty 调用一次
-            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValueOnce([
-                { difficulty: 'easy', _count: { id: 3 } },
-                { difficulty: 'medium', _count: { id: 7 } },
-                { difficulty: 'hard', _count: { id: 5 } },
+            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'medium', subject: '数学', errorItem: null },
+                { id: 'r2', createdAt: new Date(), result: 'wrong', isCorrect: false, difficulty: 'hard', subject: '英语', errorItem: null },
             ]);
-
-            // findMany 第一次：学科分布；第二次：活动统计
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: '数学', errorItem: null },
-                    { subject: '英语', errorItem: null },
-                ])
-                .mockResolvedValueOnce([
-                    { createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'medium' },
-                    { createdAt: new Date(), result: 'wrong', isCorrect: false, difficulty: 'hard' },
-                ]);
-
-            // Mock total and correct counts
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(15)
-                .mockResolvedValueOnce(10)
-                .mockResolvedValueOnce(12);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
             const data = await response.json();
@@ -381,12 +340,10 @@ describe('/api/stats', () => {
         it('应该返回正确的学科分布', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: '数学', errorItem: null },
-                    { subject: '数学', errorItem: null },
-                ])
-                .mockResolvedValueOnce([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: null },
+                { id: 'r2', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: null },
+            ]);
             mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
@@ -400,13 +357,11 @@ describe('/api/stats', () => {
         it('错题学科改名后，学科分布应显示新的学科名', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    // 关联的错题学科已改名为「初中数学」，快照仍是旧名「数学」
-                    { subject: '数学', errorItem: { subject: { name: '初中数学' } } },
-                    { subject: '英语', errorItem: { subject: { name: '初中英语' } } },
-                ])
-                .mockResolvedValueOnce([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                // 关联的错题学科已改名为「初中数学」，快照仍是旧名「数学」
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: { subject: { name: '初中数学' } } },
+                { id: 'r2', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '英语', errorItem: { subject: { name: '初中英语' } } },
+            ]);
             mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
@@ -425,13 +380,11 @@ describe('/api/stats', () => {
         it('无关联错题时，学科分布应回退到记录快照', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: '物理', errorItem: null },
-                    // 关联错题没有学科时也回退到快照
-                    { subject: '化学', errorItem: { subject: null } },
-                ])
-                .mockResolvedValueOnce([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '物理', errorItem: null },
+                // 关联错题没有学科时也回退到快照
+                { id: 'r2', createdAt: new Date(), result: 'wrong', isCorrect: false, difficulty: 'easy', subject: '化学', errorItem: { subject: null } },
+            ]);
             mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
@@ -446,12 +399,10 @@ describe('/api/stats', () => {
         it('既无关联错题学科也无快照时，学科分布应为 Unknown', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([
-                    { subject: null, errorItem: null },
-                    { subject: null, errorItem: { subject: null } },
-                ])
-                .mockResolvedValueOnce([]);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date(), result: 'correct', isCorrect: true, difficulty: 'easy', subject: null, errorItem: null },
+                { id: 'r2', createdAt: new Date(), result: 'wrong', isCorrect: false, difficulty: 'easy', subject: null, errorItem: { subject: null } },
+            ]);
             mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
@@ -466,11 +417,17 @@ describe('/api/stats', () => {
         it('应该返回正确的正确率', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(100) // total
-                .mockResolvedValueOnce(75)  // correct
-                .mockResolvedValueOnce(80); // attempted
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue(
+                Array.from({ length: 100 }, (_, i) => ({
+                    id: `r${i}`,
+                    createdAt: new Date(),
+                    result: i < 75 ? 'correct' : i < 80 ? 'wrong' : null,
+                    isCorrect: i < 75 ? true : i < 80 ? false : null,
+                    difficulty: 'easy',
+                    subject: '数学',
+                    errorItem: null,
+                })),
+            );
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
             const data = await response.json();
@@ -500,11 +457,20 @@ describe('/api/stats', () => {
         it('应该排除 not_attempted 记录，不将其计入已作答', async () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(10) // total
-                .mockResolvedValueOnce(6)  // correct
-                .mockResolvedValueOnce(8); // attempted（排除了 2 条 not_attempted）
+            const makeRecord = (i: number, result: string | null) => ({
+                id: `r${i}`,
+                createdAt: new Date(),
+                result,
+                isCorrect: result === 'correct' ? true : result === 'wrong' ? false : null,
+                difficulty: 'easy',
+                subject: '数学',
+                errorItem: null,
+            });
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                ...Array.from({ length: 6 }, (_, i) => makeRecord(i, 'correct')),
+                ...Array.from({ length: 2 }, (_, i) => makeRecord(6 + i, 'wrong')),
+                ...Array.from({ length: 2 }, (_, i) => makeRecord(8 + i, 'not_attempted')),
+            ]);
 
             const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice'));
             const data = await response.json();
@@ -521,16 +487,25 @@ describe('/api/stats', () => {
             vi.setSystemTime(new Date('2026-10-18T12:00:00Z')); // 北京时间 2026-10-18 20:00
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([])
-                .mockResolvedValueOnce([
-                    { createdAt: new Date(), result: null, isCorrect: true, difficulty: 'easy' },
-                    { createdAt: new Date(), result: null, isCorrect: false, difficulty: 'hard' },
-                ]);
-            mocks.mockPrismaPracticeRecord.count
-                .mockResolvedValueOnce(10) // total
-                .mockResolvedValueOnce(6)  // correct
-                .mockResolvedValueOnce(8); // attempted（包含 2 条 result=null 的旧记录）
+            const makeRecord = (i: number, result: string | null, isCorrect: boolean | null) => ({
+                id: `r${i}`,
+                createdAt: new Date(),
+                result,
+                isCorrect,
+                difficulty: i % 2 === 0 ? 'easy' : 'hard',
+                subject: '数学',
+                errorItem: null,
+            });
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                ...Array.from({ length: 4 }, (_, i) => makeRecord(i, 'correct', true)),
+                makeRecord(4, null, true),
+                makeRecord(5, null, false),
+                makeRecord(6, null, true),
+                makeRecord(7, null, false),
+                // 2 条既无 result 也无 isCorrect 的旧记录，不计入已作答
+                makeRecord(8, null, null),
+                makeRecord(9, null, null),
+            ]);
 
             try {
                 const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice?range=6m'));
@@ -543,8 +518,8 @@ describe('/api/stats', () => {
                 expect(data.overallStats.rate).toBe('75.0');
                 // 月度趋势：result=null 且 isCorrect=true 计入 correct
                 const monthData = data.activityStats.find((m: { date: string }) => m.date === '2026-10');
-                expect(monthData.total).toBe(2);
-                expect(monthData.correct).toBe(1);
+                expect(monthData.total).toBe(10);
+                expect(monthData.correct).toBe(6);
             } finally {
                 vi.useRealTimers();
             }
@@ -556,14 +531,11 @@ describe('/api/stats', () => {
             mocks.mockPrismaPracticeRecord.findFirst.mockResolvedValue(null);
             mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
             // 三条记录分别在 10-16、10-17、10-17（北京时间）
-            mocks.mockPrismaPracticeRecord.findMany
-                .mockResolvedValueOnce([])
-                .mockResolvedValueOnce([
-                    { createdAt: new Date('2026-10-15T16:30:00Z'), result: 'correct', isCorrect: true, difficulty: 'easy' },   // 北京时间 10-16 00:30
-                    { createdAt: new Date('2026-10-16T10:00:00Z'), result: 'wrong', isCorrect: false, difficulty: 'hard' },   // 北京时间 10-16 18:00
-                    { createdAt: new Date('2026-10-17T03:00:00Z'), result: 'correct', isCorrect: true, difficulty: 'medium' }, // 北京时间 10-17 11:00
-                ]);
-            mocks.mockPrismaPracticeRecord.count.mockResolvedValue(0);
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { id: 'r1', createdAt: new Date('2026-10-15T16:30:00Z'), result: 'correct', isCorrect: true, difficulty: 'easy', subject: '数学', errorItem: null },   // 北京时间 10-16 00:30
+                { id: 'r2', createdAt: new Date('2026-10-16T10:00:00Z'), result: 'wrong', isCorrect: false, difficulty: 'hard', subject: '数学', errorItem: null },   // 北京时间 10-16 18:00
+                { id: 'r3', createdAt: new Date('2026-10-17T03:00:00Z'), result: 'correct', isCorrect: true, difficulty: 'medium', subject: '数学', errorItem: null }, // 北京时间 10-17 11:00
+            ]);
             try {
                 const response = await GET_PRACTICE_STATS(makeRequest('http://localhost/api/stats/practice?range=7d'));
                 const data = await response.json();
@@ -600,8 +572,8 @@ describe('/api/stats', () => {
         });
 
         it('应该处理数据库错误', async () => {
-            // 非 all 范围下不会查询最早记录，让 groupBy 失败触发 500
-            mocks.mockPrismaPracticeRecord.groupBy.mockRejectedValue(
+            // 非 all 范围下不会查询最早记录，让单次扫描失败触发 500
+            mocks.mockPrismaPracticeRecord.findMany.mockRejectedValue(
                 new Error('Database connection failed')
             );
 

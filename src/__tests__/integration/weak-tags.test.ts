@@ -94,6 +94,9 @@ describe('/api/stats/weak-tags', () => {
             'subjectId',
             'tags',
         ]);
+        // 主键游标扫描，不使用 OFFSET
+        expect(query.orderBy).toEqual({ id: 'asc' });
+        expect(query).not.toHaveProperty('skip');
         // result 非空且属于当前账号的记录数
         expect(query.select._count).toEqual({
             select: { practiceRecords: { where: { result: { not: null }, userId: 'user-123' } } },

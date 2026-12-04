@@ -118,6 +118,38 @@ describe('/api/analytics', () => {
             expect(data.activityData).toHaveLength(6);
         });
 
+        it('分批收集新增与掌握时间时使用主键游标，不再使用 OFFSET', async () => {
+            mocks.mockPrismaErrorItem.findFirst.mockResolvedValue(null);
+            mocks.mockPrismaErrorItem.count.mockResolvedValue(0);
+            mocks.mockPrismaErrorItem.groupBy.mockResolvedValue([]);
+            mocks.mockPrismaSubject.findMany.mockResolvedValue([]);
+            const batch = Array.from({ length: 500 }, (_, i) => ({
+                id: `e${String(i).padStart(4, '0')}`,
+                createdAt: new Date(),
+                masteryEvaluatedAt: new Date(),
+            }));
+            let createdCalls = 0;
+            let masteredCalls = 0;
+            mocks.mockPrismaErrorItem.findMany.mockImplementation(async (args: { select: Record<string, unknown> }) => {
+                if (args.select.masteryEvaluatedAt) {
+                    masteredCalls += 1;
+                    return masteredCalls === 1 ? batch : [batch[batch.length - 1]];
+                }
+                createdCalls += 1;
+                return createdCalls === 1 ? batch : [batch[batch.length - 1]];
+            });
+
+            const response = await GET(makeRequest('http://localhost/api/analytics'));
+            expect(response.status).toBe(200);
+
+            const scans = mocks.mockPrismaErrorItem.findMany.mock.calls;
+            expect(scans).toHaveLength(4);
+            for (const [args] of scans) {
+                if (args.cursor) expect(args).toMatchObject({ cursor: { id: 'e0499' }, skip: 1 });
+                else expect(args).not.toHaveProperty('skip');
+            }
+        });
+
         it('支持 range=all 参数', async () => {
             mocks.mockPrismaErrorItem.findFirst.mockResolvedValue({ createdAt: new Date('2025-06-15T00:00:00Z') });
             mocks.mockPrismaErrorItem.count.mockResolvedValue(0);

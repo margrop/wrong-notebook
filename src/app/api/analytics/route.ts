@@ -7,7 +7,8 @@ import { createLogger } from "@/lib/logger";
 import { getMasteryThreshold } from "@/lib/mastery";
 import { masteryStatusWhere } from "@/lib/mastery-status";
 import { normalizeMistakeStatus } from "@/lib/question/mistake-status";
-import { parseStatsRange, resolveStatsRange } from "@/lib/stats/stats-range";
+import { findBucketIndex, parseStatsRange, resolveStatsRange } from "@/lib/stats/stats-range";
+import type { StatsBucket } from "@/lib/stats/stats-range";
 import { resolveStatsSubjectId } from "@/lib/stats/stats-filter";
 import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
 import { withUser } from "@/lib/api-handler";
@@ -18,21 +19,24 @@ const ANALYTICS_ITEM_BATCH_SIZE = 500;
 
 async function collectCreatedBucketCounts(
     where: Prisma.ErrorItemWhereInput,
-    buckets: { start: Date; end: Date }[],
+    buckets: StatsBucket[],
 ): Promise<number[]> {
     const counts = buckets.map(() => 0);
-    for (let skip = 0; ; skip += ANALYTICS_ITEM_BATCH_SIZE) {
-        const rows = await prisma.errorItem.findMany({
+    let cursorId: string | null = null;
+    for (;;) {
+        const rows: { id: string; createdAt: Date }[] = await prisma.errorItem.findMany({
             where,
-            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            skip,
+            orderBy: { id: 'asc' },
             take: ANALYTICS_ITEM_BATCH_SIZE,
+            ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
             select: { id: true, createdAt: true },
         });
+        if (rows.length === 0) break;
         for (const row of rows) {
-            const bucket = buckets.findIndex((candidate) => row.createdAt >= candidate.start && row.createdAt < candidate.end);
+            const bucket = findBucketIndex(buckets, row.createdAt);
             if (bucket >= 0) counts[bucket] += 1;
         }
+        cursorId = rows[rows.length - 1].id;
         if (rows.length < ANALYTICS_ITEM_BATCH_SIZE) break;
     }
     return counts;
@@ -40,22 +44,25 @@ async function collectCreatedBucketCounts(
 
 async function collectMasteredBucketCounts(
     where: Prisma.ErrorItemWhereInput,
-    buckets: { start: Date; end: Date }[],
+    buckets: StatsBucket[],
 ): Promise<number[]> {
     const counts = buckets.map(() => 0);
-    for (let skip = 0; ; skip += ANALYTICS_ITEM_BATCH_SIZE) {
-        const rows = await prisma.errorItem.findMany({
+    let cursorId: string | null = null;
+    for (;;) {
+        const rows: { id: string; masteryEvaluatedAt: Date | null }[] = await prisma.errorItem.findMany({
             where,
-            orderBy: [{ masteryEvaluatedAt: 'asc' }, { id: 'asc' }],
-            skip,
+            orderBy: { id: 'asc' },
             take: ANALYTICS_ITEM_BATCH_SIZE,
+            ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
             select: { id: true, masteryEvaluatedAt: true },
         });
+        if (rows.length === 0) break;
         for (const row of rows) {
             if (!row.masteryEvaluatedAt) continue;
-            const bucket = buckets.findIndex((candidate) => row.masteryEvaluatedAt! >= candidate.start && row.masteryEvaluatedAt! < candidate.end);
+            const bucket = findBucketIndex(buckets, row.masteryEvaluatedAt);
             if (bucket >= 0) counts[bucket] += 1;
         }
+        cursorId = rows[rows.length - 1].id;
         if (rows.length < ANALYTICS_ITEM_BATCH_SIZE) break;
     }
     return counts;
