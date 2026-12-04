@@ -33,6 +33,8 @@ import type { Notebook, UserProfile } from "@/types/api";
 interface CorrectionEditorProps {
     initialData: CorrectionDraft;
     onSave: (data: CorrectionDraft) => Promise<void>;
+    /** 连续校对场景：保存后直接进入下一道待校对题目 */
+    onSaveAndNext?: (data: CorrectionDraft) => Promise<void>;
     onCancel: () => void;
     imagePreview?: string | null;
     initialSubjectId?: string;
@@ -42,7 +44,7 @@ interface CorrectionEditorProps {
 }
 
 /** AI 识别后的校对页：左侧编辑，右侧预览，确认后保存到错题本 */
-export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, initialSubjectId, aiTimeout, figureTools }: CorrectionEditorProps) {
+export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel, imagePreview, initialSubjectId, aiTimeout, figureTools }: CorrectionEditorProps) {
     const { timeZone } = useTimeZone();
     const { t, language } = useLanguage();
     // 「按原样入库」路径用占位空格通过 ParsedQuestionSchema 的 min(1) 校验，此处还原为空串，
@@ -148,7 +150,7 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
         }
     };
 
-    const handleSave = async () => {
+    const submitSave = async (handler: (draft: CorrectionDraft) => Promise<void>) => {
         if (!data.subjectId) {
             toast.warning(t.editor.messages?.selectNotebook || "Please select a notebook");
             return;
@@ -156,11 +158,14 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
         if (isSaving) return; // 防止重复点击
         setIsSaving(true);
         try {
-            await onSave({ ...data, paperLevel: data.paperLevel || undefined, mistakeStatus: normalizeMistakeStatusForSave(data.mistakeStatus, data.wrongAnswerText) });
+            await handler({ ...data, paperLevel: data.paperLevel || undefined, mistakeStatus: normalizeMistakeStatusForSave(data.mistakeStatus, data.wrongAnswerText) });
         } finally {
             setIsSaving(false);
         }
     };
+
+    const handleSave = () => submitSave(onSave);
+    const handleSaveAndNext = () => (onSaveAndNext ? submitSave(onSaveAndNext) : Promise.resolve());
 
     const markdownPlaceholder = t.editor.placeholder || "Supports Markdown and LaTeX...";
     const tagSubject = inferSubjectFromName(notebooks.find(n => n.id === data.subjectId)?.name || null) || inferSubjectFromName(data.subject || null) || undefined;
@@ -169,14 +174,20 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
         <div className="space-y-6 pb-24 lg:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-bold">{t.editor.title}</h2>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={onCancel}>
                         {t.editor.cancel}
                     </Button>
-                    <Button onClick={handleSave} disabled={isSaving}>
+                    <Button variant={onSaveAndNext ? "outline" : "default"} onClick={handleSave} disabled={isSaving}>
                         {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? (t.common?.pleaseWait || "Please wait...") : t.editor.save}
                     </Button>
+                    {onSaveAndNext && (
+                        <Button onClick={handleSaveAndNext} disabled={isSaving}>
+                            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                            {isSaving ? (t.common?.pleaseWait || "Please wait...") : t.editor.saveAndNext}
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -290,10 +301,16 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
                 <Button variant="outline" className="flex-1" onClick={onCancel}>
                     {t.editor.cancel}
                 </Button>
-                <Button className="flex-1" onClick={handleSave} disabled={isSaving}>
+                <Button variant={onSaveAndNext ? "outline" : "default"} className="flex-1" onClick={handleSave} disabled={isSaving}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                     {isSaving ? (t.common?.pleaseWait || "Please wait...") : t.editor.save}
                 </Button>
+                {onSaveAndNext && (
+                    <Button className="flex-1" onClick={handleSaveAndNext} disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                        {isSaving ? (t.common?.pleaseWait || "Please wait...") : t.editor.saveAndNext}
+                    </Button>
+                )}
             </div>
         </div>
     );

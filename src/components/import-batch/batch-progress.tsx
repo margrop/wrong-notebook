@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
+import { useSimpleListReturnPosition } from "@/lib/hooks/use-list-return-position";
+import { writeReviewQueue } from "@/lib/navigation/review-queue";
 import type { ImportBatchDetail } from "@/lib/import/import-batch-types";
 import type { ImportTaskSummary } from "@/lib/import/import-task-types";
 import { cn } from "@/lib/utils";
@@ -46,6 +48,39 @@ export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetr
     const estimate = counts.total ? Math.round((batch.tasks.reduce((sum, task) => sum + STAGE_ESTIMATE[task.status], 0) / counts.total) * 100) : 0;
     const items = new Map((batch.draft?.items ?? []).map((item, index) => [item.key, { item, index }]));
     const errors = t.errors as Record<string, unknown>;
+    const { storageKey, highlightedId, recordNavigation } = useSimpleListReturnPosition(
+        `import-batch:${batch.id}`,
+        batch.tasks.length > 0,
+    );
+    const returnHref = `/import-batches/${batch.id}`;
+    const reviewTaskIds = batch.tasks.filter((task) => task.status === "review").map((task) => task.id);
+    const savedItemIds = batch.tasks
+        .filter((task): task is ImportTaskSummary & { errorItemId: string } => task.status === "saved" && Boolean(task.errorItemId))
+        .map((task) => task.errorItemId);
+
+    const handleOpenReview = (taskId: string) => {
+        recordNavigation(taskId);
+        if (typeof window !== "undefined") {
+            writeReviewQueue(window.sessionStorage, {
+                kind: "import-task",
+                returnHref,
+                positionKey: storageKey,
+                ids: reviewTaskIds,
+            });
+        }
+    };
+
+    const handleOpenSavedItem = (errorItemId: string) => {
+        recordNavigation(errorItemId);
+        if (typeof window !== "undefined") {
+            writeReviewQueue(window.sessionStorage, {
+                kind: "error-item",
+                returnHref,
+                positionKey: storageKey,
+                ids: savedItemIds,
+            });
+        }
+    };
 
     return (
         <div className="space-y-4">
@@ -85,8 +120,20 @@ export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetr
                     const thumbPage = pages?.length && entry && entry.item.regions.length > 0
                         ? pages.find((page) => page.page === (entry.item.regions[0].page ?? pages[0].page)) ?? pages[0]
                         : null;
+                    const anchorId = task.status === "saved" && task.errorItemId ? task.errorItemId : task.id;
+                    const highlighted = highlightedId === anchorId || highlightedId === task.id;
                     return (
-                        <li key={task.id} className={cn("flex gap-3 rounded-xl border bg-card p-3 text-sm", task.unread && task.status === "review" && "border-primary/50")} data-testid="batch-task" data-status={task.status}>
+                        <li
+                            key={task.id}
+                            data-return-item-id={anchorId}
+                            className={cn(
+                                "flex gap-3 rounded-xl border bg-card p-3 text-sm transition-shadow duration-300",
+                                task.unread && task.status === "review" && "border-primary/50",
+                                highlighted && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                            )}
+                            data-testid="batch-task"
+                            data-status={task.status}
+                        >
                             {image && entry && entry.item.regions.length > 0 && (
                                 <RegionThumbnail imageUrl={image.url} imageSize={image} regions={entry.item.regions} className="w-20 shrink-0 self-start sm:w-28" />
                             )}
@@ -105,10 +152,23 @@ export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetr
                                 {error && task.status === "failed" && <p className="text-xs text-destructive">{error}</p>}
                                 <div className="flex flex-wrap gap-2 pt-1">
                                     {task.status === "review" && (
-                                        <Button asChild size="sm"><Link href={`/import-tasks/${task.id}`}>{t.importBatch.review}</Link></Button>
+                                        <Button asChild size="sm">
+                                            <Link href={`/import-tasks/${task.id}`} onClick={() => handleOpenReview(task.id)}>
+                                                {t.importBatch.review}
+                                            </Link>
+                                        </Button>
                                     )}
                                     {task.status === "saved" && task.errorItemId && (
-                                        <Button asChild size="sm" variant="outline"><Link href={`/error-items/${task.errorItemId}`}>{t.importBatch.viewItem}</Link></Button>
+                                        <Button asChild size="sm" variant="outline">
+                                            <Link
+                                                href={`/error-items/${task.errorItemId}`}
+                                                onClick={() => {
+                                                    if (task.errorItemId) handleOpenSavedItem(task.errorItemId);
+                                                }}
+                                            >
+                                                {t.importBatch.viewItem}
+                                            </Link>
+                                        </Button>
                                     )}
                                     {task.status === "failed" && (
                                         <Button type="button" size="sm" variant="outline" onClick={() => onRetryOne(task)} disabled={busy}>

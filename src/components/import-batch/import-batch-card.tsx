@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 interface ImportBatchCardProps {
     batch: ImportBatchSummary;
+    onOpen?: () => void;
 }
 
 const PHASE_ICON = {
@@ -24,7 +25,7 @@ const PHASE_ICON = {
 } as const;
 
 /** 识别任务列表中的一批多题：题数、阶段与各题汇总，点开进入批次页 */
-export function ImportBatchCard({ batch }: ImportBatchCardProps) {
+export function ImportBatchCard({ batch, onOpen }: ImportBatchCardProps) {
     const { t } = useLanguage();
     const { timeZone } = useTimeZone();
     const Icon = PHASE_ICON[batch.phase];
@@ -57,7 +58,7 @@ export function ImportBatchCard({ batch }: ImportBatchCardProps) {
             </div>
             <div className="flex justify-end">
                 <Button asChild size="sm" variant={batch.phase === "draft" || batch.phase === "attention" ? "default" : "outline"}>
-                    <Link href={`/import-batches/${batch.id}`}>{t.importBatch.open}</Link>
+                    <Link href={`/import-batches/${batch.id}`} onClick={onOpen}>{t.importBatch.open}</Link>
                 </Button>
             </div>
         </div>

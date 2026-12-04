@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Inbox } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ErrorListFiltersPanel } from "@/components/error-list/error-list-filters-panel";
@@ -24,8 +24,11 @@ import {
 } from "@/lib/constants/pagination";
 import { buildErrorListParams } from "@/lib/error-list/error-list-filters";
 import { useBatchRunner } from "@/lib/hooks/use-batch-runner";
+import { scheduleReturnScroll, useReturnHighlight, useThrottledScrollSaver } from "@/lib/hooks/use-list-return-position";
+import type { RestoreTarget } from "@/lib/hooks/use-list-return-position";
 import { countActiveFilters, createSavedFilterView, mergeSavedFilterView, readSavedFilterViews, removeSavedFilterView, writeSavedFilterViews } from "@/lib/error-list/saved-filter-views";
 import { LIST_POSITION_ALL_SCOPE, listPositionKey, readListPosition, writeListPosition } from "@/lib/error-list/list-position";
+import { writeReviewQueue } from "@/lib/navigation/review-queue";
 import { NO_QUESTION_TYPE } from "@/lib/question/question-type";
 import { parseSeqNoQuery } from "@/lib/seq-no/seq-no-format";
 import { confirmDialog, toast } from "@/lib/feedback";
@@ -62,6 +65,7 @@ function toUiQuestionTypes(values: ErrorListFilters["questionTypes"]): string[] 
 export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', readOnly = false, initialMastery, initialTag }: ErrorListContentProps) {
     const { t } = useLanguage();
     const router = useRouter();
+    const pathname = usePathname() || (subjectId ? `/notebooks/${subjectId}` : "/notebooks");
     const [items, setItems] = useState<ErrorItemSummary[]>([]);
     const [loading, setLoading] = useState(true);
     /** 请求失败时展示错误与重试，避免把空列表误当成「暂无错题」 */
@@ -93,10 +97,18 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
     // 常用筛选视图与移动端筛选抽屉
     const [savedViews, setSavedViews] = useState<SavedFilterView[]>([]);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-    /** 返回列表后待恢复的滚动位置；null 表示无需恢复 */
-    const scrollTargetRef = useRef<number | null>(null);
+    /** 返回列表后待恢复的锚点/滚动位置；null 表示无需恢复 */
+    const pendingRestoreRef = useRef<RestoreTarget | null>(null);
     /** 恢复位置引起的筛选变化不重置页码；普通筛选变化仍回到第一页 */
     const restoringPositionRef = useRef(false);
+    /** 已完成本地位置读取后才允许发起请求与写回存储，避免首轮发无效第 1 页请求或把 scrollY=0 覆写进去 */
+    const [positionHydrated, setPositionHydrated] = useState(false);
+    /** 最近一次点击进入详情的题目 ID，用于滚动保存时保留锚点 */
+    const lastItemIdRef = useRef<string | undefined>(undefined);
+    /** 请求递增序号：丢弃过期响应，避免竞态下提前消费滚动恢复标记 */
+    const fetchSeqRef = useRef(0);
+    const { highlightedId, triggerHighlight } = useReturnHighlight();
+    const hasInitialUrlFilters = Boolean(initialMastery || initialTag);
 
     const filters: ErrorListFilters = useMemo(() => ({
         subjectId, search, mastery: masteryFilter, timeRange: timeFilter, tag: selectedTag,
@@ -172,6 +184,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
     };
 
     const fetchItems = useCallback(async () => {
+        const seq = ++fetchSeqRef.current;
         setLoading(true);
         setLoadError(false);
         try {
@@ -179,14 +192,18 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
             params.append("page", page.toString());
             params.append("pageSize", pageSize.toString());
             const response = await apiClient.get<PaginatedResponse<ErrorItemSummary>>(`/api/error-items/list?${params.toString()}`);
+            if (seq !== fetchSeqRef.current) return;
             setItems(response.items);
             setTotal(response.total);
             setTotalPages(response.totalPages);
         } catch (error) {
+            if (seq !== fetchSeqRef.current) return;
             setLoadError(true);
             frontendLogger.error('[ErrorList]', 'Failed to fetch error items', { error });
         } finally {
-            setLoading(false);
+            if (seq === fetchSeqRef.current) {
+                setLoading(false);
+            }
         }
     }, [filters, page, pageSize]);
 
@@ -297,47 +314,84 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
         setSavedViews(readSavedFilterViews(window.localStorage));
     }, []);
 
-    // 返回列表时恢复上次的筛选、页码与滚动位置
+    // 返回列表时恢复上次的筛选、页码、锚点题目与滚动位置
     useEffect(() => {
         if (typeof window === "undefined") return;
-        const saved = readListPosition(window.sessionStorage, scopeKey);
-        if (!saved) return;
-        scrollTargetRef.current = saved.scrollY;
-        restoringPositionRef.current = true;
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 恢复上次浏览位置，数据请求在恢复后的状态上执行
-        applyFilters(saved.filters);
-        setPage(saved.page);
-    }, [scopeKey, applyFilters]);
+        if (!hasInitialUrlFilters) {
+            const saved = readListPosition(window.sessionStorage, scopeKey);
+            if (saved) {
+                lastItemIdRef.current = saved.itemId;
+                if (saved.itemId || saved.scrollY > 0) {
+                    pendingRestoreRef.current = { itemId: saved.itemId, scrollY: saved.scrollY };
+                }
+                restoringPositionRef.current = true;
+                // eslint-disable-next-line react-hooks/set-state-in-effect -- 恢复上次浏览位置，数据请求在恢复后的状态上执行
+                applyFilters(saved.filters);
+                setPage(saved.page);
+            }
+        }
+        setPositionHydrated(true);
+    }, [scopeKey, applyFilters, hasInitialUrlFilters]);
 
-    // 页码或筛选变化时立即记录，避免离开页面时的卸载顺序丢失页码
+    // 滚动时节流保存当前位置，不再依赖易被路由重置归零的 unmount cleanup
+    useThrottledScrollSaver(positionHydrated && !loading, (scrollY) => {
+        if (pendingRestoreRef.current !== null) return;
+        writeListPosition(window.sessionStorage, scopeKey, {
+            page: pageRef.current,
+            scrollY,
+            filters: filtersRef.current,
+            itemId: lastItemIdRef.current,
+        });
+    });
+
+    // 恢复完成后，页码或筛选变化时立即记录（并清除旧页的题目锚点），避免误写恢复前的 scrollY=0
+    const prevSavedStateRef = useRef<{ page: number; filters: ErrorListFilters } | null>(null);
     useEffect(() => {
-        if (typeof window === "undefined") return;
-        writeListPosition(window.sessionStorage, scopeKey, { page, scrollY: window.scrollY, filters });
-    }, [page, filters, scopeKey]);
+        if (typeof window === "undefined" || !positionHydrated) return;
+        if (pendingRestoreRef.current !== null) {
+            prevSavedStateRef.current = { page, filters };
+            return;
+        }
+        const prev = prevSavedStateRef.current;
+        const changed = prev !== null && (prev.page !== page || prev.filters !== filters);
+        prevSavedStateRef.current = { page, filters };
+        if (changed) {
+            lastItemIdRef.current = undefined;
+            writeListPosition(window.sessionStorage, scopeKey, { page, scrollY: window.scrollY, filters });
+        }
+    }, [page, filters, scopeKey, positionHydrated]);
 
-    // 离开列表时记下最终滚动位置；详情页返回后由上面的 effect 恢复
-    useEffect(() => () => {
+    // 点击卡片进入详情前同步落盘锚点题目 ID 与连续核对队列
+    const handleOpenDetail = useCallback((itemId: string) => {
         if (typeof window === "undefined") return;
+        lastItemIdRef.current = itemId;
         writeListPosition(window.sessionStorage, scopeKey, {
             page: pageRef.current,
             scrollY: window.scrollY,
             filters: filtersRef.current,
+            itemId,
         });
-    }, [scopeKey]);
+        writeReviewQueue(window.sessionStorage, {
+            kind: "error-item",
+            returnHref: pathname,
+            positionKey: scopeKey,
+            ids: items.map((entry) => entry.id),
+        });
+    }, [items, pathname, scopeKey]);
 
-    // 数据加载完成后恢复滚动位置；requestAnimationFrame 等卡片布局稳定后再滚动
+    // 目标页数据加载完成后恢复锚点题目位置并高亮提示；找不到题目时降级回滚到 scrollY
     useEffect(() => {
-        if (loading || scrollTargetRef.current === null) return;
-        const target = scrollTargetRef.current;
-        scrollTargetRef.current = null;
-        const frame = requestAnimationFrame(() => window.scrollTo(0, target));
-        return () => cancelAnimationFrame(frame);
-    }, [loading, items]);
+        if (!positionHydrated || loading || pendingRestoreRef.current === null) return;
+        const target = pendingRestoreRef.current;
+        pendingRestoreRef.current = null;
+        return scheduleReturnScroll(target, triggerHighlight);
+    }, [positionHydrated, loading, items, triggerHighlight]);
 
     // 追踪筛选条件是否变化（用于判断是否需要重置页码）
     const prevFiltersRef = useRef(filters);
 
     useEffect(() => {
+        if (!positionHydrated) return;
         const filtersChanged = prevFiltersRef.current !== filters;
         prevFiltersRef.current = filters;
 
@@ -358,7 +412,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
         }
 
         fetchItems();
-    }, [page, filters, fetchItems]);
+    }, [page, filters, fetchItems, positionHydrated]);
 
     const saveSavedView = (name: string) => {
         const view = createSavedFilterView(name, filters, savedViews);
@@ -483,7 +537,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
 
             <div className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
                 {items.map((item) => (
-                    <div key={item.id} className={deferRender ? "error-list-card" : undefined}>
+                    <div key={item.id} data-return-item-id={item.id} className={deferRender ? "error-list-card" : undefined}>
                         <ErrorItemCard
                             item={item}
                             selectMode={isSelectMode}
@@ -491,6 +545,8 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
                             onToggleSelect={() => toggleSelectItem(item.id)}
                             selectedTag={selectedTag}
                             onTagClick={(tag) => setSelectedTag(selectedTag === tag ? null : tag)}
+                            onOpenDetail={handleOpenDetail}
+                            highlighted={highlightedId === item.id}
                         />
                     </div>
                 ))}

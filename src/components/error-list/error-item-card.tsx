@@ -31,10 +31,14 @@ interface ErrorItemCardProps {
     onToggleSelect: () => void;
     selectedTag: string | null;
     onTagClick: (tag: string) => void;
+    /** 点击进入详情页前触发，用于同步记录锚点与连续核对队列 */
+    onOpenDetail?: (itemId: string) => void;
+    /** 返回列表后刚定位到的卡片高亮提示 */
+    highlighted?: boolean;
 }
 
 /** 错题列表中的一张卡片：复习状态、摘要、作答状态、星级和知识点 */
-export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, selectedTag, onTagClick }: ErrorItemCardProps) {
+export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, selectedTag, onTagClick, onOpenDetail, highlighted = false }: ErrorItemCardProps) {
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo()(item);
     const { timeZone } = useTimeZone();
@@ -62,9 +66,19 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                     />
                 </div>
             )}
-            <Link href={selectMode ? "#" : `/error-items/${item.id}`} onClick={(e) => { if (selectMode) { e.preventDefault(); onToggleSelect(); } }}>
+            <Link
+                href={selectMode ? "#" : `/error-items/${item.id}`}
+                onClick={(e) => {
+                    if (selectMode) {
+                        e.preventDefault();
+                        onToggleSelect();
+                        return;
+                    }
+                    onOpenDetail?.(item.id);
+                }}
+            >
                 {/* 悬浮只用中性色（浮起、加深阴影、灰底、加深上右下边框），左侧状态色条保持不变，避免与「复习中」的主色混淆 */}
-                <Card className={`h-full cursor-pointer gap-2 rounded-2xl border-l-4 pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
+                <Card className={`h-full cursor-pointer gap-2 rounded-2xl border-l-4 pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
                     <CardHeader className="pb-0">
                         <div className={`flex justify-between items-start ${selectMode ? "pl-7" : ""}`}>
                             <MasteryStatusBadge status={status} />

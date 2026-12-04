@@ -20,6 +20,7 @@ import { MasteryPanel } from "@/components/mastery-panel";
 import { MasteryStatusBadge } from "@/components/mastery-status-badge";
 import { QuestionFigure } from "@/components/question-figure";
 import { RegenerateAnswerButton } from "@/components/regenerate-answer-button";
+import { ReviewQueueNav } from "@/components/review-queue-nav";
 import { ShortIdBadge } from "@/components/short-id-badge";
 import { SvgAnimationExplainer } from "@/components/svg-animation-explainer";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,13 @@ import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import {
+    getReviewQueuePosition,
+    readReviewQueue,
+    removeFromReviewQueue,
+    syncQueuePositionAnchor,
+} from "@/lib/navigation/review-queue";
+import type { ReviewQueuePosition } from "@/lib/navigation/review-queue";
 import { usePageTitle } from "@/lib/page-title";
 import type { ErrorItemDetail } from "@/components/error-detail/types";
 import type { MasteryStatus } from "@/lib/mastery-status";
@@ -59,9 +67,30 @@ export default function ErrorDetailPage() {
     const [masteryStatus, setMasteryStatus] = useState<MasteryStatus | null>(null);
     const [savingDifficulty, setSavingDifficulty] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [queuePosition, setQueuePosition] = useState<ReviewQueuePosition | null>(null);
     // 保存冲突校验使用的最新读取版本；其他接口只返回局部字段时异步回读刷新
     const updatedAtRef = useRef<string | undefined>(undefined);
     const pendingUpdatedAt = useRef<Promise<void> | null>(null);
+
+    const currentItemId = typeof params.id === "string" ? params.id : "";
+
+    useEffect(() => {
+        if (typeof window === "undefined" || !currentItemId) return;
+        const position = getReviewQueuePosition(readReviewQueue(window.sessionStorage, "error-item"), currentItemId);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 客户端挂载或切题后读取 sessionStorage 中的连续核对队列
+        setQueuePosition(position);
+        if (position?.positionKey) {
+            syncQueuePositionAnchor(window.sessionStorage, position.positionKey, currentItemId);
+        }
+    }, [currentItemId]);
+
+    const navigateQueueItem = useCallback((targetId: string) => {
+        if (typeof window !== "undefined" && queuePosition?.positionKey) {
+            syncQueuePositionAnchor(window.sessionStorage, queuePosition.positionKey, targetId);
+        }
+        // 使用 replace 切换上下题，避免把用户困在多层详情页历史栈里
+        router.replace(`/error-items/${targetId}`);
+    }, [queuePosition, router]);
 
     const fetchItem = useCallback(async (id: string) => {
         try {
@@ -169,7 +198,17 @@ export default function ErrorDetailPage() {
         try {
             await apiClient.delete(`/api/error-items/${item.id}/delete`);
             toast.success(t.common?.messages?.deleteSuccess || 'Deleted successfully');
-            router.push(item.subjectId ? `/notebooks/${item.subjectId}` : '/notebooks');
+            const fallbackHref = item.subjectId ? `/notebooks/${item.subjectId}` : '/notebooks';
+            if (typeof window !== "undefined") {
+                const { nextId, returnHref } = removeFromReviewQueue(window.sessionStorage, "error-item", item.id);
+                if (nextId) {
+                    router.replace(`/error-items/${nextId}`);
+                    return;
+                }
+                router.push(returnHref ?? fallbackHref, { scroll: false });
+                return;
+            }
+            router.push(fallbackHref, { scroll: false });
         } catch (error) {
             frontendLogger.error('[ErrorDetail]', 'Failed to delete error item', { error });
             toast.error(t.common?.messages?.deleteFailed || 'Delete failed');
@@ -183,13 +222,14 @@ export default function ErrorDetailPage() {
 
     // 只读共享成员可查看与练习，但不能修改题目内容或生成/删除配图与动画
     const readOnly = item.canWrite === false;
+    const backHref = queuePosition?.returnHref ?? (item.subjectId ? `/notebooks/${item.subjectId}` : "/notebooks");
 
     return (
         <main className="min-h-screen">
             <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 md:px-8 md:py-8">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <Link href={item.subjectId ? `/notebooks/${item.subjectId}` : "/notebooks"}>
+                        <Link href={backHref} scroll={false}>
                             <Button variant="ghost" size="icon" className="-ml-2">
                                 <ArrowLeft className="h-5 w-5" />
                                 <span className="sr-only">{t.common?.back || "Back"}</span>
@@ -200,7 +240,8 @@ export default function ErrorDetailPage() {
                         <DifficultyStars size="md" value={item.difficultyStars} onChange={handleDifficultyChange} disabled={savingDifficulty || readOnly} />
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {queuePosition && <ReviewQueueNav position={queuePosition} onNavigate={navigateQueueItem} />}
                         {!readOnly && <FixLatexButton errorItemId={item.id} fields={item} onDone={updateItem} onReload={reload} />}
                         <Link href={`/practice?id=${item.id}`}>
                             <Button variant="outline" size="sm">

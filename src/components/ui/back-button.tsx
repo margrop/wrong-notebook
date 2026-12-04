@@ -19,7 +19,8 @@ export function BackButton({ fallbackUrl, className }: BackButtonProps) {
     const { t } = useLanguage();
 
     const handleBack = () => {
-        router.push(fallbackUrl);
+        // 不强制滚动到顶部，由目标列表页按记忆的锚点/滚动位置恢复
+        router.push(fallbackUrl, { scroll: false });
     };
 
     return (
