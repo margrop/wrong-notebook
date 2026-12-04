@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/icons/icon.png" width="128" height="128" alt="Smart Wrong Notebook app icon">
+  <img src="public/icons/icon.png" width="128" height="128" alt="Pony AI Wrong Notebook app icon">
 </p>
 
-# Smart Wrong Notebook (智能错题本)
+# Pony AI Wrong Notebook (小马AI错题本)
 
 [简体中文](README.md) | **English**
 
@@ -689,9 +689,9 @@ Issues and pull requests are welcome. Please read the [contributing guide](CONTR
 
 ## ☕ Support the project
 
-If Smart Wrong Notebook saves you time organizing and reviewing mistakes, you can use Alipay to buy the author a coffee or help pay for the tokens used to test how different AI models recognize and solve questions. Thanks for your support!
+If Pony AI Wrong Notebook saves you time organizing and reviewing mistakes, you can use Alipay to buy the author a coffee or help pay for the tokens used to test how different AI models recognize and solve questions. Thanks for your support!
 
-<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="Alipay QR code for voluntary support of Smart Wrong Notebook" width="320"></a>
+<a href="doc/images/alipay-support.png"><img src="doc/images/alipay-support.png" alt="Alipay QR code for voluntary support of Pony AI Wrong Notebook" width="320"></a>
 
 On a phone, open the full image and save it, then select it from your photo album in Alipay's scanner.
 

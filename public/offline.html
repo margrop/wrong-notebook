@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4f46e5">
-    <title>智能错题本</title>
+    <title>小马AI错题本</title>
     <style>
         :root { color-scheme: light dark; }
         body {
@@ -45,9 +45,9 @@
     <script>
         if (!/^zh/i.test(navigator.language || '')) {
             document.documentElement.lang = 'en';
-            document.title = 'Wrong Notebook';
+            document.title = 'Pony AI Wrong Notebook';
             document.getElementById('title').textContent = 'Cannot reach the server';
-            document.getElementById('message').textContent = 'Check your network connection or make sure the Wrong Notebook server is running, then try again.';
+            document.getElementById('message').textContent = 'Check your network connection or make sure the Pony AI Wrong Notebook server is running, then try again.';
             document.getElementById('retry').textContent = 'Retry';
         }
         document.getElementById('retry').addEventListener('click', function () {

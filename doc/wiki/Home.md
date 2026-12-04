@@ -1,6 +1,6 @@
-# 智能错题本 Wiki
+# 小马AI错题本 Wiki
 
-Smart Wrong Notebook（智能错题本）把拍照或文字录入的错题整理成可检索、可练习、可打印的题库，并结合实际作答历史跟踪掌握情况。
+小马AI错题本（Pony AI Wrong Notebook）把拍照或文字录入的错题整理成可检索、可练习、可打印的题库，并结合实际作答历史跟踪掌握情况。
 
 本 Wiki 面向 [margrop/wrong-notebook](https://github.com/margrop/wrong-notebook)，基于正式版 [v2026.10.31](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.31)（[`7ebab6b`](https://github.com/margrop/wrong-notebook/commit/7ebab6b61eeae6e16b4acba4411dba58bd016d30)）核对，更新日期为 2026-10-31。项目 fork 自 [wttwins/wrong-notebook](https://github.com/wttwins/wrong-notebook)，采用 MIT 许可证。English: [Wiki in English](Home-en).
 
