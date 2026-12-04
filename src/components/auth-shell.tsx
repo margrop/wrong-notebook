@@ -20,7 +20,7 @@ export function AuthShell({ children, wide = false }: AuthShellProps) {
 
             <div className={`relative w-full space-y-6 py-8 ${wide ? "max-w-xl" : "max-w-md"}`}>
                 <div className="flex flex-col items-center gap-3 text-center">
-                    <Image src="/icons/icon.png" alt="" width={64} height={64} className="rounded-2xl shadow-lg shadow-indigo-500/30" priority unoptimized />
+                    <Image src="/icons/icon.png" alt="" width={64} height={64} className="drop-shadow-sm" priority unoptimized />
                     <div className="space-y-1">
                         <p className="text-xl font-bold tracking-tight">{t.pageTitle.base}</p>
                         <p className="text-sm text-muted-foreground">{t.app.subtitle}</p>
