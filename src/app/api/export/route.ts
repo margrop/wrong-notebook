@@ -91,10 +91,11 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
             },
         });
 
-        // 个人备份包含自有错题本中的全部题目（成员录入的题 userId 不同，仍归属该错题本）
+        // 个人备份包含自有错题本中的全部题目（成员录入的题 userId 不同，仍归属该错题本）；
+        // 无错题本的历史题目才按创建者归属，被移除的共享成员不得带走所有者错题本中的题目
         const errorItemWhere: Prisma.ErrorItemWhereInput = exportAll
             ? {}
-            : { OR: [{ userId: user.id }, { subject: { userId: user.id } }] };
+            : { OR: [{ userId: user.id, subjectId: null }, { subject: { userId: user.id } }] };
         const errorItems = await fetchExportErrorItems(errorItemWhere);
 
         // 复习计划随题导出：成员录入到所有者错题本的题目也要包含其复习计划
