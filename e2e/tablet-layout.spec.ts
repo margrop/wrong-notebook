@@ -1,6 +1,9 @@
+import { resolve } from 'node:path';
 import { test, expect, type Page } from './support/fixtures';
 import { importImage } from './support/flows';
 import { ADMIN_PASSWORD } from './helpers';
+
+const PAGE_PHOTO = resolve('src/__tests__/fixtures/images/multi-question-page.jpg');
 
 const tabletViewports = [
     { width: 768, height: 1024 },
@@ -101,4 +104,47 @@ test('平板竖屏校对页可在编辑与预览之间切换，桌面仍双栏�
         await page.setViewportSize({ width: 768, height: 1024 });
         await expect(toggle).toBeVisible();
     });
+});
+
+test('平板竖屏管理员用户表用卡片完整展示操作，宽屏表格可横向滚动', async ({ page }) => {
+    test.setTimeout(60000);
+    await loginAdmin(page);
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { name: '管理员仪表盘' })).toBeVisible();
+    await expect(page.getByTestId('admin-user-cards')).toBeVisible();
+    await expect(page.getByTestId('admin-user-table')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const cards = page.getByTestId('admin-user-cards');
+    await cards.locator(':scope > div > div').first().click();
+    await expect(cards.getByRole('button', { name: '查看详情' }).first()).toBeVisible();
+
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(page.getByTestId('admin-user-table')).toBeVisible();
+    const tableContainer = page.getByTestId('admin-user-table');
+    expect(await tableContainer.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
+    await expect(tableContainer.getByRole('button', { name: '查看详情' }).first()).toBeVisible();
+});
+
+test('平板横屏多题拍照预览左图右题同屏对照', async ({ page, scenario }) => {
+    test.setTimeout(90000);
+    await scenario.control({ distinctAnalysis: true });
+    await scenario.login(page);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.goto(`/notebooks/${scenario.book.id}/add`);
+    await page.locator('input[type="file"]').first().setInputFiles(PAGE_PHOTO);
+    await page.getByRole('button', { name: '自动分题' }).click();
+    await expect(page.getByText(/AI 自动找出每道题及其位置/)).toBeVisible();
+    await page.getByRole('button', { name: '自动识别题目' }).click();
+    await expect(page).toHaveURL(/\/import-batches\/[a-f0-9]+$/);
+    await expect(page.getByTestId('draft-summary')).toHaveText(/识别出 3 题/, { timeout: 20000 });
+    const overview = page.getByTestId('page-image-overview').first();
+    const list = page.getByTestId('draft-list');
+    const overviewBox = await overview.boundingBox();
+    const listBox = await list.boundingBox();
+    expect(overviewBox).not.toBeNull();
+    expect(listBox).not.toBeNull();
+    expect(overviewBox!.x + overviewBox!.width).toBeLessThan(listBox!.x);
+    expect(Math.abs(overviewBox!.y - listBox!.y)).toBeLessThan(24);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
