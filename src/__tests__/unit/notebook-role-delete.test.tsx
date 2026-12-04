@@ -32,7 +32,7 @@ vi.mock("@/components/error-list", () => ({ ErrorList: () => null }));
 vi.mock("@/components/rename-notebook-dialog", () => ({ RenameNotebookDialog: () => null }));
 vi.mock("@/components/retag-notebook-button", () => ({ RetagNotebookButton: () => null }));
 vi.mock("@/components/notebook-scope-label", () => ({ NotebookScopeLabel: () => null }));
-vi.mock("@/components/notebook-members-card", () => ({ NotebookMembersCard: () => null }));
+vi.mock("@/components/notebook-members-dialog", () => ({ NotebookMembersDialog: () => null }));
 vi.mock("@/components/ui/back-button", () => ({ BackButton: () => <span>返回</span> }));
 
 const notebook: Notebook = {

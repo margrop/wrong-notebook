@@ -569,6 +569,8 @@ export const en = {
                 roleRead: "Read-only",
                 roleEdit: "Can edit",
                 members: "Shared members",
+                manage: "Share",
+                manageWithCount: "Share ({count})",
                 invite: "Invite member",
                 inviteEmail: "Member email",
                 invitePlaceholder: "Enter the account email",
