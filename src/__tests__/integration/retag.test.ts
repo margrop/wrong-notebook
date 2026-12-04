@@ -72,6 +72,7 @@ describe('知识点重新生成', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         resetBackgroundTasksForTest();
+        mocks.session = { user: { email: 'user@example.com' }, expires: '2099-01-01' };
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
         mocks.prisma.customQuestionType.findMany.mockResolvedValue([]);
         mocks.consumeAiQuota.mockResolvedValue(null);
@@ -401,6 +402,79 @@ describe('知识点重新生成', () => {
 
         expect(response.status).toBe(404);
         expect(mocks.errorItem.findMany).not.toHaveBeenCalled();
+    });
+
+    it('额度查询异常时撤下预占，随后可重试而不是永久 409', async () => {
+        mocks.subject.findUnique.mockResolvedValue({ userId: 'user-1', shares: [] });
+        mocks.errorItem.findMany.mockResolvedValue([{ id: 'e1' }]);
+        mocks.errorItem.findUnique.mockResolvedValue(item);
+        mocks.suggestKnowledgeTags.mockResolvedValue({ tags: ['鸡兔同笼'], difficultyStars: 2, questionType: null });
+        mocks.knowledgeTag.findMany.mockResolvedValue([{ id: 'tag-b', name: '鸡兔同笼' }]);
+        mocks.consumeAiQuota.mockRejectedValueOnce(new Error('DB_DOWN'));
+
+        const failed = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+        expect(failed.status).toBe(500);
+
+        const retried = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+        expect(retried.status).toBe(202);
+        expect(mocks.consumeAiQuota).toHaveBeenCalledTimes(2);
+
+        await vi.waitFor(async () => {
+            const status = await (await JOB_STATUS(new Request('http://localhost'), params('nb-1'))).json();
+            expect(status).toMatchObject({ total: 1, done: 1, running: false });
+        });
+    });
+
+    it('任务查库异常时清理占位，随后可重试而不是永久 409', async () => {
+        mocks.subject.findUnique.mockResolvedValue({ userId: 'user-1', shares: [] });
+        mocks.errorItem.findMany
+            .mockRejectedValueOnce(new Error('DB_DOWN'))
+            .mockResolvedValue([{ id: 'e1' }]);
+        mocks.errorItem.findUnique.mockResolvedValue(item);
+        mocks.suggestKnowledgeTags.mockResolvedValue({ tags: ['鸡兔同笼'], difficultyStars: 2, questionType: null });
+        mocks.knowledgeTag.findMany.mockResolvedValue([{ id: 'tag-b', name: '鸡兔同笼' }]);
+
+        const failed = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+        expect(failed.status).toBe(500);
+
+        const retried = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+        expect(retried.status).toBe(202);
+        expect(await retried.json()).toMatchObject({ total: 1, running: true });
+        expect(mocks.errorItem.findMany).toHaveBeenCalledTimes(2);
+
+        await vi.waitFor(async () => {
+            const status = await (await JOB_STATUS(new Request('http://localhost'), params('nb-1'))).json();
+            expect(status).toMatchObject({ total: 1, done: 1, running: false });
+        });
+    });
+
+    it('共享错题本两名成员并发发起时只执行一个任务，另一成员复用状态且不重复扣额度', async () => {
+        mocks.subject.findUnique.mockResolvedValue({ userId: 'user-1', shares: [{ role: 'edit' }] });
+        mocks.errorItem.findMany.mockResolvedValue([{ id: 'e1' }]);
+        mocks.errorItem.findUnique.mockResolvedValue(item);
+        mocks.knowledgeTag.findMany.mockResolvedValue([{ id: 'tag-b', name: '鸡兔同笼' }]);
+        const gate = Promise.withResolvers<unknown>();
+        mocks.suggestKnowledgeTags.mockReturnValueOnce(gate.promise);
+
+        const first = START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+        await vi.waitFor(() => expect(mocks.suggestKnowledgeTags).toHaveBeenCalledTimes(1));
+
+        mocks.user.findUnique.mockResolvedValue({ id: 'user-2' });
+        mocks.session = { user: { email: 'member@example.com' }, expires: '2099-01-01' };
+        const second = await START_JOB(new Request('http://localhost', { method: 'POST' }), params('nb-1'));
+
+        expect(second.status).toBe(202);
+        expect(await second.json()).toMatchObject({ total: 1, running: true });
+        expect(mocks.consumeAiQuota).toHaveBeenCalledTimes(1);
+        expect(mocks.errorItem.findMany).toHaveBeenCalledTimes(1);
+        expect(mocks.suggestKnowledgeTags).toHaveBeenCalledTimes(1);
+
+        gate.resolve({ tags: ['鸡兔同笼'], difficultyStars: 2, questionType: null });
+        expect((await first).status).toBe(202);
+        await vi.waitFor(async () => {
+            const status = await (await JOB_STATUS(new Request('http://localhost'), params('nb-1'))).json();
+            expect(status).toMatchObject({ total: 1, done: 1, running: false });
+        });
     });
 });
 

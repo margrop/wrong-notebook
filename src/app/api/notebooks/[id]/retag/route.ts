@@ -26,7 +26,7 @@ async function handleGet(
     if (!(await getNotebookRole(user.id, id))) {
         return notFound("Notebook not found");
     }
-    return NextResponse.json(getRetagJob(user.id, id));
+    return NextResponse.json(getRetagJob(id));
 }
 
 export const GET = withUser<RouteContext>(async (req, ctx) => {
@@ -65,13 +65,32 @@ async function handlePost(
         return taskAlreadyRunning(findRunningTask(user.id, target) ?? { id: '', kind: 'retag_notebook', startedAt: '', target });
     }
 
-    const limited = await consumeAiQuota(user, 'retag');
+    // 其他共享成员已在该错题本上运行同一任务时，直接复用状态，不重复扣额度
+    const running = getRetagJob(id);
+    if (running?.running) {
+        handle.cancel();
+        return NextResponse.json(running, { status: 202 });
+    }
+
+    let limited;
+    try {
+        limited = await consumeAiQuota(user, 'retag');
+    } catch (error) {
+        // 额度查询异常时撤下预占，避免句柄永久停留在 running 导致后续请求一直 409
+        handle.cancel();
+        throw error;
+    }
     if (limited) {
         handle.cancel();
         return limited;
     }
 
-    return NextResponse.json(await startRetagJob(user.id, id, handle), { status: 202 });
+    try {
+        return NextResponse.json(await startRetagJob(user.id, id, handle), { status: 202 });
+    } catch (error) {
+        handle.cancel();
+        throw error;
+    }
 }
 
 export const POST = withUser<RouteContext>(async (req, ctx) => {

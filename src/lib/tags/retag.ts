@@ -349,12 +349,30 @@ export interface RetagJobStatus {
     finishedAt: string | null;
 }
 
-// 后台批量任务：按「用户 + 错题本」记录，进程重启后丢失（可重新发起）
+// 后台批量任务：按错题本记录，共享成员共用同一任务；进程重启后丢失（可重新发起）
 const jobs = new Map<string, RetagJobStatus>();
-const jobKey = (userId: string, subjectId: string) => `${userId}:${subjectId}`;
+/** 已结束任务保留时长；期间再次发起可复用最近结果 */
+const RETAG_JOB_TTL_MS = 30 * 60 * 1000;
+/** 登记表上限，超出时优先清理最早结束的任务 */
+const MAX_RETAG_JOBS = 100;
 
-export function getRetagJob(userId: string, subjectId: string): RetagJobStatus | null {
-    return jobs.get(jobKey(userId, subjectId)) ?? null;
+/** 清理过期与超量的已结束任务；进行中的始终保留 */
+function pruneRetagJobs(now = Date.now()) {
+    for (const [key, job] of jobs) {
+        if (!job.running && job.finishedAt && now - Date.parse(job.finishedAt) > RETAG_JOB_TTL_MS) {
+            jobs.delete(key);
+        }
+    }
+    if (jobs.size <= MAX_RETAG_JOBS) return;
+    const finished = [...jobs.entries()]
+        .filter(([, job]) => !job.running)
+        .sort((a, b) => (a[1].finishedAt ?? '').localeCompare(b[1].finishedAt ?? ''));
+    for (const [key] of finished.slice(0, jobs.size - MAX_RETAG_JOBS)) jobs.delete(key);
+}
+
+export function getRetagJob(subjectId: string): RetagJobStatus | null {
+    pruneRetagJobs();
+    return jobs.get(subjectId) ?? null;
 }
 
 /**
@@ -364,31 +382,43 @@ export function getRetagJob(userId: string, subjectId: string): RetagJobStatus |
  * 传入时用它替代内部自建的后台任务登记，便于路由层在额度不足等场景统一 cancel。
  */
 export async function startRetagJob(userId: string, subjectId: string, taskHandle?: BackgroundTaskHandle): Promise<RetagJobStatus> {
-    const key = jobKey(userId, subjectId);
-    const existing = jobs.get(key);
+    pruneRetagJobs();
+    const existing = jobs.get(subjectId);
     if (existing?.running) {
         taskHandle?.cancel();
         return existing;
     }
 
-    // 共享错题本的题可能由成员创建（userId 不同），批量标注按错题本取全部题目
-    const items = await prisma.errorItem.findMany({
-        where: { subjectId },
-        select: { id: true },
-        orderBy: { createdAt: 'asc' },
-    });
+    // 先同步占位再查库：共享错题本的不同成员并发发起时只有一个能进入，避免同时改写标签
     const status: RetagJobStatus = {
         subjectId,
-        total: items.length,
+        total: 0,
         done: 0,
         failed: 0,
-        running: items.length > 0,
+        running: true,
         startedAt: new Date().toISOString(),
-        finishedAt: items.length > 0 ? null : new Date().toISOString(),
+        finishedAt: null,
     };
-    jobs.set(key, status);
+    jobs.set(subjectId, status);
 
-    const notebook = await prisma.subject.findUnique({ where: { id: subjectId }, select: { name: true } });
+    let items: { id: string }[];
+    let notebook: { name: string } | null;
+    try {
+        // 共享错题本的题可能由成员创建（userId 不同），批量标注按错题本取全部题目
+        items = await prisma.errorItem.findMany({
+            where: { subjectId },
+            select: { id: true },
+            orderBy: { createdAt: 'asc' },
+        });
+        notebook = await prisma.subject.findUnique({ where: { id: subjectId }, select: { name: true } });
+    } catch (error) {
+        // 查库失败时撤下占位，下次请求可正常重试（路由层同时 cancel 后台任务句柄）
+        if (jobs.get(subjectId) === status) jobs.delete(subjectId);
+        throw error;
+    }
+    status.total = items.length;
+    status.running = items.length > 0;
+    status.finishedAt = items.length > 0 ? null : new Date().toISOString();
     const task = taskHandle ?? startBackgroundTask({ userId, kind: 'retag_notebook', subject: notebook?.name ?? null, link: `/notebooks/${subjectId}`, total: items.length });
     if (items.length === 0) {
         // 空错题本：没有需要执行的工作，立即成功结束
