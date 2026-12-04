@@ -47,11 +47,14 @@
 
 ## 🖼️ 功能预览
 
-以下截图采集自实际运行的应用（2026-10-20），展示已有题目、讲解和试卷。用户名已遮挡，可点击图片查看大图。
+以下截图采集自实际运行的应用（2026-12-04），展示已有题目、讲解和试卷，支持随 GitHub 浅色/深色主题自动切换。用户名已隐藏，可点击图片查看大图。
 
 **错题管理**：在同一页面查看题目摘要、难度星级和知识点，按年级、学期、掌握情况及 A/B 卷筛选，也可通过题目 ID 定位、比较相似度或批量打印。列表按需加载卡片数据，原图、答案和解析在详情或打印预览时读取，减少翻页时的数据传输。错题列表支持用地址参数预设掌握状态（`?mastery=new|reviewing|mastered`）和知识点标签（`?tag=标签名`）筛选。
 
-![错题本中的真实题目卡片、难度星级、知识点标签与筛选入口](doc/screenshots/notebook.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/notebook.png">
+  <img src="doc/screenshots/notebook.png" alt="错题本中的真实题目卡片、难度星级、知识点标签与筛选入口">
+</picture>
 
 <details>
 <summary><strong>录入与偏好：拍照上传、文字录入、人工确认和可配置判重</strong></summary>
@@ -62,11 +65,17 @@
 
 直接录入和人工校对保存失败时，页面会保留具体原因及处理建议，区分 AI 年级识别、字段长度或卷别校验、登录状态、数据库迁移与写入权限、网络或代理等问题。卷别可以留空，由系统按难度及仍启用的默认分组决定归属；如果手工选的卷别已不可用，可以保留草稿，在原页面重新选择后保存。AI 年级识别失败时，可手动填写年级或改用固定年级后再保存；超时或断网后先确认错题本中是否已保存，避免重复提交。
 
-![首页的拍照上传、手动输入、直接录入、剪贴板粘贴和截屏入口](doc/screenshots/upload.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/upload.png">
+  <img src="doc/screenshots/upload.png" alt="首页的拍照上传、手动输入、直接录入、剪贴板粘贴和截屏入口">
+</picture>
 
 通用设置可调整导入前人工确认（默认开启，先核对再保存）、录入题目的年级识别规则（固定年级或 AI 识别）、SVG 动画讲解、GeoGebra 动态演示、题目判重相似度阈值和已掌握阈值。卷别分组（A卷/B卷/其他）可在设置中自定义名称、新增分组（如单元测试、期中、期末）、停用或删除自定义分组。
 
-![通用设置中的导入确认、动画讲解、GeoGebra 和判重阈值](doc/screenshots/preferences.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/preferences.png">
+  <img src="doc/screenshots/preferences.png" alt="通用设置中的导入确认、动画讲解、GeoGebra 和判重阈值">
+</picture>
 
 </details>
 
@@ -75,7 +84,10 @@
 
 一道错题集中展示题干、知识点、年级学期与试卷等级；点击「编辑年级/学期」可调整归属，校对页也可手工选择，可核对原题图片，并从详情页进入举一反三。
 
-![真实错题详情中的公式、难度星级、知识点和年级学期信息](doc/screenshots/question-detail.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/question-detail.png">
+  <img src="doc/screenshots/question-detail.png" alt="真实错题详情中的公式、难度星级、知识点和年级学期信息">
+</picture>
 
 </details>
 
@@ -84,7 +96,10 @@
 
 下图为已有六边形染色题的动画讲解，展示区域关系与递推计数过程；播放器支持暂停、拖动进度、重播和全屏。点击喇叭开启语音讲解：浏览器本地语音免费但较生硬，云端 TTS 语音自然、与真人无异（需付费，建议购买 Token Plan 等套餐）。
 
-![六边形染色题的 SVG 动画讲解、递推计数表与播放控制](doc/screenshots/svg-animation.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/svg-animation.png">
+  <img src="doc/screenshots/svg-animation.png" alt="六边形染色题的 SVG 动画讲解、递推计数表与播放控制">
+</picture>
 
 </details>
 
@@ -93,7 +108,10 @@
 
 原题下汇总举一反三和试卷作答结果，展开记录可回看变式题与答案。AI 根据实际作答历史评估掌握概率，辅助安排后续复习。
 
-![已有试卷变式题、先错后对的作答历史与 AI 掌握概率评估](doc/screenshots/mastery-history.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/mastery-history.png">
+  <img src="doc/screenshots/mastery-history.png" alt="已有试卷变式题、先错后对的作答历史与 AI 掌握概率评估">
+</picture>
 
 </details>
 
@@ -102,11 +120,17 @@
 
 生成的试卷保留来源题目 ID，并展示各次作答结果，方便回到原题跟踪复习效果。
 
-![已生成的真实错题试卷、来源 ID 和多次作答结果](doc/screenshots/exam.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/exam.png">
+  <img src="doc/screenshots/exam.png" alt="已生成的真实错题试卷、来源 ID 和多次作答结果">
+</picture>
 
 打印预览默认不包含答案页，可勾选「包含答案页」加入（勾选结果记在本机浏览器中），并设置每题下方的留白：按题型自动（填空按答案宽度扩展留白，选择、判断题少留，解答题按小问数多留），或固定为不留白、小、中、大，也可在单题下方手动调节留白高度（调整后自动保存，下次打印直接沿用）；逐行排列的选择题选项按长度自动横排为 4 列、2 列或 1 列，单独成行的作答横线上方留出书写空间；支持下载 HTML、打印或通过浏览器保存为 PDF。
 
-![真实试卷的打印预览、来源 ID、答案页开关和导出入口](doc/screenshots/exam-print.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/exam-print.png">
+  <img src="doc/screenshots/exam-print.png" alt="真实试卷的打印预览、来源 ID、答案页开关和导出入口">
+</picture>
 
 </details>
 
@@ -115,7 +139,10 @@
 
 标准标签库按教学层级组织知识点。知识点已并入「统计」栏目：「知识点」页签顶部可切换标签体系（导入其他标签体系后显示切换器），中部展示使用频率 Top 20（按标签体系和学科分别计数，不同体系或学科的同名知识点不合并），下方可浏览标准标签库、增删自定义标签（均按所选体系显示和添加）。
 
-![数学知识点按四年级、几何图形、角和四边形逐级展开](doc/screenshots/knowledge-tags.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/knowledge-tags.png">
+  <img src="doc/screenshots/knowledge-tags.png" alt="数学知识点按四年级、几何图形、角和四边形逐级展开">
+</picture>
 
 </details>
 
@@ -130,11 +157,17 @@
 
 错题统计页签在概览与进度条下方还有「薄弱知识点」排行：按未掌握错题数、近期练习错误率排序，列出最需要巩固的知识点 Top 10。每行展示排名、知识点名称、所属学科、未掌握/总数、近期正确率（无记录时显示「近期未练习」）和未掌握占比进度条；点击一行可跳转到对应错题本并按该知识点筛选的错题列表（地址栏带 `?tag=` 参数）。排行只统计当前时间范围内、当前学科筛选下的错题，近期正确率口径与练习统计一致（近 30 天 result 为 correct/wrong 的记录，排除重复导入产生的记录）。
 
-![真实错题数量、掌握率、科目分布和月度趋势图表](doc/screenshots/error-stats.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/error-stats.png">
+  <img src="doc/screenshots/error-stats.png" alt="真实错题数量、掌握率、科目分布和月度趋势图表">
+</picture>
 
 练习统计单独展示累计练习、正确率（答对数 / 已作答数）和活跃天数，并按学科、难度观察练习分布与趋势；同样支持时间范围和学科筛选；没有数据时显示引导去复习，加载失败时可重试。练习统计页签顶部还有「学习日历」热力图，以 GitHub 风格方格展示最近 26 周每天的学习活动（录入错题 + 练习次数），顶部和左侧分别标注月份与星期，并显示当前连续天数、最长连续天数和累计活跃天数；录入错题也算活动，所以没有练习记录时热力图也能显示。练习统计页签最下方还有「反复错题目」榜：列出所选范围内做错 2 次以上的题目 Top 10（含举一反三、试卷、手动录入与重复导入的做错记录），每行显示题干预览、学科、出错次数、最近出错日期和复习状态，点击可跳到对应错题详情，提示重点复习；没有数据时显示一句简短提示。
 
-![真实练习次数、正确率、活跃月份与练习趋势图表](doc/screenshots/practice-stats.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/screenshots/dark/practice-stats.png">
+  <img src="doc/screenshots/practice-stats.png" alt="真实练习次数、正确率、活跃月份与练习趋势图表">
+</picture>
 
 </details>
 
@@ -234,7 +267,7 @@ npm install -g wrong-notebook
 wrong-notebook --port 3000
 ```
 
-安卓单机版内置服务端，安装后直接使用，数据保存在本机（卸载 App 会删除数据；数据含 API Key，不参与系统备份，卸载或换机前请在设置中导出备份）；需要 Android 8.0 及以上的 64 位 ARM 设备。两个版本都由系统的 Android System WebView 显示界面，需要 WebView 111 及以上，版本过旧时页面顶部会提示升级（没有 Google Play 的手机可在手机自带的应用商店升级）。客户端版不内置服务端，首次打开时填写已部署的服务器地址（如 `http://192.168.1.10:3000`），可在「设置 → 关于」中更换服务器，需要 Android 7.0 及以上。两种 App 都支持拍照上传、导出文件和系统打印，可以同时安装。数据目录、默认账号、本地构建方法见 [INSTALL_PACKAGES.md](doc/INSTALL_PACKAGES.md)。
+安卓单机版内置服务端，安装后直接使用，数据保存在本机（卸载 App 会删除数据；数据含 API Key，不参与系统备份，卸载或换机前请在设置中导出备份）；需要 Android 8.0 及以上的 64 位 ARM 设备，已适配 Android 15+ 的 16KB 内存页。两个版本都由系统的 Android System WebView 显示界面，需要 WebView 111 及以上，版本过旧时页面顶部会提示升级（没有 Google Play 的手机可在手机自带的应用商店升级）。客户端版不内置服务端，首次打开时填写已部署的服务器地址（如 `http://192.168.1.10:3000`），可在「设置 → 关于」中更换服务器，需要 Android 7.0 及以上。两种 App 都支持拍照上传、导出文件和系统打印，可以同时安装。数据目录、默认账号、本地构建方法见 [INSTALL_PACKAGES.md](doc/INSTALL_PACKAGES.md)。
 
 ### 方式二：Docker 镜像部署（推荐用于服务器 / NAS）
 
