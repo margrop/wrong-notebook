@@ -21,6 +21,7 @@
     <string name="file_saved_to">Saved to %1$s</string>
     <string name="file_save_canceled">Save canceled</string>
     <string name="file_save_failed">Failed to save file</string>
+    <string name="download_failed">Download failed. Check the connection and try again.</string>
     <string name="camera_unavailable">Camera is unavailable. Choose a photo from the album or a file instead.</string>
     <string name="no_app_for_action">No app can handle this action</string>
     <string name="share_title">Share</string>
