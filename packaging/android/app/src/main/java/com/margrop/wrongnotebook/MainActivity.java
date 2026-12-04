@@ -61,6 +61,8 @@ public class MainActivity extends Activity {
     private static final String BRIDGE_NAME = "WrongNotebookAndroid";
     private static final String KEY_SAVE_NAME = "pendingSaveName";
     private static final String KEY_SAVE_MIME = "pendingSaveMime";
+    /** 单次保存累计写入上限；导出文件含图片与语音，但不应无限占用临时目录 */
+    private static final long MAX_SAVE_BYTES = 256L * 1024 * 1024;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     /** 本次运行中用户已确认信任的证书（主机 + 证书信息） */
@@ -89,6 +91,10 @@ public class MainActivity extends Activity {
     private boolean pendingSaveFailed;
     /** 页面已完成加载并注入 Bridge，可以回调保存结果 */
     private boolean pageReady;
+    /** 当前主帧页面是否与 serverUrl 同源；在 UI 线程随导航更新，Bridge 后台线程读取 */
+    private volatile boolean trustedPage;
+    /** 本次保存已写入 pending.tmp 的字节数 */
+    private long pendingSaveBytes;
     /** 保存结果先缓存，页面重新加载时在 onPageFinished 补发 */
     private String[] pendingSaveResult;
 
@@ -251,7 +257,17 @@ public class MainActivity extends Activity {
         startActivity(new Intent(this, SetupActivity.class));
     }
 
+    /** 交给系统浏览器前只放行 http/https/mailto，拦截 intent://、file://、content:// 等协议 */
+    private static boolean isSafeExternalScheme(Uri uri) {
+        String scheme = uri == null ? null : uri.getScheme();
+        return scheme != null
+                && (scheme.equalsIgnoreCase("http")
+                || scheme.equalsIgnoreCase("https")
+                || scheme.equalsIgnoreCase("mailto"));
+    }
+
     private void openExternal(Uri uri) {
+        if (!isSafeExternalScheme(uri)) return;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException e) {
@@ -326,6 +342,7 @@ public class MainActivity extends Activity {
         pendingSaveName = fileName;
         pendingSaveMime = mimeType;
         pendingSaveFailed = false;
+        pendingSaveBytes = 0;
 
         File dir = getFilesDir();
         File exports = new File(dir, "exports");
@@ -347,9 +364,15 @@ public class MainActivity extends Activity {
     private synchronized void appendSaveChunk(String base64) {
         if (pendingSaveFailed || pendingSaveStream == null) return;
         try {
-            pendingSaveStream.write(Base64.decode(base64, Base64.DEFAULT));
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            if (pendingSaveBytes + data.length > MAX_SAVE_BYTES) {
+                failSaveTransfer();
+                return;
+            }
+            pendingSaveStream.write(data);
+            pendingSaveBytes += data.length;
         } catch (IllegalArgumentException | IOException e) {
-            pendingSaveFailed = true;
+            failSaveTransfer();
         }
     }
 
@@ -380,6 +403,17 @@ public class MainActivity extends Activity {
             // 关闭失败时保留已写入的内容，后续复制仍可读取
         }
         pendingSaveStream = null;
+    }
+
+    /** 写入异常或超出上限时立即关闭并删除半成品，避免继续追加 */
+    private synchronized void failSaveTransfer() {
+        pendingSaveFailed = true;
+        closePendingSaveStream();
+        File file = pendingSaveFile;
+        if (file != null) {
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+        }
     }
 
     private void startSave(File file, String fileName, String mimeType, boolean failed) {
@@ -631,11 +665,13 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             pageReady = false;
+            trustedPage = false;
             errorView.setVisibility(View.GONE);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
+            trustedPage = url != null && ServerConfig.isSameOrigin(Uri.parse(url), serverUrl);
             view.evaluateJavascript(bridgeScript, null);
             pageReady = true;
             CookieManager.getInstance().flush();
@@ -702,10 +738,9 @@ public class MainActivity extends Activity {
     }
 
     /** 暴露给网页的接口，网页通过 window.WrongNotebookAndroid 调用 */
-    /** 当前页面是否来自错题本服务器；Bridge 只为它执行操作，避免其他来源的页面调用 */
+    /** 当前页面是否来自错题本服务器；由 UI 线程在页面导航时更新，Bridge 后台线程直接读取 */
     private boolean isTrustedPage() {
-        String url = webView == null ? null : webView.getUrl();
-        return url != null && ServerConfig.isSameOrigin(Uri.parse(url), serverUrl);
+        return trustedPage;
     }
 
     /** 在主线程上、确认页面来源后执行 Bridge 请求 */
@@ -733,27 +768,31 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void beginSaveFile(String fileName, String mimeType) {
+            if (!trustedPage) return;
             beginSaveTransfer(fileName, mimeType);
         }
 
         @JavascriptInterface
         public void appendSaveFileChunk(String base64) {
+            if (!trustedPage) return;
             appendSaveChunk(base64);
         }
 
         @JavascriptInterface
         public void endSaveFile() {
+            if (!trustedPage) return;
             finishSaveTransfer();
         }
 
         @JavascriptInterface
         public void abortSaveFile() {
+            if (!trustedPage) return;
             abortSaveTransfer();
         }
 
         @JavascriptInterface
         public String getServerUrl() {
-            return serverUrl;
+            return trustedPage ? serverUrl : "";
         }
 
         @JavascriptInterface
