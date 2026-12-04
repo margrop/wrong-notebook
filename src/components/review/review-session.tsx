@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle, Eye, ExternalLink, Image as ImageIcon, Loader2, SkipForward, XCircle } from "lucide-react";
 import Link from "next/link";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
@@ -34,8 +34,14 @@ interface ReviewSessionProps {
 export function ReviewSession({ onClose }: ReviewSessionProps) {
     const { t, language } = useLanguage();
     const [items, setItems] = useState<DueReviewItem[] | null>(null);
+    const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [nextLoadError, setNextLoadError] = useState<string | null>(null);
+    /** 已加载到第几页；用 ref 判断是否需要继续加载，避免状态更新滞后 */
+    const loadedPagesRef = useRef(0);
+    const totalPagesRef = useRef(0);
     const [index, setIndex] = useState(0);
     const [revealed, setRevealed] = useState(false);
     const [wrongMode, setWrongMode] = useState(false);
@@ -48,22 +54,21 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
     // 多小问题目的逐问结果草稿；单问题目保持整题按钮
     const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
-    // 顺序模式读取全部到期错题，跨分页保持最早到期的在前
+    // 顺序模式先加载第一页，翻到页尾时再取下一页，避免进入时循环拉取全部到期题
     const load = useCallback(async () => {
         setLoading(true);
         setLoadError(null);
+        setNextLoadError(null);
         try {
-            const all: DueReviewItem[] = [];
-            for (let page = 1; ; page += 1) {
-                const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
-                    `/api/review/due?page=${page}&pageSize=${DEFAULT_PAGE_SIZE}`,
-                );
-                all.push(...response.items);
-                if (response.items.length === 0 || page >= response.totalPages) break;
-            }
-            setItems(all);
+            const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
+                `/api/review/due?page=1&pageSize=${DEFAULT_PAGE_SIZE}`,
+            );
+            loadedPagesRef.current = response.totalPages > 0 ? 1 : 0;
+            totalPagesRef.current = response.totalPages;
+            setItems(response.items);
+            setTotal(response.total);
             setIndex(0);
-            setCompleted(all.length === 0);
+            setCompleted(response.total === 0);
         } catch (error) {
             frontendLogger.error('[ReviewSession]', 'Failed to load due reviews', { error });
             setLoadError(t.review.sessionLoadFailed);
@@ -72,8 +77,32 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
         }
     }, [t.review.sessionLoadFailed]);
 
+    /** 取下一页并追加；失败时保留当前题，供用户重试 */
+    const loadMore = useCallback(async (): Promise<boolean> => {
+        const nextPage = loadedPagesRef.current + 1;
+        if (nextPage > totalPagesRef.current) return false;
+        setLoadingMore(true);
+        setNextLoadError(null);
+        try {
+            const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
+                `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}`,
+            );
+            loadedPagesRef.current = nextPage;
+            totalPagesRef.current = response.totalPages;
+            setTotal(response.total);
+            setItems(prev => [...(prev ?? []), ...response.items]);
+            return true;
+        } catch (error) {
+            frontendLogger.error('[ReviewSession]', 'Failed to load next review page', { error });
+            setNextLoadError(t.review.sessionLoadFailed);
+            return false;
+        } finally {
+            setLoadingMore(false);
+        }
+    }, [t.review.sessionLoadFailed]);
+
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入顺序模式时加载全部到期错题
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入顺序模式时加载第一页
         void load();
     }, [load]);
 
@@ -87,8 +116,25 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
 
     const goNext = (currentIndex: number) => {
         resetQuestion();
-        if (!items || currentIndex + 1 >= items.length) setCompleted(true);
-        else setIndex(currentIndex + 1);
+        if (!items) return;
+        if (currentIndex + 1 < items.length) {
+            setIndex(currentIndex + 1);
+            return;
+        }
+        // 当前页已看完：按需取下一页后再前进；全部加载完才结束本轮
+        if (loadedPagesRef.current < totalPagesRef.current) {
+            void loadMore().then((loaded) => {
+                if (loaded) setIndex(currentIndex + 1);
+                else if (loadedPagesRef.current >= totalPagesRef.current) setCompleted(true);
+            });
+            return;
+        }
+        setCompleted(true);
+    };
+
+    /** 下一页加载失败后重试：成功后继续到下一题 */
+    const retryNextPage = async () => {
+        if (await loadMore()) setIndex(index + 1);
     };
 
     /** 多小问题目：逐问标记后整题结果由服务端汇总，错因随各问结果保存 */
@@ -176,35 +222,42 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
     const subQuestions = parseSubQuestions(item.subQuestions);
     const progress = t.review.sessionProgress
         .replace("{current}", String(index + 1))
-        .replace("{total}", String(items.length));
+        .replace("{total}", String(total || items.length));
+    // 原图不在接口响应中；用图片接口按需加载，更新时间保证换图后缓存失效
+    const imageUrl = item.hasOriginalImage
+        ? `/api/error-items/${encodeURIComponent(item.id)}/image?v=${new Date(item.updatedAt).getTime()}`
+        : null;
 
     return (
         <Card className="border-primary/40">
             <CardHeader>
                 <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                     <span>{t.review.sessionTitle}</span>
-                    <span className="text-sm font-normal text-muted-foreground">{progress}</span>
+                    <span className="flex items-center gap-2 text-sm font-normal text-muted-foreground">
+                        {progress}
+                        {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
+                    </span>
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <MarkdownRenderer content={item.questionText} className="font-medium" />
                     <QuestionFigure svg={item.figureSvg} scale={item.figureScale} align={item.figureAlign} />
-                    {!item.questionText && item.originalImageUrl && (
+                    {!item.questionText && imageUrl && (
                         <img
-                            src={item.originalImageUrl}
+                            src={imageUrl}
                             alt={t.detail.originalProblem || "Original Problem"}
                             className="mx-auto max-h-96 max-w-full rounded border bg-white object-contain"
                         />
                     )}
-                    {!item.questionText && !item.originalImageUrl && (
+                    {!item.questionText && !imageUrl && (
                         <p className="text-sm text-muted-foreground italic">{t.review.sessionNoQuestion}</p>
                     )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    {item.originalImageUrl && (
-                        <Button variant="outline" size="sm" onClick={() => setViewerSrc(item.originalImageUrl)}>
+                    {imageUrl && (
+                        <Button variant="outline" size="sm" onClick={() => setViewerSrc(imageUrl)}>
                             <ImageIcon className="mr-1.5 h-4 w-4" />
                             {t.replaceImage.view}
                         </Button>
@@ -309,9 +362,18 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
                 )}
 
                 {saveError && <p className="text-sm text-destructive">{saveError}</p>}
+                {nextLoadError && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 p-3">
+                        <p className="text-sm text-destructive">{nextLoadError}</p>
+                        <Button variant="outline" size="sm" onClick={() => void retryNextPage()} disabled={loadingMore}>
+                            {loadingMore ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                            {t.review.sessionRetry}
+                        </Button>
+                    </div>
+                )}
 
                 <div className="flex justify-end">
-                    <Button variant="ghost" size="sm" onClick={() => goNext(index)} disabled={saving}>
+                    <Button variant="ghost" size="sm" onClick={() => goNext(index)} disabled={saving || loadingMore}>
                         <SkipForward className="mr-1.5 h-3.5 w-3.5" />
                         {t.review.sessionSkip}
                     </Button>

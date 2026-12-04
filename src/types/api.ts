@@ -17,8 +17,17 @@ export interface PaginatedResponse<T> {
     totalPages: number;
 }
 
-/** 今日待复习列表中的错题，附带复习计划 */
-export interface DueReviewItem extends ErrorItem {
+/** 今日待复习列表中的错题，附带复习计划；不含原图等大字段 */
+export interface DueReviewItem extends ErrorItemSummary {
+    subjectId?: string | null;
+    answerText?: string | null;
+    analysis?: string | null;
+    figureSvg?: string | null;
+    figureScale?: number;
+    figureAlign?: string;
+    subQuestions?: string | null;
+    /** 是否有原图；原图内容走 /api/error-items/[id]/image 懒加载 */
+    hasOriginalImage?: boolean;
     /** 当前所在轮次（从 0 开始），等于末尾连续做对的次数 */
     reviewStage: number;
     nextReviewAt: string;

@@ -22,4 +22,6 @@ export const reviewDueQuerySchema = z.object({
     subjectId: z.string().trim().min(1).optional(),
     page: z.coerce.number().int().min(1).optional(),
     pageSize: z.coerce.number().int().min(1).optional(),
+    // 仅统计角标数量：跳过详情查询，响应只含 total 与分页信息
+    countOnly: z.enum(['true', 'false']).optional(),
 });
