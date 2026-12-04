@@ -33,6 +33,7 @@ import { POST as GENERATE_PRACTICE } from '@/app/api/practice/generate/route';
 import { sanitizeFigureSvg } from '@/lib/figure-svg';
 import { embedNarration, sanitizeSvgAnimation } from '@/lib/svg-animation';
 import { encodeMp3 } from '@/lib/tts/mp3';
+import { importSpeeches } from '@/lib/tts/speech-cache';
 import { seedChineseTags } from '@/lib/tags/seed';
 import { BACKUP_EXTENSIONS } from '@/lib/backup-extensions';
 import { MAX_BACKUP_IMPORT_BYTES } from '@/lib/backup/limits';
@@ -1255,6 +1256,59 @@ describe('共享错题本备份', () => {
         const again = await importBackup(backup);
         expect(again.stats.notebookSharesCreated).toBe(0);
         expect(await database.notebookShare.count()).toBe(1);
+    });
+
+    it('被移除的共享成员导出不含所有者错题本中的题目、复习计划与语音', async () => {
+        const member = await database.user.create({
+            data: { id: 'member-1', email: 'member@example.com', password: 'test-only', name: '成员' },
+        });
+        await database.notebookShare.create({
+            data: { subjectId: 'math', memberId: member.id, invitedById: 'user-1', role: 'edit', status: 'active' },
+        });
+        const narrated = embedNarration(animation('画面'), [{ begin: 0, text: '先看条件' }]);
+        await database.errorItem.create({
+            data: {
+                id: 'member-item', userId: member.id, subjectId: 'math', originalImageUrl: '',
+                questionText: '成员录入后被移除的题目', answerText: '答案', analysis: '解析',
+                svgAnimation: narrated,
+            },
+        });
+        await database.reviewSchedule.create({
+            data: { errorItemId: 'member-item', scheduledFor: new Date('2026-12-01T00:00:00Z') },
+        });
+        const audio = encodeMp3({ sampleRate: 24000, samples: new Float32Array(2400) }).toString('base64');
+        const speech = { provider: 'minimax', model: 'speech-2.8-hd', voice: 'male-qn-jingying', language: 'zh', text: '先看条件', audio };
+        await importSpeeches([speech]);
+
+        // 所有者导出：成员录入的题、复习计划与语音均随错题本归属导出
+        const ownerBackup = await exportBackup();
+        expect(ownerBackup.errorItems.map((item: { id: string }) => item.id)).toContain('member-item');
+        expect(ownerBackup.reviewSchedules).toContainEqual(expect.objectContaining({ errorItemId: 'member-item' }));
+        expect(ownerBackup.ttsSpeeches).toContainEqual(speech);
+
+        // 成员被移除后以自己身份导出：不再带走所有者错题本中的题目、计划与语音
+        await database.notebookShare.deleteMany({ where: { subjectId: 'math' } });
+        // 成员自己的错题本与无错题本的历史错题仍应导出
+        await database.subject.create({
+            data: { id: 'member-math', name: '成员数学', stage: 'junior_high', subjectKey: 'math', userId: member.id },
+        });
+        await database.errorItem.create({
+            data: { id: 'member-own', userId: member.id, subjectId: 'member-math', originalImageUrl: '', questionText: '成员自有题目' },
+        });
+        await database.errorItem.create({
+            data: { id: 'member-legacy', userId: member.id, subjectId: null, originalImageUrl: '', questionText: '成员历史题目' },
+        });
+        mocks.session = { user: { id: member.id, email: member.email, role: 'user' }, expires: '2099-01-01' };
+        try {
+            const memberBackup = await exportBackup();
+            const ids = memberBackup.errorItems.map((item: { id: string }) => item.id);
+            expect(ids).not.toContain('member-item');
+            expect(ids).toEqual(expect.arrayContaining(['member-own', 'member-legacy']));
+            expect(memberBackup.reviewSchedules).not.toContainEqual(expect.objectContaining({ errorItemId: 'member-item' }));
+            expect(memberBackup.ttsSpeeches).toEqual([]);
+        } finally {
+            mocks.session = { user: { id: 'user-1', email: 'backup-test@example.com', role: 'user' }, expires: '2099-01-01' };
+        }
     });
 
     it('备份中的成员邮箱在本机不存在时跳过共享关系，题目仍导入', async () => {
