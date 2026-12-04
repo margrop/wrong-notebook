@@ -616,6 +616,33 @@ export interface ExamQuestionAttempt {
     subResults?: string | null;
     /** 本次作答的整题得分 */
     score?: number | null;
+    /** 人工录入的错因或 AI 批改评语 */
+    mistakeAnalysis?: string | null;
+    /** 本次作答的原文 */
+    wrongAnswerText?: string | null;
+}
+
+/** 试卷逐题 AI 批改的单题失败状态 */
+export interface ExamGradingFailure {
+    questionId: string;
+    code: string;
+    message?: string | null;
+}
+
+/** 试卷逐题 AI 批改的单题成功结果 */
+export interface ExamGradingSuccess {
+    questionId: string;
+    attemptId: string;
+    verdict: 'correct' | 'partial' | 'wrong';
+    scorePercent: number;
+    score: number | null;
+    comment: string;
+}
+
+export interface ExamGradingResponse {
+    graded: ExamGradingSuccess[];
+    failures: ExamGradingFailure[];
+    quotaCode: string | null;
 }
 
 /** 照片页中某道题的切图归属（图像随题目返回，避免详情响应重复整份图像） */

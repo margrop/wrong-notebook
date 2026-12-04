@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useTimeZone } from "@/contexts/TimeZoneContext";
-import { formatDateTime } from "@/lib/date-time";
-import { ChevronDown, ChevronUp, Loader2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ExamAttemptList } from "@/components/exam/exam-attempt-list";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
-import { RESULT_BADGE_CLASS } from "@/components/mastery-panel";
 import { PracticeResultPicker } from "@/components/practice-result-picker";
 import { QuestionFigure } from "@/components/question-figure";
 import { FigureScaleEditor } from "@/components/error-detail/figure-scale-editor";
@@ -16,12 +15,15 @@ import { ExamQuestionRegenerate } from "@/components/exam/exam-question-regenera
 import { ExamQuestionScoreInput } from "@/components/exam/exam-question-score-input";
 import { SubQuestionResultEditor, createSubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import { apiClient } from "@/lib/api-client";
+import { getApiErrorMessage } from "@/lib/error-message";
+import { toast } from "@/lib/feedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
+import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
-import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
+import type { ExamGradingResponse, ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 
 /** 试卷逐小问 AI 判题超时，与练习判题一致 */
 const EXAM_SUB_GRADE_TIMEOUT = 180000;
@@ -38,8 +40,10 @@ interface ExamQuestionCardProps {
     onResultChange?: (result: PracticeResult) => void;
     /** 多小问题目：保存逐问草稿，整题结果由服务端汇总 */
     onSubResultChange?: (draft: SubQuestionResultDraft[]) => void;
-    /** 录入模式下删除某次已录入的结果 */
+    /** 删除某次作答记录（撤销判定） */
     onDeleteAttempt?: (attemptId: string) => void;
+    /** 人工修正某次作答的判定、得分与评语 */
+    onUpdateAttempt?: (attemptId: string, patch: ExamAttemptPatch) => Promise<void>;
     /** 单题重新生成完成后回调 */
     onRegenerated?: () => void;
     /** 统一调整全卷配图比例时的临时预览值 */
@@ -65,6 +69,7 @@ export function ExamQuestionCard({
     onResultChange,
     onSubResultChange,
     onDeleteAttempt,
+    onUpdateAttempt,
     onRegenerated,
     previewFigureScale,
     previewFigureAlign,
@@ -73,11 +78,11 @@ export function ExamQuestionCard({
     onSaveScore,
     defaultShowAnswer = false,
 }: ExamQuestionCardProps) {
-    const { t } = useLanguage();
-    const { timeZone } = useTimeZone();
+    const { t, language } = useLanguage();
     const questionNo = useQuestionNo();
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
     const [showAnswer, setShowAnswer] = useState(defaultShowAnswer);
+    const [grading, setGrading] = useState(false);
     const isEditing = editingResult !== undefined;
     // AI 错误码（如 AI_AUTH_ERROR: ...）映射为界面提示
     const errorText = (() => {
@@ -87,6 +92,30 @@ export function ExamQuestionCard({
         const mapped = (t.errors as Record<string, unknown>)[code];
         return typeof mapped === "string" ? mapped : question.error;
     })();
+
+    /** 单题 AI 批改：用本题已切出的作答图判定，成功后刷新试卷详情 */
+    const gradeQuestion = async () => {
+        if (grading) return;
+        setGrading(true);
+        try {
+            const result = await apiClient.post<ExamGradingResponse>(`/api/exams/${paperId}/grade`, {
+                questionIds: [question.id],
+                language,
+            }, { timeout: 180000, recoverable: true });
+            if (result.graded.length > 0) {
+                toast.success(t.exam.aiGradeDone.replace("{count}", String(result.graded.length)));
+                onRegenerated?.();
+            } else {
+                const failure = result.failures[0];
+                const mapped = failure ? (t.errors as Record<string, unknown>)[failure.code] : undefined;
+                toast.error(typeof mapped === "string" ? mapped : t.exam.aiGradeFailed);
+            }
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.exam.aiGradeFailed);
+        } finally {
+            setGrading(false);
+        }
+    };
 
     return (
         <Card>
@@ -116,25 +145,11 @@ export function ExamQuestionCard({
                 </div>
 
                 {question.attempts.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                        {question.attempts.map((attempt, index) => (
-                            <Badge key={attempt.id} variant="outline" className={`gap-1 font-normal ${RESULT_BADGE_CLASS[attempt.result] || ""}`}>
-                                <span>{t.exam.attemptLabel.replace("{n}", String(index + 1))}</span>
-                                <span className="tabular-nums">{formatDateTime(attempt.createdAt, "MM-dd", timeZone)}</span>
-                                <span className="font-semibold">{t.mastery.results[attempt.result]}</span>
-                                {isEditing && onDeleteAttempt && (
-                                    <button
-                                        type="button"
-                                        aria-label={t.mastery.deleteRecord}
-                                        className="-mr-1 rounded hover:bg-black/10"
-                                        onClick={() => onDeleteAttempt(attempt.id)}
-                                    >
-                                        <X className="h-3 w-3" />
-                                    </button>
-                                )}
-                            </Badge>
-                        ))}
-                    </div>
+                    <ExamAttemptList
+                        attempts={question.attempts}
+                        onDelete={onDeleteAttempt ?? (() => undefined)}
+                        onUpdate={onUpdateAttempt ?? (async () => undefined)}
+                    />
                 )}
 
                 {(question.answerCrops?.length ?? 0) > 0 && (
@@ -150,6 +165,17 @@ export function ExamQuestionCard({
                                 />
                             ))}
                         </div>
+                        {!isEditing && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void gradeQuestion()}
+                                disabled={grading}
+                            >
+                                {grading ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5" />}
+                                {grading ? t.exam.aiGrading : t.exam.aiGradeQuestion}
+                            </Button>
+                        )}
                     </div>
                 )}
 
