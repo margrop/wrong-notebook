@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * 共享成员卡片：退出共享提交中禁用按钮，失败提示错误
+ * 共享成员弹窗：退出共享提交中禁用按钮，失败提示错误
  */
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NotebookMembersCard } from "@/components/notebook-members-card";
+import { NotebookMembersDialog } from "@/components/notebook-members-dialog";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
 import type { Notebook } from "@/types/api";
@@ -59,7 +59,7 @@ afterEach(async () => {
     vi.unstubAllGlobals();
 });
 
-describe("共享成员卡片退出共享", () => {
+describe("共享成员弹窗退出共享", () => {
     it("提交中禁用按钮，连点只发一次请求，失败后恢复", async () => {
         mocks.confirmDialog.mockResolvedValue(true);
         const deferred = Promise.withResolvers<void>();
@@ -67,11 +67,17 @@ describe("共享成员卡片退出共享", () => {
 
         await act(async () => root.render(
             <LanguageProvider>
-                <NotebookMembersCard notebook={sharedNotebook} onChanged={vi.fn().mockResolvedValue(undefined)} onLeft={vi.fn()} />
+                <NotebookMembersDialog
+                    notebook={sharedNotebook}
+                    open
+                    onOpenChange={vi.fn()}
+                    onChanged={vi.fn().mockResolvedValue(undefined)}
+                    onLeft={vi.fn()}
+                />
             </LanguageProvider>,
         ));
 
-        const leaveButton = [...container.querySelectorAll("button")].find((button) =>
+        const leaveButton = [...document.querySelectorAll("button")].find((button) =>
             button.textContent?.includes(translations.zh.notebooks.sharing.leave));
         expect(leaveButton).toBeTruthy();
 

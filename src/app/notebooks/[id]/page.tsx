@@ -6,13 +6,13 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoading } from "@/components/ui/page-loading";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { ErrorList } from "@/components/error-list";
 import { RenameNotebookDialog } from "@/components/rename-notebook-dialog";
 import { RetagNotebookButton } from "@/components/retag-notebook-button";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
-import { NotebookMembersCard } from "@/components/notebook-members-card";
+import { NotebookMembersDialog } from "@/components/notebook-members-dialog";
 
 import { Notebook } from "@/types/api";
 import { apiClient } from "@/lib/api-client";
@@ -33,6 +33,7 @@ export default function NotebookDetailPage() {
     usePageTitle(t.notebooks.title, notebook?.name);
     const [loading, setLoading] = useState(true);
     const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+    const [membersDialogOpen, setMembersDialogOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     // 批量重新生成知识点后递增，用于刷新题目列表
     const [listVersion, setListVersion] = useState(0);
@@ -93,6 +94,7 @@ export default function NotebookDetailPage() {
     const role = notebook.role ?? "owner";
     const isOwner = role === "owner";
     const canWrite = role === "owner" || role === "edit";
+    const shareCount = (notebook.shares ?? []).length;
 
     return (
         <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
@@ -129,6 +131,20 @@ export default function NotebookDetailPage() {
                     }
                     actions={
                         <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setMembersDialogOpen(true)}
+                                aria-label={t.notebooks.sharing.members}
+                            >
+                                <Users className="h-4 w-4" />
+                                <span className="hidden sm:inline">
+                                    {shareCount > 0
+                                        ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
+                                        : t.notebooks.sharing.manage}
+                                </span>
+                                {shareCount > 0 && <span className="sm:hidden">{shareCount}</span>}
+                            </Button>
                             {isOwner && isAdmin && (
                                 <Button
                                     variant="outline"
@@ -157,12 +173,6 @@ export default function NotebookDetailPage() {
                     }
                 />
 
-                <NotebookMembersCard
-                    notebook={notebook}
-                    onChanged={() => fetchNotebook(notebook.id)}
-                    onLeft={() => router.replace("/notebooks")}
-                />
-
                 <ErrorList
                     key={listVersion}
                     subjectId={notebook.id}
@@ -179,6 +189,14 @@ export default function NotebookDetailPage() {
                         onRename={handleRename}
                     />
                 )}
+
+                <NotebookMembersDialog
+                    notebook={notebook}
+                    open={membersDialogOpen}
+                    onOpenChange={setMembersDialogOpen}
+                    onChanged={() => fetchNotebook(notebook.id)}
+                    onLeft={() => router.replace("/notebooks")}
+                />
             </div>
         </main>
     );

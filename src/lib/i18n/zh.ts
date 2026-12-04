@@ -569,6 +569,8 @@ export const zh = {
                 roleRead: "只读",
                 roleEdit: "可编辑",
                 members: "共享成员",
+                manage: "共享",
+                manageWithCount: "共享（{count}）",
                 invite: "邀请成员",
                 inviteEmail: "成员邮箱",
                 invitePlaceholder: "输入对方账号邮箱",
