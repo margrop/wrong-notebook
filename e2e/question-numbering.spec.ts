@@ -8,7 +8,7 @@ async function login(page: Page) {
     await page.getByLabel(/邮箱|Email/).fill('admin@localhost');
     await page.getByLabel(/^密码$|^Password$/).fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: /登录|Login/ }).click();
-    await page.waitForURL('**/', { timeout: 15000 });
+    await page.waitForURL('**/admin', { timeout: 15000 });
 }
 
 test('题目编号默认显示 6 位 ID，管理员切换为流水号后详情页显示 #编号，两种编号都能定位', async ({ page }) => {

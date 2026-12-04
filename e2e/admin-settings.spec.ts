@@ -12,7 +12,7 @@ test('Admin can configure OpenAI settings with multi-instance support', async ({
     await page.locator('button[type="submit"]').click();
 
     // Wait for login to complete
-    await page.waitForURL('**/', { timeout: 15000 });
+    await page.waitForURL('**/admin', { timeout: 15000 });
 
     // 2. Open Settings
     await page.getByRole('button', { name: '设置' }).click();

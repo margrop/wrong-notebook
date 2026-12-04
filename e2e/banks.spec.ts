@@ -70,7 +70,7 @@ test('[E2E-BK01] 管理员导入与重命名真题库，普通用户搜索并加
         await page.locator('input[name="email"]').fill('admin@localhost');
         await page.locator('input[name="password"]').fill(ADMIN_PASSWORD);
         await page.locator('button[type="submit"]').click();
-        await page.waitForURL('**/', { timeout: 15000 });
+        await page.waitForURL('**/admin', { timeout: 15000 });
 
         await page.goto('/banks');
         await expect(page.getByRole('heading', { name: '真题库', exact: true }).first()).toBeVisible();
