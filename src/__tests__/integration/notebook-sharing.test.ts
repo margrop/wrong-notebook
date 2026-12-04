@@ -43,6 +43,7 @@ import { GET as GENERATE_PRACTICE_GET, POST as GENERATE_PRACTICE_POST } from '@/
 import { GET as ANALYTICS } from '@/app/api/analytics/route';
 import { GET as PRACTICE_STATS } from '@/app/api/stats/practice/route';
 import { DELETE as CLEAR_ITEMS } from '@/app/api/error-items/clear/route';
+import { DELETE as CLEAR_PRACTICE_STATS } from '@/app/api/stats/practice/clear/route';
 
 let database: PrismaClient;
 let directory: string;
@@ -433,5 +434,49 @@ describe('错题本共享', () => {
         expect(conflictBody.message).toBe('ITEM_UPDATED_BY_OTHER');
         const stored = await database.errorItem.findUnique({ where: { id: item.id }, select: { questionText: true } });
         expect(['并发提交 A', '并发提交 B']).toContain(stored?.questionText);
+    });
+
+    it('清空练习历史时重置无剩余记录的错题并重新评估仍有记录的共享错题', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        const sharedItem = await database.errorItem.create({
+            data: {
+                userId: alice.id,
+                subjectId: notebook.id,
+                questionText: '仍有成员记录的共享题',
+                shortId: 'clear6',
+                originalImageUrl: 'data:image/png;base64,AA==',
+            },
+        });
+        await database.practiceRecord.createMany({
+            data: [
+                { userId: alice.id, errorItemId: item.id, result: 'correct' },
+                { userId: bob.id, errorItemId: item.id, result: 'correct' },
+                { userId: alice.id, errorItemId: sharedItem.id, result: 'wrong' },
+            ],
+        });
+        await database.errorItem.updateMany({
+            where: { id: { in: [item.id, sharedItem.id] } },
+            data: { masteryLevel: 2, masteryProbability: 1, masteryReason: '已掌握', masterySource: 'rule' },
+        });
+
+        signInAs(alice);
+        const response = await CLEAR_PRACTICE_STATS();
+        const body = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(body.count).toBe(2);
+        // 共享题仍有 Bob 的记录：只重置 alice 独占的题，共享题交给后台重新评估
+        expect(body.masteryResetCount).toBe(1);
+        expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith([item.id]);
+        expect(await database.practiceRecord.findMany({ where: { userId: alice.id } })).toHaveLength(0);
+        expect(await database.practiceRecord.findMany({ where: { userId: bob.id } })).toHaveLength(1);
+        expect(await database.errorItem.findUnique({
+            where: { id: sharedItem.id },
+            select: { masteryLevel: true, masteryProbability: true, masteryReason: true, masterySource: true, masteryEvaluatedAt: true },
+        })).toEqual({ masteryLevel: 0, masteryProbability: null, masteryReason: null, masterySource: null, masteryEvaluatedAt: null });
+        expect(await database.errorItem.findUnique({
+            where: { id: item.id },
+            select: { masteryLevel: true, masteryProbability: true, masteryReason: true, masterySource: true },
+        })).toMatchObject({ masteryLevel: 2, masteryProbability: 1, masteryReason: '已掌握', masterySource: 'rule' });
     });
 });

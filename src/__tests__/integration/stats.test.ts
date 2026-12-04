@@ -18,7 +18,9 @@ const mocks = vi.hoisted(() => ({
     },
     mockPrismaErrorItem: {
         deleteMany: vi.fn(),
+        updateMany: vi.fn(),
     },
+    scheduleMasteryEvaluation: vi.fn(),
     mockPrismaSubject: {
         findFirst: vi.fn(),
     },
@@ -39,7 +41,14 @@ vi.mock('@/lib/prisma', () => ({
         practiceRecord: mocks.mockPrismaPracticeRecord,
         errorItem: mocks.mockPrismaErrorItem,
         subject: mocks.mockPrismaSubject,
+        $transaction: vi.fn(async (callback: (client: unknown) => Promise<unknown>) => callback({
+            practiceRecord: mocks.mockPrismaPracticeRecord,
+            errorItem: mocks.mockPrismaErrorItem,
+        })),
     },
+}));
+vi.mock('@/lib/mastery', () => ({
+    scheduleMasteryEvaluation: mocks.scheduleMasteryEvaluation,
 }));
 
 // Mock next-auth
@@ -73,6 +82,10 @@ describe('/api/stats', () => {
             name: 'Test User',
             masteryThreshold: 50,
         });
+        // 清空练习历史：默认无受影响错题、无剩余记录
+        mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([]);
+        mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
+        mocks.mockPrismaErrorItem.updateMany.mockResolvedValue({ count: 0 });
     });
 
     describe('GET /api/stats/practice (获取练习统计)', () => {
@@ -611,6 +624,53 @@ describe('/api/stats', () => {
             expect(response.status).toBe(200);
             expect(data.message).toBe('Practice history cleared successfully');
             expect(data.count).toBe(50);
+        });
+
+        it('清空后无剩余记录的错题重置掌握度', async () => {
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { errorItemId: 'e1' }, { errorItemId: 'e2' },
+            ]);
+            mocks.mockPrismaPracticeRecord.deleteMany.mockResolvedValue({ count: 5 });
+            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([]);
+
+            const response = await DELETE_PRACTICE_STATS();
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data.count).toBe(5);
+            expect(data.masteryResetCount).toBe(2);
+            expect(mocks.mockPrismaErrorItem.updateMany).toHaveBeenCalledWith({
+                where: { id: { in: ['e1', 'e2'] } },
+                data: {
+                    masteryLevel: 0,
+                    masteryProbability: null,
+                    masteryReason: null,
+                    masterySource: null,
+                    masteryEvaluatedAt: null,
+                },
+            });
+            expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
+        });
+
+        it('仍有其他成员练习记录时只重置空错题并重新评估其余错题', async () => {
+            mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([
+                { errorItemId: 'e1' }, { errorItemId: 'e2' },
+            ]);
+            mocks.mockPrismaPracticeRecord.deleteMany.mockResolvedValue({ count: 3 });
+            mocks.mockPrismaPracticeRecord.groupBy.mockResolvedValue([
+                { errorItemId: 'e2', _count: { id: 2 } },
+            ]);
+
+            const response = await DELETE_PRACTICE_STATS();
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data.masteryResetCount).toBe(1);
+            expect(mocks.mockPrismaErrorItem.updateMany).toHaveBeenCalledWith({
+                where: { id: { in: ['e1'] } },
+                data: expect.objectContaining({ masteryLevel: 0 }),
+            });
+            expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith(['e2']);
         });
 
         it('应该返回清除的记录数量', async () => {
