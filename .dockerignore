@@ -1,7 +1,7 @@
-# Docker 构建时排除的文件（保留 Dockerfile 与 docker-compose.yml 供 ci 阶段单元测试校验）
-.dockerignore
+# Docker 构建时排除的文件（保留 .dockerignore、Dockerfile、docker-compose.yml 与 docker-compose.https.yml 供 ci 阶段单元测试校验）
 docker-compose*.yml
 !docker-compose.yml
+!docker-compose.https.yml
 
 #依赖和构建产物
 node_modules
@@ -13,7 +13,7 @@ dist-scripts
 data
 certs
 
-# 安装包构建配置与产物（保留单元测试所需的 packaging/runtime、desktop、fnos、群晖/威联通套件定义、NAS 容器控制脚本与安卓 bridge）
+# 安装包构建配置与产物（保留单元测试所需的 packaging/runtime、desktop、fnos、群晖/威联通套件定义、NAS 容器控制脚本与安卓 bridge/安全配置）
 packaging/*
 !packaging/runtime
 !packaging/npm
@@ -25,6 +25,9 @@ packaging/desktop/dist
 !packaging/qnap
 !packaging/docker
 !packaging/android/app/src/main/assets/bridge.js
+!packaging/android/app/src/main/java/com/margrop/wrongnotebook/MainActivity.java
+!packaging/android/app/src/main/res/xml/network_security_config.xml
+!packaging/android/app/src/standalone/res/xml/network_security_config.xml
 
 # 版本控制与开发配置
 .git
@@ -89,6 +92,7 @@ docs
 doc
 # 题目交换格式的 JSON Schema 与示例供单元测试校验文档一致性
 !doc/schemas
-# 单元测试检查协议正文与文档副本一致
+# 单元测试检查协议正文与文档副本一致，以及 HTTPS 文档不含弱密钥
 !doc/EULA.md
 !doc/EULA.en.md
+!doc/HTTPS_SETUP.md
