@@ -1,7 +1,7 @@
 {
   ".url": {
-    "wrongnotebook.Application": {
-      "title": "错题本",
+    "com.margrop.wrongnotebook.Application": {
+      "title": "AI错题本",
       "icon": "images/icon_{0}.png",
       "type": "url",
       "protocol": "http",

@@ -331,7 +331,10 @@ function buildFnos() {
     copy(path.join(PACKAGING, 'fnos'), stage);
     copy(BUNDLE, path.join(stage, 'app', 'server'));
     const manifestFile = path.join(stage, 'manifest');
-    fs.writeFileSync(manifestFile, fs.readFileSync(manifestFile, 'utf8')
+    const manifestRaw = fs.readFileSync(manifestFile, 'utf8');
+    const appName = manifestRaw.match(/^appname\s*=\s*(\S+)/m)?.[1];
+    if (!appName) throw new Error('packaging/fnos/manifest 缺少 appname');
+    fs.writeFileSync(manifestFile, manifestRaw
         .replace(/^version\s*=.*$/m, `version               = ${version}`)
         .replace(/^platform\s*=.*$/m, `platform              = ${arch}`));
     // fnpack 不接受符号链接
@@ -350,10 +353,11 @@ function buildFnos() {
         log('未找到 fnpack，已生成打包目录 dist/fnos；在飞牛OS 或 Linux 上执行 fnpack build -d dist/fnos 即可');
         return;
     }
-    rm(path.join(stage, 'wrongnotebook.fpk'));
+    const builtFpk = path.join(stage, `${appName}.fpk`);
+    rm(builtFpk);
     run('fnpack', ['build', '-d', '.'], { cwd: stage });
     const out = path.join(DIST, `WrongNotebook-FnOS-${version}-${arch}.fpk`);
-    fs.renameSync(path.join(stage, 'wrongnotebook.fpk'), out);
+    fs.renameSync(builtFpk, out);
     log(`飞牛OS 安装包已生成：${path.relative(ROOT, out)}`);
 }
 

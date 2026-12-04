@@ -5,7 +5,7 @@
 # 使用协议勾选项（wizard_eula_accepted，值为协议版本如 v1）一并写入，服务启动时记为管理员已同意
 set -uo pipefail
 
-APP_NAME="${TRIM_APPNAME:-wrongnotebook}"
+APP_NAME="${TRIM_APPNAME:-com.margrop.wrongnotebook}"
 APP_DIR="${TRIM_APPDEST:-/var/apps/${APP_NAME}}"
 if [ -n "${TRIM_PKGVAR:-}" ]; then
     DATA_DIR="${TRIM_PKGVAR}"

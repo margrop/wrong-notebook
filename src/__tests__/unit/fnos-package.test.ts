@@ -68,6 +68,26 @@ describe('fnos package', () => {
         expect(spawnSync('bash', ['-n', MAIN]).status).toBe(0);
     });
 
+    it('manifest、UI 配置与运维脚本中的包名及显示名称一致', () => {
+        const manifest = fs.readFileSync(path.join(root, 'manifest'), 'utf8');
+        const appname = /^appname\s*=\s*(\S+)/m.exec(manifest)?.[1];
+        const displayName = /^display_name\s*=\s*(.+)$/m.exec(manifest)?.[1]?.trim();
+        const launchName = /^desktop_applaunchname\s*=\s*(\S+)/m.exec(manifest)?.[1];
+        expect(appname).toBe('com.margrop.wrongnotebook');
+        expect(displayName).toBe('AI错题本');
+        expect(launchName).toBe(`${appname}.Application`);
+
+        const uiConfig = JSON.parse(fs.readFileSync(path.join(root, 'app/ui/config'), 'utf8')) as {
+            '.url': Record<string, { title?: string }>;
+        };
+        expect(uiConfig['.url'][launchName!]?.title).toBe(displayName);
+
+        for (const script of ['cmd/main', 'cmd/install_callback']) {
+            const content = fs.readFileSync(path.join(root, script), 'utf8');
+            expect(content).toContain(`TRIM_APPNAME:-${appname}`);
+        }
+    });
+
     it('安装向导的协议版本与 EULA_VERSION 一致', () => {
         const wizard = JSON.parse(fs.readFileSync(WIZARD, 'utf8')) as Array<{
             items: Array<{ field?: string; options?: Array<{ value?: string }> }>;
