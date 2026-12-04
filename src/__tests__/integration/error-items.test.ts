@@ -1043,6 +1043,26 @@ describe('/api/error-items', () => {
             }
         });
 
+        it('事务内复核 expectedUpdatedAt：事务外校验后被并发更新覆盖时返回 409', async () => {
+            const staleUpdatedAt = new Date('2026-01-01T00:00:00.000Z');
+            const freshUpdatedAt = new Date('2026-01-01T00:00:01.000Z');
+            const existingItem = { id: 'e1', userId: 'user-123', updatedAt: staleUpdatedAt };
+            // 事务外预检返回旧版本；角色查询读取归属；事务内复核读到并发提交后的版本
+            mocks.mockPrismaErrorItem.findUnique
+                .mockResolvedValueOnce(existingItem)
+                .mockResolvedValueOnce({ userId: 'user-123', subjectId: null })
+                .mockResolvedValueOnce({ updatedAt: freshUpdatedAt });
+
+            const response = await PUT(new Request('http://localhost/api/error-items/e1', {
+                method: 'PUT',
+                body: JSON.stringify({ questionText: '并发编辑后的正文', expectedUpdatedAt: staleUpdatedAt.toISOString() }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+
+            expect(response.status).toBe(409);
+            expect((await response.json()).message).toBe('ITEM_UPDATED_BY_OTHER');
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
+        });
+
         it('应该拒绝更新其他用户的错题', async () => {
             const existingItem = {
                 id: 'error-item-1',

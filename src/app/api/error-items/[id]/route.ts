@@ -174,7 +174,17 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         logger.info({ id }, 'Updating error item');
 
         // 将「解析标签 + 更新错题记录（含标签 set/connect）」放入同一事务，保证中途失败不会留下新建的孤立标签或半更新状态
+        const expectedDate = expectedUpdatedAt ? new Date(expectedUpdatedAt) : null;
         const updated = await prisma.$transaction(async (tx) => {
+            // 乐观锁必须在写事务内复核：事务外校验与写入之间的并发提交会静默覆盖先写入的字段
+            if (expectedDate) {
+                const current = await tx.errorItem.findUnique({
+                    where: { id },
+                    select: { updatedAt: true },
+                });
+                if (!current || current.updatedAt.getTime() !== expectedDate.getTime()) return null;
+            }
+
             // 处理 knowledgePoints (标签)
             if (tagNames !== undefined) {
                 // 推断学科和标签体系
@@ -206,6 +216,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             });
         });
 
+        if (!updated) return conflict("ITEM_UPDATED_BY_OTHER");
         return NextResponse.json(updated);
     } catch (error) {
         logger.error({ error }, 'Error updating item');

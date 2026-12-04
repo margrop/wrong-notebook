@@ -413,4 +413,25 @@ describe('错题本共享', () => {
         })), params(item.id));
         expect(saved.status).toBe(200);
     });
+
+    it('同一 expectedUpdatedAt 并发提交时仅一条成功，另一条返回 409', async () => {
+        const { item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const before = await database.errorItem.findUnique({
+            where: { id: item.id },
+            select: { updatedAt: true },
+        });
+        const expectedUpdatedAt = before!.updatedAt.toISOString();
+        const update = (questionText: string) => UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({
+            questionText, expectedUpdatedAt,
+        })), params(item.id));
+
+        const [first, second] = await Promise.all([update('并发提交 A'), update('并发提交 B')]);
+        const statuses = [first.status, second.status].sort((a, b) => a - b);
+        expect(statuses).toEqual([200, 409]);
+        const conflictBody = await (first.status === 409 ? first : second).json();
+        expect(conflictBody.message).toBe('ITEM_UPDATED_BY_OTHER');
+        const stored = await database.errorItem.findUnique({ where: { id: item.id }, select: { questionText: true } });
+        expect(['并发提交 A', '并发提交 B']).toContain(stored?.questionText);
+    });
 });
