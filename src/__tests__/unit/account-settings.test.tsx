@@ -104,4 +104,39 @@ describe('账户设置的当前年级学期联动', () => {
             fixedGradeSemester: null,
         }));
     });
+
+    it('修改密码时提交当前密码供服务端校验', async () => {
+        vi.mocked(apiClient.get).mockResolvedValue({ name: 'Test', email: 'test@example.com', educationStage: 'primary', enrollmentYear: '', fixedGradeSemester: null });
+        vi.mocked(apiClient.patch).mockResolvedValue({});
+        await render();
+
+        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        expect(container.querySelectorAll('input[type="password"]')).toHaveLength(1);
+
+        await act(async () => {
+            const newPassword = container.querySelectorAll<HTMLInputElement>('input[type="password"]')[0];
+            setValue.call(newPassword, 'newpass123');
+            newPassword.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        expect(container.querySelectorAll('input[type="password"]')).toHaveLength(3);
+
+        await act(async () => {
+            const inputs = container.querySelectorAll<HTMLInputElement>('input[type="password"]');
+            const [current, confirm] = [inputs[1], inputs[2]];
+            setValue.call(current, 'secret1');
+            current.dispatchEvent(new Event('input', { bubbles: true }));
+            setValue.call(confirm, 'newpass123');
+            confirm.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
+        await act(async () => {
+            const saveBtn = [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('更新个人信息'))!;
+            saveBtn.click();
+        });
+
+        expect(apiClient.patch).toHaveBeenCalledWith('/api/user', expect.objectContaining({
+            password: 'newpass123',
+            currentPassword: 'secret1',
+        }));
+    });
 });

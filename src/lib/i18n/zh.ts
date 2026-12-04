@@ -1059,6 +1059,7 @@ export const zh = {
             },
             account: {
                 changePassword: "修改密码 (留空不修改)",
+                currentPassword: "当前密码",
                 update: "更新个人信息",
                 currentGrade: "当前年级学期",
                 selectGrade: "选择年级",

@@ -215,6 +215,7 @@ export interface UpdateUserProfileRequest {
     educationStage?: string;
     enrollmentYear?: number;
     password?: string;
+    currentPassword?: string;
 }
 
 export interface OpenAIInstance {
