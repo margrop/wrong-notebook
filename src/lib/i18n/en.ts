@@ -201,6 +201,9 @@ export const en = {
             tags: "Tags",
             stats: "Stats",
             logout: "Logout",
+            share: "Share",
+            shareCopied: "Link copied to clipboard",
+            shareCopyManual: "Copy the link below to share:",
             uploadNew: "Upload New",
             directInput: "Manual Entry",
             addError: "Add Error Item",
@@ -1063,6 +1066,7 @@ export const en = {
                 firstSemester: "1st Semester",
                 secondSemester: "2nd Semester",
                 gradeAppliedHint: "New questions will default to this grade. You can also configure AI grade recognition in General Settings.",
+                logoutDesc: "Sign out of your current account and return to the login page.",
             },
             ai: {
                 anthropicBaseUrlHint: "Leave empty for the official API. For compatible services enter the base URL without /v1 (e.g. https://api.example.com/anthropic).",
