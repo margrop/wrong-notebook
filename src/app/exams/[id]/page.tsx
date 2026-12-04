@@ -43,6 +43,7 @@ export default function ExamDetailPage() {
     const [takenAt, setTakenAt] = useState(formatDateTime(new Date(), "yyyy-MM-dd", timeZone));
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [retrying, setRetrying] = useState(false);
     const [savingGroupByType, setSavingGroupByType] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
@@ -140,6 +141,8 @@ export default function ExamDetailPage() {
     };
 
     const retryFailed = async () => {
+        if (retrying) return;
+        setRetrying(true);
         try {
             await apiClient.post(`/api/exams/${paper.id}/retry`, { language });
         } catch (error) {
@@ -149,6 +152,8 @@ export default function ExamDetailPage() {
             } else {
                 toast.error(getApiErrorMessage(error) || t.exam.retryFailedError);
             }
+        } finally {
+            setRetrying(false);
         }
         await load();
     };
@@ -278,9 +283,9 @@ export default function ExamDetailPage() {
                         </Button>
                     )}
                     {hasFailed && paper.status !== "generating" && (
-                        <Button variant="outline" size="sm" onClick={retryFailed} disabled={!!retryRunning}>
-                            {retryRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}
-                            {retryRunning ? t.exam.questionPending : t.exam.retryFailed}
+                        <Button variant="outline" size="sm" onClick={retryFailed} disabled={!!retryRunning || retrying}>
+                            {retryRunning || retrying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}
+                            {retryRunning || retrying ? t.exam.questionPending : t.exam.retryFailed}
                         </Button>
                     )}
                     <Button variant="ghost" size="sm" onClick={deletePaper} disabled={deleting} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 sm:ml-auto">

@@ -151,15 +151,22 @@ describe("试卷详情页写操作", () => {
         expect(deleteButton.disabled).toBe(false);
     });
 
-    it("重试失败有错误提示且不抛未捕获异常", async () => {
-        mocks.post.mockRejectedValue(new Error("network down"));
+    it("重试失败有错误提示且不抛未捕获异常，提交中防连点", async () => {
+        const deferred = Promise.withResolvers<void>();
+        mocks.post.mockReturnValue(deferred.promise);
         await renderPaper(paperWith([{ ...readyQuestion, status: "failed" }]));
 
         const retryButton = findButton(translations.zh.exam.retryFailed);
         await act(async () => retryButton.click());
         await flush();
+        expect(retryButton.disabled).toBe(true);
 
-        expect(mocks.post).toHaveBeenCalledWith("/api/exams/paper-1/retry", { language: "zh" });
+        await act(async () => retryButton.click());
+        expect(mocks.post).toHaveBeenCalledTimes(1);
+
+        deferred.reject(new Error("network down"));
+        await flush();
+        expect(retryButton.disabled).toBe(false);
     });
 
     it("分组保存提交中禁用开关，失败后恢复", async () => {
