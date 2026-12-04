@@ -173,10 +173,12 @@ export function SvgAnimationPlayer({ svg, errorItemId }: SvgAnimationPlayerProps
     return (
         <div
             ref={containerRef}
+            data-testid="svg-animation-player"
             className={cn(
                 "space-y-2",
-                fullscreen && "flex flex-col items-center justify-center bg-black p-4",
-                overlayFullscreen && "fixed inset-0 z-50"
+                fullscreen && "flex flex-col items-center justify-center bg-black",
+                nativeFullscreen && "p-4",
+                overlayFullscreen && "fixed inset-0 z-50 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
             )}
         >
             <iframe
@@ -195,32 +197,10 @@ export function SvgAnimationPlayer({ svg, errorItemId }: SvgAnimationPlayerProps
                     ? { aspectRatio, width: `min(100%, calc((100dvh - 96px) * ${aspectRatio}))` }
                     : { aspectRatio }) }}
             />
-            <div className={cn("mx-auto flex w-full items-center gap-2", fullscreen ? "max-w-5xl text-white" : "max-w-3xl")}>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    // 全屏时控制栏文字为白色，播放按钮是白底，图标需保持深色
-                    className="h-8 w-8 shrink-0 p-0 text-foreground"
-                    onClick={playing ? pause : play}
-                    disabled={loadedSvg !== svg}
-                    aria-label={playing ? t.svgAnimation.pause : t.svgAnimation.play}
-                    title={playing ? t.svgAnimation.pause : t.svgAnimation.play}
-                >
-                    {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className={cn("h-8 w-8 shrink-0 p-0", fullscreen && "text-white hover:bg-white/20 hover:text-white")}
-                    onClick={() => { seek(0); play(); }}
-                    disabled={loadedSvg !== svg}
-                    aria-label={t.svgAnimation.replay}
-                    title={t.svgAnimation.replay}
-                >
-                    <RotateCcw className="h-4 w-4" />
-                </Button>
+            <div className={cn("mx-auto w-full", fullscreen ? "max-w-5xl text-white" : "max-w-3xl")}>
+                {/* 手机竖屏：进度条独占一行，播放/重播/语音/全屏在下一行，拖动空间不再被按钮挤压 */}
                 {duration > 0 && (
-                    <>
+                    <div className="flex items-center gap-2 sm:hidden">
                         <input
                             type="range"
                             min={0}
@@ -234,29 +214,71 @@ export function SvgAnimationPlayer({ svg, errorItemId }: SvgAnimationPlayerProps
                         <span className={cn("shrink-0 text-xs tabular-nums", fullscreen ? "text-white/80" : "text-muted-foreground")}>
                             {formatTime(current)} / {formatTime(duration)}
                         </span>
-                    </>
+                    </div>
                 )}
-                <div className="ml-auto flex shrink-0 items-center gap-1">
-                    {!!narrationSegments?.length && (
-                        <NarrationControls
-                            supported={narration.supported}
-                            enabled={narration.enabled}
-                            rate={narration.rate}
-                            fullscreen={fullscreen}
-                            onToggle={() => narration.setEnabled(!narration.enabled, svgRef.current?.getCurrentTime() ?? 0)}
-                            onCycleRate={narration.cycleRate}
-                        />
-                    )}
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        // 全屏时控制栏文字为白色，播放按钮是白底，图标需保持深色
+                        className="h-8 w-8 shrink-0 p-0 text-foreground"
+                        onClick={playing ? pause : play}
+                        disabled={loadedSvg !== svg}
+                        aria-label={playing ? t.svgAnimation.pause : t.svgAnimation.play}
+                        title={playing ? t.svgAnimation.pause : t.svgAnimation.play}
+                    >
+                        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    </Button>
                     <Button
                         variant="ghost"
                         size="sm"
                         className={cn("h-8 w-8 shrink-0 p-0", fullscreen && "text-white hover:bg-white/20 hover:text-white")}
-                        onClick={toggleFullscreen}
-                        aria-label={fullscreen ? t.svgAnimation.exitFullscreen : t.svgAnimation.fullscreen}
-                        title={fullscreen ? t.svgAnimation.exitFullscreen : t.svgAnimation.fullscreen}
+                        onClick={() => { seek(0); play(); }}
+                        disabled={loadedSvg !== svg}
+                        aria-label={t.svgAnimation.replay}
+                        title={t.svgAnimation.replay}
                     >
-                        {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                        <RotateCcw className="h-4 w-4" />
                     </Button>
+                    {duration > 0 && (
+                        <>
+                            <input
+                                type="range"
+                                min={0}
+                                max={duration}
+                                step={0.1}
+                                value={Math.min(current, duration)}
+                                onChange={(e) => seek(Number(e.target.value))}
+                                aria-label={t.svgAnimation.progress}
+                                className="hidden h-2 min-w-0 flex-1 cursor-pointer accent-primary sm:block"
+                            />
+                            <span className={cn("hidden shrink-0 text-xs tabular-nums sm:inline", fullscreen ? "text-white/80" : "text-muted-foreground")}>
+                                {formatTime(current)} / {formatTime(duration)}
+                            </span>
+                        </>
+                    )}
+                    <div className="ml-auto flex shrink-0 items-center gap-1">
+                        {!!narrationSegments?.length && (
+                            <NarrationControls
+                                supported={narration.supported}
+                                enabled={narration.enabled}
+                                rate={narration.rate}
+                                fullscreen={fullscreen}
+                                onToggle={() => narration.setEnabled(!narration.enabled, svgRef.current?.getCurrentTime() ?? 0)}
+                                onCycleRate={narration.cycleRate}
+                            />
+                        )}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className={cn("h-8 w-8 shrink-0 p-0", fullscreen && "text-white hover:bg-white/20 hover:text-white")}
+                            onClick={toggleFullscreen}
+                            aria-label={fullscreen ? t.svgAnimation.exitFullscreen : t.svgAnimation.fullscreen}
+                            title={fullscreen ? t.svgAnimation.exitFullscreen : t.svgAnimation.fullscreen}
+                        >
+                            {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>

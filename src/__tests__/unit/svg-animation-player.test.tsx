@@ -103,4 +103,18 @@ describe('SVG 动画必须手工播放', () => {
         expect(timeline.unpauseAnimations).toHaveBeenCalledOnce();
         expect(cssAnimation.play).toHaveBeenCalledOnce();
     });
+
+    it('窄屏进度行与桌面进度条共用同一时间轴', async () => {
+        await render();
+        await load();
+        const ranges = container.querySelectorAll<HTMLInputElement>('input[type="range"]');
+        expect(ranges).toHaveLength(2);
+        expect(ranges[0].value).toBe('0');
+        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        await act(async () => {
+            setValue.call(ranges[0], '4');
+            ranges[0].dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        expect(container.textContent).toContain('0:04 / 0:10');
+    });
 });
