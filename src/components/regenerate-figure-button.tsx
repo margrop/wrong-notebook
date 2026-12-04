@@ -115,12 +115,13 @@ export function RegenerateFigureButton({
     const handleRegions = async (regions: ImageRegion[]) => {
         const source = prepared;
         if (!source || regions.length === 0) return;
-        setPrepared(null);
         try {
+            // 先完成框选渲染（含降采样重试），再清空 prepared 让 cleanup 释放 ImageBitmap
             const rendered = await renderRegion(source, regions[0]);
-            source.dispose();
+            setPrepared(null);
             await regenerate(rendered.dataUrl);
         } catch (error) {
+            setPrepared(null);
             frontendLogger.error("[RegenerateFigure]", "Failed to crop figure", { error });
             toast.error(t.figure.failed);
         }
