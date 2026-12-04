@@ -1059,6 +1059,7 @@ export const en = {
             },
             account: {
                 changePassword: "Change Password (Leave empty to keep)",
+                currentPassword: "Current Password",
                 update: "Update Profile",
                 currentGrade: "Current Grade & Semester",
                 selectGrade: "Select Grade",

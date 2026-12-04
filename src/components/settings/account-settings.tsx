@@ -25,9 +25,11 @@ interface ProfileFormState {
     /** 从 fixedGradeSemester 解析出的当前学期：上 / 下 */
     currentSemester: string;
     password: string;
+    /** 修改密码时校验的旧密码；管理员首次修改默认密码可留空 */
+    currentPassword: string;
 }
 
-const EMPTY_PROFILE: ProfileFormState = { name: "", email: "", educationStage: "", enrollmentYear: "", currentGrade: "", currentSemester: "", password: "" };
+const EMPTY_PROFILE: ProfileFormState = { name: "", email: "", educationStage: "", enrollmentYear: "", currentGrade: "", currentSemester: "", password: "", currentPassword: "" };
 
 /** 账户设置：姓名、邮箱、学段、当前年级学期、入学年份和修改密码 */
 export function AccountSettings() {
@@ -48,7 +50,8 @@ export function AccountSettings() {
                 enrollmentYear: data.enrollmentYear || "",
                 currentGrade: parsed?.grade || "",
                 currentSemester: parsed?.semester || "",
-                password: ""
+                password: "",
+                currentPassword: ""
             });
         } catch (error) {
             frontendLogger.error('[AccountSettings]', 'Failed to fetch profile', { error });
@@ -81,6 +84,9 @@ export function AccountSettings() {
             }
             if (profile.password) {
                 payload.password = profile.password;
+                if (profile.currentPassword) {
+                    payload.currentPassword = profile.currentPassword;
+                }
             }
             // 组装 fixedGradeSemester：有年级有学期才提交；清空年级时也提交 null
             if (profile.currentGrade && profile.currentSemester) {
@@ -92,7 +98,7 @@ export function AccountSettings() {
             await apiClient.patch("/api/user", payload);
 
             toast.success(t.settings?.messages?.profileUpdated || "Profile updated");
-            setProfile(prev => ({ ...prev, password: "" }));
+            setProfile(prev => ({ ...prev, password: "", currentPassword: "" }));
             setConfirmPassword("");
             window.location.reload(); // Reload to update user name in UI
         } catch (error) {
@@ -221,15 +227,25 @@ export function AccountSettings() {
                     />
                 </div>
                 {profile.password && (
-                    <div className="space-y-2">
-                        <Label>{t.auth?.confirmPassword || "Confirm Password"}</Label>
-                        <PasswordInput
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="******"
-                            minLength={6}
-                        />
-                    </div>
+                    <>
+                        <div className="space-y-2">
+                            <Label>{t.settings?.account?.currentPassword || "Current Password"}</Label>
+                            <PasswordInput
+                                value={profile.currentPassword}
+                                onChange={(e) => setProfile({ ...profile, currentPassword: e.target.value })}
+                                placeholder="******"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>{t.auth?.confirmPassword || "Confirm Password"}</Label>
+                            <PasswordInput
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                placeholder="******"
+                                minLength={6}
+                            />
+                        </div>
+                    </>
                 )}
             </div>
 

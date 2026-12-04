@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { z } from "zod";
 import { compare, hash } from "bcryptjs";
 import type { Prisma } from "@prisma/client";
-import { unauthorized, notFound, badRequest, forbidden, validationError, internalError } from "@/lib/api-errors";
+import { notFound, badRequest, forbidden, conflict, validationError, internalError } from "@/lib/api-errors";
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider";
 import { createLogger } from "@/lib/logger";
-import { isDefaultAdminPassword } from "@/lib/default-admin";
+import { isDefaultAdminPassword, DEFAULT_ADMIN_PASSWORD } from "@/lib/default-admin";
 import { syncMasteryLevels } from "@/lib/mastery";
 import { MAX_MASTERY_THRESHOLD, MIN_MASTERY_THRESHOLD } from "@/lib/mastery-status";
 import { THEME_PREFERENCES } from "@/lib/theme";
@@ -24,6 +22,8 @@ const userUpdateSchema = z.object({
     name: z.string().optional(),
     email: z.string().trim().toLowerCase().max(254).optional(),
     password: z.string().optional(),
+    /** 修改密码时必须提供并校验当前密码；管理员首次修改默认密码除外 */
+    currentPassword: z.string().optional(),
     educationStage: z.preprocess((val) => (val === '' ? undefined : val), z.enum(["primary", "junior_high", "senior_high", "university"]).optional()),
     enrollmentYear: z.number().optional().nullable(),
     gradeRecognitionMode: z.enum(GRADE_RECOGNITION_MODES).optional(),
@@ -39,18 +39,12 @@ const userUpdateSchema = z.object({
 
 /**
  * GET /api/user
- * 获取当前用户资料；用户不存在时返回 404（而非包装器的 401），保持原有语义
+ * 获取当前用户资料；账号停用或不存在时返回 401，view-as 模式下返回目标账号资料
  */
-export async function GET() {
-    const session = await getServerSession(authOptions);
-
-    if (!session?.user?.email) {
-        return unauthorized();
-    }
-
+export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext) => {
     try {
-        const user = await prisma.user.findUnique({
-            where: session.user.id ? { id: session.user.id } : { email: session.user.email },
+        const profile = await prisma.user.findUnique({
+            where: { id: user.id },
             select: {
                 name: true,
                 email: true,
@@ -70,23 +64,28 @@ export async function GET() {
             }
         });
 
-        if (!user) {
+        if (!profile) {
             return notFound("User not found");
         }
 
-        logger.debug({ user }, 'Returning user profile');
+        logger.debug({ user: profile }, 'Returning user profile');
 
-        return NextResponse.json(user);
+        return NextResponse.json(profile);
     } catch (error) {
         logger.error({ error }, 'Failed to fetch user profile');
         return internalError("Failed to fetch user profile");
     }
-}
+});
 
 async function handlePatch(req: Request, { session, user }: AuthenticatedContext) {
     try {
         const body = await req.json();
-        const { name, email, password, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
+        const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
+
+        // 管理员以他人身份查看（view-as）时，普通偏好可按目标账号更新，但账号凭据不能误改
+        if (session.user.id !== user.id && (email || (password && password.length > 0))) {
+            return forbidden("Cannot modify credentials while viewing another account");
+        }
 
         const updateData: Prisma.UserUpdateInput = {};
         if (gradeRecognitionMode !== undefined) updateData.gradeRecognitionMode = gradeRecognitionMode;
@@ -138,6 +137,18 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
             if (isDefaultAdminPassword(session.user.role, password)) {
                 return badRequest("New password must not be the default password");
             }
+            // 管理员仍使用安装时的默认密码时，允许首次改密不校验旧密码
+            const stillUsingDefaultAdminPassword = session.user.role === 'admin'
+                && user.role === 'admin'
+                && await compare(DEFAULT_ADMIN_PASSWORD, user.password);
+            if (!stillUsingDefaultAdminPassword) {
+                if (!currentPassword) {
+                    return badRequest("Current password is required");
+                }
+                if (!(await compare(currentPassword, user.password))) {
+                    return badRequest("Incorrect current password");
+                }
+            }
             updateData.password = await hash(password, 10);
         }
 
@@ -176,6 +187,10 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
         if (error instanceof z.ZodError) {
             return validationError("Invalid input", error.issues);
         }
+        // 并发或改邮箱撞上唯一约束时返回 409，而不是 500
+        if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+            return conflict("Email already exists");
+        }
         return internalError("Failed to update user profile");
     }
 }
@@ -191,7 +206,10 @@ const deleteAccountSchema = z.object({
  * 普通用户注销自己的账号：校验密码后删除用户，名下数据由数据库级联删除。
  * 管理员不能自助注销，避免实例失去管理员；清空数据请使用系统初始化。
  */
-async function handleDelete(req: Request, { user }: AuthenticatedContext) {
+async function handleDelete(req: Request, { user, session }: AuthenticatedContext) {
+    if (session.user.id !== user.id) {
+        return forbidden("Cannot delete another account while viewing as it");
+    }
     if (user.role === 'admin') {
         return forbidden("Administrators cannot delete their own account");
     }
