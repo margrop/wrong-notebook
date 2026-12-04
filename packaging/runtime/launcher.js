@@ -221,20 +221,25 @@ function prepare(options = {}) {
     return { dataDir, dbFile, env, version };
 }
 
+/** 启动提示：server.js 监听成功前只说明“正在启动”，避免端口被占用时误导用户以为服务已就绪 */
+function startupHint(host, port) {
+    const shownHost = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
+    return `[wrong-notebook] 正在启动服务，监听地址：http://${shownHost}:${port}`;
+}
+
 function start(options = {}) {
     const { dataDir, env, version } = prepare(options);
     const port = String(options.port || process.env.PORT || DEFAULT_PORT);
     const host = options.host || process.env.HOSTNAME || '0.0.0.0';
     Object.assign(process.env, env, { PORT: port, HOSTNAME: host });
     console.log(`[wrong-notebook] v${version} 数据目录：${dataDir}`);
-    const shownHost = host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host;
-    console.log(`[wrong-notebook] 访问地址：http://${shownHost}:${port}`);
+    console.log(startupHint(host, port));
     installExternalAliasResolver();
     // standalone 的 server.js 会切换工作目录到自身所在目录并监听 PORT/HOSTNAME
     require(path.join(APP_DIR, 'server.js'));
 }
 
-module.exports = { prepare, start, parseArgs, assertNodeVersion, defaultDataDir, sqliteUrl, ensureSecret };
+module.exports = { prepare, start, parseArgs, assertNodeVersion, defaultDataDir, sqliteUrl, ensureSecret, startupHint };
 
 if (require.main === module) {
     try {

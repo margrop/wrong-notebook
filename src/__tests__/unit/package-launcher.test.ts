@@ -15,6 +15,7 @@ const launcher = require('../../../packaging/runtime/launcher.js') as {
     assertNodeVersion: () => void;
     sqliteUrl: (file: string) => string;
     ensureSecret: (dataDir: string) => string;
+    startupHint: (host: string, port: string) => string;
 };
 const binSource = path.resolve(__dirname, '../../../packaging/npm/bin/wrong-notebook.js');
 const launcherSource = path.resolve(__dirname, '../../../packaging/runtime/launcher.js');
@@ -83,6 +84,13 @@ describe('package launcher', () => {
         } finally {
             fs.rmSync(bundle.dir, { recursive: true, force: true });
         }
+    });
+
+    it('启动提示只说明正在监听，不宣称服务已就绪', () => {
+        expect(launcher.startupHint('0.0.0.0', '3000')).toBe('[wrong-notebook] 正在启动服务，监听地址：http://127.0.0.1:3000');
+        expect(launcher.startupHint('::', '8080')).toContain('127.0.0.1:8080');
+        expect(launcher.startupHint('localhost', '3000')).toContain('localhost:3000');
+        expect(launcher.startupHint('0.0.0.0', '3000')).not.toContain('访问地址');
     });
 
     it('SQLite 地址使用正斜杠', () => {
