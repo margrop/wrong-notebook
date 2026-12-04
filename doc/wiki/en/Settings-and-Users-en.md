@@ -72,7 +72,9 @@ AI features send the question text, images, answers, reference answers and expla
 
 Admins open the dashboard from "Settings → User Management" to see usage statistics and enable, disable or delete users. Confirm the target and [back up your data](Backup-and-Restore-en) before deleting.
 
-On a user's detail page, **View this user's data** opens that user's notebooks, question details, practice, answers and printing. A banner shows the current identity; during this mode every write, answer record and AI usage is recorded under that account. **Exit view** returns to the administrator's own view. The mode only applies to an administrator session, so a regular user with the same cookie does not switch identity.
+On a user's detail page, **View this user's data** opens that user's notebooks, question details, practice, answers and printing. A banner shows the current identity; during this mode every write, answer record and AI usage is recorded under that account. **Exit view** returns to the administrator's own view. The mode only applies to an administrator session, so a regular user with the same cookie does not switch identity. While viewing, the administrator cannot change the target account's password or email, or delete the target account; other preferences of the target account can still be updated.
+
+Changing the password under **Settings → Account** requires the current password; an admin still using the installation default password may skip it on the first change. If a new email is already used by another account, the page reports that the email exists instead of a server error.
 
 Regular users can delete their own account under "Settings → Danger → Delete Account" by entering their current password. The account and all of its data (questions, notebooks, tags, practice records, exam papers, etc.) are permanently deleted and the user is signed out; this cannot be undone, so export anything you want to keep first. Question banks are shared site-wide and are not deleted with the account. Admin accounts cannot delete themselves, so the instance never loses its administrator; to clear data, use System Initialization on the same page.
 
