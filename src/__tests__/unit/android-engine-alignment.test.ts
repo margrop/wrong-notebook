@@ -4,9 +4,11 @@
  * -Wl,-z,max-page-size=16384；打包阶段解析 ELF LOAD 段确认 p_align ≥ 0x4000。
  * 启动轮询只认当前目标版本的 /api/health。
  */
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { loadSegmentAlignments } from "../../../scripts/package/android-runtime.mjs";
 
 const root = process.cwd();
@@ -16,6 +18,38 @@ const localServer = readFileSync(
     join(root, "packaging/android/app/src/main/java/com/margrop/wrongnotebook/LocalServer.java"),
     "utf8",
 );
+const tempDirs: string[] = [];
+
+afterEach(() => {
+    for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+    tempDirs.length = 0;
+});
+
+/** 取出编译脚本中的 LOAD 对齐检查循环块，用 mock llvm-readelf 实测多行与异常分支 */
+function runAlignmentCheck(readelfOutput: string): { status: number | null; stderr: string } {
+    const start = buildScript.indexOf('for file in "$out/libquery_engine.so"');
+    const end = buildScript.indexOf("echo \"[engines] 已输出到 $out\"", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const block = buildScript.slice(start, end);
+
+    const dir = mkdtempSync(join(tmpdir(), "wn-readelf-"));
+    tempDirs.push(dir);
+    const binDir = join(dir, "bin");
+    const outDir = join(dir, "out");
+    mkdirSync(binDir, { recursive: true });
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, "libquery_engine.so"), "");
+    writeFileSync(join(outDir, "schema-engine"), "");
+    const readelf = join(binDir, "llvm-readelf");
+    writeFileSync(readelf, `#!/usr/bin/env bash\ncat <<'EOF'\n${readelfOutput}\nEOF\n`);
+    chmodSync(readelf, 0o755);
+
+    const result = spawnSync("bash", ["-euo", "pipefail", "-c", `bin="${binDir}"\nout="${outDir}"\n${block}`], {
+        encoding: "utf8",
+    });
+    return { status: result.status, stderr: result.stderr };
+}
 
 /** 构造最小的 ELF64 小端文件，每个 LOAD 段使用给定 p_align */
 function elfWithLoadAlignments(alignments: number[]): Buffer {
@@ -44,6 +78,25 @@ describe("安卓 Prisma 引擎 16KB 页对齐", () => {
         expect(buildScript).toContain("api=26");
         expect(buildScript).toContain("max-page-size=16384");
         expect(buildScript).toContain("llvm-readelf");
+    });
+
+    it("交叉编译脚本支持多行 LOAD 段输出并拦截未对齐或空结果", () => {
+        const ok = runAlignmentCheck([
+            "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x100000 0x100000 R   0x4000",
+            "  LOAD           0x100000 0x0000000000104000 0x0000000000104000 0x020000 0x020000 RW  0x4000",
+        ].join("\n"));
+        expect(ok.status, ok.stderr).toBe(0);
+
+        const bad = runAlignmentCheck([
+            "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x100000 0x100000 R   0x4000",
+            "  LOAD           0x100000 0x0000000000104000 0x0000000000104000 0x020000 0x020000 RW  0x1000",
+        ].join("\n"));
+        expect(bad.status).toBe(1);
+        expect(bad.stderr).toContain("小于 16KB");
+
+        const empty = runAlignmentCheck("  NOTE           0x000000 0x0000000000000000 0x0000000000000000 0x000020 0x000020 R   0x4");
+        expect(empty.status).toBe(1);
+        expect(empty.stderr).toContain("未找到 ELF LOAD 段");
     });
 
     it("解析 ELF64 LOAD 段对齐值", () => {
