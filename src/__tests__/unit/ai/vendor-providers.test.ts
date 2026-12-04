@@ -11,7 +11,10 @@ const mocks = vi.hoisted(() => ({
     getServerSession: vi.fn(),
     fetch: vi.fn(),
     userFindUnique: vi.fn(),
+    dnsLookup: vi.fn(),
 }));
+
+vi.mock('node:dns/promises', () => ({ lookup: mocks.dnsLookup }));
 
 vi.mock('openai', async () => {
     const { sdkMethod } = await import('../../helpers/sdk-response');
@@ -92,6 +95,7 @@ describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s
         mocks.openaiOptions.length = 0;
         mocks.getServerSession.mockResolvedValue(adminSession);
         mocks.userFindUnique.mockResolvedValue({ id: 'admin-1', role: 'admin' });
+        mocks.dnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
     });
 
     it('默认使用官方地址与最新模型', () => {

@@ -23,12 +23,11 @@ export async function importQuestionBanks(ctx: ImportContext): Promise<void> {
             continue;
         }
 
+        // 名称唯一约束：同名题库追加序号；同一备份内多个同名题库也不会撞第二次
         let name = bank.name;
-        const byName = await tx.questionBank.findFirst({
-            where: { name },
-            select: { id: true },
-        });
-        if (byName) name = `${bank.name}（导入）`.slice(0, 200);
+        for (let attempt = 1; await tx.questionBank.findFirst({ where: { name }, select: { id: true } }); attempt++) {
+            name = `${bank.name}（导入${attempt > 1 ? `-${attempt}` : ''}）`.slice(0, 200);
+        }
 
         const created = await tx.questionBank.create({
             data: {

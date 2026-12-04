@@ -10,6 +10,7 @@ const source = resolve('prisma');
 const groupMigration = '20261031195209_add_paper_group';
 const scaleMigration = '20261031204515_add_question_figure_scale';
 const relationMigration = '20261101000000_add_paper_group_relation';
+const bankNameMigration = '20261210000000_question_bank_name_unique';
 const migrations = readdirSync(join(source, 'migrations'), { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
 const relatedTables = ['User', 'Subject', 'KnowledgeTag', '_ErrorItemToKnowledgeTag', 'ReviewSchedule', 'PracticeRecord', 'ExamPaper', 'ExamQuestion'];
@@ -222,6 +223,37 @@ describe('真实 Prisma 数据库迁移', () => {
         database!.prepare('DELETE FROM "PaperGroup" WHERE id=?').run(group.id);
         expect(database!.prepare('SELECT paperLevel FROM "ErrorItem" WHERE id=\'item-a\'').get()).toEqual({ paperLevel: null });
         expect(relatedTables.map(rows)).toEqual(beforeRelated);
+    }, 120000);
+
+    it('题库名称唯一约束迁移兼容历史重名并保留题目', () => {
+        deploy(migrations.filter((name) => name < bankNameMigration));
+        openDatabase();
+        database!.exec(`
+            INSERT INTO "QuestionBank" (id, name, stage, questionCount, createdAt, updatedAt) VALUES
+                ('bank-old', '同名题库', 'primary', 1, '2026-10-01', '2026-10-01'),
+                ('bank-new', '同名题库', 'primary', 1, '2026-10-02', '2026-10-02');
+            INSERT INTO "BankQuestion" (id, bankId, stage, text) VALUES
+                ('q-old', 'bank-old', 'primary', '旧题目'),
+                ('q-new', 'bank-new', 'primary', '新题目');
+        `);
+        closeDatabase();
+
+        deploy();
+        openDatabase();
+
+        expect(database!.prepare('PRAGMA index_list("QuestionBank")').all().map((index) => index.name))
+            .toContain('QuestionBank_name_key');
+        // 保留最早题库原名，后来的重名题库追加唯一 ID 后缀，题目仍归属各自题库
+        expect(rows('QuestionBank').map((bank) => bank.name)).toEqual([
+            '同名题库',
+            '同名题库（重复-bank-new）',
+        ]);
+        expect(rows('BankQuestion').map((question) => `${question.bankId}:${question.text}`).sort()).toEqual([
+            'bank-new:新题目',
+            'bank-old:旧题目',
+        ]);
+        expect(() => database!.exec('INSERT INTO "QuestionBank" (id, name, stage, updatedAt) VALUES (\'bank-dup\', \'同名题库\', \'primary\', \'2026-10-03\')'))
+            .toThrow(/UNIQUE/);
     }, 120000);
 
     it('补齐外键时保留已有的自定义分组、停用状态和配图比例', () => {
