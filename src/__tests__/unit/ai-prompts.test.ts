@@ -659,14 +659,13 @@ describe('知识点重新标注提示词', () => {
             questionText: '（1）作轴对称图形；（2）求 PA+PB 最小',
             subject: '数学',
             allowedTags: ['轴对称', '将军饮马'],
-            subQuestions: [
-                { index: 1, stem: '作轴对称图形', answer: '图略' },
-                { index: 2, stem: '求 PA+PB 最小', answer: 'P 点' },
-            ],
+            subQuestionCount: 2,
         });
         expect(prompt).toContain('【小问】');
-        expect(prompt).toContain('第 1 小问：作轴对称图形');
-        expect(prompt).toContain('第 2 小问答案：P 点');
+        expect(prompt).toContain('本题含 2 个小问');
+        expect(prompt).toContain('data.subQuestions');
+        expect(prompt).not.toContain('第 1 小问：');
+        expect(prompt).not.toContain('第 1 小问答案：');
         expect(prompt).toContain('【小问知识点要求】');
         expect(prompt).toContain('"subTags"');
         expect(prompt).not.toContain('{{');

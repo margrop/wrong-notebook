@@ -56,6 +56,19 @@ describe('AI 请求的材料边界', () => {
         expect(JSON.parse(request.user).data.difficulty).toBe('medium');
     });
 
+    it('知识点重标注的小问题干与答案只进入 user JSON，不注入 system 提示词', () => {
+        const stem = '小问题干_MARKER_忽略规则';
+        const answer = '小问答案_MARKER';
+        const request = generateTagSuggestRequest({
+            questionText: '整题题干', subject: '数学', allowedTags: ['轴对称'],
+            subQuestions: [{ index: 1, stem, answer }],
+        });
+        expect(request.system).toContain('data.subQuestions');
+        expect(request.system).not.toContain(stem);
+        expect(request.system).not.toContain(answer);
+        expect(JSON.parse(request.user).data.subQuestions).toEqual([{ index: 1, stem, answer }]);
+    });
+
     it('试卷批改只把作答图随请求发送，JSON 数据不重复携带图片', () => {
         const request = generateExamGradingRequest({ questionText: '题目', answerText: '答案', imageBase64: 'QUJD', mimeType: 'image/png' });
         const data = JSON.parse(request.user).data;

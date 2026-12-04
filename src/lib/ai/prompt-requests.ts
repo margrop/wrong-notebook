@@ -141,7 +141,7 @@ export function generateTagSuggestRequest(input: TagSuggestionInput): PromptRequ
         wrongAnswerText: ref('wrongAnswerText'), mistakeAnalysis: ref('mistakeAnalysis'),
         subject: safeSubject(input.subject) || '本题学科', allowedTags: [ref('allowedTags')], gradeSemester: safeGrade(input.gradeSemester),
         allowCustom: input.allowCustom === true, customQuestionTypes: input.customQuestionTypes,
-        subQuestions: input.subQuestions,
+        subQuestionCount: input.subQuestions?.length ?? 0,
     }), { ...input });
 }
 
