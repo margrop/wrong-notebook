@@ -19,6 +19,8 @@ interface MobileFilterSheetProps {
     onKnowledgeChange: (change: KnowledgeFilterChange) => void;
     onPaperLevelChange: (value: PaperLevel) => void;
     onQuestionTypesChange: (value: string[]) => void;
+    /** 清除全部筛选并关闭抽屉 */
+    onClearFilters: () => void;
 }
 
 /** 移动端筛选抽屉：把桌面内联的高级筛选收进对话框，避免窄屏长表单挤占列表 */
@@ -34,6 +36,7 @@ export function MobileFilterSheet({
     onKnowledgeChange,
     onPaperLevelChange,
     onQuestionTypesChange,
+    onClearFilters,
 }: MobileFilterSheetProps) {
     const { t } = useLanguage();
     return (
@@ -53,7 +56,10 @@ export function MobileFilterSheet({
                     onPaperLevelChange={onPaperLevelChange}
                     onQuestionTypesChange={onQuestionTypesChange}
                 />
-                <DialogFooter>
+                <DialogFooter className="gap-2">
+                    <Button variant="outline" onClick={() => { onClearFilters(); onOpenChange(false); }}>
+                        {t.notebook.clearFilters}
+                    </Button>
                     <Button onClick={() => onOpenChange(false)}>{t.notebook.applyFilters}</Button>
                 </DialogFooter>
             </DialogContent>

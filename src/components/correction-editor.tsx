@@ -166,8 +166,8 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
     const tagSubject = inferSubjectFromName(notebooks.find(n => n.id === data.subjectId)?.name || null) || inferSubjectFromName(data.subject || null) || undefined;
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-6 pb-24 lg:pb-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-bold">{t.editor.title}</h2>
                 <div className="flex gap-2">
                     <Button variant="outline" onClick={onCancel}>
@@ -283,6 +283,17 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
                         {geogebraEnabled && <GeogebraDraft data={data} onChange={update} />}
                     </PreviewPanel>
                 </div>
+            </div>
+
+            {/* 手机端底部固定保存栏，避免长表单滚动后还要回到顶部保存 */}
+            <div data-testid="correction-mobile-save-bar" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+                <Button variant="outline" className="flex-1" onClick={onCancel}>
+                    {t.editor.cancel}
+                </Button>
+                <Button className="flex-1" onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                    {isSaving ? (t.common?.pleaseWait || "Please wait...") : t.editor.save}
+                </Button>
             </div>
         </div>
     );

@@ -445,6 +445,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
                 onKnowledgeChange={handleFilterChange}
                 onPaperLevelChange={setPaperLevelFilter}
                 onQuestionTypesChange={setQuestionTypesFilter}
+                onClearFilters={clearFilters}
             />
 
             {selectedTag && (

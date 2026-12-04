@@ -450,6 +450,8 @@ export const zh = {
             subtitle: "温故知新，查漏补缺。",
             addNew: "添加错题",
             search: "搜索题目或知识点...",
+            clearSearch: "清空搜索",
+            moreActions: "更多",
             filter: "筛选",
             filtersTitle: "筛选条件",
             applyFilters: "查看结果",
