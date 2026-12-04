@@ -81,7 +81,7 @@ function expectConstraints() {
         .toEqual(expect.arrayContaining([
             'ErrorItem_shortId_key',
             'ErrorItem_userId_createdAt_idx',
-            'ErrorItem_subjectId_idx',
+            'ErrorItem_subjectId_createdAt_idx',
             'ErrorItem_userId_subjectId_createdAt_idx',
             'ErrorItem_userId_paperLevel_createdAt_idx',
             'ErrorItem_userId_questionType_createdAt_idx',
@@ -90,6 +90,18 @@ function expectConstraints() {
         .toContain('KnowledgeTag_name_idx');
     expect(database!.prepare('PRAGMA index_list("PaperGroup")').all().map((index) => index.name))
         .toEqual(expect.arrayContaining(['PaperGroup_userId_key_key', 'PaperGroup_userId_name_key', 'PaperGroup_userId_order_idx']));
+    // 删除错题置空试卷外键时按 errorItemId 定位，不再全表扫描
+    expect(database!.prepare('PRAGMA index_list("ExamQuestion")').all().map((index) => index.name))
+        .toContain('ExamQuestion_errorItemId_idx');
+    // AiDailyUsage 只保留唯一索引；AiCompletion 保留按创建时间清理用的索引
+    expect(database!.prepare('PRAGMA index_list("AiDailyUsage")').all().map((index) => index.name))
+        .not.toContain('AiDailyUsage_userId_day_idx');
+    expect(database!.prepare('PRAGMA index_list("AiCompletion")').all().map((index) => index.name))
+        .toContain('AiCompletion_createdAt_idx');
+    // 共享错题本按 subjectId + createdAt DESC 查询时命中复合索引，无临时排序
+    const plan = database!.prepare('EXPLAIN QUERY PLAN SELECT id FROM "ErrorItem" WHERE "subjectId" = ? ORDER BY "createdAt" DESC')
+        .all('math') as { detail: string }[];
+    expect(plan.map((row) => row.detail).join('\n')).not.toContain('USE TEMP B-TREE FOR ORDER BY');
 }
 
 beforeEach(() => {
