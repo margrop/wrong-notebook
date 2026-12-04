@@ -83,12 +83,12 @@ export function Pagination({
                         .replace("{total}", total.toString())}
                 </div>
             )}
-            <div className="flex items-center gap-1 order-1 sm:order-2">
+            <div className="flex flex-wrap items-center justify-center gap-1 order-1 sm:order-2">
                 {/* 首页 */}
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-9 w-9 sm:h-8 sm:w-8"
                     onClick={() => onPageChange(1)}
                     disabled={!canGoPrev}
                     title={t.pagination?.first || "First page"}
@@ -100,7 +100,7 @@ export function Pagination({
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-9 w-9 sm:h-8 sm:w-8"
                     onClick={() => onPageChange(page - 1)}
                     disabled={!canGoPrev}
                     title={t.pagination?.prev || "Previous page"}
@@ -134,23 +134,24 @@ export function Pagination({
                     {page} / {totalPages}
                 </span>
 
-                {/* 页码多时提供直接跳页，避免反复点下一页 */}
+                {/* 页码多时提供直接跳页，手机与桌面均可见 */}
                 {totalPages > MAX_VISIBLE_PAGES && (
-                    <div className="hidden sm:flex items-center gap-1 ml-1">
+                    <div className="flex items-center gap-1 ml-1">
                         <span className="text-xs text-muted-foreground">{t.pagination.jumpTo}</span>
                         <Input
                             type="number"
+                            inputMode="numeric"
                             min={1}
                             max={totalPages}
                             value={jumpValue}
                             aria-label={t.pagination.jumpTo}
-                            className="h-8 w-16 px-2 text-center"
+                            className="h-9 w-16 px-2 text-center sm:h-8"
                             onChange={(event) => setJumpValue(event.target.value)}
                             onKeyDown={(event) => {
                                 if (event.key === "Enter") jumpToPage();
                             }}
                         />
-                        <Button variant="outline" size="sm" className="h-8 px-2" onClick={jumpToPage}>
+                        <Button variant="outline" size="sm" className="h-9 px-2 sm:h-8" onClick={jumpToPage}>
                             {t.pagination.jumpGo}
                         </Button>
                     </div>
@@ -160,7 +161,7 @@ export function Pagination({
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-9 w-9 sm:h-8 sm:w-8"
                     onClick={() => onPageChange(page + 1)}
                     disabled={!canGoNext}
                     title={t.pagination?.next || "Next page"}
@@ -172,7 +173,7 @@ export function Pagination({
                 <Button
                     variant="outline"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-9 w-9 sm:h-8 sm:w-8"
                     onClick={() => onPageChange(totalPages)}
                     disabled={!canGoNext}
                     title={t.pagination?.last || "Last page"}

@@ -201,6 +201,7 @@ export const zh = {
             tags: "标签管理",
             stats: "统计中心",
             logout: "退出登录",
+            logoutConfirm: "确定退出登录吗？未保存的草稿将丢失。",
             share: "分享",
             shareCopied: "链接已复制到剪贴板",
             shareCopyManual: "请复制以下链接分享：",

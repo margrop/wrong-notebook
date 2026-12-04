@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     signOut: vi.fn(),
     shareCurrentPage: vi.fn().mockResolvedValue("clipboard"),
     apiGet: vi.fn().mockResolvedValue({ aiProvider: "minimax" }),
+    confirmDialog: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -24,7 +25,7 @@ vi.mock("next-auth/react", () => ({
 vi.mock("@/lib/share-page", () => ({ shareCurrentPage: mocks.shareCurrentPage }));
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.apiGet, post: vi.fn(), patch: vi.fn(), delete: vi.fn() } }));
 vi.mock("@/lib/frontend-logger", () => ({ frontendLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
-vi.mock("@/lib/feedback", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() }, confirmDialog: vi.fn() }));
+vi.mock("@/lib/feedback", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() }, confirmDialog: mocks.confirmDialog }));
 vi.mock("@/lib/hooks/use-eula-gate", () => ({ useEulaGate: () => ({ pending: false, status: null, accept: vi.fn() }) }));
 vi.mock("@/lib/hooks/use-page-telemetry", () => ({ usePageTelemetry: vi.fn() }));
 vi.mock("@/lib/hooks/use-setup-redirect", () => ({ useSetupRedirect: vi.fn() }));
@@ -42,6 +43,7 @@ vi.mock("@/components/settings/question-type-settings", () => ({ QuestionTypeSet
 import { AppShell } from "@/components/app-shell";
 import { AccountLogoutSetting } from "@/components/settings/account-logout-setting";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -49,10 +51,19 @@ const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard"
 
 beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
 });
+
+async function flush() {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await act(async () => {
+        setTimeout(resolve, 0);
+        await promise;
+    });
+}
 
 afterEach(async () => {
     await act(async () => root.unmount());
@@ -214,10 +225,12 @@ describe("AppShell 顶栏与设置退出入口", () => {
         await act(async () => {
             logoutButton!.click();
         });
+        await flush();
+        expect(mocks.confirmDialog).toHaveBeenCalledWith(translations.zh.app.logoutConfirm, { destructive: true });
         expect(mocks.signOut).toHaveBeenCalledWith({ callbackUrl: "/login" });
     });
 
-    it("AccountLogoutSetting 点击退出按钮触发 signOut", async () => {
+    it("AccountLogoutSetting 点击退出按钮先确认再触发 signOut", async () => {
         await act(async () => {
             root.render(
                 <LanguageProvider>
@@ -228,6 +241,25 @@ describe("AppShell 顶栏与设置退出入口", () => {
 
         const button = container.querySelector("button")!;
         await act(async () => button.click());
+        await flush();
+        expect(mocks.confirmDialog).toHaveBeenCalledWith(translations.zh.app.logoutConfirm, { destructive: true });
         expect(mocks.signOut).toHaveBeenCalledWith({ callbackUrl: "/login" });
+    });
+
+    it("AccountLogoutSetting 取消确认时不退出", async () => {
+        mocks.confirmDialog.mockResolvedValueOnce(false);
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AccountLogoutSetting />
+                </LanguageProvider>,
+            );
+        });
+
+        const button = container.querySelector("button")!;
+        await act(async () => button.click());
+        await flush();
+        expect(mocks.confirmDialog).toHaveBeenCalledTimes(1);
+        expect(mocks.signOut).not.toHaveBeenCalled();
     });
 });
