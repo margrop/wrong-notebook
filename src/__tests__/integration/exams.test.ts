@@ -75,6 +75,9 @@ describe('/api/exams', () => {
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
         // 后台生成在测试中立即结束
         mocks.examPaper.findUnique.mockResolvedValue(null);
+        // 掌握度触发前按 id 查询写权限；默认当前用户为各错题所有者
+        mocks.errorItem.findMany.mockImplementation(async ({ where }: { where: { id?: { in?: string[] } } }) =>
+            (where.id?.in ?? []).map((id) => ({ id, userId: 'user-1', subjectId: null })));
     });
 
     describe('POST 创建试卷', () => {

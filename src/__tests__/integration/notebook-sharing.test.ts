@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     prisma: undefined as PrismaClient | undefined,
     session: null as null | { user: { id: string; email: string; role: string }; expires: string },
     logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+    scheduleMasteryEvaluation: vi.fn(),
 }));
 
 vi.mock('@/lib/prisma', () => ({ get prisma() { return mocks.prisma; } }));
@@ -23,7 +24,7 @@ vi.mock('@/lib/config', () => ({ getAppTimeZone: () => 'Asia/Shanghai' }));
 vi.mock('@/lib/mastery', () => ({
     PRACTICE_RESULTS: ['correct', 'wrong', 'not_attempted'],
     getMasteryThreshold: vi.fn(async () => 50),
-    scheduleMasteryEvaluation: vi.fn(),
+    scheduleMasteryEvaluation: mocks.scheduleMasteryEvaluation,
 }));
 
 import { GET as LIST_NOTEBOOKS } from '@/app/api/notebooks/route';
@@ -36,6 +37,8 @@ import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
 import { POST as CREATE_EXAM } from '@/app/api/exams/route';
 import { GET as REVIEW_DUE } from '@/app/api/review/due/route';
 import { POST as RECORD_PRACTICE } from '@/app/api/practice/record/route';
+import { PATCH as PATCH_PRACTICE_RECORD, DELETE as DELETE_PRACTICE_RECORD } from '@/app/api/practice/record/[id]/route';
+import { POST as RECORD_EXAM_RESULTS } from '@/app/api/exams/[id]/results/route';
 import { GET as GENERATE_PRACTICE_GET, POST as GENERATE_PRACTICE_POST } from '@/app/api/practice/generate/route';
 import { GET as ANALYTICS } from '@/app/api/analytics/route';
 import { GET as PRACTICE_STATS } from '@/app/api/stats/practice/route';
@@ -286,6 +289,61 @@ describe('错题本共享', () => {
         signInAs(bob);
         expect((await GENERATE_PRACTICE_GET(new Request(`http://localhost/api/practice/generate?errorItemId=${item.id}`))).status).toBe(404);
         expect((await GENERATE_PRACTICE_POST(new Request('http://localhost/api/practice/generate', json({ errorItemId: item.id, source: 'bank' })))).status).toBe(404);
+    });
+
+    it('只读与被移除成员改删练习记录、试卷录分不触发掌握度评估', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'read' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        const masteryFields = { masteryProbability: true, masteryLevel: true, masterySource: true, masteryReason: true, masteryEvaluatedAt: true } as const;
+        const masteryBefore = await database.errorItem.findUnique({ where: { id: item.id }, select: masteryFields });
+
+        // 只读成员录入并人工修正自己的练习记录：记录可写，但错题掌握度不被评估
+        const recorded = await RECORD_PRACTICE(new Request('http://localhost/api/practice/record', json({
+            errorItemId: item.id, result: 'wrong', source: 'practice',
+        })));
+        expect(recorded.status).toBe(200);
+        const record = await database.practiceRecord.findFirstOrThrow({ where: { errorItemId: item.id, userId: bob.id }, select: { id: true } });
+        mocks.scheduleMasteryEvaluation.mockClear();
+        const patched = await PATCH_PRACTICE_RECORD(new Request(`http://localhost/api/practice/record/${record.id}`, {
+            method: 'PATCH', body: JSON.stringify({ result: 'correct' }), headers: { 'Content-Type': 'application/json' },
+        }), params(record.id));
+        expect(patched.status).toBe(200);
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
+
+        // 只读成员组卷后，被移除再录分：录分写入自己的试卷记录，但不触发所有者错题评估
+        const created = await CREATE_EXAM(new Request('http://localhost/api/exams', json({
+            subjectIds: [notebook.id], scope: 'all', count: 1, mode: 'original',
+        })));
+        expect(created.status).toBe(201);
+        const paper: { id: string } = await created.json();
+        const question = await database.examQuestion.findFirstOrThrow({ where: { paperId: paper.id }, select: { id: true } });
+
+        signInAs(alice);
+        const removed = await REMOVE_SHARE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares?shareId=${invited.id}`), params(notebook.id));
+        expect(removed.status).toBe(200);
+        signInAs(bob);
+        mocks.scheduleMasteryEvaluation.mockClear();
+        const results = await RECORD_EXAM_RESULTS(new Request(`http://localhost/api/exams/${paper.id}/results`, json({
+            results: [{ questionId: question.id, result: 'correct' }],
+        })), params(paper.id));
+        expect(results.status).toBe(200);
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
+
+        // 被移除成员仍可改删自己的历史练习记录，但不触发掌握度评估
+        const patchedAfterRemoval = await PATCH_PRACTICE_RECORD(new Request(`http://localhost/api/practice/record/${record.id}`, {
+            method: 'PATCH', body: JSON.stringify({ result: 'wrong' }), headers: { 'Content-Type': 'application/json' },
+        }), params(record.id));
+        expect(patchedAfterRemoval.status).toBe(200);
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
+        const deleted = await DELETE_PRACTICE_RECORD(new Request(`http://localhost/api/practice/record/${record.id}`), params(record.id));
+        expect(deleted.status).toBe(200);
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
+
+        expect(await database.errorItem.findUnique({ where: { id: item.id }, select: masteryFields })).toEqual(masteryBefore);
     });
 
     it('共享错题本可用于组卷、复习、练习与统计，并发编辑返回冲突', async () => {

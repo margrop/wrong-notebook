@@ -138,6 +138,18 @@ export function errorItemAccessSelect(userId: string) {
     } as const;
 }
 
+/** 按 id 批量筛出当前用户可写的错题（所有者或 active edit 成员）；用于触发掌握度重评估前过滤 */
+export async function getWritableErrorItemIds(userId: string, itemIds: string[]): Promise<string[]> {
+    if (itemIds.length === 0) return [];
+    const items = await prisma.errorItem.findMany({
+        where: { id: { in: itemIds } },
+        select: { id: true, ...errorItemAccessSelect(userId) },
+    });
+    return items
+        .filter((item) => canWriteNotebook(resolveErrorItemRole(userId, item)))
+        .map((item) => item.id);
+}
+
 /** 错题本访问判定所需字段；shared 查询按当前用户与 active 过滤 */
 export function subjectAccessSelect(userId: string) {
     return {

@@ -14,6 +14,7 @@ import { consumeAiQuota, quotaRejectionCode } from "@/lib/ai-quota";
 import { getErrorMessage } from "@/lib/error-message";
 import { createLogger } from "@/lib/logger";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
+import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { prisma } from "@/lib/prisma";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import type { SubQuestion } from "@/lib/question/sub-questions";
@@ -379,7 +380,9 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
     };
     await Promise.all(Array.from({ length: Math.min(EXAM_GRADING_CONCURRENCY, requested.length) }, worker));
 
-    if (affected.size > 0) scheduleMasteryEvaluation([...affected]);
+    // 只读或被移除成员批改时不得覆写共享错题本所有者的掌握度
+    const writableAffected = await getWritableErrorItemIds(userId, [...affected]);
+    if (writableAffected.length > 0) scheduleMasteryEvaluation(writableAffected);
 
     const graded: ExamGradingSuccess[] = [];
     const failures: ExamGradingFailure[] = [];

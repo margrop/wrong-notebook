@@ -4,6 +4,7 @@ import { notFound, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { recordExamResults } from "@/lib/exam/exam";
 import { PRACTICE_RESULTS, scheduleMasteryEvaluation } from "@/lib/mastery";
+import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 
@@ -40,7 +41,9 @@ export const POST = withUser(async (
 
         const takenAt = parsed.data.takenAt ? new Date(parsed.data.takenAt) : new Date();
         const affected = await recordExamResults(id, user.id, takenAt, parsed.data.results);
-        scheduleMasteryEvaluation(affected);
+        // 只读或被移除成员录分时不得覆写共享错题本所有者的掌握度
+        const writableAffected = await getWritableErrorItemIds(user.id, affected);
+        if (writableAffected.length > 0) scheduleMasteryEvaluation(writableAffected);
 
         return NextResponse.json({ success: true, affectedCount: affected.length });
     } catch (error) {
