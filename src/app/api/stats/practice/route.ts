@@ -5,28 +5,13 @@ import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
 import { internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { parseStatsRange, resolveStatsRange } from "@/lib/stats/stats-range";
+import { findBucketIndex, parseStatsRange, resolveStatsRange } from "@/lib/stats/stats-range";
 import { resolveStatsSubjectId, practiceSubjectWhere, EXCLUDE_DUPLICATE_IMPORT } from "@/lib/stats/stats-filter";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 
 const logger = createLogger('api:stats:practice');
-
-/** 已作答：result 为 correct 或 wrong；result 为 null 的旧记录以 isCorrect 是否非 null 判断 */
-const ATTEMPTED_CONDITION = {
-    OR: [
-        { result: { in: ['correct', 'wrong'] } },
-        { AND: [{ result: null }, { isCorrect: { not: null } }] }
-    ]
-} satisfies Prisma.PracticeRecordWhereInput;
-
-/** 答对：result 为 correct，或 result 为 null 且 isCorrect 为 true */
-const CORRECT_CONDITION = {
-    OR: [
-        { result: 'correct' },
-        { AND: [{ result: null }, { isCorrect: true }] }
-    ]
-} satisfies Prisma.PracticeRecordWhereInput;
+const PRACTICE_RECORD_BATCH_SIZE = 500;
 
 export const GET = withUser(async (req: Request, { user }: AuthenticatedContext) => {
     const userId = user.id;
@@ -69,76 +54,87 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
             ...(rangeInfo.start ? { createdAt: { gte: rangeInfo.start } } : {}),
         };
 
-        // CORRECT/ATTEMPTED 自身含 OR，必须用 AND 组合，避免相互覆盖
-        const [subjectRecords, rangeRecords, difficultyGroups, totalRecords, correctRecords, attemptedRecords] = await Promise.all([
-            // 学科分布：优先取关联错题当前的学科名（学科改名后与错题统计一致），回退到记录里的快照
-            prisma.practiceRecord.findMany({
+        // 单次主键游标遍历：学科分布、趋势分桶、难度、活跃天数与总/答对/作答数都在批内累加
+        const subjectCountMap = new Map<string, number>();
+        const difficultyCountMap = new Map<string, number>();
+        const chartData = rangeInfo.buckets.map(bucket => {
+            const stats: { date: string; total: number; correct: number;[key: string]: number | string } = {
+                date: bucket.label,
+                total: 0,
+                correct: 0,
+            };
+            return stats;
+        });
+        const activeDaysSet = new Set<string>();
+        let totalRecords = 0;
+        let correctRecords = 0;
+        let attemptedRecords = 0;
+        let cursorId: string | null = null;
+
+        for (;;) {
+            const batch: {
+                id: string;
+                createdAt: Date;
+                result: string | null;
+                isCorrect: boolean | null;
+                difficulty: string | null;
+                subject: string | null;
+                errorItem: { subject: { name: string } | null } | null;
+            }[] = await prisma.practiceRecord.findMany({
                 where: scopedWhere,
+                orderBy: { id: 'asc' },
+                take: PRACTICE_RECORD_BATCH_SIZE,
+                ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
                 select: {
-                    subject: true,
-                    errorItem: { select: { subject: { select: { name: true } } } },
-                }
-            }),
-            prisma.practiceRecord.findMany({
-                where: scopedWhere,
-                select: {
+                    id: true,
                     createdAt: true,
                     result: true,
                     isCorrect: true,
-                    difficulty: true
-                }
-            }),
-            prisma.practiceRecord.groupBy({
-                by: ['difficulty'],
-                where: scopedWhere,
-                _count: { id: true }
-            }),
-            prisma.practiceRecord.count({ where: scopedWhere }),
-            prisma.practiceRecord.count({ where: { AND: [scopedWhere, CORRECT_CONDITION] } }),
-            prisma.practiceRecord.count({ where: { AND: [scopedWhere, ATTEMPTED_CONDITION] } }),
-        ]);
+                    difficulty: true,
+                    subject: true,
+                    // 学科分布优先取关联错题当前学科名（学科改名后与错题统计一致），回退记录快照
+                    errorItem: { select: { subject: { select: { name: true } } } },
+                },
+            });
+            if (batch.length === 0) break;
 
-        const subjectCountMap = new Map<string, number>();
-        for (const record of subjectRecords) {
-            const name = record.errorItem?.subject?.name || record.subject || 'Unknown';
-            subjectCountMap.set(name, (subjectCountMap.get(name) ?? 0) + 1);
-        }
-        const subjectStats = Array.from(subjectCountMap, ([name, value]) => ({ name, value }));
-
-        // 按分桶统计趋势
-        const chartData = rangeInfo.buckets.map(bucket => {
-            const bucketRecords = rangeRecords.filter(
-                r => r.createdAt >= bucket.start && r.createdAt < bucket.end
-            );
-            const stats: { date: string; total: number; correct: number;[key: string]: number | string } = {
-                date: bucket.label,
-                total: bucketRecords.length,
-                correct: 0,
-            };
-            for (const record of bucketRecords) {
+            for (const record of batch) {
+                totalRecords += 1;
                 const isCorrect = record.result === 'correct' || (record.result === null && record.isCorrect === true);
-                if (isCorrect) {
-                    stats.correct++;
+                if (isCorrect) correctRecords += 1;
+                if (record.result === 'correct' || record.result === 'wrong' || (record.result === null && record.isCorrect !== null)) {
+                    attemptedRecords += 1;
                 }
-                const difficulty = record.difficulty || 'Unknown';
-                const current = typeof stats[difficulty] === 'number' ? stats[difficulty] as number : 0;
-                stats[difficulty] = current + 1;
-            }
-            return stats;
-        });
 
-        // 活跃天数：范围内有练习的不同日期数（按应用时区）
-        const activeDaysSet = new Set<string>();
-        for (const record of rangeRecords) {
-            const dayKey = formatDateTime(record.createdAt, 'yyyy-MM-dd', timeZone);
-            activeDaysSet.add(dayKey);
+                const name = record.errorItem?.subject?.name || record.subject || 'Unknown';
+                subjectCountMap.set(name, (subjectCountMap.get(name) ?? 0) + 1);
+
+                const difficulty = record.difficulty || 'Unknown';
+                difficultyCountMap.set(difficulty, (difficultyCountMap.get(difficulty) ?? 0) + 1);
+
+                const bucketIndex = findBucketIndex(rangeInfo.buckets, record.createdAt);
+                if (bucketIndex >= 0) {
+                    const stats = chartData[bucketIndex];
+                    stats.total += 1;
+                    if (isCorrect) stats.correct += 1;
+                    stats[difficulty] = (typeof stats[difficulty] === 'number' ? stats[difficulty] : 0) + 1;
+                }
+
+                activeDaysSet.add(formatDateTime(record.createdAt, 'yyyy-MM-dd', timeZone));
+            }
+
+            cursorId = batch[batch.length - 1].id;
+            if (batch.length < PRACTICE_RECORD_BATCH_SIZE) break;
         }
+
+        const subjectStats = Array.from(subjectCountMap, ([name, value]) => ({ name, value }));
+        const difficultyStats = Array.from(difficultyCountMap, ([name, value]) => ({ name, value }));
         const activeDays = activeDaysSet.size;
 
         return NextResponse.json({
             subjectStats,
             activityStats: chartData,
-            difficultyStats: difficultyGroups.map(s => ({ name: s.difficulty || 'Unknown', value: s._count.id })),
+            difficultyStats,
             overallStats: {
                 total: totalRecords,
                 correct: correctRecords,

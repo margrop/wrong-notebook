@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => {
         user: { findUnique: vi.fn() },
         subject: { findMany: vi.fn() },
         errorItem: { findMany: vi.fn() },
-        examPaper: { create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), delete: vi.fn() },
+        examPaper: { create: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), update: vi.fn(), delete: vi.fn() },
         examQuestion: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
         bankQuestion: { findMany: vi.fn(), findUnique: vi.fn() },
         practiceRecord: { updateMany: vi.fn() },
@@ -73,6 +73,7 @@ describe('/api/exams', () => {
         vi.clearAllMocks();
         resetBackgroundTasksForTest();
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
+        mocks.examPaper.count.mockResolvedValue(0);
         // 后台生成在测试中立即结束
         mocks.examPaper.findUnique.mockResolvedValue(null);
         // 掌握度触发前按 id 查询写权限；默认当前用户为各错题所有者
@@ -403,17 +404,21 @@ describe('/api/exams', () => {
         });
     });
 
-    it('GET 列表返回生成与录入进度', async () => {
+    it('GET 列表分页返回生成与录入进度', async () => {
+        mocks.examPaper.count.mockResolvedValue(2);
         mocks.examPaper.findMany.mockResolvedValue([{
             id: 'p1',
             title: '测试',
             questions: [{ status: 'ready', _count: { practiceRecords: 2 } }, { status: 'failed', _count: { practiceRecords: 0 } }],
         }]);
 
-        const data = await (await LIST()).json();
+        const data = await (await LIST(new Request('http://localhost/api/exams?page=2&pageSize=1'))).json();
 
-        expect(data[0]).toMatchObject({ questionCount: 2, readyCount: 1, gradedCount: 1 });
-        expect(data[0]).not.toHaveProperty('questions');
+        expect(data).toMatchObject({ total: 2, page: 2, pageSize: 1, totalPages: 2 });
+        expect(data.items[0]).toMatchObject({ questionCount: 2, readyCount: 1, gradedCount: 1 });
+        expect(data.items[0]).not.toHaveProperty('questions');
+        // 分页参数透传为 skip/take，避免一次加载全部试卷
+        expect(mocks.examPaper.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 1, take: 1 }));
     });
 
     it('GET 详情不能查看他人的试卷', async () => {

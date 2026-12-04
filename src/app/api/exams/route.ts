@@ -19,6 +19,15 @@ import { recordEvent } from "@/lib/telemetry/server";
 
 const logger = createLogger('api:exams');
 
+/** 试卷列表默认每页条数；分页避免一次加载全部历史试卷与逐题统计 */
+const DEFAULT_EXAM_LIST_PAGE_SIZE = 50;
+const MAX_EXAM_LIST_PAGE_SIZE = 1000;
+
+const listQuerySchema = z.object({
+    page: z.coerce.number().int().min(1).optional(),
+    pageSize: z.coerce.number().int().min(1).max(MAX_EXAM_LIST_PAGE_SIZE).optional(),
+});
+
 const createSchema = z.object({
     subjectIds: z.array(z.string().min(1)).min(1).max(50),
     tagNames: z.array(z.string().trim().min(1)).max(50).optional(),
@@ -43,14 +52,30 @@ const createSchema = z.object({
 
 /**
  * GET /api/exams
- * 当前用户的试卷列表（按创建时间倒序）
+ * 当前用户的试卷列表（按创建时间倒序，分页返回）
  */
-export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext) => {
+export const GET = withUser(async (req: Request, { user }: AuthenticatedContext) => {
     try {
-        const papers = await prisma.examPaper.findMany({
-            where: { userId: user.id },
-            orderBy: { createdAt: 'desc' },
-            select: {
+        const { searchParams } = new URL(req.url);
+        const parsedQuery = listQuerySchema.safeParse({
+            page: searchParams.get('page') ?? undefined,
+            pageSize: searchParams.get('pageSize') ?? undefined,
+        });
+        if (!parsedQuery.success) {
+            return badRequest('Invalid query parameters');
+        }
+        const page = parsedQuery.data.page ?? 1;
+        const pageSize = parsedQuery.data.pageSize ?? DEFAULT_EXAM_LIST_PAGE_SIZE;
+        const where = { userId: user.id };
+
+        const [total, papers] = await Promise.all([
+            prisma.examPaper.count({ where }),
+            prisma.examPaper.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+                select: {
                 id: true,
                 title: true,
                 status: true,
@@ -60,17 +85,24 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
                 requestedCount: true,
                 resultsRecordedAt: true,
                 createdAt: true,
-                questions: { select: { status: true, _count: { select: { practiceRecords: true } } } },
-            },
-        });
+                    questions: { select: { status: true, _count: { select: { practiceRecords: true } } } },
+                },
+            }),
+        ]);
 
-        return NextResponse.json(papers.map(({ questions, ...paper }) => ({
-            ...paper,
-            questionCount: questions.length,
-            readyCount: questions.filter((question) => question.status === 'ready').length,
-            // 只统计已生成题目中录入过结果的题数，与试卷详情的批改进度一致
-            gradedCount: questions.filter((question) => question.status === 'ready' && question._count.practiceRecords > 0).length,
-        })));
+        return NextResponse.json({
+            items: papers.map(({ questions, ...paper }) => ({
+                ...paper,
+                questionCount: questions.length,
+                readyCount: questions.filter((question) => question.status === 'ready').length,
+                // 只统计已生成题目中录入过结果的题数，与试卷详情的批改进度一致
+                gradedCount: questions.filter((question) => question.status === 'ready' && question._count.practiceRecords > 0).length,
+            })),
+            total,
+            page,
+            pageSize,
+            totalPages: Math.ceil(total / pageSize),
+        });
     } catch (error) {
         logger.error({ error }, 'Error listing exam papers');
         return internalError("Failed to list exam papers", { error, scope: "api:exams" });
