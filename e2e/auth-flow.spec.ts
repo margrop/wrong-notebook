@@ -91,6 +91,7 @@ test.describe('Authentication Flow', () => {
         await expect(userSettings).toBeVisible({ timeout: 5000 });
         await userSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
         await userSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
+        await acceptConfirmDialog(page);
         await page.waitForURL('**/login');
 
         // --- Login as Admin ---
@@ -134,6 +135,7 @@ test.describe('Authentication Flow', () => {
         const adminSettings = page.getByRole('dialog');
         await adminSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
         await adminSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
+        await acceptConfirmDialog(page);
         await page.waitForURL('**/login');
 
     });

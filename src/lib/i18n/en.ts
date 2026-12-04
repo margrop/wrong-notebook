@@ -201,6 +201,7 @@ export const en = {
             tags: "Tags",
             stats: "Stats",
             logout: "Logout",
+            logoutConfirm: "Sign out now? Unsaved drafts will be lost.",
             share: "Share",
             shareCopied: "Link copied to clipboard",
             shareCopyManual: "Copy the link below to share:",
