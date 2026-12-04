@@ -8,6 +8,7 @@ import "server-only";
 
 import fs from 'fs';
 import path from 'path';
+import { writeFileAtomicSync } from '../atomic-file';
 import type { DeviceLogin } from './api';
 import type { MiniMaxCodeSite } from './constants';
 
@@ -71,10 +72,6 @@ export function readMiniMaxCodeState(site: MiniMaxCodeSite = 'cn'): MiniMaxCodeS
 export function updateMiniMaxCodeState(update: (state: MiniMaxCodeState) => MiniMaxCodeState, site: MiniMaxCodeSite = 'cn'): MiniMaxCodeState {
     const next = update(readMiniMaxCodeState(site));
     const store = readStore();
-    const file = stateFilePath();
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ ...store, [site]: next }, null, 2), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    writeFileAtomicSync(stateFilePath(), JSON.stringify({ ...store, [site]: next }, null, 2), { mode: 0o600, directoryMode: 0o700 });
     return next;
 }
