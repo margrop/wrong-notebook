@@ -250,7 +250,7 @@ export default function RegisterPage() {
                             <Input
                                 id="enrollmentYear"
                                 name="enrollmentYear"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 value={enrollmentYear}
                                 onChange={(e) => setEnrollmentYear(e.target.value)}
                                 placeholder="YYYY"

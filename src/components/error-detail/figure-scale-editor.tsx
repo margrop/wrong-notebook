@@ -122,7 +122,7 @@ export function FigureScaleEditor({
                     <label htmlFor={inputId}>{t.figure.scale}</label>
                     <Input
                         id={inputId}
-                        type="number"
+                        type="number" inputMode="numeric"
                         min={MIN_FIGURE_SCALE}
                         max={MAX_FIGURE_SCALE}
                         step={1}

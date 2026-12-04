@@ -54,7 +54,7 @@ export function ExamScoreBar({ scores, disabled, onSave }: ExamScoreBarProps) {
         <form onSubmit={save} className="flex flex-wrap items-center gap-2 rounded-md border bg-background p-3 text-sm">
             <span className="font-medium">{t.exam.uniformScore}</span>
             <Input
-                type="number"
+                type="number" inputMode="decimal"
                 min={0.1}
                 max={MAX_EXAM_SCORE}
                 step={0.1}

@@ -53,7 +53,7 @@ export function TelemetryEndpointForm({ endpoint, retentionDays, disabled, onSav
                 <Label htmlFor="telemetry-retention">{text.retentionDays}</Label>
                 <Input
                     id="telemetry-retention"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min={1}
                     max={365}
                     className="w-32"

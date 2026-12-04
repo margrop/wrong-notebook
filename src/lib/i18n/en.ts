@@ -2248,6 +2248,7 @@ export const en = {
                 title: "Photo grading: upload answer photos",
                 hint: "Upload full-page photos or a scanned PDF; cut each question's answer area from the printed QR markers and save it for later AI grading. First open this exam's print preview with question QR markers enabled and print it.",
                 addPhotos: "Add photos/PDF",
+                takePhoto: "Take photo",
                 processing: "Processing {count} page(s)…",
                 pageLabel: "Page {page}",
                 noMarker: "No QR marker found; you can select the answer area manually.",

@@ -134,7 +134,7 @@ function ExamAttemptEditDialog({ attempt, onClose, onUpdate }: ExamAttemptEditDi
                     <label className="flex items-center gap-2 text-sm">
                         {t.exam.attemptScore}
                         <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             min={0}
                             max={1000}
                             step={0.1}

@@ -101,7 +101,7 @@ export function ExamFigureScaleBar({ scales, aligns, onPreviewChange, onSave }: 
                 <label htmlFor={inputId} className="font-medium">{t.exam.uniformFigureScale}</label>
                 <Input
                     id={inputId}
-                    type="number"
+                    type="number" inputMode="numeric"
                     min={MIN_FIGURE_SCALE}
                     max={MAX_FIGURE_SCALE}
                     step={1}

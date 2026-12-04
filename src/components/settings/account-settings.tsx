@@ -164,7 +164,7 @@ export function AccountSettings() {
                 <div className="space-y-2">
                     <Label>{t.auth?.enrollmentYear || "Enrollment Year"}</Label>
                     <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         value={profile.enrollmentYear || ""}
                         onChange={(e) => setProfile({ ...profile, enrollmentYear: e.target.value })}
                         placeholder="YYYY"

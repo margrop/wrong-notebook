@@ -63,7 +63,7 @@ export function MasteryThresholdSetting() {
         <div className="space-y-2 border-t pt-4">
             <Label htmlFor="mastery-threshold">{t.mastery.thresholdLabel}</Label>
             <div className="flex flex-wrap items-center gap-2">
-                <Input id="mastery-threshold" type="number" min={MIN_MASTERY_THRESHOLD} max={MAX_MASTERY_THRESHOLD} step={1}
+                <Input id="mastery-threshold" type="number" inputMode="numeric" min={MIN_MASTERY_THRESHOLD} max={MAX_MASTERY_THRESHOLD} step={1}
                     value={value} onChange={(event) => { setValue(event.target.value); setMessage(null); }}
                     disabled={loading || saving || saved === null} className="w-28" aria-describedby="mastery-threshold-hint" />
                 <span aria-hidden="true">%</span>

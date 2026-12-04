@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ManualAnswerCrop } from "@/components/exam/answer-upload/manual-answer-crop";
@@ -73,6 +73,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
     const [manual, setManual] = useState<{ questionId: string; sheetId: string } | null>(null);
     const [manualSaving, setManualSaving] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    const cameraInputRef = useRef<HTMLInputElement>(null);
 
     // 父级刷新试卷详情后同步照片页列表
     useEffect(() => {
@@ -196,6 +197,15 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                 </DialogHeader>
                 <p className="text-sm text-muted-foreground">{messages.hint}</p>
                 <div className="flex flex-wrap items-center gap-2">
+                    {/* 相机入口单独使用 capture=environment，手机可直接唤起后置摄像头 */}
+                    <input
+                        ref={cameraInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        onChange={(event) => { void handleFiles(event.target.files); event.target.value = ""; }}
+                    />
                     <input
                         ref={inputRef}
                         type="file"
@@ -204,6 +214,10 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                         className="hidden"
                         onChange={(event) => { void handleFiles(event.target.files); event.target.value = ""; }}
                     />
+                    <Button size="sm" disabled={busy} onClick={() => cameraInputRef.current?.click()}>
+                        <Camera className="mr-2 h-4 w-4" />
+                        {messages.takePhoto}
+                    </Button>
                     <Button size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
                         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImagePlus className="mr-2 h-4 w-4" />}
                         {busy ? messages.processing.replace("{count}", String(pendingCount)) : messages.addPhotos}

@@ -77,6 +77,7 @@ test('错题列表跳页、位置恢复与常用筛选视图', async ({ page, sc
     await expect(page.getByText(`共 ${ITEM_COUNT} 道错题`).last()).toBeVisible({ timeout: 15000 });
     const mobileJump = page.locator('input[type="number"]').first();
     await expect(mobileJump).toBeVisible();
+    expect(await mobileJump.getAttribute('inputMode')).toBe('numeric');
     await mobileJump.fill('2');
     await page.getByRole('button', { name: '跳转' }).click();
     await expect(page.getByText(`显示第 19-36 条，共 ${ITEM_COUNT} 条`)).toBeVisible();

@@ -285,7 +285,7 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                             <Label htmlFor="exam-count">{t.exam.count}</Label>
                             <Input
                                 id="exam-count"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 min={1}
                                 max={EXAM_FORM_MAX_COUNT}
                                 value={count}

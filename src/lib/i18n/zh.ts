@@ -2247,6 +2247,7 @@ export const zh = {
                 title: "拍照批改：上传作答照片",
                 hint: "上传整页照片或扫描版 PDF，按打印稿的定位二维码把每道题的作答区域切出并保存，供后续 AI 批改。请先用本卷打印预览开启「每题打印定位二维码」并打印。",
                 addPhotos: "添加照片/PDF",
+                takePhoto: "拍照",
                 processing: "正在处理 {count} 页…",
                 pageLabel: "第 {page} 页",
                 noMarker: "未识别到定位二维码，可手动框选作答区域。",

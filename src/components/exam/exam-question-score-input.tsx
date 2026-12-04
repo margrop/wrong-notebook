@@ -53,7 +53,7 @@ export function ExamQuestionScoreInput({ questionId, score, disabled, onSave }: 
             </label>
             <Input
                 id={`exam-score-${questionId}`}
-                type="number"
+                type="number" inputMode="decimal"
                 min={0.1}
                 max={MAX_EXAM_SCORE}
                 step={0.1}
