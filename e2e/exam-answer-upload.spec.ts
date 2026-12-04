@@ -49,7 +49,7 @@ test.describe('试卷作答照片上传与配准', () => {
         await expect(dialog).toBeVisible();
 
         // 上传不含二维码的图片
-        const fileInput = dialog.locator('input[type="file"]');
+        const fileInput = dialog.locator('input[type="file"]:not([capture])');
         await fileInput.setInputFiles({
             name: 'plain-sheet.png',
             mimeType: 'image/png',
@@ -153,7 +153,7 @@ test.describe('试卷作答照片上传与配准', () => {
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
 
-        await dialog.locator('input[type="file"]').setInputFiles({
+        await dialog.locator('input[type="file"]:not([capture])').setInputFiles({
             name: 'qr-answer-page-1.png',
             mimeType: 'image/png',
             buffer: Buffer.from(photoBase64, 'base64'),
@@ -186,8 +186,17 @@ test.describe('试卷作答照片上传与配准', () => {
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
 
+        // 拍照与相册/PDF 是两个独立入口：相机入口带 capture，相册入口可多选
+        await expect(dialog.getByRole('button', { name: '拍照', exact: true })).toBeVisible();
+        const cameraInput = dialog.locator('input[type="file"][capture="environment"]');
+        await expect(cameraInput).toHaveCount(1);
+        expect(await cameraInput.getAttribute('accept')).toBe('image/*');
+        const albumInput = dialog.locator('input[type="file"]:not([capture])');
+        await expect(albumInput).toHaveCount(1);
+        expect(await albumInput.getAttribute('multiple')).not.toBeNull();
+
         // 一次选择两张无二维码照片：页号应为 1、2，后页不覆盖前页
-        await dialog.locator('input[type="file"]').setInputFiles([
+        await albumInput.setInputFiles([
             { name: 'plain-a.png', mimeType: 'image/png', buffer: plainPngBuffer() },
             { name: 'plain-b.png', mimeType: 'image/png', buffer: plainPngBuffer() },
         ]);
@@ -211,6 +220,13 @@ test.describe('试卷作答照片上传与配准', () => {
             await page.mouse.up();
         }
         await expect(dialog.getByRole('button', { name: '保存作答区域' })).toBeEnabled();
+
+        // 框选删除按钮触控热区不小于 36×36px
+        const removeBox = dialog.getByRole('button', { name: '删除第 1 个框', exact: true });
+        const removeBoxSize = await removeBox.boundingBox();
+        expect(removeBoxSize).not.toBeNull();
+        expect(removeBoxSize!.width).toBeGreaterThanOrEqual(36);
+        expect(removeBoxSize!.height).toBeGreaterThanOrEqual(36);
 
         await dialog.getByRole('button', { name: '2. 手动框选', exact: true }).click();
         await expect(dialog.getByRole('button', { name: '保存作答区域' })).toBeDisabled();

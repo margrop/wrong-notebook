@@ -79,7 +79,7 @@ export function GeneralSettings({ config, setConfig, isAdmin, disabled }: Genera
                 <div className="space-y-2 pt-4 border-t">
                     <Label>{t.settings?.general?.timeoutLabel || "AI Analysis Timeout (Seconds)"}</Label>
                     <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         value={config.timeouts?.analyze ? config.timeouts.analyze / 1000 : ''}
                         onChange={(e) => {
                             // 输入时不限制范围，失去焦点时再校正

@@ -89,12 +89,12 @@ export const RegionSelector = forwardRef<HTMLImageElement, RegionSelectorProps>(
                         <span className="absolute left-0 top-0 bg-sky-500 px-1.5 text-xs font-bold text-white">{index + 1}</span>
                         <button
                             type="button"
-                            className="absolute -right-3 -top-3 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                            className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-red-500 text-white shadow"
                             aria-label={t.batchImport.removeRegion.replace("{index}", String(index + 1))}
                             onPointerDown={(event) => event.stopPropagation()}
                             onClick={() => onChange(regions.filter((_, i) => i !== index))}
                         >
-                            <X className="h-3 w-3" />
+                            <X className="h-4 w-4" />
                         </button>
                     </div>
                 ))}

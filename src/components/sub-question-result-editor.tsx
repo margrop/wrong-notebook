@@ -162,7 +162,7 @@ export function SubQuestionResultEditor({
                                 </label>
                                 <Input
                                     id={`${idPrefix}-sub-score-${question.index}`}
-                                    type="number"
+                                    type="number" inputMode="decimal"
                                     min={0}
                                     max={MAX_SUB_RESULT_SCORE}
                                     step={0.1}

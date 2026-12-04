@@ -69,7 +69,7 @@ export function DuplicateThresholdSetting({ onSaved }: DuplicateThresholdSetting
         <div className="space-y-2 border-t pt-4">
             <Label htmlFor="question-duplicate-threshold">{t.importFlow.thresholdLabel}</Label>
             <div className="flex flex-wrap items-center gap-2">
-                <Input id="question-duplicate-threshold" type="number" min={1} max={100} step={0.01}
+                <Input id="question-duplicate-threshold" type="number" inputMode="decimal" min={1} max={100} step={0.01}
                     value={value} onChange={(event) => { setValue(event.target.value); setMessage(null); }}
                     disabled={loading || saving || saved === null} className="w-28" aria-describedby="question-duplicate-threshold-hint" />
                 <span aria-hidden="true">%</span>

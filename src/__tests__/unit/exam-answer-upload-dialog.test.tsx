@@ -115,7 +115,7 @@ async function click(element: HTMLElement) {
 }
 
 async function uploadFiles(files: File[]) {
-    const input = document.body.querySelector('input[type="file"]');
+    const input = document.body.querySelector('input[type="file"]:not([capture])');
     if (!(input instanceof HTMLInputElement)) throw new Error('找不到文件输入框');
     Object.defineProperty(input, 'files', { value: files, configurable: true });
     const { promise, resolve } = Promise.withResolvers<void>();
@@ -166,6 +166,18 @@ afterEach(async () => {
 });
 
 describe('ExamAnswerUploadDialog', () => {
+    it('拍照入口单独唤起后置摄像头，相册/PDF 入口保留多选', async () => {
+        await renderDialog(makePaper());
+
+        const camera = document.body.querySelector('input[type="file"][capture="environment"]');
+        expect(camera).toBeInstanceOf(HTMLInputElement);
+        expect(camera!.getAttribute('accept')).toBe('image/*');
+        const album = document.body.querySelector('input[type="file"]:not([capture])');
+        expect(album).toBeInstanceOf(HTMLInputElement);
+        expect(album!.hasAttribute('multiple')).toBe(true);
+        expect(buttonWithText('拍照').disabled).toBe(false);
+    });
+
     it('题号按卷内 1-based 顺序显示，单页卡片使用本页切图计数', async () => {
         await renderDialog(makePaper([makeSheet(1)]));
 
