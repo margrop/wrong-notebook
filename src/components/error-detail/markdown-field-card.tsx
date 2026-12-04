@@ -62,7 +62,7 @@ export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeh
             <CardHeader>
                 <SectionHeader
                     title={<CardTitle className={titleClassName}>{title}</CardTitle>}
-                    actions={!field.editing && <div className="flex flex-wrap justify-end">{collapseToggle}{!readOnly && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${title}`} />}{headerActions}</div>}
+                    actions={!field.editing && <div className="flex flex-wrap justify-end">{collapseToggle}{!readOnly && headerActions}{!readOnly && <EditButton onClick={field.start} ariaLabel={`${t.common?.edit || "Edit"} ${title}`} />}</div>}
                 />
             </CardHeader>
             <CardContent className="space-y-4">
