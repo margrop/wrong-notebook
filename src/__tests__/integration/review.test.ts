@@ -91,6 +91,62 @@ describe('GET /api/review/due', () => {
         expect(data.items.map((item: { id: string }) => item.id)).toEqual(['new']);
     });
 
+    it('countOnly 跳过详情查询，响应只含数量与分页信息', async () => {
+        const response = await get('?countOnly=true');
+        const data = await response.json();
+
+        expect(data).toMatchObject({ items: [], total: 2, page: 1, totalPages: 1 });
+        expect(JSON.stringify(data).length).toBeLessThan(1024);
+        // 仅候选扫描一次；不查详情，也不查原图是否存在
+        expect(mocks.errorItem.findMany).toHaveBeenCalledTimes(1);
+    });
+
+    it('详情只 select 轻字段，原图走图片接口按需加载', async () => {
+        await get();
+
+        const detailCall = mocks.errorItem.findMany.mock.calls.find(
+            (call) => call[0].select?.questionText,
+        );
+        expect(detailCall).toBeTruthy();
+        const select = detailCall![0].select;
+        for (const key of ['originalImageUrl', 'svgAnimation', 'svgAnimationEn', 'analysisFigureSvg', 'figureImage', 'figureUploadImage']) {
+            expect(select).not.toHaveProperty(key);
+        }
+        expect(select).toHaveProperty('questionText');
+        expect(select).toHaveProperty('answerText');
+        expect(select._count).toEqual({ select: { practiceRecords: { where: { result: { not: null } } } } });
+
+        const imageCall = mocks.errorItem.findMany.mock.calls.find(
+            (call) => call[0].select && Object.keys(call[0].select).length === 1,
+        );
+        expect(imageCall![0].select).toEqual({ id: true });
+        expect(imageCall![0]).toMatchObject({ where: { id: { in: ['old', 'new'] }, originalImageUrl: { not: '' } } });
+    });
+
+    it('候选超过一批时使用主键游标，不再使用 OFFSET', async () => {
+        const batch = Array.from({ length: 500 }, (_, i) => ({
+            id: `c${String(i).padStart(4, '0')}`,
+            createdAt: new Date('2026-09-01T02:00:00Z'),
+        }));
+        let candidateCalls = 0;
+        mocks.errorItem.findMany.mockImplementation(async (args: { where: { id?: { in: string[] } }; select?: Record<string, unknown> }) => {
+            if (!args.where.id) {
+                candidateCalls += 1;
+                return candidateCalls === 1 ? batch : [batch[batch.length - 1]];
+            }
+            return args.where.id.in.map((id) => ({ id, masteryProbability: null, subject: null, tags: [], _count: { practiceRecords: 0 } }));
+        });
+        mocks.practiceRecord.findMany.mockResolvedValue([]);
+
+        const response = await get('?pageSize=1');
+        expect(response.status).toBe(200);
+
+        const scans = mocks.errorItem.findMany.mock.calls.filter((call) => !call[0].where.id);
+        expect(scans).toHaveLength(2);
+        expect(scans[0][0]).not.toHaveProperty('skip');
+        expect(scans[1][0]).toMatchObject({ cursor: { id: 'c0499' }, skip: 1 });
+    });
+
     it('未登录时返回 401', async () => {
         mocks.session = null;
         const response = await get();

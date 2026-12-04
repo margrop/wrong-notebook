@@ -73,7 +73,7 @@ function HomeContent() {
         apiClient.get<Notebook[]>("/api/notebooks")
             .then(data => setNotebooks(data))
             .catch(err => frontendLogger.error('[Home]', 'Failed to fetch notebooks', { error: err }));
-        apiClient.get<PaginatedResponse<unknown>>("/api/review/due?pageSize=1")
+        apiClient.get<PaginatedResponse<unknown>>("/api/review/due?countOnly=true")
             .then(data => setDueCount(data.total))
             .catch(err => frontendLogger.error('[Home]', 'Failed to fetch due reviews', { error: err }));
     }, []);

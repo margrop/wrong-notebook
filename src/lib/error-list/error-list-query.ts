@@ -33,7 +33,7 @@ export interface ErrorListQueryDeps {
             select: { id: true };
         }): Promise<{ id: string } | null>;
         findMany(args: {
-            where: { parentId: string };
+            where: { parentId: { in: string[] } };
             select: { id: true };
         }): Promise<{ id: string }[]>;
     };
