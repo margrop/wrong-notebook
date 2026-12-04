@@ -1,7 +1,7 @@
 # 小马错题本 (PonyNote) — 项目概览
 
 > 基于 AI 的智能错题管理系统，帮助学生高效整理、分析和复习错题。
-> 版本: 1.5.5 | 框架: Next.js 16 (App Router) | 语言: TypeScript (strict)
+> 版本: 2026.10.19（日期版本，与 `package.json` 一致） | 框架: Next.js 16 (App Router) | 语言: TypeScript (strict)
 
 ---
 
@@ -30,15 +30,20 @@ wrongNotebook/
 │   │   ├── page.tsx              # 首页：上传→分析→编辑流
 │   │   ├── layout.tsx            # 根布局 (Geist 字体, Providers)
 │   │   ├── globals.css           # 全局样式 (Tailwind)
-│   │   ├── manifest.ts           # PWA manifest
-│   │   ├── proxy.ts              # 登录保护（Next.js 16 的 proxy，原 middleware）
+│   │   ├── manifest.ts          # PWA manifest
 │   │   ├── login/                # 登录页
 │   │   ├── register/             # 注册页
-│   │   ├── notebooks/            # 错题本列表 + 详情 [id]/
+│   │   ├── notebooks/            # 错题本列表 + 详情 [id]/（含 shares 共享成员管理）
 │   │   ├── error-items/[id]/     # 单道错题详情
+│   │   ├── exams/                # 试卷列表 + 详情 [id]/ 与打印预览
+│   │   ├── banks/                # 全站共享真题库浏览与导入
+│   │   ├── review/               # 顺序复习
 │   │   ├── tags/page.tsx         # 知识点标签管理
 │   │   ├── stats/page.tsx        # 数据统计看板
 │   │   ├── practice/             # 智能练习
+│   │   ├── import-tasks/         # 识别任务队列
+│   │   ├── import-batches/       # 多题分题批次
+│   │   ├── admin/                # 管理员用户与用量管理
 │   │   ├── print-preview/        # 导出打印预览
 │   │   └── api/                  # API 路由
 │   │       ├── analyze/route.ts          # POST 图片分析
@@ -46,14 +51,19 @@ wrongNotebook/
 │   │       ├── notebooks/                # 错题本 CRUD
 │   │       ├── ai/models/                # AI 模型列表
 │   │       ├── ai/test/                  # AI 连通性测试
-│   │       ├── practice/                 # 生成练习题
+│   │       ├── practice/                 # 生成练习题与作答记录
 │   │       ├── reanswer/                 # 重新解题
+│   │       ├── exams/                    # 组卷、录入结果、作答照片与 AI 批改
+│   │       ├── question-banks/           # 全站真题库
+│   │       ├── review/                   # 顺序复习
+│   │       ├── import/                   # 识别任务、分题批次与 Openclaw 批量导入
 │   │       ├── settings/                 # 应用配置读写
 │   │       ├── stats/                    # 统计数据
 │   │       ├── tags/                     # 标签管理
-│   │       ├── analytics/               # 分析数据
+│   │       ├── analytics/                # 分析数据
 │   │       ├── admin/                    # 管理员用户管理
 │   │       ├── auth/                     # NextAuth 配置
+│   │       ├── mcp/                      # MCP Streamable HTTP 服务
 │   │       ├── user/                     # 用户信息
 │   │       ├── register/                 # 注册接口
 │   │       └── logs/                     # 日志查看
@@ -65,7 +75,8 @@ wrongNotebook/
 │   │   ├── upload-zone.tsx       # 图片上传拖拽区
 │   │   ├── image-cropper.tsx     # 图片裁剪
 │   │   ├── correction-editor.tsx # AI 结果编辑/确认
-│   │   ├── error-list.tsx        # 错题列表
+│   │   ├── exam/                # 试卷详情、组卷、打印定位与作答照片
+│   │   ├── error-list/          # 错题列表、筛选视图与移动端筛选抽屉
 │   │   ├── notebook-card.tsx     # 错题本卡片
 │   │   ├── notebook-selector.tsx # 错题本选择器
 │   │   ├── markdown-renderer.tsx # Markdown/LaTeX 渲染
@@ -87,7 +98,7 @@ wrongNotebook/
 │   │   │   ├── index.ts          # 工厂函数 (getAIService)
 │   │   │   ├── types.ts          # AIService 接口定义
 │   │   │   ├── schema.ts         # Zod 校验 (ParsedQuestionSchema)
-│   │   │   ├── base-provider.ts  # 提供商公共基类（14 个业务方法）
+│   │   │   ├── base-provider.ts  # 提供商公共基类（识别、讲解、判题、试卷批改、配图等业务方法）
 │   │   │   ├── prompts/          # 提示词模板（按任务拆分）
 │   │   │   ├── gemini-provider.ts # Google Gemini Provider
 │   │   │   ├── openai-provider.ts # OpenAI Chat Completions
@@ -104,7 +115,11 @@ wrongNotebook/
 │   │   │   ├── tag-recognition.ts # 标签识别
 │   │   │   └── seed/             # 标签种子导入
 │   │   ├── constants/            # 常量 (pagination.ts)
-│   │   ├── config.ts             # 应用配置 (app-config.json 读写 + env fallback)
+│   │   ├── exam/                # 组卷、试卷分值、作答照片配准与 AI 批改
+│   │   ├── review/              # 顺序复习与到期题目
+│   │   ├── import/              # 识别任务、分题批次与草稿保存
+│   │   ├── backup/              # 备份格式、导出与导入
+│   │   ├── config/              # 应用配置 (app-config.json 读写 + env fallback)
 │   │   ├── logger.ts             # 服务端结构化日志 (自定义, 支持 pretty/JSON)
 │   │   ├── frontend-logger.ts    # 前端日志
 │   │   ├── api-client.ts         # 前端 API 请求封装
@@ -118,8 +133,8 @@ wrongNotebook/
 │   │   ├── image-utils.ts        # 图片压缩/处理
 │   │   ├── grade-calculator.ts   # 年级计算器
 │   │   ├── scheduler.ts          # 复习计划调度
-│   │   ├── global-proxy.ts       # 全局代理配置
-│   │   └── instrumentation.ts    # Next.js instrumentation
+│   │   └── global-proxy.ts       # 全局代理配置
+│   ├── instrumentation.ts        # Next.js instrumentation
 │   ├── contexts/                 # React Context
 │   │   └── LanguageContext.tsx    # 语言上下文 (zh/en)
 │   ├── types/                    # TypeScript 类型定义
@@ -129,7 +144,7 @@ wrongNotebook/
 │   │   ├── unit/                 # 单元测试
 │   │   ├── integration/          # 集成测试
 │   │   └── setup.ts              # 测试环境配置
-│   └── proxy.ts                  # 登录保护（原 middleware）
+│   └── proxy.ts                  # 登录保护（Next.js 16 的 proxy，原 middleware）
 ├── prisma/                       # 数据库
 │   ├── schema.prisma             # 完整数据模型
 │   ├── seed.ts                   # 种子数据 (管理员 + 标签)
@@ -145,10 +160,14 @@ wrongNotebook/
 │   ├── MARKDOWN_GUIDE.md         # Markdown 指南
 │   ├── operational_flow.md       # 运维流程
 │   ├── release-guide.md          # 发布指南
+│   ├── INSTALL_PACKAGES.md       # 安装包与桌面/移动端说明
+│   ├── FORK_EXTENSION_POINTS.md  # fork 扩展点
+│   ├── wiki/                     # 中英文用户文档（含 en/）
 │   └── setup-wsl-network.md      # WSL 网络配置
+├── packaging/                     # 桌面（Electron）、npm、fnOS、NAS 与 Android 安装包
+├── e2e/                          # Playwright E2E 测试
 ├── public/                       # 静态资源
 ├── scripts/                      # 工具脚本 (reset-password.js)
-├── e2e/                          # Playwright E2E 测试
 ├── docker-compose.yml / .https.yml
 ├── Dockerfile / docker-entrypoint.sh
 ├── next.config.ts                # standalone output, serverExternalPackages
@@ -165,20 +184,34 @@ wrongNotebook/
 
 ## 数据库模型 (Prisma)
 
-```
-User (id, email, password, name, role, isActive, educationStage, enrollmentYear)
-  ├── Subject (id, name, userId)              ← 错题本
-  ├── ErrorItem (id, userId, subjectId,       ← 核心错题实体
-  │     originalImageUrl, ocrText, questionText,
-  │     answerText, analysis, knowledgePoints,
-  │     source, errorType, userNotes, masteryLevel,
-  │     gradeSemester, paperLevel)
-  │     └── KnowledgeTag[] (多对多)
-  │     └── ReviewSchedule[] (复习计划)
-  ├── PracticeRecord (id, userId, subject, difficulty, isCorrect)
-  └── KnowledgeTag (id, name, subject, parentId, order, code, isSystem, userId)
-       └── 无限层级树 (邻接表) + 系统/自定义标签
-```
+共 24 个模型（`prisma/schema.prisma`）：
+
+| 模型 | 说明 |
+|------|------|
+| `User` | 账号、角色、学段年级、偏好设置与流水号游标 |
+| `QuestionBank` | 全站共享真题库的元信息（学段、学科、来源、许可） |
+| `BankQuestion` | 真题库中的单题快照，知识点按名称 JSON 保存 |
+| `KnowledgeTag` | 系统与自定义知识点，邻接表无限层级，按标签体系归属 |
+| `Subject` | 错题本（学段、学科、标签体系），支持共享 |
+| `NotebookShare` | 错题本成员共享关系（邀请人、成员与角色） |
+| `CustomQuestionType` | 用户自定义题型（key、名称、AI 说明、启用状态） |
+| `PaperGroup` | 卷别（A/B 卷、单元测试、期中期末等） |
+| `ErrorItem` | 核心错题：原图、识别文字、答案解析、配图、小问、掌握概率等 |
+| `ReviewSchedule` | 艾宾浩斯复习计划与完成结果 |
+| `PracticeRecord` | 举一反三、手动、试卷、重复导入的作答记录（含逐问结果与得分） |
+| `PracticeQuestion` | 一次生成的智能练习题目，作答记录引用该题 |
+| `ExamPaper` | 随机错题试卷（模式、难度、范围、分组与录入时间） |
+| `ExamQuestion` | 试卷题目快照、分值、配图、打印区域与二维码定位 |
+| `ExamAnswerSheet` | 拍照批改的整页作答照片（页号、图像、二维码锚点） |
+| `ExamAnswerCrop` | 按题切出的作答区域（二维码配准或人工框选） |
+| `AiUsage` | 用户发起的 AI 调用明细，用于每日额度与用量统计 |
+| `AiDailyUsage` | 按应用时区记录的当天已预占 AI 次数（原子递增） |
+| `AiCompletion` | 每次 AI 补全的 token 用量与状态（含后台掌握评估） |
+| `ExternalAccount` | 扩展外部账号映射（由 fork 扩展定义 provider 与凭据） |
+| `ImportTask` | 图片/文字识别任务（幂等键、状态、草稿与失败原因） |
+| `ImportBatch` | 多题分题批次（来源、分题方式、状态与草稿） |
+| `TelemetryEvent` | 匿名遥测事件（布尔/枚举负载，待外发标记） |
+| `TelemetryError` | 匿名错误指纹与堆栈，用于错误看板与外发 |
 
 ---
 
@@ -257,7 +290,7 @@ User (id, email, password, name, role, isActive, educationStage, enrollmentYear)
 
 ## 已知优化方向
 
-- [ ] `config.ts` 使用同步 `fs.readFileSync/writeFileSync`，可能阻塞事件循环
+- [ ] `src/lib/config/` 使用同步 `fs.readFileSync/writeFileSync`，可能阻塞事件循环
 - [ ] 自定义 Logger 无缓冲/轮转，生产环境大规模日志有性能风险
 - [ ] `app-config.json` 明文存储 API Key
 - [ ] 首页 `page.tsx` (~422行) 逻辑较重，可拆分
