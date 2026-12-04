@@ -64,7 +64,7 @@ When saving direct entries or reviewed questions fails, the page keeps the speci
 
 ![Photo upload, manual input, direct entry, clipboard paste and screenshot on the home page](doc/screenshots/en/upload.png)
 
-General settings cover review before importing (on by default, check the result before saving), the grade rule for new questions (fixed grade or AI recognition), SVG animated explanations, GeoGebra demos, the duplicate similarity threshold and the mastered threshold. Paper groups (A / B / Other) can be renamed, extended (for example unit test, midterm, final), disabled or deleted.
+General settings cover review before importing (on by default, check the result before saving), the grade rule for new questions (fixed grade or AI recognition), SVG animated explanations, GeoGebra demos, the duplicate similarity threshold, the mastered threshold, and whether answers and analysis start collapsed for students (on by default; students expand manually, while admin views always show them). Paper groups (A / B / Other) can be renamed, extended (for example unit test, midterm, final), disabled or deleted.
 
 ![Review before import, animated explanations, GeoGebra and duplicate threshold in General settings](doc/screenshots/en/preferences.png)
 
