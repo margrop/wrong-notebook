@@ -223,7 +223,7 @@ export function SettingsDialog() {
                     <TabsContent value="danger" className="space-y-4 py-4">
                         <div className="space-y-3">
                             <DangerZoneSettings isAdmin={isAdmin} />
-                            <DeleteAccountSettings isAdmin={isAdmin} />
+                            <DeleteAccountSettings isAdmin={isAdmin} email={userEmail} />
                         </div>
                     </TabsContent>
 

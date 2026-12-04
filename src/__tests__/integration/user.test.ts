@@ -882,7 +882,7 @@ describe('/api/user', () => {
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, role: 'admin', password: 'hashed_secret1' });
             mocks.mockPrismaUser.delete.mockResolvedValue({ id: 'user-1' });
 
-            const response = await DELETE(deleteRequest({ password: 'secret1' }));
+            const response = await DELETE(deleteRequest({ password: 'secret1', confirmEmail: 'test@example.com' }));
 
             expect(response.status).toBe(200);
             expect(await response.json()).toEqual({ success: true });
@@ -894,16 +894,37 @@ describe('/api/user', () => {
         it('学生账号不能自助注销', async () => {
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, password: 'hashed_secret1' });
 
-            const response = await DELETE(deleteRequest({ password: 'secret1' }));
+            const response = await DELETE(deleteRequest({ password: 'secret1', confirmEmail: 'test@example.com' }));
 
             expect(response.status).toBe(403);
             expect(mocks.mockPrismaUser.delete).not.toHaveBeenCalled();
         });
 
+        it('二次确认账号不一致时返回 400，不校验密码也不删除账号', async () => {
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, role: 'admin', password: 'hashed_secret1' });
+
+            const response = await DELETE(deleteRequest({ password: 'secret1', confirmEmail: 'other@example.com' }));
+
+            expect(response.status).toBe(400);
+            expect((await response.json()).message).toBe('Account confirmation does not match');
+            expect(mocks.mockPrismaUser.delete).not.toHaveBeenCalled();
+            expect(mocks.notifyAiAccountUsersDeleted).not.toHaveBeenCalled();
+        });
+
+        it('二次确认可用用户名（大小写不敏感）', async () => {
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, role: 'admin', password: 'hashed_secret1' });
+            mocks.mockPrismaUser.delete.mockResolvedValue({ id: 'user-1' });
+
+            const response = await DELETE(deleteRequest({ password: 'secret1', confirmEmail: 'TEST USER' }));
+
+            expect(response.status).toBe(200);
+            expect(mocks.mockPrismaUser.delete).toHaveBeenCalledWith({ where: { id: 'user-1' } });
+        });
+
         it('管理员密码错误时返回 400，不删除账号', async () => {
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, role: 'admin', password: 'hashed_secret1' });
 
-            const response = await DELETE(deleteRequest({ password: 'wrong' }));
+            const response = await DELETE(deleteRequest({ password: 'wrong', confirmEmail: 'test@example.com' }));
 
             expect(response.status).toBe(400);
             expect((await response.json()).message).toBe('Incorrect password');
@@ -914,7 +935,7 @@ describe('/api/user', () => {
         it('管理员未提供密码时返回校验错误', async () => {
             mocks.mockPrismaUser.findUnique.mockResolvedValue({ ...defaultDbUser, role: 'admin', password: 'hashed_secret1' });
 
-            const response = await DELETE(deleteRequest({}));
+            const response = await DELETE(deleteRequest({ confirmEmail: 'test@example.com' }));
 
             expect(response.status).toBe(400);
             expect(mocks.mockPrismaUser.delete).not.toHaveBeenCalled();
@@ -928,7 +949,7 @@ describe('/api/user', () => {
             });
             mocks.cookieValue = 'child-1';
 
-            const response = await DELETE(deleteRequest({ password: 'childsecret' }));
+            const response = await DELETE(deleteRequest({ password: 'childsecret', confirmEmail: 'child@example.com' }));
 
             expect(response.status).toBe(403);
             expect(mocks.mockPrismaUser.delete).not.toHaveBeenCalled();
