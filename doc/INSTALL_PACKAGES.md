@@ -90,7 +90,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 | 服务端 | 内置，在手机上运行 | 需先用 Docker 或其他安装包部署 |
 | 数据 | 保存在本机，卸载 App 时删除 | 保存在服务器 |
 | 安装包大小 | 约 75MB | 约 2MB |
-| 系统要求 | Android 8.0 及以上，64 位 ARM（arm64-v8a） | Android 7.0 及以上 |
+| 系统要求 | Android 8.0 及以上，64 位 ARM（arm64-v8a），已适配 Android 15+ 的 16KB 内存页设备 | Android 7.0 及以上 |
 | 系统 WebView | Android System WebView 111 及以上，过旧时页面顶部提示升级 | 同左 |
 | 包名 | `com.margrop.wrongnotebook.standalone` | `com.margrop.wrongnotebook` |
 
@@ -152,7 +152,7 @@ PDF 导入的浏览器端解析需要 pdfjs-dist 的 CMap 与标准字体数据�
 安卓 APK 构建需要 JDK 17、Android SDK（`ANDROID_HOME`，compileSdk 35、build-tools 35.0.0）和 Gradle 8.11（PATH 中的 `gradle`，或用环境变量 `GRADLE` 指定）。客户端版不依赖 `bundle`；单机版还需要：
 
 - `dist/bundle`：与其他安装包相同的服务端。
-- 安卓 Prisma 引擎：Prisma 不提供安卓版本，`build-android-prisma-engines.sh` 按项目安装的 Prisma 版本下载对应提交的 prisma-engines 源码，用 Android NDK（`ANDROID_NDK_HOME`）和 rustup 交叉编译查询引擎与迁移引擎，约需 15–30 分钟。输出目录默认 `dist/android-prisma-engines`，可用 `ANDROID_PRISMA_ENGINES_DIR` 指定。
+- 安卓 Prisma 引擎：Prisma 不提供安卓版本，`build-android-prisma-engines.sh` 按项目安装的 Prisma 版本下载对应提交的 prisma-engines 源码，用 Android NDK（`ANDROID_NDK_HOME`）和 rustup 交叉编译查询引擎与迁移引擎，约需 15–30 分钟。编译按单机版 `minSdk 26` 使用 api 26 工具链，并传入 `-Wl,-z,max-page-size=16384` 让 ELF LOAD 段满足 Android 15+ 的 16KB 页要求；`scripts/package/android-runtime.mjs` 组装运行时时会解析 ELF 并校验所有内置 `.so` 的 LOAD 段对齐，不满足时构建失败。输出目录默认 `dist/android-prisma-engines`，可用 `ANDROID_PRISMA_ENGINES_DIR` 指定。
 - `patchelf`（可用 `PATCHELF` 指定路径）和 `zip`。
 
 单机版内置的 Node.js 取自 [Termux](https://termux.dev) 软件源的 `nodejs`（当前 26.x，依赖 libicu 79；`nodejs-lts` 24.22 仍依赖 libicu 78，与软件源已更新的 libicu 79.1 不兼容）及其依赖库（构建时按软件源索引校验 SHA256，可用 `TERMUX_MIRROR` 指定镜像）。安卓只允许执行 `nativeLibraryDir` 中的程序，因此 Node.js、依赖库和引擎都以 `lib*.so` 的形式放进 `jniLibs/arm64-v8a`，由 `scripts/package/android-runtime.mjs` 改名并用 patchelf 改写依赖；服务端打包为 `assets/server.zip`，首次启动时解压。各组件的许可证随 APK 放在 `assets/licenses/`。网页端按需加载的 HEIC/HEIF 转换组件（heic-to 及其包含的 libheif、libde265）的第三方说明与许可证位于 `public/third-party-licenses/heic-to/`，随服务端 `public/` 目录进入 Docker 镜像、npm 包、桌面版、飞牛OS 安装包和单机版的 `server.zip`。

@@ -107,7 +107,8 @@ final class LocalServer {
             if (!isAlive(process)) {
                 throw new IOException("Server exited (" + process.exitValue() + ")\n" + tail(log));
             }
-            if (healthyVersion() != null) return;
+            // 升级重启时旧进程可能仍在响应；只认当前目标版本的 /api/health
+            if (version.equals(healthyVersion())) return;
             try {
                 Thread.sleep(300);
             } catch (InterruptedException e) {

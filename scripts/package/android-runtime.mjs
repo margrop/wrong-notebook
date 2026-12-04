@@ -113,6 +113,28 @@ export function androidLibraryName(soname) {
     return `${m[1]}${m[2].replace(/\./g, '_')}.so`;
 }
 
+/**
+ * 读取 ELF64 小端文件中 PT_LOAD 段的 p_align，用于校验 Android 15+ 的 16KB 页对齐。
+ * 仅支持 arm64 的 ELF64；返回各 LOAD 段的对齐值。
+ */
+export function loadSegmentAlignments(buffer) {
+    if (buffer.length < 64 || buffer[0] !== 0x7f || buffer[1] !== 0x45 || buffer[2] !== 0x4c || buffer[3] !== 0x46) {
+        throw new Error('不是有效的 ELF 文件');
+    }
+    if (buffer[4] !== 2 || buffer[5] !== 1) throw new Error('仅支持 ELF64 小端文件');
+    const phoff = Number(buffer.readBigUInt64LE(32));
+    const phentsize = buffer.readUInt16LE(54);
+    const phnum = buffer.readUInt16LE(56);
+    if (phentsize < 56) throw new Error(`程序头尺寸异常：${phentsize}`);
+    const alignments = [];
+    for (let i = 0; i < phnum; i++) {
+        const offset = phoff + i * phentsize;
+        if (offset + 56 > buffer.length) throw new Error('程序头超出文件范围');
+        if (buffer.readUInt32LE(offset) === 1) alignments.push(Number(buffer.readBigUInt64LE(offset + 48)));
+    }
+    return alignments;
+}
+
 /** 解析 deb（ar 归档），返回其中 data.tar.* 的文件名和内容 */
 export function extractDebData(buffer) {
     if (buffer.subarray(0, 8).toString('latin1') !== '!<arch>\n') throw new Error('不是有效的 deb 文件');
@@ -235,6 +257,20 @@ export async function buildAndroidRuntime({ bundleDir, enginesDir, outDir, workD
     for (const [name, file] of libraries) installElf(file, path.join(jniDir, renames.get(name)), renames, renames.get(name));
     fs.copyFileSync(path.join(enginesDir, 'libquery_engine.so'), path.join(jniDir, 'libquery_engine.so'));
     fs.copyFileSync(path.join(enginesDir, 'schema-engine'), path.join(jniDir, 'libschema_engine.so'));
+
+    // Android 15+ 的 16KB 页设备要求所有 LOAD 段 p_align ≥ 0x4000；
+    // Prisma 引擎由本脚本的链接参数保证，Termux 依赖库也一并校验
+    const MIN_LOAD_ALIGN = 16384;
+    for (const name of fs.readdirSync(jniDir)) {
+        if (!name.endsWith('.so')) continue;
+        const alignments = loadSegmentAlignments(fs.readFileSync(path.join(jniDir, name)));
+        const smallest = Math.min(...alignments);
+        if (!alignments.length || smallest < MIN_LOAD_ALIGN) {
+            throw new Error(`${name} 的 ELF LOAD 段对齐 ${`0x${smallest.toString(16)}`} 小于 16KB，`
+                + 'Android 15+ 的 16KB 页设备无法加载');
+        }
+    }
+    log('jniLibs 中的 ELF LOAD 段均满足 16KB（0x4000）对齐');
 
     for (const pkg of Object.keys(versions)) {
         const docDir = path.join(prefix, 'share', 'doc', pkg);
