@@ -7,7 +7,7 @@ import { BaseAIProvider } from './base-provider';
 import type { CompletionRequest } from './base-provider';
 import { compactUsage, readRequestId } from './completion';
 import type { CompletionResult } from './completion';
-import { AI_IMAGE_NOT_SUPPORTED, isImageUnsupportedError } from './question-split';
+import { AI_IMAGE_NOT_SUPPORTED, isImageUnsupportedError } from './error-classification';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import type { ThinkingLevel } from './thinking-level';
 import type { ResolvedVendorConfig } from './vendor-presets';
