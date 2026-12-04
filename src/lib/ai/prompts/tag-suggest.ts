@@ -2,7 +2,7 @@
  * 知识点重新标注提示词模板与生成函数
  */
 
-import { gradeSemesterToDisplayName } from './shared';
+import { gradeSemesterToDisplayName, promptDataReference } from './shared';
 import { DIFFICULTY_STARS_RULES, QUESTION_TYPE_RULES, replaceVariables } from './shared';
 import type { CustomQuestionTypeInfo } from '../../question/custom-question-type';
 import { buildQuestionTypeRules } from '../../question/custom-question-type';
@@ -77,15 +77,16 @@ export function generateTagSuggestPrompt(input: {
   gradeSemester?: string | null;
   allowCustom?: boolean;
   customQuestionTypes?: readonly CustomQuestionTypeInfo[];
-  /** 多小问题目：逐问选择知识点，整题 tags 仍是汇总 */
-  subQuestions?: readonly { index: number; stem: string; answer: string }[];
+  /** 多小问题目的小问数量；题干与答案作为材料只保留在 user JSON 的 data.subQuestions 中 */
+  subQuestionCount?: number;
 }): string {
   const allowCustom = input.allowCustom === true;
   const allowedTags = input.allowedTags.map((tag) => `"${tag}"`).join('、');
-  const hasSubQuestions = (input.subQuestions?.length ?? 0) > 0;
+  const subQuestionCount = input.subQuestionCount ?? 0;
+  const hasSubQuestions = subQuestionCount > 0;
   const subQuestionsSection = hasSubQuestions
     ? `【小问】
-${(input.subQuestions ?? []).map((question) => `第 ${question.index} 小问：${question.stem}${question.answer ? `\n第 ${question.index} 小问答案：${question.answer}` : ''}`).join('\n\n')}
+本题含 ${subQuestionCount} 个小问，${promptDataReference('subQuestions')}（按 index 顺序），逐问选择知识点。
 
 【小问知识点要求】
 为每个小问分别选择知识点，输出 subTags；tags 是该小问的核心知识点，auxTags 是解题所需的辅助知识点（没有则输出空数组）。
