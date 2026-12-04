@@ -335,3 +335,59 @@ test('移动端大图查看器关闭按钮在安全区内、锁定滚动、Esc �
     expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
     expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
 });
+
+test('学生查看错题详情时答案与解析默认折叠，管理员视角展开', async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+
+    const studentEmail = `collapse-${Date.now()}@example.test`;
+    const created = await page.request.post('/api/register', {
+        data: { name: '折叠测试学生', email: studentEmail, password: 'student-pass-123' },
+    });
+    expect(created.ok()).toBeTruthy();
+
+    // 学生登录后先同意 AI 授权，避免首次进入详情页弹出授权窗口
+    await page.context().clearCookies();
+    const hydrated = page.waitForResponse((response) => response.url().endsWith('/api/register/status'));
+    await page.goto('/login');
+    await hydrated;
+    await page.getByLabel(/邮箱|Email/).fill(studentEmail);
+    await page.getByLabel(/^密码$|^Password$/).fill('student-pass-123');
+    await page.getByRole('button', { name: /登录|Login/ }).click();
+    // 学生登录后落在根路径，管理员才直达 /admin
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 15000 });
+    expect((await page.request.post('/api/user/ai-consent', { data: {} })).ok()).toBeTruthy();
+
+    const notebookRes = await page.request.post('/api/notebooks', {
+        data: { name: `折叠测试-${Date.now()}`, stage: 'junior_high', subjectKey: 'physics' },
+    });
+    expect(notebookRes.ok()).toBeTruthy();
+    const notebook = await notebookRes.json();
+    const itemRes = await page.request.post('/api/error-items', {
+        data: {
+            subjectId: notebook.id,
+            questionText: `折叠测试题目 ${Date.now() % 1000}`,
+            answerText: 's = vt',
+            analysis: '路程等于速度乘以时间。',
+            knowledgePoints: ['匀速直线运动'],
+        },
+    });
+    expect(itemRes.ok()).toBeTruthy();
+    const item = await itemRes.json();
+
+    await page.goto(`/error-items/${item.id}`);
+    await expect(page.getByRole('heading', { name: '错题详情' })).toBeVisible({ timeout: 15000 });
+
+    const answerCard = card(page, /参考答案|Reference Answer/);
+    const analysisCard = card(page, /^解析$|^Analysis$/);
+    await expect(answerCard).not.toContainText('s = vt');
+    await expect(analysisCard).not.toContainText('路程等于速度乘以时间。');
+
+    await answerCard.getByRole('button', { name: /展开|Expand/ }).first().click();
+    await expect(answerCard).toContainText('s = vt');
+    await analysisCard.getByRole('button', { name: /展开|Expand/ }).first().click();
+    await expect(analysisCard).toContainText('路程等于速度乘以时间。');
+
+    expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
+    expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
+});

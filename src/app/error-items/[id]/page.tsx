@@ -53,6 +53,8 @@ export default function ErrorDetailPage() {
     const [geogebraEnabled, setGeogebraEnabled] = useState(false);
     // SVG 动画讲解默认开启，用户可在设置中关闭
     const [svgAnimationEnabled, setSvgAnimationEnabled] = useState(true);
+    // 学生端答案与解析默认折叠；管理员视角始终展开
+    const [collapseAnswers, setCollapseAnswers] = useState(false);
     // 复习状态由举一反三记录和掌握概率决定，随掌握面板的数据更新
     const [masteryStatus, setMasteryStatus] = useState<MasteryStatus | null>(null);
     const [savingDifficulty, setSavingDifficulty] = useState(false);
@@ -86,11 +88,21 @@ export default function ErrorDetailPage() {
             })
             .catch(err => frontendLogger.error('[ErrorDetail]', 'Failed to fetch user info', { error: err }));
 
+        // 全局设置决定学生端答案/解析是否默认折叠；管理员视角始终展开
+        let cancelled = false;
+        apiClient.get<{ collapseAnswersForStudents?: boolean }>("/api/settings")
+            .then(settings => {
+                // 会话角色到达后 effect 会重跑，旧请求不能覆盖新的判断
+                if (!cancelled) setCollapseAnswers(session?.user?.role !== "admin" && settings.collapseAnswersForStudents !== false);
+            })
+            .catch(err => frontendLogger.warn('[ErrorDetail]', 'Failed to read answer collapse setting', { error: err }));
+
         if (params.id) {
             // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
             fetchItem(params.id as string);
         }
-    }, [params.id, fetchItem]);
+        return () => { cancelled = true; };
+    }, [params.id, fetchItem, session?.user?.role]);
 
     const updateItem = useCallback((fields: Partial<ErrorItemDetail>) => {
         if (fields.updatedAt !== undefined) {
@@ -223,6 +235,8 @@ export default function ErrorDetailPage() {
                             titleClassName="text-primary"
                             contentClassName="font-semibold"
                             readOnly={readOnly}
+                            collapsible={collapseAnswers}
+                            defaultCollapsed={collapseAnswers}
                             headerActions={<RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />}
                         >
                             {item.referenceImageUrl && (
@@ -243,6 +257,8 @@ export default function ErrorDetailPage() {
                             rows={12}
                             placeholder={t.detail.analysisPlaceholder}
                             readOnly={readOnly}
+                            collapsible={collapseAnswers}
+                            defaultCollapsed={collapseAnswers}
                             headerActions={<GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />}
                         >
                             {item.analysisFigureSvg && (

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
         aiProvider: 'gemini',
         allowRegistration: true,
         figureReview: false,
+        collapseAnswersForStudents: true,
         timeZone: 'Asia/Shanghai',
         openai: {
             instances: [{
@@ -88,8 +89,9 @@ describe('/api/settings', () => {
 
             expect(response.status).toBe(200);
             expect(data.aiProvider).toBe('gemini');
-            expect(Object.keys(data).filter((key) => !['aiProvider', 'timeouts', 'timeZone', 'questionNumbering'].includes(key))).toEqual([]);
+            expect(Object.keys(data).filter((key) => !['aiProvider', 'timeouts', 'timeZone', 'questionNumbering', 'collapseAnswersForStudents'].includes(key))).toEqual([]);
             expect(data.timeZone).toBe('Asia/Shanghai');
+            expect(data.collapseAnswersForStudents).toBe(true);
             expect(data.figureReview).toBeUndefined();
             expect(JSON.stringify(data)).not.toContain('sk-test-key');
             expect(JSON.stringify(data)).not.toContain('AIza-test-key');
@@ -184,6 +186,24 @@ describe('/api/settings', () => {
             const data = await response.json();
             expect(response.status).toBe(200);
             expect(data.figureReview).toBe(true);
+        });
+
+        it('管理员可关闭学生端答案折叠并读回', async () => {
+            const saved = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify({ collapseAnswersForStudents: false }) }));
+            expect(saved.status).toBe(200);
+            expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith({ collapseAnswersForStudents: false });
+
+            mocks.mockGetAppConfig.mockReturnValueOnce({ ...mocks.mockGetAppConfig(), collapseAnswersForStudents: false });
+            const response = await GET();
+            const data = await response.json();
+            expect(response.status).toBe(200);
+            expect(data.collapseAnswersForStudents).toBe(false);
+        });
+
+        it.each(['true', 1, null, 'yes'])('拒绝非布尔值的学生端答案折叠设置 %s 且不写配置', async (collapseAnswersForStudents) => {
+            const response = await POST(new Request('http://localhost/api/settings', { method: 'POST', body: JSON.stringify({ collapseAnswersForStudents }) }));
+            expect(response.status).toBe(400);
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
         });
 
         it.each(['true', 1, null, 'yes'])('拒绝非布尔值的配图比对校正 %s 且不写配置', async (figureReview) => {

@@ -1057,6 +1057,8 @@ export const zh = {
                 },
                 figureReviewLabel: "AI 配图比对校正",
                 figureReviewDesc: "重绘配图后把原图与重绘结果并排交给 AI 比对，修正箭头方向、连线和标注等差异。每张配图多一次 AI 调用，耗时更长，默认关闭。",
+                collapseAnswersLabel: "学生端默认折叠答案与解析",
+                collapseAnswersDesc: "学生查看错题详情与试卷时，答案和解析默认收起，需要手动展开核对，避免直接看到解析；管理员视角始终展开。",
                 invalidTimeZone: "请输入有效的 IANA 时区，例如 Asia/Shanghai。",
                 timeoutLabel: "AI 分析超时时间 (秒)",
                 timeoutDesc: "如果 AI 分析频繁超时，请增加此值。",

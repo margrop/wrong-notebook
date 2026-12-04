@@ -64,6 +64,7 @@ const SETTINGS_FIELDS = new Set<string>([
     'timeZone',
     'questionNumbering',
     'figureReview',
+    'collapseAnswersForStudents',
     'setupCompletedAt',
     'openai',
     'gemini',
@@ -88,7 +89,13 @@ export const GET = withUser(async (_req: Request, { session }: AuthenticatedCont
     // 协议与遥测设置由专用接口读写，不随通用设置返回，避免保存时用旧值覆盖
     const { eula, telemetry, ...config } = getAppConfig();
     if (session.user.role !== 'admin') {
-        return NextResponse.json({ aiProvider: config.aiProvider, timeouts: config.timeouts, timeZone: config.timeZone, questionNumbering: config.questionNumbering });
+        return NextResponse.json({
+            aiProvider: config.aiProvider,
+            timeouts: config.timeouts,
+            timeZone: config.timeZone,
+            questionNumbering: config.questionNumbering,
+            collapseAnswersForStudents: config.collapseAnswersForStudents !== false,
+        });
     }
     return NextResponse.json(config);
 });
@@ -123,6 +130,9 @@ async function handlePost(req: Request) {
         }
         if (body.figureReview !== undefined && typeof body.figureReview !== 'boolean') {
             return badRequest('INVALID_FIGURE_REVIEW');
+        }
+        if (body.collapseAnswersForStudents !== undefined && typeof body.collapseAnswersForStudents !== 'boolean') {
+            return badRequest('INVALID_COLLAPSE_ANSWERS_FOR_STUDENTS');
         }
         if (body.aiDailyLimit !== undefined && !(Number.isInteger(body.aiDailyLimit) && body.aiDailyLimit >= 0)) {
             return badRequest('INVALID_AI_DAILY_LIMIT');
