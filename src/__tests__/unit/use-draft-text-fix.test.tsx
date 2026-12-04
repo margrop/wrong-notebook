@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * useDraftTextFix：刷新页面后的等待与结果恢复
  * - 页面刚加载（任务状态尚未取回、running 为 null）时不提示「其他页面完成」，也不清除记录的 requestId

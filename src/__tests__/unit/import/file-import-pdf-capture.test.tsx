@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * useFileImport 文字版 PDF 题目原图截图分支测试：
  * - 解析结果含 pdfRegions/pdfHasGraphics 时摘要页显示「题目原图」选项；

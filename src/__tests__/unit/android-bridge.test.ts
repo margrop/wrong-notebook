@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 安卓 App 的 bridge.js：导出文件分块交给原生写入临时文件，并等待原生保存结果，
  * 避免整份文件转成 data URL 一次性跨 JS 桥造成内存峰值或 App 被系统回收。

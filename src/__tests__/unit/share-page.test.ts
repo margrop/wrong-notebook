@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shareCurrentPage } from "@/lib/share-page";
 import { toast } from "@/lib/feedback";

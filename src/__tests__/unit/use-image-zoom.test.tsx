@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 图片缩放：按钮、滚轮、双指捏合与还原
  */

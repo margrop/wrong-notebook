@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 错题本详情删除入口按角色收敛：学生不显示，管理员保留
  */

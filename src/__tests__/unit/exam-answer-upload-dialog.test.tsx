@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * ExamAnswerUploadDialog：试卷作答照片上传与人工框选
  * 验证 1-based 题号、连续无二维码照片分配递增页号、切换题目重置框选区域、单页失败容错汇总。

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SVG 动画讲解组件：按界面语言生成、删除和提示动画
  */

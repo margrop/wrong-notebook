@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 自研 WMF 渲染器（src/lib/import/file-parsers/docx/wmf/）的单元测试。
  * 用代码构造 WMF 字节（placeable 头 + 记录列表），验证：

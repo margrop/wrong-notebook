@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * ActivityHeatmap：学习日历热力图
  * 验证月份标签、星期标签、日期方格渲染，以及横向滚动容器默认滚到最右侧

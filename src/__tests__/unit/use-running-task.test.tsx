@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * useRunningTask：查询当前用户在指定 target 上正在运行的后台任务；
  * 与「后台任务」按钮共用同一份轮询结果；target 为 null 时不发起请求

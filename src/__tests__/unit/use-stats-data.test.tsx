@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * useStatsData：统计中心通用数据请求 hook
  * 验证加载中、成功、失败、重试、组件卸载后的取消行为

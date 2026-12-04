@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * 管理员用户列表的今日 AI 用量：调用次数与按语言简写的 token 数
  */

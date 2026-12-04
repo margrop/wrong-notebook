@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * OMML 转 LaTeX 单元测试。
  * 用手写最小 OMML 片段经 DOMParser 解析后喂给 ommlToLatex。

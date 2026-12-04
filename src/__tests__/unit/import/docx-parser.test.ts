@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * docx 题库解析器单元测试。
  * 用 fflate 的 zipSync 动态构造最小 docx 作为夹具（见 src/__tests__/helpers/docx-fixture.ts）。

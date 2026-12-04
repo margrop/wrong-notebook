@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { measureExamPrintRegions } from "@/lib/hooks/use-exam-print-regions";
 
