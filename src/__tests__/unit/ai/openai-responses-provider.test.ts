@@ -12,7 +12,10 @@ const mocks = vi.hoisted(() => ({
     userFindUnique: vi.fn(),
     record: vi.fn().mockResolvedValue(undefined),
     fetch: vi.fn<typeof fetch>(),
+    dnsLookup: vi.fn(),
 }));
+
+vi.mock('node:dns/promises', () => ({ lookup: mocks.dnsLookup }));
 
 vi.mock('next-auth', () => ({ getServerSession: mocks.getServerSession }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
@@ -60,6 +63,7 @@ describe('OpenAI Responses API', () => {
         mocks.getAppConfig.mockReturnValue({ aiProvider: 'openai-responses', 'openai-responses': { apiKey: 'test-key' } });
         mocks.getServerSession.mockResolvedValue({ user: { id: 'admin-1', email: 'admin@localhost', role: 'admin' } });
         mocks.userFindUnique.mockResolvedValue({ id: 'admin-1', role: 'admin' });
+        mocks.dnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
     });
     afterEach(() => vi.unstubAllGlobals());
 

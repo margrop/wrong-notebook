@@ -3,16 +3,23 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLOUD_TTS_DEFAULTS, CLOUD_TTS_DOCS, CLOUD_TTS_FREE_TRIAL, TTS_MODES, defaultTtsEndpoint, getTtsChannelConfig } from '@/lib/tts/constants';
-import { TtsError, resolveTtsSettings, splitJsonObjects, synthesizeWithProvider } from '@/lib/tts/providers';
+import { MAX_QWEN_AUDIO_BYTES, TtsError, resolveTtsSettings, splitJsonObjects, synthesizeWithProvider } from '@/lib/tts/providers';
 import { encodeWav } from '@/lib/tts/wav';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
+const mockDnsLookup = vi.hoisted(() => vi.fn());
+vi.mock('node:dns/promises', () => ({ lookup: mockDnsLookup }));
+
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const requestBody = (call = 0) => JSON.parse(fetchMock.mock.calls[call][1].body as string);
 
-beforeEach(() => fetchMock.mockReset());
+beforeEach(() => {
+    fetchMock.mockReset();
+    mockDnsLookup.mockReset();
+    mockDnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+});
 
 describe('语音设置', () => {
     it('火山引擎豆包语音附免费试用说明链接', () => {
@@ -120,6 +127,56 @@ describe('千问语音合成', () => {
         const audio = await synthesizeWithProvider('你好', 'zh', settings);
         expect(audio.samples.length).toBe(2);
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('拒绝非 http/https、内网与元数据的音频地址，不再发起下载', async () => {
+        for (const [url, reason] of [
+            ['ftp://oss.example.com/a.wav', /http or https/i],
+            ['http://10.0.0.1/a.wav', /private address/i],
+            ['http://127.0.0.1/a.wav', /loopback address/i],
+            ['http://169.254.169.254/a.wav', /metadata address/i],
+        ] as const) {
+            fetchMock.mockReset();
+            fetchMock.mockResolvedValueOnce(json({ output: { audio: { url } } }));
+            await expect(synthesizeWithProvider('你好', 'zh', settings)).rejects.toMatchObject({
+                code: 'TTS_PROVIDER_ERROR',
+                message: expect.stringMatching(reason),
+            });
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+        }
+    });
+
+    it('DNS 解析到内网地址时拒绝下载', async () => {
+        mockDnsLookup.mockResolvedValue([{ address: '10.0.0.1', family: 4 }]);
+        fetchMock.mockResolvedValueOnce(json({ output: { audio: { url: 'https://oss.example.com/a.wav' } } }));
+
+        await expect(synthesizeWithProvider('你好', 'zh', settings)).rejects.toMatchObject({
+            code: 'TTS_PROVIDER_ERROR',
+            message: expect.stringMatching(/private address/i),
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('音频响应超过上限时报错，并禁止跨主机重定向', async () => {
+        fetchMock
+            .mockResolvedValueOnce(json({ output: { audio: { url: 'https://oss.example.com/a.wav' } } }))
+            .mockResolvedValueOnce(new Response(new Uint8Array(wav), {
+                headers: { 'Content-Type': 'audio/wav', 'Content-Length': String(MAX_QWEN_AUDIO_BYTES + 1) },
+            }));
+
+        await expect(synthesizeWithProvider('你好', 'zh', settings)).rejects.toThrow(/RESPONSE_TOO_LARGE/);
+        expect(fetchMock.mock.calls[1][1]).toMatchObject({ redirect: 'error' });
+    });
+
+    it('与配置端点同源的私有地址按信任地址下载', async () => {
+        const privateSettings = resolveTtsSettings('qwen', { endpoint: 'https://10.0.0.5/tts' }, { apiKey: 'k' });
+        fetchMock
+            .mockResolvedValueOnce(json({ output: { audio: { url: 'https://10.0.0.5/a.wav' } } }))
+            .mockResolvedValueOnce(new Response(new Uint8Array(wav)));
+
+        const audio = await synthesizeWithProvider('你好', 'zh', privateSettings);
+        expect(audio.samples.length).toBe(2);
+        expect(mockDnsLookup).not.toHaveBeenCalled();
     });
 
     it('错误响应带上服务商的错误信息', async () => {
