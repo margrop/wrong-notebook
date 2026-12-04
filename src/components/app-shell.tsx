@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,8 +10,10 @@ import { AdminViewAsBanner } from "@/components/admin/admin-view-as-banner";
 import { EulaUpgradeDialog } from "@/components/eula/eula-upgrade-dialog";
 import { ImportTasksIndicator } from "@/components/import-tasks/import-tasks-indicator";
 import { SettingsDialog } from "@/components/settings-dialog";
+import { ShareFallbackDialog } from "@/components/share-fallback-dialog";
 import { TelemetryNoticeBanner } from "@/components/telemetry-notice-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { WeChatShareGuide } from "@/components/wechat-share-guide";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMobileNav } from "@/contexts/MobileNavContext";
@@ -19,6 +22,7 @@ import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
 import { shareCurrentPage } from "@/lib/share-page";
+import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/share-page";
 import { cn } from "@/lib/utils";
 
 /** 全局导航外壳：桌面端顶部导航栏，移动端顶部标题栏 + 底部标签栏 */
@@ -26,6 +30,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() || "/";
     const { t } = useLanguage();
     const { fourth } = useMobileNav();
+    const [weChatGuide, setWeChatGuide] = useState<WeChatShareGuidePayload | null>(null);
+    const [manualShare, setManualShare] = useState<ManualCopySharePayload | null>(null);
     const mobileNavItems = getMobileNavItems(fourth);
     const { data: session, status } = useSession();
     const isAdmin = session?.user?.role === "admin";
@@ -105,6 +111,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 fallbackTitle: t.app.title,
                                 copiedMessage: t.app.shareCopied,
                                 manualCopyPrompt: t.app.shareCopyManual,
+                                wechatGuideMessage: t.app.shareWeChatToast,
+                                onWeChatGuide: setWeChatGuide,
+                                onManualCopy: setManualShare,
                             })}
                             title={t.app.share}
                             aria-label={t.app.share}
@@ -120,6 +129,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="pb-mobile-nav md:pb-0">{children}</div>
             {gate}
+            <WeChatShareGuide guide={weChatGuide} onClose={() => setWeChatGuide(null)} />
+            <ShareFallbackDialog target={manualShare} onClose={() => setManualShare(null)} />
 
             <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/90 backdrop-blur-md md:hidden print:hidden">
                 <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}>
