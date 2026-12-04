@@ -32,7 +32,7 @@ test('[E2E-M06] 试卷逐小问录入结果与得分汇总', async ({ page, scen
     await expect(card.getByText('第 2 小问', { exact: true })).toBeVisible();
     await card.getByRole('radio', { name: '做对', exact: true }).first().click();
     await card.getByRole('radio', { name: '做错', exact: true }).nth(1).click();
-    const scores = card.locator('input[id^="sub-score-"]');
+    const scores = card.getByLabel('得分', { exact: true });
     await expect(scores).toHaveCount(2);
     await scores.nth(0).fill('2');
     await scores.nth(1).fill('1');

@@ -72,15 +72,16 @@ test('Admin can configure OpenAI settings with multi-instance support', async ({
     await page.getByRole('button', { name: '设置' }).click();
 
     // 等待对话框显示
-    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 5000 });
 
     // Switch to AI Tab (支持中英文)
-    await page.getByRole('tab', { name: /AI Provider|AI 提供商/ }).click();
+    await dialog.getByRole('tab', { name: /AI Provider|AI 提供商/ }).click();
 
     // Verify values match
     // First combobox should be AI Provider, second should be instance selector
-    await expect(page.locator('button[role="combobox"]').first()).toHaveText('OpenAI / Compatible');
-    await expect(page.locator('input[placeholder="sk-..."]')).toHaveValue(apiKey);
-    await expect(page.locator('input[placeholder="https://api.openai.com/v1"]')).toHaveValue(baseURL);
-    await expect(page.locator('input[placeholder="gpt-6.2-sol"]')).toHaveValue(modelName);
+    await expect(dialog.locator('button[role="combobox"]').first()).toHaveText('OpenAI / Compatible');
+    await expect(dialog.locator('input[placeholder="sk-..."]')).toHaveValue(apiKey);
+    await expect(dialog.locator('input[placeholder="https://api.openai.com/v1"]')).toHaveValue(baseURL);
+    await expect(dialog.locator('input[placeholder="gpt-6.2-sol"]')).toHaveValue(modelName);
 });
