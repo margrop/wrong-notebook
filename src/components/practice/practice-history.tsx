@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,8 +37,18 @@ export function PracticeHistory() {
     const [status, setStatus] = useState<Status>("all");
     const [busyId, setBusyId] = useState<string | null>(null);
 
+    // 筛选变化或连点「加载更多」时只保留最新一次请求的结果
+    const fetchSeq = useRef(0);
+
     const fetchPage = useCallback(async (targetPage: number, append = false) => {
-        if (targetPage === 1) setLoading(true);
+        const seq = ++fetchSeq.current;
+        if (targetPage === 1) {
+            setLoading(true);
+            setLoadingMore(false);
+        } else {
+            // 下一页加载期间禁用按钮，避免并发请求把相同题目追加两遍
+            setLoadingMore(true);
+        }
         setError(null);
         try {
             const params = new URLSearchParams({ page: String(targetPage), pageSize: String(PAGE_SIZE) });
@@ -47,16 +57,20 @@ export function PracticeHistory() {
             if (difficulty) params.set("difficulty", difficulty);
             if (status !== "all") params.set("status", status);
             const data = await apiClient.get<PracticeQuestionListResponse>(`/api/practice/questions?${params.toString()}`);
+            if (seq !== fetchSeq.current) return;
             setItems((current) => append ? [...current, ...data.items] : data.items);
             setTotal(data.total);
             setHasMore(data.hasMore);
             setPage(data.page);
         } catch (err) {
+            if (seq !== fetchSeq.current) return;
             frontendLogger.error('[PracticeHistory]', 'Failed to load practice questions', { error: err });
             setError(t.practice.history?.loadFailed || "Failed to load");
         } finally {
-            setLoading(false);
-            setLoadingMore(false);
+            if (seq === fetchSeq.current) {
+                setLoading(false);
+                setLoadingMore(false);
+            }
         }
     }, [difficulty, notebookId, status, tag, t.practice.history?.loadFailed]);
 
