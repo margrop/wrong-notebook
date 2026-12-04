@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { Page, TestInfo } from '@playwright/test';
 import { test } from './support/fixtures';
 import type { Scenario } from './support/fixtures';
-import { viewports } from './support/flows';
+import { saveCorrectionToNotebook, viewports } from './support/flows';
 
 async function upload(page: Page, scenario: Scenario, path = '/') {
     await scenario.control({ hold: true });
@@ -66,7 +66,7 @@ for (const profile of viewports) {
             expect(await analysisCalls(scenario)).toBe(1);
 
             await question.fill(`校对后的方程 x + 2 = 5。${scenario.marker}`);
-            await page.getByRole('button', { name: /保存|Save/ }).click();
+            await saveCorrectionToNotebook(page);
             await expect.poll(() => scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(1);
             const task = await scenario.db.importTask.findFirstOrThrow({ where: { userId: scenario.user.id } });
             expect(task).toMatchObject({ status: 'saved', imageData: '' });
