@@ -178,10 +178,23 @@ public class MainActivity extends Activity {
                 if (error != null) {
                     showError(error);
                 } else if (load) {
-                    webView.loadUrl(LocalServer.startUrl(this));
+                    // 后台被回收后服务端重启：停留在当前业务路由，避免跳回首页丢掉录入/作答页面
+                    if (shouldReloadCurrentPage()) {
+                        webView.reload();
+                    } else {
+                        webView.loadUrl(LocalServer.startUrl(this));
+                    }
                 }
             });
         });
+    }
+
+    /** 当前页面是否仍是本服务的业务页（非空白、非错误页），重启服务端后可原地刷新 */
+    private boolean shouldReloadCurrentPage() {
+        String current = webView.getUrl();
+        return errorView.getVisibility() != View.VISIBLE
+                && current != null
+                && ServerConfig.isSameOrigin(Uri.parse(current), serverUrl);
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})

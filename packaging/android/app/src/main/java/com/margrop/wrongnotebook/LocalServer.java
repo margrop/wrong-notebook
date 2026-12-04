@@ -34,6 +34,9 @@ final class LocalServer {
     static final String URL = "http://127.0.0.1:" + PORT;
 
     private static final long START_TIMEOUT_MS = 180_000;
+    /** 结束残留进程或超时进程时等待退出的时长，避免端口仍被占用就启动新进程 */
+    private static final long STOP_WAIT_MS = 3000;
+    private static final long STOP_POLL_MS = 100;
     private static final int LOG_TAIL_BYTES = 4096;
 
     /** 启动进度，用于在界面上显示当前步骤 */
@@ -113,6 +116,9 @@ final class LocalServer {
             }
         }
         process.destroy();
+        if (!waitForExit(process)) process.destroyForcibly();
+        //noinspection ResultOfMethodCallIgnored
+        pidFile.delete();
         throw new IOException("Server start timed out\n" + tail(log));
     }
 
@@ -160,7 +166,11 @@ final class LocalServer {
         try {
             int pid = Integer.parseInt(text.trim());
             String cmdline = readText(new File("/proc/" + pid + "/cmdline"));
-            if (cmdline.contains("libnode.so")) android.os.Process.killProcess(pid);
+            if (cmdline.contains("libnode.so")) {
+                android.os.Process.killProcess(pid);
+                // 立即启动新进程会撞上旧进程尚未释放的 38017 端口；等待其退出后再清理进程号文件
+                waitForProcessExit(pid);
+            }
         } catch (NumberFormatException ignored) {
             // 进程号文件损坏时忽略
         }
@@ -168,10 +178,16 @@ final class LocalServer {
         pidFile.delete();
     }
 
+    /**
+     * 先完整解压到 server.new 并写入安装标记，再把旧目录换出；解压失败时旧服务端仍可继续使用。
+     * 换目录失败时把旧目录换回 serverDir，避免已安装的服务端丢失。
+     */
     private static void installServer(Context context, File serverDir, File marker, String sha256) throws IOException {
-        File staging = new File(serverDir.getParentFile(), "server.new");
+        File parent = serverDir.getParentFile();
+        File staging = new File(parent, "server.new");
+        File backup = new File(parent, "server.old");
         deleteRecursively(staging);
-        deleteRecursively(serverDir);
+        deleteRecursively(backup);
         String root = staging.getCanonicalPath() + File.separator;
         byte[] buffer = new byte[64 * 1024];
         try (ZipInputStream zip = new ZipInputStream(context.getAssets().open("server.zip"))) {
@@ -183,16 +199,53 @@ final class LocalServer {
                     if (!target.isDirectory() && !target.mkdirs()) throw new IOException("Cannot create " + target);
                     continue;
                 }
-                File parent = target.getParentFile();
-                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create " + parent);
+                File parentDir = target.getParentFile();
+                if (parentDir != null && !parentDir.isDirectory() && !parentDir.mkdirs()) throw new IOException("Cannot create " + parentDir);
                 try (OutputStream out = new FileOutputStream(target)) {
                     int read;
                     while ((read = zip.read(buffer)) != -1) out.write(buffer, 0, read);
                 }
             }
         }
-        if (!staging.renameTo(serverDir)) throw new IOException("Cannot install server");
-        Files.write(marker.toPath(), sha256.getBytes(StandardCharsets.UTF_8));
+        // 标记随 staging 一起搬进 serverDir，下次启动按版本判断是否需要重新解压
+        Files.write(new File(staging, marker.getName()).toPath(), sha256.getBytes(StandardCharsets.UTF_8));
+
+        boolean hadOld = serverDir.exists();
+        if (hadOld && !serverDir.renameTo(backup)) throw new IOException("Cannot move old server aside");
+        if (!staging.renameTo(serverDir)) {
+            if (hadOld) //noinspection ResultOfMethodCallIgnored
+                backup.renameTo(serverDir);
+            throw new IOException("Cannot install server");
+        }
+        deleteRecursively(backup);
+    }
+
+    /** 轮询 /proc/<pid> 是否消失，最多等待 STOP_WAIT_MS */
+    private static void waitForProcessExit(int pid) {
+        File proc = new File("/proc/" + pid);
+        long deadline = System.currentTimeMillis() + STOP_WAIT_MS;
+        while (proc.exists() && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(STOP_POLL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    /** 等待进程退出，最多 STOP_WAIT_MS；仍存活时返回 false */
+    private static boolean waitForExit(Process process) {
+        long deadline = System.currentTimeMillis() + STOP_WAIT_MS;
+        while (isAlive(process) && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(STOP_POLL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return !isAlive(process);
+            }
+        }
+        return !isAlive(process);
     }
 
     private static boolean isAlive(Process process) {
