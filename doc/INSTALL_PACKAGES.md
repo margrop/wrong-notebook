@@ -135,7 +135,7 @@ npm ci
 node scripts/package/build.mjs bundle                 # 构建通用服务端包 dist/bundle
 node scripts/package/build.mjs npm                    # dist/wrong-notebook-<版本>.tgz
 node scripts/package/build.mjs desktop --mac --arm64  # 参数原样传给 electron-builder
-node scripts/package/build.mjs fnos --arch x86        # 需要 PATH 中有 fnpack
+node scripts/package/build.mjs fnos --arch x86        # 需要 PATH 中有 fnpack（1.3.4+）；签名可传 --key/--cert 或环境变量 FNOS_SIGN_KEY/FNOS_SIGN_CERT
 node scripts/package/build.mjs synology                # 群晖 SPK（noarch，安装时在线拉取镜像），无需 bundle
 node scripts/package/build.mjs synology --arch x86_64 --image image.tar.gz  # 内置镜像的群晖 SPK，qnap 同
 node scripts/package/build.mjs qnap                    # 威联通 QPKG，需要 PATH 中有 QDK qbuild
@@ -179,6 +179,15 @@ versionCode 由版本号换算（`scripts/package/android-version.mjs`）：预�
 | `ANDROID_KEY_PASSWORD` | 密钥密码，与密钥库密码相同时可不配置 |
 
 推送标签时未配置这些 Secret，安卓构建会失败，Release 也不会上传安装包；手动运行时使用调试签名。密钥库须妥善备份，丢失后已安装的用户只能卸载重装。
+
+飞牛OS 安装包（`.fpk`）使用飞牛开发者证书签名（`fnpack` 1.3.4+），需要在仓库 Settings → Secrets and variables → Actions 中配置：
+
+| Secret | 说明 |
+| --- | --- |
+| `FNOS_SIGN_KEY_BASE64` | 开发者私钥 `developer.key` 的 Base64（`base64 -i developer.key`） |
+| `FNOS_SIGN_CERT_BASE64` | 飞牛签发的开发者证书 `developer.crt` 的 Base64（`base64 -i developer.crt`） |
+
+推送标签时未配置这两个 Secret，飞牛构建会失败，防止发布未签名的 `.fpk`；手动运行时未配置则自动加 `--nosign` 生成仅供调试的未签名包。本地打包也可通过 `--key <路径> --cert <路径>` 或环境变量 `FNOS_SIGN_KEY` / `FNOS_SIGN_CERT` 指定证书。
 
 npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OIDC）发布，不需要 `NPM_TOKEN`。npmjs.com 上 `wrong-notebook` 包的 Settings → Trusted Publisher 已登记 GitHub Actions：`margrop/wrong-notebook`、工作流 `packages.yml`；重命名该工作流文件时需同步修改登记。带 `-` 的预发布标签发布到 npm 的 `next` 标签。npm 发布在独立的 Job 中，失败不影响安装包上传到 Release。
 

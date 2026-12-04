@@ -302,12 +302,12 @@ jobs:
         include:
           - arch: x86
             os: ubuntu-24.04
-            fnpack: fnpack-1.2.1-linux-amd64
-            sha256: 72d2a4095da676b64510b023731a227b369d80f8079bc45ff8a2f802ec0480c1
+            fnpack: fnpack-1.3.4-linux-amd64
+            sha256: f1c8579c161b4dea79cbe193343a32a52b238a77312c73ade7672880408a0269
           - arch: arm
             os: ubuntu-24.04-arm
-            fnpack: fnpack-1.2.1-linux-arm64
-            sha256: aad9e16b101267d30017f39ab969e3c085fbce209716f8bd3b1e167eaf15e0cf
+            fnpack: fnpack-1.3.4-linux-arm
+            sha256: 443a8020576e415f753f1e9ef672ab168b00c9de8530f50d25fd8707797190ce
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -342,10 +342,62 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      # 发布版必须使用飞牛开发者证书签名，否则无法上架应用市场
+      - name: Prepare fnOS signing cert
+        shell: bash
+        env:
+          FNOS_SIGN_KEY_BASE64: ${{ secrets.FNOS_SIGN_KEY_BASE64 }}
+          FNOS_SIGN_CERT_BASE64: ${{ secrets.FNOS_SIGN_CERT_BASE64 }}
+        run: |
+          if [ -n "$FNOS_SIGN_KEY_BASE64" ] && [ -n "$FNOS_SIGN_CERT_BASE64" ]; then
+            printf '%s' "$FNOS_SIGN_KEY_BASE64" | base64 -d > "$RUNNER_TEMP/fnos-developer.key"
+            printf '%s' "$FNOS_SIGN_CERT_BASE64" | base64 -d > "$RUNNER_TEMP/fnos-developer.crt"
+            chmod 600 "$RUNNER_TEMP/fnos-developer.key"
+            echo "FNOS_SIGN_KEY=$RUNNER_TEMP/fnos-developer.key" >> "$GITHUB_ENV"
+            echo "FNOS_SIGN_CERT=$RUNNER_TEMP/fnos-developer.crt" >> "$GITHUB_ENV"
+            echo "FNOS_SIGNED=true" >> "$GITHUB_ENV"
+          elif [ -n "$FNOS_SIGN_KEY_BASE64" ] || [ -n "$FNOS_SIGN_CERT_BASE64" ]; then
+            echo "::error::FNOS_SIGN_KEY_BASE64 与 FNOS_SIGN_CERT_BASE64 必须同时配置"
+            exit 1
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::未配置 FNOS_SIGN_KEY_BASE64 / FNOS_SIGN_CERT_BASE64，发布版 fpk 必须使用开发者证书签名，见 doc/INSTALL_PACKAGES.md"
+            exit 1
+          else
+            echo "::warning::未配置飞牛签名证书，生成未签名 fpk，仅供测试"
+            echo "FNOS_SIGNED=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Build fpk
+        shell: bash
         run: |
           node scripts/package/build.mjs bundle
-          node scripts/package/build.mjs fnos --arch ${{ matrix.arch }}
+          if [ "${FNOS_SIGNED:-false}" = "true" ]; then
+            node scripts/package/build.mjs fnos --arch ${{ matrix.arch }}
+          else
+            node scripts/package/build.mjs fnos --arch ${{ matrix.arch }} --nosign
+          fi
+
+      - name: Verify fpk signature
+        if: env.FNOS_SIGNED == 'true'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          fpks=(dist/WrongNotebook-FnOS-*.fpk)
+          if [ "${#fpks[@]}" -eq 0 ]; then
+            echo "::error::未找到生成的 fpk 安装包"
+            exit 1
+          fi
+          for fpk in "${fpks[@]}"; do
+            entries="$(tar -tzf "$fpk")"
+            grep -qx 'META-INF/signature.json' <<< "$entries" || { echo "::error::$fpk 缺少 META-INF/signature.json"; exit 1; }
+            grep -qx 'META-INF/developer.crt' <<< "$entries" || { echo "::error::$fpk 缺少 META-INF/developer.crt"; exit 1; }
+            echo "已验证签名文件：$fpk"
+          done
+
+      - name: Clean up signing key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/fnos-developer.key" "$RUNNER_TEMP/fnos-developer.crt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

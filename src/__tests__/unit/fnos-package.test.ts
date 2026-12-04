@@ -75,7 +75,9 @@ describe('fnos package', () => {
         const launchName = /^desktop_applaunchname\s*=\s*(\S+)/m.exec(manifest)?.[1];
         expect(appname).toBe('com.margrop.wrongnotebook');
         expect(displayName).toBe('小马AI错题本');
-        expect(launchName).toBe(`${appname}.Application`);
+        expect(launchName).toBe(`${appname}.app`);
+        // fnpack 1.3+ 要求入口 ID 不超过 32 个字符
+        expect(launchName!.length).toBeLessThanOrEqual(32);
 
         const uiConfig = JSON.parse(fs.readFileSync(path.join(root, 'app/ui/config'), 'utf8')) as {
             '.url': Record<string, { title?: string }>;

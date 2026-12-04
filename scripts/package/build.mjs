@@ -6,7 +6,8 @@
  *   node scripts/package/build.mjs npm                     生成 npm 包目录 dist/npm 并 npm pack
  *   node scripts/package/build.mjs desktop [electron-builder 参数...]
  *                                                          打包 Windows / macOS / Linux 桌面安装包
- *   node scripts/package/build.mjs fnos --arch x86|arm     打包飞牛OS fpk（需要 fnpack）
+ *   node scripts/package/build.mjs fnos --arch x86|arm [--key <私钥> --cert <证书> | --nosign]
+ *                                                          打包飞牛OS fpk（需要 fnpack；签名也可通过环境变量 FNOS_SIGN_KEY / FNOS_SIGN_CERT 指定）
  *   node scripts/package/build.mjs synology                打包群晖 SPK（Docker 套件，无需 bundle；安装时在线拉取镜像）
  *   node scripts/package/build.mjs synology --arch x86_64 --image <镜像.tar.gz>   内置镜像的群晖 SPK（arch 取 x86_64 或 arm64，qnap 同）
  *   node scripts/package/build.mjs qnap                    打包威联通 QPKG（Docker 套件，需要 QDK qbuild）
@@ -41,9 +42,10 @@ const version = String(flags.version || process.env.PACKAGE_VERSION || rootPkg.v
 function parseFlags(args) {
     const out = { _: [] };
     for (let i = 0; i < args.length; i++) {
-        const m = /^--(version|arch|flavor|mode|image)(?:=(.*))?$/.exec(args[i]);
+        const m = /^--(version|arch|flavor|mode|image|key|cert)(?:=(.*))?$/.exec(args[i]);
         if (m) out[m[1]] = m[2] ?? args[++i];
         else if (args[i] === '--skip-build') out.skipBuild = true;
+        else if (args[i] === '--nosign') out.nosign = true;
         else out._.push(args[i]);
     }
     return out;
@@ -353,9 +355,31 @@ function buildFnos() {
         log('未找到 fnpack，已生成打包目录 dist/fnos；在飞牛OS 或 Linux 上执行 fnpack build -d dist/fnos 即可');
         return;
     }
+    const signKey = flags.key || process.env.FNOS_SIGN_KEY;
+    const signCert = flags.cert || process.env.FNOS_SIGN_CERT;
+    if (Boolean(signKey) !== Boolean(signCert)) {
+        throw new Error('飞牛OS 签名必须同时提供私钥（--key / FNOS_SIGN_KEY）和证书（--cert / FNOS_SIGN_CERT）');
+    }
+
     const builtFpk = path.join(stage, `${appName}.fpk`);
     rm(builtFpk);
-    run('fnpack', ['build', '-d', '.'], { cwd: stage });
+    const fnpackArgs = ['build', '-d', '.'];
+    if (signKey && signCert) {
+        const absKey = path.resolve(signKey);
+        const absCert = path.resolve(signCert);
+        if (!fs.existsSync(absKey)) throw new Error(`找不到飞牛签名私钥：${absKey}`);
+        if (!fs.existsSync(absCert)) throw new Error(`找不到飞牛签名证书：${absCert}`);
+        fnpackArgs.push('--key', absKey, '--cert', absCert);
+    } else if (flags.nosign) {
+        fnpackArgs.push('--nosign');
+    } else {
+        const certProbe = spawnSync('fnpack', ['cert', 'status'], { stdio: 'ignore' });
+        if (certProbe.status !== 0) {
+            log('未提供飞牛签名证书且本机未导入证书，使用 --nosign 生成仅供调试的未签名安装包');
+            fnpackArgs.push('--nosign');
+        }
+    }
+    run('fnpack', fnpackArgs, { cwd: stage });
     const out = path.join(DIST, `WrongNotebook-FnOS-${version}-${arch}.fpk`);
     fs.renameSync(builtFpk, out);
     log(`飞牛OS 安装包已生成：${path.relative(ROOT, out)}`);

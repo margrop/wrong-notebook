@@ -1,6 +1,6 @@
 {
   ".url": {
-    "com.margrop.wrongnotebook.Application": {
+    "com.margrop.wrongnotebook.app": {
       "title": "小马AI错题本",
       "icon": "images/icon_{0}.png",
       "type": "url",
