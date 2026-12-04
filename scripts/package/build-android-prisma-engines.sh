@@ -66,11 +66,16 @@ echo "$commit" > "$out/COMMIT"
 
 # 打包前先确认 LOAD 段对齐，避免在 16KB 页设备上启动时才暴露
 for file in "$out/libquery_engine.so" "$out/schema-engine"; do
-    for value in "$("$bin/llvm-readelf" -lW "$file" | awk '$1 == "LOAD" { print $NF }')"; do
+    alignments="$("$bin/llvm-readelf" -lW "$file" | awk '$1 == "LOAD" { print $NF }')"
+    if [ -z "$alignments" ]; then
+        echo "[engines] $(basename "$file") 未找到 ELF LOAD 段" >&2
+        exit 1
+    fi
+    while IFS= read -r value; do
         if (( value < 0x4000 )); then
             echo "[engines] $(basename "$file") 的 LOAD 段对齐 $value 小于 16KB（0x4000）" >&2
             exit 1
         fi
-    done
+    done <<< "$alignments"
 done
 echo "[engines] 已输出到 $out"

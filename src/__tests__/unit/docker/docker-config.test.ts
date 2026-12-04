@@ -225,9 +225,32 @@ describe('docker 镜像配置目录与凭据', () => {
         expect(ignore).toContain('!docker-compose.yml');
         expect(ignore).toContain('!docker-compose.https.yml');
         expect(ignore).toContain('!doc/HTTPS_SETUP.md');
+        expect(ignore).toContain('!packaging/android/app/src/main/AndroidManifest.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/assets/bridge.js');
+        expect(ignore).toContain('!packaging/android/app/src/main/java/com/margrop/wrongnotebook/FileChooserMode.java');
+        expect(ignore).toContain('!packaging/android/app/src/main/java/com/margrop/wrongnotebook/LocalServer.java');
         expect(ignore).toContain('!packaging/android/app/src/main/java/com/margrop/wrongnotebook/MainActivity.java');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/layout/activity_main.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/layout/activity_setup.xml');
         expect(ignore).toContain('!packaging/android/app/src/main/res/xml/network_security_config.xml');
         expect(ignore).toContain('!packaging/android/app/src/standalone/res/xml/network_security_config.xml');
+    });
+
+    it('单元测试引用的 packaging/android 文件均未被 .dockerignore 排除', () => {
+        const ignoreLines = new Set(read('.dockerignore').split('\n').map((line) => line.trim()));
+        const testDir = path.join(root, 'src/__tests__/unit');
+        const refs = new Set<string>();
+        for (const entry of fs.readdirSync(testDir)) {
+            if (!entry.endsWith('.ts') && !entry.endsWith('.tsx')) continue;
+            const content = fs.readFileSync(path.join(testDir, entry), 'utf8');
+            for (const match of content.matchAll(/packaging\/android\/[A-Za-z0-9_./-]+/g)) {
+                refs.add(match[0]);
+            }
+        }
+        expect(refs.size).toBeGreaterThan(0);
+        for (const rel of refs) {
+            expect(ignoreLines.has(`!${rel}`), `.dockerignore 漏放行 ${rel}`).toBe(true);
+        }
     });
 
     it('docker-compose.https.yml 无弱密钥、无 version 字段并带日志轮转', () => {
