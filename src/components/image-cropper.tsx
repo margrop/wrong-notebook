@@ -280,7 +280,7 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
 
                 <div className="relative min-h-0 flex-1 bg-black">
                     {/* m-auto 居中：图片放大超出容器后仍能滚动到左上角 */}
-                    <div ref={containerRef} className="flex h-full w-full overflow-auto p-4">
+                    <div ref={containerRef} className="flex h-full w-full overflow-auto p-2 sm:p-4">
                         <div className="m-auto">
                             {mode === "multi" ? (
                                 <RegionSelector
@@ -332,7 +332,7 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                     </div>
                 </div>
 
-                <div className="p-4 border-t bg-background shrink-0 space-y-3">
+                <div className="p-3 border-t bg-background shrink-0 space-y-2 sm:p-4 sm:space-y-3">
                     {modes.length > 1 && (
                         <div className={`grid gap-1 rounded-md bg-muted p-1 ${modes.length === 3 ? "grid-cols-3 sm:w-[28rem]" : "grid-cols-2 sm:w-80"}`}>
                             {modes.map((value) => (
@@ -341,7 +341,7 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                                     type="button"
                                     aria-pressed={mode === value}
                                     onClick={() => setMode(value)}
-                                    className={`rounded px-2 py-1.5 text-sm font-medium transition-colors ${mode === value ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+                                    className={`rounded px-2 py-1 text-xs font-medium transition-colors sm:text-sm ${mode === value ? "bg-background shadow-sm" : "text-muted-foreground"}`}
                                 >
                                     {modeLabel[value]}
                                 </button>
@@ -393,8 +393,8 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                             )}
                         </div>
                     )}
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-                        <p className="text-sm text-muted-foreground">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <p className="hidden text-sm text-muted-foreground sm:block">
                             {mode === "multi"
                                 ? `${t.batchImport.hint} ${t.batchImport.regionCount.replace("{count}", String(regions.length))}`
                                 : erasing ? t.common.cropper.eraseHint
@@ -408,21 +408,21 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                                     {t.batchImport.clear}
                                 </Button>
                             )}
-                            <Button variant="outline" onClick={onClose}>
+                            <Button variant="outline" className="h-8 sm:h-9" onClick={onClose}>
                                 {t.common.cancel || "Cancel"}
                             </Button>
                             {mode === "multi" ? (
-                                <Button onClick={handleMultiConfirm} disabled={regions.length === 0}>
+                                <Button className="h-8 sm:h-9" onClick={handleMultiConfirm} disabled={regions.length === 0}>
                                     {t.batchImport.start.replace("{count}", String(regions.length))}
                                 </Button>
                             ) : (
                                 <>
                                     {mode === "single" && onAddPart && (
-                                        <Button variant="secondary" onClick={() => onAddPart(selectedRegion())} data-testid="crop-add-part">
+                                        <Button variant="secondary" className="h-8 sm:h-9" onClick={() => onAddPart(selectedRegion())} data-testid="crop-add-part">
                                             {t.upload.parts.addNext}
                                         </Button>
                                     )}
-                                    <Button onClick={handleConfirm}>
+                                    <Button className="h-8 sm:h-9" onClick={handleConfirm}>
                                         {mode === "auto" ? t.batchImport.autoStart
                                             : partCount > 0 ? t.upload.parts.confirm.replace("{count}", String(partCount + 1))
                                             : (t.common.confirm || "Confirm")}

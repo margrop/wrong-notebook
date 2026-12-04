@@ -172,3 +172,28 @@ test('薄弱知识点可切换按小问口径，只统计该问作答证据', as
         expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
     }
 });
+
+test.describe('手机学习日历', () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+    test('点击热力图方格显示当天录题与练习数', async ({ page, scenario }) => {
+        await scenario.login(page);
+        const item = await scenario.item('A');
+        const recordRes = await page.request.post('/api/practice/record', {
+            data: { errorItemId: item.id, difficulty: 'medium', source: 'manual', result: 'wrong' },
+        });
+        expect(recordRes.ok()).toBeTruthy();
+
+        await page.goto('/stats?tab=practice');
+        await expect(page.getByText('学习日历', { exact: true })).toBeVisible({ timeout: 15000 });
+        // 今天至少录入 1 题、练习 1 次；选最近一个匹配的方格（最新一周在右侧）
+        const cell = page.getByRole('button', { name: /录入 1 题，练习 1 次/ }).last();
+        await expect(cell).toBeVisible();
+        await cell.click();
+        await expect(cell).toHaveAttribute('aria-pressed', 'true');
+        const detail = page.getByTestId('heatmap-day-detail');
+        await expect(detail).toHaveText(/录入 1 题，练习 1 次/);
+        await cell.click();
+        await expect(detail).toHaveCount(0);
+    });
+});

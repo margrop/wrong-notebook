@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useStatsData } from "@/lib/hooks/use-stats-data";
@@ -33,6 +33,8 @@ export function ActivityHeatmap({ url }: ActivityHeatmapProps) {
     const { language, t } = useLanguage();
     const { data: stats, loading, error } = useStatsData<ActivityStatsData>(url);
     const scrollRef = useRef<HTMLDivElement>(null);
+    /** 触屏点击选中的日期；桌面 hover 仍由 title 提供 */
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
     // 默认滚动到最右侧（最新数据）
     useEffect(() => {
@@ -106,6 +108,7 @@ export function ActivityHeatmap({ url }: ActivityHeatmapProps) {
     // 星期标签：只标周一、周三、周五
     const weekdayLabels = t.activityHeatmap?.weekdays ?? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const visibleWeekdays = new Set([0, 2, 4]);
+    const selectedDay = selectedDate ? stats.days.find((day) => day.date === selectedDate) : null;
 
     return (
         <Card>
@@ -153,12 +156,15 @@ export function ActivityHeatmap({ url }: ActivityHeatmapProps) {
                                     if (!day) return <div key={weekIdx} />;
                                     const level = activityLevel(day.errors + day.practices);
                                     return (
-                                        <div
+                                        <button
                                             key={day.date}
-                                            className="aspect-square w-full max-w-[18px] rounded-[2px]"
+                                            type="button"
+                                            aria-pressed={selectedDate === day.date}
+                                            className={`aspect-square w-full max-w-[18px] cursor-pointer rounded-[2px] ${selectedDate === day.date ? "ring-2 ring-primary" : ""}`}
                                             style={{ backgroundColor: LEVEL_COLORS[level] }}
                                             title={formatTooltip(day.date, day.errors, day.practices)}
                                             aria-label={formatTooltip(day.date, day.errors, day.practices)}
+                                            onClick={() => setSelectedDate((current) => current === day.date ? null : day.date)}
                                         />
                                     );
                                 })}
@@ -166,6 +172,17 @@ export function ActivityHeatmap({ url }: ActivityHeatmapProps) {
                         ))}
                     </div>
                 </div>
+
+                {/* 触屏选中的日期详情；桌面 hover 由方格 title 提供 */}
+                {selectedDay && (
+                    <p
+                        data-testid="heatmap-day-detail"
+                        aria-live="polite"
+                        className="mt-2 rounded-md bg-muted/40 px-2 py-1 text-xs text-foreground"
+                    >
+                        {formatTooltip(selectedDay.date, selectedDay.errors, selectedDay.practices)}
+                    </p>
+                )}
 
                 {/* 图例 */}
                 <div className="flex items-center justify-end gap-1 mt-1 text-xs text-muted-foreground">

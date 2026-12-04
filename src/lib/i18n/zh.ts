@@ -2260,6 +2260,7 @@ export const zh = {
                 sheetDeleted: "照片已删除。",
                 deleteFailed: "删除照片失败，请重试。",
                 answerImage: "作答图像",
+                viewCrop: "点击放大查看作答切图",
                 totalCrops: "已切出 {count}/{total} 题",
                 pageCrops: "本页切出 {count} 题",
                 noMarkerHint: "请先在打印预览开启「每题打印定位二维码」并打印，再拍照上传。",
