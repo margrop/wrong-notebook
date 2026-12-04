@@ -137,7 +137,7 @@ export default function ExamPrintPage() {
     if (!paper) {
         if (loadError) {
             return (
-                <main className="min-h-screen bg-white p-8">
+                <main className="min-h-screen bg-muted/30 p-8 print:bg-white">
                     <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
                         <p className="font-semibold">{t.exam.printLoadFailed}</p>
                         <p className="text-sm text-muted-foreground">{t.exam.printLoadFailedHint}</p>
@@ -190,7 +190,7 @@ export default function ExamPrintPage() {
     };
 
     return (
-        <main className="min-h-screen bg-white">
+        <main className="min-h-screen bg-muted/30 print:bg-white">
             <style>{EXAM_PRINT_CSS}</style>
             <div className="print:hidden sticky top-0 z-10 border-b bg-background p-3 shadow-sm">
                 <div className="max-w-4xl mx-auto flex flex-wrap items-center gap-3">
