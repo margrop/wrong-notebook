@@ -6,6 +6,7 @@ import { forbidden, notFound, badRequest, internalError } from "@/lib/api-errors
 import { updateNotebookSchema } from "@/lib/schemas/notebooks";
 import { createLogger } from "@/lib/logger";
 import { isNotebookShareRole } from "@/lib/notebook-access";
+import { isAdmin } from "@/lib/auth-utils";
 
 const logger = createLogger('api:notebooks:id');
 
@@ -166,8 +167,8 @@ async function handleDelete(
         return notFound("Notebook not found");
     }
 
-    if (notebook.userId !== user.id) {
-        return forbidden("Not authorized to delete this notebook");
+    if (notebook.userId !== user.id && !isAdmin(user)) {
+        return forbidden("Only the owner or an administrator can delete this notebook");
     }
 
     // 检查是否有错题
@@ -177,7 +178,7 @@ async function handleDelete(
 
     // 非空校验与删除放进同一条件写操作：并发写入的错题不会被数据库级联静默清空
     const deleted = await prisma.subject.deleteMany({
-        where: { id, userId: user.id, errorItems: { none: {} } },
+        where: { id, ...(isAdmin(user) ? {} : { userId: user.id }), errorItems: { none: {} } },
     });
     if (deleted.count === 0) {
         // 校验后有人写入错题或被并发删除：重新查询区分 404/403/400
@@ -188,8 +189,8 @@ async function handleDelete(
         if (!current) {
             return notFound("Notebook not found");
         }
-        if (current.userId !== user.id) {
-            return forbidden("Not authorized to delete this notebook");
+        if (current.userId !== user.id && !isAdmin(user)) {
+            return forbidden("Only the owner or an administrator can delete this notebook");
         }
         return badRequest("Cannot delete notebook with error items. Please move or delete all items first.");
     }

@@ -33,6 +33,7 @@ import { GET as LIST_SHARES, POST as INVITE, PATCH as UPDATE_ROLE, DELETE as REM
 import { GET as LIST_INVITATIONS, POST as RESPOND_INVITATION } from '@/app/api/notebooks/invitations/route';
 import { GET as LIST_ITEMS } from '@/app/api/error-items/list/route';
 import { GET as GET_ITEM, PUT as UPDATE_ITEM } from '@/app/api/error-items/[id]/route';
+import { DELETE as DELETE_ITEM } from '@/app/api/error-items/[id]/delete/route';
 import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
 import { POST as CREATE_EXAM } from '@/app/api/exams/route';
 import { GET as REVIEW_DUE } from '@/app/api/review/due/route';
@@ -53,6 +54,9 @@ let carol: { id: string; email: string };
 
 const signInAs = (user: { id: string; email: string }) => {
     mocks.session = { user: { id: user.id, email: user.email, role: 'user' }, expires: '2099-01-01' };
+};
+const signInAsAdmin = (user: { id: string; email: string }) => {
+    mocks.session = { user: { id: user.id, email: user.email, role: 'admin' }, expires: '2099-01-01' };
 };
 const json = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -478,5 +482,37 @@ describe('错题本共享', () => {
             where: { id: item.id },
             select: { masteryLevel: true, masteryProbability: true, masteryReason: true, masterySource: true },
         })).toMatchObject({ masteryLevel: 2, masteryProbability: 1, masteryReason: '已掌握', masterySource: 'rule' });
+    });
+
+    it('共享 edit 成员可编辑但不可删除，所有者与管理员可删除', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'edit' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        // edit 成员可写，但单题与批量删除均只删自己的题：共享题被拒绝
+        expect((await UPDATE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`, json({ questionText: '成员编辑' })), params(item.id))).status).toBe(200);
+        expect((await DELETE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(403);
+        const batch = await (await BATCH_DELETE(new Request('http://localhost/api/error-items/batch-delete', json({ ids: [item.id] })))).json();
+        expect(batch).toMatchObject({ deleted: 0, failed: [item.id] });
+
+        signInAs(alice);
+        expect((await DELETE_ITEM(new Request(`http://localhost/api/error-items/${item.id}`), params(item.id))).status).toBe(200);
+
+        // 管理员可删除其他用户的错题、错题本与批量选中项
+        const { notebook: adminNotebook, item: adminItem } = await seedNotebook(alice.id, '管理员测试本');
+        await database.user.update({ where: { id: carol.id }, data: { role: 'admin' } });
+        signInAsAdmin(carol);
+        expect((await DELETE_ITEM(new Request(`http://localhost/api/error-items/${adminItem.id}`), params(adminItem.id))).status).toBe(200);
+        const emptyNotebook = await database.subject.create({
+            data: { userId: alice.id, name: '空本', stage: 'junior_high', subjectKey: 'math' },
+        });
+        expect((await DELETE_NOTEBOOK(new Request(`http://localhost/api/notebooks/${emptyNotebook.id}`), params(emptyNotebook.id))).status).toBe(200);
+        const adminBatchItem = await database.errorItem.create({
+            data: { userId: alice.id, subjectId: adminNotebook.id, questionText: '批量删除题', shortId: 'del6', originalImageUrl: 'data:image/png;base64,AA==' },
+        });
+        const adminBatch = await (await BATCH_DELETE(new Request('http://localhost/api/error-items/batch-delete', json({ ids: [adminBatchItem.id] })))).json();
+        expect(adminBatch).toMatchObject({ deleted: 1, failed: [] });
     });
 });

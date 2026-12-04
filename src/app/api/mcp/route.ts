@@ -47,7 +47,8 @@ function normalizeMcpAccept(req: Request): Request {
 
 /**
  * MCP Streamable HTTP 端点（无状态）。
- * 认证：Authorization: Bearer <MCP_API_KEY> 或 x-api-key；目标账号由 MCP_USER_EMAIL 固定。
+ * 认证：Authorization: Bearer <MCP_API_KEY> 或 x-api-key；默认目标账号由 MCP_USER_EMAIL 固定，
+ * 工具可传 account 指定 MCP_ALLOWED_EMAILS 白名单内的账号。
  * 每个请求创建独立传输与服务实例，不依赖 Mcp-Session-Id；POST 返回 JSON 响应。
  */
 export async function POST(req: Request) {
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
         enableJsonResponse: true,
         maxRequestBodySize: MAX_REQUEST_BODY_SIZE,
     });
-    const server = createMcpServer(auth.user);
+    const server = createMcpServer(auth.user, auth.allowedEmails);
 
     try {
         await server.connect(transport);

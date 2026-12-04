@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 错题详情删除入口按角色收敛：学生不显示，管理员保留
+ * 错题详情删除入口按角色收敛：所有者或管理员显示，可编辑成员不显示
  */
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -103,13 +103,13 @@ afterEach(async () => {
 });
 
 describe("错题删除入口按角色显示", () => {
-    it("学生看不到删除按钮", async () => {
+    it("学生所有者保留删除按钮", async () => {
         mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
         await act(async () => root.render(<LanguageProvider><ErrorDetailPage /></LanguageProvider>));
         await flush();
 
         expect(container.textContent).toContain(translations.zh.detail.title);
-        expect(hasDeleteButton()).toBe(false);
+        expect(hasDeleteButton()).toBe(true);
     });
 
     it("管理员保留删除按钮", async () => {

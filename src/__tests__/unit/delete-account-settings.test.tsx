@@ -35,20 +35,28 @@ afterEach(async () => {
 });
 
 async function render(isAdmin: boolean) {
-    await act(async () => root.render(<LanguageProvider><DeleteAccountSettings isAdmin={isAdmin} /></LanguageProvider>));
+    await act(async () => root.render(
+        <LanguageProvider><DeleteAccountSettings isAdmin={isAdmin} email="admin@example.com" /></LanguageProvider>,
+    ));
 }
 
-/** 打开确认弹窗、输入密码并提交 */
-async function submitWithPassword(password: string) {
+/** 打开确认弹窗、输入账号确认与密码并提交 */
+async function submitWithPassword(password: string, confirmEmail = 'admin@example.com') {
     await act(async () => container.querySelector<HTMLButtonElement>('button')!.click());
-    const input = document.querySelector<HTMLInputElement>('#delete-account-password')!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    for (const [selector, value] of [
+        ['#delete-account-confirm', confirmEmail],
+        ['#delete-account-password', password],
+    ] as const) {
+        const input = document.querySelector<HTMLInputElement>(selector)!;
+        await act(async () => {
+            setValue.call(input, value);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
     await act(async () => {
-        setValue.call(input, password);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => {
-        input.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        document.querySelector<HTMLInputElement>('#delete-account-password')!.form!
+            .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
 }
 
@@ -66,8 +74,20 @@ describe('注销账号设置', () => {
 
         await submitWithPassword('secret1');
 
-        expect(apiClient.delete).toHaveBeenCalledWith('/api/user', { body: JSON.stringify({ password: 'secret1' }) });
+        expect(apiClient.delete).toHaveBeenCalledWith('/api/user', {
+            body: JSON.stringify({ password: 'secret1', confirmEmail: 'admin@example.com' }),
+        });
         expect(signOut).toHaveBeenCalledWith({ callbackUrl: '/login' });
+    });
+
+    it('二次确认账号不一致时提示并保持登录', async () => {
+        vi.mocked(apiClient.delete).mockRejectedValue(new ApiError(400, 'Bad Request', { message: 'Account confirmation does not match' }));
+        await render(true);
+
+        await submitWithPassword('secret1', 'other@example.com');
+
+        expect(toast.error).toHaveBeenCalledWith('账号邮箱或用户名不一致');
+        expect(signOut).not.toHaveBeenCalled();
     });
 
     it('密码错误时提示并保持登录', async () => {

@@ -2,14 +2,14 @@
 
 External agents (Claude Code, Cursor, Claude Desktop, Openclaw and others) can query notebooks, questions, knowledge tags and due reviews, and create notebooks and questions with figures through [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP.
 
-Endpoint: `POST /api/mcp`. It is stateless: every request returns a JSON response and no `Mcp-Session-Id` is kept; `GET` returns `405` because there is no standalone SSE stream. Every tool accesses only the configured account. Besides querying and adding questions, tools can generate variant questions, grade answers and record answer results; the web app's AI capabilities (recognition, reanswering, retagging, figure redraw, LaTeX repair, SVG animations, GeoGebra and multi-question splitting) are also exposed, with long calls returning a background task id to poll.
+Endpoint: `POST /api/mcp`. It is stateless: every request returns a JSON response and no `Mcp-Session-Id` is kept; `GET` returns `405` because there is no standalone SSE stream. Tools default to the `MCP_USER_EMAIL` account; with `MCP_ALLOWED_EMAILS` configured, each tool can pass `account` to switch to a whitelisted account. Besides querying and adding questions, tools can generate variant questions, grade answers and record answer results; the web app's AI capabilities (recognition, reanswering, retagging, figure redraw, LaTeX repair, SVG animations, GeoGebra and multi-question splitting) are also exposed, with long calls returning a background task id to poll.
 
 ## Data flow
 
 ```text
 External agent → POST /api/mcp (Bearer or x-api-key)
                → MCP tools (list_questions / add_question, etc.)
-               → this system's database (fixed account data)
+               → this system's database (default account or a whitelisted account named by account)
 ```
 
 ## Server configuration
@@ -17,12 +17,14 @@ External agent → POST /api/mcp (Bearer or x-api-key)
 ```dotenv
 MCP_API_KEY=replace-with-a-random-integration-key
 MCP_USER_EMAIL=student@example.com
+MCP_ALLOWED_EMAILS=child1@example.com,child2@example.com
 ```
 
 - `MCP_API_KEY`: the integration key callers send. Generate it with `openssl rand -hex 32`.
-- `MCP_USER_EMAIL`: the fixed target account as an email (a username also works); the account must exist and be enabled.
+- `MCP_USER_EMAIL`: the default target account as an email (a username also works); the account must exist and be enabled.
+- `MCP_ALLOWED_EMAILS`: optional comma-separated email whitelist. With it configured, tools can pass `account` (an email or unique username) to switch accounts; unlisted accounts return a tool error. When empty, only `MCP_USER_EMAIL` is allowed.
 
-The endpoint is only available when both are non-empty; otherwise it returns `503`. Restart or recreate the service after changing environment variables. One endpoint maps to one account; for multiple accounts, deploy one instance per account or use separate data directories.
+The endpoint is only available when `MCP_API_KEY` and `MCP_USER_EMAIL` are non-empty; otherwise it returns `503`. Restart or recreate the service after changing environment variables. One endpoint can cover multiple whitelisted accounts with a single key; `list_routable_accounts` lists the accounts that key can write to.
 
 ## Authentication
 
@@ -104,8 +106,11 @@ Change `method` to `tools/list` to list tools. Call a tool:
 
 ## Tools
 
+Every tool accepts an optional `account` (target account email or unique username; defaults to `MCP_USER_EMAIL`; must be in `MCP_ALLOWED_EMAILS`).
+
 | Tool | Purpose | Main arguments |
 | --- | --- | --- |
+| `list_routable_accounts` | List the default account and whitelisted accounts this key can write to | none |
 | `list_notebooks` | List owned and accepted shared notebooks with question counts and role | none |
 | `create_notebook` | Create a notebook | `name`, `stage`, `subjectKey`, `tagSet` |
 | `list_questions` | Filter, search and paginate questions in owned and shared notebooks | `notebookId`, `query`, `tag`, `chapter`, `mastery`, `timeRange`, `gradeSemester`, `paperLevel`, `questionTypes`, `page`, `pageSize` |

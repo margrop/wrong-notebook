@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { batchDeleteSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
 import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
+import { isAdmin } from "@/lib/auth-utils";
 
 const logger = createLogger('api:error-items:batch-delete');
 
@@ -27,10 +28,13 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
 
         logger.debug({ userId: user.id, idsCount: ids.length }, 'Batch delete request');
 
-        // 查询可写的错题：自有的，或位于自有/edit 共享错题本中的
-        const access = await getNotebookAccessSets(user.id);
+        // 删除仅所有者或管理员：edit 共享成员可编辑，但不能删除共享错题
+        const admin = isAdmin(user);
+        const access = admin ? null : await getNotebookAccessSets(user.id);
         const itemsToDelete = await prisma.errorItem.findMany({
-            where: { id: { in: ids }, ...writableErrorItemWhere(user.id, access.writeIds) },
+            where: admin
+                ? { id: { in: ids } }
+                : { id: { in: ids }, ...writableErrorItemWhere(user.id, access!.ownedIds) },
             select: { id: true },
         });
         const ownedIds = itemsToDelete.map(item => item.id);

@@ -199,11 +199,13 @@ export const PATCH = withUser(handlePatch);
 
 const deleteAccountSchema = z.object({
     password: z.string().min(1),
+    /** 二次确认：输入本人邮箱或用户名，防止误触 */
+    confirmEmail: z.string().trim().min(1).max(254),
 });
 
 /**
  * DELETE /api/user
- * 管理员注销自己的账号：校验密码后删除用户，名下数据由数据库级联删除。
+ * 管理员注销自己的账号：校验账号名二次确认与密码后删除用户，名下数据由数据库级联删除。
  * 学生账号不能自助注销，由管理员在用户管理中删除。
  */
 async function handleDelete(req: Request, { user, session }: AuthenticatedContext) {
@@ -217,6 +219,13 @@ async function handleDelete(req: Request, { user, session }: AuthenticatedContex
     const parsed = deleteAccountSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
         return validationError("Invalid input", parsed.error.issues);
+    }
+
+    const confirmation = parsed.data.confirmEmail.toLowerCase();
+    const matchesAccount = confirmation === user.email.toLowerCase()
+        || (user.name ? confirmation === user.name.toLowerCase() : false);
+    if (!matchesAccount) {
+        return badRequest("Account confirmation does not match");
     }
 
     if (!(await compare(parsed.data.password, user.password))) {

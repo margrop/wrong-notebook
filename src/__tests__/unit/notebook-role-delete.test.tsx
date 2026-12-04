@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 错题本详情删除入口按角色收敛：学生不显示，管理员保留
+ * 错题本详情删除入口按角色收敛：所有者或管理员显示，可编辑成员不显示
  */
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -77,8 +77,18 @@ afterEach(async () => {
 });
 
 describe("错题本删除入口按角色显示", () => {
-    it("学生所有者看不到删除按钮", async () => {
+    it("学生所有者保留删除按钮", async () => {
         mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
+        await act(async () => root.render(<LanguageProvider><NotebookDetailPage /></LanguageProvider>));
+        await flush();
+
+        expect(container.textContent).toContain(notebook.name);
+        expect(hasDeleteButton()).toBe(true);
+    });
+
+    it("可编辑共享成员看不到删除按钮", async () => {
+        mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
+        mocks.get.mockResolvedValue({ ...notebook, role: "edit" });
         await act(async () => root.render(<LanguageProvider><NotebookDetailPage /></LanguageProvider>));
         await flush();
 

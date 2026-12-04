@@ -2,14 +2,14 @@
 
 外部 agent（Claude Code、Cursor、Claude Desktop、Openclaw 等）可通过 [Model Context Protocol](https://modelcontextprotocol.io/) 的 Streamable HTTP 查询错题本、错题、知识点与今日待复习题，也可创建错题本与带配图的错题。
 
-端点：`POST /api/mcp`。实现为无状态服务，每次请求返回 JSON 响应，不维护 `Mcp-Session-Id`；`GET` 返回 `405`（不提供独立 SSE 流）。所有工具只访问固定目标账号的数据，除查询与录入错题外，还可生成变式题、判题并记录作答结果；Web 端的 AI 能力（识别、重解、重新标注、重绘配图、修复 LaTeX、SVG 动画、GeoGebra 与多题分题）也通过工具开放，长任务可返回后台任务编号并轮询结果。
+端点：`POST /api/mcp`。实现为无状态服务，每次请求返回 JSON 响应，不维护 `Mcp-Session-Id`；`GET` 返回 `405`（不提供独立 SSE 流）。工具默认访问 `MCP_USER_EMAIL` 账号；配置 `MCP_ALLOWED_EMAILS` 后，各工具可传 `account` 切换白名单内的账号。除查询与录入错题外，还可生成变式题、判题并记录作答结果；Web 端的 AI 能力（识别、重解、重新标注、重绘配图、修复 LaTeX、SVG 动画、GeoGebra 与多题分题）也通过工具开放，长任务可返回后台任务编号并轮询结果。
 
 ## 数据流
 
 ```text
 外部 agent → POST /api/mcp（Bearer 或 x-api-key）
            → MCP 工具（list_questions / add_question 等）
-           → 本系统数据库（固定账号的数据）
+           → 本系统数据库（默认账号或 account 指定的白名单账号）
 ```
 
 ## 服务端配置
@@ -17,12 +17,14 @@
 ```dotenv
 MCP_API_KEY=替换为随机生成的集成密钥
 MCP_USER_EMAIL=student@example.com
+MCP_ALLOWED_EMAILS=child1@example.com,child2@example.com
 ```
 
 - `MCP_API_KEY`：调用方提交的集成密钥，可用 `openssl rand -hex 32` 生成。
-- `MCP_USER_EMAIL`：固定目标账号，填邮箱（也可填用户名）；账号须存在且启用。
+- `MCP_USER_EMAIL`：默认目标账号，填邮箱（也可填用户名）；账号须存在且启用。
+- `MCP_ALLOWED_EMAILS`：可选账号白名单，逗号分隔邮箱。配置后工具可传 `account`（邮箱或唯一用户名）切换账号；未列出的账号返回工具错误。留空时只允许 `MCP_USER_EMAIL`。
 
-两项都非空时端点才开放；缺失时返回 `503`。修改环境变量后需重启或重建服务。一个端点对应一个账号，多账号需要分别部署，或用不同账号的数据目录各跑一个实例。
+`MCP_API_KEY` 与 `MCP_USER_EMAIL` 都非空时端点才开放；缺失时返回 `503`。修改环境变量后需重启或重建服务。一个端点可用一套密钥覆盖多个白名单账号；`list_routable_accounts` 列出当前密钥可写入的账号。
 
 ## 认证
 
@@ -104,8 +106,11 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 
 ## 工具
 
+所有工具都接受可选 `account`（目标账号邮箱或唯一用户名；缺省为 `MCP_USER_EMAIL`，须在 `MCP_ALLOWED_EMAILS` 内）。
+
 | 工具 | 作用 | 主要参数 |
 | --- | --- | --- |
+| `list_routable_accounts` | 列出当前密钥可写入的默认账号与白名单账号 | 无 |
 | `list_notebooks` | 列出自有与已接受共享的错题本、题目数与角色 | 无 |
 | `create_notebook` | 创建错题本 | `name`、`stage`、`subjectKey`、`tagSet` |
 | `list_questions` | 筛选、搜索与分页自有及共享错题 | `notebookId`、`query`、`tag`、`chapter`、`mastery`、`timeRange`、`gradeSemester`、`paperLevel`、`questionTypes`、`page`、`pageSize` |
