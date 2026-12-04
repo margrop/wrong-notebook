@@ -1237,12 +1237,13 @@ describe('共享错题本备份', () => {
         expect(backup.reviewSchedules).toContainEqual(expect.objectContaining({ errorItemId: 'member-item' }));
 
         await clearUserData();
+        // 普通用户导入只建立待接受邀请；统计不暴露邮箱是否存在，故均为 0
         const { stats } = await importBackup(backup);
-        expect(stats).toMatchObject({ notebookSharesCreated: 1, notebookSharesSkipped: 0 });
+        expect(stats).toMatchObject({ notebookSharesCreated: 0, notebookSharesSkipped: 0 });
 
         const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1', name: '数学' } });
         expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
-            memberId: member.id, role: 'edit', status: 'active', invitedById: 'user-1',
+            memberId: member.id, role: 'edit', status: 'invited', invitedById: 'user-1',
         });
         const importedMemberItem = await database.errorItem.findFirstOrThrow({ where: { questionText: '成员录入的题目' } });
         expect(importedMemberItem).toMatchObject({
@@ -1252,10 +1253,13 @@ describe('共享错题本备份', () => {
             scheduledFor: new Date('2026-12-01T00:00:00Z'),
         });
 
-        // 重复导入按备份更新角色/状态，不新增关系
+        // 重复导入按备份更新角色，但保留已有邀请状态、不新增关系
         const again = await importBackup(backup);
         expect(again.stats.notebookSharesCreated).toBe(0);
         expect(await database.notebookShare.count()).toBe(1);
+        expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
+            status: 'invited', invitedById: 'user-1',
+        });
     });
 
     it('被移除的共享成员导出不含所有者错题本中的题目、复习计划与语音', async () => {
@@ -1326,9 +1330,68 @@ describe('共享错题本备份', () => {
 
         await clearUserData();
         const { stats } = await importBackup(backup);
-        expect(stats.notebookSharesSkipped).toBe(1);
+        // 普通导入不报告跳过计数，避免据此判断邮箱是否已注册
+        expect(stats.notebookSharesSkipped).toBe(0);
         expect(await database.notebookShare.count()).toBe(0);
         expect(await database.errorItem.count({ where: { questionText: '成员录入的题目' } })).toBe(1);
+    });
+
+    it('普通用户导入伪造的 active 共享只建立邀请，且无法按统计枚举注册邮箱', async () => {
+        const victim = await database.user.create({
+            data: { id: 'victim-1', email: 'victim@example.com', password: 'test-only', name: 'Victim' },
+        });
+        const backup = await exportBackup();
+        backup.notebookShares = [{
+            id: 'forged-share-1',
+            subjectId: 'math',
+            memberEmail: 'victim@example.com',
+            memberName: 'Victim',
+            role: 'edit',
+            status: 'active',
+            invitedByEmail: 'admin@example.com',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+        }];
+
+        await clearUserData();
+        const { stats } = await importBackup(backup);
+        // 统计均为 0：既未绕过同意直接生效，也不暴露该邮箱是否已注册
+        expect(stats).toMatchObject({ notebookSharesCreated: 0, notebookSharesUpdated: 0, notebookSharesSkipped: 0 });
+        const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1', name: '数学' } });
+        expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
+            memberId: victim.id, role: 'edit', status: 'invited', invitedById: 'user-1',
+        });
+
+        // 伪造的邀请人同样不被采信：邀请人固定为当前导入账号
+        expect((await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).invitedById).toBe('user-1');
+
+        // 未注册邮箱与已注册邮箱返回相同的共享统计
+        const unknownBackup = structuredClone(backup);
+        unknownBackup.notebookShares[0].memberEmail = 'unknown@example.com';
+        await clearUserData();
+        const { stats: unknownStats } = await importBackup(unknownBackup);
+        expect(unknownStats).toMatchObject({ notebookSharesCreated: 0, notebookSharesSkipped: 0 });
+        expect(await database.notebookShare.count()).toBe(0);
+    });
+
+    it('管理员整站导入按备份恢复 active 共享关系', async () => {
+        const member = await database.user.create({
+            data: { id: 'member-1', email: 'member@example.com', password: 'test-only', name: '成员' },
+        });
+        await database.notebookShare.create({
+            data: { subjectId: 'math', memberId: member.id, invitedById: 'user-1', role: 'edit', status: 'active' },
+        });
+        mocks.session = { user: { id: 'user-1', email: 'backup-test@example.com', role: 'admin' }, expires: '2099-01-01' };
+        await database.user.update({ where: { id: 'user-1' }, data: { role: 'admin' } });
+        const backup = await exportBackup('?all=true');
+
+        await clearUserData();
+        const { stats } = await importBackup(backup, '?all=true');
+        expect(stats.notebookSharesCreated).toBe(1);
+        const subject = await database.subject.findFirstOrThrow({ where: { userId: 'user-1', name: '数学' } });
+        expect(await database.notebookShare.findFirstOrThrow({ where: { subjectId: subject.id } })).toMatchObject({
+            memberId: member.id, role: 'edit', status: 'active', invitedById: 'user-1',
+        });
     });
 
     it('旧版备份没有共享字段时正常导入', async () => {
