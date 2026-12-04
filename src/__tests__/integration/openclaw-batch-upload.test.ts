@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
+import { hashSync } from 'bcryptjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -63,6 +64,7 @@ vi.mock('@/lib/paper-level', async (importOriginal) => ({
 }));
 
 import { POST as BATCH_UPLOAD } from '@/app/api/openclaw/batch-upload/route';
+import { loginAccountLimiter, loginIpLimiter, openclawIpLimiter } from '@/lib/rate-limit';
 
 let database: PrismaClient;
 let directory: string;
@@ -97,9 +99,14 @@ beforeEach(async () => {
     mocks.scheduleMasteryEvaluation.mockReset();
     vi.stubEnv('OPENCLAW_AUTH_MODE', 'apikey');
     vi.stubEnv('OPENCLAW_INTEGRATION_API_KEY', 'test-only-key');
+    loginAccountLimiter.reset('openclaw@example.com');
+    loginAccountLimiter.reset('nobody@example.com');
+    loginAccountLimiter.reset('dupname');
+    loginIpLimiter.reset('203.0.113.31');
+    openclawIpLimiter.reset('203.0.113.31');
     await database.user.deleteMany();
     await database.user.createMany({ data: [
-        { id: 'user-1', email: 'openclaw@example.com', password: 'test-only' },
+        { id: 'user-1', email: 'openclaw@example.com', password: hashSync('test-only', 4) },
     ] });
     await database.subject.createMany({ data: [
         { id: 'math', name: '数学', userId: 'user-1', subjectKey: 'math', tagSet: 'default', stage: 'junior_high' },
@@ -240,6 +247,78 @@ describe('Openclaw 批量上传', () => {
         expect(await database.errorItem.count()).toBe(1);
         expect(await database.practiceRecord.count({ where: { errorItemId: 'existing-item', source: 'duplicate_import' } })).toBe(1);
         expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith(['existing-item']);
+    });
+
+    describe('用户名密码认证', () => {
+        const credentials = (username: string, password: string) => request(
+            { username, password },
+            { 'x-forwarded-for': '203.0.113.31' },
+        );
+
+        beforeEach(() => {
+            vi.stubEnv('OPENCLAW_AUTH_MODE', 'credentials');
+        });
+
+        it('连续 5 次密码错误后第 6 次返回 429 与 Retry-After', async () => {
+            for (let i = 0; i < 5; i++) {
+                expect((await BATCH_UPLOAD(credentials('openclaw@example.com', 'wrong-pass'))).status).toBe(401);
+            }
+            const limited = await BATCH_UPLOAD(credentials('openclaw@example.com', 'wrong-pass'));
+            expect(limited.status).toBe(429);
+            expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+            expect(await limited.json()).toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+        });
+
+        it('不存在的邮箱与错误密码返回一致的 401 状态与提示', async () => {
+            const missing = await BATCH_UPLOAD(credentials('nobody@example.com', 'whatever'));
+            const wrongPassword = await BATCH_UPLOAD(credentials('openclaw@example.com', 'wrong-pass'));
+
+            expect(missing.status).toBe(401);
+            expect(wrongPassword.status).toBe(401);
+            const missingBody = await missing.json();
+            const wrongBody = await wrongPassword.json();
+            expect(missingBody).toMatchObject({ message: '用户名或密码错误', code: 'UNAUTHORIZED' });
+            expect(wrongBody.message).toBe(missingBody.message);
+            expect(wrongBody.code).toBe(missingBody.code);
+        });
+
+        it('邮箱认证规范化大小写且不回退匹配其他用户的 name', async () => {
+            await database.user.create({
+                data: { id: 'user-2', email: 'other@example.com', name: 'Openclaw@Example.com', password: hashSync('other-pass', 4) },
+            });
+            mockOpenclawFetch({
+                questionText: '计算 3 + 3 = ?',
+                answerText: '6',
+                analysis: '基础加法',
+                knowledgePoints: ['整数加法'],
+            });
+
+            const response = await BATCH_UPLOAD(request({
+                username: 'Openclaw@Example.com',
+                password: 'test-only',
+                subjectId: 'math',
+                images: [{ base64: BASE64, mimeType: 'image/png', filename: 'q1.png' }],
+            }, { 'x-forwarded-for': '203.0.113.31' }));
+
+            expect(response.status).toBe(201);
+            const data = await response.json();
+            const item = await database.errorItem.findUniqueOrThrow({ where: { id: data.results[0].errorItemId } });
+            expect(item.userId).toBe('user-1');
+        });
+
+        it('按用户名查找命中多个启用账号时拒绝认证并要求使用邮箱', async () => {
+            await database.user.createMany({ data: [
+                { id: 'dup-1', email: 'dup1@example.com', name: 'DupName', password: hashSync('dup-pass-1', 4) },
+                { id: 'dup-2', email: 'dup2@example.com', name: 'DupName', password: hashSync('dup-pass-2', 4) },
+            ] });
+
+            const response = await BATCH_UPLOAD(credentials('DupName', 'dup-pass-1'));
+
+            expect(response.status).toBe(401);
+            expect(await response.json()).toMatchObject({
+                message: '存在重名账号，请使用邮箱登录', code: 'UNAUTHORIZED',
+            });
+        });
     });
 
     it('同一批次内相同题目第二题判为重复', async () => {

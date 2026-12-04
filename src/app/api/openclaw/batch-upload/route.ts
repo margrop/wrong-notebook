@@ -14,7 +14,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { MAX_IMAGE_BASE64_LENGTH, validateImage } from "@/lib/openclaw/image-validation";
 import { callOpenclawAgent } from "@/lib/openclaw/agent-client";
 import type { OpenclawRecognizedData } from "@/lib/openclaw/agent-client";
-import { getClientIp, openclawIpLimiter } from "@/lib/rate-limit";
+import { getClientIp, loginAccountLimiter, loginIpLimiter, openclawIpLimiter } from "@/lib/rate-limit";
 import { readJsonBody, RequestBodyTooLargeError } from "@/lib/request-body";
 
 const logger = createLogger('api:openclaw:batch-upload');
@@ -124,24 +124,48 @@ export async function POST(req: Request) {
                 );
             }
 
-            // 从数据库查找用户（支持邮箱或用户名登录）
-            user = await prisma.user.findFirst({
-                where: {
-                    OR: [
-                        { email: username },
-                        { name: username }
-                    ],
-                    isActive: true,
-                }
-            });
+            // 与 NextAuth 一致：按账号与来源 IP 计失败次数，超限先拒绝，避免绕过登录锁定
+            const accountKey = username.trim().toLowerCase();
+            const accountRetryAfter = loginAccountLimiter.retryAfter(accountKey);
+            const ipRetryAfter = clientIp ? loginIpLimiter.retryAfter(clientIp) : 0;
+            const retryAfter = Math.max(accountRetryAfter, ipRetryAfter);
+            if (retryAfter > 0) return tooManyRequests(retryAfter);
+            const recordFailure = () => {
+                loginAccountLimiter.hit(accountKey);
+                if (clientIp) loginIpLimiter.hit(clientIp);
+            };
 
-            if (!user) {
-                logger.warn({ username }, 'User not found');
+            // 邮箱按规范化小写后精确查找，绝不回退匹配其他用户的 name 字段
+            if (accountKey.includes('@')) {
+                user = await prisma.user.findUnique({ where: { email: accountKey } });
+            } else {
+                // 用户名不唯一：命中多个启用账号时拒绝认证，要求改用邮箱登录
+                const matches = await prisma.user.findMany({
+                    where: { name: username.trim(), isActive: true },
+                    take: 2,
+                });
+                if (matches.length > 1) {
+                    logger.warn({ username }, 'Duplicate active usernames');
+                    recordFailure();
+                    return createErrorResponse(
+                        '存在重名账号，请使用邮箱登录',
+                        401,
+                        ErrorCode.UNAUTHORIZED,
+                        'Duplicate username, use email instead'
+                    );
+                }
+                user = matches[0] ?? null;
+            }
+
+            // 用户不存在、账号停用与密码错误统一返回 401，避免按状态码枚举已注册邮箱
+            if (!user || !user.isActive) {
+                logger.warn({ username }, 'User not found or disabled');
+                recordFailure();
                 return createErrorResponse(
-                    '用户不存在',
-                    404,
-                    ErrorCode.USER_NOT_FOUND,
-                    'User not found'
+                    '用户名或密码错误',
+                    401,
+                    ErrorCode.UNAUTHORIZED,
+                    'Invalid username or password'
                 );
             }
 
@@ -149,14 +173,16 @@ export async function POST(req: Request) {
             const isPasswordValid = await compare(password, user.password);
             if (!isPasswordValid) {
                 logger.warn({ username }, 'Invalid password');
+                recordFailure();
                 return createErrorResponse(
-                    '密码错误',
+                    '用户名或密码错误',
                     401,
                     ErrorCode.UNAUTHORIZED,
-                    'Invalid password'
+                    'Invalid username or password'
                 );
             }
 
+            loginAccountLimiter.reset(accountKey);
             userEmail = user.email;
             subjectId = authRequestData.subjectId;
             logger.info({ userId: user.id, email: user.email }, 'User authenticated via credentials');
