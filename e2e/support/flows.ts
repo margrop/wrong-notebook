@@ -7,6 +7,15 @@ export const viewports = [
     { name: '手机', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 ];
 
+/** 点击校对页「保存到错题本」按钮：窄屏（<1024px）优先点底部固定栏，避免与顶部栏或「保存并下一题」冲突 */
+export async function saveCorrectionToNotebook(page: Page) {
+    const mobileSaveBar = page.getByTestId('correction-mobile-save-bar');
+    const saveButton = (await mobileSaveBar.isVisible())
+        ? mobileSaveBar.getByRole('button', { name: /保存到错题本|Save to Notebook/ })
+        : page.getByRole('button', { name: /保存到错题本|Save to Notebook/ });
+    await saveButton.click();
+}
+
 export async function importImage(page: Page, scenario: Scenario, confirm: boolean, onCorrection?: (page: Page) => Promise<void>) {
     await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: confirm } });
     await scenario.control({ hold: true });
@@ -27,7 +36,7 @@ export async function importImage(page: Page, scenario: Scenario, confirm: boole
         await expect(question).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
         await question.fill(`校对后的方程 x + 2 = 5。${scenario.marker}`);
         await expect(page.getByText('一元一次方程', { exact: true }).first()).toBeVisible();
-        await page.getByRole('button', { name: /保存|Save/ }).click();
+        await saveCorrectionToNotebook(page);
     } else await expect(page.getByRole('heading', { name: /校对|Review & Correct/ })).toHaveCount(0);
     await expect.poll(() => scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(1);
     const item = await scenario.db.errorItem.findFirstOrThrow({ where: { userId: scenario.user.id }, include: { tags: true } });

@@ -296,8 +296,8 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
                 </div>
             </div>
 
-            {/* 手机端底部固定保存栏，避免长表单滚动后还要回到顶部保存 */}
-            <div data-testid="correction-mobile-save-bar" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+            {/* 手机端底部固定保存栏，避免长表单滚动后还要回到顶部保存；z-[45] 需高于全局底部导航（z-40）且低于弹窗（z-50） */}
+            <div data-testid="correction-mobile-save-bar" className="fixed inset-x-0 bottom-0 z-[45] flex gap-2 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
                 <Button variant="outline" className="flex-1" onClick={onCancel}>
                     {t.editor.cancel}
                 </Button>
