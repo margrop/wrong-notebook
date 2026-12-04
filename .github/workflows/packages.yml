@@ -111,10 +111,21 @@ jobs:
           npm --version
           tag=latest
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then tag=next; fi
-          # OIDC 换取令牌失败时 npm 只在 verbose 日志中说明原因，这里筛出认证相关的行
-          npm publish ./dist/wrong-notebook-*.tgz --access public --provenance --tag "$tag" --loglevel verbose 2>&1 \
-            | grep -viE '^npm (notice|verbose) +[0-9.]+[kMB]* ' \
-            | grep -iE 'oidc|trust|token|auth|provenance|publish|error|^\+ '
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          # 退出码只由 npm publish 自身决定；先完整落盘，避免 grep 管道吞掉 429/403/ECONNRESET 等错误或把成功误判为失败
+          set +e
+          npm publish ./dist/wrong-notebook-*.tgz --access public --provenance --tag "$tag" --loglevel verbose >"$log" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            # 成功时只展示认证与发布相关行；没有匹配也保持成功退出
+            grep -viE '^npm (notice|verbose) +[0-9.]+[kMB]* ' "$log" | grep -iE 'oidc|trust|token|auth|provenance|publish|^\+ ' || tail -n 20 "$log"
+          else
+            echo "npm publish 失败（退出码 $status），日志末尾："
+            grep -viE '^npm (notice|verbose) +[0-9.]+[kMB]* ' "$log" | tail -n 80
+            exit "$status"
+          fi
 
   desktop:
     name: Desktop (${{ matrix.name }})
