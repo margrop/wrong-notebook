@@ -135,18 +135,25 @@ if [ "$HTTPS_ENABLED" = "true" ]; then
         
         # 获取证书 CN（优先使用环境变量，否则使用 localhost）
         CERT_CN="${CERT_DOMAIN:-localhost}"
-        
-        # 生成自签名证书（有效期 10 年）
-        openssl req -x509 -newkey rsa:2048 \
+        # 有效期默认 825 天，兼容 Apple 设备对受信任证书的有效期上限；可用 CERT_DAYS 覆盖
+        CERT_DAYS="${CERT_DAYS:-825}"
+        # SAN 必须覆盖实际访问地址：IP 用 IP:，域名用 DNS:，并固定附带 localhost/127.0.0.1
+        case "$CERT_CN" in
+            *[!0-9a-fA-F:.]*) CERT_SAN="DNS:$CERT_CN" ;;
+            *) CERT_SAN="IP:$CERT_CN" ;;
+        esac
+        CERT_SAN="$CERT_SAN,DNS:localhost,IP:127.0.0.1"
+
+        # 生成自签名证书；if 判断让 openssl 失败时仍能打印降级警告，不会被 set -e 提前中止
+        if openssl req -x509 -newkey rsa:2048 \
             -keyout "$KEY_FILE" \
             -out "$CERT_FILE" \
-            -days 3650 \
+            -days "$CERT_DAYS" \
             -nodes \
             -subj "/CN=$CERT_CN" \
-            2>/dev/null
-        
-        if [ $? -eq 0 ]; then
-            echo "[Entrypoint] 自签名证书生成成功: CN=$CERT_CN"
+            -addext "subjectAltName=$CERT_SAN" \
+            2>/dev/null; then
+            echo "[Entrypoint] 自签名证书生成成功: CN=$CERT_CN, SAN=$CERT_SAN, 有效期 ${CERT_DAYS} 天"
             own "$CERT_FILE" "$KEY_FILE"
         else
             echo "[Entrypoint] 警告: 证书生成失败，HTTPS 将不可用"

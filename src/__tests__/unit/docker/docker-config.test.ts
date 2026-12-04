@@ -40,10 +40,14 @@ function listen(handler: http.RequestListener): Promise<number> {
     return promise;
 }
 
-function runShell(command: string, env: NodeJS.ProcessEnv, timeoutMs: number): Promise<{ status: number | null; stderr: string }> {
-    const { promise, resolve } = Promise.withResolvers<{ status: number | null; stderr: string }>();
-    const child = spawn('sh', ['-c', command], { env, stdio: ['ignore', 'ignore', 'pipe'] });
+function runShell(command: string, env: NodeJS.ProcessEnv, timeoutMs: number): Promise<{ status: number | null; stdout: string; stderr: string }> {
+    const { promise, resolve } = Promise.withResolvers<{ status: number | null; stdout: string; stderr: string }>();
+    const child = spawn('sh', ['-c', command], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
     let stderr = '';
+    child.stdout.on('data', (chunk) => {
+        stdout += chunk.toString();
+    });
     child.stderr.on('data', (chunk) => {
         stderr += chunk.toString();
     });
@@ -51,7 +55,7 @@ function runShell(command: string, env: NodeJS.ProcessEnv, timeoutMs: number): P
     timer.unref();
     child.once('exit', (status) => {
         clearTimeout(timer);
-        resolve({ status, stderr });
+        resolve({ status, stdout, stderr });
     });
     return promise;
 }
@@ -126,5 +130,76 @@ describe('docker-entrypoint 版本检测', () => {
         const env = { ...process.env };
         delete env.APP_VERSION;
         expect(currentVersion(env)).toBe('0.0.0');
+    });
+});
+
+describe('docker-entrypoint 自签名证书', () => {
+    // 取出脚本中的证书生成块（CERT_CN 起，到内层 fi 止），按实际脚本内容执行，避免测试复制逻辑
+    const certBlock = (): string => {
+        const lines = read('docker-entrypoint.sh').split('\n');
+        const start = lines.findIndex((line) => line.trim().startsWith('CERT_CN='));
+        if (start === -1) throw new Error('未找到证书生成块');
+        const warning = lines.findIndex((line, index) => index > start && line.includes('证书生成失败'));
+        if (warning === -1) throw new Error('未找到证书失败警告');
+        const end = lines.findIndex((line, index) => index > warning && line.trim() === 'fi');
+        if (end === -1) throw new Error('未找到证书生成块结尾');
+        return lines.slice(start, end + 1).join('\n');
+    };
+
+    async function generateCert(domain: string, days?: string): Promise<{ status: number | null; stdout: string; stderr: string; certFile: string }> {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-cert-'));
+        tempDirs.push(dir);
+        const certFile = path.join(dir, 'cert.pem');
+        const keyFile = path.join(dir, 'key.pem');
+        const command = `set -e
+own() { :; }
+CERT_FILE="${certFile}"
+KEY_FILE="${keyFile}"
+${certBlock()}
+`;
+        const result = await runShell(command, { ...process.env, CERT_DOMAIN: domain, ...(days && { CERT_DAYS: days }) }, 10000);
+        return { ...result, certFile };
+    }
+
+    function certText(certFile: string): string {
+        const result = spawnSync('openssl', ['x509', '-in', certFile, '-noout', '-text'], { encoding: 'utf8' });
+        expect(result.status).toBe(0);
+        return result.stdout;
+    }
+
+    it('为 IP 地址生成带 SAN 的自签名证书', async () => {
+        const result = await generateCert('192.168.1.100');
+        expect(result.status, result.stderr).toBe(0);
+        const text = certText(result.certFile);
+        expect(text).toContain('IP Address:192.168.1.100');
+        expect(text).toContain('DNS:localhost');
+        expect(text).toContain('IP Address:127.0.0.1');
+    });
+
+    it('为域名生成 DNS SAN 的自签名证书', async () => {
+        const result = await generateCert('notebook.example.com');
+        expect(result.status, result.stderr).toBe(0);
+        const text = certText(result.certFile);
+        expect(text).toContain('DNS:notebook.example.com');
+        expect(text).toContain('IP Address:127.0.0.1');
+    });
+
+    it('默认有效期兼容 Apple 设备（不超过 825 天）', async () => {
+        const result = await generateCert('192.168.1.100');
+        expect(result.status, result.stderr).toBe(0);
+        const dates = spawnSync('openssl', ['x509', '-in', result.certFile, '-noout', '-startdate', '-enddate'], { encoding: 'utf8' });
+        expect(dates.status).toBe(0);
+        const values = dates.stdout.split('\n').filter(Boolean).map((line) => Date.parse(line.replace(/^(notBefore|notAfter)=/, '')));
+        expect(values).toHaveLength(2);
+        const [start, end] = values;
+        const days = Math.round((end - start) / 86400000);
+        expect(days).toBeGreaterThan(800);
+        expect(days).toBeLessThanOrEqual(825);
+    });
+
+    it('openssl 失败时打印降级警告而不被 set -e 中止', async () => {
+        const result = await generateCert('192.168.1.100', 'not-a-number');
+        expect(result.status, result.stderr).toBe(0);
+        expect(result.stdout).toContain('证书生成失败');
     });
 });
