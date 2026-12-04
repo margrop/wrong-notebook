@@ -7,7 +7,7 @@ export const viewports = [
     { name: '手机', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 ];
 
-export async function importImage(page: Page, scenario: Scenario, confirm: boolean) {
+export async function importImage(page: Page, scenario: Scenario, confirm: boolean, onCorrection?: (page: Page) => Promise<void>) {
     await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: confirm } });
     await scenario.control({ hold: true });
     await scenario.login(page);
@@ -22,6 +22,7 @@ export async function importImage(page: Page, scenario: Scenario, confirm: boole
         // 识别完成后状态卡提示待校对，由用户主动进入校对页
         await page.getByTestId('pending-import-task').getByRole('button', { name: '继续校对' }).click();
         await expect(page.getByRole('heading', { level: 2 })).toContainText(/校对|Review|Correct/);
+        if (onCorrection) await onCorrection(page);
         const question = page.locator('textarea').first();
         await expect(question).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
         await question.fill(`校对后的方程 x + 2 = 5。${scenario.marker}`);

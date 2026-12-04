@@ -38,8 +38,8 @@ export function ErrorListFiltersPanel({
 }: ErrorListFiltersPanelProps) {
     const { t } = useLanguage();
     return (
-        <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+        <div className="space-y-4" data-testid="error-list-filters">
+            <div className="flex flex-col flex-wrap gap-4 items-stretch sm:flex-row sm:items-center">
                 <div className="w-full sm:w-auto">
                     <KnowledgeFilter
                         gradeSemester={gradeSemester}

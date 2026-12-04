@@ -25,6 +25,7 @@ import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import { getReanswerErrorMessage } from "@/lib/question/reanswer-error";
 import { buildReanswerRequestBody } from "@/lib/question/reanswer-request";
+import { cn } from "@/lib/utils";
 import type { CorrectionDraft, UpdateDraft } from "@/components/correction-editor/types";
 import type { ReanswerQuestionResult } from "@/lib/ai/types";
 import type { Notebook, UserProfile } from "@/types/api";
@@ -47,6 +48,7 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
     // 「按原样入库」路径用占位空格通过 ParsedQuestionSchema 的 min(1) 校验，此处还原为空串，
     // 与手工录入留空时的编辑体验一致
     const blankToEmpty = (text: string) => (text.trim() ? text : "");
+    const [tabletPane, setTabletPane] = useState<"edit" | "preview">("edit");
     const [data, setData] = useState<CorrectionDraft>({
         ...initialData,
         answerText: blankToEmpty(initialData.answerText),
@@ -169,9 +171,32 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
                 </div>
             </div>
 
+            <div className="flex items-center gap-1 rounded-lg bg-muted p-1 lg:hidden" role="tablist" aria-label={t.editor.editPreviewTabs}>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tabletPane === "edit"}
+                    aria-controls="correction-edit-pane"
+                    onClick={() => setTabletPane("edit")}
+                    className={cn("flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors", tabletPane === "edit" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}
+                >
+                    {t.editor.editPane}
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tabletPane === "preview"}
+                    aria-controls="correction-preview-pane"
+                    onClick={() => setTabletPane("preview")}
+                    className={cn("flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors", tabletPane === "preview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}
+                >
+                    {t.editor.previewPane}
+                </button>
+            </div>
+
             <div className="grid gap-6 lg:grid-cols-2">
                 {/* 左侧：编辑区 */}
-                <div className="space-y-6">
+                <div id="correction-edit-pane" className={cn("space-y-6", tabletPane === "preview" && "hidden lg:block")}>
                     {imagePreview && (
                         <Card>
                             <CardContent className="p-4">
@@ -244,9 +269,11 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
                 </div>
 
                 {/* 右侧：预览区 */}
-                <PreviewPanel data={data} figureTools={figureTools?.(data, updateFigure)}>
-                    {geogebraEnabled && <GeogebraDraft data={data} onChange={update} />}
-                </PreviewPanel>
+                <div id="correction-preview-pane" className={cn(tabletPane === "edit" && "hidden lg:block")}>
+                    <PreviewPanel data={data} figureTools={figureTools?.(data, updateFigure)}>
+                        {geogebraEnabled && <GeogebraDraft data={data} onChange={update} />}
+                    </PreviewPanel>
+                </div>
             </div>
         </div>
     );
