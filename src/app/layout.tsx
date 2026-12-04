@@ -37,13 +37,16 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'AI错题本',
+    title: '小马AI错题本',
   },
   formatDetection: {
     telephone: false,
   },
   icons: {
-    icon: '/icons/icon.png',
+    icon: [
+      { url: '/icons/icon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon.png', type: 'image/png' },
+    ],
     apple: '/icons/apple-touch-icon.png',
   },
 };
@@ -56,7 +59,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <title>AI错题本</title>
+        <title>小马AI错题本</title>
         {/* 旧内核（HarmonyOS ArkWeb / Chromium < 119）缺少 Promise.withResolvers，图片导入依赖该 API */}
         <script dangerouslySetInnerHTML={{ __html: PROMISE_WITH_RESOLVERS_POLYFILL_SCRIPT }} />
         {/* 首屏绘制前按本地缓存的主题偏好设置 dark 类，避免深色模式下先闪现浅色页面 */}

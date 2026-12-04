@@ -61,7 +61,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 1. 先在套件中心安装 **Container Manager**（20.10.23-1432 及以上）。
 2. 套件中心 →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD）或 `-arm64.spk`（64 位 ARM）；需要 DSM 7.2.1 及以上，不依赖 NAS 的 Node.js。
 3. 套件在 Container Manager 中创建项目 `wrong-notebook`，加载内置的 `ghcr.io/margrop/wrong-notebook:<版本>` 镜像并映射主机端口 `39300` → 容器 `3000`；安装时无需联网拉取镜像。
-4. 从 DSM 主菜单的「AI错题本」图标或 `http://<NAS>:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据；卸载套件会移除容器和镜像，保留数据目录，重装后可继续使用。
+4. 从 DSM 主菜单的「小马AI错题本」图标或 `http://<NAS>:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据；卸载套件会移除容器和镜像，保留数据目录，重装后可继续使用。
 
 数据在套件数据目录 `/volumeN/@appdata/wrongnotebook`（数据库、`config/` 和自动生成的会话密钥 `.nextauth_secret`）。该目录在 File Station 中不可见，备份请用应用内的数据导出，或通过 SSH 复制。
 

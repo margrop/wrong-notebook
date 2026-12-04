@@ -74,7 +74,7 @@ describe('fnos package', () => {
         const displayName = /^display_name\s*=\s*(.+)$/m.exec(manifest)?.[1]?.trim();
         const launchName = /^desktop_applaunchname\s*=\s*(\S+)/m.exec(manifest)?.[1];
         expect(appname).toBe('com.margrop.wrongnotebook');
-        expect(displayName).toBe('AI错题本');
+        expect(displayName).toBe('小马AI错题本');
         expect(launchName).toBe(`${appname}.Application`);
 
         const uiConfig = JSON.parse(fs.readFileSync(path.join(root, 'app/ui/config'), 'utf8')) as {

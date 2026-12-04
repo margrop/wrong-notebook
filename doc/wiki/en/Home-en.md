@@ -1,6 +1,6 @@
-# Smart Wrong Notebook Wiki
+# Pony AI Wrong Notebook Wiki
 
-Smart Wrong Notebook turns mistakes captured by photo or typed as text into a searchable, practicable and printable question bank, and tracks mastery from the student's actual answer history.
+Pony AI Wrong Notebook turns mistakes captured by photo or typed as text into a searchable, practicable and printable question bank, and tracks mastery from the student's actual answer history.
 
 This Wiki covers [margrop/wrong-notebook](https://github.com/margrop/wrong-notebook). It is the English edition of the [Chinese Wiki](Home), checked against release [v2026.10.31](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.31) ([`7ebab6b`](https://github.com/margrop/wrong-notebook/commit/7ebab6b61eeae6e16b4acba4411dba58bd016d30)) and last updated on 2026-10-31. The project is forked from [wttwins/wrong-notebook](https://github.com/wttwins/wrong-notebook) and released under the MIT License.
 
