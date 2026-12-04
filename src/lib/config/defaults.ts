@@ -30,14 +30,14 @@ export const DEFAULT_CONFIG: AppConfig = {
             name: 'Default (ENV)',
             apiKey: process.env.OPENAI_API_KEY,
             baseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
-            model: process.env.OPENAI_MODEL || 'gpt-6.1-sol',
+            model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
         }] : [],
         activeInstanceId: process.env.OPENAI_API_KEY ? 'env-default' : undefined,
     },
     gemini: {
         apiKey: process.env.GOOGLE_API_KEY,
         baseUrl: process.env.GEMINI_BASE_URL,
-        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
     },
     azure: {
         apiKey: process.env.AZURE_OPENAI_API_KEY,

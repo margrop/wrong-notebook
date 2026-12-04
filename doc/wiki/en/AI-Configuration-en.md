@@ -15,16 +15,16 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 
 | Provider | Required | Endpoint and default model |
 | --- | --- | --- |
-| MiniMax | API key | Defaults to `https://api.minimax.cn/v1`; code default `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth | Sign in to a MiniMax Code account on the settings page | Fixed endpoint `https://agent.minimax.cn/mavis/api/v1/llm`; code default `MiniMax-M3.1-Flash` |
-| MiniMax Code OAuth (international) | Separate browser sign-in on the settings page; overseas network required | Fixed endpoint `https://agent.minimax.io/mavis/api/v1/llm`; code default `MiniMax-M3.1-Flash` |
+| MiniMax | API key | Defaults to `https://api.minimax.cn/v1`; code default `MiniMax-M4` |
+| MiniMax Code OAuth | Sign in to a MiniMax Code account on the settings page | Fixed endpoint `https://agent.minimax.cn/mavis/api/v1/llm`; code default `MiniMax-M4` |
+| MiniMax Code OAuth (international) | Separate browser sign-in on the settings page; overseas network required | Fixed endpoint `https://agent.minimax.io/mavis/api/v1/llm`; code default `MiniMax-M4` |
 | SiliconFlow (China site) | API key; free text models after registration and identity verification | Defaults to `https://api.siliconflow.cn/v1`; code default free model `THUDM/GLM-Z1-9B-0414` (text input only) |
-| SiliconFlow (international) | API key; separate account; $1 credit for new users | Defaults to `https://api.siliconflow.com/v1`; code default `Qwen/Qwen2.5-VL-7B-Instruct` (accepts images) |
-| Zhipu GLM | API key | Defaults to `https://open.bigmodel.cn/api/paas/v4`; code default `glm-5.3-flash` |
-| DeepSeek | API key | Defaults to `https://api.deepseek.com`; code default `deepseek-v4-flash` |
+| SiliconFlow (international) | API key; separate account; $1 credit for new users | Defaults to `https://api.siliconflow.com/v1`; code default `Qwen/Qwen3-VL-8B-Instruct` (accepts images) |
+| Zhipu GLM | API key | Defaults to `https://open.bigmodel.cn/api/paas/v4`; code default `glm-5.4` |
+| DeepSeek | API key | Defaults to `https://api.deepseek.com`; code default `deepseek-flash` |
 | Kimi | API key | Defaults to `https://api.moonshot.cn/v1`; code default `kimi-k3.1-pro` |
-| Qwen | API key (Model Studio Token Plan recommended, starts with `sk-sp-`) | Defaults to the Token Plan URL `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`; pay-as-you-go keys use `https://dashscope.aliyuncs.com/compatible-mode/v1`; code default `qwen3.8-max` |
-| StepFun | API key (Step Plan recommended) | Defaults to the Step Plan URL `https://api.stepfun.com/step_plan/v1`; pay-as-you-go keys use `https://api.stepfun.com/v1`, international `https://api.stepfun.ai/v1`; code default `step-5-preview` |
+| Qwen | API key (Model Studio Token Plan recommended, starts with `sk-sp-`) | Defaults to the Token Plan URL `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`; pay-as-you-go keys use `https://dashscope.aliyuncs.com/compatible-mode/v1`; code default `qwen4-max` |
+| StepFun | API key (Step Plan recommended) | Defaults to the Step Plan URL `https://api.stepfun.com/step_plan/v1`; pay-as-you-go keys use `https://api.stepfun.com/v1`, international `https://api.stepfun.ai/v1`; code default `step-5` |
 | Volcengine Doubao | API key (pay-as-you-go; with a plan subscription, choose the matching plan channel) | Defaults to `https://ark.cn-beijing.volces.com/api/v3`; international `https://ark.ap-southeast.bytepluses.com/api/v3`; code default `doubao-seed-evolving` |
 | Volcengine Agent Plan | Dedicated Agent Plan API key | Defaults to `https://ark.cn-beijing.volces.com/api/plan/v3`; code default `doubao-seed-evolving` (or enter `ark-code-latest` to use the model chosen under Activation Management in the Ark console); the plan includes Doubao speech synthesis |
 | Volcengine Coding Plan | Volcengine Ark API key | Defaults to `https://ark.cn-beijing.volces.com/api/coding/v3` (changing it to `/api/v3` is billed pay-as-you-go instead of the plan); code default `doubao-seed-evolving` (or enter `ark-code-latest` to use the model chosen under Activation Management in the Ark console); the plan does not include speech synthesis |
@@ -32,9 +32,9 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 | Ollama (local) | API key `ollama` (the local server requires a non-empty value but ignores it); a vision-capable model is required | Defaults to `http://localhost:11434/v1`; code default `qwen3-vl:8b`. Under Docker, use the host address and let Ollama listen on the LAN |
 | Anthropic or compatible | API key, model | Defaults to `https://api.anthropic.com`; code default `claude-sonnet-5-5` |
 | Azure OpenAI | API key, endpoint, deployment name | API version defaults to `2024-02-15-preview`; the model field is for display |
-| OpenAI or compatible (Chat Completions) | API key | Defaults to `https://api.openai.com/v1`; code default `gpt-6.1-sol` |
-| OpenAI Responses API (compatible) | API key | Defaults to `https://api.openai.com/v1`; code default `gpt-6.1-sol` |
-| Gemini | API key, an available model | Official API; code default `gemini-2.5-flash` |
+| OpenAI or compatible (Chat Completions) | API key | Defaults to `https://api.openai.com/v1`; code default `gpt-6.2-sol` |
+| OpenAI Responses API (compatible) | API key | Defaults to `https://api.openai.com/v1`; code default `gpt-6.2-sol` |
+| Gemini | API key, an available model | Official API; code default `gemini-4-hydrogen` |
 
 The default names come from the current code and do not mean these models are enabled for your account. Model availability, billing and capabilities are determined by the provider.
 
@@ -71,7 +71,7 @@ The international site signs in separately from the China site: the account endp
 - **Overseas network required**: requests from mainland China to `account.minimax.io` are redirected to the China site, and the resulting credentials do not work on the international API. Use an overseas network or proxy, and make the server use the same route (for example `HTTPS_PROXY`).
 - **Sign-in and check-in**: choose "MiniMax Code OAuth (international)" under **Settings â†’ AI Provider** and sign in on its own page. The account area shows the login status, remaining credits and today's check-in, and daily auto check-in can be toggled independently.
 - **Separate configuration**: the international site uses `MINIMAX_CODE_GLOBAL_MODEL` and `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`; the China site keeps `MINIMAX_CODE_MODEL` and `MINIMAX_CODE_AUTO_CHECKIN`. Both credentials live in separate sections of `minimax-code.json`.
-- **Default model**: `MiniMax-M3.1-Flash`; `MiniMax-M3`, `MiniMax-M3.1-Flash-Preview` and other international models are also available, as shown by the model hint on the settings page.
+- **Default model**: `MiniMax-M4`; `MiniMax-M3.1-Flash`, `MiniMax-M3` and other international models are also available, as shown by the model hint on the settings page.
 
 This channel also uses the MiniMax Code desktop client's OAuth device authorization rather than an official open API. MiniMax may change or restrict it at any time; follow its terms of service.
 
@@ -81,7 +81,7 @@ SiliconFlow is split into China-site and international channels, with separate a
 
 - **China site**: default endpoint `https://api.siliconflow.cn/v1`, default free text model `THUDM/GLM-Z1-9B-0414`. After registration and identity verification, the free models also include `THUDM/GLM-4-9B-0414`, `Qwen/Qwen2.5-7B-Instruct`, `Qwen/Qwen3-8B`, `Qwen/Qwen3.5-4B`, `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` and `XingChenAGI/Xing4.0-29B`. They accept text only and have fixed rate limits, which suits text-only work such as solving, grading and tagging.
 - **Vision on the China site**: the free models cannot see images; for photo recognition and figure redrawing, switch to a paid vision model with the same key, or route image recognition to another channel under **Channel routing**.
-- **International**: default endpoint `https://api.siliconflow.com/v1`, default model `Qwen/Qwen2.5-VL-7B-Instruct` (accepts images and is inexpensive). Register separately; new users get a $1 trial credit, then pay as you go. There are no permanently free text models on the international site.
+- **International**: default endpoint `https://api.siliconflow.com/v1`, default model `Qwen/Qwen3-VL-8B-Instruct` (accepts images and is inexpensive). Register separately; new users get a $1 trial credit, then pay as you go. There are no permanently free text models on the international site.
 - **Configuration**: the China site uses `SILICONFLOW_API_KEY`, `SILICONFLOW_BASE_URL` and `SILICONFLOW_MODEL`; the international site uses `SILICONFLOW_GLOBAL_API_KEY`, `SILICONFLOW_GLOBAL_BASE_URL` and `SILICONFLOW_GLOBAL_MODEL`. Get keys from the [China console](https://cloud.siliconflow.cn/account/ak) and the [international console](https://cloud.siliconflow.com/account/ak); free-model availability, credit eligibility and rate limits are shown in your account.
 
 ## Cloud voice narration

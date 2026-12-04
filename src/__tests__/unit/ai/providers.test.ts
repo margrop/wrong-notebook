@@ -106,7 +106,7 @@ describe('AI Provider 初始化', () => {
             expect(typeof provider.analyzeImage).toBe('function');
         });
 
-        it('应该使用默认模型 gemini-2.0-flash', () => {
+        it('应该使用默认模型 gemini-4-hydrogen', () => {
             const provider = new GeminiProvider({ apiKey: 'test-key' });
 
             expect(provider).toBeDefined();

@@ -32,7 +32,7 @@ describe('MiniMaxCodeProvider', () => {
         mocks.withAccessToken.mockImplementation((_site: string, fn: (token: string) => Promise<unknown>) => fn('mmoat_token'));
     });
 
-    it('用 Bearer Token 请求中国站的 Anthropic 兼容接口，默认模型 MiniMax-M3.1-Flash', async () => {
+    it('用 Bearer Token 请求中国站的 Anthropic 兼容接口，默认模型 MiniMax-M4', async () => {
         mocks.gradeAnswer.mockResolvedValue({ correct: true, reason: '一致' });
         const input = { questionText: 'q', answerText: 'a', userAnswer: 'a' };
 
@@ -41,7 +41,7 @@ describe('MiniMaxCodeProvider', () => {
         expect(mocks.configs).toEqual([{
             authToken: 'mmoat_token',
             baseUrl: 'https://agent.minimax.cn/mavis/api/v1/llm',
-            model: 'MiniMax-M3.1-Flash',
+            model: 'MiniMax-M4',
             headers: { 'User-Agent': 'MiniMaxAgent', 'X-Mavis-Agent-Id': 'main' },
         }]);
         expect(mocks.withAccessToken.mock.calls[0][0]).toBe('cn');
@@ -53,7 +53,7 @@ describe('MiniMaxCodeProvider', () => {
         await new MiniMaxCodeProvider(undefined, 'global').gradeAnswer({ questionText: 'q', answerText: 'a', userAnswer: 'a' });
         expect(mocks.configs[0]).toMatchObject({
             baseUrl: 'https://agent.minimax.io/mavis/api/v1/llm',
-            model: 'MiniMax-M3.1-Flash',
+            model: 'MiniMax-M4',
         });
         expect(mocks.withAccessToken.mock.calls[0][0]).toBe('global');
     });

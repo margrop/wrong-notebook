@@ -73,7 +73,7 @@ describe('OpenAI Responses API', () => {
         expect(request.url).toBe('https://api.openai.com/v1/responses');
         expect(request.headers.get('Authorization')).toBe('Bearer test-key');
         expect(await request.json()).toMatchObject({
-            model: 'gpt-6.1-sol', instructions: expect.any(String), store: false, max_output_tokens: 128000,
+            model: 'gpt-6.2-sol', instructions: expect.any(String), store: false, max_output_tokens: 128000,
             input: [{ role: 'user', content: [{ type: 'input_text', text: expect.stringContaining('1+1=?') }] }],
         });
         expect(result.tags).toEqual(['加法']);

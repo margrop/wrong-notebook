@@ -13,7 +13,7 @@ import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
 
-export const DEFAULT_OPENAI_MODEL = 'gpt-6.1-sol';
+export const DEFAULT_OPENAI_MODEL = 'gpt-6.2-sol';
 
 /** 发给 LongCat 的消息内容片段：OpenAI 格式的文字、图片，以及 LongCat 的 input_image */
 type LongCatContentPart =

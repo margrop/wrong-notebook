@@ -11,6 +11,8 @@ import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:gemini');
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+
 type GeminiContent = string | Array<
     { text: string } |
     { inlineData: { mimeType: string; data: string } }
@@ -46,7 +48,7 @@ export class GeminiProvider extends BaseAIProvider {
             } : undefined
         });
 
-        this.modelName = config?.model || 'gemini-2.0-flash';
+        this.modelName = config?.model || DEFAULT_GEMINI_MODEL;
         this.baseUrl = baseUrl || 'https://generativelanguage.googleapis.com';
         this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
 

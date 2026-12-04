@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { OpenAIProvider, DEFAULT_OPENAI_MODEL } from '@/lib/ai/openai-provider';
-import { GeminiProvider } from '@/lib/ai/gemini-provider';
+import { GeminiProvider, DEFAULT_GEMINI_MODEL } from '@/lib/ai/gemini-provider';
 import { AzureOpenAIProvider } from '@/lib/ai/azure-provider';
 import { AnthropicProvider, DEFAULT_ANTHROPIC_MODEL } from '@/lib/ai/anthropic-provider';
 import { MiniMaxCodeProvider } from '@/lib/ai/minimax-code-provider';
@@ -68,7 +68,7 @@ async function handlePost(request: Request) {
                 if (result.questionText || result.analysis) {
                     textSupport = true;
                     visionSupport = true;
-                    modelInfo = model || 'gemini-2.0-flash';
+                    modelInfo = model || DEFAULT_GEMINI_MODEL;
                 }
             } else if (provider === 'anthropic') {
                 const anthropic = new AnthropicProvider({ apiKey, baseUrl, model, thinkingLevel });
@@ -157,7 +157,7 @@ async function handlePost(request: Request) {
                     );
                     if (result.questionText) {
                         textSupport = true;
-                        modelInfo = model || 'gemini-2.0-flash';
+                        modelInfo = model || DEFAULT_GEMINI_MODEL;
                     }
                 } else if (provider === 'anthropic') {
                     const anthropic = new AnthropicProvider({ apiKey, baseUrl, model, thinkingLevel });
