@@ -26,35 +26,54 @@ const HELP = `错题本 wrong-notebook v${pkg.version}
 数据库、配置文件（config/app-config.json）和会话密钥都保存在数据目录中，升级不会丢失数据。
 首次启动时终端会打印一次性初始化链接，打开后设置管理员账号（链接只能使用一次）。`;
 
-const ALIASES = { '-h': 'help', '--help': 'help', '-v': 'version', '--version': 'version' };
-const [first, ...rest] = process.argv.slice(2);
-const command = ALIASES[first] || (!first || first.startsWith('-') ? 'start' : first);
-const args = command === 'start' && first !== 'start' ? process.argv.slice(2) : rest;
+const raw = process.argv.slice(2);
+const has = (...flags) => flags.some((flag) => raw.includes(flag));
 
-switch (command) {
-    case 'start':
-        try {
-            launcher.start(launcher.parseArgs(args));
-        } catch (error) {
-            console.error(`[wrong-notebook] 启动失败：${error.message}`);
-            process.exit(1);
+// 任意位置出现 -h/--help 都只打印帮助，不启动服务（如 start --help、--port 8080 --help）
+if (has('-h', '--help')) {
+    console.log(HELP);
+} else if (has('-v', '--version')) {
+    console.log(pkg.version);
+} else {
+    const [first, ...rest] = raw;
+    const command = !first || first.startsWith('-') ? 'start' : first;
+    const args = command === 'start' && first !== 'start' ? raw : rest;
+
+    switch (command) {
+        case 'start':
+            try {
+                launcher.start(launcher.parseArgs(args));
+            } catch (error) {
+                console.error(`[wrong-notebook] 启动失败：${error.message}`);
+                process.exit(1);
+            }
+            break;
+        case 'prepare-client': {
+            // 安装时生成 Prisma Client；失败不阻断安装，首次启动时会再尝试
+            try {
+                const packageRoot = path.join(__dirname, '..');
+                const cli = require.resolve('prisma/build/index.js', { paths: [packageRoot] });
+                const schema = path.join(packageRoot, 'prisma', 'schema.prisma');
+                const result = spawnSync(process.execPath, [cli, 'generate', '--schema', schema], {
+                    cwd: packageRoot,
+                    env: { ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: 'true' },
+                    stdio: 'inherit',
+                });
+                if (result.error) throw result.error;
+                if (result.status !== 0) throw new Error(`Prisma CLI 退出码 ${result.status}`);
+            } catch (error) {
+                console.warn(`[wrong-notebook] Prisma Client 生成失败，首次启动时将重试：${error.message}`);
+            }
+            break;
         }
-        break;
-    case 'prepare-client': {
-        // 安装时生成 Prisma Client；失败不阻断安装，首次启动时会再尝试
-        const cli = require.resolve('prisma/build/index.js', { paths: [path.join(__dirname, '..')] });
-        const schema = path.join(__dirname, '..', 'prisma', 'schema.prisma');
-        const result = spawnSync(process.execPath, [cli, 'generate', '--schema', schema], { stdio: 'inherit' });
-        if (result.status !== 0) console.warn('[wrong-notebook] Prisma Client 生成失败，首次启动时将重试');
-        break;
+        case 'version':
+            console.log(pkg.version);
+            break;
+        case 'help':
+            console.log(HELP);
+            break;
+        default:
+            console.error(`未知命令：${command}\n\n${HELP}`);
+            process.exit(1);
     }
-    case 'version':
-        console.log(pkg.version);
-        break;
-    case 'help':
-        console.log(HELP);
-        break;
-    default:
-        console.error(`未知命令：${command}\n\n${HELP}`);
-        process.exit(1);
 }
