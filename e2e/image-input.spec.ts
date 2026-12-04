@@ -312,6 +312,11 @@ test.describe('手机拍照、相册与文件入口', () => {
         for (const name of ['取消', '确认']) {
             await expect(cropper.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
         }
+        // 底部控制区压缩后，裁剪画布仍留出充足高度（390×844 下不少于 300px）
+        const canvasArea = cropper.locator('.overflow-auto').first();
+        const canvasBox = await canvasArea.boundingBox();
+        expect(canvasBox).not.toBeNull();
+        expect(canvasBox!.height).toBeGreaterThan(300);
     });
 
     test('[E2E-I13] 手机竖向长图的单题裁剪下边线在可视区内，可直接拖动下边', async ({ page, scenario }, testInfo) => {

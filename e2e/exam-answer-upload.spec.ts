@@ -167,6 +167,15 @@ test.describe('试卷作答照片上传与配准', () => {
         const crops = await scenario.db.examAnswerCrop.findMany({ where: { sheetId: sheet.id } });
         expect(crops).toHaveLength(2);
         expect(crops.every((c) => c.source === 'qr' && c.image.startsWith('data:image/'))).toBe(true);
+
+        // 试卷详情页：切图可点击放大，查看器可关闭
+        await page.reload();
+        const cropButtons = page.getByRole('button', { name: '点击放大查看作答切图', exact: true });
+        await expect(cropButtons).toHaveCount(2);
+        await cropButtons.first().click();
+        await expect(page.locator('img[alt="Full size"]')).toBeVisible();
+        await page.getByRole('button', { name: /关闭/, exact: false }).click();
+        await expect(page.locator('img[alt="Full size"]')).toHaveCount(0);
     });
 
     test('[E2E-A03] 连续上传两张无二维码照片分配递增页号，切换题目重置框选', async ({ page, scenario }) => {

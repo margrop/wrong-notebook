@@ -11,6 +11,7 @@ import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { PracticeResultPicker } from "@/components/practice-result-picker";
 import { QuestionFigure } from "@/components/question-figure";
 import { FigureScaleEditor } from "@/components/error-detail/figure-scale-editor";
+import { ImageViewer } from "@/components/error-detail/image-viewer";
 import { ExamQuestionRegenerate } from "@/components/exam/exam-question-regenerate";
 import { ExamQuestionScoreInput } from "@/components/exam/exam-question-score-input";
 import { SubQuestionResultEditor, createSubQuestionResultDraft } from "@/components/sub-question-result-editor";
@@ -83,6 +84,8 @@ export function ExamQuestionCard({
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
     const [showAnswer, setShowAnswer] = useState(defaultShowAnswer);
     const [grading, setGrading] = useState(false);
+    /** 点击作答切图后放大查看的图像；null 表示查看器关闭 */
+    const [viewerSrc, setViewerSrc] = useState<string | null>(null);
     const isEditing = editingResult !== undefined;
     // AI 错误码（如 AI_AUTH_ERROR: ...）映射为界面提示
     const errorText = (() => {
@@ -157,12 +160,20 @@ export function ExamQuestionCard({
                         <p className="text-xs font-medium text-muted-foreground">{t.exam.answerUpload.answerImage}</p>
                         <div className="flex flex-wrap gap-2">
                             {question.answerCrops!.map((crop) => (
-                                <img
+                                <button
                                     key={crop.id}
-                                    src={crop.image}
-                                    alt={t.exam.answerUpload.answerImage}
-                                    className="max-h-40 max-w-full rounded border object-contain"
-                                />
+                                    type="button"
+                                    aria-label={t.exam.answerUpload.viewCrop}
+                                    title={t.exam.answerUpload.viewCrop}
+                                    className="rounded border transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                                    onClick={() => setViewerSrc(crop.image)}
+                                >
+                                    <img
+                                        src={crop.image}
+                                        alt={t.exam.answerUpload.answerImage}
+                                        className="max-h-40 max-w-full rounded object-contain"
+                                    />
+                                </button>
                             ))}
                         </div>
                         {!isEditing && (
@@ -261,6 +272,7 @@ export function ExamQuestionCard({
                     )
                 )}
             </CardContent>
+            <ImageViewer src={viewerSrc} onClose={() => setViewerSrc(null)} />
         </Card>
     );
 }

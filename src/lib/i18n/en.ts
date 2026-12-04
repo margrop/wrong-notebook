@@ -2261,6 +2261,7 @@ export const en = {
                 sheetDeleted: "Photo deleted.",
                 deleteFailed: "Failed to delete the photo; retry.",
                 answerImage: "Answer image",
+                viewCrop: "Click to enlarge the answer crop",
                 totalCrops: "{count}/{total} questions cropped",
                 pageCrops: "Cropped {count} question(s) on this page",
                 noMarkerHint: "Open the print preview, enable question QR markers, print, then upload the photos.",

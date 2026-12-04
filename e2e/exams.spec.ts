@@ -51,6 +51,13 @@ for (const profile of viewports) {
             expect(records.map((record) => record.examQuestionId).sort()).toEqual(questions.map((question) => question.id).sort());
             await page.reload();
             await expect(page.getByText('第 1 次', { exact: true }).first()).toBeVisible();
+            // 删除记录的按钮热区不小于 24×24px，便于手机触屏点击
+            const deleteButton = page.getByRole('button', { name: '删除记录', exact: true }).first();
+            await expect(deleteButton).toBeVisible();
+            const deleteBox = await deleteButton.boundingBox();
+            expect(deleteBox).not.toBeNull();
+            expect(deleteBox!.width).toBeGreaterThanOrEqual(24);
+            expect(deleteBox!.height).toBeGreaterThanOrEqual(24);
             expect(await scenario.records()).toHaveLength(2);
             await expect.poll(() => scenario.db.errorItem.count({ where: { id: { in: [a.id, b.id] }, masteryProbability: 0.7 } })).toBe(2);
         });

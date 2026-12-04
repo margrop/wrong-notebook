@@ -47,6 +47,8 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 - 当前 Windows 安装包仍未签名，可能出现 SmartScreen 提示，选择「仍要运行」。项目已通过 SignPath Foundation 审核，正在用测试证书接入，取得生产证书后按 [Windows 签名配置](WINDOWS_SIGNING.md)启用；实际签名范围和职责见 [Code signing policy](CODE_SIGNING.md)，数据处理见[隐私说明](PRIVACY.md)。
 - macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
 - Linux 的 Prisma 引擎需要 OpenSSL 3（Ubuntu 22.04、Debian 12 及更新版本）。
+- `.deb` 安装包声明了 Electron 运行依赖（`libnss3`、`libgtk-3-0`、`libxss1`、`libgbm1`、`xdg-utils` 与 `libasound2 | libasound2t64`），安装时由包管理器补齐；AppImage 不自带这些库，需系统已安装。
+- Ubuntu 24.04 及更新版本默认通过 AppArmor 限制非特权用户命名空间，AppImage 启动可能报沙箱错误。优先安装 `.deb`；仍要用 AppImage 时，可临时执行 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`，或在 `/etc/sysctl.d/99-wrong-notebook.conf` 写入 `kernel.apparmor_restrict_unprivileged_userns=0` 后重启生效。
 
 ### 飞牛OS
 

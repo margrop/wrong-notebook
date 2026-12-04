@@ -105,6 +105,22 @@ describe('ActivityHeatmap', () => {
         expect(container.textContent).toContain(String(statsData.totalActiveDays));
     });
 
+    it('点击日期方格显示当天录题与练习数，再次点击取消选中', async () => {
+        await renderHeatmap();
+        const cell = container.querySelector('[aria-label*="2026-09-01"]') as HTMLButtonElement;
+        expect(cell).toBeTruthy();
+        await act(async () => cell.click());
+        expect(cell.getAttribute('aria-pressed')).toBe('true');
+        const detail = container.querySelector('[data-testid="heatmap-day-detail"]');
+        expect(detail?.textContent).toBe(translations.zh.activityHeatmap.dayTooltip
+            .replace('{date}', '2026-09-01')
+            .replace('{errors}', '1')
+            .replace('{practices}', '1'));
+        await act(async () => cell.click());
+        expect(cell.getAttribute('aria-pressed')).toBe('false');
+        expect(container.querySelector('[data-testid="heatmap-day-detail"]')).toBeNull();
+    });
+
     it('横向滚动容器默认滚动到最右侧', async () => {
         await renderHeatmap();
         const scrollContainer = container.querySelector('.overflow-x-auto') as HTMLElement;

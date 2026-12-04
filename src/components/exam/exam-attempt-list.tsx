@@ -56,19 +56,19 @@ export function ExamAttemptList({ attempts, onDelete, onUpdate }: ExamAttemptLis
                             type="button"
                             aria-label={t.exam.editAttempt}
                             title={t.exam.editAttempt}
-                            className="rounded p-1 hover:bg-black/10"
+                            className="flex h-7 w-7 items-center justify-center rounded hover:bg-black/10"
                             onClick={() => setEditing(attempt)}
                         >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="h-4 w-4" />
                         </button>
                         <button
                             type="button"
                             aria-label={t.mastery.deleteRecord}
                             title={t.mastery.deleteRecord}
-                            className="rounded p-1 hover:bg-black/10"
+                            className="flex h-7 w-7 items-center justify-center rounded hover:bg-black/10"
                             onClick={() => onDelete(attempt.id)}
                         >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" />
                         </button>
                     </Badge>
                 ))}
