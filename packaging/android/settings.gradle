@@ -1,6 +1,8 @@
 pluginManagement {
     repositories {
         google()
+        // 优先走 Google 托管的 Maven Central 镜像，避免 GitHub Runner 共享出口触发 repo.maven.apache.org 429 限流
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -10,6 +12,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
     }
 }
