@@ -177,6 +177,22 @@ describe('parseErrorCode', () => {
         });
     });
 
+    describe('AI_IMAGE_NOT_SUPPORTED', () => {
+        it.each([
+            'image input is not supported by this model',
+            'vision capability unsupported',
+            'model does not accept images',
+            'HTTP 400 invalid content type: image',
+            '当前模型不支持图片输入',
+        ])('模型不支持图片时归类为图片错误：%s', (message) => {
+            expect(parseErrorCode(new Error(message))).toBe('AI_IMAGE_NOT_SUPPORTED');
+        });
+
+        it('没有图片关键词时不误判', () => {
+            expect(parseErrorCode(new Error('text model is not supported'))).toBe('AI_UNKNOWN_ERROR');
+        });
+    });
+
     describe('非 Error 对象', () => {
         it('接受字符串', () => {
             expect(parseErrorCode('fetch failed')).toBe('AI_CONNECTION_FAILED');

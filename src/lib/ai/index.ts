@@ -132,6 +132,11 @@ function methodRole(method: string, args: unknown[]): AiRouteRole {
     }
     // reanswerQuestion 的第 4 个参数是图片
     if (method === 'reanswerQuestion') return args[3] ? 'vision' : 'text';
+    // gradeExamAnswer 的输入带 imageBase64 时按识别渠道，纯文字批改按文本渠道
+    if (method === 'gradeExamAnswer') {
+        const input = args[0] as { imageBase64?: unknown } | undefined;
+        return input?.imageBase64 ? 'vision' : 'text';
+    }
     return routeRole(method);
 }
 

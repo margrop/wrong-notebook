@@ -26,7 +26,7 @@ import { normalizeMistakeStatusForSave } from '@/lib/question/mistake-status';
 import { parseRecognizedGrade } from '@/lib/question/question-grade';
 import { normalizeGeneratedQuestion } from './generated-question';
 import { normalizeAiQuestionTags } from './knowledge-points';
-import { isImageUnsupportedError, parseQuestionSplit, splitImagePages, AI_IMAGE_NOT_SUPPORTED } from './question-split';
+import { parseQuestionSplit, splitImagePages } from './question-split';
 import { parseTextFix } from './text-fix';
 import type { CompletionObserver, CompletionResult } from './completion';
 import { completionErrorCode } from './completion';
@@ -582,7 +582,7 @@ export abstract class BaseAIProvider implements AIService {
             return parseQuestionSplit(text, input);
         } catch (error) {
             logger.error({ error, stack: error instanceof Error ? error.stack : undefined }, 'Error during question split');
-            if (input.kind === 'image' && isImageUnsupportedError(error)) throw new Error(AI_IMAGE_NOT_SUPPORTED, { cause: error });
+            // handleError 统一把「模型不支持图片」归类为 AI_IMAGE_NOT_SUPPORTED，带图调用均可触发备用渠道
             this.handleError(error);
             throw error;
         }

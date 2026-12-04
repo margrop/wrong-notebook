@@ -6,11 +6,14 @@
  * 与 ai/test 路由 parseErrorCode 的关键词匹配，取最完整并集。
  */
 
+/** 模型不支持图片输入：所有带图调用共用的标准错误码 */
+export const AI_IMAGE_NOT_SUPPORTED = 'AI_IMAGE_NOT_SUPPORTED' as const;
+
 const AI_ERROR_CODES = [
     'AI_CONNECTION_FAILED', 'AI_TIMEOUT_ERROR', 'AI_QUOTA_EXCEEDED',
     'AI_PERMISSION_DENIED', 'AI_NOT_FOUND', 'AI_RESPONSE_ERROR',
     'AI_AUTH_ERROR', 'AI_SERVICE_UNAVAILABLE', 'AI_UNKNOWN_ERROR',
-    'AI_OUTPUT_TRUNCATED', 'AI_IMAGE_NOT_SUPPORTED'
+    'AI_OUTPUT_TRUNCATED', AI_IMAGE_NOT_SUPPORTED
 ] as const;
 
 export type AIErrorCode = typeof AI_ERROR_CODES[number];
@@ -20,6 +23,13 @@ export type AIErrorCode = typeof AI_ERROR_CODES[number];
  */
 export function isAIErrorCode(msg: string): boolean {
     return AI_ERROR_CODES.some(code => msg.includes(code));
+}
+
+/** 供应商因模型不支持图片输入而拒绝请求 */
+export function isImageUnsupportedError(error: unknown): boolean {
+    const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+    return /(image|vision|multimodal|multi-modal|图片|图像|视觉|多模态)/.test(message)
+        && /(not support|unsupported|does not accept|cannot|invalid content type|not allowed|不支持|无法处理)/.test(message);
 }
 
 /**
@@ -39,6 +49,8 @@ export function parseErrorCode(error: unknown): string {
     }
 
     // 2. 原始错误消息解析（用于非 AI Provider 错误）
+    // 模型不支持图片输入：优先于状态码与网络关键词，确保带图调用可触发备用渠道降级
+    if (isImageUnsupportedError(error)) return AI_IMAGE_NOT_SUPPORTED;
     // 认证错误
     if (msgLower.includes('401') || msgLower.includes('unauthorized') || msgLower.includes('api key')) {
         return 'AI_AUTH_ERROR';

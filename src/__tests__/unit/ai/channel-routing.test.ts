@@ -33,6 +33,7 @@ import type { AppConfig } from '@/types/api';
 const reply = (content: string) => ({ choices: [{ finish_reason: 'stop', message: { content } }] });
 const TAGS = JSON.stringify({ tags: ['加法'], difficultyStars: 1 });
 const GRADED = '{"correct":true,"reason":"一致"}';
+const EXAM_GRADED = '{"verdict":"correct","score":100,"comment":"全对","subResults":[]}';
 
 const baseConfig = (overrides: Partial<AppConfig>): AppConfig => ({
     aiProvider: 'deepseek',
@@ -197,6 +198,36 @@ describe('getAIService 渠道分工', () => {
         await ai.reanswerQuestion('1+1', 'zh', '数学', 'base64-image');
         await ai.reanswerQuestion('2+2', 'zh', '数学');
 
+        expect(mocks.openaiOptions).toEqual([
+            expect.objectContaining({ apiKey: 'glm-key' }),
+            expect.objectContaining({ apiKey: 'deepseek-key' }),
+        ]);
+    });
+
+    it('带图试卷批改使用识别渠道，纯文字批改使用文本渠道', async () => {
+        mocks.getAppConfig.mockReturnValue(baseConfig({ routing: { vision: 'glm', text: 'deepseek' } }));
+        mocks.create.mockResolvedValue(reply(EXAM_GRADED));
+
+        const ai = await getAIService({ userId: 'u1', kind: 'grade' });
+        await ai.gradeExamAnswer({ questionText: 'q', answerText: 'a', imageBase64: 'QUJD', mimeType: 'image/jpeg' });
+        await ai.gradeExamAnswer({ questionText: 'q', answerText: 'a' });
+
+        expect(mocks.openaiOptions).toEqual([
+            expect.objectContaining({ apiKey: 'glm-key' }),
+            expect.objectContaining({ apiKey: 'deepseek-key' }),
+        ]);
+    });
+
+    it('主渠道不支持图片时改用备用渠道完成带图试卷批改', async () => {
+        mocks.getAppConfig.mockReturnValue(baseConfig({ routing: { vision: 'glm', text: 'deepseek', fallback: 'deepseek' } }));
+        mocks.create
+            .mockRejectedValueOnce(new Error('model does not support image input'))
+            .mockResolvedValueOnce(reply(EXAM_GRADED));
+
+        const ai = await getAIService({ userId: 'u1', kind: 'grade' });
+        const result = await ai.gradeExamAnswer({ questionText: 'q', answerText: 'a', imageBase64: 'QUJD', mimeType: 'image/jpeg' });
+
+        expect(result.verdict).toBe('correct');
         expect(mocks.openaiOptions).toEqual([
             expect.objectContaining({ apiKey: 'glm-key' }),
             expect.objectContaining({ apiKey: 'deepseek-key' }),

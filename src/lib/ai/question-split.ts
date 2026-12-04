@@ -281,12 +281,3 @@ export function parseQuestionSplit(text: string, input: QuestionSplitInput): Que
     return { ...parsed, questions: parsed.questions.slice(0, MAX_SPLIT_QUESTIONS), ignored, warnings };
 }
 
-/** 供应商因模型不支持图片输入而拒绝请求 */
-export function isImageUnsupportedError(error: unknown): boolean {
-    const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
-    return /(image|vision|multimodal|multi-modal|图片|图像|视觉|多模态)/.test(message)
-        && /(not support|unsupported|does not accept|cannot|invalid content type|not allowed|不支持|无法处理)/.test(message);
-}
-
-/** 图片分题失败时的错误码：模型不支持图片时给出明确提示 */
-export const AI_IMAGE_NOT_SUPPORTED = 'AI_IMAGE_NOT_SUPPORTED';
