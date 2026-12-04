@@ -218,7 +218,7 @@ export default function ErrorDetailPage() {
                             onSave={(answerText) => saveFields({ answerText })}
                             logLabel="answer"
                             rows={5}
-                            placeholder="Enter answer..."
+                            placeholder={t.detail.answerPlaceholder}
                             cardClassName="border-primary/20"
                             titleClassName="text-primary"
                             contentClassName="font-semibold"
@@ -241,7 +241,7 @@ export default function ErrorDetailPage() {
                             onSave={(analysis) => saveFields({ analysis })}
                             logLabel="analysis"
                             rows={12}
-                            placeholder="Enter analysis..."
+                            placeholder={t.detail.analysisPlaceholder}
                             readOnly={readOnly}
                             headerActions={<GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />}
                         >

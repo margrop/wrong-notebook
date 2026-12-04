@@ -62,7 +62,7 @@ export function CustomTags({ tagSet }: CustomTagsProps) {
             await fetchCustomTags();
         } catch (error) {
             frontendLogger.error('[Tags]', 'Failed to delete tag', { error });
-            toast.error("Failed to delete tag");
+            toast.error(t.tags?.custom?.deleteFailed || "Failed to delete tag");
         }
     };
 

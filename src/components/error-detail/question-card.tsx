@@ -48,7 +48,7 @@ export function QuestionCard({ item, educationStage, saveFields, onUpdate, reloa
             <CardContent className="space-y-4">
                 {question.editing ? (
                     <div className="space-y-3">
-                        <MarkdownEditor value={question.value} onChange={question.setValue} textareaRef={questionTextRef} placeholder="Enter question text..." rows={8} className="w-full font-mono text-base md:text-sm" />
+                        <MarkdownEditor value={question.value} onChange={question.setValue} textareaRef={questionTextRef} placeholder={t.detail.questionPlaceholder} rows={8} className="w-full font-mono text-base md:text-sm" />
                         <PinyinToolbar value={question.value} onChange={question.setValue} textareaRef={questionTextRef} subject={item.subject?.name} />
                         <SaveCancelButtons onSave={question.submit} onCancel={question.cancel} />
                     </div>

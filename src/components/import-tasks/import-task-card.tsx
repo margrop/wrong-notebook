@@ -91,7 +91,7 @@ export function ImportTaskCard({ task, now, onReview, onViewItem, onRetry, onDis
                         {task.attempts > 1 && <span>{t.importTasks.attempts.replace("{count}", String(task.attempts))}</span>}
                     </div>
                     {stages.length > 0 && (
-                        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums" aria-label="timings">
+                        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums" aria-label={t.importTasks.timingsLabel}>
                             {stages.map(({ stage, ms }) => (
                                 <li key={stage}>{t.importTasks.timings[stage]} {formatDuration(ms)}</li>
                             ))}

@@ -9,7 +9,6 @@ import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { frontendLogger } from "@/lib/frontend-logger";
-import { GRADE_NAMES } from "@/lib/grade-options";
 import { BankQuestionCard } from "@/components/banks/bank-question-card";
 import type { QuestionBankDetail } from "@/lib/question-bank/types";
 import type { Notebook } from "@/types/api";
@@ -205,7 +204,7 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
                         >
                             <option value="">{t.banks.allGrades}</option>
                             {grades.map((value) => (
-                                <option key={value} value={value}>{GRADE_NAMES[value - 1]}</option>
+                                <option key={value} value={value}>{t.gradeSelection.names[value - 1]}</option>
                             ))}
                         </select>
                     </label>
