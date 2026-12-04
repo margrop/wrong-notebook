@@ -14,7 +14,7 @@ The JSON export does not include full user accounts with passwords, AI data shar
 
 ## Web export and import
 
-Export JSON from the data management section in the settings and keep it safe. When a regular user imports, the email in the export file normally must match the current account; a backup from another account can be merged into the current account after confirmation, with notebooks, tags, questions and exam papers all assigned to the current account and the other account's preferences not restored. Admins can import and export data for all users.
+Export JSON from **Settings → Data & Backup** and keep it safe. When a regular user imports, the email in the export file normally must match the current account; a backup from another account can be merged into the current account after confirmation, with notebooks, tags, questions and exam papers all assigned to the current account and the other account's preferences not restored. Admins can import and export data for all users.
 
 A full backup contains original question images (saved as WebP, or JPEG when the browser cannot encode WebP) and synthesized cloud voice clips, so a single file is commonly tens of MB. The web export is gzip-compressed JSON (still named `.json`); the web importer decompresses it automatically and still accepts older plain JSON. The importer checks the size before upload and accepts at most 256MB after decompression; larger files are reported before upload, and the server rejects oversized requests as well.
 

@@ -1061,6 +1061,7 @@ export const zh = {
             tabs: {
                 general: "通用",
                 account: "账户",
+                data: "数据与备份",
                 ai: "AI 提供商",
                 prompts: "提示词",
                 admin: "用户管理",
