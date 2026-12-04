@@ -11,6 +11,7 @@ import { runSerializedTransaction, serializeWrite } from "@/lib/db-write-queue";
 import { parseLastPractice, serializeLastPractice } from "@/lib/last-practice";
 import type { LastPractice } from "@/lib/last-practice";
 import { consumeAiQuota } from "@/lib/ai-quota";
+import { errorItemAccessSelect, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 import { selectBankQuestion } from "@/lib/question-bank/selection";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 
@@ -31,9 +32,10 @@ async function handleGet(req: Request, { user }: AuthenticatedContext) {
 
         const item = await prisma.errorItem.findUnique({
             where: { id: errorItemId },
-            select: { userId: true, lastPractice: true },
+            select: { ...errorItemAccessSelect(user.id), lastPractice: true },
         });
-        if (!item || item.userId !== user.id) {
+        // 共享错题本按角色判断可访问性；只读成员也可读取，被移除成员不可
+        if (!item || !resolveErrorItemRole(user.id, item)) {
             return notFound("Item not found");
         }
 
@@ -56,11 +58,14 @@ async function handlePostInner(req: Request, { user }: AuthenticatedContext) {
 
         const errorItemWithSubject = await prisma.errorItem.findUnique({
             where: { id: errorItemId },
-            include: { subject: true, tags: { select: { name: true } } }
+            include: {
+                subject: { select: { name: true, stage: true, subjectKey: true, ...subjectAccessSelect(user.id) } },
+                tags: { select: { name: true } },
+            }
         });
 
-        // 只能基于自己的错题生成，否则等于间接读取他人题目
-        if (!errorItemWithSubject || errorItemWithSubject.userId !== user.id) {
+        // 按错题本归属与共享角色判断可访问性；被移除成员不能继续基于该题生成变式
+        if (!errorItemWithSubject || !resolveErrorItemRole(user.id, errorItemWithSubject)) {
             return notFound("Item not found");
         }
 

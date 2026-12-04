@@ -13,6 +13,13 @@ import { parseLastPractice, serializeLastPractice } from "@/lib/last-practice";
 import type { LastPractice } from "@/lib/last-practice";
 import { PRACTICE_RESULTS, scheduleMasteryEvaluation } from "@/lib/mastery";
 import { masteryLevelOf } from "@/lib/mastery-status";
+import {
+    canWriteNotebook,
+    errorItemAccessSelect,
+    resolveErrorItemRole,
+    subjectAccessSelect,
+} from "@/lib/notebook-access";
+import type { NotebookRole } from "@/lib/notebook-access";
 import { selectBankQuestion } from "@/lib/question-bank/selection";
 import { generatePracticeSchema } from "@/lib/schemas/practice";
 import { McpToolError, mcpLogger as logger, quotaRejectionError } from "./shared";
@@ -69,7 +76,7 @@ export async function recordPracticeResult(user: User, input: RecordPracticeResu
     // errorItemId 同时接受 CUID 与 6 位短 ID；先解析为 CUID，再与练习题目的关联比对
     if (errorItemId) {
         const resolved = await prisma.errorItem.findFirst({
-            where: { userId, OR: [{ id: errorItemId }, { shortId: errorItemId }] },
+            where: { OR: [{ id: errorItemId }, { shortId: errorItemId }] },
             select: { id: true },
         });
         if (!resolved) {
@@ -108,13 +115,15 @@ export async function recordPracticeResult(user: User, input: RecordPracticeResu
         questionFigureSvg = sanitizeFigureSvg(question.figureSvg);
     }
 
-    // 关联原题时校验归属，防止写入他人的错题
+    // 关联原题时按错题本归属与共享角色校验访问；只读成员可记录作答，但只有可写成员更新掌握度
+    let itemRole: NotebookRole | null = null;
     if (errorItemId) {
         const item = await prisma.errorItem.findUnique({
             where: { id: errorItemId },
-            select: { userId: true, subject: { select: { name: true } } },
+            include: { subject: { select: { name: true, ...subjectAccessSelect(userId) } } },
         });
-        if (!item || item.userId !== userId) {
+        itemRole = item ? resolveErrorItemRole(userId, item) : null;
+        if (!item || !itemRole) {
             throw new McpToolError(`Item "${errorItemId}" not found for this user`);
         }
         subject ??= item.subject?.name ?? null;
@@ -143,7 +152,7 @@ export async function recordPracticeResult(user: User, input: RecordPracticeResu
         },
     });
 
-    if (errorItemId && result) {
+    if (errorItemId && result && canWriteNotebook(itemRole)) {
         if (source === 'review' && result === 'correct') {
             // 顺序复习中明确做对，直接标记为已掌握，不必等待后台评估
             await prisma.errorItem.update({
@@ -182,11 +191,14 @@ export async function generateVariant(user: User, input: GenerateVariantInput) {
 
     // errorItemId 同时接受 CUID 与 6 位短 ID；后续写入一律使用解析出的 CUID
     const errorItemWithSubject = await prisma.errorItem.findFirst({
-        where: { userId: user.id, OR: [{ id: errorItemId }, { shortId: errorItemId }] },
-        include: { subject: true, tags: { select: { name: true } } },
+        where: { OR: [{ id: errorItemId }, { shortId: errorItemId }] },
+        include: {
+            subject: { select: { name: true, stage: true, subjectKey: true, ...subjectAccessSelect(user.id) } },
+            tags: { select: { name: true } },
+        },
     });
-    // 只能基于自己的错题生成，否则等于间接读取他人题目
-    if (!errorItemWithSubject) {
+    // 按错题本归属与共享角色判断可访问性；被移除成员不能继续基于该题生成变式
+    if (!errorItemWithSubject || !resolveErrorItemRole(user.id, errorItemWithSubject)) {
         throw new McpToolError(`Item "${errorItemId}" not found for this user`);
     }
     const resolvedErrorItemId = errorItemWithSubject.id;
@@ -365,10 +377,10 @@ export interface GetVariantInput {
 /** 读取该错题最近一次生成的变式题；没有时返回 { practice: null } */
 export async function getVariant(userId: string, input: GetVariantInput): Promise<{ practice: LastPractice | null }> {
     const item = await prisma.errorItem.findFirst({
-        where: { userId, OR: [{ id: input.errorItemId }, { shortId: input.errorItemId }] },
-        select: { lastPractice: true },
+        where: { OR: [{ id: input.errorItemId }, { shortId: input.errorItemId }] },
+        select: { ...errorItemAccessSelect(userId), lastPractice: true },
     });
-    if (!item) {
+    if (!item || !resolveErrorItemRole(userId, item)) {
         throw new McpToolError(`Item "${input.errorItemId}" not found for this user`);
     }
     return { practice: parseLastPractice(item.lastPractice) };
@@ -405,12 +417,12 @@ export async function gradeAnswer(user: User, input: GradeAnswerInput) {
             ? { questionText: stored.questionText, answerText: stored.answerText, analysis: stored.analysis }
             : null;
     } else if (errorItemId) {
-        // errorItemId 同时接受 CUID 与 6 位短 ID
+        // errorItemId 同时接受 CUID 与 6 位短 ID；按错题本归属与共享角色校验
         const item = await prisma.errorItem.findFirst({
-            where: { userId: user.id, OR: [{ id: errorItemId }, { shortId: errorItemId }] },
-            select: { lastPractice: true },
+            where: { OR: [{ id: errorItemId }, { shortId: errorItemId }] },
+            select: { ...errorItemAccessSelect(user.id), lastPractice: true },
         });
-        practice = item ? parseLastPractice(item.lastPractice) : null;
+        practice = item && resolveErrorItemRole(user.id, item) ? parseLastPractice(item.lastPractice) : null;
     }
     if (!practice) {
         throw new McpToolError('Practice question not found');

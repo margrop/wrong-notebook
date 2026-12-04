@@ -36,6 +36,7 @@ import { POST as BATCH_DELETE } from '@/app/api/error-items/batch-delete/route';
 import { POST as CREATE_EXAM } from '@/app/api/exams/route';
 import { GET as REVIEW_DUE } from '@/app/api/review/due/route';
 import { POST as RECORD_PRACTICE } from '@/app/api/practice/record/route';
+import { GET as GENERATE_PRACTICE_GET, POST as GENERATE_PRACTICE_POST } from '@/app/api/practice/generate/route';
 import { GET as ANALYTICS } from '@/app/api/analytics/route';
 import { GET as PRACTICE_STATS } from '@/app/api/stats/practice/route';
 import { DELETE as CLEAR_ITEMS } from '@/app/api/error-items/clear/route';
@@ -263,6 +264,28 @@ describe('错题本共享', () => {
         expect(duplicate.status).toBe(409);
         const members = await (await LIST_SHARES(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`), params(notebook.id))).json();
         expect(members.shares).toContainEqual(expect.objectContaining({ memberId: bob.id, status: 'active', memberName: 'Bob' }));
+    });
+
+    it('练习生成接口按错题本角色判断：只读成员可访问，被移除后返回 404', async () => {
+        const { notebook, item } = await seedNotebook(alice.id);
+        signInAs(alice);
+        const invited = await (await INVITE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares`, json({ email: bob.email, role: 'read' })), params(notebook.id))).json();
+        signInAs(bob);
+        await RESPOND_INVITATION(new Request('http://localhost/api/notebooks/invitations', json({ shareId: invited.id, action: 'accept' })));
+
+        // 只读成员可读取暂存题并进入生成流程（题库为空时返回 BANK_NO_MATCH 而非 404）
+        const read = await GENERATE_PRACTICE_GET(new Request(`http://localhost/api/practice/generate?errorItemId=${item.id}`));
+        expect(read.status).toBe(200);
+        const generated = await GENERATE_PRACTICE_POST(new Request('http://localhost/api/practice/generate', json({ errorItemId: item.id, source: 'bank' })));
+        expect(generated.status).toBe(400);
+        expect(await generated.json()).toMatchObject({ message: 'BANK_NO_MATCH' });
+
+        signInAs(alice);
+        const removed = await REMOVE_SHARE(new Request(`http://localhost/api/notebooks/${notebook.id}/shares?shareId=${invited.id}`), params(notebook.id));
+        expect(removed.status).toBe(200);
+        signInAs(bob);
+        expect((await GENERATE_PRACTICE_GET(new Request(`http://localhost/api/practice/generate?errorItemId=${item.id}`))).status).toBe(404);
+        expect((await GENERATE_PRACTICE_POST(new Request('http://localhost/api/practice/generate', json({ errorItemId: item.id, source: 'bank' })))).status).toBe(404);
     });
 
     it('共享错题本可用于组卷、复习、练习与统计，并发编辑返回冲突', async () => {
