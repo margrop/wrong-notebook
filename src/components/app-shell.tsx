@@ -56,8 +56,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16 md:px-8">
                     <Link href="/" className="flex shrink-0 items-center gap-2">
                         <Image src={APP_BRAND.iconSrc} alt="" width={32} height={32} className="rounded-lg" priority unoptimized />
-                        {/* 手机上只显示图标，给「识别任务」入口留出位置 */}
-                        <span className="hidden text-base font-semibold tracking-tight sm:inline">{t.pageTitle.base}</span>
+                        {/* 中小屏只显示图标，给导航与「识别任务」入口留出位置 */}
+                        <span className="hidden text-base font-semibold tracking-tight lg:inline">{t.pageTitle.base}</span>
                     </Link>
 
                     <nav className="ml-2 min-w-0 flex-1 overflow-x-auto hidden items-center gap-1 md:flex lg:ml-4">
@@ -69,14 +69,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     key={item.key}
                                     href={item.href}
                                     className={cn(
-                                        "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition-colors lg:px-3",
+                                        "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-xs font-medium transition-colors lg:gap-1.5 lg:px-3 lg:text-sm",
                                         active
                                             ? "bg-accent text-accent-foreground"
                                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                     )}
                                     aria-current={active ? "page" : undefined}
                                 >
-                                    <Icon className="h-4 w-4" />
+                                    <Icon className="hidden h-4 w-4 lg:block" />
                                     {t.nav[item.key]}
                                 </Link>
                             );
