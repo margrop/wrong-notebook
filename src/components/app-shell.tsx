@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Share2, Shield } from "lucide-react";
+import { AdminAccountSwitcher } from "@/components/admin/admin-account-switcher";
 import { AdminViewAsBanner } from "@/components/admin/admin-view-as-banner";
 import { EulaUpgradeDialog } from "@/components/eula/eula-upgrade-dialog";
 import { ImportTasksIndicator } from "@/components/import-tasks/import-tasks-indicator";
@@ -86,7 +87,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </nav>
 
                     <div className="ml-auto flex items-center gap-1">
-                        {userName && (
+                        {isAdmin ? (
+                            <AdminAccountSwitcher userName={userName} userEmail={session?.user?.email ?? undefined} />
+                        ) : userName && (
                             <span className="mr-2 hidden max-w-40 items-center gap-2 truncate text-sm text-muted-foreground xl:flex">
                                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                                     {userName.slice(0, 1).toUpperCase()}

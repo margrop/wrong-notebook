@@ -1670,6 +1670,11 @@ export const zh = {
                 switched: "已切换到 {name} 的账户",
                 openItem: "查看",
                 enterFailed: "进入查看模式失败，请重试。",
+                switchIdentity: "切换身份",
+                returnToAdmin: "退回管理员",
+                noSwitchableUsers: "暂无可切换的学生账号",
+                loadUsersFailed: "加载账号列表失败，点击重试",
+                loadingUsers: "正在加载账号...",
             },
         },
         auth: {

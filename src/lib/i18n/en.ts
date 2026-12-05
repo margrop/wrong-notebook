@@ -1671,6 +1671,11 @@ export const en = {
                 switched: "Switched to {name}'s account",
                 openItem: "View",
                 enterFailed: "Could not enter view mode. Please try again.",
+                switchIdentity: "Switch identity",
+                returnToAdmin: "Return to admin",
+                noSwitchableUsers: "No student accounts available",
+                loadUsersFailed: "Failed to load accounts, click to retry",
+                loadingUsers: "Loading accounts...",
             },
         },
         auth: {

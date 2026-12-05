@@ -20,8 +20,28 @@ const PUBLIC_USER_SELECT = {
     createdAt: true,
 } as const;
 
-export const GET = withAdmin(async () => {
+export const GET = withAdmin(async (req: Request) => {
     try {
+        const scope = new URL(req.url).searchParams.get("scope");
+        // 页头身份切换菜单只需要启用的非管理员账号，跳过全量计数与 AI 用量聚合查询
+        if (scope === "switchable") {
+            const switchableUsers = await prisma.user.findMany({
+                where: {
+                    isActive: true,
+                    role: { not: "admin" },
+                },
+                orderBy: {
+                    createdAt: "desc",
+                },
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                },
+            });
+            return NextResponse.json(switchableUsers);
+        }
+
         const users = await prisma.user.findMany({
             orderBy: {
                 createdAt: 'desc'

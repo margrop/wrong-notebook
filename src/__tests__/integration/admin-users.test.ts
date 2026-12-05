@@ -105,6 +105,26 @@ describe('/api/admin/users', () => {
             expect(mocks.mockAiCompletion.groupBy).toHaveBeenCalledWith(expect.objectContaining({ by: ['userId'], _sum: { inputTokens: true, outputTokens: true } }));
         });
 
+        it('scope=switchable 时仅返回启用的非管理员精简字段，不触发统计聚合', async () => {
+            const switchable = [
+                { id: 'child-1', name: '老大', email: 'c1@example.com' },
+            ];
+            mocks.mockPrismaUser.findMany.mockResolvedValue(switchable);
+
+            const response = await GET(new Request('http://localhost/api/admin/users?scope=switchable'));
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data).toEqual(switchable);
+            expect(mocks.mockPrismaUser.findMany).toHaveBeenCalledWith({
+                where: { isActive: true, role: { not: 'admin' } },
+                orderBy: { createdAt: 'desc' },
+                select: { id: true, name: true, email: true },
+            });
+            expect(mocks.mockAiUsage.groupBy).not.toHaveBeenCalled();
+            expect(mocks.mockAiCompletion.groupBy).not.toHaveBeenCalled();
+        });
+
         it('应该拒绝非管理员访问', async () => {
             vi.mocked(getServerSession).mockResolvedValue({
                 user: { id: 'user-id', email: 'user@example.com', role: 'user' },

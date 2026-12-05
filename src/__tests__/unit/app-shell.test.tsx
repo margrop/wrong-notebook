@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     shareCurrentPage: vi.fn().mockResolvedValue("clipboard"),
     apiGet: vi.fn().mockResolvedValue({ aiProvider: "minimax" }),
     confirmDialog: vi.fn(),
+    sessionRole: "user" as "user" | "admin",
 }));
 
 vi.mock("next/navigation", () => ({
@@ -19,7 +20,7 @@ vi.mock("next-auth/react", () => ({
     signOut: mocks.signOut,
     useSession: () => ({
         status: "authenticated",
-        data: { user: { id: "u1", name: "Tester", email: "tester@example.test", role: "user" } },
+        data: { user: { id: "u1", name: "Tester", email: "tester@example.test", role: mocks.sessionRole } },
     }),
 }));
 vi.mock("@/lib/share-page", () => ({ shareCurrentPage: mocks.shareCurrentPage }));
@@ -51,6 +52,7 @@ const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard"
 
 beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    mocks.sessionRole = "user";
     mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -261,5 +263,30 @@ describe("AppShell 顶栏与设置退出入口", () => {
         await flush();
         expect(mocks.confirmDialog).toHaveBeenCalledTimes(1);
         expect(mocks.signOut).not.toHaveBeenCalled();
+    });
+
+    it("仅管理员在页头展示身份切换菜单入口，普通用户不展示", async () => {
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+        expect(container.querySelector('[data-testid="admin-account-switcher-trigger"]')).toBeNull();
+
+        mocks.sessionRole = "admin";
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+        expect(container.querySelector('[data-testid="admin-account-switcher-trigger"]')).not.toBeNull();
     });
 });
