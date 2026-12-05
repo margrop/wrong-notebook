@@ -467,9 +467,9 @@ Every Volcengine account gets a [free inference quota](https://www.volcengine.co
 
 #### Thinking level
 
-Reasoning models let you pick a thinking level below the model field under **Settings → AI Provider**: Low (faster, cheaper), Medium (balanced) and High (deeper, slower). Options follow the capability reported in the provider's model list; refreshing the list updates them while keeping the saved level, and **Default (unset)** uses the provider's default behaviour.
+Reasoning models let you pick a thinking level below the model field under **Settings → AI Provider**. Available options follow the levels reported by the provider's model list or supported by the model family (filtered from None / Minimal / Low / Medium / High / Extra high / Max — for example, Gemini 4 Hydrogen/Neon supports `xhigh`, GLM-5.4 and Kimi K3.1 support `low` / `high` / `max`, and Claude 4.6 / 5+ supports `xhigh` / `max`). Refreshing the list updates the options while keeping the saved level, and **Default (unset)** uses the provider's default behaviour.
 
-Each channel sends the level in its own format: OpenAI / Compatible, Azure and Responses use `reasoning_effort` / `reasoning.effort`; Anthropic uses `output_config.effort`; Gemini 2.5 uses `thinkingBudget`, and Gemini 3+ uses `thinkingLevel`. Connection tests and normal calls use the same level; thinking time and tokens count toward the provider's quota, and lower levels usually respond faster.
+Each channel sends the level in its own format: OpenAI / Compatible, Azure and Responses use `reasoning_effort` / `reasoning.effort` (newer OpenAI reasoning models automatically send `max_completion_tokens`); Anthropic uses `output_config.effort` (with `thinking: { type: "adaptive" }` on Claude 4.6 / 5+ models); Gemini 2.5 uses `thinkingBudget`, and Gemini 3+ uses `thinkingLevel`. Connection tests and normal calls use the same level; thinking time and tokens count toward the provider's quota, and lower levels usually respond faster.
 
 ### 🔊 Cloud voice narration
 
