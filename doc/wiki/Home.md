@@ -18,7 +18,7 @@
 | 调整偏好、应用时区和用户权限 | [设置与用户管理](Settings-and-Users) |
 | 导出个人数据或备份整站 | [数据备份与恢复](Backup-and-Restore) |
 | 从外部 Openclaw agent 批量导题 | [Openclaw 集成](Openclaw-Integration) |
-| 让外部 agent 通过 MCP 导入错题并查询知识点和今日待复习题 | [MCP 服务](MCP-Server) |
+| 外部 agent 通过 MCP 读写错题、录题、复习练习、组卷与 AI 增强 | [MCP 服务](MCP-Server) |
 | 了解代码结构、测试和贡献要求 | [开发与贡献](Development) |
 | 首次安装后如何登录，排查识别、公式或截图问题 | [常见问题](FAQ) |
 
