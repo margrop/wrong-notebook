@@ -49,13 +49,13 @@ async function flush() {
     });
 }
 
-function mount() {
+function mount(limit?: number) {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
     act(() => root.render(
         <LanguageProvider>
-            <ReviewSession onClose={() => undefined} />
+            <ReviewSession onClose={() => undefined} limit={limit} />
         </LanguageProvider>,
     ));
 }
@@ -83,6 +83,25 @@ afterEach(async () => {
 });
 
 describe("顺序复习懒加载", () => {
+    it("指定本轮题数时一次取回并按题数结束", async () => {
+        mount(1);
+        await flush();
+
+        expect(mocks.get).toHaveBeenCalledTimes(1);
+        expect(mocks.get.mock.calls[0][0]).toContain("pageSize=1");
+        expect(container.textContent).toContain("第 1 / 1 题");
+
+        const skip = [...container.querySelectorAll("button")].find((button) =>
+            button.textContent?.includes("跳过本题"));
+        await act(async () => {
+            skip!.click();
+            await flush();
+        });
+
+        expect(mocks.get).toHaveBeenCalledTimes(1);
+        expect(container.textContent).toContain("本轮复习完成");
+    });
+
     it("进入时只请求第一页，翻到页尾后再取下一页", async () => {
         mount();
         await flush();

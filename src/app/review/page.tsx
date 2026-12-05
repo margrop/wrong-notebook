@@ -7,7 +7,10 @@ import { ArrowLeft, CalendarCheck, ListOrdered, Loader2, RefreshCw } from "lucid
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ReviewSession } from "@/components/review/review-session";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { LoadErrorState } from "@/components/ui/load-error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -37,6 +40,10 @@ function ReviewContent() {
     const page = parsePage(searchParams.get("page"));
     const [data, setData] = useState<PaginatedResponse<DueReviewItem> | null>(null);
     const [sessionActive, setSessionActive] = useState(false);
+    /** 顺序复习前先选择本轮题数，默认 10 道，上限 50 */
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [limitInput, setLimitInput] = useState("10");
+    const [sessionLimit, setSessionLimit] = useState(10);
     /** 首次请求失败时展示错误与重试，避免永久停留在骨架屏 */
     const [loadError, setLoadError] = useState(false);
 
@@ -67,6 +74,15 @@ function ReviewContent() {
     const closeSession = () => {
         setSessionActive(false);
         void fetchDue(page);
+    };
+
+    /** 夹紧到 1–50；非数字回落到默认 10 道 */
+    const startSession = () => {
+        const parsed = Number.parseInt(limitInput, 10);
+        const count = Number.isFinite(parsed) ? Math.min(50, Math.max(1, parsed)) : 10;
+        setSessionLimit(count);
+        setPickerOpen(false);
+        setSessionActive(true);
     };
 
     const todayStart = getDayRange(new Date(), timeZone).start;
@@ -101,7 +117,7 @@ function ReviewContent() {
                                 {t.review.sessionBack}
                             </Button>
                         ) : (
-                            <Button size="sm" onClick={() => setSessionActive(true)}>
+                            <Button size="sm" onClick={() => setPickerOpen(true)}>
                                 <ListOrdered className="mr-1.5 h-3.5 w-3.5" />
                                 {t.review.sessionStart}
                             </Button>
@@ -122,8 +138,33 @@ function ReviewContent() {
                 />
             )}
 
+            <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t.review.sessionPickTitle}</DialogTitle>
+                        <DialogDescription>{t.review.sessionPickDesc}</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-2">
+                        <Label htmlFor="review-limit">{t.review.sessionPickCount}</Label>
+                        <Input
+                            id="review-limit"
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={50}
+                            value={limitInput}
+                            onChange={(event) => setLimitInput(event.target.value)}
+                        />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setPickerOpen(false)}>{t.review.sessionPickCancel}</Button>
+                        <Button onClick={startSession}>{t.review.sessionPickStart}</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
             {sessionActive && hasDue ? (
-                <ReviewSession onClose={closeSession} />
+                <ReviewSession onClose={closeSession} limit={sessionLimit} />
             ) : (
                 <>
                     {!data && loadError && (

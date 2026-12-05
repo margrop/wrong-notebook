@@ -11,7 +11,7 @@ import ReviewPage from "@/app/review/page";
 import { ErrorListContent } from "@/components/error-list/error-list-content";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
-import type { ErrorItemSummary, PaginatedResponse } from "@/types/api";
+import type { DueReviewItem, ErrorItemSummary, PaginatedResponse } from "@/types/api";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), push: vi.fn(), replace: vi.fn() }));
 
@@ -64,6 +64,14 @@ function findButton(label: string): HTMLButtonElement {
     return button as HTMLButtonElement;
 }
 
+/** Dialog 通过 Portal 挂到 document.body，不在测试容器内 */
+function findDocumentButton(label: string): HTMLButtonElement {
+    const button = [...document.querySelectorAll("button")].find((candidate) =>
+        candidate.textContent?.includes(label));
+    expect(button).toBeTruthy();
+    return button as HTMLButtonElement;
+}
+
 beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -106,6 +114,55 @@ describe("错题列表加载失败", () => {
 
         expect(container.textContent).not.toContain(translations.zh.notebook.loadErrorTitle);
         expect(container.textContent).toContain("测试题干");
+    });
+});
+
+describe("今日复习选题窗口", () => {
+    it("开始顺序复习前选择题数，并按所选题数请求", async () => {
+        const due: DueReviewItem = {
+            id: "r1",
+            questionText: "第一题",
+            createdAt: "2026-12-01T00:00:00.000Z",
+            updatedAt: "2026-12-01T00:00:00.000Z",
+            answerText: "答案",
+            analysis: null,
+            figureSvg: null,
+            subQuestions: null,
+            hasOriginalImage: false,
+            tags: [],
+            reviewStage: 0,
+            nextReviewAt: "2026-12-05T00:00:00.000Z",
+        };
+        mocks.get.mockImplementation(async (url: string) => {
+            if (url === "/api/question-types") return [];
+            if (url === "/api/user") return { educationStage: "junior", enrollmentYear: 2024 };
+            if (url.startsWith("/api/tags?")) return { tags: [] };
+            if (url.startsWith("/api/review/due")) {
+                return { items: [due], total: 1, page: 1, pageSize: 5, totalPages: 1 };
+            }
+            return [];
+        });
+
+        mount(<LanguageProvider><ReviewPage /></LanguageProvider>);
+        await flush();
+
+        act(() => findButton(translations.zh.review.sessionStart).click());
+        await flush();
+        expect(document.body.textContent).toContain(translations.zh.review.sessionPickTitle);
+
+        const input = document.querySelector<HTMLInputElement>("#review-limit");
+        expect(input).toBeTruthy();
+        act(() => {
+            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+            setter.call(input!, "5");
+            input!.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        act(() => findDocumentButton(translations.zh.review.sessionPickStart).click());
+        await flush();
+
+        const sessionCall = mocks.get.mock.calls.map((call) => String(call[0]))
+            .find((url) => url.includes("/api/review/due") && url.includes("pageSize=5"));
+        expect(sessionCall).toBeTruthy();
     });
 });
 
