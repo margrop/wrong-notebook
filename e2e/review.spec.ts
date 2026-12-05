@@ -53,8 +53,10 @@ test('做错的题按计划出现在今日复习中，首页显示待复习数�
         await page.goto('/review');
         await expect(page.getByRole('heading', { name: '今日复习' })).toBeVisible();
 
-        // 顺序复习：有文字题干同时有拍照原图时仍可查看原图，并可直达原题详情
+        // 顺序复习：先在选题窗口确认本轮题数，再进入顺序复习；有文字题干同时有拍照原图时仍可查看原图，并可直达原题详情
         await page.getByRole('button', { name: '按顺序复习', exact: true }).click();
+        await expect(page.getByRole('heading', { name: '选择本轮题数', exact: true })).toBeVisible();
+        await page.getByRole('button', { name: '开始复习', exact: true }).click();
         await expect(page.getByText('顺序复习', { exact: true })).toBeVisible();
         await expect(page.locator(`a[href="/error-items/${item.id}"]`)).toBeVisible();
         await page.getByRole('button', { name: '查看原题图片', exact: true }).click();
