@@ -158,7 +158,7 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
 
             <div className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
                 {items.map((item) => (
-                    <div key={item.id} data-return-item-id={item.id} className={deferRender ? "error-list-card" : undefined}>
+                    <div key={item.id} data-return-item-id={item.id} className={deferRender ? "error-list-card h-full" : "h-full"}>
                         <ErrorItemCard
                             item={item}
                             selectMode={isSelectMode}

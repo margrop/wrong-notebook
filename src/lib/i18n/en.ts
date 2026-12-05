@@ -469,6 +469,7 @@ export const en = {
             clearFilters: "Clear filters",
             pageSize: "Per page",
             figurePreview: "Question image",
+            noFigure: "No figure",
             savedFilters: "Saved filters",
             saveCurrentFilters: "Save current filters",
             savedFiltersEmpty: "No saved filter views yet",

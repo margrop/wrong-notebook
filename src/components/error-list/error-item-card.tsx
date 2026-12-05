@@ -52,7 +52,7 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
     const imageUrl = `/api/error-items/${encodeURIComponent(item.id)}/image?v=${new Date(item.updatedAt).getTime()}`;
 
     return (
-        <div className="relative animate-in fade-in duration-300">
+        <div className="relative h-full animate-in fade-in duration-300">
             {/* 选择模式下的复选框 */}
             {selectMode && (
                 <div
@@ -68,6 +68,7 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
             )}
             <Link
                 href={selectMode ? "#" : `/error-items/${item.id}`}
+                className="block h-full"
                 onClick={(e) => {
                     if (selectMode) {
                         e.preventDefault();
@@ -78,7 +79,7 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                 }}
             >
                 {/* 悬浮只用中性色（浮起、加深阴影、灰底、加深上右下边框），左侧状态色条保持不变，避免与「复习中」的主色混淆 */}
-                <Card className={`h-full cursor-pointer gap-2 rounded-2xl border-l-4 pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
+                <Card className={`flex h-full flex-col cursor-pointer gap-2 rounded-2xl border-l-4 pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
                     <CardHeader className="pb-0">
                         <div className={`flex justify-between items-start ${selectMode ? "pl-7" : ""}`}>
                             <MasteryStatusBadge status={status} />
@@ -91,9 +92,9 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                             </span>
                         </div>
                     </CardHeader>
-                    <CardContent>
-                        <QuestionSummary text={item.questionText} maxLength={SUMMARY_LENGTH} className="text-sm line-clamp-3" />
-                        {item.hasFigure && !imageFailed && (
+                    <CardContent className="flex flex-1 flex-col">
+                        <QuestionSummary text={item.questionText} maxLength={SUMMARY_LENGTH} className="min-h-[3.75rem] text-sm line-clamp-3" />
+                        {item.hasFigure && !imageFailed ? (
                             <img
                                 src={imageUrl}
                                 alt={t.notebook.figurePreview}
@@ -102,6 +103,10 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                                 className="mt-2 h-24 w-full rounded-lg bg-muted object-cover"
                                 onError={() => setImageFailed(true)}
                             />
+                        ) : (
+                            <div className="mt-2 flex h-24 w-full items-center justify-center rounded-lg border border-dashed border-muted-foreground/20 bg-muted/40 text-xs text-muted-foreground">
+                                {t.notebook.noFigure}
+                            </div>
                         )}
                         <div className="flex flex-wrap items-center gap-2 mt-3">
                             {item.questionType && (

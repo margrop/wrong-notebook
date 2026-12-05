@@ -169,12 +169,12 @@ export function PracticeHistory() {
             ) : (
                 <div className="grid gap-3 md:grid-cols-2">
                     {items.map((item) => (
-                        <div key={item.id} className="relative">
-                            <Link href={`/practice?questionId=${item.id}`}>
-                                <Card className="h-full rounded-2xl transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-                                    <CardContent className="space-y-2 pb-9 pt-4">
+                        <div key={item.id} className="relative h-full">
+                            <Link href={`/practice?questionId=${item.id}`} className="block h-full">
+                                <Card className="flex h-full flex-col rounded-2xl transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+                                    <CardContent className="flex flex-1 flex-col space-y-2 pb-9 pt-4">
                                         <div className="flex items-start justify-between gap-2">
-                                            <span className="line-clamp-2 font-medium">{item.questionText}</span>
+                                            <span className="min-h-[3rem] line-clamp-2 font-medium">{item.questionText}</span>
                                             <span className="shrink-0 text-xs text-muted-foreground">
                                                 {item.errorItem?.seqNo ? `#${item.errorItem.seqNo}` : item.errorItem?.shortId ?? ""}
                                             </span>

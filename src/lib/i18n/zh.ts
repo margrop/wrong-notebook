@@ -469,6 +469,7 @@ export const zh = {
             clearFilters: "清除筛选",
             pageSize: "每页",
             figurePreview: "题目原图",
+            noFigure: "此题无配图",
             savedFilters: "常用筛选",
             saveCurrentFilters: "保存当前筛选",
             savedFiltersEmpty: "还没有保存的筛选视图",
