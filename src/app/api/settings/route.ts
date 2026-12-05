@@ -11,13 +11,14 @@ import type { OpenAIInstance } from "@/types/api";
 import { isValidTimeZone } from "@/lib/date-time";
 import { VENDOR_PROVIDER_IDS } from "@/lib/ai/vendor-presets";
 import { AI_PROVIDER_IDS } from "@/lib/ai/routing";
+import { THINKING_LEVELS } from "@/lib/ai/thinking-level";
 import { CLOUD_TTS_PROVIDERS, TTS_MODES } from "@/lib/tts/constants";
 import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
 import { TEACHING_RULES } from "@/lib/ai/teaching-rules/manifest";
 
 const logger = createLogger('api:settings');
 
-const thinkingLevelSchema = z.enum(['low', 'medium', 'high']);
+const thinkingLevelSchema = z.enum(THINKING_LEVELS);
 
 const minimaxCodeSchema = z.object({
     model: z.string().trim().max(100).optional(),
@@ -188,7 +189,7 @@ async function handlePost(req: Request) {
             if (!parsed.success) return badRequest('INVALID_PROMPTS');
             body.prompts = parsed.data;
         }
-        // 思考等级只接受 low / medium / high；各渠道配置与 OpenAI 实例逐项校验
+        // 思考等级只接受预定义档位；各渠道配置与 OpenAI 实例逐项校验
         const channels = ['gemini', 'azure', 'anthropic', ...VENDOR_PROVIDER_IDS];
         for (const id of channels) {
             const channel = body[id] as { thinkingLevel?: unknown } | undefined;

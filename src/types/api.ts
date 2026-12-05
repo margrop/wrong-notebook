@@ -54,6 +54,8 @@ export interface AIModel {
     owned_by?: string;
     /** 模型列表反馈的思考能力；缺省时按模型名推断 */
     thinking?: boolean;
+    /** 模型支持的可选思考等级；缺省时按模型名推断 */
+    thinkingLevels?: ThinkingLevel[];
 }
 
 export interface ModelsResponse {

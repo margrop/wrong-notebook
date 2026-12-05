@@ -135,7 +135,13 @@ describe.each(VENDOR_PROVIDER_IDS.filter((id) => id !== 'openai-responses'))('%s
         const body = await response.json();
 
         expect(mocks.fetch.mock.calls[0][0]).toBe(`${EXPECTED[id].baseUrl}/models`);
-        expect(body.models).toEqual([{ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id, thinking: expect.any(Boolean) }]);
+        expect(body.models).toHaveLength(1);
+        expect(body.models[0]).toMatchObject({ id: EXPECTED[id].model, name: EXPECTED[id].model, owned_by: id, thinking: expect.any(Boolean) });
+        if (body.models[0].thinking) {
+            expect(body.models[0].thinkingLevels.length).toBeGreaterThan(0);
+        } else {
+            expect(body.models[0]).not.toHaveProperty('thinkingLevels');
+        }
     });
 
     it('连接测试未填写模型时报告默认模型', async () => {

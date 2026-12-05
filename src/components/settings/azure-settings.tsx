@@ -24,6 +24,7 @@ export function AzureSettings({ value, onChange }: AzureSettingsProps) {
     const docs = getProviderDocs("azure");
     const update = (key: keyof AzureConfig, next: string) => onChange({ ...value, [key]: next });
     const updateThinkingLevel = (level: ThinkingLevel | undefined) => onChange({ ...value, thinkingLevel: level });
+    const thinkingCapability = resolveThinkingCapability('azure', value?.model || value?.deploymentName || '');
     const required = (field?: string) => !field?.trim() ? 'border-destructive' : '';
 
     return (
@@ -74,7 +75,8 @@ export function AzureSettings({ value, onChange }: AzureSettingsProps) {
             <ThinkingLevelSelector
                 value={value?.thinkingLevel}
                 onChange={updateThinkingLevel}
-                supported={resolveThinkingCapability('azure', value?.model || value?.deploymentName || '').supported}
+                supported={thinkingCapability.supported}
+                levels={thinkingCapability.levels}
             />
         </div>
     );

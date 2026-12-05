@@ -99,9 +99,11 @@ export class GeminiProvider extends BaseAIProvider {
         const configured = geminiThinkingConfig(this.modelName, this.thinkingLevel);
         if ('thinkingLevel' in configured) {
             const levels = {
+                minimal: GeminiThinkingLevel.MINIMAL,
                 low: GeminiThinkingLevel.LOW,
                 medium: GeminiThinkingLevel.MEDIUM,
                 high: GeminiThinkingLevel.HIGH,
+                xhigh: GeminiThinkingLevel.XHIGH,
             } as const;
             return { thinkingLevel: levels[configured.thinkingLevel] };
         }

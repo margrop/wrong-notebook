@@ -173,24 +173,55 @@ describe('POST /api/ai/models - Anthropic provider', () => {
             'https://gateway.example.com/anthropic/v1/models?limit=100',
             expect.objectContaining({ headers: expect.objectContaining({ 'x-api-key': 'sk-ant-test' }) })
         );
-        expect(body.models).toEqual([{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', owned_by: 'Anthropic', thinking: true }]);
+        expect(body.models).toEqual([{
+            id: 'claude-sonnet-5-5',
+            name: 'Claude Sonnet 5.5',
+            owned_by: 'Anthropic',
+            thinking: true,
+            thinkingLevels: ['low', 'medium', 'high', 'xhigh', 'max'],
+        }]);
     });
 
-    it('按 capabilities.thinking.supported 反馈思考能力', async () => {
+    it('按 capabilities.thinking.supported 与 capabilities.effort 反馈思考能力与可用档位', async () => {
         mockFetch.mockResolvedValueOnce({
             ok: true,
             json: async () => ({
                 data: [
                     { id: 'claude-sonnet-5-5', display_name: 'Claude Sonnet 5.5', capabilities: { thinking: { supported: true } } },
                     { id: 'claude-haiku-3', display_name: 'Claude Haiku 3', capabilities: { thinking: { supported: false } } },
+                    {
+                        id: 'claude-custom',
+                        display_name: 'Claude Custom',
+                        capabilities: {
+                            thinking: { supported: true },
+                            effort: {
+                                supported: true,
+                                low: { supported: true },
+                                medium: { supported: true },
+                                high: { supported: true },
+                                xhigh: { supported: true },
+                                max: { supported: false },
+                            },
+                        },
+                    },
                 ],
             }),
         });
 
         const body = await (await POST(makeRequest({ provider: 'anthropic', apiKey: 'sk-ant-test' }))).json();
 
-        expect(body.models[0]).toMatchObject({ id: 'claude-sonnet-5-5', thinking: true });
+        expect(body.models[0]).toMatchObject({
+            id: 'claude-sonnet-5-5',
+            thinking: true,
+            thinkingLevels: ['low', 'medium', 'high', 'xhigh', 'max'],
+        });
         expect(body.models[1]).toMatchObject({ id: 'claude-haiku-3', thinking: false });
+        expect(body.models[1]).not.toHaveProperty('thinkingLevels');
+        expect(body.models[2]).toMatchObject({
+            id: 'claude-custom',
+            thinking: true,
+            thinkingLevels: ['low', 'medium', 'high', 'xhigh'],
+        });
     });
 
     it('未填 baseUrl 时使用官方地址', async () => {
@@ -396,7 +427,11 @@ describe('POST /api/ai/models - OpenAI provider', () => {
 
         const body = await (await POST(makeRequest({ provider: 'deepseek', apiKey: 'test-key' }))).json();
 
-        expect(body.models[0]).toMatchObject({ id: 'deepseek-v4', thinking: true });
+        expect(body.models[0]).toMatchObject({
+            id: 'deepseek-v4',
+            thinking: true,
+            thinkingLevels: ['none', 'low', 'high', 'max'],
+        });
         expect(body.models[1]).toMatchObject({ id: 'qwen-turbo', thinking: false });
     });
 

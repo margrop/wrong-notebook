@@ -4,6 +4,7 @@ import { aiModelsBodySchema } from '@/lib/schemas/ai';
 import { DEFAULT_ANTHROPIC_BASE_URL } from '@/lib/ai/anthropic-provider';
 import { isVendorProvider, VENDOR_PRESETS } from '@/lib/ai/vendor-presets';
 import { resolveThinkingCapability } from '@/lib/ai/thinking-level';
+import type { ThinkingLevel } from '@/lib/ai/thinking-level';
 import type { AiProviderId } from '@/lib/config/types';
 import { createLogger } from '@/lib/logger';
 import { normalizeHttpBaseUrl } from '@/lib/utils';
@@ -22,6 +23,8 @@ interface ModelInfo {
     owned_by?: string;
     /** 思考能力：模型列表反馈优先，缺省时按模型名推断 */
     thinking?: boolean;
+    /** 当前模型支持的可选思考等级 */
+    thinkingLevels?: ThinkingLevel[];
 }
 
 /** 模型列表条目附带的思考能力字段；各服务商格式不同，缺省时按模型名推断 */
@@ -29,6 +32,8 @@ interface RawOpenAIModel {
     id: string;
     owned_by?: string;
     thinking?: unknown;
+    thinkingLevels?: unknown;
+    supportedThinkingLevels?: unknown;
     supported_parameters?: unknown;
     capabilities?: {
         reasoning?: unknown;
@@ -39,6 +44,8 @@ interface RawOpenAIModel {
 interface RawGeminiModel {
     name: string;
     thinking?: unknown;
+    thinkingLevels?: unknown;
+    supportedThinkingLevels?: unknown;
 }
 
 interface RawAnthropicModel {
@@ -46,6 +53,7 @@ interface RawAnthropicModel {
     display_name?: string;
     capabilities?: {
         thinking?: unknown;
+        effort?: unknown;
     };
 }
 
@@ -76,11 +84,18 @@ async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<Model
     return (data.models || [])
         .map((m) => {
             const id = extractModelName(m.name);
+            const capability = resolveThinkingCapability('gemini', id, {
+                id,
+                thinking: m.thinking,
+                thinkingLevels: m.thinkingLevels,
+                supportedThinkingLevels: m.supportedThinkingLevels,
+            });
             return {
                 id,
                 name: id,
                 owned_by: 'Google',
-                thinking: resolveThinkingCapability('gemini', id, { id, thinking: m.thinking }).supported,
+                thinking: capability.supported,
+                ...(capability.supported ? { thinkingLevels: [...capability.levels] } : {}),
             };
         });
 }
@@ -105,12 +120,16 @@ async function fetchOpenAIModels(provider: AiProviderId, apiKey: string, baseUrl
     const data = await readJsonResponse(response, MAX_MODELS_RESPONSE_BYTES) as { data?: RawOpenAIModel[] };
 
     return (data.data || [])
-        .map((model) => ({
-            id: model.id,
-            name: model.id,
-            owned_by: model.owned_by,
-            thinking: resolveThinkingCapability(provider, model.id, model).supported,
-        }));
+        .map((model) => {
+            const capability = resolveThinkingCapability(provider, model.id, model);
+            return {
+                id: model.id,
+                name: model.id,
+                owned_by: model.owned_by,
+                thinking: capability.supported,
+                ...(capability.supported ? { thinkingLevels: [...capability.levels] } : {}),
+            };
+        });
 }
 
 async function fetchAnthropicModels(apiKey: string, baseUrl: string): Promise<ModelInfo[]> {
@@ -129,12 +148,16 @@ async function fetchAnthropicModels(apiKey: string, baseUrl: string): Promise<Mo
     }
 
     const data = await readJsonResponse(response, MAX_MODELS_RESPONSE_BYTES) as { data?: RawAnthropicModel[] };
-    return (data.data || []).map((model) => ({
-        id: model.id,
-        name: model.display_name || model.id,
-        owned_by: 'Anthropic',
-        thinking: resolveThinkingCapability('anthropic', model.id, { id: model.id, capabilities: model.capabilities }).supported,
-    }));
+    return (data.data || []).map((model) => {
+        const capability = resolveThinkingCapability('anthropic', model.id, { id: model.id, capabilities: model.capabilities });
+        return {
+            id: model.id,
+            name: model.display_name || model.id,
+            owned_by: 'Anthropic',
+            thinking: capability.supported,
+            ...(capability.supported ? { thinkingLevels: [...capability.levels] } : {}),
+        };
+    });
 }
 
 /**

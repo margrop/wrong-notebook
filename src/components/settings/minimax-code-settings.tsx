@@ -36,6 +36,10 @@ export function MiniMaxCodeSettings({ site = 'cn', value, onChange }: MiniMaxCod
         active: texts?.statusActive || "Signed in",
         expired: texts?.statusExpired || "Login expired",
     }[loginState];
+    const thinkingCapability = resolveThinkingCapability(
+        global ? 'minimax-code-global' : 'minimax-code',
+        value?.model || (global ? DEFAULT_MINIMAX_CODE_GLOBAL_MODEL : DEFAULT_MINIMAX_CODE_MODEL),
+    );
 
     return (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
@@ -131,10 +135,8 @@ export function MiniMaxCodeSettings({ site = 'cn', value, onChange }: MiniMaxCod
             <ThinkingLevelSelector
                 value={value?.thinkingLevel}
                 onChange={(level: ThinkingLevel | undefined) => onChange({ ...value, thinkingLevel: level })}
-                supported={resolveThinkingCapability(
-                    global ? 'minimax-code-global' : 'minimax-code',
-                    value?.model || (global ? DEFAULT_MINIMAX_CODE_GLOBAL_MODEL : DEFAULT_MINIMAX_CODE_MODEL),
-                ).supported}
+                supported={thinkingCapability.supported}
+                levels={thinkingCapability.levels}
             />
 
             <p className="text-xs text-muted-foreground">{global ? texts?.globalRisk : texts?.risk}</p>
