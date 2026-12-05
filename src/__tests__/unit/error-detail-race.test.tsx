@@ -3,6 +3,7 @@
  * 错题详情连续切题：旧请求晚到或失败时不能覆盖当前题目、版本号，也不能误跳列表。
  */
 import { act } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +36,9 @@ vi.mock("@/contexts/QuestionNumberingContext", () => ({ useQuestionNo: () => () 
 vi.mock("@/components/difficulty-stars", () => ({ DifficultyStars: () => null }));
 vi.mock("@/components/error-detail/geogebra-section", () => ({ GeogebraSection: () => null }));
 vi.mock("@/components/error-detail/image-viewer", () => ({ ImageViewer: () => null }));
-vi.mock("@/components/error-detail/markdown-field-card", () => ({ MarkdownFieldCard: () => null }));
+vi.mock("@/components/error-detail/markdown-field-card", () => ({
+    MarkdownFieldCard: ({ headerActions }: { headerActions?: ReactNode }) => <div>{headerActions}</div>,
+}));
 vi.mock("@/components/error-detail/notes-card", () => ({ NotesCard: () => null }));
 vi.mock("@/components/error-detail/sub-questions-card", () => ({ SubQuestionsCard: () => null }));
 vi.mock("@/components/error-detail/toggle-image", () => ({ ToggleImage: () => null }));
@@ -45,7 +48,11 @@ vi.mock("@/components/generate-analysis-figure-button", () => ({ GenerateAnalysi
 vi.mock("@/components/mastery-panel", () => ({ MasteryPanel: () => null }));
 vi.mock("@/components/mastery-status-badge", () => ({ MasteryStatusBadge: () => null }));
 vi.mock("@/components/question-figure", () => ({ QuestionFigure: () => null }));
-vi.mock("@/components/regenerate-answer-button", () => ({ RegenerateAnswerButton: () => null }));
+vi.mock("@/components/regenerate-answer-button", () => ({
+    RegenerateAnswerButton: ({ errorItemId }: { errorItemId: string }) => (
+        <span data-testid="reanswer-button">{errorItemId}</span>
+    ),
+}));
 vi.mock("@/components/short-id-badge", () => ({ ShortIdBadge: () => null }));
 vi.mock("@/components/svg-animation-explainer", () => ({ SvgAnimationExplainer: () => null }));
 vi.mock("@/components/review-queue-nav", () => ({ ReviewQueueNav: () => null }));
@@ -164,6 +171,16 @@ describe("错题详情连续切题竞态", () => {
         pendingItems.get("e2")!.resolve(makeItem("e2"));
         await flush();
         expect(renderedItemId()).toBe("e3");
+    });
+
+    it("答案与解析卡片都提供重新生成按钮", async () => {
+        await renderPage();
+        pendingItems.get("e1")!.resolve(makeItem("e1"));
+        await flush();
+
+        const buttons = Array.from(container.querySelectorAll('[data-testid="reanswer-button"]'));
+        expect(buttons).toHaveLength(2);
+        expect(buttons.map((button) => button.textContent)).toEqual(["e1", "e1"]);
     });
 
     it("旧题晚到错误不把用户从当前题目踢回列表", async () => {
