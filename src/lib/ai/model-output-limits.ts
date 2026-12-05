@@ -59,6 +59,9 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /(^|\/)qwen3\.8-max/, maxOutputTokens: 128000 },
     // 小米 MiMo（开放平台）：MiMo-V2.6 系列最大输出 128K
     { pattern: /(^|\/)mimo-v2\.6/, maxOutputTokens: 131072 },
+    // 腾讯混元 TokenHub（腾讯云文档）：Hy4 系列最大输出 64K；Hy3 系列为 128K
+    { pattern: /(^|\/)hy4(-|$)/, maxOutputTokens: 64000 },
+    { pattern: /(^|\/)hy3(-|$)/, maxOutputTokens: 128000 },
     // 官方未公布，取第三方数据的较低值
     { pattern: /(^|\/)minimax-m4/, maxOutputTokens: 262144 },
     { pattern: /(^|\/)minimax-m3/, maxOutputTokens: 128000 },

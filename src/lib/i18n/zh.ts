@@ -1161,6 +1161,7 @@ export const zh = {
                 },
                 stepfunBaseUrlHint: "默认为 Step Plan 套餐地址（推荐，套餐含语音合成）；使用按量付费的 Key 时填写 https://api.stepfun.com/v1，国际站填写 https://api.stepfun.ai/v1。",
                 mimoBaseUrlHint: "默认为按量付费地址 https://api.xiaomimimo.com/v1；若订阅了 Token Plan（Key 以 tp- 或 ttp- 开头），请改填控制台 Token Plan 页面显示的专属 Base URL。",
+                hunyuanBaseUrlHint: "默认为腾讯云 TokenHub 国内站（广州）地址 https://tokenhub.tencentmaas.com/v1；国际站（新加坡）填 https://tokenhub-intl.tencentmaas.com/v1，旧版混元接口填 https://api.hunyuan.cloud.tencent.com/v1（区域与 Key 不可混用）。",
                 volcengineBaseUrlHint: "本渠道按量付费；订阅了 Agent Plan 或 Coding Plan 时请选择对应的火山引擎套餐渠道（使用套餐专属地址，计入套餐额度）。国际站（BytePlus ModelArk）填写 https://ark.ap-southeast.bytepluses.com/api/v3。",
                 volcengineAgentBaseUrlHint: "Agent Plan 专属地址。请使用方舟控制台 Agent Plan 管理页的专属 API Key，普通方舟 Key 不能用于此地址。套餐含豆包语音合成，可在「语音讲解」中选用。默认模型 doubao-seed-evolving（豆包持续迭代的模型）；也可填写 ark-code-latest，使用方舟控制台「开通管理」中选择的模型（切换后约 3～5 分钟生效）。识别题目需要支持图片理解的模型。",
                 volcengineCodingBaseUrlHint: "Coding Plan 专属地址，使用方舟 API Key。不要改成 /api/v3：该地址不计入套餐额度，会按量计费。Coding Plan 不含语音合成，云端语音请在「语音讲解」中选择火山引擎 Agent Plan、豆包语音或其他渠道。默认模型 doubao-seed-evolving（豆包持续迭代的模型）；也可填写 ark-code-latest，使用方舟控制台「开通管理」中选择的模型（切换后约 3～5 分钟生效）。识别题目需要支持图片理解的模型。",

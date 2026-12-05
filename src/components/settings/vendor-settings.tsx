@@ -27,6 +27,7 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
         qwen: t.settings?.ai?.qwenBaseUrlHint,
         stepfun: t.settings?.ai?.stepfunBaseUrlHint,
         mimo: t.settings?.ai?.mimoBaseUrlHint,
+        hunyuan: t.settings?.ai?.hunyuanBaseUrlHint,
         volcengine: t.settings?.ai?.volcengineBaseUrlHint,
         "volcengine-agent": t.settings?.ai?.volcengineAgentBaseUrlHint,
         "volcengine-coding": t.settings?.ai?.volcengineCodingBaseUrlHint,

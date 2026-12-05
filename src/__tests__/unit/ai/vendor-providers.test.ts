@@ -51,6 +51,7 @@ const EXPECTED: Record<VendorProviderId, { baseUrl: string; model: string }> = {
     qwen: { baseUrl: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1', model: 'qwen4-max' },
     stepfun: { baseUrl: 'https://api.stepfun.com/step_plan/v1', model: 'step-5' },
     mimo: { baseUrl: 'https://api.xiaomimimo.com/v1', model: 'mimo-v2.6-pro' },
+    hunyuan: { baseUrl: 'https://tokenhub.tencentmaas.com/v1', model: 'hy4' },
     volcengine: { baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-evolving' },
     'volcengine-agent': { baseUrl: 'https://ark.cn-beijing.volces.com/api/plan/v3', model: 'doubao-seed-evolving' },
     'volcengine-coding': { baseUrl: 'https://ark.cn-beijing.volces.com/api/coding/v3', model: 'doubao-seed-evolving' },

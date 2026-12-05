@@ -47,6 +47,9 @@ describe('getKnownModelMaxOutputTokens', () => {
         ['step-5-preview', 64000],
         ['mimo-v2.6-pro', 131072],
         ['mimo-v2.6-flash', 131072],
+        ['hy4', 64000],
+        ['hy4-flash', 64000],
+        ['hy3', 128000],
     ])('%s → %i', (model, expected) => {
         expect(getKnownModelMaxOutputTokens(model)).toBe(expected);
     });

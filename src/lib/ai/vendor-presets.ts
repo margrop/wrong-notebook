@@ -84,6 +84,16 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://platform.xiaomimimo.com',
         docs: { cn: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', apiKey: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', models: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call' },
     },
+    // 腾讯云 TokenHub（混元及聚合模型）；国际站（新加坡）为 https://tokenhub-intl.tencentmaas.com/v1
+    hunyuan: {
+        name: '腾讯混元（TokenHub）',
+        nameEn: 'Tencent Hunyuan (TokenHub)',
+        baseUrl: 'https://tokenhub.tencentmaas.com/v1',
+        model: 'hy4',
+        envPrefix: 'HUNYUAN',
+        consoleUrl: 'https://console.cloud.tencent.com/tokenhub',
+        docs: { cn: 'https://cloud.tencent.com/document/product/1729', intl: 'https://www.tencentcloud.com/document/product/1278', apiKey: 'https://cloud.tencent.com/document/product/1729', models: 'https://cloud.tencent.com/document/product/1729' },
+    },
     // 火山方舟（豆包大模型）；推荐 Agent Plan、Coding Plan 等套餐，套餐的接口地址以火山引擎控制台为准。国际站为 BytePlus ModelArk
     volcengine: {
         name: '火山引擎 豆包',

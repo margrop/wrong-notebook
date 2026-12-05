@@ -35,6 +35,10 @@ describe('官方接入文档', () => {
         expect(getProviderDocs('openrouter')?.intl).toBe('https://openrouter.ai/docs/quickstart');
         expect(getProviderDocs('mimo')?.cn).toContain('platform.xiaomimimo.com');
         expect(getProviderDocs('mimo')?.intl).toBeUndefined();
+        expect(getProviderDocs('hunyuan')).toMatchObject({
+            cn: 'https://cloud.tencent.com/document/product/1729',
+            intl: 'https://www.tencentcloud.com/document/product/1278',
+        });
     });
 
     it('海外提供商只有一个入口；MiniMax Code OAuth 没有', () => {
