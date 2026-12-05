@@ -25,8 +25,9 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /claude-3[-.]7-sonnet/, maxOutputTokens: 64000 },
     { pattern: /claude-3[-.]5-/, maxOutputTokens: 8192 },
     { pattern: /claude-3-/, maxOutputTokens: 4096 },
-    // OpenAI（developers.openai.com 模型页）：GPT-6.x、GPT-5.x 为 128K
+    // OpenAI（developers.openai.com 模型页）：GPT-6.x、GPT-5.x 为 128K；gpt-oss 上下文 128K，输出取 64K 留足输入余量
     { pattern: /(^|[/-])gpt-[5-9]/, maxOutputTokens: 128000 },
+    { pattern: /(^|[/-])gpt-oss/, maxOutputTokens: 65536 },
     { pattern: /(^|[/-])o1-mini/, maxOutputTokens: 65536 },
     { pattern: /(^|[/-])o1-preview/, maxOutputTokens: 32768 },
     { pattern: /(^|[/-])o[134](-|$)/, maxOutputTokens: 100000 },
@@ -38,9 +39,10 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     // Google Gemini（经 OpenAI 兼容接口或中转调用时；Gemini 提供商本身不限制输出）：2.5、3.x、4 同步请求为 65536
     { pattern: /gemini-(2\.5|[3-9])/, maxOutputTokens: 65536 },
     { pattern: /gemini-(1\.5|2\.0)/, maxOutputTokens: 8192 },
-    // DeepSeek（官方价格页）：V4 系列最大输出 384K；旧别名 deepseek-chat / deepseek-reasoner 未注明，不收录
+    // DeepSeek（官方价格页）：V4 系列最大输出 384K；开源 DeepSeek-R1（硅基流动等）最大回复 16K
     { pattern: /(^|\/)deepseek-(flash|v4)/, maxOutputTokens: 384000 },
-    // 智谱 GLM（官方模型概览）
+    { pattern: /(^|\/)deepseek-r1/, maxOutputTokens: 16384 },
+    // 智谱 GLM（官方模型概览与硅基流动文档）
     { pattern: /(^|\/)glm-4\.6v/, maxOutputTokens: 32000 },
     { pattern: /(^|\/)glm-(5|4\.7|4\.6)/, maxOutputTokens: 128000 },
     { pattern: /(^|\/)glm-4\.5/, maxOutputTokens: 96000 },
@@ -48,15 +50,20 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /(^|\/)glm-4-long/, maxOutputTokens: 4000 },
     { pattern: /(^|\/)glm-4v-flash/, maxOutputTokens: 1000 },
     { pattern: /(^|\/)glm-4-flash/, maxOutputTokens: 16000 },
+    { pattern: /(^|\/)glm-z1/, maxOutputTokens: 16384 },
     // 火山引擎豆包（官方模型列表“最大回答”）
     { pattern: /(^|\/)doubao-seed-character/, maxOutputTokens: 32000 },
     { pattern: /(^|\/)doubao-seed-(evolving|2-1)/, maxOutputTokens: 256000 },
     { pattern: /(^|\/)doubao-seed-2-0/, maxOutputTokens: 128000 },
-    // 阶跃星辰 StepFun（官方文档）：Step 5 系列最大输出 64K
+    // 阶跃星辰 StepFun（官方文档）：Step 5 系列最大输出 64K；Step 3.5/3.7 Flash 上下文 256K，输出取 128K 留足输入余量
     { pattern: /(^|\/)step-5/, maxOutputTokens: 64000 },
-    // 千问 Qwen4-Max 开启思考时最大输出 256K（阿里云百炼文档）；3.8 取 128K
+    { pattern: /(^|\/)step-3\.[57]-flash/, maxOutputTokens: 128000 },
+    // 千问 Qwen4-Max 开启思考时最大输出 256K（阿里云百炼文档）；3.8-Max / 3.7-Plus / 3.8-Flash 取 128K；3.5 取 64K；Qwen3-VL 取 32K
     { pattern: /(^|\/)qwen4-max/, maxOutputTokens: 262144 },
     { pattern: /(^|\/)qwen3\.8-max/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)qwen3\.(7-plus|8-flash)/, maxOutputTokens: 131072 },
+    { pattern: /(^|\/)qwen3\.5/, maxOutputTokens: 65536 },
+    { pattern: /(^|\/)qwen3-vl/, maxOutputTokens: 32768 },
     // 小米 MiMo（开放平台）：MiMo-V2.6 系列最大输出 128K
     { pattern: /(^|\/)mimo-v2\.6/, maxOutputTokens: 131072 },
     // 腾讯混元 TokenHub（腾讯云文档）：Hy4 系列最大输出 64K；Hy3 系列为 128K
@@ -67,10 +74,15 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /(^|\/)ernie-5\.1/, maxOutputTokens: 65536 },
     { pattern: /(^|\/)ernie-5\.5/, maxOutputTokens: 64000 },
     { pattern: /(^|\/)ernie-4\.5/, maxOutputTokens: 12288 },
+    // Mistral 与美团 LongCat
+    { pattern: /(^|\/)mistral-(large-4|small-2603)/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)longcat-2\.5/, maxOutputTokens: 131072 },
+    { pattern: /(^|\/)longcat-flash-thinking/, maxOutputTokens: 65536 },
     // 官方未公布，取第三方数据的较低值
     { pattern: /(^|\/)minimax-m4/, maxOutputTokens: 262144 },
     { pattern: /(^|\/)minimax-m3/, maxOutputTokens: 128000 },
     { pattern: /(^|\/)kimi-k3/, maxOutputTokens: 131072 },
+    { pattern: /(^|\/)kimi-k2\.[56]/, maxOutputTokens: 32768 },
 ];
 
 /** 返回已知模型的最大输出 token；未知模型返回 undefined */

@@ -614,7 +614,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `AZURE_OPENAI_ENDPOINT` | Azure Endpoint | 无 | 如 `https://xxx.openai.azure.com` |
 | `AZURE_OPENAI_DEPLOYMENT` | 部署名称 | 无 | Azure 中配置的部署名称 |
 | `AZURE_OPENAI_API_VERSION` | API 版本 | `2024-02-15-preview` | |
-| `AZURE_OPENAI_MODEL` | 模型名称 | `gpt-4o` | 仅用于显示 |
+| `AZURE_OPENAI_MODEL` | 模型名称 | `gpt-6.2-sol` | 仅用于显示 |
 | `OPENAI_API_KEY` | OpenAI API Key | 无 | 从 [OpenAI Platform](https://platform.openai.com/api-keys) 获取 |
 | `OPENAI_BASE_URL` | OpenAI API 地址 | `https://api.openai.com/v1` | 使用兼容服务时填写其地址 |
 | `OPENAI_MODEL` | OpenAI 模型 | `gpt-6.2-sol` | 兼容服务填写对应平台的模型 ID |

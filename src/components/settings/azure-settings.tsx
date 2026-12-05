@@ -43,7 +43,7 @@ export function AzureSettings({ value, onChange }: AzureSettingsProps) {
                 <Input
                     value={value?.deploymentName || ''}
                     onChange={(e) => update('deploymentName', e.target.value)}
-                    placeholder={t.settings?.ai?.azureDeploymentPlaceholder || "gpt-4o-deployment"}
+                    placeholder={t.settings?.ai?.azureDeploymentPlaceholder || "gpt-6.2-sol-deployment"}
                     className={required(value?.deploymentName)}
                 />
             </div>
@@ -69,7 +69,7 @@ export function AzureSettings({ value, onChange }: AzureSettingsProps) {
                 <Input
                     value={value?.model || ''}
                     onChange={(e) => update('model', e.target.value)}
-                    placeholder="gpt-4o"
+                    placeholder="gpt-6.2-sol"
                 />
             </div>
             <ThinkingLevelSelector

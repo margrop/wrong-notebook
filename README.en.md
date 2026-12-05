@@ -583,7 +583,7 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `AZURE_OPENAI_ENDPOINT` | Azure endpoint | None | e.g. `https://xxx.openai.azure.com` |
 | `AZURE_OPENAI_DEPLOYMENT` | Deployment name | None | The deployment name configured in Azure |
 | `AZURE_OPENAI_API_VERSION` | API version | `2024-02-15-preview` | |
-| `AZURE_OPENAI_MODEL` | Model name | `gpt-4o` | Display only |
+| `AZURE_OPENAI_MODEL` | Model name | `gpt-6.2-sol` | Display only |
 | `OPENAI_API_KEY` | OpenAI API key | None | From [OpenAI Platform](https://platform.openai.com/api-keys) |
 | `OPENAI_BASE_URL` | OpenAI API URL | `https://api.openai.com/v1` | Set to the provider's URL for compatible services |
 | `OPENAI_MODEL` | OpenAI model | `gpt-6.2-sol` | For compatible services, use the platform's model ID |

@@ -1270,7 +1270,7 @@ export const zh = {
                 azureEndpoint: "Azure 端点",
                 azureEndpointPlaceholder: "https://your-resource.openai.azure.com",
                 azureDeployment: "部署名称",
-                azureDeploymentPlaceholder: "gpt-4o-deployment",
+                azureDeploymentPlaceholder: "gpt-6.2-sol-deployment",
                 azureApiVersion: "API 版本",
                 azureApiVersionPlaceholder: "2024-02-15-preview",
                 azureModel: "模型显示名",
