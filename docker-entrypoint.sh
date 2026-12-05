@@ -8,6 +8,16 @@ SEED_MARKER="/app/data/.seed_completed"
 VERSION_FILE="/app/data/.app_version"
 # Use local Prisma CLI from node_modules
 PRISMA_BIN="node /app/node_modules/prisma/build/index.js"
+# 最终镜像只保留本平台一份查询引擎（见 Dockerfile runner 阶段），迁移与运行时都指向它
+PRISMA_CLIENT_DIR="/app/node_modules/.prisma/client"
+if [ -z "${PRISMA_QUERY_ENGINE_LIBRARY:-}" ]; then
+    for engine in "$PRISMA_CLIENT_DIR"/libquery_engine-*.node "$PRISMA_CLIENT_DIR"/query_engine-*.node; do
+        if [ -f "$engine" ]; then
+            export PRISMA_QUERY_ENGINE_LIBRARY="$engine"
+            break
+        fi
+    done
+fi
 SEED_ADMIN_SCRIPT="/app/dist-scripts/scripts/seed-admin.js"
 REBUILD_TAGS_SCRIPT="/app/dist-scripts/scripts/rebuild-system-tags.js"
 SEED_CHINESE_TAGS_SCRIPT="/app/dist-scripts/scripts/seed-chinese-primary.js"
