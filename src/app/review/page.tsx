@@ -52,7 +52,7 @@ function ReviewContent() {
     /** 顺序复习前先选择本轮题数，默认 10 道，上限 50 */
     const [pickerOpen, setPickerOpen] = useState(false);
     const [limitInput, setLimitInput] = useState(urlLimit ? String(parseSessionLimit(urlLimit)) : "10");
-    const [sessionLimit, setSessionLimit] = useState(() => parseSessionLimit(urlLimit));
+    const [sessionLimit, setSessionLimit] = useState(parseSessionLimit(urlLimit));
     const [sessionInitialItemId, setSessionInitialItemId] = useState<string | null>(urlItemId);
     /** 首次请求失败时展示错误与重试，避免永久停留在骨架屏 */
     const [loadError, setLoadError] = useState(false);
@@ -60,12 +60,13 @@ function ReviewContent() {
     const fetchDue = useCallback(async (targetPage: number) => {
         setLoadError(false);
         try {
-            setData(await apiClient.get<PaginatedResponse<DueReviewItem>>(`/api/review/due?page=${targetPage}&pageSize=${DEFAULT_PAGE_SIZE}`));
+            const result = await apiClient.get<PaginatedResponse<DueReviewItem>>(`/api/review/due?page=${targetPage}&pageSize=${DEFAULT_PAGE_SIZE}`);
+            setData(result);
         } catch (error) {
             setLoadError(true);
             frontendLogger.error('[Review]', 'Failed to fetch due reviews', { error });
         }
-    }, []);
+    }, [setData]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或翻页时加载，请求完成后更新结果

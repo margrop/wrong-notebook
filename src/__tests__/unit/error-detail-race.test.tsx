@@ -24,6 +24,7 @@ vi.mock("next-auth/react", () => ({ useSession: () => mocks.session }));
 vi.mock("next/navigation", () => ({
     useParams: () => ({ id: mocks.currentId }),
     useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
+    useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.get, put: mocks.put, delete: vi.fn() } }));
 vi.mock("@/lib/feedback", () => ({
