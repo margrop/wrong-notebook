@@ -25,6 +25,7 @@ import { QUESTION_SAVE_HOOKS } from "@/lib/question/question-save-hooks";
 import { getErrorMessage } from "@/lib/error-message";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { findDuplicateQuestion, recordDuplicateQuestion, runQuestionImportTransaction } from "@/lib/question/question-deduplication";
+import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 import { MAX_FIGURE_SVG_LENGTH, sanitizeFigureSvg } from "@/lib/figure-svg";
 import { MAX_FIGURE_IMAGE_LENGTH, sanitizeFigureImage } from "@/lib/figure-image";
 import { getDefaultPaperLevelGroupId, ensureDefaultPaperGroups } from "@/lib/paper-level";
@@ -192,6 +193,13 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
     setStage('save');
     if (!gradeResult.ok) return { ok: false, error: gradeResult.failure };
 
+    // 入库同时写入规范化指纹，后续判重按哈希/长度索引命中，不必全库拉取题干
+    const storedQuestionText = typeof options.extraErrorItemData?.questionText === 'string'
+        ? options.extraErrorItemData.questionText : questionText;
+    const storedOcrText = typeof options.extraErrorItemData?.ocrText === 'string'
+        ? options.extraErrorItemData.ocrText : null;
+    const fingerprint = questionTextFingerprint(storedQuestionText, storedOcrText);
+
     const write = async (tx: Prisma.TransactionClient) => {
         const duplicate = await findDuplicateQuestion(tx, user.id, body);
         if (duplicate) return recordDuplicateQuestion(tx, user.id, duplicate, body);
@@ -265,6 +273,8 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
                     subQuestions,
                     masteryLevel: 0,
                     ...options.extraErrorItemData,
+                    normalizedHash: fingerprint?.normalizedHash ?? null,
+                    normalizedLength: fingerprint?.normalizedLength ?? null,
                     tags: {
                         connect: tagConnections,
                     },

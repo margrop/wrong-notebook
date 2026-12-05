@@ -208,7 +208,7 @@ describe('真实 Prisma 数据库迁移', () => {
             expect(rows('ErrorItem').find((entry) => entry.id === item.id)).toEqual({
                 ...item, paperLevel: group?.id ?? null, figureScale: hasScale ? 65 : 100, figureAlign: 'center', answerSpacePx: null,
                 figureImage: null, figureUploadImage: null, figureSource: 'svg', analysisFigureSvg: null, seqNo: expectedSeqNo.get(String(item.id)),
-                subQuestions: null,
+                subQuestions: null, normalizedHash: null, normalizedLength: null,
             });
         }
         expect(relatedTables.map(rows)).toEqual(beforeRelated);
@@ -267,7 +267,7 @@ describe('真实 Prisma 数据库迁移', () => {
                 VALUES ('existing-item', 'existing-user', 'original', 'custom-group', 175, '2026-10-01');
         `);
         interface LegacyRow { [key: string]: unknown; questionType?: unknown; }
-        const beforeItems = rows('ErrorItem').map((item) => ({ ...(item as LegacyRow), figureAlign: 'center', answerSpacePx: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', questionType: (item as LegacyRow).questionType ?? null, analysisFigureSvg: null, seqNo: 1000, subQuestions: null }));
+        const beforeItems = rows('ErrorItem').map((item) => ({ ...(item as LegacyRow), figureAlign: 'center', answerSpacePx: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', questionType: (item as LegacyRow).questionType ?? null, analysisFigureSvg: null, seqNo: 1000, subQuestions: null, normalizedHash: null, normalizedLength: null }));
         const beforeGroups = rows('PaperGroup');
         closeDatabase();
 

@@ -236,6 +236,9 @@ model ErrorItem {
   
   // AI Analysis
   questionText     String? // Parsed question
+  // 规范化题干指纹（见 src/lib/question/question-fingerprint.ts）：判重按精确哈希命中，未命中时按长度粗筛
+  normalizedHash   String?
+  normalizedLength Int?
   answerText       String? // AI provided answer
   analysis         String? // AI analysis/explanation
   analysisFigureSvg String? // AI 为解析生成的配图（SVG，已净化）：辅助线、几何构造、函数图像等
@@ -291,6 +294,9 @@ model ErrorItem {
   
   // 列表、统计都按用户取错题并按时间排序；SQLite 不会自动给外键建索引
   @@index([userId, createdAt])
+  // 判重先按规范化哈希精确命中，未命中时按用户与题干长度粗筛
+  @@index([userId, normalizedHash])
+  @@index([userId, normalizedLength])
   // 共享成员按错题本读取并按创建时间排序（不带 userId 条件）
   @@index([subjectId, createdAt])
   // 常用筛选 + 按时间排序：覆盖 (userId, 筛选列, createdAt) 的查询，避免取到候选后临时排序
