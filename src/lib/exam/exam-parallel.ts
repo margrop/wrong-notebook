@@ -6,7 +6,7 @@
  * - 两卷题目互不重复；
  * - 尽量在题型分布与难度上均衡：按题型分组后，同题型内按难度排序交替分配给 A、B。
  */
-import { sampleItems } from "@/lib/exam/exam";
+import { sampleItems } from "@/lib/exam/exam-selection";
 
 /** 参与 A/B 卷分配的源题需要的最小信息 */
 export interface ParallelSourceItem {

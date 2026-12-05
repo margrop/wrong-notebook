@@ -5,8 +5,9 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_EXAM_PICK_RULE, pickBalancedByTag, pickLeastPracticed, sampleItems } from "@/lib/exam/exam";
-import type { ExamSelection } from "@/lib/exam/exam";
+import { pickBalancedByTag, pickLeastPracticed, sampleItems } from "@/lib/exam/exam-selection";
+import { DEFAULT_EXAM_PICK_RULE } from "@/lib/exam/exam-types";
+import type { ExamSelection } from "@/lib/exam/exam-types";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
 import { composeBankQuestionText } from "@/lib/question-bank/import";
 

@@ -1,0 +1,48 @@
+/** 组卷共享的常量与类型定义，供 exam.ts 与各子模块引用。 */
+export const EXAM_SCOPES = ['unmastered', 'mastered', 'all'] as const;
+export type ExamScope = typeof EXAM_SCOPES[number];
+export const EXAM_DIFFICULTIES = ['easy', 'medium', 'hard', 'harder'] as const;
+/** 组卷模式：generate 举一反三新题（默认）/ original 原题直出 */
+export const EXAM_MODES = ['generate', 'original'] as const;
+export type ExamMode = typeof EXAM_MODES[number];
+/** 抽题规则：优先练习较少的题目（默认）/ 完全随机 */
+export const EXAM_PICK_RULES = ['least_practiced', 'random'] as const;
+export type ExamPickRule = typeof EXAM_PICK_RULES[number];
+/** 按上次作答结果筛选：any 不限 / correct 上次答对 / wrong 上次答错（未作答不算任一） */
+export const EXAM_LAST_RESULTS = ['any', 'correct', 'wrong'] as const;
+export type ExamLastResult = typeof EXAM_LAST_RESULTS[number];
+export const DEFAULT_EXAM_PICK_RULE: ExamPickRule = 'least_practiced';
+export const MAX_EXAM_QUESTIONS = 50;
+
+export interface ExamSelection {
+    subjectIds: string[];
+    tagNames?: string[];
+    paperLevelIds?: string[];
+    /** 题型多选过滤：标准题型 key，"none" 表示未设置题型；缺省/空数组不限制 */
+    questionTypes?: string[];
+    scope: ExamScope;
+    count: number;
+    pickRule?: ExamPickRule;
+    /** 只抽上次答对或答错的题；未作答的题不参与 */
+    lastResult?: ExamLastResult;
+    /** 按所选知识点均衡分配题数，避免单一标签占满整卷 */
+    balanceByTag?: boolean;
+    /** 原题直出模式要求题目必须有题干文字 */
+    requireQuestionText?: boolean;
+    /** 选题来源 key，缺省为默认错题本来源（见 exam-sources.ts 的 DEFAULT_EXAM_SOURCE） */
+    source?: string;
+    /** 举一反三模式的难度；真题库选题按难度星级筛选时使用，原题直出为空 */
+    difficulty?: string;
+    /** 排除已选的原题 ID（A/B 卷平行组卷时避免两卷题目重复） */
+    excludeIds?: string[];
+    /**
+     * 当前账号已接受共享的错题本 ID。组卷时按 userId 或这些共享错题本取题，
+     * 由调用方在验证 subjectIds 可访问后传入；为空时保持只取自己的错题。
+     */
+    accessibleSubjectIds?: string[];
+    /**
+     * 指定题号（流水号、6 位短 ID 或 CUID）。提供时按输入顺序出题，
+     * 忽略范围、知识点、卷别、题型与抽题规则，count 由调用方按题号数量设置。
+     */
+    questionIds?: string[];
+}
