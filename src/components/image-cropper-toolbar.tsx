@@ -1,0 +1,154 @@
+"use client";
+
+import { Eraser, Trash2, Undo2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { BRUSH_SIZES } from "@/lib/hooks/use-crop-erase";
+import type { BrushSize } from "@/lib/hooks/use-crop-erase";
+import type { CropMode } from "@/lib/ui-preferences";
+
+interface ImageCropperToolbarProps {
+    mode: CropMode;
+    modes: CropMode[];
+    onModeChange: (mode: CropMode) => void;
+    eraseEnabled: boolean;
+    erasing: boolean;
+    onToggleErase: () => void;
+    brushSize: BrushSize;
+    onBrushSizeChange: (size: BrushSize) => void;
+    strokeCount: number;
+    onUndoErase: () => void;
+    onClearErase: () => void;
+    regionCount: number;
+    onClearRegions: () => void;
+    partCount: number;
+    onAddPart?: () => void;
+    onCancel: () => void;
+    onMultiConfirm: () => void;
+    onConfirm: () => void;
+}
+
+/** 裁剪弹窗底部：模式切换、擦除工具栏、提示与确认按钮 */
+export function ImageCropperToolbar({
+    mode,
+    modes,
+    onModeChange,
+    eraseEnabled,
+    erasing,
+    onToggleErase,
+    brushSize,
+    onBrushSizeChange,
+    strokeCount,
+    onUndoErase,
+    onClearErase,
+    regionCount,
+    onClearRegions,
+    partCount,
+    onAddPart,
+    onCancel,
+    onMultiConfirm,
+    onConfirm,
+}: ImageCropperToolbarProps) {
+    const { t } = useLanguage();
+    const modeLabel: Record<CropMode, string> = { single: t.batchImport.singleMode, auto: t.batchImport.autoMode, multi: t.batchImport.multiMode };
+    const brushLabel: Record<BrushSize, string> = { thin: t.common.cropper.brushThin, medium: t.common.cropper.brushMedium, thick: t.common.cropper.brushThick };
+    const hint = mode === "multi"
+        ? `${t.batchImport.hint} ${t.batchImport.regionCount.replace("{count}", String(regionCount))}`
+        : erasing ? t.common.cropper.eraseHint
+        : mode === "auto" ? t.batchImport.autoHint
+        : partCount > 0 ? t.upload.parts.cropHint.replace("{n}", String(partCount + 1))
+        : (t.common.cropper?.hint || "💡 Drag to adjust crop area");
+
+    return (
+        <div className="p-3 border-t bg-background shrink-0 space-y-2 sm:p-4 sm:space-y-3">
+            {modes.length > 1 && (
+                <div className={`grid gap-1 rounded-md bg-muted p-1 ${modes.length === 3 ? "grid-cols-3 sm:w-[28rem]" : "grid-cols-2 sm:w-80"}`}>
+                    {modes.map((value) => (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={mode === value}
+                            onClick={() => onModeChange(value)}
+                            className={`rounded px-2 py-1 text-xs font-medium transition-colors sm:text-sm ${mode === value ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+                        >
+                            {modeLabel[value]}
+                        </button>
+                    ))}
+                </div>
+            )}
+            {eraseEnabled && mode !== "multi" && (
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant={erasing ? "secondary" : "outline"}
+                        size="sm"
+                        onClick={onToggleErase}
+                        className="flex items-center gap-2"
+                    >
+                        <Eraser className="h-4 w-4" />
+                        {erasing ? t.common.cropper.eraseDone : t.common.cropper.erase}
+                    </Button>
+                    {erasing && (
+                        <>
+                            <div className="flex gap-1 rounded-md bg-muted p-1">
+                                {BRUSH_SIZES.map(({ key }) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        aria-pressed={brushSize === key}
+                                        onClick={() => onBrushSizeChange(key)}
+                                        className={`rounded px-2 py-1 text-xs font-medium ${brushSize === key ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+                                    >
+                                        {brushLabel[key]}
+                                    </button>
+                                ))}
+                            </div>
+                            {strokeCount > 0 && (
+                                <>
+                                    <Button variant="ghost" size="sm" onClick={onUndoErase} className="flex items-center gap-1.5">
+                                        <Undo2 className="h-4 w-4" />
+                                        {t.common.cropper.undoErase}
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={onClearErase} className="flex items-center gap-1.5">
+                                        <Trash2 className="h-4 w-4" />
+                                        {t.common.cropper.clearErase}
+                                    </Button>
+                                </>
+                            )}
+                        </>
+                    )}
+                </div>
+            )}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <p className="hidden text-sm text-muted-foreground sm:block">{hint}</p>
+                <div className="flex flex-wrap gap-2 justify-end">
+                    {mode === "multi" && regionCount > 0 && (
+                        <Button variant="ghost" onClick={onClearRegions}>
+                            {t.batchImport.clear}
+                        </Button>
+                    )}
+                    <Button variant="outline" className="h-8 sm:h-9" onClick={onCancel}>
+                        {t.common.cancel || "Cancel"}
+                    </Button>
+                    {mode === "multi" ? (
+                        <Button className="h-8 sm:h-9" onClick={onMultiConfirm} disabled={regionCount === 0}>
+                            {t.batchImport.start.replace("{count}", String(regionCount))}
+                        </Button>
+                    ) : (
+                        <>
+                            {mode === "single" && onAddPart && (
+                                <Button variant="secondary" className="h-8 sm:h-9" onClick={onAddPart} data-testid="crop-add-part">
+                                    {t.upload.parts.addNext}
+                                </Button>
+                            )}
+                            <Button className="h-8 sm:h-9" onClick={onConfirm}>
+                                {mode === "auto" ? t.batchImport.autoStart
+                                    : partCount > 0 ? t.upload.parts.confirm.replace("{count}", String(partCount + 1))
+                                    : (t.common.confirm || "Confirm")}
+                            </Button>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
