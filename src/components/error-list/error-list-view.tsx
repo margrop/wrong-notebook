@@ -76,22 +76,20 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
                 onPageSizeChange={changePageSize}
             />
 
-            {/* 筛选结果计数即时展示；启用筛选时给出数量与清除入口 */}
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-muted-foreground">
-                    {(activeFilterCount > 0 ? t.notebook.filteredTotal : t.notebooks.totalErrors).replace("{count}", String(total))}
-                </span>
-                {activeFilterCount > 0 && (
-                    <>
-                        <Badge variant="secondary" className="text-xs">
-                            {t.notebook.activeFilters.replace("{count}", String(activeFilterCount))}
-                        </Badge>
-                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={clearFilters}>
-                            {t.notebook.clearFilters}
-                        </Button>
-                    </>
-                )}
-            </div>
+            {/* 仅在启用筛选时展示筛选结果计数与清除入口；无筛选时页头已显示错题总数 */}
+            {activeFilterCount > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-muted-foreground">
+                        {t.notebook.filteredTotal.replace("{count}", String(total))}
+                    </span>
+                    <Badge variant="secondary" className="text-xs">
+                        {t.notebook.activeFilters.replace("{count}", String(activeFilterCount))}
+                    </Badge>
+                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={clearFilters}>
+                        {t.notebook.clearFilters}
+                    </Button>
+                </div>
+            )}
 
             {/* 桌面内联高级筛选；移动端收进抽屉 */}
             <div className="hidden sm:block">

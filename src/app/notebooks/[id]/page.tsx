@@ -118,7 +118,7 @@ export default function NotebookDetailPage() {
                         <>
                             <NotebookScopeLabel notebook={notebook} />
                             {" · "}
-                            {(t.notebooks?.totalErrors || "Total {count} errors").replace("{count}", (notebook._count?.errorItems || 0).toString())}
+                            <span>{(t.notebooks?.totalErrors || "Total {count} errors").replace("{count}", (notebook._count?.errorItems || 0).toString())}</span>
                             {!isOwner && (
                                 <>
                                     {" · "}
