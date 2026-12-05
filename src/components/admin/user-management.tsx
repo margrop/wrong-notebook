@@ -6,7 +6,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { formatDateTime } from "@/lib/date-time";
 import { Button } from "@/components/ui/button";
-import { notifyAdminViewAsChanged } from "@/components/admin/admin-view-as-banner";
+import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
+import type { ViewAsTarget } from "@/contexts/AdminViewAsContext";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
@@ -41,6 +42,7 @@ export function UserManagement() {
     const { timeZone } = useTimeZone();
     const { data: session } = useSession();
     const { t } = useLanguage();
+    const { setViewingAs } = useAdminViewAs();
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [allowRegistration, setAllowRegistration] = useState(false);
@@ -156,8 +158,8 @@ export function UserManagement() {
     // 以目标学生身份查看并切换到学习界面；管理接口仍按管理员会话鉴权
     const handleSwitchUser = async (user: AdminUser) => {
         try {
-            await apiClient.post("/api/admin/view-as", { userId: user.id });
-            notifyAdminViewAsChanged({ id: user.id, name: user.name, email: user.email });
+            const response = await apiClient.post<{ target?: ViewAsTarget }>("/api/admin/view-as", { userId: user.id });
+            setViewingAs(response.target ?? { id: user.id, name: user.name ?? null, email: user.email });
             toast.success(t.admin.viewAs?.switched?.replace("{name}", user.name || user.email) || t.admin.viewAs?.enter);
             // 整页跳转以关闭设置对话框并刷新会话视角
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 需要整页导航关闭跨路由残留的设置对话框
