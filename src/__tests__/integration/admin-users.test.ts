@@ -3,6 +3,7 @@
  * 测试管理员用户管理接口
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { compareSync } from 'bcryptjs';
 
 // Use vi.hoisted to ensure mocks are initialized before module imports
 const mocks = vi.hoisted(() => ({
@@ -296,6 +297,105 @@ describe('/api/admin/users', () => {
             expect(response.status).toBe(400);
             const data = await response.json();
             expect(data.message).toBe('Cannot disable super admin');
+        });
+
+        it('应该成功修改普通用户的角色', async () => {
+            const targetUser = {
+                id: 'target-user-id',
+                email: 'user@example.com',
+                role: 'user',
+            };
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'admin-id' ? mocks.adminDbUser : targetUser);
+            mocks.mockPrismaUser.update.mockResolvedValue({ ...targetUser, role: 'admin' });
+
+            const request = new Request('http://localhost/api/admin/users/target-user-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ role: 'admin' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'target-user-id' }) });
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data.role).toBe('admin');
+            expect(data).not.toHaveProperty('password');
+            expect(mocks.mockPrismaUser.update).toHaveBeenCalledWith({
+                where: { id: 'target-user-id' },
+                data: { role: 'admin' },
+                select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
+            });
+        });
+
+        it('应该成功重置密码并存 bcrypt 哈希，响应不含密码', async () => {
+            const targetUser = {
+                id: 'target-user-id',
+                email: 'user@example.com',
+                role: 'user',
+            };
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'admin-id' ? mocks.adminDbUser : targetUser);
+            mocks.mockPrismaUser.update.mockResolvedValue({ ...targetUser, role: 'user' });
+
+            const request = new Request('http://localhost/api/admin/users/target-user-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ password: 'new-pass-146' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'target-user-id' }) });
+            const data = await response.json();
+
+            expect(response.status).toBe(200);
+            expect(data).not.toHaveProperty('password');
+            const updateCall = mocks.mockPrismaUser.update.mock.calls[0][0] as { data: { password: string } };
+            expect(updateCall.data.password).not.toBe('new-pass-146');
+            expect(updateCall.data.password).toMatch(/^\$2[aby]\$/);
+            expect(compareSync('new-pass-146', updateCall.data.password)).toBe(true);
+        });
+
+        it('应该阻止修改自己的角色', async () => {
+            const request = new Request('http://localhost/api/admin/users/admin-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ role: 'user' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'admin-id' }) });
+
+            expect(response.status).toBe(400);
+            const data = await response.json();
+            expect(data.message).toBe('Cannot change your own role');
+            expect(mocks.mockPrismaUser.update).not.toHaveBeenCalled();
+        });
+
+        it('应该阻止修改超级管理员的角色', async () => {
+            const superAdmin = {
+                id: 'super-admin-id',
+                email: 'admin@localhost',
+                role: 'admin',
+            };
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'another-admin-id' ? { ...mocks.adminDbUser, id: 'another-admin-id', email: 'admin2@example.com' } : superAdmin);
+
+            vi.mocked(getServerSession).mockResolvedValue({
+                user: { id: 'another-admin-id', email: 'admin2@example.com', role: 'admin' },
+                expires: '2025-12-31',
+            });
+
+            const request = new Request('http://localhost/api/admin/users/super-admin-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ role: 'user' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'super-admin-id' }) });
+
+            expect(response.status).toBe(400);
+            const data = await response.json();
+            expect(data.message).toBe('Cannot change super admin role');
+            expect(mocks.mockPrismaUser.update).not.toHaveBeenCalled();
         });
 
         it('请求体不是合法 JSON 或缺少 isActive 时返回 400', async () => {
