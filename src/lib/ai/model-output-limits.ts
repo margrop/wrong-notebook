@@ -57,6 +57,16 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     // 千问 Qwen4-Max 开启思考时最大输出 256K（阿里云百炼文档）；3.8 取 128K
     { pattern: /(^|\/)qwen4-max/, maxOutputTokens: 262144 },
     { pattern: /(^|\/)qwen3\.8-max/, maxOutputTokens: 128000 },
+    // 小米 MiMo（开放平台）：MiMo-V2.6 系列最大输出 128K
+    { pattern: /(^|\/)mimo-v2\.6/, maxOutputTokens: 131072 },
+    // 腾讯混元 TokenHub（腾讯云文档）：Hy4 系列最大输出 64K；Hy3 系列为 128K
+    { pattern: /(^|\/)hy4(-|$)/, maxOutputTokens: 64000 },
+    { pattern: /(^|\/)hy3(-|$)/, maxOutputTokens: 128000 },
+    // 百度千帆 ERNIE（千帆平台文档）
+    { pattern: /(^|\/)ernie-light-dt/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)ernie-5\.1/, maxOutputTokens: 65536 },
+    { pattern: /(^|\/)ernie-5\.5/, maxOutputTokens: 64000 },
+    { pattern: /(^|\/)ernie-4\.5/, maxOutputTokens: 12288 },
     // 官方未公布，取第三方数据的较低值
     { pattern: /(^|\/)minimax-m4/, maxOutputTokens: 262144 },
     { pattern: /(^|\/)minimax-m3/, maxOutputTokens: 128000 },

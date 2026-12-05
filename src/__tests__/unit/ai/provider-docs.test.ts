@@ -29,6 +29,18 @@ describe('官方接入文档', () => {
         });
         expect(getProviderDocs('siliconflow-global')?.cn).toBeUndefined();
         expect(getProviderDocs('siliconflow-global')?.intl).toContain('siliconflow.com');
+        expect(getProviderDocs('xai')?.cn).toBeUndefined();
+        expect(getProviderDocs('xai')?.intl).toBe('https://docs.x.ai/developers/quickstart');
+        expect(getProviderDocs('openrouter')?.cn).toBeUndefined();
+        expect(getProviderDocs('openrouter')?.intl).toBe('https://openrouter.ai/docs/quickstart');
+        expect(getProviderDocs('mimo')?.cn).toContain('platform.xiaomimimo.com');
+        expect(getProviderDocs('mimo')?.intl).toBeUndefined();
+        expect(getProviderDocs('hunyuan')).toMatchObject({
+            cn: 'https://cloud.tencent.com/document/product/1729',
+            intl: 'https://www.tencentcloud.com/document/product/1278',
+        });
+        expect(getProviderDocs('qianfan')?.cn).toContain('cloud.baidu.com');
+        expect(getProviderDocs('qianfan')?.intl).toBeUndefined();
     });
 
     it('海外提供商只有一个入口；MiniMax Code OAuth 没有', () => {

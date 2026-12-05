@@ -50,6 +50,9 @@ const EXPECTED: Record<VendorProviderId, { baseUrl: string; model: string }> = {
     kimi: { baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k3.1-pro' },
     qwen: { baseUrl: 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1', model: 'qwen4-max' },
     stepfun: { baseUrl: 'https://api.stepfun.com/step_plan/v1', model: 'step-5' },
+    mimo: { baseUrl: 'https://api.xiaomimimo.com/v1', model: 'mimo-v2.6-pro' },
+    hunyuan: { baseUrl: 'https://tokenhub.tencentmaas.com/v1', model: 'hy4' },
+    qianfan: { baseUrl: 'https://qianfan.baidubce.com/v2', model: 'ernie-5.1' },
     volcengine: { baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-evolving' },
     'volcengine-agent': { baseUrl: 'https://ark.cn-beijing.volces.com/api/plan/v3', model: 'doubao-seed-evolving' },
     'volcengine-coding': { baseUrl: 'https://ark.cn-beijing.volces.com/api/coding/v3', model: 'doubao-seed-evolving' },
@@ -58,6 +61,8 @@ const EXPECTED: Record<VendorProviderId, { baseUrl: string; model: string }> = {
     'siliconflow-global': { baseUrl: 'https://api.siliconflow.com/v1', model: 'Qwen/Qwen3-VL-8B-Instruct' },
     ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen3-vl:8b' },
     'openai-responses': { baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.2-sol' },
+    xai: { baseUrl: 'https://api.x.ai/v1', model: 'grok-4.7' },
+    openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/auto' },
 };
 
 const adminSession = { user: { id: 'admin-1', email: 'admin@localhost', role: 'admin' }, expires: '2099-01-01' };

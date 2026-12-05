@@ -22,7 +22,7 @@ const maxCompletionTokenModels = new Set<string>();
 
 function prefersMaxCompletionTokens(model: string): boolean {
     const key = model.trim().toLowerCase();
-    return maxCompletionTokenModels.has(key) || /(^|[/-])(o[1-9]|gpt-[5-9])/i.test(key);
+    return maxCompletionTokenModels.has(key) || /(^|[/-])(o[1-9]|gpt-[5-9]|grok-4(?:\.|-|$))/i.test(key);
 }
 
 /** 发给 LongCat 的消息内容片段：OpenAI 格式的文字、图片，以及 LongCat 的 input_image */

@@ -188,9 +188,34 @@ describe('模型思考能力', () => {
             levels: ['minimal', 'low', 'medium', 'high'],
             source: 'model',
         });
+        expect(resolveThinkingCapability('xai', 'grok-4.7')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('xai', 'grok-4.3')).toEqual({
+            supported: true,
+            levels: ['none', 'low', 'medium', 'high'],
+            source: 'model',
+        });
         expect(resolveThinkingCapability('openai', 'glm-5.4')).toEqual({
             supported: true,
             levels: ['low', 'high', 'max'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openrouter', 'x-ai/grok-4.7')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openrouter', 'anthropic/claude-sonnet-5-5')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openrouter', 'google/gemini-4-hydrogen')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh'],
             source: 'model',
         });
     });
@@ -219,5 +244,9 @@ describe('OpenAI 兼容渠道思考等级适配', () => {
         expect(normalizeOpenAICompatibleEffort('kimi-k3.1-pro', 'medium')).toBe('high');
         expect(normalizeOpenAICompatibleEffort('doubao-seed-evolving', 'xhigh')).toBe('high');
         expect(normalizeOpenAICompatibleEffort('gpt-6.2-sol', 'xhigh')).toBe('xhigh');
+        expect(normalizeOpenAICompatibleEffort('grok-4.7', 'none')).toBe('low');
+        expect(normalizeOpenAICompatibleEffort('grok-4.7', 'max')).toBe('xhigh');
+        expect(normalizeOpenAICompatibleEffort('grok-4.3', 'none')).toBe('none');
+        expect(normalizeOpenAICompatibleEffort('grok-4.3', 'xhigh')).toBe('high');
     });
 });

@@ -75,6 +75,34 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://platform.stepfun.com',
         docs: { cn: 'https://platform.stepfun.com/docs/zh/guides/developer/openai', intl: 'https://platform.stepfun.ai/docs/en/guides/developer/openai', apiKey: 'https://platform.stepfun.com/docs/zh/guides/developer/openai', models: 'https://platform.stepfun.com/docs/zh/guides/models/list' },
     },
+    mimo: {
+        name: '小米 MiMo',
+        nameEn: 'Xiaomi MiMo',
+        baseUrl: 'https://api.xiaomimimo.com/v1',
+        model: 'mimo-v2.6-pro',
+        envPrefix: 'MIMO',
+        consoleUrl: 'https://platform.xiaomimimo.com',
+        docs: { cn: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', apiKey: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', models: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call' },
+    },
+    // 腾讯云 TokenHub（混元及聚合模型）；国际站（新加坡）为 https://tokenhub-intl.tencentmaas.com/v1
+    hunyuan: {
+        name: '腾讯混元（TokenHub）',
+        nameEn: 'Tencent Hunyuan (TokenHub)',
+        baseUrl: 'https://tokenhub.tencentmaas.com/v1',
+        model: 'hy4',
+        envPrefix: 'HUNYUAN',
+        consoleUrl: 'https://console.cloud.tencent.com/tokenhub',
+        docs: { cn: 'https://cloud.tencent.com/document/product/1729', intl: 'https://www.tencentcloud.com/document/product/1278', apiKey: 'https://cloud.tencent.com/document/product/1729', models: 'https://cloud.tencent.com/document/product/1729' },
+    },
+    qianfan: {
+        name: '百度千帆（ERNIE）',
+        nameEn: 'Baidu Qianfan (ERNIE)',
+        baseUrl: 'https://qianfan.baidubce.com/v2',
+        model: 'ernie-5.1',
+        envPrefix: 'QIANFAN',
+        consoleUrl: 'https://console.bce.baidu.com/qianfan',
+        docs: { cn: 'https://cloud.baidu.com/doc/qianfan/index.html', apiKey: 'https://cloud.baidu.com/doc/qianfan/index.html', models: 'https://cloud.baidu.com/doc/qianfan/index.html' },
+    },
     // 火山方舟（豆包大模型）；推荐 Agent Plan、Coding Plan 等套餐，套餐的接口地址以火山引擎控制台为准。国际站为 BytePlus ModelArk
     volcengine: {
         name: '火山引擎 豆包',
@@ -155,6 +183,24 @@ export const VENDOR_PRESETS = {
         envPrefix: 'OPENAI_RESPONSES',
         consoleUrl: 'https://platform.openai.com/api-keys',
         docs: { intl: 'https://platform.openai.com/docs/api-reference/responses/create', apiKey: 'https://platform.openai.com/api-keys', models: 'https://platform.openai.com/docs/models' },
+    },
+    xai: {
+        name: 'xAI Grok',
+        nameEn: 'xAI Grok',
+        baseUrl: 'https://api.x.ai/v1',
+        model: 'grok-4.7',
+        envPrefix: 'XAI',
+        consoleUrl: 'https://console.x.ai',
+        docs: { intl: 'https://docs.x.ai/developers/quickstart', apiKey: 'https://docs.x.ai/developers/quickstart', models: 'https://docs.x.ai/developers/models' },
+    },
+    openrouter: {
+        name: 'OpenRouter',
+        nameEn: 'OpenRouter',
+        baseUrl: 'https://openrouter.ai/api/v1',
+        model: 'openrouter/auto',
+        envPrefix: 'OPENROUTER',
+        consoleUrl: 'https://openrouter.ai',
+        docs: { intl: 'https://openrouter.ai/docs/quickstart', apiKey: 'https://openrouter.ai/docs/api-reference/authentication', models: 'https://openrouter.ai/models' },
     },
 } as const satisfies Record<string, VendorPreset>;
 

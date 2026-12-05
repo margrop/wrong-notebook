@@ -45,6 +45,15 @@ describe('getKnownModelMaxOutputTokens', () => {
         ['qwen3.8-max', 128000],
         ['step-5', 64000],
         ['step-5-preview', 64000],
+        ['mimo-v2.6-pro', 131072],
+        ['mimo-v2.6-flash', 131072],
+        ['hy4', 64000],
+        ['hy4-flash', 64000],
+        ['hy3', 128000],
+        ['ernie-5.1', 65536],
+        ['ernie-5.5-flash-preview', 64000],
+        ['ernie-light-dt-1.0', 128000],
+        ['ernie-4.5-turbo-128k-preview', 12288],
     ])('%s → %i', (model, expected) => {
         expect(getKnownModelMaxOutputTokens(model)).toBe(expected);
     });

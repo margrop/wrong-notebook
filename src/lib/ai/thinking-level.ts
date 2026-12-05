@@ -131,6 +131,8 @@ const COMPATIBLE_RULES: readonly ModelLevelRule[] = [
     { pattern: /(^|\/)step-[5-9](\.\d+)?(-|:|$|\/)/i, levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
     { pattern: /(^|\/)step-[34](\.\d+)?(-|:|$|\/)/i, levels: ['low', 'medium', 'high'] },
     { pattern: /(^|\/)(doubao-seed|ark-code-latest)(-|:|$|\/)/i, levels: ['minimal', 'low', 'medium', 'high'] },
+    { pattern: /(^|\/)grok-(4\.([6-9]|[1-9]\d+)|[5-9](\.\d+)?)(-|:|$|\/)/i, levels: ['low', 'medium', 'high', 'xhigh'] },
+    { pattern: /(^|\/)grok-4(\.\d+)?(-|:|$|\/)/i, levels: ['none', 'low', 'medium', 'high'] },
 ];
 
 function matchRules(rules: readonly ModelLevelRule[], model: string): readonly ThinkingLevel[] | undefined {
@@ -143,8 +145,8 @@ function inferModelLevels(provider: AiProviderId, model: string): readonly Think
     if (provider === 'gemini') return matchRules(GEMINI_RULES, model);
     if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(MINIMAX_RULES, model);
     if (provider === 'azure') return matchRules(OPENAI_RULES, model);
-    // OpenAI / Responses 常被用作第三方聚合网关或兼容接口，同时识别 OpenAI、兼容厂商、Gemini 与 Anthropic 模型名
-    if (provider === 'openai' || provider === 'openai-responses') {
+    // OpenAI / Responses / OpenRouter 常作为多模型聚合入口，同时识别 OpenAI、兼容厂商、Gemini 与 Anthropic 模型名
+    if (provider === 'openai' || provider === 'openai-responses' || provider === 'openrouter') {
         return matchRules(OPENAI_RULES, model)
             ?? matchRules(COMPATIBLE_RULES, model)
             ?? matchRules(ANTHROPIC_RULES, model)
@@ -271,7 +273,8 @@ export function geminiThinkingConfig(
 
 /**
  * 将通用思考等级按 OpenAI 兼容模型的原生档位规范化：
- * 智谱 GLM-5.3/5.4+ 与 Kimi K3+ 不接受 medium（会报 400），Volcengine Doubao Seed 最高到 high。
+ * 智谱 GLM-5.3/5.4+ 与 Kimi K3+ 不接受 medium（会报 400），Volcengine Doubao Seed 最高到 high，
+ * xAI Grok 4.6+ 不支持 none 且最高到 xhigh（早于 4.6 最高到 high）。
  */
 export function normalizeOpenAICompatibleEffort(model: string, level: ThinkingLevel | undefined): ThinkingLevel | undefined {
     if (!level) return undefined;
@@ -283,6 +286,16 @@ export function normalizeOpenAICompatibleEffort(model: string, level: ThinkingLe
     }
     if (/(^|\/)(doubao-seed|ark-code-latest)(-|$|\/)/i.test(model)) {
         if (level === 'none') return 'minimal';
+        if (level === 'xhigh' || level === 'max') return 'high';
+        return level;
+    }
+    if (/(^|\/)grok-(4\.([6-9]|[1-9]\d+)|[5-9](\.\d+)?)(-|$|\/)/i.test(model)) {
+        if (level === 'none' || level === 'minimal') return 'low';
+        if (level === 'max') return 'xhigh';
+        return level;
+    }
+    if (/(^|\/)grok-4(\.\d+)?(-|$|\/)/i.test(model)) {
+        if (level === 'minimal') return 'low';
         if (level === 'xhigh' || level === 'max') return 'high';
         return level;
     }
