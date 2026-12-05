@@ -71,6 +71,7 @@ test('[E2E-M07] 顺序复习逐小问标记结果', async ({ page, scenario }) =
 
     await page.goto('/review');
     await page.getByRole('button', { name: '按顺序复习', exact: true }).click();
+    await page.getByRole('button', { name: '开始复习', exact: true }).click();
     await page.getByRole('button', { name: '查看答案与解析', exact: true }).click();
     await expect(page.getByText('第 1 小问', { exact: true })).toBeVisible();
     await page.getByRole('radio', { name: '做对', exact: true }).first().click();
