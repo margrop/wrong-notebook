@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { RegionSelector } from "@/components/region-selector";
 import { ZoomControls } from "@/components/zoom-controls";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { applyEraseStrokes, cropImageRegions, drawRotatedCrop, rotatedCropGeometry, rotatedFrameSize, toSafeImageSrc } from "@/lib/image-crop";
+import { applyEraseStrokes, cropImageRegions, drawRotatedCrop, rotatedCropGeometry, rotatedFrameSize, shouldIgnoreEraseTouch, toSafeImageSrc } from "@/lib/image-crop";
 import type { EraseStroke, ImageRegion, ImageRotation } from "@/lib/image-crop";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { useImageZoom } from "@/lib/hooks/use-image-zoom";
@@ -163,6 +163,10 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
     const [imageReady, setImageReady] = useState(0);
     const eraseCanvasRef = useRef<HTMLCanvasElement>(null);
     const strokeIndexRef = useRef<number | null>(null);
+    // 手写笔优先：出现 pen 后忽略掌压 touch；同一时刻只跟踪一个活动指针，避免掌压移动续写笔迹
+    const penPreferredRef = useRef(false);
+    const activePointerRef = useRef<number | null>(null);
+    const activePointerTypeRef = useRef<string | null>(null);
 
     // 预览画布按显示尺寸重绘擦除笔画；缩放或换图后坐标仍按图片宽高归一化
     useEffect(() => {
@@ -182,6 +186,9 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
     useEffect(() => {
         setErasing(false);
         strokeIndexRef.current = null;
+        penPreferredRef.current = false;
+        activePointerRef.current = null;
+        activePointerTypeRef.current = null;
     }, [imageSrc]);
 
     const brushPixels = BRUSH_SIZES.find((size) => size.key === brushSize)?.pixels ?? 7;
@@ -196,8 +203,19 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
 
     const handleEraseDown = (event: React.PointerEvent) => {
         if (!erasing || event.button !== 0) return;
+        if (event.pointerType === "pen") penPreferredRef.current = true;
+        if (shouldIgnoreEraseTouch(event.pointerType, penPreferredRef.current)) return;
+        if (activePointerRef.current !== null) {
+            // 手掌先落下时，手写笔落下后接管当前笔画；其余同时触发的指针直接忽略
+            if (event.pointerType === "pen" && activePointerTypeRef.current === "touch") {
+                strokeIndexRef.current = null;
+                activePointerRef.current = null;
+            } else return;
+        }
         event.preventDefault();
         eraseCanvasRef.current?.setPointerCapture(event.pointerId);
+        activePointerRef.current = event.pointerId;
+        activePointerTypeRef.current = event.pointerType;
         const canvas = eraseCanvasRef.current;
         strokeIndexRef.current = strokes.length;
         setStrokes([...strokes, { points: [erasePoint(event)], radius: canvas ? brushPixels / canvas.clientWidth : 0.006 }]);
@@ -205,7 +223,8 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
 
     const handleEraseMove = (event: React.PointerEvent) => {
         const index = strokeIndexRef.current;
-        if (index === null) return;
+        if (index === null || activePointerRef.current !== event.pointerId) return;
+        if (event.pointerType === "pen") penPreferredRef.current = true;
         const point = erasePoint(event);
         setStrokes((current) => current.map((stroke, i) => {
             if (i !== index) return stroke;
@@ -215,8 +234,11 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
         }));
     };
 
-    const handleEraseUp = () => {
+    const handleEraseUp = (event: React.PointerEvent) => {
+        if (activePointerRef.current !== event.pointerId) return;
         strokeIndexRef.current = null;
+        activePointerRef.current = null;
+        activePointerTypeRef.current = null;
     };
 
     const modeLabel: Record<CropMode, string> = { single: t.batchImport.singleMode, auto: t.batchImport.autoMode, multi: t.batchImport.multiMode };
@@ -273,7 +295,7 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
 
     return (
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <DialogContent className="max-w-3xl h-[90vh] flex flex-col p-0 gap-0">
+            <DialogContent className="max-w-3xl lg:max-w-5xl h-[90vh] flex flex-col p-0 gap-0">
                 <DialogHeader className="p-4 border-b shrink-0">
                     <DialogTitle>{t.common.cropper?.title || "Crop Image"}</DialogTitle>
                 </DialogHeader>
@@ -356,6 +378,9 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                                 onClick={() => {
                                     setErasing((value) => !value);
                                     strokeIndexRef.current = null;
+                                    penPreferredRef.current = false;
+                                    activePointerRef.current = null;
+                                    activePointerTypeRef.current = null;
                                 }}
                                 className="flex items-center gap-2"
                             >

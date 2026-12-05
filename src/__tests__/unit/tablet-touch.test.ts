@@ -40,3 +40,24 @@ describe("GeoGebra 尺寸自适应", () => {
         expect(geogebra).toContain("clampAppletHeight(preferredHeight, viewportHeight ?? 0)");
     });
 });
+
+describe("平板上传与裁剪入口", () => {
+    const upload = read("src/components/upload-zone/image-source-buttons.tsx");
+    const drag = read("src/components/upload-zone/drag-drop-area.tsx");
+    const cropper = read("src/components/image-cropper.tsx");
+
+    it("按 any-pointer 保留触屏拍照入口，并在触屏上收紧拖拽区", () => {
+        expect(upload).toContain("[@media(any-pointer:coarse)]:grid");
+        expect(drag).toContain("[@media(any-pointer:coarse)]:min-h-[160px]");
+        expect(drag).toContain("[@media(any-pointer:coarse)]:py-6");
+    });
+
+    it("横屏大屏放宽裁剪弹窗宽度", () => {
+        expect(cropper).toContain("max-w-3xl lg:max-w-5xl");
+    });
+
+    it("擦除时出现 pen 后忽略 touch 并按活动指针续写", () => {
+        expect(cropper).toContain("shouldIgnoreEraseTouch(event.pointerType, penPreferredRef.current)");
+        expect(cropper).toContain("activePointerRef.current !== event.pointerId");
+    });
+});

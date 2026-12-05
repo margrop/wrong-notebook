@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { applyEraseStrokes, drawRotatedCrop, rotatedCropGeometry, toSafeImageSrc } from '@/lib/image-crop';
+import { applyEraseStrokes, drawRotatedCrop, rotatedCropGeometry, shouldIgnoreEraseTouch, toSafeImageSrc } from '@/lib/image-crop';
 import type { EraseStroke } from '@/lib/image-crop';
 
 describe('toSafeImageSrc', () => {
@@ -89,5 +89,15 @@ describe('旋转裁剪', () => {
         expect(drawImage).toHaveBeenCalledWith(expect.anything(), 500, 125, 250, 250, 0, 0, 250, 250);
         // 笔迹落在旋转画面左上角：x=0, y=0
         expect(context.arc).toHaveBeenCalledWith(0, 0, 5, 0, Math.PI * 2);
+    });
+});
+
+
+describe('手写笔优先防掌压', () => {
+    it('出现 pen 后忽略 touch，pen 与鼠标仍可擦除', () => {
+        expect(shouldIgnoreEraseTouch('touch', true)).toBe(true);
+        expect(shouldIgnoreEraseTouch('touch', false)).toBe(false);
+        expect(shouldIgnoreEraseTouch('pen', true)).toBe(false);
+        expect(shouldIgnoreEraseTouch('mouse', true)).toBe(false);
     });
 });
