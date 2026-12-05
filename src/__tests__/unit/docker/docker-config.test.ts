@@ -232,6 +232,11 @@ describe('docker 镜像配置目录与凭据', () => {
         expect(ignore).toContain('!packaging/android/app/src/main/java/com/margrop/wrongnotebook/MainActivity.java');
         expect(ignore).toContain('!packaging/android/app/src/main/res/layout/activity_main.xml');
         expect(ignore).toContain('!packaging/android/app/src/main/res/layout/activity_setup.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/values/strings.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/values-night/colors.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/values-night/themes.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/values-night-v35/themes.xml');
+        expect(ignore).toContain('!packaging/android/app/src/main/res/values-zh/strings.xml');
         expect(ignore).toContain('!packaging/android/app/src/main/res/xml/network_security_config.xml');
         expect(ignore).toContain('!packaging/android/app/src/standalone/res/xml/network_security_config.xml');
     });
