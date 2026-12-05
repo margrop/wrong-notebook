@@ -173,15 +173,6 @@ jobs:
             echo "PACKAGE_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
           fi
 
-      # electron-builder 自带的 fpm 只有 x86_64 版本，arm64 上改用系统 fpm 生成 deb
-      - name: Install fpm (linux arm64)
-        if: matrix.name == 'linux-arm64'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ruby ruby-dev build-essential
-          sudo gem install --no-document fpm
-          echo "USE_SYSTEM_FPM=true" >> "$GITHUB_ENV"
-
       - name: Cache Next.js and Electron binaries
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

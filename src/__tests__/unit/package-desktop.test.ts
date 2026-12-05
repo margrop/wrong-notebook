@@ -27,9 +27,14 @@ const SERVER_REQUIRED = [
 
 const DESKTOP_DIR = path.join(process.cwd(), 'packaging', 'desktop');
 const desktopPkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_DIR, 'package.json'), 'utf8')) as {
-    build: { files: string[] };
+    build: {
+        files?: string[];
+        extraResources?: unknown;
+        mac?: { identity?: unknown; hardenedRuntime?: unknown; sign?: { identity?: string; hardenedRuntime?: boolean } };
+        fileOptions: { files: string[]; extraResources: Array<{ from: string; to: string }> };
+    };
 };
-const APP_REQUIRED = desktopPkg.build.files;
+const APP_REQUIRED = desktopPkg.build.fileOptions.files;
 
 /** 收集桌面壳 JS 文件通过相对路径 require 的本地模块 */
 function collectLocalRequires(entryFile: string, visited = new Set<string>()): string[] {
@@ -89,13 +94,25 @@ describe('desktop package output', () => {
         expect(() => verifyDesktopOutput(release)).toThrow('url-policy.js');
     });
 
-    it('main.js 引用的全部本地模块都存在且列入 build.files', () => {
+    it('main.js 引用的全部本地模块都存在且列入 build.fileOptions.files', () => {
         const localDeps = collectLocalRequires('main.js');
         expect(localDeps.length).toBeGreaterThan(0);
         for (const dep of localDeps) {
             expect(fs.existsSync(path.join(DESKTOP_DIR, dep))).toBe(true);
-            expect(desktopPkg.build.files).toContain(dep);
+            expect(desktopPkg.build.fileOptions.files).toContain(dep);
         }
+    });
+
+    it('遵循 electron-builder v27 配置结构，不保留已移除的 v26 字段', () => {
+        expect(desktopPkg.build.files).toBeUndefined();
+        expect(desktopPkg.build.extraResources).toBeUndefined();
+        expect(desktopPkg.build.mac?.identity).toBeUndefined();
+        expect(desktopPkg.build.mac?.hardenedRuntime).toBeUndefined();
+        expect(desktopPkg.build.mac?.sign).toEqual({ identity: '-', hardenedRuntime: false });
+        expect(desktopPkg.build.fileOptions.extraResources.map((entry) => entry.from)).toEqual([
+            'server',
+            'server/node_modules',
+        ]);
     });
 });
 

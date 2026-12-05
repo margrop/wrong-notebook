@@ -264,7 +264,8 @@ function buildDesktop() {
 export function verifyDesktopOutput(releaseDir) {
     const serverRequired = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
     const desktopPkg = readJson(path.join(PACKAGING, 'desktop', 'package.json'));
-    const declaredFiles = Array.isArray(desktopPkg.build?.files) ? desktopPkg.build.files : [];
+    const rawFiles = desktopPkg.build?.fileOptions?.files ?? desktopPkg.build?.files;
+    const declaredFiles = Array.isArray(rawFiles) ? rawFiles : [];
     const appRequired = Array.from(new Set([
         'main.js',
         'package.json',
