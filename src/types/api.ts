@@ -423,6 +423,12 @@ export interface AdminUserStats {
     errorCount: number;
     practiceCount: number;
     notebookCount: number;
+    /** 近 7 天新增错题数 */
+    recentErrorCount: number;
+    /** 已掌握错题占比（0~100） */
+    masteryRate: number;
+    /** 待复习错题数（掌握状态为「待复习」） */
+    dueReviewCount: number;
 }
 
 export interface AdminUserDetail {

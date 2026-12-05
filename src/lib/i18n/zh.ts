@@ -1599,6 +1599,7 @@ export const zh = {
                 actions: "操作",
                 viewDetail: "查看详情",
                 recent7Days: "近7天录入",
+                masteryRate: "掌握率",
                 recentErrors: "最近录入的错题",
                 userNotebooks: "错题本列表",
                 noData: "暂无数据",

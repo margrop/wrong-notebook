@@ -53,7 +53,11 @@ function arrangeRows() {
     mocks.subjectCount.mockResolvedValue(3);
     mocks.userFindMany.mockResolvedValue([]);
     mocks.subjectFindMany.mockResolvedValue([]);
-    mocks.errorItemGroupBy.mockResolvedValue([]);
+    mocks.errorItemGroupBy.mockImplementation(({ by }) => {
+        if (by.includes('masteryLevel')) return Promise.resolve([]);
+        if (by.includes('userId')) return Promise.resolve([]);
+        return Promise.resolve([]);
+    });
     mocks.countByMasteryStatus.mockResolvedValue({ new: 1, reviewing: 2, mastered: 3 });
 }
 
@@ -99,5 +103,74 @@ describe('/api/admin/dashboard 按查看目标统计', () => {
         expect(mocks.subjectFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 'child-1' } }));
         expect(mocks.errorItemGroupBy).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ userId: 'child-1' }) }));
         expect(mocks.countByMasteryStatus).toHaveBeenCalledWith({ userId: 'child-1' });
+    });
+});
+
+describe('/api/admin/dashboard 跨孩子聚合指标', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.cookieValue = undefined;
+        mocks.cookieStore.get.mockImplementation(() => mocks.cookieValue ? { value: mocks.cookieValue } : undefined);
+        mocks.userFindUnique.mockImplementation(({ where }) => {
+            if (where.id === 'admin-1') return Promise.resolve(adminRow);
+            if (where.id === 'child-1') return Promise.resolve(childRow);
+            return Promise.resolve(null);
+        });
+        arrangeRows();
+    });
+
+    it('用户列表返回每个孩子的近 7 天新增、掌握率与待复习数', async () => {
+        mocks.userFindMany.mockResolvedValue([{
+            ...childRow,
+            createdAt: new Date('2026-11-01T00:00:00Z'),
+            educationStage: 'junior_high',
+            enrollmentYear: 2025,
+            _count: { errorItems: 10, practiceRecords: 4, subjects: 2 },
+        }]);
+        mocks.errorItemGroupBy.mockImplementation(({ by }) => {
+            if (by.includes('masteryLevel')) {
+                return Promise.resolve([
+                    { userId: 'child-1', masteryLevel: 0, _count: { id: 3 } },
+                    { userId: 'child-1', masteryLevel: 1, _count: { id: 2 } },
+                    { userId: 'child-1', masteryLevel: 2, _count: { id: 5 } },
+                ]);
+            }
+            if (by.includes('userId')) return Promise.resolve([{ userId: 'child-1', _count: { id: 4 } }]);
+            return Promise.resolve([]);
+        });
+
+        const response = await GET(new Request('http://localhost/api/admin/dashboard'));
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.userStats).toEqual([expect.objectContaining({
+            id: 'child-1',
+            errorCount: 10,
+            recentErrorCount: 4,
+            masteryRate: 50,
+            dueReviewCount: 3,
+        })]);
+    });
+
+    it('以学生身份查看时聚合查询同样收窄到该学生', async () => {
+        mocks.cookieValue = 'child-1';
+        mocks.userFindMany.mockResolvedValue([{
+            ...childRow,
+            createdAt: new Date('2026-11-01T00:00:00Z'),
+            educationStage: 'junior_high',
+            enrollmentYear: 2025,
+            _count: { errorItems: 10, practiceRecords: 4, subjects: 2 },
+        }]);
+
+        await GET(new Request('http://localhost/api/admin/dashboard'));
+
+        expect(mocks.errorItemGroupBy).toHaveBeenCalledWith(expect.objectContaining({
+            by: ['userId'],
+            where: expect.objectContaining({ userId: 'child-1' }),
+        }));
+        expect(mocks.errorItemGroupBy).toHaveBeenCalledWith(expect.objectContaining({
+            by: ['userId', 'masteryLevel'],
+            where: { userId: 'child-1' },
+        }));
     });
 });
