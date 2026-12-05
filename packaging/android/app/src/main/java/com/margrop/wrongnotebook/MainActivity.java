@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
@@ -213,6 +214,9 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
+        // window.open(url, '_blank') 默认被 WebView 静默丢弃；开启多窗口后由 ChromeClient 接管外链
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         // 网页可据此识别安卓客户端，显示「更换服务器」等入口
         settings.setUserAgentString(settings.getUserAgentString()
                 + " WrongNotebookAndroid/" + BuildConfig.VERSION_NAME + " (" + BuildConfig.DEVICE_TYPE + ")");
@@ -798,6 +802,31 @@ public class MainActivity extends Activity {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             return openFileChooser(callback, params);
+        }
+
+        /** window.open 新窗口：外链交给系统浏览器，同源页面在主 WebView 打开 */
+        @Override
+        public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+            if (resultMsg == null) return false;
+            WebView popup = new WebView(MainActivity.this);
+            popup.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView popupView, WebResourceRequest request) {
+                    Uri url = request.getUrl();
+                    if (ServerConfig.isSameOrigin(url, serverUrl)) {
+                        view.loadUrl(url.toString());
+                        popupView.destroy();
+                        return true;
+                    }
+                    openExternal(url);
+                    popupView.destroy();
+                    return true;
+                }
+            });
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(popup);
+            resultMsg.sendToTarget();
+            return true;
         }
     }
 
