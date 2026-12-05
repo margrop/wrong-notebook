@@ -347,13 +347,14 @@ export function createMcpServer(user: User, allowedEmails: string[] = []): McpSe
         "create_exam",
         {
             title: "Create exam paper",
-            description: "Create an exam paper from owned notebooks by scope, tags, paper level, question types, last result or explicit question ids. mode=original copies source questions without AI quota; mode=generate (default) consumes one exam AI quota per paper and generates variants in the background. parallel=true creates A/B papers with disjoint questions. Returns JSON with papers, requestedCount and error codes NO_SOURCE_ITEMS / INVALID_SOURCE / INVALID_PAPER_LEVEL / DIFFICULTY_REQUIRED / AI quota codes / PARALLEL_B_QUOTA_EXCEEDED.",
+            description: "Create an exam paper from owned notebooks by scope, tags, paper level, question types, item sources, last result or explicit question ids. mode=original copies source questions without AI quota; mode=generate (default) consumes one exam AI quota per paper and generates variants in the background. parallel=true creates A/B papers with disjoint questions. Returns JSON with papers, requestedCount and error codes NO_SOURCE_ITEMS / INVALID_SOURCE / INVALID_PAPER_LEVEL / DIFFICULTY_REQUIRED / AI quota codes / PARALLEL_B_QUOTA_EXCEEDED.",
             inputSchema: {
                 account: ACCOUNT_ARG,
                 subjectIds: z.array(z.string().min(1)).min(1).max(50).describe("Owned notebook ids"),
                 tagNames: z.array(z.string().trim().min(1)).max(50).optional().describe("Knowledge tag names; all selected tags must match"),
                 paperLevelIds: z.array(z.string().min(1)).max(20).optional().describe("Paper level group ids"),
                 questionTypes: z.array(z.string()).max(20).optional().describe("Question type keys; 'none' matches unset types"),
+                itemSources: z.array(z.string().trim().min(1).max(200)).max(100).optional().describe("Question source strings (e.g. 'Midterm Exam'); '__none__' matches questions without a source"),
                 scope: z.enum(EXAM_SCOPES).default("unmastered").describe("unmastered, mastered or all"),
                 count: z.number().int().min(1).max(MAX_EXAM_QUESTIONS).default(10).describe("Requested question count; ignored when questionIds is provided"),
                 pickRule: z.enum(EXAM_PICK_RULES).optional().describe("least_practiced (default) or random"),

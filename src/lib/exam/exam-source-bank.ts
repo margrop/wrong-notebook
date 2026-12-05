@@ -5,7 +5,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { pickBalancedByTag, pickLeastPracticed, sampleItems } from "@/lib/exam/exam-selection";
+import { parseItemSourceFilter, pickBalancedByTag, pickLeastPracticed, sampleItems } from "@/lib/exam/exam-selection";
 import { DEFAULT_EXAM_PICK_RULE } from "@/lib/exam/exam-types";
 import type { ExamSelection } from "@/lib/exam/exam-types";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
@@ -62,6 +62,21 @@ export interface BankExamSourceItem {
     lastAttempt: { result: string | null; isCorrect: boolean | null };
 }
 
+/** 根据所选错题本的学段与学科生成真题库查询范围（无学科 key 的旧错题本匹配同学段全部学科） */
+export function buildBankScopeConditions(notebooks: { stage: string; subjectKey: string | null }[]): Prisma.BankQuestionWhereInput[] {
+    const scopeConditions: Prisma.BankQuestionWhereInput[] = [];
+    const seenScopes = new Set<string>();
+    for (const notebook of notebooks) {
+        const key = `${notebook.stage}:${notebook.subjectKey ?? ''}`;
+        if (seenScopes.has(key)) continue;
+        seenScopes.add(key);
+        scopeConditions.push(notebook.subjectKey
+            ? { stage: notebook.stage, subjectKey: notebook.subjectKey }
+            : { stage: notebook.stage });
+    }
+    return scopeConditions;
+}
+
 /**
  * 从共享真题库选出组卷源题。
  * 只使用错题本的学段与学科限定题库范围；题库没有掌握度，scope 与 lastResult 不参与筛选。
@@ -76,17 +91,7 @@ export async function selectBankExamSourceItems(userId: string, selection: ExamS
     });
     if (notebooks.length === 0) return [];
 
-    // 每个错题本对应一个题库范围；无学科 key 的旧错题本按学段匹配全部学科
-    const scopeConditions: Prisma.BankQuestionWhereInput[] = [];
-    const seenScopes = new Set<string>();
-    for (const notebook of notebooks) {
-        const key = `${notebook.stage}:${notebook.subjectKey ?? ''}`;
-        if (seenScopes.has(key)) continue;
-        seenScopes.add(key);
-        scopeConditions.push(notebook.subjectKey
-            ? { stage: notebook.stage, subjectKey: notebook.subjectKey }
-            : { stage: notebook.stage });
-    }
+    const scopeConditions = buildBankScopeConditions(notebooks);
 
     const where: Prisma.BankQuestionWhereInput = { OR: scopeConditions };
     if (selection.excludeIds && selection.excludeIds.length > 0) {
@@ -96,6 +101,7 @@ export async function selectBankExamSourceItems(userId: string, selection: ExamS
         where.difficultyStars = { in: DIFFICULTY_STARS[selection.difficulty] };
     }
 
+    const andConditions: Prisma.BankQuestionWhereInput[] = [];
     const concreteTypes = (selection.questionTypes ?? []).filter(
         (value) => value !== 'none' && (QUESTION_TYPES as readonly string[]).includes(value)
     );
@@ -103,7 +109,17 @@ export async function selectBankExamSourceItems(userId: string, selection: ExamS
         const typeConditions: Prisma.BankQuestionWhereInput[] = [];
         if (concreteTypes.length > 0) typeConditions.push({ questionType: { in: concreteTypes } });
         if (selection.questionTypes?.includes('none')) typeConditions.push({ questionType: null });
-        where.AND = [{ OR: typeConditions }];
+        andConditions.push({ OR: typeConditions });
+    }
+    const { concreteSources, includeNone } = parseItemSourceFilter(selection.itemSources);
+    if (concreteSources.length > 0 || includeNone) {
+        const sourceConditions: Prisma.BankQuestionWhereInput[] = [];
+        if (concreteSources.length > 0) sourceConditions.push({ source: { in: concreteSources } });
+        if (includeNone) sourceConditions.push({ source: null }, { source: '' });
+        andConditions.push({ OR: sourceConditions });
+    }
+    if (andConditions.length > 0) {
+        where.AND = andConditions;
     }
 
     const candidates = await prisma.bankQuestion.findMany({

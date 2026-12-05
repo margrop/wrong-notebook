@@ -4,6 +4,7 @@ import { Loader2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExamModeToggle } from "@/components/exam/exam-mode-toggle";
+import { ItemSourcesSection } from "@/components/exam/exam-create-form/item-sources-section";
 import { NotebooksSection } from "@/components/exam/exam-create-form/notebooks-section";
 import { QuestionIdsSection } from "@/components/exam/exam-create-form/question-ids-section";
 import { QuestionTypesSection } from "@/components/exam/exam-create-form/question-types-section";
@@ -46,6 +47,16 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
                         onUpdatePreferences={form.updatePreferences}
                         onTagNamesChange={form.setTagNames}
                         onTogglePaperGroup={form.togglePaperGroup}
+                    />
+
+                    <ItemSourcesSection
+                        hasSelectedNotebooks={form.subjectIds.length > 0}
+                        availableSources={form.availableItemSources}
+                        unsetCount={form.unsetItemSourceCount}
+                        selectedSources={form.itemSources}
+                        loading={form.itemSourcesLoading}
+                        onToggle={form.toggleItemSource}
+                        onClear={form.clearItemSources}
                     />
 
                     <QuestionTypesSection

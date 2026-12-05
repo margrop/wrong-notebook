@@ -6,7 +6,7 @@ import { getMasteryThreshold } from "@/lib/mastery";
 import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-status";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
 import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
-import { DEFAULT_EXAM_PICK_RULE } from "@/lib/exam/exam-types";
+import { DEFAULT_EXAM_PICK_RULE, NO_ITEM_SOURCE } from "@/lib/exam/exam-types";
 import type { ExamPickRule, ExamSelection } from "@/lib/exam/exam-types";
 
 /** 组卷抽题条件构造与原题选择。 */
@@ -16,7 +16,30 @@ import type { ExamPickRule, ExamSelection } from "@/lib/exam/exam-types";
 const EXAM_SELECTION_RELATION_BATCH_SIZE = 500;
 
 
-/** 构造抽题条件：限定错题本、掌握范围（按用户的已掌握阈值），可选按知识点标签和卷别分组 */
+/** 将额外的 AND 条件安全追加到 Prisma where.AND 数组 */
+function appendAndCondition<T extends { AND?: T | T[] }>(where: T, condition: T): void {
+    const existing = where.AND;
+    const andArray: T[] = Array.isArray(existing) ? [...existing] : existing ? [existing] : [];
+    andArray.push(condition);
+    where.AND = andArray;
+}
+
+/** 拆解多选来源条件：去重具体来源文本，并识别是否包含「未设置」 */
+export function parseItemSourceFilter(itemSources?: string[]): { concreteSources: string[]; includeNone: boolean } {
+    if (!itemSources || itemSources.length === 0) {
+        return { concreteSources: [], includeNone: false };
+    }
+    const includeNone = itemSources.includes(NO_ITEM_SOURCE);
+    const concreteSources = [...new Set(
+        itemSources
+            .filter((value) => value !== NO_ITEM_SOURCE)
+            .map((value) => value.trim())
+            .filter(Boolean)
+    )];
+    return { concreteSources, includeNone };
+}
+
+/** 构造抽题条件：限定错题本、掌握范围（按用户的已掌握阈值），可选按知识点标签、卷别分组、题型与来源 */
 export function buildSourceWhere(userId: string, selection: ExamSelection, masteryThreshold = DEFAULT_MASTERY_THRESHOLD, accessibleSubjectIds: string[] = []): Prisma.ErrorItemWhereInput {
     const where: Prisma.ErrorItemWhereInput = {
         // 共享错题本中的题由所有者创建，按 userId 或已接受共享的错题本归属取题
@@ -51,11 +74,20 @@ export function buildSourceWhere(userId: string, selection: ExamSelection, maste
             typeConditions.push({ questionType: null });
         }
         if (typeConditions.length > 0) {
-            const existingAnd = where.AND;
-            const andArray: Prisma.ErrorItemWhereInput[] = Array.isArray(existingAnd) ? [...existingAnd] : existingAnd ? [existingAnd] : [];
-            andArray.push({ OR: typeConditions });
-            where.AND = andArray;
+            appendAndCondition(where, { OR: typeConditions });
         }
+    }
+    // 来源多选：具体来源按 in 精确匹配；选 "__none__" 时包含 source 为 null 或空字符串的题目
+    const { concreteSources, includeNone } = parseItemSourceFilter(selection.itemSources);
+    if (concreteSources.length > 0 || includeNone) {
+        const sourceConditions: Prisma.ErrorItemWhereInput[] = [];
+        if (concreteSources.length > 0) {
+            sourceConditions.push({ source: { in: concreteSources } });
+        }
+        if (includeNone) {
+            sourceConditions.push({ source: null }, { source: '' });
+        }
+        appendAndCondition(where, { OR: sourceConditions });
     }
     // 原题直出模式要求有题干；纯空白无法用 where 判断，在 selectSourceItems 中再过滤
     if (selection.requireQuestionText) {
@@ -114,7 +146,7 @@ export function pickBalancedByTag<T extends { id: string; tags: { name: string }
 
 /**
  * 按用户指定的题号选题：只校验题目归属，按输入顺序返回。
- * 指定题号模式不应用范围、标签、卷别、题型、上次作答结果与抽题规则。
+ * 指定题号模式不应用范围、标签、卷别、题型、来源、上次作答结果与抽题规则。
  */
 async function selectExplicitQuestionIds(userId: string, selection: ExamSelection) {
     const entries = parseQuestionIdEntries(selection.questionIds ?? []);
