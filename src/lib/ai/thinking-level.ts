@@ -108,6 +108,7 @@ const OPENAI_RULES: readonly ModelLevelRule[] = [
     { pattern: /(^|\/)gpt-[6-9]/i, levels: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] },
     { pattern: /(^|\/)gpt-5\.[1-9]/i, levels: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] },
     { pattern: /(^|\/)gpt-5/i, levels: ['minimal', 'low', 'medium', 'high'] },
+    { pattern: /(^|\/)gpt-oss(-|:|$|\/)/i, levels: ['low', 'medium', 'high'] },
     { pattern: /(^|\/)o[1-9]/i, levels: ['low', 'medium', 'high'] },
 ];
 
@@ -133,6 +134,12 @@ const COMPATIBLE_RULES: readonly ModelLevelRule[] = [
     { pattern: /(^|\/)(doubao-seed|ark-code-latest)(-|:|$|\/)/i, levels: ['minimal', 'low', 'medium', 'high'] },
     { pattern: /(^|\/)grok-(4\.([6-9]|[1-9]\d+)|[5-9](\.\d+)?)(-|:|$|\/)/i, levels: ['low', 'medium', 'high', 'xhigh'] },
     { pattern: /(^|\/)grok-4(\.\d+)?(-|:|$|\/)/i, levels: ['none', 'low', 'medium', 'high'] },
+    { pattern: /(^|\/)(mistral-large-4|mistral-small-2603)(-|:|$|\/|\.)/i, levels: ['none', 'low', 'medium', 'high'] },
+    { pattern: /(^|\/)ernie-(light-dt|5(\.\d+)?)(-|:|$|\/)/i, levels: ['low', 'high', 'max'] },
+    { pattern: /(^|\/)hy4(-|:|$|\/)/i, levels: ['none', 'high'] },
+    { pattern: /(^|\/)hy3(-|:|$|\/)/i, levels: ['none', 'low', 'high'] },
+    { pattern: /(^|\/)mimo-v2(\.\d+)?(-|:|$|\/)/i, levels: ['none', 'high'] },
+    { pattern: /(^|\/)longcat-(2\.5|flash-thinking)(-|:|$|\/)/i, levels: ['none', 'high'] },
 ];
 
 function matchRules(rules: readonly ModelLevelRule[], model: string): readonly ThinkingLevel[] | undefined {
@@ -145,8 +152,15 @@ function inferModelLevels(provider: AiProviderId, model: string): readonly Think
     if (provider === 'gemini') return matchRules(GEMINI_RULES, model);
     if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(MINIMAX_RULES, model);
     if (provider === 'azure') return matchRules(OPENAI_RULES, model);
-    // OpenAI / Responses / OpenRouter 常作为多模型聚合入口，同时识别 OpenAI、兼容厂商、Gemini 与 Anthropic 模型名
-    if (provider === 'openai' || provider === 'openai-responses' || provider === 'openrouter') {
+    // 多模型聚合网关（OpenAI / Responses / OpenRouter / 硅基流动 / 腾讯 TokenHub）同时识别各家模型名
+    if (
+        provider === 'openai' ||
+        provider === 'openai-responses' ||
+        provider === 'openrouter' ||
+        provider === 'siliconflow' ||
+        provider === 'siliconflow-global' ||
+        provider === 'hunyuan'
+    ) {
         return matchRules(OPENAI_RULES, model)
             ?? matchRules(COMPATIBLE_RULES, model)
             ?? matchRules(ANTHROPIC_RULES, model)
@@ -273,12 +287,14 @@ export function geminiThinkingConfig(
 
 /**
  * 将通用思考等级按 OpenAI 兼容模型的原生档位规范化：
- * 智谱 GLM-5.3/5.4+ 与 Kimi K3+ 不接受 medium（会报 400），Volcengine Doubao Seed 最高到 high，
- * xAI Grok 4.6+ 不支持 none 且最高到 xhigh（早于 4.6 最高到 high）。
+ * - GLM-5.3+、Kimi K3+、百度 ERNIE-5/Light-DT 只接受 low / high / max；
+ * - Doubao Seed 最高到 high；xAI Grok 4.6+ 不支持 none 且最高到 xhigh（早于 4.6 最高到 high）；
+ * - Mistral 4 / Grok 4.0~4.5 支持 none / low / medium / high（gpt-oss 不含 none）；
+ * - 腾讯混元 Hy4（none / high）、Hy3（none / low / high），小米 MiMo V2 与美团 LongCat（none / high）。
  */
 export function normalizeOpenAICompatibleEffort(model: string, level: ThinkingLevel | undefined): ThinkingLevel | undefined {
     if (!level) return undefined;
-    if (/(^|\/)(glm-(5\.[3-9]|[6-9](\.\d+)?)|kimi-k[3-9](\.\d+)?)(-|$|\/)/i.test(model)) {
+    if (/(^|\/)(glm-(5\.[3-9]|[6-9](\.\d+)?)|kimi-k[3-9](\.\d+)?|ernie-(light-dt|5(\.\d+)?))(-|$|\/)/i.test(model)) {
         if (level === 'none' || level === 'minimal') return 'low';
         if (level === 'medium') return 'high';
         if (level === 'xhigh') return 'max';
@@ -294,10 +310,57 @@ export function normalizeOpenAICompatibleEffort(model: string, level: ThinkingLe
         if (level === 'max') return 'xhigh';
         return level;
     }
-    if (/(^|\/)grok-4(\.\d+)?(-|$|\/)/i.test(model)) {
+    if (/(^|\/)(grok-4(\.\d+)?|mistral-large-4|mistral-small-2603)(-|$|\/|\.)/i.test(model)) {
         if (level === 'minimal') return 'low';
         if (level === 'xhigh' || level === 'max') return 'high';
         return level;
     }
+    if (/(^|\/)gpt-oss(-|$|\/)/i.test(model)) {
+        if (level === 'none' || level === 'minimal') return 'low';
+        if (level === 'xhigh' || level === 'max') return 'high';
+        return level;
+    }
+    if (/(^|\/)(hy4|mimo-v2(\.\d+)?|longcat-(2\.5|flash-thinking))(-|$|\/)/i.test(model)) {
+        return level === 'none' ? 'none' : 'high';
+    }
+    if (/(^|\/)hy3(-|$|\/)/i.test(model)) {
+        if (level === 'none') return 'none';
+        if (level === 'minimal') return 'low';
+        if (level === 'medium' || level === 'xhigh' || level === 'max') return 'high';
+        return level;
+    }
     return level;
+}
+
+export type OpenAICompatibleThinkingParams =
+    | { reasoning_effort: ThinkingLevel | 'no_think' }
+    | { thinking: { type: 'enabled' | 'disabled' } }
+    | Record<string, never>;
+
+/**
+ * 按渠道地址和模型生成 Chat Completions 思考控制参数：
+ * - 小米 MiMo 官网与美团 LongCat 官网使用 `thinking: { type: 'enabled' | 'disabled' }`；
+ * - 腾讯混元 / TokenHub 官方地址的 Hy3/Hy4 关闭思考时映射为 `reasoning_effort: 'no_think'`；
+ * - 其余兼容接口或聚合网关发送规范化后的 `reasoning_effort`。
+ */
+export function openAICompatibleThinkingParams(
+    baseURL: string,
+    model: string,
+    level: ThinkingLevel | undefined,
+): OpenAICompatibleThinkingParams {
+    if (!level) return {};
+    const lowerUrl = baseURL.toLowerCase();
+    const isNativeBinaryThinking =
+        (lowerUrl.includes('xiaomimimo.com') && /(^|\/)mimo-v2(\.\d+)?(-|$|\/)/i.test(model)) ||
+        (lowerUrl.includes('longcat.chat') && /(^|\/)longcat/i.test(model));
+    if (isNativeBinaryThinking) {
+        return { thinking: { type: level === 'none' ? 'disabled' : 'enabled' } };
+    }
+    const effort = normalizeOpenAICompatibleEffort(model, level);
+    if (!effort) return {};
+    const isTencentEndpoint = lowerUrl.includes('tencentmaas.com') || lowerUrl.includes('hunyuan.cloud.tencent.com');
+    if (isTencentEndpoint && /(^|\/)hy[34](-|$)/i.test(model) && effort === 'none') {
+        return { reasoning_effort: 'no_think' };
+    }
+    return { reasoning_effort: effort };
 }
