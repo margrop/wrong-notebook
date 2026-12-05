@@ -25,19 +25,44 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 /**
  * GET /api/error-items/:id/image
- * 以二进制图片输出原题图片，供打印预览按需懒加载，避免列表接口携带大段 base64。
- * 链接带 `?v=<更新时间>`，原图替换后链接随之变化，因此可长期缓存。
+ * 以二进制图片输出原题图片（或 ?kind=figure 时按配图来源输出裁剪/上传配图，缺省回退原图），
+ * 供列表与顺序复习按需懒加载，避免列表接口携带大段 base64。
+ * 链接带 `?v=<更新时间>`，换图后链接随之变化，因此可长期缓存。
  */
-export const GET = withUser(async (_req: Request, { user, params }: RouteContext & AuthenticatedContext) => {
+export const GET = withUser(async (req: Request, { user, params }: RouteContext & AuthenticatedContext) => {
     const { id } = await params;
+    const kind = new URL(req.url).searchParams.get("kind");
 
     try {
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: { ...errorItemAccessSelect(user.id), originalImageUrl: true } });
+        const item = await prisma.errorItem.findUnique({
+            where: { id },
+            select: {
+                ...errorItemAccessSelect(user.id),
+                originalImageUrl: true,
+                ...(kind === "figure" ? { figureImage: true, figureUploadImage: true, figureSource: true } : {}),
+            },
+        });
         if (!item || !resolveErrorItemRole(user.id, item)) {
             return notFound("Item not found");
         }
 
-        const match = item.originalImageUrl.match(SERVABLE_IMAGE);
+        let targetUrl = item.originalImageUrl;
+        if (kind === "figure") {
+            const figureItem = item as typeof item & {
+                figureImage?: string | null;
+                figureUploadImage?: string | null;
+                figureSource?: string | null;
+            };
+            if (figureItem.figureSource === "upload" && figureItem.figureUploadImage) {
+                targetUrl = figureItem.figureUploadImage;
+            } else if (figureItem.figureSource === "image" && figureItem.figureImage) {
+                targetUrl = figureItem.figureImage;
+            } else {
+                targetUrl = figureItem.figureUploadImage || figureItem.figureImage || item.originalImageUrl;
+            }
+        }
+
+        const match = targetUrl.match(SERVABLE_IMAGE);
         if (!match) {
             return notFound("Image not found");
         }

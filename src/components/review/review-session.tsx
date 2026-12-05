@@ -57,6 +57,8 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
     const [viewerSrc, setViewerSrc] = useState<string | null>(null);
     /** 是否在按钮下方展开原题图片 */
     const [showOriginalImage, setShowOriginalImage] = useState(false);
+    /** 配图图片加载失败时隐藏，避免破图 */
+    const [figureImageFailed, setFigureImageFailed] = useState(false);
     // 多小问题目的逐问结果草稿；单问题目保持整题按钮
     const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
@@ -138,6 +140,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
         setSaveError(null);
         setSubDraft([]);
         setShowOriginalImage(false);
+        setFigureImageFailed(false);
     };
 
     const goNext = (currentIndex: number) => {
@@ -249,11 +252,14 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
     const progress = t.review.sessionProgress
         .replace("{current}", String(index + 1))
         .replace("{total}", String(total || items.length));
-    // 原图不在接口响应中；用图片接口按需加载，更新时间保证换图后缓存失效
+    // 原图与配图图片均不在列表接口响应中；走图片接口按需加载，更新时间保证换图后缓存失效
+    const version = new Date(item.updatedAt).getTime();
     const imageUrl = item.hasOriginalImage
-        ? `/api/error-items/${encodeURIComponent(item.id)}/image?v=${new Date(item.updatedAt).getTime()}`
+        ? `/api/error-items/${encodeURIComponent(item.id)}/image?v=${version}`
         : null;
-    const hasStructuredFigure = !!(item.figureSvg || item.figureImage || item.figureUploadImage);
+    const figureImageUrl = `/api/error-items/${encodeURIComponent(item.id)}/image?kind=figure&v=${version}`;
+    const preferSvgFigure = !!item.figureSvg && item.figureSource !== "image" && item.figureSource !== "upload";
+    const showFigureImage = !preferSvgFigure && (item.hasFigure || item.figureSource === "image" || item.figureSource === "upload") && !figureImageFailed;
     const returnParams = new URLSearchParams({ session: "1", itemId: item.id });
     if (limit) returnParams.set("limit", String(limit));
     const detailHref = `/error-items/${item.id}?returnTo=${encodeURIComponent(`/review?${returnParams.toString()}`)}`;
@@ -272,19 +278,28 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <MarkdownRenderer content={item.questionText} className="font-medium" />
-                    <QuestionFigure
-                        svg={item.figureSvg}
-                        image={item.figureImage}
-                        uploadImage={item.figureUploadImage}
-                        source={item.figureSource}
-                        scale={item.figureScale}
-                        align={item.figureAlign}
-                    />
-                    {/* 无独立 SVG/裁剪/上传配图但标记有配图或无文字题干时，直接展示题目图片 */}
-                    {(!item.questionText || (item.hasFigure && !hasStructuredFigure)) && imageUrl && (
+                    {preferSvgFigure && (
+                        <QuestionFigure
+                            svg={item.figureSvg}
+                            scale={item.figureScale}
+                            align={item.figureAlign}
+                        />
+                    )}
+                    {showFigureImage && (
+                        <figure className="question-figure my-3">
+                            <img
+                                src={figureImageUrl}
+                                alt={t.figure.alt}
+                                className="mx-auto block max-h-96 max-w-full cursor-pointer rounded border bg-white object-contain p-2"
+                                onClick={() => setViewerSrc(figureImageUrl)}
+                                onError={() => setFigureImageFailed(true)}
+                            />
+                        </figure>
+                    )}
+                    {!item.questionText && !preferSvgFigure && !showFigureImage && imageUrl && (
                         <img
                             src={imageUrl}
-                            alt={t.notebook.figurePreview}
+                            alt={t.detail.originalProblem || "Original Problem"}
                             className="mx-auto max-h-96 max-w-full cursor-pointer rounded border bg-white object-contain"
                             onClick={() => setViewerSrc(imageUrl)}
                         />

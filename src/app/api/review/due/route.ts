@@ -28,8 +28,6 @@ const REVIEW_DUE_SELECT = {
     answerText: true,
     analysis: true,
     figureSvg: true,
-    figureImage: true,
-    figureUploadImage: true,
     figureSource: true,
     figureScale: true,
     figureAlign: true,

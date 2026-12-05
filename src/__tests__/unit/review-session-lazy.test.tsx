@@ -127,7 +127,6 @@ describe("顺序复习懒加载", () => {
         const withFigure: DueReviewItem = {
             ...first,
             hasFigure: true,
-            figureImage: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
             figureSource: "image",
             hasOriginalImage: true,
         };
@@ -142,16 +141,16 @@ describe("顺序复习懒加载", () => {
         mount(10);
         await flush();
 
-        // 配图直接显示
+        // 配图直接按需加载显示
         const figureImg = container.querySelector("figure img") as HTMLImageElement | null;
-        expect(figureImg?.src).toContain("data:image/png;base64");
+        expect(figureImg?.getAttribute("src")).toContain(`/api/error-items/${withFigure.id}/image?kind=figure`);
 
         // 查看原题链接携带回到当前题顺序复习页的 returnTo 参数
         const detailLink = container.querySelector(`a[href^="/error-items/${withFigure.id}"]`) as HTMLAnchorElement | null;
         expect(detailLink?.getAttribute("href")).toContain("returnTo=%2Freview%3Fsession%3D1%26itemId%3Dr1%26limit%3D10");
 
         // 原题图片默认收起，点击按钮后在下方展开，再次点击收起
-        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image"]`)).toBeNull();
+        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image?v="]`)).toBeNull();
         const toggleButton = [...container.querySelectorAll("button")].find((button) =>
             button.textContent?.includes("查看原题图片"));
         expect(toggleButton).toBeTruthy();
@@ -159,13 +158,13 @@ describe("顺序复习懒加载", () => {
             toggleButton!.click();
         });
 
-        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image"]`)).not.toBeNull();
+        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image?v="]`)).not.toBeNull();
         expect(toggleButton!.textContent).toContain("隐藏原题图片");
 
         await act(async () => {
             toggleButton!.click();
         });
-        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image"]`)).toBeNull();
+        expect(container.querySelector(`img[src*="/api/error-items/${withFigure.id}/image?v="]`)).toBeNull();
         expect(toggleButton!.textContent).toContain("查看原题图片");
     });
 
