@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { generateGeogebraPrompt } from '@/lib/ai/prompts';
-import { isApiCall, isSafeDrawingCommand, parseApiArgs, parseCommands, runCommands } from '@/lib/geogebra-commands';
+import { clampAppletHeight, isApiCall, isSafeDrawingCommand, parseApiArgs, parseCommands, runCommands } from '@/lib/geogebra-commands';
 
 describe('GeoGebra 命令解析与执行', () => {
     it('兼容 JSON 数组及按行保存的历史命令', () => {
@@ -75,4 +75,13 @@ describe('GeoGebra 命令解析与执行', () => {
         expect(prompt).not.toContain('ParallelLine');
     });
 
+});
+
+describe('GeoGebra 平板画布高度', () => {
+    it('按视口 65% 收敛，桌面不受影响', () => {
+        expect(clampAppletHeight(700, 820)).toBe(533);
+        expect(clampAppletHeight(700, 1024)).toBe(666);
+        expect(clampAppletHeight(350, 1180)).toBe(350);
+        expect(clampAppletHeight(700, 0)).toBe(700);
+    });
 });

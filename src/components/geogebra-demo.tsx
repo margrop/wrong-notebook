@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast, confirmDialog } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
-import { parseCommands, runCommands as executeCommands } from "@/lib/geogebra-commands";
+import { clampAppletHeight, parseCommands, runCommands as executeCommands } from "@/lib/geogebra-commands";
 
 interface GeogebraDemoProps {
     commands: string;
@@ -107,10 +107,23 @@ export function GeogebraDemo({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [expanded, setExpanded] = useState(true);
+    // 首次渲染尚无 window；挂载后按真实视口收敛，旋转/分屏改变高度时同步
+    const [viewportHeight, setViewportHeight] = useState<number | null>(null);
     const [regenerating, setRegenerating] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
     const cmds = useMemo(() => parseCommands(commands), [commands]);
+    // 展开时至少 700px，但都要收敛到视口高度的 65%，避免平板横屏一屏看不全
+    const preferredHeight = expanded ? Math.max(height, 700) : height;
+    const appletHeight = clampAppletHeight(preferredHeight, viewportHeight ?? 0);
+
+    // 记录视口高度；平板竖屏↔横屏旋转或分屏调整窗口后重新收敛
+    useEffect(() => {
+        const update = () => setViewportHeight(window.innerHeight);
+        update();
+        window.addEventListener("resize", update);
+        return () => window.removeEventListener("resize", update);
+    }, []);
 
     // ── Init effect: load script → inject applet → run commands ─────────
     useEffect(() => {
@@ -128,13 +141,13 @@ export function GeogebraDemo({
             if (!host) return;
 
             // Write the inject target directly — React never reconciles this.
-            host.innerHTML = `<div id="${id}" style="width:100%;height:${height}px"></div>`;
+            host.innerHTML = `<div id="${id}" style="width:100%;height:${appletHeight}px"></div>`;
 
             try {
                 const applet = new GGBApplet({
                     appName: "classic",
                     width: "100%",
-                    height,
+                    height: appletHeight,
                     showToolBar,
                     showAlgebraInput,
                     showMenuBar,
@@ -145,7 +158,7 @@ export function GeogebraDemo({
                     appletOnLoad: (api: GgbApi) => {
                         if (dead) return;
                         apiRef.current = api;
-                        resizeApplet(host, api, height);
+                        resizeApplet(host, api, appletHeight);
                         commandErrorsRef.current = runCommands(api, cmds);
                         setLoading(false);
                     },
@@ -181,10 +194,29 @@ export function GeogebraDemo({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cmds, showToolBar, showAlgebraInput, showMenuBar]);
 
-    // ── Resize when expanded toggles ────────────────────────────────────
+    // ── Resize on toggle, rotation or split-screen ──────────────────────
     useEffect(() => {
-        resizeApplet(ggbHostRef.current, apiRef.current, expanded ? 700 : height);
-    }, [expanded, height]);
+        const host = ggbHostRef.current;
+        if (!host) return;
+        let frame: number | null = null;
+        const schedule = () => {
+            if (frame !== null) cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                resizeApplet(host, apiRef.current, appletHeight);
+            });
+        };
+        // 容器宽度变化（旋转、分屏、侧栏）与视口高度变化都重新计算尺寸
+        const observer = new ResizeObserver(schedule);
+        observer.observe(host);
+        window.addEventListener("resize", schedule);
+        schedule();
+        return () => {
+            if (frame !== null) cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener("resize", schedule);
+        };
+    }, [appletHeight]);
 
     // ── Reset ───────────────────────────────────────────────────────────
     const handleReset = useCallback(() => {
@@ -290,7 +322,7 @@ export function GeogebraDemo({
             {error && (
                 <div
                     className="flex items-center justify-center text-sm text-destructive"
-                    style={{ minHeight: height }}
+                    style={{ minHeight: appletHeight }}
                 >
                     {error}
                 </div>

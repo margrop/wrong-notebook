@@ -29,17 +29,22 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+interface DialogContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+    /** 点击遮罩时关闭；默认阻止，避免关闭动画期间重新打开 */
+    dismissOnPointerOutside?: boolean
+}
+
 const DialogContent = React.forwardRef<
     React.ElementRef<typeof DialogPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+    DialogContentProps
+>(({ className, children, dismissOnPointerOutside = false, ...props }, ref) => (
     <DialogPortal>
         <DialogOverlay />
         <DialogPrimitive.Content
             ref={ref}
             onPointerDownOutside={(e) => {
-                // 防止在关闭动画期间重新打开
-                e.preventDefault();
+                // 默认防止在关闭动画期间重新打开；抽屉等按需允许点击遮罩关闭
+                if (!dismissOnPointerOutside) e.preventDefault();
             }}
             // 用 inset-0 + m-auto 居中，不依赖 CSS translate 属性：旧版安卓系统 WebView（Chrome 104 以下）
             // 不支持 translate，按 left/top 50% 定位会让面板偏到屏幕右下方，按钮点不到
@@ -50,7 +55,7 @@ const DialogContent = React.forwardRef<
             {...props}
         >
             {children}
-            <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+            <DialogPrimitive.Close className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
             </DialogPrimitive.Close>

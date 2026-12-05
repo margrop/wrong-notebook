@@ -50,6 +50,12 @@ function hasUnsafeContent(command: string): boolean {
     return false;
 }
 
+/** 按视口高度收敛画布高度：平板横屏扣掉顶栏后 700px 容易超出可视区 */
+export function clampAppletHeight(height: number, viewportHeight: number, ratio = 0.65): number {
+    if (!Number.isFinite(viewportHeight) || viewportHeight <= 0) return height;
+    return Math.min(height, Math.round(viewportHeight * ratio));
+}
+
 export function parseCommands(raw: string): string[] {
     if (!raw?.trim()) return [];
     const text = raw.trim();
