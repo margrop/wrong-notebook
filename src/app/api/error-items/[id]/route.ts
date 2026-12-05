@@ -11,6 +11,7 @@ import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { errorItemTagListSchema, updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
+import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 import { serializeSubQuestions } from "@/lib/question/sub-questions";
 import { canWriteNotebook, getErrorItemRole, getNotebookRole } from "@/lib/notebook-access";
 
@@ -144,7 +145,13 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             const defaultPaperLevel = await getDefaultPaperLevelGroupId(user.id, difficultyStars);
             if (defaultPaperLevel) updateData.paperLevel = defaultPaperLevel;
         }
-        if (questionText !== undefined) updateData.questionText = questionText;
+        if (questionText !== undefined) {
+            updateData.questionText = questionText;
+            // 题干变化后同步刷新判重指纹，避免按旧哈希误判
+            const fingerprint = questionTextFingerprint(questionText, errorItem.ocrText);
+            updateData.normalizedHash = fingerprint?.normalizedHash ?? null;
+            updateData.normalizedLength = fingerprint?.normalizedLength ?? null;
+        }
         if (answerText !== undefined) updateData.answerText = answerText;
         if (analysis !== undefined) updateData.analysis = analysis;
         if (wrongAnswerText !== undefined) updateData.wrongAnswerText = wrongAnswerText || null;

@@ -66,6 +66,7 @@ import { GET as GET_PROFILE, PATCH as UPDATE_PROFILE } from '@/app/api/user/rout
 import { POST as COMPARE_QUESTIONS } from '@/app/api/error-items/similarity/route';
 import { GET as GET_HISTORY } from '@/app/api/error-items/[id]/practice-records/route';
 import { findDuplicateQuestion, recordDuplicateQuestion, runQuestionImportTransaction } from '@/lib/question/question-deduplication';
+import { questionTextFingerprint } from '@/lib/question/question-fingerprint';
 import * as appConfig from '@/lib/config';
 
 let database: PrismaClient;
@@ -206,7 +207,10 @@ describe('题目导入自动判重（真实 SQLite）', () => {
         expect(data).toMatchObject({ id: original.id, shortId: 'AbC234', subjectId: 'math', duplicate: true, mistakeRecorded: true, similarity: 1 });
         expect(data.message).toContain('已在已有题目的举一反三记录中记录');
         expect(await database.errorItem.count()).toBe(1);
-        expect(await database.errorItem.findUnique({ where: { id: original.id } })).toEqual(original);
+        // 判重时就地回填规范化指纹，原题其余字段保持不变
+        const expectedFingerprint = questionTextFingerprint(original.questionText, original.ocrText)!;
+        expect(await database.errorItem.findUnique({ where: { id: original.id } }))
+            .toEqual({ ...original, ...expectedFingerprint });
         expect(await database.practiceRecord.findUnique({ where: { id: data.practiceRecordId } })).toMatchObject({
             userId: 'user-1', errorItemId: original.id, subject: '数学', result: 'wrong', isCorrect: false,
             source: 'duplicate_import', wrongAnswerText: 'x = 7', mistakeAnalysis: '移项时忘记变号', originalImageUrl: 'data:image/png;base64,bmV3',

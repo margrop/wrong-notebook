@@ -12,6 +12,7 @@ import type { LatexField } from "@/lib/latex-check";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 
 const logger = createLogger('api:error-items:fix-latex');
 
@@ -31,7 +32,7 @@ async function handlePost(
     try {
         const item = await prisma.errorItem.findUnique({
             where: { id },
-            select: { ...errorItemAccessSelect(user.id), shortId: true, questionText: true, answerText: true, analysis: true, wrongAnswerText: true, mistakeAnalysis: true },
+            select: { ...errorItemAccessSelect(user.id), shortId: true, questionText: true, ocrText: true, answerText: true, analysis: true, wrongAnswerText: true, mistakeAnalysis: true },
         });
         if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
@@ -82,7 +83,17 @@ async function handlePost(
         }
 
         if (Object.keys(updated).length > 0) {
-            await prisma.errorItem.update({ where: { id }, data: updated });
+            const fingerprint = updated.questionText !== undefined
+                ? questionTextFingerprint(updated.questionText, item.ocrText) : null;
+            await prisma.errorItem.update({
+                where: { id },
+                data: {
+                    ...updated,
+                    ...(fingerprint
+                        ? { normalizedHash: fingerprint.normalizedHash, normalizedLength: fingerprint.normalizedLength }
+                        : updated.questionText !== undefined ? { normalizedHash: null, normalizedLength: null } : {}),
+                },
+            });
         }
 
         const issuesAfter = countLatexIssues(findLatexIssuesByField(

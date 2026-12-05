@@ -19,6 +19,7 @@ import { serializeWrite } from "@/lib/db-write-queue";
 import { countLatexIssues, findLatexIssuesByField, isAcceptableLatexFix, LATEX_FIELDS } from "@/lib/latex-check";
 import type { LatexField } from "@/lib/latex-check";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 import type { ErrorItemAccessFields } from "@/lib/notebook-access";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
@@ -328,6 +329,7 @@ export async function fixLatexForMcp(user: User, input: FixLatexMcpInput) {
             id: true,
             shortId: true,
             questionText: true,
+            ocrText: true,
             answerText: true,
             analysis: true,
             wrongAnswerText: true,
@@ -363,7 +365,17 @@ export async function fixLatexForMcp(user: User, input: FixLatexMcpInput) {
                 if (candidate && isAcceptableLatexFix(latexInput[field]!.text, candidate)) accepted[field] = candidate;
             }
             if (Object.keys(accepted).length > 0) {
-                await prisma.errorItem.update({ where: { id: item.id }, data: accepted });
+                const fingerprint = accepted.questionText !== undefined
+                    ? questionTextFingerprint(accepted.questionText, item.ocrText) : null;
+                await prisma.errorItem.update({
+                    where: { id: item.id },
+                    data: {
+                        ...accepted,
+                        ...(fingerprint
+                            ? { normalizedHash: fingerprint.normalizedHash, normalizedLength: fingerprint.normalizedLength }
+                            : accepted.questionText !== undefined ? { normalizedHash: null, normalizedLength: null } : {}),
+                    },
+                });
             }
             return accepted;
         },

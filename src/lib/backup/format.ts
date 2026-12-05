@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 30;
+export const BACKUP_VERSION = 31;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -125,6 +125,10 @@ export interface BackupErrorItem {
     originalImageUrl: string;
     ocrText: string | null;
     questionText: string | null;
+    /** 规范化题干哈希；version 31 起导出，旧版备份缺省时导入按题干文本重算 */
+    normalizedHash?: string | null;
+    /** 规范化题干长度；version 31 起导出，旧版备份缺省时导入按题干文本重算 */
+    normalizedLength?: number | null;
     answerText: string | null;
     analysis: string | null;
     /** AI 生成的解析配图（SVG）；第 22 版起导出，旧版备份缺省为无 */
