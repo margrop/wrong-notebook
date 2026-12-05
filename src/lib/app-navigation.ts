@@ -56,8 +56,8 @@ export const MOBILE_NAV_ITEMS: NavItem[] = getMobileNavItems();
 export { DEFAULT_MOBILE_NAV_FOURTH, isMobileNavFourth };
 export type { MobileNavFourth };
 
-/** 品牌配置：fork 项目可替换图标路径 */
-export const APP_BRAND = { iconSrc: "/icons/icon.png" } as const;
+/** 品牌配置：fork 使用自有图标，路径见 public/icons/icon-fork.svg */
+export const APP_BRAND = { iconSrc: "/icons/icon-fork.svg" } as const;
 
 /** 当前路径是否不显示导航 */
 export function isBarePath(pathname: string): boolean {

@@ -39,9 +39,12 @@ describe('deepMerge', () => {
 });
 
 describe('translations 覆盖合并', () => {
-    it('上游覆盖为空对象时，translations 与 en/zh 原对象深相等', () => {
-        expect(TRANSLATION_OVERRIDES).toEqual({});
-        expect(translations.en).toEqual(en);
-        expect(translations.zh).toEqual(zh);
+    it('fork 品牌文案生效，未覆盖的 key 保持上游原样', () => {
+        expect(TRANSLATION_OVERRIDES.zh?.pageTitle?.base).toBe('拾错本');
+        expect(TRANSLATION_OVERRIDES.en?.pageTitle?.base).toBe('Study Notes');
+        expect(translations.zh.pageTitle.base).toBe('拾错本');
+        expect(translations.en.pageTitle.base).toBe('Study Notes');
+        expect(translations.zh.nav).toEqual(zh.nav);
+        expect(translations.en.nav).toEqual(en.nav);
     });
 });

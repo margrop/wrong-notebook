@@ -107,8 +107,8 @@ describe("app-navigation", () => {
         expect(translations.zh.nav.practice).toBe("提升");
     });
 
-    it("APP_BRAND 默认图标路径", () => {
-        expect(APP_BRAND.iconSrc).toBe("/icons/icon.png");
+    it("APP_BRAND 使用 fork 品牌图标", () => {
+        expect(APP_BRAND.iconSrc).toBe("/icons/icon-fork.svg");
     });
 
     it("BARE_PATHS 与 isBarePath 行为一致", () => {
