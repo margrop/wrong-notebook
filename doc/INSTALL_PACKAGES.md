@@ -45,7 +45,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
 - 当前 Windows 安装包仍未签名，可能出现 SmartScreen 提示，选择「仍要运行」。项目已通过 SignPath Foundation 审核，正在用测试证书接入，取得生产证书后按 [Windows 签名配置](WINDOWS_SIGNING.md)启用；实际签名范围和职责见 [Code signing policy](CODE_SIGNING.md)，数据处理见[隐私说明](PRIVACY.md)。
-- macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
+- macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.sign.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
 - Linux 的 Prisma 引擎需要 OpenSSL 3（Ubuntu 22.04、Debian 12 及更新版本）。
 - `.deb` 安装包声明了 Electron 运行依赖（`libnss3`、`libgtk-3-0`、`libxss1`、`libgbm1`、`xdg-utils` 与 `libasound2 | libasound2t64`），安装时由包管理器补齐；AppImage 不自带这些库，需系统已安装。
 - Ubuntu 24.04 及更新版本默认通过 AppArmor 限制非特权用户命名空间，AppImage 启动可能报沙箱错误。优先安装 `.deb`；仍要用 AppImage 时，可临时执行 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`，或在 `/etc/sysctl.d/99-wrong-notebook.conf` 写入 `kernel.apparmor_restrict_unprivileged_userns=0` 后重启生效。
@@ -148,7 +148,7 @@ node scripts/package/build.mjs android                # 单机版和客户端版
 
 群晖 SPK 和威联通 QPKG 是 Docker 套件，不打包 Node.js 或 Prisma 引擎；构建时只生成 compose 项目（群晖）或容器控制脚本（威联通）、`INFO`/`qpkg.cfg` 和图标。发版时 Packages 工作流等同一标签的镜像推送到 ghcr.io 后，用 skopeo 按架构导出为 `docker save` 格式的归档（`--image`，gzip 压缩，镜像名须为 `ghcr.io/margrop/wrong-notebook:<版本>`），内置进套件并按 `--arch x86_64` / `arm64` 分别出包（每个约 120 MB）：群晖经 `docker-project` 的 `preload-image` 加载，威联通把归档放进 QDK 的架构目录，启动时 `docker load`。不传 `--image` 时生成安装时在线拉取镜像的 noarch 套件，用于本地调试。`qnap` 需要 QDK 2.5.3：`/usr/share/QDK/bin` 加入 PATH，`qbuild` 生成自解压 `.qpkg`。
 
-桌面版使用 Electron 45（内置 Node.js 24）和 electron-builder 26，服务端由 Electron 自带的 Node 运行。electron-builder 26 复制 `extraResources` 时总会跳过来源目录根层的 `node_modules`，因此 `packaging/desktop/package.json` 把 `server/node_modules` 单独列为一项；打包后 `build.mjs` 会检查 Prisma Client 等关键文件是否进入安装包。
+桌面版使用 Electron 45（内置 Node.js 24）和 electron-builder 27，服务端由 Electron 自带的 Node 运行。electron-builder 复制 `extraResources` 时总会跳过来源目录根层的 `node_modules`，因此 `packaging/desktop/package.json` 在 `fileOptions.extraResources` 中把 `server/node_modules` 单独列为一项；打包后 `build.mjs` 会检查 Prisma Client 等关键文件是否进入安装包。
 
 PDF 导入的浏览器端解析需要 pdfjs-dist 的 CMap 与标准字体数据（`public/pdfjs/`），`npm run build` 前会通过 `prebuild` 自动从 `pdfjs-dist` 包内复制到 `public/pdfjs/`（约 2.5MB），无需手动处理。
 

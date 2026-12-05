@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 import { MAX_LOG_BYTES, clampWindowSize, isIgnorableLoadFailure, rotateServerLog } from "../../../packaging/desktop/runtime-policy.js";
 
 const mainJs = readFileSync(join(process.cwd(), "packaging/desktop/main.js"), "utf8");
-const desktopPackage = JSON.parse(readFileSync(join(process.cwd(), "packaging/desktop/package.json"), "utf8")) as { build: { files: string[] } };
+const desktopPackage = JSON.parse(readFileSync(join(process.cwd(), "packaging/desktop/package.json"), "utf8")) as {
+    build: { fileOptions: { files: string[] } };
+};
 
 describe("桌面壳回环地址直连", () => {
     it("app 就绪前配置 proxy-bypass-list 覆盖 127.0.0.1 与 localhost", () => {
@@ -119,7 +121,7 @@ describe("桌面壳小屏窗口", () => {
 
 describe("桌面壳运行时图标", () => {
     it("icon.png 进入打包文件清单", () => {
-        expect(desktopPackage.build.files).toContain("icon.png");
+        expect(desktopPackage.build.fileOptions.files).toContain("icon.png");
         expect(mainJs).toContain("icon: path.join(__dirname, 'icon.png')");
     });
 });

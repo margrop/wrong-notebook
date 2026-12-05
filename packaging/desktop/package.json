@@ -27,30 +27,6 @@
       "buildResources": "."
     },
     "asar": false,
-    "files": [
-      "main.js",
-      "url-policy.js",
-      "runtime-policy.js",
-      "locale-text.js",
-      "package.json",
-      "icon.png"
-    ],
-    "extraResources": [
-      {
-        "from": "server",
-        "to": "server",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "server/node_modules",
-        "to": "server/node_modules",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
     "icon": "icon.png",
     "win": {
       "target": [
@@ -79,8 +55,10 @@
     },
     "mac": {
       "category": "public.app-category.education",
-      "identity": "-",
-      "hardenedRuntime": false,
+      "sign": {
+        "identity": "-",
+        "hardenedRuntime": false
+      },
       "target": [
         "dmg",
         "zip"
@@ -106,6 +84,32 @@
         "libasound2 | libasound2t64",
         "libgbm1",
         "xdg-utils"
+      ]
+    },
+    "fileOptions": {
+      "files": [
+        "main.js",
+        "url-policy.js",
+        "runtime-policy.js",
+        "locale-text.js",
+        "package.json",
+        "icon.png"
+      ],
+      "extraResources": [
+        {
+          "from": "server",
+          "to": "server",
+          "filter": [
+            "**/*"
+          ]
+        },
+        {
+          "from": "server/node_modules",
+          "to": "server/node_modules",
+          "filter": [
+            "**/*"
+          ]
+        }
       ]
     }
   }
