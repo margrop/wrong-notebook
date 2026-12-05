@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { apiClient } from "@/lib/api-client";
+import { navigateAfterViewAsChange } from "@/lib/admin-view-as";
 import { frontendLogger } from "@/lib/frontend-logger";
 
 export interface ViewAsTarget {
@@ -17,6 +18,8 @@ interface AdminViewAsContextValue {
     viewingAs: ViewAsTarget | null;
     /** 切换身份成功后立即写入会话级状态（Context + sessionStorage），触发顶部横幅常驻 */
     setViewingAs: (target: ViewAsTarget | null) => void;
+    /** 调用后端 view-as 接口切换到目标账号并同步会话级状态 */
+    switchViewingAs: (userId: string, fallback?: ViewAsTarget) => Promise<ViewAsTarget>;
     /** 点击「退出查看」时调用，清除服务端 cookie 与会话级状态 */
     exitViewingAs: () => Promise<void>;
     exiting: boolean;
@@ -27,6 +30,7 @@ const STORAGE_KEY = "admin-view-as-target";
 const AdminViewAsContext = createContext<AdminViewAsContextValue>({
     viewingAs: null,
     setViewingAs: () => undefined,
+    switchViewingAs: async (_userId, fallback) => fallback ?? { id: _userId, name: null, email: "" },
     exitViewingAs: async () => undefined,
     exiting: false,
 });
@@ -117,12 +121,22 @@ export function AdminViewAsProvider({ children }: { children: ReactNode }) {
             .catch((error) => frontendLogger.warn("[AdminViewAs]", "Failed to sync view-as state", { error }));
     }, [isAdmin, session?.user?.id, status]);
 
+    const switchViewingAs = useCallback(async (userId: string, fallback?: ViewAsTarget): Promise<ViewAsTarget> => {
+        const response = await apiClient.post<{ target?: ViewAsTarget }>("/api/admin/view-as", { userId });
+        const resolved = response.target ?? fallback;
+        if (!resolved) {
+            throw new Error("Missing view-as target");
+        }
+        setViewingAs(resolved);
+        return resolved;
+    }, [setViewingAs]);
+
     const exitViewingAs = useCallback(async () => {
         setExiting(true);
         try {
             await apiClient.delete("/api/admin/view-as");
             setViewingAs(null);
-            window.location.reload();
+            navigateAfterViewAsChange();
         } catch (error) {
             frontendLogger.error("[AdminViewAs]", "Failed to exit view-as mode", { error });
             setExiting(false);
@@ -130,7 +144,7 @@ export function AdminViewAsProvider({ children }: { children: ReactNode }) {
     }, [setViewingAs]);
 
     return (
-        <AdminViewAsContext.Provider value={{ viewingAs, setViewingAs, exitViewingAs, exiting }}>
+        <AdminViewAsContext.Provider value={{ viewingAs, setViewingAs, switchViewingAs, exitViewingAs, exiting }}>
             {children}
         </AdminViewAsContext.Provider>
     );
