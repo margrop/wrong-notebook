@@ -3,6 +3,7 @@
  * GeoGebra 命令与图片地址都有长度上限。
  */
 import { describe, expect, it } from 'vitest';
+import { MAX_FIGURE_IMAGE_LENGTH } from '@/lib/figure-image';
 import { importSchema } from '@/lib/question/question-save';
 import { MAX_GEOGEBRA_COMMANDS_LENGTH } from '@/lib/question/input-limits';
 
@@ -54,5 +55,15 @@ describe('importSchema GeoGebra 命令长度', () => {
     it('null 与缺省均表示无演示', () => {
         expect(parse({ geogebraCommands: null }).success).toBe(true);
         expect(parse({}).success).toBe(true);
+    });
+});
+
+describe('importSchema 裁剪原配图长度', () => {
+    it('接受 2MB 以上且在上限内的 PNG 原配图，超限时拒绝', () => {
+        const prefix = 'data:image/png;base64,';
+        const over2M = prefix + 'A'.repeat(2_500_000);
+        expect(parse({ figureImage: over2M }).success).toBe(true);
+        const oversized = prefix + 'A'.repeat(MAX_FIGURE_IMAGE_LENGTH);
+        expect(parse({ figureImage: oversized }).success).toBe(false);
     });
 });

@@ -173,7 +173,7 @@ export default function ImportTaskPage() {
                             endpoint={`/api/import-tasks/${id}/figure`}
                             target={`import-task:${id}:figure`}
                             reload={reloadFigure}
-                            hasFigure={Boolean(draft.hasFigure || draft.figureSvg)}
+                            hasFigure={Boolean(draft.hasFigure || draft.figureSvg || draft.figureImage)}
                             onChange={(figure) => update(figure)}
                         />
                     )}

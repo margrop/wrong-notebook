@@ -100,6 +100,19 @@ describe('保存失败的安全响应与界面提示', () => {
         expect(message).not.toContain('secret-input');
     });
 
+    it('配图、来源、题型、小问和数值范围校验失败时也给出明确字段提示', () => {
+        const error = new ApiError(400, '', { message: 'QUESTION_SAVE_INVALID_INPUT', details: [
+            { path: ['figureImage'], code: 'too_big', origin: 'string', maximum: 10485760 },
+            { path: ['source'], code: 'too_big', origin: 'string', maximum: 200 },
+            { path: ['difficultyStars'], code: 'too_big', origin: 'number', maximum: 5 },
+        ] });
+        const message = getQuestionSaveErrorMessage(error, translations.zh);
+        expect(message).toContain('题目配图最多允许 10485760 个字符');
+        expect(message).toContain('错题来源最多允许 200 个字符');
+        expect(message).toContain('难度填写有误');
+        expect(message).not.toContain('5 个字符');
+    });
+
     it.each([
         [401, 'QUESTION_SAVE_UNAUTHORIZED'], [403, 'QUESTION_SAVE_FORBIDDEN'],
         [408, 'QUESTION_SAVE_TIMEOUT'], [413, 'QUESTION_SAVE_TOO_LARGE'],

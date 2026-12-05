@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MAX_PREPARED_FIGURE_IMAGE_LENGTH } from "../figure-image";
 import { createLogger } from "../logger";
 import { figureBoxToRegion } from "./figure-box";
 import type { FigureBox } from "./figure-box";
@@ -38,13 +39,62 @@ export interface PreparedFigureImage {
 /** 配图图片长边的范围：过小时放大便于模型看清细节，过大时缩小控制坐标范围 */
 const MIN_LONG_SIDE = 800;
 const MAX_LONG_SIDE = 1600;
+const DATA_URI_PREFIX_LENGTH = "data:image/png;base64,".length;
+const RETRY_LONG_SIDES = [1200, 1000, 800, 600, 400];
+
+function pngDataUriLength(buffer: Buffer): number {
+    return DATA_URI_PREFIX_LENGTH + Math.ceil(buffer.length / 3) * 4;
+}
+
+/** 编码为白底 PNG；超出上限时先启用调色板压缩，仍超出则逐级缩边直到满足上限。 */
+async function encodeBoundedFigurePng(
+    sharp: Sharp,
+    input: Buffer,
+    region: { left: number; top: number; width: number; height: number },
+    targetWidth: number,
+    targetHeight: number,
+    maxDataUriLength: number,
+) {
+    const render = (width: number, height: number, pngOptions?: { compressionLevel: number; palette: boolean }) =>
+        sharp(input)
+            .extract(region)
+            .resize(width, height, { fit: "fill" })
+            .flatten({ background: "#ffffff" })
+            .png(pngOptions)
+            .toBuffer({ resolveWithObject: true });
+
+    let encoded = await render(targetWidth, targetHeight);
+    if (pngDataUriLength(encoded.data) <= maxDataUriLength) return encoded;
+
+    // 拍照原图带纸张纹理与噪点，先在原尺寸下改用调色板 PNG 压缩，体积通常可降为 1/3～1/2
+    encoded = await render(targetWidth, targetHeight, { compressionLevel: 9, palette: true });
+    if (pngDataUriLength(encoded.data) <= maxDataUriLength) return encoded;
+
+    const currentLongSide = Math.max(targetWidth, targetHeight);
+    for (const side of RETRY_LONG_SIDES) {
+        if (side >= currentLongSide) continue;
+        const ratio = side / currentLongSide;
+        encoded = await render(
+            Math.max(1, Math.round(targetWidth * ratio)),
+            Math.max(1, Math.round(targetHeight * ratio)),
+            { compressionLevel: 9, palette: true },
+        );
+        if (pngDataUriLength(encoded.data) <= maxDataUriLength) return encoded;
+    }
+    return encoded;
+}
 
 /**
  * 准备重绘用的配图图片：有配图位置时裁剪出该区域（四周留白），长边缩放到 800~1600 像素，
- * 输出白底 PNG 并返回尺寸，供提示词要求 SVG 坐标与图片像素一一对应。
+ * 输出白底 PNG 并返回尺寸，供提示词要求 SVG 坐标与图片像素一一对应；若 PNG 过大则自动压缩/降分辨率。
  * sharp 不可用或图片无法解码时原样返回整张图。
  */
-export async function prepareFigureImage(base64: string, mimeType: string, box: FigureBox | null): Promise<PreparedFigureImage> {
+export async function prepareFigureImage(
+    base64: string,
+    mimeType: string,
+    box: FigureBox | null,
+    maxDataUriLength: number = MAX_PREPARED_FIGURE_IMAGE_LENGTH,
+): Promise<PreparedFigureImage> {
     const original: PreparedFigureImage = { base64, mimeType, width: null, height: null, cropped: false };
     const sharp = await loadSharp();
     if (!sharp) return original;
@@ -57,12 +107,9 @@ export async function prepareFigureImage(base64: string, mimeType: string, box: 
         const region = box ? figureBoxToRegion(box, width, height) : { left: 0, top: 0, width, height };
         const longSide = Math.max(region.width, region.height);
         const scale = Math.min(Math.max(longSide, MIN_LONG_SIDE), MAX_LONG_SIDE) / longSide;
-        const { data, info } = await sharp(input)
-            .extract(region)
-            .resize(Math.max(1, Math.round(region.width * scale)), Math.max(1, Math.round(region.height * scale)), { fit: "fill" })
-            .flatten({ background: "#ffffff" })
-            .png()
-            .toBuffer({ resolveWithObject: true });
+        const targetWidth = Math.max(1, Math.round(region.width * scale));
+        const targetHeight = Math.max(1, Math.round(region.height * scale));
+        const { data, info } = await encodeBoundedFigurePng(sharp, input, region, targetWidth, targetHeight, maxDataUriLength);
         return { base64: data.toString("base64"), mimeType: "image/png", width: info.width, height: info.height, cropped: !!box };
     } catch (error) {
         logger.warn({ error }, "Failed to prepare figure image, sending the original image");

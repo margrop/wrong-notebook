@@ -539,4 +539,31 @@ describe('识别导入任务', () => {
         expect(await database.aiUsage.count({ where: { userId: 'user-1', kind: 'analyze' } })).toBe(1);
         expect(await database.aiUsage.count({ where: { userId: 'user-1', kind: 'reanswer' } })).toBe(0);
     });
+
+    it('待校对结果带有超过 2MB 的裁剪原配图 PNG 时仍可正常确认保存', async () => {
+        const figureImage = `data:image/png;base64,${'A'.repeat(2_500_000)}`;
+        mocks.analyzeImage.mockResolvedValueOnce({
+            questionText: '利用勾尺三等分角证明',
+            answerText: '见解析',
+            analysis: '由垂直平分线性质可得',
+            knowledgePoints: ['全等三角形'],
+            subject: '数学',
+            mistakeStatus: 'unknown',
+            wrongAnswerText: '',
+            mistakeAnalysis: '',
+            requiresImage: true,
+            hasFigure: true,
+            figureSvg: null,
+            figureImage,
+        });
+        const { task } = await create();
+        await waitForImportTaskForTest(task.id);
+
+        const saved = await confirm(task.id, { figureImage });
+        expect(saved.status).toBe(201);
+        const body = await saved.json();
+        const item = await database.errorItem.findUniqueOrThrow({ where: { id: body.id } });
+        expect(item.hasFigure).toBe(true);
+        expect(item.figureImage).toBe(figureImage);
+    });
 });

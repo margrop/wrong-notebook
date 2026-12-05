@@ -36,6 +36,22 @@ describe('prepareFigureImage', () => {
         const image = await prepareFigureImage('bm90IGFuIGltYWdl', 'image/jpeg', { x1: 0, y1: 0, x2: 500, y2: 500 });
         expect(image).toEqual({ base64: 'bm90IGFuIGltYWdl', mimeType: 'image/jpeg', width: null, height: null, cropped: false });
     });
+
+    it('PNG 体积超过上限时自动压缩并逐级缩边直到满足上限', async () => {
+        // 构造含随机噪点的 1200×900 图像：未压缩 PNG 较大，压缩与缩边后可控制到上限内
+        const raw = Buffer.alloc(1200 * 900 * 3);
+        for (let i = 0; i < raw.length; i++) raw[i] = (i * 37) % 256;
+        const noisy = (await sharp(raw, { raw: { width: 1200, height: 900, channels: 3 } }).jpeg({ quality: 85 }).toBuffer()).toString('base64');
+
+        const limit = 250_000;
+        const image = await prepareFigureImage(noisy, 'image/jpeg', { x1: 50, y1: 50, x2: 950, y2: 950 }, limit);
+
+        expect(image.cropped).toBe(true);
+        expect(image.mimeType).toBe('image/png');
+        expect(`data:image/png;base64,${image.base64}`.length).toBeLessThanOrEqual(limit);
+        const meta = await sharp(Buffer.from(image.base64, 'base64')).metadata();
+        expect([meta.width, meta.height]).toEqual([image.width, image.height]);
+    });
 });
 
 describe('renderFigureComparison', () => {
