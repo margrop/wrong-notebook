@@ -214,6 +214,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         // window.open(url, '_blank') 默认被 WebView 静默丢弃；开启多窗口后由 ChromeClient 接管外链
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
@@ -809,6 +810,9 @@ public class MainActivity extends Activity {
         public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
             if (resultMsg == null) return false;
             WebView popup = new WebView(MainActivity.this);
+            WebSettings popupSettings = popup.getSettings();
+            popupSettings.setAllowFileAccess(false);
+            popupSettings.setAllowContentAccess(false);
             popup.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView popupView, WebResourceRequest request) {

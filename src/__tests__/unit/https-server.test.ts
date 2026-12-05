@@ -51,6 +51,7 @@ beforeEach(() => {
         '-keyout', path.join(certDir, 'key.pem'),
         '-out', path.join(certDir, 'cert.pem'),
         '-days', '1', '-subj', '/CN=localhost',
+        '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',
     ], { encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(0);
     receivedHeaders = [];
@@ -98,7 +99,7 @@ function requestHttps(port: number, request: { path: string; method?: string; bo
         port,
         path: request.path,
         method: request.method ?? 'GET',
-        rejectUnauthorized: false,
+        ca: fs.readFileSync(path.join(certDir, 'cert.pem')),
         headers: request.body ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(request.body) } : {},
     }, (res) => {
         let body = '';
