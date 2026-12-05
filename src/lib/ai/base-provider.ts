@@ -15,6 +15,7 @@ import { extractJsonObject } from './json';
 import { extractTag, parseQuestionResponse, splitKnowledgePoints } from './response-parser';
 import { prefetchSubjectTags } from './tag-service';
 import { createLogger } from '../logger';
+import { sanitizeFigureImage } from '../figure-image';
 import { sanitizeFigureSvg } from '../figure-svg';
 import { findSvgXmlError, repairSvgEntities } from './figure-validate';
 import { parseFigureBox } from './figure-box';
@@ -386,6 +387,11 @@ export abstract class BaseAIProvider implements AIService {
         }
     }
 
+    /** 裁剪得到的原配图在入库前校验格式与上限，避免异常大图阻塞后续保存 */
+    private toCroppedFigureImage(image: PreparedFigureImage): string | null {
+        return image.cropped ? sanitizeFigureImage(`data:image/png;base64,${image.base64}`) : null;
+    }
+
     /**
      * 识别完成后单独重绘配图：识别只给出配图位置，这里裁剪出配图区域后专门画 SVG。
      * 重绘失败或剩余时间不足时不影响识别结果，配图留空（识别回复中若仍带 SVG，校验后沿用），用户可在校对页重新生成。
@@ -398,7 +404,7 @@ export abstract class BaseAIProvider implements AIService {
             return {
                 ...parsed,
                 figureSvg: parsed.figureSvg ? await this.ensureValidFigureSvg(parsed.figureSvg, deadlineAt) : null,
-                figureImage: image.cropped ? `data:image/png;base64,${image.base64}` : null,
+                figureImage: this.toCroppedFigureImage(image),
             };
         };
         if (deadlineAt !== undefined && deadlineAt - Date.now() < MIN_FIGURE_REDRAW_MS) {
@@ -451,7 +457,7 @@ export abstract class BaseAIProvider implements AIService {
     /** 重绘配图：准备图片（按位置裁剪、统一尺寸）→ 画 SVG → 校验 XML */
     private async drawFigure(imageBase64: string, mimeType: string, questionText: string | null | undefined, options: FigureOptions): Promise<FigureResult> {
         const image = await prepareFigureImage(imageBase64, mimeType, options.box ?? null);
-        const figureImage = image.cropped ? `data:image/png;base64,${image.base64}` : null;
+        const figureImage = this.toCroppedFigureImage(image);
         const canvas = image.width && image.height ? { width: image.width, height: image.height, cropped: image.cropped } : null;
         const prompt = generateFigureRequest(questionText, canvas);
         logger.info({ provider: this.providerName, imageSize: image.base64.length, canvas }, 'Figure SVG Request');

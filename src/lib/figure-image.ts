@@ -3,8 +3,11 @@
  * 化学结构式等复杂图形用原图显示比 AI 重绘更准确，保存为独立字段便于切换。
  */
 
-/** 单个原配图的最大长度（字符）；1600 像素 PNG 通常远低于此值 */
-export const MAX_FIGURE_IMAGE_LENGTH = 2_000_000;
+/** 单个原配图的最大长度（字符）；兼容未压缩的 1600 像素摄像头裁剪 PNG */
+export const MAX_FIGURE_IMAGE_LENGTH = 10 * 1024 * 1024;
+
+/** 识别阶段生成裁剪原配图时的目标上限（字符），控制在常见导出限制以内 */
+export const MAX_PREPARED_FIGURE_IMAGE_LENGTH = 2_000_000;
 
 /** 用户上传配图允许更小的压缩体积，但 base64 后可能略超原配图上限 */
 export const MAX_UPLOADED_FIGURE_LENGTH = 3_000_000;

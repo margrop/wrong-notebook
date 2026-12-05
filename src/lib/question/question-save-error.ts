@@ -17,8 +17,15 @@ function validationMessages(details: unknown, t: Translations): string[] {
     const fields: Record<string, string> = {
         questionText: t.editor.question, answerText: t.editor.answer, analysis: t.editor.analysis,
         wrongAnswerText: t.editor.wrongAnswerText, mistakeAnalysis: t.editor.mistakeAnalysis,
-        knowledgePoints: t.editor.tags, subjectId: t.editor.selectNotebook,
-        gradeSemester: t.editor.gradeSemester, paperLevel: t.editor.paperLevel,
+        mistakeStatus: t.editor.mistakeStatus,
+        knowledgePoints: t.editor.tags, subjectId: t.editor.selectNotebook, subjectName: t.editor.selectNotebook,
+        gradeSemester: t.editor.gradeSemester, recognizedGradeSemester: t.editor.gradeSemester,
+        paperLevel: t.editor.paperLevel, difficultyStars: t.difficulty.label,
+        originalImageUrl: t.printPreview.showOriginalImage,
+        hasFigure: t.figure.alt, figureSvg: t.figure.alt, figureImage: t.figure.alt,
+        figureSource: t.figure.source, figureScale: t.figure.scale, figureAlign: t.figure.align,
+        geogebraCommands: t.geogebra.title, questionType: t.questionType.label,
+        source: t.editor.source, subQuestions: t.detail.subQuestions.title,
     };
     return details.slice(0, 3).flatMap((value: unknown) => {
         const issue = asRecord(value);
@@ -28,7 +35,8 @@ function validationMessages(details: unknown, t: Translations): string[] {
         const maximum = issue?.maximum;
         let template = t.questionSave.invalidField;
         if (issue?.code === 'too_big' && typeof maximum === 'number' && Number.isSafeInteger(maximum) && maximum >= 0) {
-            template = issue.origin === 'array' ? t.questionSave.tooMany : t.questionSave.tooLong;
+            if (issue.origin === 'array') template = t.questionSave.tooMany;
+            else if (issue.origin === 'string') template = t.questionSave.tooLong;
         }
         return [template.replace('{field}', field).replace('{maximum}', String(maximum))];
     });
