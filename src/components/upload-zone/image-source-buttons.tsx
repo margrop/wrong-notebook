@@ -19,8 +19,9 @@ export function ImageSourceButtons({ openSource, isAnalyzing }: ImageSourceButto
         { key: "file" as const, icon: FolderOpen, label: t.upload.file, desc: t.upload.fileDesc },
     ];
 
+    // 按 any-pointer 判断：平板连接外接键盘/触控板后主指针变 fine，但设备仍有触控与相机
     return (
-        <div className="hidden grid-cols-3 gap-2 pointer-coarse:grid" data-testid="image-sources">
+        <div className="hidden grid-cols-3 gap-2 [@media(any-pointer:coarse)]:grid" data-testid="image-sources">
             {sources.map((source) => (
                 <Button
                     key={source.key}

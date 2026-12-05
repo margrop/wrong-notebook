@@ -193,3 +193,31 @@ test('平板弹窗关闭按钮热区不小于 36×36px', async ({ page, scenario
         await expect(dialog).toBeHidden({ timeout: 5000 });
     }
 });
+
+test.describe('平板触屏上传入口', () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test('触屏保留拍照入口且拖拽区收紧，横屏裁剪弹窗放宽', async ({ page, scenario }) => {
+        test.setTimeout(90000);
+        await scenario.login(page);
+        await page.setViewportSize({ width: 768, height: 1024 });
+        await page.goto('/');
+        expect(await page.evaluate(() => matchMedia('(any-pointer: coarse)').matches)).toBe(true);
+        await expect(page.getByTestId('image-sources')).toBeVisible();
+        const dragBox = await page.getByTestId('drag-drop-area').boundingBox();
+        expect(dragBox).not.toBeNull();
+        expect(dragBox!.height).toBeLessThanOrEqual(220);
+
+        await page.setViewportSize({ width: 1180, height: 820 });
+        await page.goto('/');
+        const fileInput = page.locator('[data-testid="file-input"]');
+        await expect(fileInput).toHaveCount(1);
+        await fileInput.setInputFiles(PAGE_PHOTO);
+        await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
+        await page.waitForTimeout(300);
+        const dialogBox = await page.getByRole('dialog').boundingBox();
+        expect(dialogBox).not.toBeNull();
+        expect(dialogBox!.width).toBeGreaterThanOrEqual(900);
+        expect(dialogBox!.width).toBeLessThanOrEqual(1180 - 32);
+    });
+});

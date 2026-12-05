@@ -31,6 +31,11 @@ export function rotatedFrameSize(width: number, height: number, rotation: ImageR
     return { width: swapped ? height : width, height: swapped ? width : height };
 }
 
+/** 手写笔优先：本段擦除已出现 pen 输入时，忽略手掌 touch 触发的笔画 */
+export function shouldIgnoreEraseTouch(pointerType: string, penPreferred: boolean): boolean {
+    return penPreferred && pointerType === 'touch';
+}
+
 /** 裁剪几何：区域在旋转后画面中的像素矩形、对应的原图像素矩形，以及输出尺寸 */
 export interface RotatedCropGeometry {
     rotation: ImageRotation;
