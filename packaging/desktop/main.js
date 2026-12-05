@@ -7,13 +7,13 @@
  *   - 全新安装还没有管理员时，直接打开一次性初始化链接设置管理员账号
  *   - 外部链接用系统浏览器打开；退出时结束服务进程
  */
-const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, session, screen } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
-const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure } = require('./runtime-policy');
+const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure, rotateServerLog, clampWindowSize } = require('./runtime-policy');
 
 // 系统全局代理或代理软件残留配置会劫持回环地址，导致内置服务窗口白屏或 502；固定直连本机
 app.commandLine.appendSwitch('proxy-bypass-list', '127.0.0.1;localhost;<local>');
@@ -27,6 +27,8 @@ const serverRoot = app.isPackaged
 
 let win = null;
 let server = null;
+let serverLog = null;
+let serverLogClosed = false;
 let baseUrl = '';
 let dataDir = '';
 let quitting = false;
@@ -35,6 +37,13 @@ let serverError = null;
 /** 退出流程正在等待服务进程结束；再次 before-quit 时只阻止退出，不重复启动等待 */
 let shutdownPromise = null;
 let exitConfirmed = false;
+
+/** 退出前关闭日志写入流；多次 before-quit 只关闭一次 */
+function closeServerLog() {
+    if (!serverLog || serverLogClosed) return;
+    serverLogClosed = true;
+    serverLog.end();
+}
 
 function findFreePort(port, attempts = 50) {
     return new Promise((resolve, reject) => {
@@ -69,7 +78,10 @@ async function startServer() {
     const logDir = path.join(dataDir, 'logs');
     fs.mkdirSync(logDir, { recursive: true });
     const logFile = path.join(logDir, 'server.log');
-    const log = fs.createWriteStream(logFile, { flags: 'a' });
+    // 超过 5MB 先轮转为 server.log.1，再重新追加
+    rotateServerLog(logFile);
+    serverLog = fs.createWriteStream(logFile, { flags: 'a' });
+    const log = serverLog;
     log.write(`\n===== ${new Date().toISOString()} v${app.getVersion()} =====\n`);
 
     const port = await findFreePort(PREFERRED_PORT);
@@ -271,9 +283,12 @@ function configureSession() {
 }
 
 function createWindow() {
+    // 小屏笔记本（1366×768）按工作区钳制初始尺寸，避免窗口被任务栏遮挡
+    const workArea = screen.getPrimaryDisplay().workAreaSize;
+    const initialSize = clampWindowSize(1280, 860, workArea);
     win = new BrowserWindow({
-        width: 1280,
-        height: 860,
+        width: initialSize.width,
+        height: initialSize.height,
         minWidth: 360,
         minHeight: 560,
         title: '小马错题本',
@@ -329,12 +344,16 @@ if (!app.requestSingleInstanceLock()) {
     });
     app.on('before-quit', (event) => {
         quitting = true;
-        // 服务已退出或已经确认过退出：放行
-        if (exitConfirmed || !server || server.exitCode !== null) return;
+        // 服务已退出或已经确认过退出：关闭日志流后放行
+        if (exitConfirmed || !server || server.exitCode !== null) {
+            closeServerLog();
+            return;
+        }
         event.preventDefault();
         if (shutdownPromise) return;
         shutdownPromise = shutdownServer().then(() => {
             exitConfirmed = true;
+            closeServerLog();
             app.quit();
         });
     });
