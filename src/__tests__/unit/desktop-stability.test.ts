@@ -3,7 +3,7 @@
  * 桌面壳稳定性：回环地址绕过系统代理、渲染进程崩溃/加载失败可重载，
  * 以及 second-instance 早于 app.whenReady 时不创建窗口。
  */
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -85,12 +85,12 @@ describe("桌面壳日志轮转", () => {
             const logFile = join(directory, "server.log");
             writeFileSync(logFile, "x".repeat(MAX_LOG_BYTES));
             expect(rotateServerLog(logFile)).toBe(true);
-            expect(existsSync(logFile)).toBe(false);
-            expect(existsSync(`${logFile}.1`)).toBe(true);
+            expect(readdirSync(directory)).toEqual(["server.log.1"]);
 
-            writeFileSync(logFile, "small");
-            expect(rotateServerLog(logFile)).toBe(false);
-            expect(readFileSync(logFile, "utf8")).toBe("small");
+            const smallLogFile = join(directory, "small.log");
+            writeFileSync(smallLogFile, "small");
+            expect(rotateServerLog(smallLogFile)).toBe(false);
+            expect(readFileSync(smallLogFile, "utf8")).toBe("small");
         } finally {
             rmSync(directory, { recursive: true, force: true });
         }
