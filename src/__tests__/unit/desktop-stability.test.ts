@@ -3,12 +3,14 @@
  * 桌面壳稳定性：回环地址绕过系统代理、渲染进程崩溃/加载失败可重载，
  * 以及 second-instance 早于 app.whenReady 时不创建窗口。
  */
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isIgnorableLoadFailure } from "../../../packaging/desktop/runtime-policy.js";
+import { MAX_LOG_BYTES, clampWindowSize, isIgnorableLoadFailure, rotateServerLog } from "../../../packaging/desktop/runtime-policy.js";
 
 const mainJs = readFileSync(join(process.cwd(), "packaging/desktop/main.js"), "utf8");
+const desktopPackage = JSON.parse(readFileSync(join(process.cwd(), "packaging/desktop/package.json"), "utf8")) as { build: { files: string[] } };
 
 describe("桌面壳回环地址直连", () => {
     it("app 就绪前配置 proxy-bypass-list 覆盖 127.0.0.1 与 localhost", () => {
@@ -72,5 +74,52 @@ describe("桌面壳 second-instance 冷启动守卫", () => {
     it("app 未就绪时直接返回，不创建窗口", () => {
         expect(mainJs).toContain("if (!app.isReady()) return;");
         expect(mainJs.indexOf("if (!app.isReady()) return;")).toBeLessThan(mainJs.indexOf("if (!win) createWindow();"));
+    });
+});
+
+
+describe("桌面壳日志轮转", () => {
+    it("超过阈值改名为 server.log.1，未超过继续追加", () => {
+        const directory = mkdtempSync(join(tmpdir(), "wn-desktop-log-"));
+        try {
+            const logFile = join(directory, "server.log");
+            writeFileSync(logFile, "x".repeat(MAX_LOG_BYTES));
+            expect(rotateServerLog(logFile)).toBe(true);
+            expect(existsSync(logFile)).toBe(false);
+            expect(existsSync(`${logFile}.1`)).toBe(true);
+
+            writeFileSync(logFile, "small");
+            expect(rotateServerLog(logFile)).toBe(false);
+            expect(readFileSync(logFile, "utf8")).toBe("small");
+        } finally {
+            rmSync(directory, { recursive: true, force: true });
+        }
+    });
+
+    it("启动服务前轮转，退出时关闭写入流", () => {
+        expect(mainJs.indexOf("rotateServerLog(logFile)")).toBeLessThan(mainJs.indexOf("createWriteStream(logFile"));
+        expect(mainJs).toContain("closeServerLog()");
+        expect(mainJs).toContain("serverLogClosed = true");
+    });
+});
+
+describe("桌面壳小屏窗口", () => {
+    it("按工作区尺寸钳制，1366×768 不被任务栏遮挡", () => {
+        expect(clampWindowSize(1280, 860, { width: 1366, height: 728 })).toEqual({ width: 1280, height: 728 });
+        expect(clampWindowSize(1280, 860, { width: 1024, height: 600 })).toEqual({ width: 1024, height: 600 });
+    });
+
+    it("创建窗口时读取主显示器工作区并应用钳制结果", () => {
+        expect(mainJs).toContain("screen.getPrimaryDisplay().workAreaSize");
+        expect(mainJs).toContain("clampWindowSize(1280, 860, workArea)");
+        expect(mainJs).toContain("width: initialSize.width");
+        expect(mainJs).toContain("height: initialSize.height");
+    });
+});
+
+describe("桌面壳运行时图标", () => {
+    it("icon.png 进入打包文件清单", () => {
+        expect(desktopPackage.build.files).toContain("icon.png");
+        expect(mainJs).toContain("icon: path.join(__dirname, 'icon.png')");
     });
 });

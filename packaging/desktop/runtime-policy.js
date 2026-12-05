@@ -1,8 +1,12 @@
 /**
- * 桌面壳运行时隔离策略：内置服务端环境变量清理与渲染进程权限白名单。
- * 纯函数，便于单元测试；main.js 复用同一套判定。
+ * 桌面壳运行时隔离策略：内置服务端环境变量清理、渲染进程权限白名单、
+ * 日志轮转与窗口尺寸钳制。纯函数，便于单元测试；main.js 复用同一套判定。
  */
+const fs = require('node:fs');
 const { isSameOrigin } = require('./url-policy');
+
+/** server.log 超过 5MB 时轮转为 server.log.1，避免长期运行无限增长 */
+const MAX_LOG_BYTES = 5 * 1024 * 1024;
 
 /** 宿主机全局设置后可能干扰内置服务端启动或污染会话密钥的变量 */
 const SERVER_ENV_DENYLIST = [
@@ -38,10 +42,41 @@ function isIgnorableLoadFailure(errorCode) {
     return errorCode === -3;
 }
 
+/** 日志超过阈值时改名为 server.log.1，并覆盖上一次轮转副本；返回是否发生轮转 */
+function rotateServerLog(logFile, maxBytes = MAX_LOG_BYTES) {
+    let size = 0;
+    try {
+        size = fs.statSync(logFile).size;
+    } catch {
+        return false;
+    }
+    if (size < maxBytes) return false;
+    const rotated = `${logFile}.1`;
+    try {
+        fs.rmSync(rotated, { force: true });
+        fs.renameSync(logFile, rotated);
+        return true;
+    } catch {
+        // 文件被占用等异常：继续追加，下一次启动再尝试
+        return false;
+    }
+}
+
+/** 按主显示器工作区钳制窗口初始尺寸，避免 1366×768 等小屏溢出任务栏 */
+function clampWindowSize(width, height, workArea) {
+    return {
+        width: Math.min(width, workArea.width),
+        height: Math.min(height, workArea.height),
+    };
+}
+
 module.exports = {
     SERVER_ENV_DENYLIST,
     ALLOWED_PERMISSIONS,
+    MAX_LOG_BYTES,
     cleanServerEnv,
     isAllowedPermission,
     isIgnorableLoadFailure,
+    rotateServerLog,
+    clampWindowSize,
 };

@@ -26,7 +26,8 @@
     "asar": false,
     "files": [
       "main.js",
-      "package.json"
+      "package.json",
+      "icon.png"
     ],
     "extraResources": [
       {
