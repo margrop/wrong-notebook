@@ -14,7 +14,10 @@
   "type": "commonjs",
   "devDependencies": {
     "electron": "45.0.0",
-    "electron-builder": "26.18.0"
+    "electron-builder": "27.0.0-alpha.16"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
   },
   "build": {
     "appId": "io.github.margrop.wrongnotebook",
