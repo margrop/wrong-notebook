@@ -44,4 +44,4 @@ This Wiki covers [margrop/wrong-notebook](https://github.com/margrop/wrong-noteb
 
 ## Project links
 
-[Source code](https://github.com/margrop/wrong-notebook) · [Releases](https://github.com/margrop/wrong-notebook/releases) · [Issues](https://github.com/margrop/wrong-notebook/issues) · [Project page](https://wrong-notebook.margrop.net/en/) · [Support the project](https://github.com/margrop/wrong-notebook/blob/main/README.en.md#-support-the-project)
+[Source code](https://github.com/margrop/wrong-notebook) · [Releases](https://github.com/margrop/wrong-notebook/releases) · [Issues](https://github.com/margrop/wrong-notebook/issues) · [Project page](https://www.ponynote.com/en/) ([mirror](https://wrong-notebook.margrop.net/en/)) · [Support the project](https://github.com/margrop/wrong-notebook/blob/main/README.en.md#-support-the-project)

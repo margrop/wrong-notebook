@@ -44,4 +44,4 @@
 
 ## 项目入口
 
-[源码](https://github.com/margrop/wrong-notebook) · [版本发布](https://github.com/margrop/wrong-notebook/releases) · [问题反馈](https://github.com/margrop/wrong-notebook/issues) · [项目介绍](https://wrong-notebook.margrop.net/) · [支持项目](https://github.com/margrop/wrong-notebook#-支持项目)
+[源码](https://github.com/margrop/wrong-notebook) · [版本发布](https://github.com/margrop/wrong-notebook/releases) · [问题反馈](https://github.com/margrop/wrong-notebook/issues) · [项目介绍](https://www.ponynote.com/)（[备用](https://wrong-notebook.margrop.net/)） · [支持项目](https://github.com/margrop/wrong-notebook#-支持项目)
