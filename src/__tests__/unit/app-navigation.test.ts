@@ -94,6 +94,19 @@ describe("app-navigation", () => {
         expect(findActiveNavKey("/exams")).toBe("exams");
     });
 
+    it("桌面顶部导航按学习顺序排列（复习在提升之前）", () => {
+        expect(NAV_ITEMS.map((item) => item.key)).toEqual([
+            "home",
+            "notebooks",
+            "review",
+            "practice",
+            "stats",
+            "exams",
+            "banks",
+        ]);
+        expect(translations.zh.nav.practice).toBe("提升");
+    });
+
     it("APP_BRAND 默认图标路径", () => {
         expect(APP_BRAND.iconSrc).toBe("/icons/icon.png");
     });

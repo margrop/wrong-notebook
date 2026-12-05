@@ -60,7 +60,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <span className="hidden text-base font-semibold tracking-tight lg:inline">{t.pageTitle.base}</span>
                     </Link>
 
-                    <nav className="ml-2 min-w-0 flex-1 overflow-x-auto hidden items-center gap-1 md:flex lg:ml-4">
+                    <ImportTasksIndicator className="shrink-0" />
+
+                    <nav className="min-w-0 flex-1 overflow-x-auto hidden items-center gap-1 md:flex lg:ml-1">
                         {NAV_ITEMS.map((item) => {
                             const active = item.match(pathname);
                             const Icon = item.icon;
@@ -100,7 +102,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 </Button>
                             </Link>
                         )}
-                        <ImportTasksIndicator className="mr-1" />
                         <ThemeToggle />
                         <SettingsDialog />
                         <Button

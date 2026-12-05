@@ -25,17 +25,29 @@ export const NAV_ITEMS: NavItem[] = [
         icon: BookOpen,
         match: (p) => p.startsWith("/notebooks") || p.startsWith("/error-items"),
     },
-    { key: "practice", href: "/practice", icon: Sparkles, match: (p) => p.startsWith("/practice") },
     { key: "review", href: "/review", icon: CalendarCheck, match: (p) => p.startsWith("/review") },
+    { key: "practice", href: "/practice", icon: Sparkles, match: (p) => p.startsWith("/practice") },
     { key: "stats", href: "/stats", icon: BarChart3, match: (p) => p.startsWith("/stats") || p.startsWith("/tags") },
     { key: "exams", href: "/exams", icon: FileText, match: (p) => p.startsWith("/exams") },
     { key: "banks", href: "/banks", icon: LibraryBig, match: (p) => p.startsWith("/banks") },
 ];
 
+function requireNavItem(key: NavKey): NavItem {
+    const item = NAV_ITEMS.find((nav) => nav.key === key);
+    if (!item) throw new Error(`Missing nav item: ${key}`);
+    return item;
+}
+
 /** 按个人偏好生成手机底部标签栏；第 4 个入口默认为试卷。 */
 export function getMobileNavItems(fourth: MobileNavFourth = DEFAULT_MOBILE_NAV_FOURTH): NavItem[] {
-    const fourthItem = fourth === "review" ? NAV_ITEMS[3] : NAV_ITEMS[5];
-    return [NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2], fourthItem, NAV_ITEMS[4]];
+    const fourthItem = requireNavItem(fourth === "review" ? "review" : "exams");
+    return [
+        requireNavItem("home"),
+        requireNavItem("notebooks"),
+        requireNavItem("practice"),
+        fourthItem,
+        requireNavItem("stats"),
+    ];
 }
 
 /** 默认手机底部标签栏。 */

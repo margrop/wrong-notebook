@@ -177,7 +177,7 @@ export const zh = {
         nav: {
             home: "录入",
             notebooks: "错题本",
-            practice: "练习",
+            practice: "提升",
             review: "复习",
             stats: "统计",
             exams: "试卷",
