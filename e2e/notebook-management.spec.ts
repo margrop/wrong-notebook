@@ -43,7 +43,7 @@ test('新建错题本、搜索和批量删除错题，清空后删除错题本',
         expect((await res.json()).duplicate).toBeFalsy();
     }
     await page.reload();
-    await expect(page.getByText('共 2 道错题')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('共 2 道错题', { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(keep)).toBeVisible();
     await expect(page.getByText(remove)).toBeVisible();
 
