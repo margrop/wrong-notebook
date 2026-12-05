@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/lib/feedback";
+import { notifyAdminViewAsChanged } from "@/components/admin/admin-view-as-banner";
 import { AdminUserDetail } from "@/types/api";
 
 export default function AdminUserDetailPage() {
@@ -45,6 +46,7 @@ export default function AdminUserDetailPage() {
         setEntering(true)
         try {
             await apiClient.post("/api/admin/view-as", { userId })
+            notifyAdminViewAsChanged(data ? { id: data.user.id, name: data.user.name, email: data.user.email } : undefined)
             router.push(destination)
             router.refresh()
         } catch (error) {

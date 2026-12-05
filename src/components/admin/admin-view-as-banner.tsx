@@ -1,29 +1,63 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 
-interface ViewAsTarget {
+export interface ViewAsTarget {
     id: string;
     name: string | null;
     email: string;
 }
 
+/** 切换或退出「以他人身份查看」时广播给全局提示条，避免客户端路由跳转后必须手动刷新才显示 */
+export const ADMIN_VIEW_AS_CHANGED_EVENT = "admin-view-as-changed";
+
+interface AdminViewAsChangedDetail {
+    target?: ViewAsTarget | null;
+}
+
+/** 通知顶部提示条立即更新当前查看目标；省略参数时由提示条重新向服务端查询 */
+export function notifyAdminViewAsChanged(target?: ViewAsTarget | null) {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent<AdminViewAsChangedDetail>(ADMIN_VIEW_AS_CHANGED_EVENT, {
+        detail: target === undefined ? {} : { target },
+    }));
+}
+
 /** 管理员查看他人数据时的全局提示条；退出后恢复管理员本人视角 */
 export function AdminViewAsBanner() {
     const { t } = useLanguage();
+    const pathname = usePathname();
     const [target, setTarget] = useState<ViewAsTarget | null>(null);
     const [exiting, setExiting] = useState(false);
 
-    useEffect(() => {
+    const refreshTarget = useCallback(() => {
         apiClient.get<{ target: ViewAsTarget | null }>("/api/admin/view-as")
             .then((data) => setTarget(data.target))
             .catch((error) => frontendLogger.warn('[AdminViewAs]', 'Failed to read view-as state', { error }));
     }, []);
+
+    useEffect(() => {
+        refreshTarget();
+    }, [pathname, refreshTarget]);
+
+    useEffect(() => {
+        const handleChanged = (event: Event) => {
+            const detail = (event as CustomEvent<AdminViewAsChangedDetail>).detail;
+            if (detail && "target" in detail) {
+                setTarget(detail.target ?? null);
+                return;
+            }
+            refreshTarget();
+        };
+        window.addEventListener(ADMIN_VIEW_AS_CHANGED_EVENT, handleChanged);
+        return () => window.removeEventListener(ADMIN_VIEW_AS_CHANGED_EVENT, handleChanged);
+    }, [refreshTarget]);
 
     if (!target) return null;
 
@@ -31,6 +65,7 @@ export function AdminViewAsBanner() {
         setExiting(true);
         try {
             await apiClient.delete("/api/admin/view-as");
+            notifyAdminViewAsChanged(null);
             window.location.reload();
         } catch (error) {
             frontendLogger.error('[AdminViewAs]', 'Failed to exit view-as mode', { error });
