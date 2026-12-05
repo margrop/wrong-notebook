@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { hash } from "bcryptjs"
 import { withAdmin } from "@/lib/api-handler"
 import type { AuthenticatedContext } from "@/lib/api-handler"
 import { prisma } from "@/lib/prisma"
@@ -27,14 +28,8 @@ async function handlePatch(req: Request, { session, params }: RouteContext & Aut
     try {
         const parsed = adminUserUpdateSchema.safeParse(await req.json().catch(() => null));
         if (!parsed.success) return badRequest("Invalid request body");
-        const { isActive } = parsed.data;
+        const { isActive, role, password } = parsed.data;
 
-        // Prevent disabling self
-        if (id === session?.user.id) {
-            return badRequest("Cannot disable your own account")
-        }
-
-        // Prevent disabling super admin
         const targetUser = await prisma.user.findUnique({
             where: { id }
         })
@@ -43,17 +38,36 @@ async function handlePatch(req: Request, { session, params }: RouteContext & Aut
             return notFound("User not found")
         }
 
-        if (targetUser.email === 'admin@localhost') {
-            return badRequest("Cannot disable super admin")
+        // 保留原有保护：不能禁用自己，也不能禁用超级管理员
+        if (isActive === false) {
+            if (id === session?.user.id) {
+                return badRequest("Cannot disable your own account")
+            }
+            if (targetUser.email === 'admin@localhost') {
+                return badRequest("Cannot disable super admin")
+            }
         }
+
+        // 角色修改：不能改自己的角色，也不能改超级管理员的角色
+        if (role !== undefined) {
+            if (id === session?.user.id) {
+                return badRequest("Cannot change your own role")
+            }
+            if (targetUser.email === 'admin@localhost') {
+                return badRequest("Cannot change super admin role")
+            }
+        }
+
+        const data: { isActive?: boolean; role?: "admin" | "user"; password?: string } = {}
+        if (isActive !== undefined) data.isActive = isActive
+        if (role !== undefined) data.role = role
+        if (password !== undefined) data.password = await hash(password, 10)
 
         const user = await prisma.user.update({
             where: {
                 id
             },
-            data: {
-                isActive
-            },
+            data,
             select: PUBLIC_USER_SELECT,
         })
 
