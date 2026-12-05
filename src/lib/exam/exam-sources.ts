@@ -4,10 +4,10 @@
  * 上游默认只注册 "error-items"（从错题本按掌握情况与抽题规则选题）。
  * fork 项目（如 AI 题库）可注册自己的 provider，复用后续的出题、打印、成绩记录流程。
  */
-import { selectSourceItems } from "@/lib/exam/exam";
+import { selectSourceItems } from "@/lib/exam/exam-selection";
 import { BANK_EXAM_SOURCE, ERROR_ITEMS_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
 import { selectBankExamSourceItems } from "@/lib/exam/exam-source-bank";
-import type { ExamSelection } from "@/lib/exam/exam";
+import type { ExamSelection } from "@/lib/exam/exam-types";
 
 /** selectSourceItems 的返回类型：选出的原题列表 */
 export type ExamSourceItems = Awaited<ReturnType<typeof selectSourceItems>>;
