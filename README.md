@@ -505,7 +505,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 推理模型可在「设置 → AI 设置」的模型字段下方选择思考等级；可选项按当前模型实际支持的档位（在 `关闭思考` / `极低` / `低` / `中` / `高` / `极高` / `最大` 中按服务商模型列表或模型规格筛选，例如 Gemini 4 支持 `极高`、GLM-5.4 / Kimi K3.1 支持 `低`/`高`/`最大`、Claude 4.6 及 5+ 支持 `极高`/`最大`）动态显示。刷新模型列表会更新可选项，已保存的等级会保留，「默认（未设置）」沿用服务商默认行为。
 
-各渠道按自己的接口格式发送：OpenAI / Compatible、Azure 与 Responses 使用 `reasoning_effort` / `reasoning.effort`（OpenAI 新一代推理模型自动改用 `max_completion_tokens`）；Anthropic 使用 `output_config.effort`（支持自适应思考的 Claude 模型同时附带 `thinking: { type: "adaptive" }`）；Gemini 2.5 使用 `thinkingBudget`，Gemini 3 起使用 `thinkingLevel`。连接测试与正常调用使用同一档位；思考耗时与 token 计入服务商额度，低档通常响应更快。
+各渠道按自己的接口格式发送：OpenAI / Compatible、Azure 与 Responses 使用 `reasoning_effort` / `reasoning.effort`（OpenAI 与 xAI Grok 4+ 自动改用 `max_completion_tokens`；小米 MiMo 与美团 LongCat 官网使用 `thinking: { type: "enabled" | "disabled" }`；腾讯混元 TokenHub 关闭思考时使用 `no_think`）；Anthropic 使用 `output_config.effort`（支持自适应思考的 Claude 模型同时附带 `thinking: { type: "adaptive" }`）；Gemini 2.5 使用 `thinkingBudget`，Gemini 3 起使用 `thinkingLevel`。连接测试与正常调用使用同一档位；思考耗时与 token 计入服务商额度，低档通常响应更快。
 
 ### 🔊 云端语音讲解
 
@@ -614,7 +614,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `AZURE_OPENAI_ENDPOINT` | Azure Endpoint | 无 | 如 `https://xxx.openai.azure.com` |
 | `AZURE_OPENAI_DEPLOYMENT` | 部署名称 | 无 | Azure 中配置的部署名称 |
 | `AZURE_OPENAI_API_VERSION` | API 版本 | `2024-02-15-preview` | |
-| `AZURE_OPENAI_MODEL` | 模型名称 | `gpt-4o` | 仅用于显示 |
+| `AZURE_OPENAI_MODEL` | 模型名称 | `gpt-6.2-sol` | 仅用于显示 |
 | `OPENAI_API_KEY` | OpenAI API Key | 无 | 从 [OpenAI Platform](https://platform.openai.com/api-keys) 获取 |
 | `OPENAI_BASE_URL` | OpenAI API 地址 | `https://api.openai.com/v1` | 使用兼容服务时填写其地址 |
 | `OPENAI_MODEL` | OpenAI 模型 | `gpt-6.2-sol` | 兼容服务填写对应平台的模型 ID |

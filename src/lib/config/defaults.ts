@@ -46,7 +46,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         endpoint: process.env.AZURE_OPENAI_ENDPOINT,
         deploymentName: process.env.AZURE_OPENAI_DEPLOYMENT,
         apiVersion: process.env.AZURE_OPENAI_API_VERSION || '2024-02-15-preview',
-        model: process.env.AZURE_OPENAI_MODEL || 'gpt-4o',
+        model: process.env.AZURE_OPENAI_MODEL || 'gpt-6.2-sol',
     },
     anthropic: {
         apiKey: process.env.ANTHROPIC_API_KEY,

@@ -4,6 +4,7 @@ import {
     geminiThinkingConfig,
     normalizeOpenAICompatibleEffort,
     normalizeThinkingLevel,
+    openAICompatibleThinkingParams,
     parseThinkingLevels,
     resolveThinkingCapability,
 } from '@/lib/ai/thinking-level';
@@ -218,6 +219,61 @@ describe('模型思考能力', () => {
             levels: ['low', 'medium', 'high', 'xhigh'],
             source: 'model',
         });
+        expect(resolveThinkingCapability('openai', 'mistral-large-4-0')).toEqual({
+            supported: true,
+            levels: ['none', 'low', 'medium', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openai', 'mistral-small-2603')).toEqual({
+            supported: true,
+            levels: ['none', 'low', 'medium', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('qianfan', 'ernie-light-dt-1.0')).toEqual({
+            supported: true,
+            levels: ['low', 'high', 'max'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('qianfan', 'ernie-5.5-flash-preview')).toEqual({
+            supported: true,
+            levels: ['low', 'high', 'max'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('hunyuan', 'hy4')).toEqual({
+            supported: true,
+            levels: ['none', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('hunyuan', 'hy3')).toEqual({
+            supported: true,
+            levels: ['none', 'low', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('mimo', 'mimo-v2.6-pro')).toEqual({
+            supported: true,
+            levels: ['none', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openai', 'LongCat-2.5')).toEqual({
+            supported: true,
+            levels: ['none', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openai', 'LongCat-Flash-Thinking')).toEqual({
+            supported: true,
+            levels: ['none', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('siliconflow', 'openai/gpt-oss-120b')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('siliconflow', 'THUDM/GLM-Z1-9B-0414')).toEqual({
+            supported: false,
+            levels: [],
+            source: 'model',
+        });
     });
 });
 
@@ -248,5 +304,35 @@ describe('OpenAI 兼容渠道思考等级适配', () => {
         expect(normalizeOpenAICompatibleEffort('grok-4.7', 'max')).toBe('xhigh');
         expect(normalizeOpenAICompatibleEffort('grok-4.3', 'none')).toBe('none');
         expect(normalizeOpenAICompatibleEffort('grok-4.3', 'xhigh')).toBe('high');
+        expect(normalizeOpenAICompatibleEffort('mistral-large-4-0', 'max')).toBe('high');
+        expect(normalizeOpenAICompatibleEffort('ernie-light-dt-1.0', 'medium')).toBe('high');
+        expect(normalizeOpenAICompatibleEffort('ernie-5.1', 'xhigh')).toBe('max');
+        expect(normalizeOpenAICompatibleEffort('hy4', 'low')).toBe('high');
+        expect(normalizeOpenAICompatibleEffort('hy3', 'medium')).toBe('high');
+        expect(normalizeOpenAICompatibleEffort('openai/gpt-oss-120b', 'none')).toBe('low');
+    });
+
+    it('按渠道端点输出思考开关或 reasoning_effort 参数', () => {
+        expect(openAICompatibleThinkingParams('https://api.xiaomimimo.com/v1', 'mimo-v2.6-pro', 'high')).toEqual({
+            thinking: { type: 'enabled' },
+        });
+        expect(openAICompatibleThinkingParams('https://api.xiaomimimo.com/v1', 'mimo-v2.6-pro', 'none')).toEqual({
+            thinking: { type: 'disabled' },
+        });
+        expect(openAICompatibleThinkingParams('https://api.longcat.chat/openai', 'LongCat-2.5', 'high')).toEqual({
+            thinking: { type: 'enabled' },
+        });
+        expect(openAICompatibleThinkingParams('https://openrouter.ai/api/v1', 'xiaomi/mimo-v2.6-pro', 'high')).toEqual({
+            reasoning_effort: 'high',
+        });
+        expect(openAICompatibleThinkingParams('https://tokenhub.tencentmaas.com/v1', 'hy4', 'none')).toEqual({
+            reasoning_effort: 'no_think',
+        });
+        expect(openAICompatibleThinkingParams('https://tokenhub.tencentmaas.com/v1', 'hy3', 'low')).toEqual({
+            reasoning_effort: 'low',
+        });
+        expect(openAICompatibleThinkingParams('https://api.x.ai/v1', 'grok-4.7', 'xhigh')).toEqual({
+            reasoning_effort: 'xhigh',
+        });
     });
 });

@@ -1270,7 +1270,7 @@ export const en = {
                 azureEndpoint: "Azure Endpoint",
                 azureEndpointPlaceholder: "https://your-resource.openai.azure.com",
                 azureDeployment: "Deployment Name",
-                azureDeploymentPlaceholder: "gpt-4o-deployment",
+                azureDeploymentPlaceholder: "gpt-6.2-sol-deployment",
                 azureApiVersion: "API Version",
                 azureApiVersionPlaceholder: "2024-02-15-preview",
                 azureModel: "Model Display Name",

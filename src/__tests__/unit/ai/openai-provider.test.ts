@@ -108,6 +108,17 @@ describe('OpenAI Provider 响应解析', () => {
 
             mockCompletionCreate.mockClear();
             mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', baseUrl: 'https://api.xiaomimimo.com/v1', model: 'mimo-v2.6-pro', thinkingLevel: 'none' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0]).toMatchObject({ thinking: { type: 'disabled' } });
+            expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('reasoning_effort');
+
+            mockCompletionCreate.mockClear();
+            mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', baseUrl: 'https://tokenhub.tencentmaas.com/v1', model: 'hy4', thinkingLevel: 'none' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('no_think');
+
+            mockCompletionCreate.mockClear();
+            mockCompletionCreate.mockResolvedValue(response);
             await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' }).generateSimilarQuestion('原题', []);
             expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('reasoning_effort');
             expect(mockCompletionCreate.mock.calls[0][0].max_tokens).toBe(16384);

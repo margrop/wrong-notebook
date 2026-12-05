@@ -10,7 +10,7 @@ import { getErrorMessage } from '../error-message';
 import { isMaxTokensUnsupportedError } from './model-output-limits';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
-import { normalizeOpenAICompatibleEffort, normalizeThinkingLevel } from './thinking-level';
+import { normalizeThinkingLevel, openAICompatibleThinkingParams } from './thinking-level';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
@@ -145,7 +145,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                 : [{ type: "text", text: request.user }, ...imageParts];
         }
 
-        const reasoningEffort = normalizeOpenAICompatibleEffort(this.outputLimitModel, this.thinkingLevel);
+        const thinkingParams = openAICompatibleThinkingParams(this.baseURL, this.outputLimitModel, this.thinkingLevel);
         const callWithOutputParam = async (maxTokens: number, run: (limitFields: { max_tokens?: number; max_completion_tokens?: number }) => Promise<ChatCompletion>) => {
             if (prefersMaxCompletionTokens(this.outputLimitModel)) {
                 return run({ max_completion_tokens: maxTokens });
@@ -178,7 +178,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                         model: this.model,
                         messages: adaptedMessages,
                         ...limitFields,
-                        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+                        ...thinkingParams,
                     }),
                     signal: request.signal,
                 });
@@ -200,15 +200,19 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
 
         let requestId: string | undefined;
         const response = await withModelOutputLimit((maxTokens) => callWithOutputParam(maxTokens, async (limitFields) => {
-            const { data, response: httpResponse } = await this.openai.chat.completions.create({
+            const payload = {
                 model: this.requestModel,
                 messages: [
-                    { role: "system", content: request.system },
-                    { role: "user", content: userContent },
+                    { role: "system" as const, content: request.system },
+                    { role: "user" as const, content: userContent },
                 ],
                 ...limitFields,
-                ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
-            }, { signal: request.signal }).withResponse();
+                ...thinkingParams,
+            };
+            const { data, response: httpResponse } = await this.openai.chat.completions.create(
+                payload as OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
+                { signal: request.signal },
+            ).withResponse();
             requestId = readRequestId(httpResponse.headers);
             return data;
         }), this.outputLimitModel);

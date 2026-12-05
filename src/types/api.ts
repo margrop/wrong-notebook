@@ -273,7 +273,7 @@ export interface AppConfig extends VendorConfigs {
         endpoint?: string;       // Azure 资源端点 (https://xxx.openai.azure.com)
         deploymentName?: string; // 部署名称
         apiVersion?: string;     // API 版本 (如 2024-02-15-preview)
-        model?: string;          // 显示用模型名 (如 gpt-4o)
+        model?: string;          // 显示用模型名 (如 gpt-6.2-sol)
         thinkingLevel?: ThinkingLevel;
     };
     anthropic?: {
