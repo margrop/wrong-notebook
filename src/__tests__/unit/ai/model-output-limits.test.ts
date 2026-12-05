@@ -50,6 +50,10 @@ describe('getKnownModelMaxOutputTokens', () => {
         ['hy4', 64000],
         ['hy4-flash', 64000],
         ['hy3', 128000],
+        ['ernie-5.1', 65536],
+        ['ernie-5.5-flash-preview', 64000],
+        ['ernie-light-dt-1.0', 128000],
+        ['ernie-4.5-turbo-128k-preview', 12288],
     ])('%s → %i', (model, expected) => {
         expect(getKnownModelMaxOutputTokens(model)).toBe(expected);
     });

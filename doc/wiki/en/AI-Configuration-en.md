@@ -27,6 +27,7 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 | StepFun | API key (Step Plan recommended) | Defaults to the Step Plan URL `https://api.stepfun.com/step_plan/v1`; pay-as-you-go keys use `https://api.stepfun.com/v1`, international `https://api.stepfun.ai/v1`; code default `step-5` |
 | Xiaomi MiMo | API key | Defaults to `https://api.xiaomimimo.com/v1` (Token Plan uses the dashboard endpoint); code default `mimo-v2.6-pro` |
 | Tencent Hunyuan (TokenHub) | API key | Defaults to `https://tokenhub.tencentmaas.com/v1`, international `https://tokenhub-intl.tencentmaas.com/v1`; code default `hy4` |
+| Baidu Qianfan (ERNIE) | API key | Defaults to `https://qianfan.baidubce.com/v2`; code default `ernie-5.1` |
 | Volcengine Doubao | API key (pay-as-you-go; with a plan subscription, choose the matching plan channel) | Defaults to `https://ark.cn-beijing.volces.com/api/v3`; international `https://ark.ap-southeast.bytepluses.com/api/v3`; code default `doubao-seed-evolving` |
 | Volcengine Agent Plan | Dedicated Agent Plan API key | Defaults to `https://ark.cn-beijing.volces.com/api/plan/v3`; code default `doubao-seed-evolving` (or enter `ark-code-latest` to use the model chosen under Activation Management in the Ark console); the plan includes Doubao speech synthesis |
 | Volcengine Coding Plan | Volcengine Ark API key | Defaults to `https://ark.cn-beijing.volces.com/api/coding/v3` (changing it to `/api/v3` is billed pay-as-you-go instead of the plan); code default `doubao-seed-evolving` (or enter `ark-code-latest` to use the model chosen under Activation Management in the Ark console); the plan does not include speech synthesis |
@@ -111,7 +112,7 @@ Animation narration is read by the browser's own voice (Web Speech) by default. 
 
 ## Environment variables
 
-`AI_PROVIDER` selects the provider. It defaults to `minimax` and accepts `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `anthropic`, `azure`, `openai`, `openai-responses` and `gemini`.
+`AI_PROVIDER` selects the provider. It defaults to `minimax` and accepts `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `anthropic`, `azure`, `openai`, `openai-responses` and `gemini`.
 
 | Provider | Variables |
 | --- | --- |
@@ -125,6 +126,7 @@ Animation narration is read by the browser's own voice (Web Speech) by default. 
 | StepFun | `STEPFUN_API_KEY`, `STEPFUN_BASE_URL`, `STEPFUN_MODEL` |
 | Xiaomi MiMo | `MIMO_API_KEY`, `MIMO_BASE_URL`, `MIMO_MODEL` |
 | Tencent Hunyuan (TokenHub) | `HUNYUAN_API_KEY`, `HUNYUAN_BASE_URL`, `HUNYUAN_MODEL` |
+| Baidu Qianfan (ERNIE) | `QIANFAN_API_KEY`, `QIANFAN_BASE_URL`, `QIANFAN_MODEL` |
 | Volcengine Doubao | `VOLCENGINE_API_KEY`, `VOLCENGINE_BASE_URL`, `VOLCENGINE_MODEL` |
 | Volcengine Agent Plan | `VOLCENGINE_AGENT_API_KEY`, `VOLCENGINE_AGENT_BASE_URL`, `VOLCENGINE_AGENT_MODEL` |
 | Volcengine Coding Plan | `VOLCENGINE_CODING_API_KEY`, `VOLCENGINE_CODING_BASE_URL`, `VOLCENGINE_CODING_MODEL` |

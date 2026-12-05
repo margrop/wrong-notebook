@@ -94,6 +94,15 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://console.cloud.tencent.com/tokenhub',
         docs: { cn: 'https://cloud.tencent.com/document/product/1729', intl: 'https://www.tencentcloud.com/document/product/1278', apiKey: 'https://cloud.tencent.com/document/product/1729', models: 'https://cloud.tencent.com/document/product/1729' },
     },
+    qianfan: {
+        name: '百度千帆（ERNIE）',
+        nameEn: 'Baidu Qianfan (ERNIE)',
+        baseUrl: 'https://qianfan.baidubce.com/v2',
+        model: 'ernie-5.1',
+        envPrefix: 'QIANFAN',
+        consoleUrl: 'https://console.bce.baidu.com/qianfan',
+        docs: { cn: 'https://cloud.baidu.com/doc/qianfan/index.html', apiKey: 'https://cloud.baidu.com/doc/qianfan/index.html', models: 'https://cloud.baidu.com/doc/qianfan/index.html' },
+    },
     // 火山方舟（豆包大模型）；推荐 Agent Plan、Coding Plan 等套餐，套餐的接口地址以火山引擎控制台为准。国际站为 BytePlus ModelArk
     volcengine: {
         name: '火山引擎 豆包',

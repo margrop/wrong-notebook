@@ -39,6 +39,8 @@ describe('官方接入文档', () => {
             cn: 'https://cloud.tencent.com/document/product/1729',
             intl: 'https://www.tencentcloud.com/document/product/1278',
         });
+        expect(getProviderDocs('qianfan')?.cn).toContain('cloud.baidu.com');
+        expect(getProviderDocs('qianfan')?.intl).toBeUndefined();
     });
 
     it('海外提供商只有一个入口；MiniMax Code OAuth 没有', () => {
