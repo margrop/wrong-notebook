@@ -14,6 +14,7 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
 const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure, rotateServerLog, clampWindowSize } = require('./runtime-policy');
+const { resolveLocale, desktopText } = require('./locale-text');
 
 // 系统全局代理或代理软件残留配置会劫持回环地址，导致内置服务窗口白屏或 502；固定直连本机
 app.commandLine.appendSwitch('proxy-bypass-list', '127.0.0.1;localhost;<local>');
@@ -37,6 +38,8 @@ let serverError = null;
 /** 退出流程正在等待服务进程结束；再次 before-quit 时只阻止退出，不重复启动等待 */
 let shutdownPromise = null;
 let exitConfirmed = false;
+/** 界面文案：默认中文，app.whenReady 后按 app.getLocale() 切换到英文系统对应文案 */
+let localeText = desktopText('zh');
 
 /** 退出前关闭日志写入流；多次 before-quit 只关闭一次 */
 function closeServerLog() {
@@ -60,8 +63,8 @@ function findFreePort(port, attempts = 50) {
 async function waitForHealthy(url, timeoutMs) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
-        if (serverError) throw new Error(`服务进程启动失败：${serverError.message}`);
-        if (!server || server.exitCode !== null) throw new Error('服务进程已退出');
+        if (serverError) throw new Error(localeText.errors.serverStartFailed(serverError.message));
+        if (!server || server.exitCode !== null) throw new Error(localeText.errors.serverExited);
         try {
             const res = await fetch(`${url}/api/health`);
             if (res.ok) return;
@@ -70,7 +73,7 @@ async function waitForHealthy(url, timeoutMs) {
         }
         await new Promise((r) => setTimeout(r, 500));
     }
-    throw new Error('等待服务启动超时');
+    throw new Error(localeText.errors.serverTimeout);
 }
 
 async function startServer() {
@@ -111,7 +114,7 @@ async function startServer() {
     server.on('exit', (code) => {
         log.write(`[desktop] 服务进程退出，退出码 ${code}\n`);
         if (!quitting) {
-            dialog.showErrorBox('小马错题本服务已停止', `服务进程意外退出（退出码 ${code}）。\n日志：${logFile}`);
+            dialog.showErrorBox(localeText.serviceStoppedTitle, localeText.serviceStoppedDetail(code, logFile));
             app.quit();
         }
     });
@@ -119,7 +122,7 @@ async function startServer() {
     try {
         await waitForHealthy(baseUrl, 180_000);
     } catch (error) {
-        throw new Error(`${error.message}\n日志：${logFile}`);
+        throw new Error(`${error.message}\n${localeText.errors.logSuffix(logFile)}`);
     }
 }
 
@@ -184,11 +187,14 @@ function shutdownServer(timeoutMs = 5000) {
     });
 }
 
-const LOADING_HTML = `<!doctype html><meta charset="utf-8"><title>小马错题本</title>
+/** 按当前界面语言生成服务就绪前的加载过渡页 */
+function loadingHtml(text) {
+    return `<!doctype html><meta charset="utf-8"><title>${text.loadingTitle}</title>
 <style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
 font-family:system-ui,sans-serif;color:#555;background:#fafafa}
 @media(prefers-color-scheme:dark){body{background:#1f1f1f;color:#ccc}}</style>
-<p>小马错题本正在启动，首次运行需要初始化数据库，请稍候…</p>`;
+<p>${text.loadingHint}</p>`;
+}
 
 let recoveryPromptOpen = false;
 
@@ -202,7 +208,7 @@ function offerReload(contents, title, detail) {
         title,
         message: title,
         detail,
-        buttons: ['重新加载', '退出'],
+        buttons: [localeText.reloadButton, localeText.quitButton],
         defaultId: 0,
         cancelId: 1,
         noLink: true,
@@ -247,26 +253,26 @@ function attachNavigationHandlers(contents) {
     contents.on('render-process-gone', (event, details) => {
         if (quitting || (details && details.reason === 'clean-exit')) return;
         const reason = (details && details.reason) || 'unknown';
-        offerReload(contents, '页面进程异常退出', `渲染进程已退出（${reason}），可重新加载页面。`);
+        offerReload(contents, localeText.crashTitle, localeText.crashDetail(reason));
     });
     contents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
         if (!isMainFrame || quitting || isIgnorableLoadFailure(errorCode)) return;
         offerReload(
             contents,
-            '页面加载失败',
-            `${errorDescription || '加载失败'}（${errorCode}）\n${validatedURL || ''}`,
+            localeText.loadFailedTitle,
+            localeText.loadFailedDetail(errorDescription, errorCode, validatedURL),
         );
     });
     contents.on('context-menu', (event, params) => {
         const template = [];
-        if (params.selectionText) template.push({ role: 'copy', label: '复制' });
+        if (params.selectionText) template.push({ role: 'copy', label: localeText.contextMenu.copy });
         if (params.isEditable) {
-            template.push({ role: 'cut', label: '剪切' }, { role: 'paste', label: '粘贴' });
+            template.push({ role: 'cut', label: localeText.contextMenu.cut }, { role: 'paste', label: localeText.contextMenu.paste });
         }
-        template.push({ role: 'selectAll', label: '全选' });
+        template.push({ role: 'selectAll', label: localeText.contextMenu.selectAll });
         if (params.linkURL && isSafeExternalUrl(params.linkURL)) {
             template.push({ type: 'separator' }, {
-                label: '在浏览器中打开',
+                label: localeText.contextMenu.openInBrowser,
                 click: () => shell.openExternal(params.linkURL),
             });
         }
@@ -291,7 +297,7 @@ function createWindow() {
         height: initialSize.height,
         minWidth: 360,
         minHeight: 560,
-        title: '小马错题本',
+        title: localeText.windowTitle,
         icon: path.join(__dirname, 'icon.png'),
         autoHideMenuBar: true,
         show: false,
@@ -302,10 +308,12 @@ function createWindow() {
     attachNavigationHandlers(win.webContents);
     // 服务已就绪时统一走 startUrl：全新安装期间关窗再重开仍进入一次性初始化页
     if (baseUrl) win.loadURL(startUrl());
-    else win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(LOADING_HTML)}`);
+    else win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(loadingHtml(localeText))}`);
 }
 
 async function boot() {
+    // 就绪后 app.getLocale() 才能可靠反映系统语言；英文系统切换英文文案
+    localeText = desktopText(resolveLocale(app.getLocale()));
     // macOS 保留默认菜单以支持复制粘贴等快捷键；其他平台隐藏菜单栏
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
     configureSession();
@@ -315,7 +323,7 @@ async function boot() {
     } catch (error) {
         // 启动期间用户已关闭窗口（window-all-closed 触发退出）时不再误弹启动失败
         if (quitting) return;
-        dialog.showErrorBox('小马错题本启动失败', String(error.message || error));
+        dialog.showErrorBox(localeText.startupFailedTitle, String(error.message || error));
         quitting = true;
         app.quit();
         return;
