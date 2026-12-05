@@ -115,6 +115,18 @@ export interface BankQuestionRow {
     figureSvg: string | null;
 }
 
+/** 题库题目批量编辑：只提交显式给出的字段，null 表示清空 */
+export interface BankQuestionBatchUpdate {
+    ids: string[];
+    grade?: number | null;
+    semester?: "上" | "下" | null;
+    subjectKey?: string | null;
+    questionType?: string | null;
+    difficultyStars?: number | null;
+    source?: string | null;
+    knowledgePoints?: string[];
+}
+
 /** 题库详情（分页题目） */
 export interface QuestionBankDetail extends QuestionBankSummary {
     questions: BankQuestionRow[];

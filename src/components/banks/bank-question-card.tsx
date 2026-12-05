@@ -22,10 +22,14 @@ interface BankQuestionCardProps {
     onChanged: () => void;
     /** 管理员可删除题库题目；普通账号可加入自己的错题本 */
     canManage: boolean;
+    /** 管理员多选模式：卡片显示选择框 */
+    selectMode?: boolean;
+    selected?: boolean;
+    onToggleSelect?: () => void;
 }
 
 /** 真题库题目卡片：题干、知识点、答案解析，可加入错题本或删除 */
-export function BankQuestionCard({ bankId, question, notebooks, onChanged, canManage }: BankQuestionCardProps) {
+export function BankQuestionCard({ bankId, question, notebooks, onChanged, canManage, selectMode = false, selected = false, onToggleSelect }: BankQuestionCardProps) {
     const { t, language } = useLanguage();
     const [notebookId, setNotebookId] = useState(notebooks[0]?.id ?? "");
     const [busy, setBusy] = useState(false);
@@ -72,7 +76,18 @@ export function BankQuestionCard({ bankId, question, notebooks, onChanged, canMa
     const semesterName = question.semester === "上" ? t.gradeSelection.firstSemester : question.semester === "下" ? t.gradeSelection.secondSemester : question.semester ?? "";
 
     return (
-        <div className="space-y-3 rounded-lg border border-border p-4">
+        <div className={`space-y-3 rounded-lg border p-4 ${selectMode && selected ? "border-primary/50 bg-primary/5" : "border-border"}`}>
+            {selectMode && (
+                <label className="flex items-center gap-2 text-xs font-medium">
+                    <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={onToggleSelect}
+                        aria-label={t.banks.selectQuestion}
+                    />
+                    {t.banks.selectQuestion}
+                </label>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 {gradeName && <span>{gradeName}{semesterName}</span>}
                 {question.questionType && <span>{questionTypeNames[question.questionType as QuestionType] ?? question.questionType}</span>}
