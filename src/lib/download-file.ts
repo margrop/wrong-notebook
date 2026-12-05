@@ -10,7 +10,39 @@ type WindowWithAndroidSave = Window & {
     __wrongNotebookSaveAndWait?: (blob: Blob, name: string) => Promise<AndroidSaveResult>;
 };
 
-/** 触发文件下载；返回 false 表示用户在安卓「另存为」对话框中取消 */
+/** 桌面壳在下载完成后派发的结果；由 packaging/desktop/main.js 注入 */
+interface DesktopDownloadDetail {
+    fileName: string;
+    state: 'completed' | 'cancelled' | 'interrupted';
+    path?: string;
+    error?: string;
+}
+
+const DESKTOP_DOWNLOAD_EVENT = 'wrong-notebook-download-result';
+/** 等待桌面下载结果的兜底时限；超时按已完成处理，兼容旧版桌面壳没有事件回传 */
+const DESKTOP_DOWNLOAD_TIMEOUT_MS = 120_000;
+
+/** 监听桌面壳的下载结果，按文件名匹配本次下载 */
+function waitForDesktopDownload(fileName: string): Promise<DesktopDownloadDetail> {
+    const { promise, resolve } = Promise.withResolvers<DesktopDownloadDetail>();
+    let timer: number | undefined;
+    const handler = (event: Event) => {
+        const detail = (event as CustomEvent<DesktopDownloadDetail>).detail;
+        if (!detail || detail.fileName !== fileName) return;
+        clearTimeout(timer);
+        timer = undefined;
+        window.removeEventListener(DESKTOP_DOWNLOAD_EVENT, handler);
+        resolve(detail);
+    };
+    window.addEventListener(DESKTOP_DOWNLOAD_EVENT, handler);
+    timer = window.setTimeout(() => {
+        window.removeEventListener(DESKTOP_DOWNLOAD_EVENT, handler);
+        resolve({ fileName, state: 'completed' });
+    }, DESKTOP_DOWNLOAD_TIMEOUT_MS);
+    return promise;
+}
+
+/** 触发文件下载；返回 false 表示用户在安卓「另存为」或桌面保存对话框中取消 */
 export async function downloadBlobFile(blob: Blob, fileName: string): Promise<boolean> {
     if (typeof window !== 'undefined') {
         // 安卓 App 注入的已知接口，类型见 WindowWithAndroidSave
@@ -25,6 +57,8 @@ export async function downloadBlobFile(blob: Blob, fileName: string): Promise<bo
         }
     }
 
+    // 桌面壳会在下载完成后回传真实结果；先挂监听再触发，避免结果先于监听到达
+    const desktopResult = /Electron\//.test(navigator.userAgent) ? waitForDesktopDownload(fileName) : null;
     const objectUrl = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = objectUrl;
@@ -33,6 +67,13 @@ export async function downloadBlobFile(blob: Blob, fileName: string): Promise<bo
     a.click();
     document.body.removeChild(a);
     window.URL.revokeObjectURL(objectUrl);
+
+    if (desktopResult) {
+        const result = await desktopResult;
+        if (result.state === 'completed') return true;
+        if (result.state === 'cancelled') return false;
+        throw new Error(result.error || 'Download failed');
+    }
     return true;
 }
 

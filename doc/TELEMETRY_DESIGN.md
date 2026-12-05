@@ -254,7 +254,7 @@ export const DEFAULT_TELEMETRY_ENDPOINT = "https://wrong-notebook-telemetry.marg
 | `tts_used` | client | 使用朗读（每个会话每种 mode 只记一次） | mode: `TTS_MODES` |
 | `settings_changed` | client | 设置保存成功 | section: 设置分区 key |
 
-- `platform` 由打包时注入的 `WN_PLATFORM` 环境变量决定（各安装包的启动器设置，缺省为 `other`），同步更新 `.env.example` 和 `doc/INSTALL_PACKAGES.md`。
+- `platform` 由打包时注入的 `WN_PLATFORM` 环境变量决定（各安装包的启动器设置，缺省为 `other`），取值见 `src/lib/telemetry/schema.ts` 的 `TELEMETRY_PLATFORMS`（含 `docker`、`npm`、`desktop`、`fnos`、`synology`、`qnap`、`android`），同步更新 `doc/INSTALL_PACKAGES.md`。
 - 错误率从错误表聚合得到，不再设单独的错误事件。不做采样。
 
 ---

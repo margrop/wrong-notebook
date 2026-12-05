@@ -8,7 +8,7 @@ import { VENDOR_PROVIDER_IDS } from '@/lib/ai/vendor-presets';
 import { TTS_MODES } from '@/lib/tts/constants';
 import { envelopeSchema, validateItems } from '@/lib/telemetry/ingest-contract';
 import {
-    AI_PROVIDERS, CLIENT_EVENT_NAMES, TELEMETRY_EVENT_NAMES, countBucket, durationBucket,
+    AI_PROVIDERS, CLIENT_EVENT_NAMES, TELEMETRY_EVENT_NAMES, TELEMETRY_PLATFORMS, countBucket, durationBucket,
     normalizeErrorName, normalizePage, parseEventPayload, rowsBucket,
 } from '@/lib/telemetry/schema';
 import type { TelemetryEventPayloads } from '@/lib/telemetry/schema';
@@ -32,6 +32,10 @@ const SAMPLES: TelemetryEventPayloads = {
 };
 
 describe('事件白名单', () => {
+    it('部署形态包含群晖与威联通，避免打包注入的 synology/qnap 落入 other', () => {
+        expect(TELEMETRY_PLATFORMS).toEqual(expect.arrayContaining(['synology', 'qnap']));
+    });
+
     it('provider 与 TTS 枚举来自源常量', () => {
         expect(AI_PROVIDERS).toEqual(expect.arrayContaining(['gemini', 'openai', 'azure', 'anthropic', 'minimax-code', ...VENDOR_PROVIDER_IDS]));
         for (const mode of TTS_MODES) expect(parseEventPayload('tts_used', { mode })).toEqual({ mode });
