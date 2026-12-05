@@ -19,6 +19,7 @@ vi.mock('next-auth', () => ({ getServerSession: mocks.getServerSession }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
 
 import { PATCH } from '@/app/api/question-banks/[id]/route';
+import { PATCH as BATCH_PATCH } from '@/app/api/question-banks/[id]/questions/route';
 import { importQuestionBank } from '@/lib/question-bank/import';
 import type { ParsedBankFile } from '@/lib/question-bank/types';
 
@@ -185,5 +186,85 @@ describe('PATCH /api/question-banks/:id', () => {
         } finally {
             findFirst.mockRestore();
         }
+    });
+});
+
+describe('PATCH /api/question-banks/:id/questions 批量编辑', () => {
+    it('只更新选中题目和显式字段，未勾选字段保持原值', async () => {
+        await database.questionBank.create({
+            data: { id: 'bank-batch', name: '批量题库', stage: 'primary', questionCount: 3 },
+        });
+        await database.bankQuestion.createMany({
+            data: [
+                { id: 'q1', bankId: 'bank-batch', stage: 'primary', text: '题1', grade: 1, source: null, knowledgePoints: '["旧"]' },
+                { id: 'q2', bankId: 'bank-batch', stage: 'primary', text: '题2', grade: 1, source: null, knowledgePoints: '["旧"]' },
+                { id: 'q3', bankId: 'bank-batch', stage: 'primary', text: '题3', grade: 1, source: null, knowledgePoints: '["旧"]' },
+            ],
+        });
+
+        const response = await BATCH_PATCH(
+            new Request('http://localhost/api/question-banks/bank-batch/questions', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    ids: ['q1', 'q2'],
+                    grade: 3,
+                    semester: '上',
+                    subjectKey: 'math',
+                    questionType: 'single_choice',
+                    difficultyStars: 4,
+                    source: '期中卷',
+                    knowledgePoints: ['分数', '小数'],
+                }),
+                headers: { 'Content-Type': 'application/json' },
+            }),
+            { params: Promise.resolve({ id: 'bank-batch' }) }
+        );
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ updated: 2 });
+
+        const updated = await database.bankQuestion.findUnique({ where: { id: 'q1' } });
+        expect(updated).toMatchObject({
+            grade: 3,
+            semester: '上',
+            subjectKey: 'math',
+            questionType: 'single_choice',
+            difficultyStars: 4,
+            source: '期中卷',
+        });
+        expect(JSON.parse(updated!.knowledgePoints ?? '[]')).toEqual(['分数', '小数']);
+
+        const untouched = await database.bankQuestion.findUnique({ where: { id: 'q3' } });
+        expect(untouched).toMatchObject({ grade: 1, source: null, difficultyStars: null });
+        expect(JSON.parse(untouched!.knowledgePoints ?? '[]')).toEqual(['旧']);
+    });
+
+    it('非管理员返回 403 且不改动题目', async () => {
+        await database.questionBank.create({
+            data: { id: 'bank-batch', name: '批量题库', stage: 'primary', questionCount: 1 },
+        });
+        await database.bankQuestion.create({
+            data: { id: 'q1', bankId: 'bank-batch', stage: 'primary', text: '题1', grade: 1 },
+        });
+        await database.user.create({
+            data: { id: 'user-1', email: 'user@localhost', name: 'User', role: 'user', isActive: true, password: 'x' },
+        });
+        mocks.getServerSession.mockResolvedValue({
+            user: { id: 'user-1', email: 'user@localhost', role: 'user' },
+            expires: '2099-01-01',
+        });
+
+        const response = await BATCH_PATCH(
+            new Request('http://localhost/api/question-banks/bank-batch/questions', {
+                method: 'PATCH',
+                body: JSON.stringify({ ids: ['q1'], grade: 5 }),
+                headers: { 'Content-Type': 'application/json' },
+            }),
+            { params: Promise.resolve({ id: 'bank-batch' }) }
+        );
+
+        expect(response.status).toBe(403);
+        const unchanged = await database.bankQuestion.findUnique({ where: { id: 'q1' } });
+        expect(unchanged?.grade).toBe(1);
     });
 });

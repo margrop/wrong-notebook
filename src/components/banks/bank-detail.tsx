@@ -9,6 +9,7 @@ import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { BankBatchEditDialog } from "@/components/banks/bank-batch-edit-dialog";
 import { BankQuestionCard } from "@/components/banks/bank-question-card";
 import type { QuestionBankDetail } from "@/lib/question-bank/types";
 import type { Notebook } from "@/types/api";
@@ -37,6 +38,10 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
     const [name, setName] = useState("");
     const [savingRename, setSavingRename] = useState(false);
     const [deletingBank, setDeletingBank] = useState(false);
+    /** 管理员多选与批量编辑：选中题目按 id 记录，最多 100 题 */
+    const [selectMode, setSelectMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [batchOpen, setBatchOpen] = useState(false);
 
     const fetchPage = useCallback(async (
         page: number,
@@ -81,7 +86,14 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
     })();
 
     const handleSearch = () => {
+        setSelectedIds([]);
         void fetchPage(1, false, { q, tag, grade });
+    };
+
+    const toggleSelect = (id: string) => {
+        setSelectedIds((current) => current.includes(id)
+            ? current.filter((selected) => selected !== id)
+            : current.length >= 100 ? current : [...current, id]);
     };
 
     const handleRename = async () => {
@@ -214,6 +226,34 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
                     </Button>
                 </div>
 
+                {canManage && detail.questions.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/20 p-2">
+                        {!selectMode ? (
+                            <Button type="button" size="sm" variant="outline" onClick={() => setSelectMode(true)}>
+                                {t.banks.multiSelect}
+                            </Button>
+                        ) : (
+                            <>
+                                <span className="text-sm">
+                                    {t.banks.selectedCount.replace("{count}", String(selectedIds.length))}
+                                </span>
+                                <Button type="button" size="sm" variant="outline" onClick={() => setSelectedIds(detail.questions.map((question) => question.id))}>
+                                    {t.banks.selectAllPage}
+                                </Button>
+                                <Button type="button" size="sm" variant="outline" onClick={() => setSelectedIds([])} disabled={selectedIds.length === 0}>
+                                    {t.banks.clearSelection}
+                                </Button>
+                                <Button type="button" size="sm" onClick={() => setBatchOpen(true)} disabled={selectedIds.length === 0}>
+                                    {t.banks.batchEdit}
+                                </Button>
+                                <Button type="button" size="sm" variant="ghost" onClick={() => { setSelectMode(false); setSelectedIds([]); }}>
+                                    {t.banks.exitMultiSelect}
+                                </Button>
+                            </>
+                        )}
+                    </div>
+                )}
+
                 {detail.questions.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t.banks.noQuestions}</p>
                 ) : (
@@ -225,10 +265,29 @@ export function BankDetail({ bankId, notebooks, onChanged, onDeleted, canManage 
                                 question={question}
                                 canManage={canManage}
                                 notebooks={notebooks}
+                                selectMode={selectMode}
+                                selected={selectedIds.includes(question.id)}
+                                onToggleSelect={() => toggleSelect(question.id)}
                                 onChanged={() => { void fetchPage(1); onChanged(); }}
                             />
                         ))}
                     </div>
+                )}
+
+                {batchOpen && (
+                    <BankBatchEditDialog
+                        bankId={detail.id}
+                        stage={detail.stage}
+                        ids={selectedIds}
+                        onClose={() => setBatchOpen(false)}
+                        onSaved={() => {
+                            setBatchOpen(false);
+                            setSelectMode(false);
+                            setSelectedIds([]);
+                            void fetchPage(1);
+                            onChanged();
+                        }}
+                    />
                 )}
 
                 {detail.questions.length < detail.total && (
