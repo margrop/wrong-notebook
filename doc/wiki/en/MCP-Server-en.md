@@ -151,7 +151,7 @@ The current code registers 34 tools, grouped by business domain below. Every too
 
 | Tool | Purpose | Key arguments | Return highlights | AI quota | Sync/async |
 | --- | --- | --- | --- | --- | --- |
-| `create_exam` | Create an exam paper from source snapshots or AI variants, optionally A/B parallel | `subjectIds` (owned notebooks), `scope`, `count`, `mode`, `difficulty`, `tagNames`, `paperLevelIds`, `questionTypes`, `lastResult`, `pickRule`, `questionIds` (seqNo/6-character short ID/CUID), `parallel`, `title`, `source`, `language` | `papers` (`id`, `title`, `questionCount`), `requestedCount`, `warning`/`error` | `mode=generate` uses one `exam` per paper; `mode=original` consumes none | sync response; generate mode builds questions in the background |
+| `create_exam` | Create an exam paper from source snapshots or AI variants, optionally A/B parallel | `subjectIds` (owned notebooks), `scope`, `count`, `mode`, `difficulty`, `tagNames`, `paperLevelIds`, `questionTypes`, `itemSources`, `lastResult`, `pickRule`, `questionIds` (seqNo/6-character short ID/CUID), `parallel`, `title`, `source`, `language` | `papers` (`id`, `title`, `questionCount`), `requestedCount`, `warning`/`error` | `mode=generate` uses one `exam` per paper; `mode=original` consumes none | sync response; generate mode builds questions in the background |
 | `get_exam` | Read paper questions, source snapshots and grading progress | `id` | `paper`, `questions` (with `sourceSeqNo`, `attempts`), `gradedCount`/`totalCount`; resumes interrupted generation | none | sync polling |
 | `record_exam_results` | Record one set of per-question exam results and schedule mastery evaluation | `paperId`, `results` (`questionId`, `result`), `takenAt` | `affectedCount`, `affectedIds` | none | sync |
 

@@ -16,6 +16,7 @@ vi.mock('@/lib/prisma', () => ({
 }));
 
 import { selectBankExamSourceItems } from '@/lib/exam/exam-source-bank';
+import { NO_ITEM_SOURCE } from '@/lib/exam/exam-types';
 
 const candidates = [
     {
@@ -88,5 +89,20 @@ describe('selectBankExamSourceItems', () => {
         });
         expect(items).toHaveLength(1);
         expect(mocks.bankFindMany.mock.calls[0][0].where).not.toHaveProperty('difficultyStars');
+    });
+
+    it('支持按题库来源 itemSources 过滤（含 __none__）并与题型条件共存', async () => {
+        mocks.subjectFindMany.mockResolvedValue([{ stage: 'junior_high', subjectKey: 'math' }]);
+        mocks.bankFindMany.mockResolvedValue(candidates);
+
+        await selectBankExamSourceItems('user-1', {
+            ...selection,
+            itemSources: ['2024海淀一模', NO_ITEM_SOURCE],
+        });
+
+        expect(mocks.bankFindMany.mock.calls[0][0].where.AND).toEqual([
+            { OR: [{ questionType: { in: ['calculation'] } }] },
+            { OR: [{ source: { in: ['2024海淀一模'] } }, { source: null }, { source: '' }] },
+        ]);
     });
 });

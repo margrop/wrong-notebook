@@ -13,6 +13,8 @@ export const EXAM_LAST_RESULTS = ['any', 'correct', 'wrong'] as const;
 export type ExamLastResult = typeof EXAM_LAST_RESULTS[number];
 export const DEFAULT_EXAM_PICK_RULE: ExamPickRule = 'least_practiced';
 export const MAX_EXAM_QUESTIONS = 50;
+/** 错题/题库来源多选中的「未设置」占位值（与真实来源文本区分） */
+export const NO_ITEM_SOURCE = '__none__';
 
 export interface ExamSelection {
     subjectIds: string[];
@@ -20,6 +22,8 @@ export interface ExamSelection {
     paperLevelIds?: string[];
     /** 题型多选过滤：标准题型 key，"none" 表示未设置题型；缺省/空数组不限制 */
     questionTypes?: string[];
+    /** 题目来源（ErrorItem.source / BankQuestion.source）多选过滤；"__none__" 表示未设置来源；缺省/空数组不限制 */
+    itemSources?: string[];
     scope: ExamScope;
     count: number;
     pickRule?: ExamPickRule;
@@ -42,7 +46,7 @@ export interface ExamSelection {
     accessibleSubjectIds?: string[];
     /**
      * 指定题号（流水号、6 位短 ID 或 CUID）。提供时按输入顺序出题，
-     * 忽略范围、知识点、卷别、题型与抽题规则，count 由调用方按题号数量设置。
+     * 忽略范围、知识点、卷别、题型、来源与抽题规则，count 由调用方按题号数量设置。
      */
     questionIds?: string[];
 }

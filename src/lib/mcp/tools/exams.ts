@@ -25,6 +25,7 @@ export interface CreateExamInput {
     tagNames?: string[];
     paperLevelIds?: string[];
     questionTypes?: string[];
+    itemSources?: string[];
     scope: ExamScope;
     count: number;
     pickRule?: ExamPickRule;
@@ -93,6 +94,7 @@ export async function createExam(user: User, input: CreateExamInput): Promise<Cr
         tagNames: input.tagNames,
         paperLevelIds: input.paperLevelIds,
         questionTypes: input.questionTypes,
+        itemSources: input.itemSources,
         scope: input.scope,
         count: idEntries.length > 0 ? idEntries.length : parallel ? input.count * 2 : input.count,
         pickRule: input.pickRule,

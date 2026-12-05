@@ -151,7 +151,7 @@ curl --fail-with-body http://localhost:3000/api/mcp \
 
 | 工具 | 作用 | 关键参数 | 返回要点 | AI 额度 | 同步/异步 |
 | --- | --- | --- | --- | --- | --- |
-| `create_exam` | 按条件组卷（原题直出或举一反三），可生成 A/B 平行卷 | `subjectIds`（自有错题本）、`scope`、`count`、`mode`、`difficulty`、`tagNames`、`paperLevelIds`、`questionTypes`、`lastResult`、`pickRule`、`questionIds`（seqNo/6 位短 ID/CUID）、`parallel`、`title`、`source`、`language` | `papers`（`id`、`title`、`questionCount`）、`requestedCount`、`warning`/`error` | `mode=generate` 每卷一次 `exam`；`mode=original` 不计 | 同步返回；生成模式在后台生成题目 |
+| `create_exam` | 按条件组卷（原题直出或举一反三），可生成 A/B 平行卷 | `subjectIds`（自有错题本）、`scope`、`count`、`mode`、`difficulty`、`tagNames`、`paperLevelIds`、`questionTypes`、`itemSources`、`lastResult`、`pickRule`、`questionIds`（seqNo/6 位短 ID/CUID）、`parallel`、`title`、`source`、`language` | `papers`（`id`、`title`、`questionCount`）、`requestedCount`、`warning`/`error` | `mode=generate` 每卷一次 `exam`；`mode=original` 不计 | 同步返回；生成模式在后台生成题目 |
 | `get_exam` | 读取试卷题目、来源快照与批改进度 | `id` | `paper`、`questions`（含 `sourceSeqNo`、`attempts`）、`gradedCount`/`totalCount`；生成中断时自动续上后台任务 | 无 | 同步轮询 |
 | `record_exam_results` | 录入一次逐题试卷结果并触发掌握评估 | `paperId`、`results`（`questionId`、`result`）、`takenAt` | `affectedCount`、`affectedIds` | 无 | 同步 |
 
