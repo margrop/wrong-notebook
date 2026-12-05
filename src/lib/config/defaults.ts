@@ -81,6 +81,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         analyze: '',
         similar: '',
         reanswer: '',
+        teachingRules: {},
     },
     timeouts: {
         analyze: 180000,

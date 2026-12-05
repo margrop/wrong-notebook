@@ -243,16 +243,17 @@ export abstract class BaseAIProvider implements AIService {
     }
 
     async reanswerQuestion(questionText: string, language: 'zh' | 'en' = 'zh', subject?: string | null, imageBase64?: string, gradeSemester?: string | null, candidateTags?: CandidateTags, context?: ReanswerContext): Promise<ReanswerQuestionResult> {
+        const config = getAppConfig();
         const teachingRule = resolveTeachingRule({
             subject,
             questionType: context?.questionType,
             knowledgePoints: context?.knowledgePoints,
             gradeSemester,
             customQuestionTypes: context?.customQuestionTypes,
-        }, language);
+        }, language, config.prompts?.teachingRules);
         const prompt = generateReanswerRequest(language, questionText, subject, {
             candidateTags,
-            customTemplate: getAppConfig().prompts?.reanswer,
+            customTemplate: config.prompts?.reanswer,
             customQuestionTypes: context?.customQuestionTypes,
         }, gradeSemester, teachingRule);
 

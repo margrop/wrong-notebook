@@ -531,6 +531,29 @@ describe('/api/settings', () => {
             );
         });
 
+        it('保存题型讲解规则覆盖，拒绝未知规则 id 与多余字段', async () => {
+            const post = (prompts: unknown) => POST(new Request('http://localhost/api/settings', {
+                method: 'POST',
+                body: JSON.stringify({ prompts }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+
+            const valid = await post({
+                teachingRules: { 'math.calculation.v1': { zh: '自定义中文规则', en: 'Custom English rule' } },
+            });
+            expect(valid.status).toBe(200);
+            expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith(expect.objectContaining({
+                prompts: expect.objectContaining({
+                    teachingRules: { 'math.calculation.v1': { zh: '自定义中文规则', en: 'Custom English rule' } },
+                }),
+            }));
+
+            mocks.mockUpdateAppConfig.mockClear();
+            expect((await post({ teachingRules: { 'unknown.rule.v1': { zh: 'x' } } })).status).toBe(400);
+            expect((await post({ teachingRules: { 'math.calculation.v1': { ja: 'x' } } })).status).toBe(400);
+            expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
+        });
+
         it('保存每日 AI 次数，拒绝负数和小数', async () => {
             const post = (aiDailyLimit: unknown) => POST(new Request('http://localhost/api/settings', {
                 method: 'POST',

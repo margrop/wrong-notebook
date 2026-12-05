@@ -13,6 +13,7 @@ import { VENDOR_PROVIDER_IDS } from "@/lib/ai/vendor-presets";
 import { AI_PROVIDER_IDS } from "@/lib/ai/routing";
 import { CLOUD_TTS_PROVIDERS, TTS_MODES } from "@/lib/tts/constants";
 import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
+import { TEACHING_RULES } from "@/lib/ai/teaching-rules/manifest";
 
 const logger = createLogger('api:settings');
 
@@ -53,6 +54,22 @@ const ttsSchema = z.object({
 /** AI 超时按毫秒保存；0 表示留空回退默认值，上限与设置界面的 600 秒一致 */
 const timeoutsSchema = z.object({
     analyze: z.number().int().min(0).max(600_000).optional(),
+}).strict();
+
+/** 题型讲解规则覆盖：按语言保存文本，留空使用源码默认规则；只接受内置规则 id 与两种语言 */
+const teachingRuleOverrideSchema = z.object({
+    zh: z.string().max(20_000).optional(),
+    en: z.string().max(20_000).optional(),
+}).strict();
+
+const promptsSchema = z.object({
+    analyze: z.string().max(20_000).optional(),
+    similar: z.string().max(20_000).optional(),
+    reanswer: z.string().max(20_000).optional(),
+    teachingRules: z.record(z.string().min(1).max(100), teachingRuleOverrideSchema).optional().refine(
+        (rules) => rules === undefined || Object.keys(rules).every((id) => TEACHING_RULES.some((rule) => rule.id === id)),
+        { message: 'Unknown teaching rule id' },
+    ),
 }).strict();
 
 /** 通用设置允许写入的顶层字段；未知字段一律丢弃，避免任意键写进 app-config.json */
@@ -165,6 +182,11 @@ async function handlePost(req: Request) {
             const parsed = ttsSchema.safeParse(body.tts);
             if (!parsed.success) return badRequest('INVALID_TTS_CONFIG');
             body.tts = parsed.data;
+        }
+        if (body.prompts !== undefined) {
+            const parsed = promptsSchema.safeParse(body.prompts);
+            if (!parsed.success) return badRequest('INVALID_PROMPTS');
+            body.prompts = parsed.data;
         }
         // 思考等级只接受 low / medium / high；各渠道配置与 OpenAI 实例逐项校验
         const channels = ['gemini', 'azure', 'anthropic', ...VENDOR_PROVIDER_IDS];

@@ -20,6 +20,9 @@ export interface TeachingRuleDefinition {
     };
 }
 
+/** 管理员覆盖的讲解规则文本：按语言分别保存，留空使用源码默认规则 */
+export type TeachingRuleOverrides = Record<string, { zh?: string; en?: string }>;
+
 export interface TeachingRuleResolution {
     ruleId: string;
     matched: boolean;
