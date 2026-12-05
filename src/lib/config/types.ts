@@ -109,6 +109,8 @@ export interface AppConfig extends VendorConfigs {
         analyze?: string;
         similar?: string;
         reanswer?: string;
+        /** 管理员对内置题型讲解规则的覆盖，键为规则 id；留空使用源码默认规则 */
+        teachingRules?: Record<string, { zh?: string; en?: string }>;
     };
     timeouts?: {
         analyze?: number; // 毫秒

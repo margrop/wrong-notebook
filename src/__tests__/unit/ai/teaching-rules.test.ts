@@ -27,6 +27,19 @@ describe('题型讲解规则路由', () => {
         expect(result.instructions).toContain('main idea');
         expect(result.instructions).not.toContain('先判断题目');
     });
+
+    it('管理员覆盖优先，空覆盖回退默认文本', () => {
+        const overrides = { 'math.calculation.v1': { zh: '自定义中文规则', en: 'Custom English rule' } };
+        expect(resolveTeachingRule({ subject: '数学', questionType: 'calculation' }, 'zh', overrides).instructions)
+            .toBe('自定义中文规则');
+        expect(resolveTeachingRule({ subject: '数学', questionType: 'calculation' }, 'en', overrides).instructions)
+            .toBe('Custom English rule');
+        expect(resolveTeachingRule(
+            { subject: '数学', questionType: 'calculation' },
+            'zh',
+            { 'math.calculation.v1': { zh: '   ' } },
+        ).instructions).toContain('单位、正负号、数量级');
+    });
 });
 
 describe('题型专属提示词组装', () => {

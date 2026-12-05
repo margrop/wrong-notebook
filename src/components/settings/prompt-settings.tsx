@@ -2,7 +2,8 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PromptEditor } from "@/components/settings/prompt-editor";
-import { AppConfig } from "@/types/api";
+import { TeachingRuleSettings } from "@/components/settings/teaching-rule-settings";
+import type { AppConfig } from "@/types/api";
 import { DEFAULT_ANALYZE_TEMPLATE, DEFAULT_REANSWER_TEMPLATE, DEFAULT_SIMILAR_TEMPLATE } from "@/lib/ai/prompts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { PromptVariable } from "@/components/settings/prompt-editor";
@@ -12,9 +13,10 @@ export type PromptTemplateType = 'analyze' | 'similar' | 'reanswer';
 interface PromptSettingsProps {
     config: AppConfig;
     onUpdate: (type: PromptTemplateType, value: string) => void;
+    onUpdateTeachingRule: (ruleId: string, language: 'zh' | 'en', value: string) => void;
 }
 
-export function PromptSettings({ config, onUpdate }: PromptSettingsProps) {
+export function PromptSettings({ config, onUpdate, onUpdateTeachingRule }: PromptSettingsProps) {
     const { t } = useLanguage();
     // 模板直接取自配置，清空时显示默认模板
     const analyzeTemplate = config.prompts?.analyze || DEFAULT_ANALYZE_TEMPLATE;
@@ -49,7 +51,7 @@ export function PromptSettings({ config, onUpdate }: PromptSettingsProps) {
     return (
         <div className="space-y-4 border rounded-lg p-4 bg-muted/30">
             <Tabs defaultValue="analyze" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
                     <TabsTrigger value="analyze" className="text-xs sm:text-sm">
                         {t.settings?.prompts?.analysisTab || "Analysis Prompt"}
                     </TabsTrigger>
@@ -58,6 +60,9 @@ export function PromptSettings({ config, onUpdate }: PromptSettingsProps) {
                     </TabsTrigger>
                     <TabsTrigger value="similar" className="text-xs sm:text-sm">
                         {t.settings?.prompts?.similarTab || "Similar Question Prompt"}
+                    </TabsTrigger>
+                    <TabsTrigger value="rules" className="text-xs sm:text-sm">
+                        {t.settings?.prompts?.teachingRuleTab || "Teaching Rules"}
                     </TabsTrigger>
                 </TabsList>
 
@@ -92,6 +97,10 @@ export function PromptSettings({ config, onUpdate }: PromptSettingsProps) {
                         title={t.settings?.prompts?.customSimilar || "Custom Similar Question Template"}
                         variables={similarVariables}
                     />
+                </TabsContent>
+
+                <TabsContent value="rules" className="py-4">
+                    <TeachingRuleSettings config={config} onUpdate={onUpdateTeachingRule} />
                 </TabsContent>
             </Tabs>
         </div>

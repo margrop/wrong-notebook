@@ -179,6 +179,19 @@ export function SettingsDialog() {
                         <PromptSettings
                             config={config}
                             onUpdate={(type, value) => setConfig(prev => ({ ...prev, prompts: { ...prev.prompts, [type]: value } }))}
+                            onUpdateTeachingRule={(ruleId, language, value) => setConfig(prev => ({
+                                ...prev,
+                                prompts: {
+                                    ...prev.prompts,
+                                    teachingRules: {
+                                        ...prev.prompts?.teachingRules,
+                                        [ruleId]: {
+                                            ...prev.prompts?.teachingRules?.[ruleId],
+                                            [language]: value,
+                                        },
+                                    },
+                                },
+                            }))}
                         />
                         {saveButton(t.settings?.prompts?.save || "Save Prompt Settings", "prompts")}
                     </TabsContent>
