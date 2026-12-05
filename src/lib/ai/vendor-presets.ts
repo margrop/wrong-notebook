@@ -75,6 +75,15 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://platform.stepfun.com',
         docs: { cn: 'https://platform.stepfun.com/docs/zh/guides/developer/openai', intl: 'https://platform.stepfun.ai/docs/en/guides/developer/openai', apiKey: 'https://platform.stepfun.com/docs/zh/guides/developer/openai', models: 'https://platform.stepfun.com/docs/zh/guides/models/list' },
     },
+    mimo: {
+        name: '小米 MiMo',
+        nameEn: 'Xiaomi MiMo',
+        baseUrl: 'https://api.xiaomimimo.com/v1',
+        model: 'mimo-v2.6-pro',
+        envPrefix: 'MIMO',
+        consoleUrl: 'https://platform.xiaomimimo.com',
+        docs: { cn: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', apiKey: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call', models: 'https://platform.xiaomimimo.com/#/docs/quick-start/first-api-call' },
+    },
     // 火山方舟（豆包大模型）；推荐 Agent Plan、Coding Plan 等套餐，套餐的接口地址以火山引擎控制台为准。国际站为 BytePlus ModelArk
     volcengine: {
         name: '火山引擎 豆包',

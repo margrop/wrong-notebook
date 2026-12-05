@@ -33,6 +33,8 @@ describe('官方接入文档', () => {
         expect(getProviderDocs('xai')?.intl).toBe('https://docs.x.ai/developers/quickstart');
         expect(getProviderDocs('openrouter')?.cn).toBeUndefined();
         expect(getProviderDocs('openrouter')?.intl).toBe('https://openrouter.ai/docs/quickstart');
+        expect(getProviderDocs('mimo')?.cn).toContain('platform.xiaomimimo.com');
+        expect(getProviderDocs('mimo')?.intl).toBeUndefined();
     });
 
     it('海外提供商只有一个入口；MiniMax Code OAuth 没有', () => {

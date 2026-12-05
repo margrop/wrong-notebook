@@ -45,6 +45,8 @@ describe('getKnownModelMaxOutputTokens', () => {
         ['qwen3.8-max', 128000],
         ['step-5', 64000],
         ['step-5-preview', 64000],
+        ['mimo-v2.6-pro', 131072],
+        ['mimo-v2.6-flash', 131072],
     ])('%s → %i', (model, expected) => {
         expect(getKnownModelMaxOutputTokens(model)).toBe(expected);
     });
