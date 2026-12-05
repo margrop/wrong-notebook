@@ -320,7 +320,10 @@ export default function ErrorDetailPage() {
                             readOnly={readOnly}
                             collapsible={collapseAnswers}
                             defaultCollapsed={collapseAnswers}
-                            headerActions={<GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />}
+                            headerActions={<>
+                                <RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />
+                                <GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />
+                            </>}
                         >
                             {item.analysisFigureSvg && (
                                 <div className="pt-3">
