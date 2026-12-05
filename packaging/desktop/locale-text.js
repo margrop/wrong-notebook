@@ -26,6 +26,21 @@ function desktopText(locale) {
                 `${errorDescription || 'Failed to load'} (${errorCode})\n${url || ''}`,
             reloadButton: 'Reload',
             quitButton: 'Quit',
+            menu: {
+                file: 'File',
+                openDataDir: 'Open Data Folder',
+                openLogDir: 'Open Log Folder',
+                quit: 'Quit',
+            },
+            download: {
+                savedTitle: 'File saved',
+                savedDetail: (savePath) => `Saved to: ${savePath}`,
+                interruptedTitle: 'Download failed',
+                interruptedDetail: (state) => `The download did not finish (${state}).`,
+                openFolder: 'Open Containing Folder',
+                close: 'Close',
+            },
+            openDirFailedTitle: 'Cannot open folder',
             contextMenu: {
                 copy: 'Copy',
                 cut: 'Cut',
@@ -56,6 +71,21 @@ function desktopText(locale) {
             `${errorDescription || '加载失败'}（${errorCode}）\n${url || ''}`,
         reloadButton: '重新加载',
         quitButton: '退出',
+        menu: {
+            file: '文件',
+            openDataDir: '打开数据目录',
+            openLogDir: '打开日志目录',
+            quit: '退出',
+        },
+        download: {
+            savedTitle: '文件已保存',
+            savedDetail: (savePath) => `已保存到：${savePath}`,
+            interruptedTitle: '下载失败',
+            interruptedDetail: (state) => `下载未完成（${state}）。`,
+            openFolder: '打开所在目录',
+            close: '关闭',
+        },
+        openDirFailedTitle: '无法打开目录',
         contextMenu: {
             copy: '复制',
             cut: '剪切',

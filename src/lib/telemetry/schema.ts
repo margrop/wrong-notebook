@@ -14,7 +14,7 @@ const BUILTIN_AI_PROVIDERS = ["gemini", "openai", "azure", "anthropic", "minimax
 /** 与 AppConfig['aiProvider'] 的取值一致 */
 export const AI_PROVIDERS = [...BUILTIN_AI_PROVIDERS, ...VENDOR_PROVIDER_IDS] as [AppConfig["aiProvider"], ...AppConfig["aiProvider"][]];
 
-export const TELEMETRY_PLATFORMS = ["docker", "npm", "desktop", "fnos", "android", "other"] as const;
+export const TELEMETRY_PLATFORMS = ["docker", "npm", "desktop", "fnos", "synology", "qnap", "android", "other"] as const;
 export type TelemetryPlatform = typeof TELEMETRY_PLATFORMS[number];
 
 export const TELEMETRY_CLIENTS = ["browser", "pwa", "desktop", "android"] as const;

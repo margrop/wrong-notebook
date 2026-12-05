@@ -21,6 +21,8 @@ app.commandLine.appendSwitch('proxy-bypass-list', '127.0.0.1;localhost;<local>')
 
 const PREFERRED_PORT = 39300;
 const HOST = '127.0.0.1';
+/** 下载结果回传页面的事件名；src/lib/download-file.ts 在桌面版等待此事件 */
+const DESKTOP_DOWNLOAD_EVENT = 'wrong-notebook-download-result';
 
 const serverRoot = app.isPackaged
     ? path.join(process.resourcesPath, 'server')
@@ -270,6 +272,11 @@ function attachNavigationHandlers(contents) {
             template.push({ role: 'cut', label: localeText.contextMenu.cut }, { role: 'paste', label: localeText.contextMenu.paste });
         }
         template.push({ role: 'selectAll', label: localeText.contextMenu.selectAll });
+        template.push(
+            { type: 'separator' },
+            { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
+            { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
+        );
         if (params.linkURL && isSafeExternalUrl(params.linkURL)) {
             template.push({ type: 'separator' }, {
                 label: localeText.contextMenu.openInBrowser,
@@ -280,11 +287,82 @@ function attachNavigationHandlers(contents) {
     });
 }
 
-/** 渲染进程默认自动批准所有权限请求；这里只放行同源页面的剪贴板与音视频 */
+/** 下载结果回传页面：页面据真实完成/取消/失败决定是否提示成功 */
+function sendDownloadResult(contents, detail) {
+    if (!contents || contents.isDestroyed()) return;
+    const script = `window.dispatchEvent(new CustomEvent(${JSON.stringify(DESKTOP_DOWNLOAD_EVENT)}, { detail: ${JSON.stringify(detail)} }))`;
+    contents.executeJavaScript(script, true).catch(() => {
+        // 页面已关闭或脚本被拦截；不影响下载本身
+    });
+}
+
+/** 打开数据目录或日志目录；失败时弹窗说明，避免入口点了没反应 */
+function openDirectory(targetDir) {
+    shell.openPath(targetDir).then((errorMessage) => {
+        if (errorMessage) dialog.showErrorBox(localeText.openDirFailedTitle, errorMessage);
+    }).catch((error) => {
+        dialog.showErrorBox(localeText.openDirFailedTitle, String((error && error.message) || error));
+    });
+}
+
+/** 下载完成后提示保存位置，并提供打开所在目录；取消时不打扰，失败时弹错误 */
+function handleDownloadFinished(item, contents, state) {
+    const savePath = item.getSavePath();
+    sendDownloadResult(contents, {
+        fileName: item.getFilename(),
+        state,
+        path: savePath || undefined,
+        error: state === 'interrupted' ? localeText.download.interruptedDetail(state) : undefined,
+    });
+    if (quitting) return;
+    if (state === 'completed' && savePath) {
+        const options = {
+            type: 'info',
+            title: localeText.download.savedTitle,
+            message: localeText.download.savedTitle,
+            detail: localeText.download.savedDetail(savePath),
+            buttons: [localeText.download.openFolder, localeText.download.close],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+        };
+        const owner = win && !win.isDestroyed() ? win : undefined;
+        const prompted = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
+        prompted.then(({ response }) => {
+            if (response === 0) shell.showItemInFolder(savePath);
+        }).catch(() => {
+            // 对话框被关闭或窗口已销毁
+        });
+    } else if (state === 'interrupted') {
+        dialog.showErrorBox(localeText.download.interruptedTitle, localeText.download.interruptedDetail(state));
+    }
+}
+
+/** 应用菜单：文件菜单提供数据目录、日志目录与退出入口；非 macOS 菜单栏隐藏，按 Alt 可显示 */
+function buildApplicationMenu() {
+    const template = [];
+    if (process.platform === 'darwin') template.push({ role: 'appMenu' });
+    template.push({
+        label: localeText.menu.file,
+        submenu: [
+            { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
+            { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
+            { type: 'separator' },
+            { role: 'quit', label: localeText.menu.quit },
+        ],
+    });
+    template.push({ role: 'editMenu' }, { role: 'viewMenu' });
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/** 渲染进程默认自动批准所有权限请求；这里只放行同源页面的剪贴板与音视频，并跟踪下载完成 */
 function configureSession() {
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
         const url = (details && details.requestingUrl) || (contents && contents.getURL()) || '';
         callback(isAllowedPermission(url, baseUrl, permission));
+    });
+    session.defaultSession.on('will-download', (_event, item, webContents) => {
+        item.once('done', (_doneEvent, state) => handleDownloadFinished(item, webContents, state));
     });
 }
 
@@ -314,8 +392,8 @@ function createWindow() {
 async function boot() {
     // 就绪后 app.getLocale() 才能可靠反映系统语言；英文系统切换英文文案
     localeText = desktopText(resolveLocale(app.getLocale()));
-    // macOS 保留默认菜单以支持复制粘贴等快捷键；其他平台隐藏菜单栏
-    if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
+    // 各平台都提供文件菜单（数据目录/日志目录）；其他平台菜单栏隐藏，按 Alt 可显示
+    buildApplicationMenu();
     configureSession();
     createWindow();
     try {

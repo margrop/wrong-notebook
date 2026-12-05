@@ -28,7 +28,21 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
+    Reflect.deleteProperty(window.navigator, "userAgent");
 });
+
+function useDesktopUserAgent() {
+    Object.defineProperty(window.navigator, "userAgent", {
+        configurable: true,
+        value: "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Electron/33.0.0",
+    });
+}
+
+function finishDesktopDownload(fileName: string, state: "completed" | "cancelled" | "interrupted", error?: string) {
+    window.dispatchEvent(new CustomEvent("wrong-notebook-download-result", {
+        detail: { fileName, state, error },
+    }));
+}
 
 describe("downloadBlobFile", () => {
     it("安卓 App 等待原生保存结果，写入成功后返回 true", async () => {
@@ -51,6 +65,24 @@ describe("downloadBlobFile", () => {
         androidSaveWindow().__wrongNotebookSaveAndWait = vi.fn(async () => ({ saved: false, message: "保存文件失败" }));
 
         await expect(downloadBlobFile(new Blob(["{}"]), "backup.json")).rejects.toThrow("保存文件失败");
+    });
+
+    it("桌面壳等待真实下载结果：完成返回 true，取消返回 false，失败抛错", async () => {
+        useDesktopUserAgent();
+        vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+        const blob = new Blob(["{}"], { type: "application/json" });
+
+        const completed = downloadBlobFile(blob, "backup.json");
+        finishDesktopDownload("backup.json", "completed");
+        await expect(completed).resolves.toBe(true);
+
+        const cancelled = downloadBlobFile(blob, "backup.json");
+        finishDesktopDownload("backup.json", "cancelled");
+        await expect(cancelled).resolves.toBe(false);
+
+        const interrupted = downloadBlobFile(blob, "backup.json");
+        finishDesktopDownload("backup.json", "interrupted", "磁盘已满");
+        await expect(interrupted).rejects.toThrow("磁盘已满");
     });
 
     it("普通浏览器创建 blob 链接并以文件名下载", async () => {

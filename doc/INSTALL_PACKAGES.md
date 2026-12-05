@@ -210,4 +210,4 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 
 ## 部署形态标识
 
-各安装包的启动器设置环境变量 `WN_PLATFORM`，用于匿名遥测的 `instance_alive` 事件区分部署形态：Docker 镜像为 `docker`，直接运行 npm 包为 `npm`，桌面版为 `desktop`，飞牛OS 为 `fnos`，安卓单机版为 `android`，其他方式缺省为 `other`。该值只取以上枚举，不包含任何实例标识；设置 `TELEMETRY_DISABLED=true` 可关闭全部遥测，见[隐私说明](PRIVACY.md)。
+各安装包的启动器设置环境变量 `WN_PLATFORM`，用于匿名遥测的 `instance_alive` 事件区分部署形态：Docker 镜像为 `docker`，直接运行 npm 包为 `npm`，桌面版为 `desktop`，飞牛OS 为 `fnos`，群晖 SPK 为 `synology`，威联通 QPKG 为 `qnap`，安卓单机版为 `android`，其他方式缺省为 `other`。该值只取以上枚举，不包含任何实例标识；设置 `TELEMETRY_DISABLED=true` 可关闭全部遥测，见[隐私说明](PRIVACY.md)。

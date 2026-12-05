@@ -130,6 +130,11 @@ describe('desktop locale text', () => {
         expect(zh.loadFailedTitle).toContain('加载失败');
         expect(zh.reloadButton).toBe('重新加载');
         expect(zh.quitButton).toBe('退出');
+        const zhMenu = zh.menu as { openDataDir: string; openLogDir: string };
+        const zhDownload = zh.download as { savedDetail: (savePath: string) => string };
+        expect(zhMenu.openDataDir).toBe('打开数据目录');
+        expect(zhMenu.openLogDir).toBe('打开日志目录');
+        expect(zhDownload.savedDetail('/tmp/backup.json')).toContain('/tmp/backup.json');
     });
 
     it('en-US 全部文案为英文，不混入中文', () => {
