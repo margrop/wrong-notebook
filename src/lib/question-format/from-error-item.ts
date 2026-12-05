@@ -16,14 +16,15 @@ export interface ErrorItemExportSource {
     questionType?: string | null;
     gradeSemester: string | null;
     source: string | null;
-    figureSvg: string | null;
+    figureSvg?: string | null;
     /** 识别时裁剪出的题目原配图（data URL） */
     figureImage?: string | null;
     /** 用户手动上传的清晰配图（data URL） */
     figureUploadImage?: string | null;
     /** 配图显示来源：svg / image / upload */
     figureSource?: string | null;
-    originalImageUrl: string;
+    /** 整题拍照原图；按 includeImages 决定是否查询 */
+    originalImageUrl?: string;
     subjectName: string | null;
     tags: { name: string }[];
 }
@@ -91,7 +92,8 @@ export function fromErrorItem(
         }
     }
 
-    if (includeImages && IMAGE_DATA_URL_PATTERN.test(item.originalImageUrl)
+    if (includeImages && typeof item.originalImageUrl === 'string'
+        && IMAGE_DATA_URL_PATTERN.test(item.originalImageUrl)
         && item.originalImageUrl.length <= MAX_IMAGE_DATA_URL_LENGTH) {
         question.images = [{ dataUrl: item.originalImageUrl }];
     }
