@@ -88,6 +88,22 @@ describe("安卓外链协议白名单", () => {
     });
 });
 
+describe("安卓 WebView 内容协议禁用", () => {
+    it("主 WebView 与弹窗 WebView 均显式禁用 content:// 与 file:// 访问", () => {
+        const configureStart = mainActivity.indexOf("private void configureWebView()");
+        expect(configureStart).toBeGreaterThanOrEqual(0);
+        const configureBody = mainActivity.slice(configureStart, mainActivity.indexOf("\n    }", configureStart));
+        expect(configureBody).toContain("settings.setAllowFileAccess(false);");
+        expect(configureBody).toContain("settings.setAllowContentAccess(false);");
+
+        const popupStart = mainActivity.indexOf("public boolean onCreateWindow(");
+        expect(popupStart).toBeGreaterThanOrEqual(0);
+        const popupBody = mainActivity.slice(popupStart, mainActivity.indexOf("\n        }", popupStart));
+        expect(popupBody).toContain("popupSettings.setAllowFileAccess(false);");
+        expect(popupBody).toContain("popupSettings.setAllowContentAccess(false);");
+    });
+});
+
 describe("安卓网络安全配置按版本拆分", () => {
     it("客户端版保留局域网明文与用户证书", () => {
         expect(clientNetworkConfig).toContain('cleartextTrafficPermitted="true"');
