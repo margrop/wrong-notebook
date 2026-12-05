@@ -101,6 +101,13 @@ describe('OpenAI Provider 响应解析', () => {
 
             mockCompletionCreate.mockClear();
             mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', model: 'grok-4.7', thinkingLevel: 'xhigh' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('xhigh');
+            expect(mockCompletionCreate.mock.calls[0][0].max_completion_tokens).toBe(262144);
+            expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens');
+
+            mockCompletionCreate.mockClear();
+            mockCompletionCreate.mockResolvedValue(response);
             await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' }).generateSimilarQuestion('原题', []);
             expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('reasoning_effort');
             expect(mockCompletionCreate.mock.calls[0][0].max_tokens).toBe(16384);

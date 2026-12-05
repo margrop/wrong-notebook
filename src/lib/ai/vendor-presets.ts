@@ -156,6 +156,15 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://platform.openai.com/api-keys',
         docs: { intl: 'https://platform.openai.com/docs/api-reference/responses/create', apiKey: 'https://platform.openai.com/api-keys', models: 'https://platform.openai.com/docs/models' },
     },
+    xai: {
+        name: 'xAI Grok',
+        nameEn: 'xAI Grok',
+        baseUrl: 'https://api.x.ai/v1',
+        model: 'grok-4.7',
+        envPrefix: 'XAI',
+        consoleUrl: 'https://console.x.ai',
+        docs: { intl: 'https://docs.x.ai/developers/quickstart', apiKey: 'https://docs.x.ai/developers/quickstart', models: 'https://docs.x.ai/developers/models' },
+    },
 } as const satisfies Record<string, VendorPreset>;
 
 export type VendorProviderId = keyof typeof VENDOR_PRESETS;
