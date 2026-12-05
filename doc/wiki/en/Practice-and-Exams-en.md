@@ -17,7 +17,7 @@ Answers are checked when you submit. If your answer matches the reference answer
 
 Each question keeps the most recently generated variant and its solution. Reopening practice shows that question and when it was generated without calling the AI again; click "Regenerate" for a new one, which replaces the saved variant.
 
-Every generated variant is saved as an independent practice-history question. The **Practice** page (a separate navigation entry) lists all generated variants and filters them by notebook, knowledge point, difficulty and attempt status. Opening one lets you answer it directly and repeat the same question without calling AI again. Answer records reference that history question, making accuracy and attempt counts measurable; history questions survive deletion of the original mistake. If generation succeeds but saving fails, the page shows a warning; refresh or generate again. On phones the bottom navigation defaults to five buttons (Add, Notebooks, Practice, Exams, Stats); **Settings → General** can switch the 4th button to Review. The top of the **Practice** page also offers quick entries for Review, Exams and Question Bank; the desktop top navigation still shows all seven entries.
+Every generated variant is saved as an independent practice-history question. The **Practice** page (a separate navigation entry) lists all generated variants and filters them by notebook, knowledge point, difficulty and attempt status. Opening one lets you answer it directly and repeat the same question without calling AI again. Answer records reference that history question, making accuracy and attempt counts measurable; history questions survive deletion of the original mistake. If generation succeeds but saving fails, the page shows a warning; refresh or generate again. On desktop, the **Recognition** pill sits right before **Add**, and the top navigation follows **Add → Notebooks → Review → Practice → Stats → Exams → Question Bank**; on phones the bottom navigation defaults to five buttons (Add, Notebooks, Practice, Exams, Stats), **Settings → General** can switch the 4th button to Review, and the top of the **Practice** page offers quick entries for Review, Exams and Question Bank.
 
 ## Mastery
 
@@ -40,13 +40,13 @@ Mastery probability helps plan reviews. It does not guarantee the student unders
 
 ## Daily review
 
-The **Review** page in the navigation lists questions due today, and the home page shows how many are due. On phones, reach it from the **Review** quick entry at the top of the Practice page or the "due today" tile on the home page; the bottom **Practice** button stays highlighted while reviewing.
+The **Review** page in the navigation lists questions due today, and the home page shows how many are due. On phones, reach it from the **Review** quick entry at the top of the Practice page or the "due today" tile on the home page.
 
 - Reviews follow intervals of 1, 2, 4, 7, 15 and 30 days: the first review is the day after adding a question; each correct answer moves it to the next interval, and a wrong answer starts over.
 - Intervals count from the most recent answer, whether from similar-question practice, sequential review, manual entry, exams or duplicate imports; "not attempted" records do not change the schedule.
 - After 6 correct answers in a row the question is no longer scheduled. Dates follow the application time zone, and the earliest due questions come first.
 - Open a card for details, or click **Practice** to practice right away; after you record a result the question leaves the list until its next interval.
-- **Review in order** walks through the questions due today one by one: show the question, reveal the answer and analysis, then mark it right (marked as mastered) or wrong (enter the mistake reason, saved in the question's practice history). A recorded question advances automatically to the next; when finished you return to the list. The list has paging at both the top and bottom, and the current page is kept in the URL as `?page=`.
+- **Review in order** first lets you pick the round size (default 10, up to 50) and then walks through the questions due today one by one: figures display directly, **View original image** expands and collapses inline below the button, and returning from **View original** lands back on the exact question in the review session. Reveal the answer and analysis, then mark it right (marked as mastered) or wrong (enter the mistake reason, saved in the question's practice history). A recorded question advances automatically to the next; when finished you return to the list. The list has paging at both the top and bottom, and the current page is kept in the URL as `?page=`.
 
 ## Generate an exam paper
 
