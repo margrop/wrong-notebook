@@ -23,8 +23,11 @@ describe("安卓深色模式", () => {
         const colors = read("packaging/android/app/src/main/res/values-night/colors.xml");
         expect(colors).toContain('<color name="background">#121212</color>');
         expect(colors).toContain('<color name="text_secondary">#94A3B8</color>');
-        for (const file of ["values-night/themes.xml", "values-night-v35/themes.xml"]) {
-            const theme = read(`packaging/android/app/src/main/res/${file}`);
+        for (const file of [
+            "packaging/android/app/src/main/res/values-night/themes.xml",
+            "packaging/android/app/src/main/res/values-night-v35/themes.xml",
+        ]) {
+            const theme = read(file);
             expect(theme).toContain("Theme.Material.NoActionBar");
             expect(theme).toContain('<item name="android:windowLightStatusBar">false</item>');
             expect(theme).toContain('<item name="android:windowLightNavigationBar">false</item>');
