@@ -45,6 +45,7 @@ describe("平板上传与裁剪入口", () => {
     const upload = read("src/components/upload-zone/image-source-buttons.tsx");
     const drag = read("src/components/upload-zone/drag-drop-area.tsx");
     const cropper = read("src/components/image-cropper.tsx");
+    const eraseHook = read("src/lib/hooks/use-crop-erase.ts");
 
     it("按 any-pointer 保留触屏拍照入口，并在触屏上收紧拖拽区", () => {
         expect(upload).toContain("[@media(any-pointer:coarse)]:grid");
@@ -57,7 +58,7 @@ describe("平板上传与裁剪入口", () => {
     });
 
     it("擦除时出现 pen 后忽略 touch 并按活动指针续写", () => {
-        expect(cropper).toContain("shouldIgnoreEraseTouch(event.pointerType, penPreferredRef.current)");
-        expect(cropper).toContain("activePointerRef.current !== event.pointerId");
+        expect(eraseHook).toContain("shouldIgnoreEraseTouch(event.pointerType, penPreferredRef.current)");
+        expect(eraseHook).toContain("activePointerRef.current !== event.pointerId");
     });
 });
