@@ -24,7 +24,7 @@ describe('withModelOutputLimit', () => {
     it('未知模型按默认上限（256K）请求，不再从小上限起步', async () => {
         expect(DEFAULT_MAX_OUTPUT_TOKENS).toBe(262144);
         const call = vi.fn().mockResolvedValue(answered);
-        await withModelOutputLimit(call, 'qwen3-vl:8b-instruct');
+        await withModelOutputLimit(call, 'some-unlisted-model');
         expect(call.mock.calls.map((args) => args[0])).toEqual([DEFAULT_MAX_OUTPUT_TOKENS]);
         await withModelOutputLimit(call);
         expect(call.mock.calls.at(-1)?.[0]).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
