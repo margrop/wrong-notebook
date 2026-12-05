@@ -260,9 +260,17 @@ function buildDesktop() {
     verifyDesktopOutput(path.join(stage, 'release'));
 }
 
-/** electron-builder 的文件过滤规则较多，打包后确认服务端关键文件确实进入安装包 */
+/** electron-builder 的文件过滤规则较多，打包后确认桌面壳与服务端关键文件确实进入安装包 */
 export function verifyDesktopOutput(releaseDir) {
-    const required = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
+    const serverRequired = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
+    const desktopPkg = readJson(path.join(PACKAGING, 'desktop', 'package.json'));
+    const declaredFiles = Array.isArray(desktopPkg.build?.files) ? desktopPkg.build.files : [];
+    const appRequired = Array.from(new Set([
+        'main.js',
+        'package.json',
+        'icon.png',
+        ...declaredFiles.filter((entry) => typeof entry === 'string' && !entry.startsWith('!') && !/[*?!]/.test(entry)),
+    ]));
     const roots = [];
     const walk = (dir, depth) => {
         if (depth > 6 || !fs.existsSync(dir)) return;
@@ -281,8 +289,11 @@ export function verifyDesktopOutput(releaseDir) {
         throw new Error('未找到 electron-builder 解包目录，安装包内容检查失败');
     }
     for (const root of roots) {
-        const missing = required.filter((file) => !fs.existsSync(path.join(root, file)));
-        if (missing.length > 0) throw new Error(`${root} 缺少文件：${missing.join(', ')}`);
+        const missingServer = serverRequired.filter((file) => !fs.existsSync(path.join(root, file)));
+        if (missingServer.length > 0) throw new Error(`${root} 缺少文件：${missingServer.join(', ')}`);
+        const appRoot = path.join(path.dirname(root), 'app');
+        const missingApp = appRequired.filter((file) => !fs.existsSync(path.join(appRoot, file)));
+        if (missingApp.length > 0) throw new Error(`${appRoot} 缺少文件：${missingApp.join(', ')}`);
     }
     log(`安装包内容检查通过：${roots.map((r) => path.relative(ROOT, r)).join(', ')}`);
 }

@@ -26,6 +26,9 @@
     "asar": false,
     "files": [
       "main.js",
+      "url-policy.js",
+      "runtime-policy.js",
+      "locale-text.js",
       "package.json",
       "icon.png"
     ],
