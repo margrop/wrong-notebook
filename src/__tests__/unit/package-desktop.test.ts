@@ -15,7 +15,7 @@ const localeText = require('../../../packaging/desktop/locale-text.js') as {
     desktopText: (locale: string) => Record<string, unknown>;
 };
 
-const REQUIRED = [
+const SERVER_REQUIRED = [
     'launcher.js',
     'server.js',
     '.next/BUILD_ID',
@@ -25,12 +25,41 @@ const REQUIRED = [
     'dist-scripts/scripts/seed-university-grades.js',
 ];
 
+const DESKTOP_DIR = path.join(process.cwd(), 'packaging', 'desktop');
+const desktopPkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_DIR, 'package.json'), 'utf8')) as {
+    build: { files: string[] };
+};
+const APP_REQUIRED = desktopPkg.build.files;
+
+/** 收集桌面壳 JS 文件通过相对路径 require 的本地模块 */
+function collectLocalRequires(entryFile: string, visited = new Set<string>()): string[] {
+    if (visited.has(entryFile)) return [];
+    visited.add(entryFile);
+    const source = fs.readFileSync(path.join(DESKTOP_DIR, entryFile), 'utf8');
+    const deps: string[] = [];
+    for (const match of source.matchAll(/require\(\s*['"](\.\/[^'"]+)['"]\s*\)/g)) {
+        const rel = match[1].replace(/^\.\//, '');
+        const file = rel.endsWith('.js') ? rel : `${rel}.js`;
+        deps.push(file, ...collectLocalRequires(file, visited));
+    }
+    return Array.from(new Set(deps));
+}
+
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-verify-'));
     tempDirs.push(dir);
     return dir;
+}
+
+function populateDir(root: string, files: string[]): void {
+    fs.mkdirSync(root, { recursive: true });
+    for (const file of files) {
+        const full = path.join(root, file);
+        fs.mkdirSync(path.dirname(full), { recursive: true });
+        fs.writeFileSync(full, '');
+    }
 }
 
 afterEach(() => {
@@ -43,16 +72,30 @@ describe('desktop package output', () => {
         expect(() => verifyDesktopOutput(release)).toThrow('未找到 electron-builder 解包目录');
     });
 
-    it('解包目录内服务端必需文件齐全时通过', () => {
+    it('解包目录内桌面壳与服务端必需文件齐全时通过', () => {
         const release = makeTempDir();
-        const serverRoot = path.join(release, 'resources', 'server');
-        fs.mkdirSync(serverRoot, { recursive: true });
-        for (const file of REQUIRED) {
-            const full = path.join(serverRoot, file);
-            fs.mkdirSync(path.dirname(full), { recursive: true });
-            fs.writeFileSync(full, '');
-        }
+        populateDir(path.join(release, 'resources', 'server'), SERVER_REQUIRED);
+        populateDir(path.join(release, 'resources', 'app'), APP_REQUIRED);
         expect(() => verifyDesktopOutput(release)).not.toThrow();
+    });
+
+    it('解包目录缺少桌面壳本地模块时抛错', () => {
+        const release = makeTempDir();
+        populateDir(path.join(release, 'resources', 'server'), SERVER_REQUIRED);
+        populateDir(
+            path.join(release, 'resources', 'app'),
+            APP_REQUIRED.filter((file) => file !== 'url-policy.js'),
+        );
+        expect(() => verifyDesktopOutput(release)).toThrow('url-policy.js');
+    });
+
+    it('main.js 引用的全部本地模块都存在且列入 build.files', () => {
+        const localDeps = collectLocalRequires('main.js');
+        expect(localDeps.length).toBeGreaterThan(0);
+        for (const dep of localDeps) {
+            expect(fs.existsSync(path.join(DESKTOP_DIR, dep))).toBe(true);
+            expect(desktopPkg.build.files).toContain(dep);
+        }
     });
 });
 
