@@ -254,14 +254,14 @@ function buildDesktop() {
     copy(path.join(PACKAGING, 'desktop'), stage);
     copy(BUNDLE, path.join(stage, 'server'));
     fs.copyFileSync(path.join(ROOT, 'public', 'icons', 'icon.png'), path.join(stage, 'icon.png'));
-    run('npm', ['install', '--no-audit', '--no-fund'], { cwd: stage });
+    run('npm', ['ci', '--no-audit', '--no-fund'], { cwd: stage });
     log('electron-builder 打包');
     run('npx', ['electron-builder', '--publish', 'never', `-c.extraMetadata.version=${version}`, ...flags._], { cwd: stage });
     verifyDesktopOutput(path.join(stage, 'release'));
 }
 
 /** electron-builder 的文件过滤规则较多，打包后确认服务端关键文件确实进入安装包 */
-function verifyDesktopOutput(releaseDir) {
+export function verifyDesktopOutput(releaseDir) {
     const required = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
     const roots = [];
     const walk = (dir, depth) => {
@@ -278,8 +278,7 @@ function verifyDesktopOutput(releaseDir) {
     };
     walk(releaseDir, 0);
     if (roots.length === 0) {
-        log('未找到解包目录，跳过安装包内容检查');
-        return;
+        throw new Error('未找到 electron-builder 解包目录，安装包内容检查失败');
     }
     for (const root of roots) {
         const missing = required.filter((file) => !fs.existsSync(path.join(root, file)));
@@ -556,13 +555,17 @@ async function buildAndroid() {
 }
 
 const commands = { bundle: buildBundle, npm: buildNpm, desktop: buildDesktop, fnos: buildFnos, synology: buildSynology, qnap: buildQnap, android: buildAndroid };
-if (!commands[command]) {
-    console.error('用法：node scripts/package/build.mjs <bundle|npm|desktop|fnos|synology|qnap|android> [参数]');
-    process.exit(1);
-}
-try {
-    await commands[command]();
-} catch (error) {
-    console.error(`\n[package] ${error.message}`);
-    process.exit(1);
+// 仅直接运行本文件时执行命令；被测试 import 时不解析命令、不启动构建
+const isDirectRun = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isDirectRun) {
+    if (!commands[command]) {
+        console.error('用法：node scripts/package/build.mjs <bundle|npm|desktop|fnos|synology|qnap|android> [参数]');
+        process.exit(1);
+    }
+    try {
+        await commands[command]();
+    } catch (error) {
+        console.error(`\n[package] ${error.message}`);
+        process.exit(1);
+    }
 }
