@@ -24,12 +24,13 @@ test('Admin can set and persist the OpenAI thinking level', async ({ page }) => 
     const modelInput = dialog.locator('input[placeholder="gpt-6.2-sol"]');
     await modelInput.fill('gpt-5.1');
 
-    // 5. 思考等级下拉选择「高」；按字段标签定位，AI tab 下方还有语音朗读的下拉
+    // 5. 思考等级下拉选择「极高」；按字段标签定位，AI tab 下方还有语音朗读的下拉
     const thinkingTrigger = dialog
         .locator('label', { hasText: /^(思考等级|Thinking level)$/ })
         .locator('xpath=following-sibling::button[@role="combobox"]');
     await thinkingTrigger.click();
-    await page.getByRole('option', { name: /高|High/ }).click();
+    await expect(page.getByRole('option', { name: /^(高（|High \()/ })).toBeVisible();
+    await page.getByRole('option', { name: /^(极高|Extra high)/ }).click();
 
     // 6. 保存并等待 POST /api/settings 成功
     const savedResponse = page.waitForResponse((response) => response.url().endsWith('/api/settings') && response.request().method() === 'POST');
@@ -48,5 +49,5 @@ test('Admin can set and persist the OpenAI thinking level', async ({ page }) => 
     const reopenedThinking = reopened
         .locator('label', { hasText: /^(思考等级|Thinking level)$/ })
         .locator('xpath=following-sibling::button[@role="combobox"]');
-    await expect(reopenedThinking).toContainText(/高|High/);
+    await expect(reopenedThinking).toContainText(/^(极高|Extra high)/);
 });
