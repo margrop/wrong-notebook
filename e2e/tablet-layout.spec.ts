@@ -149,3 +149,47 @@ test('平板横屏多题拍照预览左图右题同屏对照', async ({ page, sc
     expect(Math.abs(overviewBox!.y - listBox!.y)).toBeLessThan(24);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('平板组卷抽屉占满视口并可点击遮罩关闭', async ({ page, scenario }) => {
+    test.setTimeout(90000);
+    await scenario.login(page);
+    for (const viewport of tabletViewports) {
+        await page.setViewportSize(viewport);
+        await page.goto('/exams');
+        const drawer = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '生成试卷' }) });
+        await expect(drawer).toBeVisible({ timeout: 15000 });
+        // 等待 zoom-in-95 入场动画结束，再测量占满视口的高度
+        await page.waitForTimeout(300);
+        const box = await drawer.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.height).toBeGreaterThanOrEqual(viewport.height - 2);
+
+        const scroll = page.getByTestId('exam-drawer-scroll');
+        const paddingBottom = await scroll.evaluate((element) => parseFloat(getComputedStyle(element).paddingBottom));
+        expect(paddingBottom).toBeGreaterThanOrEqual(16);
+
+        await page.mouse.click(50, Math.floor(viewport.height / 2));
+        await expect(drawer).toBeHidden({ timeout: 5000 });
+    }
+});
+
+test('平板弹窗关闭按钮热区不小于 36×36px', async ({ page, scenario }) => {
+    test.setTimeout(90000);
+    await scenario.login(page);
+    for (const viewport of tabletViewports) {
+        await page.setViewportSize(viewport);
+        await page.goto('/notebooks');
+        await page.getByRole('button', { name: '设置', exact: true }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible({ timeout: 5000 });
+        // 等待入场动画结束，热区按最终尺寸计算
+        await page.waitForTimeout(300);
+        const close = dialog.getByRole('button', { name: 'Close' });
+        const box = await close.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThanOrEqual(36);
+        expect(box!.height).toBeGreaterThanOrEqual(36);
+        await close.click();
+        await expect(dialog).toBeHidden({ timeout: 5000 });
+    }
+});
