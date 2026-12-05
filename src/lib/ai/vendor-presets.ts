@@ -165,6 +165,15 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://console.x.ai',
         docs: { intl: 'https://docs.x.ai/developers/quickstart', apiKey: 'https://docs.x.ai/developers/quickstart', models: 'https://docs.x.ai/developers/models' },
     },
+    openrouter: {
+        name: 'OpenRouter',
+        nameEn: 'OpenRouter',
+        baseUrl: 'https://openrouter.ai/api/v1',
+        model: 'openrouter/auto',
+        envPrefix: 'OPENROUTER',
+        consoleUrl: 'https://openrouter.ai',
+        docs: { intl: 'https://openrouter.ai/docs/quickstart', apiKey: 'https://openrouter.ai/docs/api-reference/authentication', models: 'https://openrouter.ai/models' },
+    },
 } as const satisfies Record<string, VendorPreset>;
 
 export type VendorProviderId = keyof typeof VENDOR_PRESETS;

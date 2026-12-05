@@ -32,6 +32,7 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
         siliconflow: t.settings?.ai?.siliconflowBaseUrlHint,
         "siliconflow-global": t.settings?.ai?.siliconflowGlobalBaseUrlHint,
         "openai-responses": t.settings?.ai?.openaiResponsesBaseUrlHint,
+        openrouter: t.settings?.ai?.openrouterBaseUrlHint,
     };
     // 免费额度说明：火山引擎新用户免费试用、硅基流动免费模型与体验赠金
     const freeNotices: Partial<Record<VendorProviderId, { title: string; body: string }>> = {

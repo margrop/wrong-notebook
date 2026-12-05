@@ -203,6 +203,21 @@ describe('模型思考能力', () => {
             levels: ['low', 'high', 'max'],
             source: 'model',
         });
+        expect(resolveThinkingCapability('openrouter', 'x-ai/grok-4.7')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openrouter', 'anthropic/claude-sonnet-5-5')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+            source: 'model',
+        });
+        expect(resolveThinkingCapability('openrouter', 'google/gemini-4-hydrogen')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh'],
+            source: 'model',
+        });
     });
 });
 

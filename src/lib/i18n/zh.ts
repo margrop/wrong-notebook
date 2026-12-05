@@ -1168,6 +1168,7 @@ export const zh = {
                     body: "注册火山引擎即可获得每个模型的免费推理额度（官方文档为每个模型 50 万 tokens）。在火山方舟控制台的「开通管理」中开启「安心体验模式」后，调用只消耗免费额度，额度接近用完时自动暂停，不会产生费用。额度用完后如需继续使用，完成实名认证并改用「火山引擎 豆包」渠道。",
                 },
                 qwenBaseUrlHint: "默认为阿里云百炼 Token Plan 专属地址（推荐，Key 以 sk-sp- 开头）；使用按量付费的 Key 时填写 https://dashscope.aliyuncs.com/compatible-mode/v1。",
+                openrouterBaseUrlHint: "默认为 OpenRouter 官方地址 https://openrouter.ai/api/v1。默认模型 openrouter/auto 会按请求是否包含图片自动路由到合适的模型，也可在模型列表选择具体的 provider/model。",
                 siliconflowBaseUrlHint: "默认使用免费的 THUDM/GLM-Z1-9B-0414（仅文本输入）。免费对话模型不支持图片；识别题目时请改用同一 Key 下的付费视觉模型（以模型列表为准），或在「渠道分工」中把图片识别渠道设为其他渠道。使用国际站时填写 https://api.siliconflow.com/v1。",
                 siliconflowFree: {
                     title: "免费模型",

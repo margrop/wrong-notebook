@@ -1168,6 +1168,7 @@ export const en = {
                     body: "New Volcengine accounts get a free inference quota for each model (500,000 tokens per model, per Volcengine's docs). Turn on worry-free trial mode under Activation Management in the Ark console: calls only use the free quota and pause when it is nearly used up, so you are never charged. To keep going afterwards, verify your identity and switch to the regular Volcengine channel.",
                 },
                 qwenBaseUrlHint: "The default is the Alibaba Cloud Model Studio Token Plan endpoint (recommended; keys start with sk-sp-). For a pay-as-you-go key, enter https://dashscope.aliyuncs.com/compatible-mode/v1.",
+                openrouterBaseUrlHint: "Defaults to the OpenRouter endpoint https://openrouter.ai/api/v1. The default openrouter/auto routes to a suitable vision model when images are attached, or you can pick a specific provider/model from the list.",
                 siliconflowBaseUrlHint: "The default is the free THUDM/GLM-Z1-9B-0414 (text input only). Free chat models do not accept images; for question recognition use a paid vision model under the same key (check the model list) or route image recognition to another channel under Channel routing. For the international site, enter https://api.siliconflow.com/v1.",
                 siliconflowFree: {
                     title: "Free models",

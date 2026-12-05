@@ -145,8 +145,8 @@ function inferModelLevels(provider: AiProviderId, model: string): readonly Think
     if (provider === 'gemini') return matchRules(GEMINI_RULES, model);
     if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(MINIMAX_RULES, model);
     if (provider === 'azure') return matchRules(OPENAI_RULES, model);
-    // OpenAI / Responses 常被用作第三方聚合网关或兼容接口，同时识别 OpenAI、兼容厂商、Gemini 与 Anthropic 模型名
-    if (provider === 'openai' || provider === 'openai-responses') {
+    // OpenAI / Responses / OpenRouter 常作为多模型聚合入口，同时识别 OpenAI、兼容厂商、Gemini 与 Anthropic 模型名
+    if (provider === 'openai' || provider === 'openai-responses' || provider === 'openrouter') {
         return matchRules(OPENAI_RULES, model)
             ?? matchRules(COMPATIBLE_RULES, model)
             ?? matchRules(ANTHROPIC_RULES, model)

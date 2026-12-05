@@ -59,6 +59,7 @@ const EXPECTED: Record<VendorProviderId, { baseUrl: string; model: string }> = {
     ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen3-vl:8b' },
     'openai-responses': { baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.2-sol' },
     xai: { baseUrl: 'https://api.x.ai/v1', model: 'grok-4.7' },
+    openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/auto' },
 };
 
 const adminSession = { user: { id: 'admin-1', email: 'admin@localhost', role: 'admin' }, expires: '2099-01-01' };

@@ -31,6 +31,8 @@ describe('官方接入文档', () => {
         expect(getProviderDocs('siliconflow-global')?.intl).toContain('siliconflow.com');
         expect(getProviderDocs('xai')?.cn).toBeUndefined();
         expect(getProviderDocs('xai')?.intl).toBe('https://docs.x.ai/developers/quickstart');
+        expect(getProviderDocs('openrouter')?.cn).toBeUndefined();
+        expect(getProviderDocs('openrouter')?.intl).toBe('https://openrouter.ai/docs/quickstart');
     });
 
     it('海外提供商只有一个入口；MiniMax Code OAuth 没有', () => {
