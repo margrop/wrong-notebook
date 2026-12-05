@@ -9,19 +9,25 @@ import type { ThinkingLevel } from "@/lib/ai/thinking-level";
 /** Radix Select 不接受空字符串值，用哨兵表示「默认（未设置）」 */
 const FOLLOW_DEFAULT = '__default__';
 
+const BASIC_THINKING_LEVELS: readonly ThinkingLevel[] = ['low', 'medium', 'high'];
+
 interface ThinkingLevelSelectorProps {
     value?: ThinkingLevel;
     onChange: (level: ThinkingLevel | undefined) => void;
     /** 当前模型是否支持思考等级；false 时只保留默认与已保存的档位 */
     supported: boolean;
+    /** 当前模型支持的思考等级列表；缺省时回退到基础三档 */
+    levels?: readonly ThinkingLevel[];
 }
 
 /** 按模型列表反馈的能力选择思考等级；留空沿用服务商默认行为 */
-export function ThinkingLevelSelector({ value, onChange, supported }: ThinkingLevelSelectorProps) {
+export function ThinkingLevelSelector({ value, onChange, supported, levels }: ThinkingLevelSelectorProps) {
     const { t } = useLanguage();
     const texts = t.settings?.ai;
-    const levels: readonly ThinkingLevel[] = supported ? THINKING_LEVELS : [];
-    const savedLevelMissing = value !== undefined && !levels.includes(value);
+    const availableLevels: readonly ThinkingLevel[] = supported
+        ? (levels && levels.length > 0 ? levels : BASIC_THINKING_LEVELS)
+        : [];
+    const savedLevelMissing = value !== undefined && !availableLevels.includes(value);
 
     return (
         <div className="space-y-2">
@@ -33,7 +39,7 @@ export function ThinkingLevelSelector({ value, onChange, supported }: ThinkingLe
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                     <SelectItem value={FOLLOW_DEFAULT}>{texts?.thinkingLevelDefault || "Default (unset)"}</SelectItem>
-                    {levels.map((level) => (
+                    {availableLevels.map((level) => (
                         <SelectItem key={level} value={level}>
                             {texts?.thinkingLevels?.[level] || level}
                         </SelectItem>

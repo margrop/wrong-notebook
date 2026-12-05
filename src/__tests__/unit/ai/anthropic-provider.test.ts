@@ -94,10 +94,28 @@ describe('AnthropicProvider', () => {
         mocks.clientOptions.length = 0;
     });
 
-    it('按设置发送 output_config.effort，未设置时不发送', async () => {
+    it('按设置发送 output_config.effort（含 xhigh/max 与自适应思考），未设置或 none 时不发送', async () => {
         mocks.create.mockResolvedValue(message(QUESTION_XML));
         await new AnthropicProvider({ apiKey: 'test-key', thinkingLevel: 'high' }).generateSimilarQuestion('原题', []);
         expect(mocks.create.mock.calls[0][0].output_config).toEqual({ effort: 'high' });
+        expect(mocks.create.mock.calls[0][0].thinking).toEqual({ type: 'adaptive' });
+
+        mocks.create.mockClear();
+        mocks.create.mockResolvedValue(message(QUESTION_XML));
+        await new AnthropicProvider({ apiKey: 'test-key', model: 'claude-opus-4-6', thinkingLevel: 'xhigh' }).generateSimilarQuestion('原题', []);
+        expect(mocks.create.mock.calls[0][0].output_config).toEqual({ effort: 'xhigh' });
+        expect(mocks.create.mock.calls[0][0].thinking).toEqual({ type: 'adaptive' });
+
+        mocks.create.mockClear();
+        mocks.create.mockResolvedValue(message(QUESTION_XML));
+        await new AnthropicProvider({ apiKey: 'test-key', model: 'MiniMax-M4', thinkingLevel: 'max' }).generateSimilarQuestion('原题', []);
+        expect(mocks.create.mock.calls[0][0].output_config).toEqual({ effort: 'max' });
+        expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('thinking');
+
+        mocks.create.mockClear();
+        mocks.create.mockResolvedValue(message(QUESTION_XML));
+        await new AnthropicProvider({ apiKey: 'test-key', thinkingLevel: 'none' }).generateSimilarQuestion('原题', []);
+        expect(mocks.create.mock.calls[0][0]).not.toHaveProperty('output_config');
 
         mocks.create.mockClear();
         mocks.create.mockResolvedValue(message(QUESTION_XML));

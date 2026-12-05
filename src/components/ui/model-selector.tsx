@@ -107,7 +107,7 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
 
     // 模型列表已拉取时按列表反馈判断；未拉取时按模型名推断，刷新后随列表更新
     const listedModel = models.find((model) => model.id === currentModel);
-    const thinkingSupported = resolveThinkingCapability(provider, currentModel || '', listedModel).supported;
+    const thinkingCapability = resolveThinkingCapability(provider, currentModel || '', listedModel);
 
     return (
         <div className="space-y-2">
@@ -191,7 +191,8 @@ export function ModelSelector({ provider, apiKey, baseUrl, currentModel, onModel
                 <ThinkingLevelSelector
                     value={thinkingLevel}
                     onChange={onThinkingLevelChange}
-                    supported={thinkingSupported}
+                    supported={thinkingCapability.supported}
+                    levels={thinkingCapability.levels}
                 />
             )}
         </div>

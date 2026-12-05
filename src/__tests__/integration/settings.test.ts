@@ -366,35 +366,37 @@ describe('/api/settings', () => {
             );
         });
 
-        it('保存各渠道思考等级，拒绝非法值且不写配置', async () => {
+        it('保存各渠道思考等级（含 xhigh / max / none / minimal），拒绝非法值且不写配置', async () => {
             const saved = await POST(new Request('http://localhost/api/settings', {
                 method: 'POST',
                 body: JSON.stringify({
-                    gemini: { thinkingLevel: 'high' },
-                    anthropic: { thinkingLevel: 'medium' },
+                    gemini: { thinkingLevel: 'xhigh' },
+                    anthropic: { thinkingLevel: 'max' },
                     azure: { thinkingLevel: 'low' },
-                    deepseek: { thinkingLevel: 'high' },
+                    deepseek: { thinkingLevel: 'none' },
+                    volcengine: { thinkingLevel: 'minimal' },
                     'openai-responses': { thinkingLevel: 'medium' },
                     minimaxCode: { thinkingLevel: 'low' },
-                    openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.1-sol', thinkingLevel: 'high' }] },
+                    openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.2-sol', thinkingLevel: 'xhigh' }] },
                 }),
                 headers: { 'Content-Type': 'application/json' },
             }));
             expect(saved.status).toBe(200);
             const updateCall = mocks.mockUpdateAppConfig.mock.calls[0][0];
-            expect(updateCall.gemini?.thinkingLevel).toBe('high');
-            expect(updateCall.anthropic?.thinkingLevel).toBe('medium');
+            expect(updateCall.gemini?.thinkingLevel).toBe('xhigh');
+            expect(updateCall.anthropic?.thinkingLevel).toBe('max');
             expect(updateCall.azure?.thinkingLevel).toBe('low');
-            expect(updateCall.deepseek?.thinkingLevel).toBe('high');
+            expect(updateCall.deepseek?.thinkingLevel).toBe('none');
+            expect(updateCall.volcengine?.thinkingLevel).toBe('minimal');
             expect(updateCall['openai-responses']?.thinkingLevel).toBe('medium');
             expect(updateCall.minimaxCode?.thinkingLevel).toBe('low');
-            expect(updateCall.openai?.instances?.[0]?.thinkingLevel).toBe('high');
+            expect(updateCall.openai?.instances?.[0]?.thinkingLevel).toBe('xhigh');
 
             mocks.mockUpdateAppConfig.mockClear();
             for (const body of [
-                { gemini: { thinkingLevel: 'xhigh' } },
-                { anthropic: { thinkingLevel: 'max' } },
-                { openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.1-sol', thinkingLevel: 'none' }] } },
+                { gemini: { thinkingLevel: 'ultra' } },
+                { anthropic: { thinkingLevel: 'turbo' } },
+                { openai: { instances: [{ id: 'test-instance', name: 'Test', apiKey: 'k', baseUrl: 'https://api.openai.com/v1', model: 'gpt-6.2-sol', thinkingLevel: 'invalid' }] } },
             ]) {
                 const invalid = await POST(new Request('http://localhost/api/settings', {
                     method: 'POST',

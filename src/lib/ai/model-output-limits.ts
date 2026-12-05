@@ -39,26 +39,28 @@ const MODEL_OUTPUT_LIMITS: ModelOutputLimit[] = [
     { pattern: /gemini-(2\.5|[3-9])/, maxOutputTokens: 65536 },
     { pattern: /gemini-(1\.5|2\.0)/, maxOutputTokens: 8192 },
     // DeepSeek（官方价格页）：V4 系列最大输出 384K；旧别名 deepseek-chat / deepseek-reasoner 未注明，不收录
-    { pattern: /^deepseek-(flash|v4)/, maxOutputTokens: 384000 },
+    { pattern: /(^|\/)deepseek-(flash|v4)/, maxOutputTokens: 384000 },
     // 智谱 GLM（官方模型概览）
-    { pattern: /^glm-4\.6v/, maxOutputTokens: 32000 },
-    { pattern: /^glm-(5|4\.7|4\.6)/, maxOutputTokens: 128000 },
-    { pattern: /^glm-4\.5/, maxOutputTokens: 96000 },
-    { pattern: /^glm-4\.1v/, maxOutputTokens: 16000 },
-    { pattern: /^glm-4-long/, maxOutputTokens: 4000 },
-    { pattern: /^glm-4v-flash/, maxOutputTokens: 1000 },
-    { pattern: /^glm-4-flash/, maxOutputTokens: 16000 },
+    { pattern: /(^|\/)glm-4\.6v/, maxOutputTokens: 32000 },
+    { pattern: /(^|\/)glm-(5|4\.7|4\.6)/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)glm-4\.5/, maxOutputTokens: 96000 },
+    { pattern: /(^|\/)glm-4\.1v/, maxOutputTokens: 16000 },
+    { pattern: /(^|\/)glm-4-long/, maxOutputTokens: 4000 },
+    { pattern: /(^|\/)glm-4v-flash/, maxOutputTokens: 1000 },
+    { pattern: /(^|\/)glm-4-flash/, maxOutputTokens: 16000 },
     // 火山引擎豆包（官方模型列表“最大回答”）
-    { pattern: /^doubao-seed-character/, maxOutputTokens: 32000 },
-    { pattern: /^doubao-seed-(evolving|2-1)/, maxOutputTokens: 256000 },
-    { pattern: /^doubao-seed-2-0/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)doubao-seed-character/, maxOutputTokens: 32000 },
+    { pattern: /(^|\/)doubao-seed-(evolving|2-1)/, maxOutputTokens: 256000 },
+    { pattern: /(^|\/)doubao-seed-2-0/, maxOutputTokens: 128000 },
     // 阶跃星辰 StepFun（官方文档）：Step 5 系列最大输出 64K
-    { pattern: /^step-5/, maxOutputTokens: 64000 },
+    { pattern: /(^|\/)step-5/, maxOutputTokens: 64000 },
+    // 千问 Qwen4-Max 开启思考时最大输出 256K（阿里云百炼文档）；3.8 取 128K
+    { pattern: /(^|\/)qwen4-max/, maxOutputTokens: 262144 },
+    { pattern: /(^|\/)qwen3\.8-max/, maxOutputTokens: 128000 },
     // 官方未公布，取第三方数据的较低值
-    { pattern: /^minimax-m4/, maxOutputTokens: 262144 },
-    { pattern: /^minimax-m3/, maxOutputTokens: 128000 },
-    { pattern: /^kimi-k3/, maxOutputTokens: 131072 },
-    { pattern: /^qwen(4|3\.8)-max/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)minimax-m4/, maxOutputTokens: 262144 },
+    { pattern: /(^|\/)minimax-m3/, maxOutputTokens: 128000 },
+    { pattern: /(^|\/)kimi-k3/, maxOutputTokens: 131072 },
 ];
 
 /** 返回已知模型的最大输出 token；未知模型返回 undefined */
@@ -71,6 +73,11 @@ export function getKnownModelMaxOutputTokens(model: string | null | undefined): 
 /** 输出上限的下限：低于此值的数字不视为模型上限（避免误读错误信息中的其他数字） */
 const MIN_PARSED_LIMIT = 1024;
 
+/** 接口拒绝 max_tokens 并明确要求改用 max_completion_tokens */
+export function isMaxTokensUnsupportedError(message: string): boolean {
+    return /max_tokens/i.test(message) && /max_completion_tokens/i.test(message) && /unsupported|not supported|use\b/i.test(message);
+}
+
 /**
  * 从接口错误信息中读取模型允许的最大输出 token。
  * 常见格式：
@@ -80,6 +87,7 @@ const MIN_PARSED_LIMIT = 1024;
  * 取小于请求值的最大数字；读不出时返回 undefined。
  */
 export function parseMaxOutputTokensFromError(message: string, requested: number): number | undefined {
+    if (isMaxTokensUnsupportedError(message)) return undefined;
     if (!/max[_ ]?(completion[_ ]?|output[_ ]?)?tokens|output tokens|completion tokens/i.test(message)) {
         return undefined;
     }
@@ -91,5 +99,6 @@ export function parseMaxOutputTokensFromError(message: string, requested: number
 
 /** 错误是否与输出上限参数有关（读不出具体数字时用于判断是否值得降低上限再试） */
 export function isMaxTokensError(message: string): boolean {
+    if (isMaxTokensUnsupportedError(message)) return false;
     return /max[_ ]?(completion[_ ]?|output[_ ]?)?tokens/i.test(message);
 }

@@ -6,14 +6,24 @@ import type { CompletionResult } from './completion';
 import { compactUsage, readRequestId } from './completion';
 import { BaseAIProvider } from './base-provider';
 import { createLogger } from '../logger';
+import { getErrorMessage } from '../error-message';
+import { isMaxTokensUnsupportedError } from './model-output-limits';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
-import { normalizeThinkingLevel } from './thinking-level';
+import { normalizeOpenAICompatibleEffort, normalizeThinkingLevel } from './thinking-level';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
 
 export const DEFAULT_OPENAI_MODEL = 'gpt-6.2-sol';
+
+/** 运行期遇到明确要求 max_completion_tokens 的模型，后续直接改用新参数名 */
+const maxCompletionTokenModels = new Set<string>();
+
+function prefersMaxCompletionTokens(model: string): boolean {
+    const key = model.trim().toLowerCase();
+    return maxCompletionTokenModels.has(key) || /(^|[/-])(o[1-9]|gpt-[5-9])/i.test(key);
+}
 
 /** 发给 LongCat 的消息内容片段：OpenAI 格式的文字、图片，以及 LongCat 的 input_image */
 type LongCatContentPart =
@@ -135,6 +145,20 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                 : [{ type: "text", text: request.user }, ...imageParts];
         }
 
+        const reasoningEffort = normalizeOpenAICompatibleEffort(this.outputLimitModel, this.thinkingLevel);
+        const callWithOutputParam = async (maxTokens: number, run: (limitFields: { max_tokens?: number; max_completion_tokens?: number }) => Promise<ChatCompletion>) => {
+            if (prefersMaxCompletionTokens(this.outputLimitModel)) {
+                return run({ max_completion_tokens: maxTokens });
+            }
+            try {
+                return await run({ max_tokens: maxTokens });
+            } catch (error) {
+                if (!isMaxTokensUnsupportedError(getErrorMessage(error))) throw error;
+                maxCompletionTokenModels.add(this.outputLimitModel.trim().toLowerCase());
+                return run({ max_completion_tokens: maxTokens });
+            }
+        };
+
         // LongCat 的多模态格式与 OpenAI 不同，analyze 和 question-split 任务绕过 SDK 直接请求
         const useLongCatFetch = requestImages.length > 0 && this.isLongCat &&
             (request.task === 'analyze' || request.task === 'question-split');
@@ -143,7 +167,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
             const messages: LongCatMessage[] = [systemMessage, { role: "user", content: userContent }];
             const adaptedMessages = this.adaptMessagesForLongCat(messages);
             let longCatRequestId: string | undefined;
-            const response = await withModelOutputLimit(async (maxTokens) => {
+            const response = await withModelOutputLimit((maxTokens) => callWithOutputParam(maxTokens, async (limitFields) => {
                 const res = await fetch(`${this.baseURL}/chat/completions`, {
                     method: 'POST',
                     headers: {
@@ -153,8 +177,8 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
                     body: JSON.stringify({
                         model: this.model,
                         messages: adaptedMessages,
-                        max_tokens: maxTokens,
-                        ...(this.thinkingLevel ? { reasoning_effort: this.thinkingLevel } : {}),
+                        ...limitFields,
+                        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
                     }),
                     signal: request.signal,
                 });
@@ -167,7 +191,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
 
                 longCatRequestId = readRequestId(res.headers);
                 return await res.json() as ChatCompletion;
-            }, this.outputLimitModel);
+            }), this.outputLimitModel);
 
             const text = response.choices?.[0]?.message?.content || '';
             if (!text) throw new Error("Empty response from AI");
@@ -175,19 +199,19 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         }
 
         let requestId: string | undefined;
-        const response = await withModelOutputLimit(async (maxTokens) => {
+        const response = await withModelOutputLimit((maxTokens) => callWithOutputParam(maxTokens, async (limitFields) => {
             const { data, response: httpResponse } = await this.openai.chat.completions.create({
                 model: this.requestModel,
                 messages: [
                     { role: "system", content: request.system },
                     { role: "user", content: userContent },
                 ],
-                max_tokens: maxTokens,
-                ...(this.thinkingLevel ? { reasoning_effort: this.thinkingLevel } : {}),
+                ...limitFields,
+                ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
             }, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             return data;
-        }, this.outputLimitModel);
+        }), this.outputLimitModel);
 
         // analyze/similar/reanswer 对空 choices 抛 AI_RESPONSE_ERROR，其余任务按空响应处理（AI_UNKNOWN_ERROR）
         if (request.task === 'analyze' || request.task === 'similar' || request.task === 'reanswer') {

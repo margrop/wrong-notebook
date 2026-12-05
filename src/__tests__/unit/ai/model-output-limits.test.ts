@@ -2,7 +2,7 @@
  * 模型最大输出 token 表与错误信息解析单元测试
  */
 import { describe, it, expect } from 'vitest';
-import { getKnownModelMaxOutputTokens, isMaxTokensError, parseMaxOutputTokensFromError } from '@/lib/ai/model-output-limits';
+import { getKnownModelMaxOutputTokens, isMaxTokensError, isMaxTokensUnsupportedError, parseMaxOutputTokensFromError } from '@/lib/ai/model-output-limits';
 
 describe('getKnownModelMaxOutputTokens', () => {
     it.each([
@@ -39,7 +39,9 @@ describe('getKnownModelMaxOutputTokens', () => {
         ['MiniMax-M4', 262144],
         ['MiniMax-M3.1-Flash', 128000],
         ['kimi-k3.1-pro', 131072],
-        ['qwen4-max', 128000],
+        ['qwen4-max', 262144],
+        ['qwen/qwen4-max', 262144],
+        ['deepseek/deepseek-flash', 384000],
         ['qwen3.8-max', 128000],
         ['step-5', 64000],
         ['step-5-preview', 64000],
@@ -72,8 +74,12 @@ describe('parseMaxOutputTokensFromError', () => {
         expect(parseMaxOutputTokensFromError('max_tokens is invalid', 65536)).toBeUndefined();
     });
 
-    it('识别输出上限相关的错误', () => {
+    it('识别输出上限相关的错误，并区分要求改用 max_completion_tokens 的参数错误', () => {
         expect(isMaxTokensError('Invalid max_tokens')).toBe(true);
         expect(isMaxTokensError('Unauthorized')).toBe(false);
+        const unsupportedMsg = "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.";
+        expect(isMaxTokensUnsupportedError(unsupportedMsg)).toBe(true);
+        expect(isMaxTokensError(unsupportedMsg)).toBe(false);
+        expect(parseMaxOutputTokensFromError(unsupportedMsg, 128000)).toBeUndefined();
     });
 });

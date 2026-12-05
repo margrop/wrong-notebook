@@ -85,6 +85,32 @@ function anthropicUsage(usage: Partial<Anthropic.Usage> | null | undefined): Com
     return compactUsage(parts.length > 0 ? parts.reduce((sum, value) => sum + value, 0) : undefined, usage.output_tokens);
 }
 
+type AnthropicEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+/** Claude 4.6 及 5+ 支持自适应思考和 xhigh / max；更早版本最高只到 high */
+function isAdaptiveEffortModel(model: string): boolean {
+    return /(^|\/)claude-(opus|sonnet|fable|mythos|haiku)-([5-9]|4[-.][6-9])/i.test(model);
+}
+
+function isLegacyClaudeModel(model: string): boolean {
+    return /(^|\/)claude-/i.test(model) && !isAdaptiveEffortModel(model);
+}
+
+function resolveAnthropicThinkingParams(
+    model: string,
+    level: ThinkingLevel | undefined,
+): { output_config?: { effort: AnthropicEffort }; thinking?: { type: 'adaptive' } } {
+    if (!level || level === 'none') return {};
+    let effort: AnthropicEffort = level === 'minimal' ? 'low' : level;
+    if ((effort === 'xhigh' || effort === 'max') && isLegacyClaudeModel(model)) {
+        effort = 'high';
+    }
+    return {
+        output_config: { effort },
+        ...(isAdaptiveEffortModel(model) ? { thinking: { type: 'adaptive' as const } } : {}),
+    };
+}
+
 /**
  * Anthropic Messages API 及其兼容接口（如各家模型的 /anthropic 端点）
  */
@@ -139,12 +165,13 @@ export class AnthropicProvider extends BaseAIProvider {
             } else if (request.extraUserText) {
                 content = `${request.user}\n${request.extraUserText}`;
             }
+            const thinkingParams = resolveAnthropicThinkingParams(this.model, this.thinkingLevel);
             const { data: message, response: httpResponse } = await this.client.messages.create({
                 model: this.model,
                 max_tokens: limit,
                 system: request.system,
                 messages: [{ role: 'user', content }],
-                ...(this.thinkingLevel ? { output_config: { effort: this.thinkingLevel } } : {}),
+                ...thinkingParams,
             }, { signal: request.signal }).withResponse();
             requestId = readRequestId(httpResponse.headers);
             // 兼容接口的推理模型会返回 thinking 块，只取正文

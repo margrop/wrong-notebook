@@ -86,16 +86,24 @@ describe('OpenAI Provider 响应解析', () => {
             await expect(provider.generateSimilarQuestion('原题', [])).rejects.toThrow('AI_RESPONSE_ERROR');
         });
 
-        it('按设置发送 reasoning_effort，未设置时不发送', async () => {
+        it('按设置发送 reasoning_effort（含 xhigh 与新模型 max_completion_tokens），未设置时不发送', async () => {
             const response = { choices: [{ finish_reason: 'stop', message: { content: '<question_text>Q</question_text><answer_text>A</answer_text><analysis>An</analysis><subject>数学</subject>' } }] };
             mockCompletionCreate.mockResolvedValue(response);
-            await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-6.1-sol', thinkingLevel: 'high' }).generateSimilarQuestion('原题', []);
+            await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-6.2-sol', thinkingLevel: 'xhigh' }).generateSimilarQuestion('原题', []);
+            expect(mockCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('xhigh');
+            expect(mockCompletionCreate.mock.calls[0][0].max_completion_tokens).toBe(128000);
+            expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens');
+
+            mockCompletionCreate.mockClear();
+            mockCompletionCreate.mockResolvedValue(response);
+            await new OpenAIProvider({ apiKey: 'test-key', model: 'glm-5.4', thinkingLevel: 'medium' }).generateSimilarQuestion('原题', []);
             expect(mockCompletionCreate.mock.calls[0][0].reasoning_effort).toBe('high');
 
             mockCompletionCreate.mockClear();
             mockCompletionCreate.mockResolvedValue(response);
             await new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' }).generateSimilarQuestion('原题', []);
             expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('reasoning_effort');
+            expect(mockCompletionCreate.mock.calls[0][0].max_tokens).toBe(16384);
         });
 
         it.each([
@@ -407,6 +415,27 @@ describe('OpenAI Provider 输出上限', () => {
         mockCompletionCreate.mockResolvedValue({ choices: [{ finish_reason: 'length', message: { content: '' } }] });
 
         await expect(provider.reanswerQuestion('题目', 'zh')).rejects.toThrow('AI_OUTPUT_TRUNCATED');
+        mockCompletionCreate.mockReset();
+    });
+
+    it('未知模型拒绝 max_tokens 时自动切换为 max_completion_tokens 重试并记住', async () => {
+        mockCompletionCreate.mockReset();
+        const answer = { choices: [{ finish_reason: 'stop', message: { content: '<answer_text>x = 2</answer_text><analysis>移项</analysis><knowledge_points>方程</knowledge_points>' } }] };
+        mockCompletionCreate
+            .mockRejectedValueOnce(new Error("400 Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead."))
+            .mockResolvedValueOnce(answer);
+
+        const provider = new OpenAIProvider({ apiKey: 'test-key', model: 'custom-reasoning-deploy' });
+        expect((await provider.reanswerQuestion('求解 2x + 3 = 7', 'zh')).answerText).toBe('x = 2');
+        expect(mockCompletionCreate.mock.calls[0][0]).toHaveProperty('max_tokens', 262144);
+        expect(mockCompletionCreate.mock.calls[1][0]).toHaveProperty('max_completion_tokens', 262144);
+        expect(mockCompletionCreate.mock.calls[1][0]).not.toHaveProperty('max_tokens');
+
+        mockCompletionCreate.mockClear();
+        mockCompletionCreate.mockResolvedValueOnce(answer);
+        await provider.reanswerQuestion('求解 2x + 3 = 7', 'zh');
+        expect(mockCompletionCreate.mock.calls[0][0]).toHaveProperty('max_completion_tokens', 262144);
+        expect(mockCompletionCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens');
         mockCompletionCreate.mockReset();
     });
 });
