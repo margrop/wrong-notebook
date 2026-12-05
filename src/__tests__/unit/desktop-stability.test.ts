@@ -35,7 +35,7 @@ describe("桌面壳渲染进程崩溃恢复", () => {
     it("监听崩溃与加载失败并提供重新加载按钮", () => {
         expect(mainJs).toContain("contents.on('render-process-gone'");
         expect(mainJs).toContain("contents.on('did-fail-load'");
-        expect(mainJs).toContain("buttons: ['重新加载', '退出']");
+        expect(mainJs).toContain("buttons: [localeText.reloadButton, localeText.quitButton]");
         expect(mainJs).toContain("contents.reload()");
     });
 
@@ -61,7 +61,7 @@ describe("桌面壳退出与服务进程生命周期", () => {
 
     it("监听 spawn 错误并让健康检查立即报错", () => {
         expect(mainJs).toContain("server.on('error'");
-        expect(mainJs).toContain("if (serverError) throw new Error(`服务进程启动失败");
+        expect(mainJs).toContain("if (serverError) throw new Error(localeText.errors.serverStartFailed(serverError.message));");
     });
 
     it("启动期退出不误弹启动失败，服务就绪后重开窗口进入初始化页", () => {
