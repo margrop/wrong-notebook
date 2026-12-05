@@ -25,13 +25,15 @@ const REVIEW_AI_TIMEOUT = 180000;
 interface ReviewSessionProps {
     /** 结束顺序复习并回到列表 */
     onClose: () => void;
+    /** 本轮复习题数上限；省略时按默认分页懒加载全部到期题 */
+    limit?: number;
 }
 
 /**
  * 按顺序复习：逐题显示到期错题，用户对照答案后标记做对或做错。
  * 做对直接标记为已掌握；做错要求填写错因，随作答记录保存。
  */
-export function ReviewSession({ onClose }: ReviewSessionProps) {
+export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
     const { t, language } = useLanguage();
     const [items, setItems] = useState<DueReviewItem[] | null>(null);
     const [total, setTotal] = useState(0);
@@ -60,22 +62,25 @@ export function ReviewSession({ onClose }: ReviewSessionProps) {
         setLoadError(null);
         setNextLoadError(null);
         try {
+            // 选题窗口指定题数时，用 pageSize=limit 一次取回本轮题目，不再翻页
+            const pageSize = limit ?? DEFAULT_PAGE_SIZE;
             const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
-                `/api/review/due?page=1&pageSize=${DEFAULT_PAGE_SIZE}`,
+                `/api/review/due?page=1&pageSize=${pageSize}`,
             );
-            loadedPagesRef.current = response.totalPages > 0 ? 1 : 0;
-            totalPagesRef.current = response.totalPages;
-            setItems(response.items);
-            setTotal(response.total);
+            const selectedItems = limit ? response.items.slice(0, limit) : response.items;
+            loadedPagesRef.current = selectedItems.length > 0 ? 1 : 0;
+            totalPagesRef.current = limit ? 1 : response.totalPages;
+            setItems(selectedItems);
+            setTotal(limit ? Math.min(response.total, limit) : response.total);
             setIndex(0);
-            setCompleted(response.total === 0);
+            setCompleted(selectedItems.length === 0);
         } catch (error) {
             frontendLogger.error('[ReviewSession]', 'Failed to load due reviews', { error });
             setLoadError(t.review.sessionLoadFailed);
         } finally {
             setLoading(false);
         }
-    }, [t.review.sessionLoadFailed]);
+    }, [limit, t.review.sessionLoadFailed]);
 
     /** 取下一页并追加；失败时保留当前题，供用户重试 */
     const loadMore = useCallback(async (): Promise<boolean> => {
