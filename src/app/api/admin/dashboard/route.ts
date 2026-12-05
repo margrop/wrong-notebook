@@ -114,6 +114,37 @@ export const GET = withAdmin(async (_req: Request, { user, session }) => {
         // 掌握度统计（限定查看时只计当前学生）
         const masteryDistribution = await countByMasteryStatus(ownerScopeWhere)
 
+        // 一屏汇总每个孩子的近 7 天新增、掌握率与待复习数；按 userId 分组，避免逐个账号串行查询
+        const [recentByUser, masteryByUser] = await Promise.all([
+            prisma.errorItem.groupBy({
+                by: ['userId'],
+                where: {
+                    ...ownerScopeWhere,
+                    createdAt: {
+                        gte: sevenDaysAgo
+                    }
+                },
+                _count: {
+                    id: true
+                }
+            }),
+            prisma.errorItem.groupBy({
+                by: ['userId', 'masteryLevel'],
+                where: ownerScopeWhere,
+                _count: {
+                    id: true
+                }
+            })
+        ])
+        const recentCountByUser = new Map(recentByUser.map(row => [row.userId, row._count.id]))
+        const masteryByUserMap = new Map<string, { due: number; mastered: number }>()
+        for (const row of masteryByUser) {
+            const entry = masteryByUserMap.get(row.userId) ?? { due: 0, mastered: 0 }
+            if (row.masteryLevel === 0) entry.due += row._count.id
+            else if (row.masteryLevel === 2) entry.mastered += row._count.id
+            masteryByUserMap.set(row.userId, entry)
+        }
+
         return NextResponse.json({
             overview: {
                 totalUsers,
@@ -121,19 +152,26 @@ export const GET = withAdmin(async (_req: Request, { user, session }) => {
                 totalPracticeRecords,
                 totalSubjects,
             },
-            userStats: userStats.map(u => ({
-                id: u.id,
-                name: u.name,
-                email: u.email,
-                role: u.role,
-                isActive: u.isActive,
-                createdAt: u.createdAt,
-                educationStage: u.educationStage,
-                enrollmentYear: u.enrollmentYear,
-                errorCount: u._count.errorItems,
-                practiceCount: u._count.practiceRecords,
-                notebookCount: u._count.subjects,
-            })),
+            userStats: userStats.map(u => {
+                const errorCount = u._count.errorItems
+                const mastery = masteryByUserMap.get(u.id) ?? { due: 0, mastered: 0 }
+                return {
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    role: u.role,
+                    isActive: u.isActive,
+                    createdAt: u.createdAt,
+                    educationStage: u.educationStage,
+                    enrollmentYear: u.enrollmentYear,
+                    errorCount,
+                    practiceCount: u._count.practiceRecords,
+                    notebookCount: u._count.subjects,
+                    recentErrorCount: recentCountByUser.get(u.id) ?? 0,
+                    masteryRate: errorCount > 0 ? Math.round((mastery.mastered / errorCount) * 100) : 0,
+                    dueReviewCount: mastery.due,
+                }
+            }),
             subjectDistribution: mergeSubjectsByName(subjectDistribution),
             dailyTrend,
             masteryDistribution,

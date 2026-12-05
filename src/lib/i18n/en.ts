@@ -1600,6 +1600,7 @@ export const en = {
                 actions: "Actions",
                 viewDetail: "View Detail",
                 recent7Days: "Last 7 Days",
+                masteryRate: "Mastery Rate",
                 recentErrors: "Recent Error Items",
                 userNotebooks: "Notebooks",
                 noData: "No Data",
