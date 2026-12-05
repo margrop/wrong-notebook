@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle, Eye, ExternalLink, Image as ImageIcon, Loader2, SkipForward, XCircle } from "lucide-react";
+import { CheckCircle, Eye, EyeOff, ExternalLink, Image as ImageIcon, Loader2, SkipForward, XCircle } from "lucide-react";
 import Link from "next/link";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { ImageViewer } from "@/components/error-detail/image-viewer";
@@ -27,13 +27,15 @@ interface ReviewSessionProps {
     onClose: () => void;
     /** 本轮复习题数上限；省略时按默认分页懒加载全部到期题 */
     limit?: number;
+    /** 从原题详情返回时恢复到的错题 ID */
+    initialItemId?: string | null;
 }
 
 /**
  * 按顺序复习：逐题显示到期错题，用户对照答案后标记做对或做错。
  * 做对直接标记为已掌握；做错要求填写错因，随作答记录保存。
  */
-export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
+export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionProps) {
     const { t, language } = useLanguage();
     const [items, setItems] = useState<DueReviewItem[] | null>(null);
     const [total, setTotal] = useState(0);
@@ -51,8 +53,10 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [completed, setCompleted] = useState(false);
-    /** 顺序复习中查看原题图片的浮层地址 */
+    /** 顺序复习中点击展开后的原图放大浮层地址 */
     const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+    /** 是否在按钮下方展开原题图片 */
+    const [showOriginalImage, setShowOriginalImage] = useState(false);
     // 多小问题目的逐问结果草稿；单问题目保持整题按钮
     const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
@@ -67,12 +71,28 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
             const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
                 `/api/review/due?page=1&pageSize=${pageSize}`,
             );
-            const selectedItems = limit ? response.items.slice(0, limit) : response.items;
-            loadedPagesRef.current = selectedItems.length > 0 ? 1 : 0;
-            totalPagesRef.current = limit ? 1 : response.totalPages;
+            let selectedItems = limit ? response.items.slice(0, limit) : response.items;
+            let loadedPage = selectedItems.length > 0 ? 1 : 0;
+            let totalPages = limit ? 1 : response.totalPages;
+            let startIndex = initialItemId ? selectedItems.findIndex((entry) => entry.id === initialItemId) : 0;
+
+            // 从原题详情返回时，若目标题在后续页则继续按页加载直至定位到该题
+            while (initialItemId && startIndex === -1 && loadedPage < totalPages) {
+                const nextPage = loadedPage + 1;
+                const nextResponse = await apiClient.get<PaginatedResponse<DueReviewItem>>(
+                    `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}`,
+                );
+                loadedPage = nextPage;
+                totalPages = nextResponse.totalPages;
+                selectedItems = [...selectedItems, ...nextResponse.items];
+                startIndex = selectedItems.findIndex((entry) => entry.id === initialItemId);
+            }
+
+            loadedPagesRef.current = loadedPage;
+            totalPagesRef.current = totalPages;
             setItems(selectedItems);
             setTotal(limit ? Math.min(response.total, limit) : response.total);
-            setIndex(0);
+            setIndex(startIndex >= 0 ? startIndex : 0);
             setCompleted(selectedItems.length === 0);
         } catch (error) {
             frontendLogger.error('[ReviewSession]', 'Failed to load due reviews', { error });
@@ -80,7 +100,7 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
         } finally {
             setLoading(false);
         }
-    }, [limit, t.review.sessionLoadFailed]);
+    }, [initialItemId, limit, t.review.sessionLoadFailed]);
 
     /** 取下一页并追加；失败时保留当前题，供用户重试 */
     const loadMore = useCallback(async (): Promise<boolean> => {
@@ -117,6 +137,7 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
         setReason("");
         setSaveError(null);
         setSubDraft([]);
+        setShowOriginalImage(false);
     };
 
     const goNext = (currentIndex: number) => {
@@ -232,6 +253,10 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
     const imageUrl = item.hasOriginalImage
         ? `/api/error-items/${encodeURIComponent(item.id)}/image?v=${new Date(item.updatedAt).getTime()}`
         : null;
+    const hasStructuredFigure = !!(item.figureSvg || item.figureImage || item.figureUploadImage);
+    const returnParams = new URLSearchParams({ session: "1", itemId: item.id });
+    if (limit) returnParams.set("limit", String(limit));
+    const detailHref = `/error-items/${item.id}?returnTo=${encodeURIComponent(`/review?${returnParams.toString()}`)}`;
 
     return (
         <Card className="border-primary/40">
@@ -247,12 +272,21 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <MarkdownRenderer content={item.questionText} className="font-medium" />
-                    <QuestionFigure svg={item.figureSvg} scale={item.figureScale} align={item.figureAlign} />
-                    {!item.questionText && imageUrl && (
+                    <QuestionFigure
+                        svg={item.figureSvg}
+                        image={item.figureImage}
+                        uploadImage={item.figureUploadImage}
+                        source={item.figureSource}
+                        scale={item.figureScale}
+                        align={item.figureAlign}
+                    />
+                    {/* 无独立 SVG/裁剪/上传配图但标记有配图或无文字题干时，直接展示题目图片 */}
+                    {(!item.questionText || (item.hasFigure && !hasStructuredFigure)) && imageUrl && (
                         <img
                             src={imageUrl}
-                            alt={t.detail.originalProblem || "Original Problem"}
-                            className="mx-auto max-h-96 max-w-full rounded border bg-white object-contain"
+                            alt={t.notebook.figurePreview}
+                            className="mx-auto max-h-96 max-w-full cursor-pointer rounded border bg-white object-contain"
+                            onClick={() => setViewerSrc(imageUrl)}
                         />
                     )}
                     {!item.questionText && !imageUrl && (
@@ -260,19 +294,32 @@ export function ReviewSession({ onClose, limit }: ReviewSessionProps) {
                     )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    {imageUrl && (
-                        <Button variant="outline" size="sm" onClick={() => setViewerSrc(imageUrl)}>
-                            <ImageIcon className="mr-1.5 h-4 w-4" />
-                            {t.replaceImage.view}
-                        </Button>
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {imageUrl && (
+                            <Button variant="outline" size="sm" onClick={() => setShowOriginalImage((prev) => !prev)}>
+                                {showOriginalImage ? <EyeOff className="mr-1.5 h-4 w-4" /> : <ImageIcon className="mr-1.5 h-4 w-4" />}
+                                {showOriginalImage ? t.replaceImage.hide : t.replaceImage.view}
+                            </Button>
+                        )}
+                        <Link href={detailHref}>
+                            <Button variant="outline" size="sm">
+                                <ExternalLink className="mr-1.5 h-4 w-4" />
+                                {t.practice.viewOriginal}
+                            </Button>
+                        </Link>
+                    </div>
+                    {imageUrl && showOriginalImage && (
+                        <div className="space-y-1">
+                            <img
+                                src={imageUrl}
+                                alt={t.detail.originalProblem || "Original Problem"}
+                                className="mx-auto max-h-96 max-w-full cursor-pointer rounded-lg border bg-white object-contain transition-opacity hover:opacity-90"
+                                onClick={() => setViewerSrc(imageUrl)}
+                            />
+                            <p className="text-center text-xs text-muted-foreground">{t.detail.clickToEnlarge}</p>
+                        </div>
                     )}
-                    <Link href={`/error-items/${item.id}`}>
-                        <Button variant="outline" size="sm">
-                            <ExternalLink className="mr-1.5 h-4 w-4" />
-                            {t.practice.viewOriginal}
-                        </Button>
-                    </Link>
                 </div>
 
                 {!revealed ? (

@@ -23,6 +23,9 @@ export interface DueReviewItem extends ErrorItemSummary {
     answerText?: string | null;
     analysis?: string | null;
     figureSvg?: string | null;
+    figureImage?: string | null;
+    figureUploadImage?: string | null;
+    figureSource?: string | null;
     figureScale?: number;
     figureAlign?: string;
     subQuestions?: string | null;

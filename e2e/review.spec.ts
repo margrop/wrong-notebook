@@ -53,16 +53,23 @@ test('做错的题按计划出现在今日复习中，首页显示待复习数�
         await page.goto('/review');
         await expect(page.getByRole('heading', { name: '今日复习' })).toBeVisible();
 
-        // 顺序复习：先在选题窗口确认本轮题数，再进入顺序复习；有文字题干同时有拍照原图时仍可查看原图，并可直达原题详情
+        // 顺序复习：先在选题窗口确认本轮题数，再进入顺序复习；有文字题干同时有拍照原图时可在按钮下方展开/收起原图，跳转原题后返回仍回到本题复习页
         await page.getByRole('button', { name: '按顺序复习', exact: true }).click();
         await expect(page.getByRole('heading', { name: '选择本轮题数', exact: true })).toBeVisible();
         await page.getByRole('button', { name: '开始复习', exact: true }).click();
         await expect(page.getByText('顺序复习', { exact: true })).toBeVisible();
-        await expect(page.locator(`a[href="/error-items/${item.id}"]`)).toBeVisible();
+        const originalLink = page.locator(`a[href^="/error-items/${item.id}"]`);
+        await expect(originalLink).toBeVisible();
         await page.getByRole('button', { name: '查看原题图片', exact: true }).click();
-        await expect(page.locator('img[alt="Full size"]')).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(page.locator('img[alt="Full size"]')).toHaveCount(0);
+        await expect(page.locator(`img[src*="/api/error-items/${item.id}/image"]`)).toBeVisible();
+        await page.getByRole('button', { name: '隐藏原题图片', exact: true }).click();
+        await expect(page.locator(`img[src*="/api/error-items/${item.id}/image"]`)).toHaveCount(0);
+        await originalLink.click();
+        await page.waitForURL(`**/error-items/${item.id}?returnTo=*`);
+        await page.getByRole('button', { name: '返回', exact: true }).click();
+        await page.waitForURL(/\/review\?.*session=1/);
+        await expect(page.getByText('顺序复习', { exact: true })).toBeVisible();
+        await expect(page.getByText(questionText)).toBeVisible();
         await page.getByRole('button', { name: '返回复习列表', exact: true }).click();
         await expect(page.getByRole('heading', { name: '今日复习' })).toBeVisible();
     } finally {

@@ -30,6 +30,12 @@ function parsePage(value: string | null): number {
     return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
+/** 夹紧本轮顺序复习题数到 1–50；无效值回落到默认 10 道 */
+function parseSessionLimit(value: string | null): number {
+    const parsed = Number.parseInt(value ?? "", 10);
+    return Number.isFinite(parsed) ? Math.min(50, Math.max(1, parsed)) : 10;
+}
+
 function ReviewContent() {
     const { t } = useLanguage();
     const { timeZone } = useTimeZone();
@@ -38,12 +44,16 @@ function ReviewContent() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const page = parsePage(searchParams.get("page"));
+    const urlSession = searchParams.get("session") === "1";
+    const urlLimit = searchParams.get("limit");
+    const urlItemId = searchParams.get("itemId");
     const [data, setData] = useState<PaginatedResponse<DueReviewItem> | null>(null);
-    const [sessionActive, setSessionActive] = useState(false);
+    const [sessionActive, setSessionActive] = useState(urlSession);
     /** 顺序复习前先选择本轮题数，默认 10 道，上限 50 */
     const [pickerOpen, setPickerOpen] = useState(false);
-    const [limitInput, setLimitInput] = useState("10");
-    const [sessionLimit, setSessionLimit] = useState(10);
+    const [limitInput, setLimitInput] = useState(urlLimit ? String(parseSessionLimit(urlLimit)) : "10");
+    const [sessionLimit, setSessionLimit] = useState(() => parseSessionLimit(urlLimit));
+    const [sessionInitialItemId, setSessionInitialItemId] = useState<string | null>(urlItemId);
     /** 首次请求失败时展示错误与重试，避免永久停留在骨架屏 */
     const [loadError, setLoadError] = useState(false);
 
@@ -73,16 +83,28 @@ function ReviewContent() {
     // 结束顺序复习后刷新当前页，掌握状态与到期时间已由服务端更新
     const closeSession = () => {
         setSessionActive(false);
+        setSessionInitialItemId(null);
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("session");
+        params.delete("limit");
+        params.delete("itemId");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
         void fetchDue(page);
     };
 
     /** 夹紧到 1–50；非数字回落到默认 10 道 */
     const startSession = () => {
-        const parsed = Number.parseInt(limitInput, 10);
-        const count = Number.isFinite(parsed) ? Math.min(50, Math.max(1, parsed)) : 10;
+        const count = parseSessionLimit(limitInput);
         setSessionLimit(count);
+        setSessionInitialItemId(null);
         setPickerOpen(false);
         setSessionActive(true);
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("session", "1");
+        params.set("limit", String(count));
+        params.delete("itemId");
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
     const todayStart = getDayRange(new Date(), timeZone).start;
@@ -164,7 +186,7 @@ function ReviewContent() {
             </Dialog>
 
             {sessionActive && hasDue ? (
-                <ReviewSession onClose={closeSession} limit={sessionLimit} />
+                <ReviewSession onClose={closeSession} limit={sessionLimit} initialItemId={sessionInitialItemId} />
             ) : (
                 <>
                     {!data && loadError && (

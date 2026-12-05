@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, FileQuestion, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { DifficultyStars } from "@/components/difficulty-stars";
@@ -43,9 +43,17 @@ import type { ErrorItemDetail } from "@/components/error-detail/types";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { UserProfile } from "@/types/api";
 
-export default function ErrorDetailPage() {
+/** 仅接受站内相对路径作为返回目标，避免开放重定向 */
+function sanitizeReturnTo(value: string | null): string | null {
+    if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+    return value;
+}
+
+function ErrorDetailContent() {
     const params = useParams();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const returnTo = sanitizeReturnTo(searchParams.get("returnTo"));
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
     const { t, language } = useLanguage();
@@ -218,14 +226,14 @@ export default function ErrorDetailPage() {
         try {
             await apiClient.delete(`/api/error-items/${item.id}/delete`);
             toast.success(t.common?.messages?.deleteSuccess || 'Deleted successfully');
-            const fallbackHref = item.subjectId ? `/notebooks/${item.subjectId}` : '/notebooks';
+            const fallbackHref = returnTo ?? (item.subjectId ? `/notebooks/${item.subjectId}` : '/notebooks');
             if (typeof window !== "undefined") {
                 const { nextId, returnHref } = removeFromReviewQueue(window.sessionStorage, "error-item", item.id);
-                if (nextId) {
+                if (nextId && !returnTo) {
                     router.replace(`/error-items/${nextId}`);
                     return;
                 }
-                router.push(returnHref ?? fallbackHref, { scroll: false });
+                router.push(returnTo ?? returnHref ?? fallbackHref, { scroll: false });
                 return;
             }
             router.push(fallbackHref, { scroll: false });
@@ -242,7 +250,7 @@ export default function ErrorDetailPage() {
 
     // 只读共享成员可查看与练习，但不能修改题目内容或生成/删除配图与动画
     const readOnly = item.canWrite === false;
-    const backHref = queuePosition?.returnHref ?? (item.subjectId ? `/notebooks/${item.subjectId}` : "/notebooks");
+    const backHref = returnTo ?? queuePosition?.returnHref ?? (item.subjectId ? `/notebooks/${item.subjectId}` : "/notebooks");
 
     return (
         <main className="min-h-screen">
@@ -366,5 +374,14 @@ export default function ErrorDetailPage() {
 
             <ImageViewer src={viewerImageUrl} onClose={() => setViewerImageUrl(null)} />
         </main>
+    );
+}
+
+export default function ErrorDetailPage() {
+    const { t } = useLanguage();
+    return (
+        <Suspense fallback={<PageLoading label={t.common.loading} />}>
+            <ErrorDetailContent />
+        </Suspense>
     );
 }
