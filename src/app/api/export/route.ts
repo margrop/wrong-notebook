@@ -12,6 +12,7 @@ import { formatDateTime } from "@/lib/date-time";
 import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { normalizeExamScore } from "@/lib/exam/exam-score";
+import { resolveImageToDataUrl } from "@/lib/media/persist";
 import { exportSpeeches } from "@/lib/tts/speech-cache";
 import type { AnimationNarrationSource } from "@/lib/tts/speech-cache";
 import { sortTagsByParent } from "@/lib/tags/tag-hierarchy";
@@ -109,8 +110,16 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         for (const item of batch) {
             if (item.svgAnimation) animations.push({ language: 'zh', svg: item.svgAnimation });
             if (item.svgAnimationEn) animations.push({ language: 'en', svg: item.svgAnimationEn });
+            const [resolvedOriginal, resolvedFigure, resolvedFigureUpload] = await Promise.all([
+                resolveImageToDataUrl(item.originalImageUrl),
+                resolveImageToDataUrl(item.figureImage),
+                resolveImageToDataUrl(item.figureUploadImage),
+            ]);
             const mapped = {
                 ...item,
+                originalImageUrl: resolvedOriginal ?? '',
+                figureImage: resolvedFigure,
+                figureUploadImage: resolvedFigureUpload,
                 figureScale: normalizeFigureScale(item.figureScale),
                 figureAlign: normalizeFigureAlign(item.figureAlign),
                 answerSpacePx: normalizeCustomAnswerSpacePx(item.answerSpacePx),
@@ -131,7 +140,8 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_REVIEW_SCHEDULE_BATCH_SIZE)) {
         for (const row of batch) {
-            yield `${first ? '' : ','}${JSON.stringify(row)}`;
+            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
+            yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
             first = false;
         }
         counts.reviewSchedules += batch.length;
@@ -147,7 +157,8 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_PRACTICE_RECORD_BATCH_SIZE)) {
         for (const row of batch) {
-            yield `${first ? '' : ','}${JSON.stringify(row)}`;
+            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
+            yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
             first = false;
         }
         counts.practiceRecords += batch.length;
@@ -163,7 +174,8 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_PRACTICE_QUESTION_BATCH_SIZE)) {
         for (const row of batch) {
-            yield `${first ? '' : ','}${JSON.stringify(row)}`;
+            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
+            yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
             first = false;
         }
         counts.practiceQuestions += batch.length;
@@ -186,19 +198,27 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_EXAM_PAPER_BATCH_SIZE)) {
         for (const paper of batch) {
+            const mappedQuestions = await Promise.all(paper.questions.map(async (question) => ({
+                ...question,
+                figureImage: await resolveImageToDataUrl(question.figureImage),
+                figureUploadImage: await resolveImageToDataUrl(question.figureUploadImage),
+                figureScale: normalizeFigureScale(question.figureScale),
+                figureAlign: normalizeFigureAlign(question.figureAlign),
+                answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),
+                score: normalizeExamScore(question.score ?? null),
+            })));
+            const mappedAnswerSheets = await Promise.all(paper.answerSheets.map(async ({ userId: _sheetUserId, paperId: _sheetPaperId, crops, ...sheet }) => ({
+                ...sheet,
+                image: (await resolveImageToDataUrl(sheet.image)) ?? sheet.image,
+                crops: await Promise.all(crops.map(async ({ sheetId: _cropSheetId, ...crop }) => ({
+                    ...crop,
+                    image: (await resolveImageToDataUrl(crop.image)) ?? crop.image,
+                }))),
+            })));
             const mapped = {
                 ...paper,
-                questions: paper.questions.map((question) => ({
-                    ...question,
-                    figureScale: normalizeFigureScale(question.figureScale),
-                    figureAlign: normalizeFigureAlign(question.figureAlign),
-                    answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),
-                    score: normalizeExamScore(question.score ?? null),
-                })),
-                answerSheets: paper.answerSheets.map(({ userId: _sheetUserId, paperId: _sheetPaperId, crops, ...sheet }) => ({
-                    ...sheet,
-                    crops: crops.map(({ sheetId: _cropSheetId, ...crop }) => crop),
-                })),
+                questions: mappedQuestions,
+                answerSheets: mappedAnswerSheets,
             };
             yield `${first ? '' : ','}${JSON.stringify(mapped)}`;
             first = false;

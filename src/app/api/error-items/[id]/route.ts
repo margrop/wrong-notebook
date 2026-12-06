@@ -14,6 +14,8 @@ import { normalizeQuestionType } from "@/lib/question/question-type";
 import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 import { serializeSubQuestions } from "@/lib/question/sub-questions";
 import { canWriteNotebook, getErrorItemRole, getNotebookRole } from "@/lib/notebook-access";
+import { isMediaRef } from "@/lib/media/refs";
+import { toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:id');
 
@@ -43,7 +45,18 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
             return forbidden("Not authorized to access this item");
         }
 
-        return NextResponse.json({ ...errorItem, role, canWrite: canWriteNotebook(role) });
+        const clientOriginalImageUrl = isMediaRef(errorItem.originalImageUrl)
+            ? `/api/error-items/${errorItem.id}/image?v=${errorItem.updatedAt.getTime()}`
+            : errorItem.originalImageUrl;
+
+        return NextResponse.json({
+            ...errorItem,
+            originalImageUrl: clientOriginalImageUrl,
+            figureImage: toClientMediaUrl(errorItem.figureImage),
+            figureUploadImage: toClientMediaUrl(errorItem.figureUploadImage),
+            role,
+            canWrite: canWriteNotebook(role),
+        });
     } catch (error) {
         logger.error({ error }, 'Error fetching item');
         return internalError("Failed to fetch error item");

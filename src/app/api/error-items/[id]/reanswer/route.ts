@@ -13,6 +13,7 @@ import { withRecoverableResponse } from "@/lib/recoverable-response";
 import { reanswerSchema } from "@/lib/schemas/error-items";
 import { trackReanswer } from "@/lib/telemetry/events";
 import { canWriteNotebook, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
+import { resolveImageToDataUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:reanswer');
 
@@ -54,8 +55,9 @@ async function handlePost(
         const language = parsed.success && parsed.data.language === 'en' ? 'en' : 'zh';
         const scope = item.subject ? resolveNotebookScope(item.subject) : null;
         const subject = scope?.subject ? SUBJECT_DISPLAY_NAMES[scope.subject] : null;
-        // 原图以 data URL 保存；文字录入的题目没有原图
-        const image = item.originalImageUrl?.startsWith('data:') ? item.originalImageUrl : undefined;
+        // 原图可能为 data URL 或外部 media: 引用；文字录入的题目没有原图
+        const resolvedImage = await resolveImageToDataUrl(item.originalImageUrl);
+        const image = resolvedImage?.startsWith('data:') ? resolvedImage : undefined;
 
         const questionText = item.questionText;
 

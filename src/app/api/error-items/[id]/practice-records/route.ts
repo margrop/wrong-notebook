@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { masteryStatusOf } from "@/lib/mastery-status";
 import { errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:practice-records');
 
@@ -66,6 +67,7 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
             masteryThreshold: user.masteryThreshold,
             records: practiceRecords.map(({ examQuestion, ...record }) => ({
                 ...record,
+                originalImageUrl: toClientMediaUrl(record.originalImageUrl),
                 exam: examQuestion
                     ? { paperId: examQuestion.paperId, order: examQuestion.order, title: examQuestion.paper.title }
                     : null,

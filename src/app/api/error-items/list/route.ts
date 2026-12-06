@@ -9,6 +9,7 @@ import { ERROR_ITEM_LIST_SELECT, ERROR_ITEM_PRINT_SELECT, printImageUrl } from "
 import { parseErrorListQueryParams, buildErrorListWhere } from "@/lib/error-list/error-list-query";
 import { masteryStatusOf } from "@/lib/mastery-status";
 import { getNotebookAccessSets } from "@/lib/notebook-access";
+import { toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:list');
 
@@ -68,11 +69,16 @@ async function findPrintItems(args: Pick<Prisma.ErrorItemFindManyArgs, "where" |
     // SQLite 参数上限；每批 500 条远低于该上限，既保留在 SQL 里按前缀判断、不把 base64 读进内存。
     for (let start = 0; start < rows.length; start += PRINT_IMAGE_BATCH_SIZE) {
         const ids = rows.slice(start, start + PRINT_IMAGE_BATCH_SIZE).map((row) => row.id);
-        const isInline = { originalImageUrl: { startsWith: "data:" } };
+        const isStoredImage = {
+            OR: [
+                { originalImageUrl: { startsWith: "data:" } },
+                { originalImageUrl: { startsWith: "media:" } },
+            ],
+        };
         const [inline, external] = await Promise.all([
-            prisma.errorItem.findMany({ where: { id: { in: ids }, ...isInline }, select: { id: true } }),
+            prisma.errorItem.findMany({ where: { id: { in: ids }, ...isStoredImage }, select: { id: true } }),
             prisma.errorItem.findMany({
-                where: { id: { in: ids }, originalImageUrl: { not: "" }, NOT: isInline },
+                where: { id: { in: ids }, originalImageUrl: { not: "" }, NOT: isStoredImage },
                 select: { id: true, originalImageUrl: true },
             }),
         ]);
@@ -82,6 +88,8 @@ async function findPrintItems(args: Pick<Prisma.ErrorItemFindManyArgs, "where" |
     return rows.map(({ updatedAt, ...row }) => ({
         ...row,
         originalImageUrl: inlineIds.has(row.id) ? printImageUrl(row.id, updatedAt) : externalUrls.get(row.id) ?? "",
+        figureImage: toClientMediaUrl(row.figureImage),
+        figureUploadImage: toClientMediaUrl(row.figureUploadImage),
     }));
 }
 

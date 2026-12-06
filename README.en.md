@@ -623,6 +623,9 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `MEDIA_S3_SECRET_ACCESS_KEY` | S3 secret access key | None | Required when `MEDIA_STORAGE_DRIVER=s3` |
 | `MEDIA_S3_KEY_PREFIX` | Object key prefix | None | Stored as `<prefix>/<sha256[:2]>/<sha256>.<ext>` |
 | `MEDIA_S3_FORCE_PATH_STYLE` | Force path-style addressing | `false` | Set to `true` for MinIO or path-style S3 endpoints |
+| `MEDIA_ARCHIVE_COMPRESS` | Archive re-compression | Enabled on `s3`, disabled on `inline` | Compresses archived images to WebP without degrading images sent to AI |
+| `MEDIA_ARCHIVE_MAX_LONG_EDGE` | Archive max long edge (px) | `1280` | Never enlarges smaller images |
+| `MEDIA_ARCHIVE_WEBP_QUALITY` | Archive WebP quality | `65` | Range `1`–`100`; applied only when smaller than the original |
 
 When adding environment variables, update `.env.example` as well.
 

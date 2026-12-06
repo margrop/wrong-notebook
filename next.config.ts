@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
       '@wrong-notebook/app-shell-extension': appShellExtensionPath(),
     },
   },
-  serverExternalPackages: ['@prisma/client', 'bcryptjs'],
+  serverExternalPackages: ['@prisma/client', 'bcryptjs', 'sharp'],
   // 禁止 next dev 自动向 AGENTS.md / CLAUDE.md 写入 agent-rules 段落
   agentRules: false,
   poweredByHeader: false,

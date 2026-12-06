@@ -654,6 +654,9 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `MEDIA_S3_SECRET_ACCESS_KEY` | S3 Secret Access Key | 无 | `MEDIA_STORAGE_DRIVER=s3` 时必填 |
 | `MEDIA_S3_KEY_PREFIX` | 对象键前缀 | 无 | 按 `<prefix>/<sha256前2位>/<sha256>.<ext>` 组织 |
 | `MEDIA_S3_FORCE_PATH_STYLE` | 强制 Path-Style 访问 | `false` | 兼容 MinIO 等自建对象存储时设为 `true` |
+| `MEDIA_ARCHIVE_COMPRESS` | 存档二次降质压缩 | s3 默认开启 / inline 默认关闭 | 入库存档时降质转 WebP，不影响 AI 识别原图 |
+| `MEDIA_ARCHIVE_MAX_LONG_EDGE` | 存档压缩最长边（像素） | `1280` | 不放大原图 |
+| `MEDIA_ARCHIVE_WEBP_QUALITY` | 存档压缩 WebP 质量 | `65` | 范围 `1`～`100`，仅压缩后更小时采用 |
 
 新增环境变量时需同步更新 `.env.example`。
 

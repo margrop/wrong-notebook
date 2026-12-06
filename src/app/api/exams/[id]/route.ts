@@ -13,6 +13,7 @@ import { normalizeQuestionType } from "@/lib/question/question-type";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
+import { toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:exams:id');
 
@@ -107,11 +108,21 @@ export const GET = withUser(async (
             void generateExamPaper(paper.id);
         }
 
-        const { userId: _userId, questions, ...rest } = paper;
+        const { userId: _userId, questions, answerSheets, ...rest } = paper;
         return NextResponse.json({
             ...rest,
+            ...(Array.isArray(answerSheets)
+                ? {
+                    answerSheets: answerSheets.map((sheet) => ({
+                        ...sheet,
+                        image: toClientMediaUrl(sheet.image) ?? sheet.image,
+                    })),
+                }
+                : {}),
             questions: questions.map(({ errorItem, practiceRecords, answerCrops, ...question }) => ({
                 ...question,
+                ...(question.figureImage !== undefined ? { figureImage: toClientMediaUrl(question.figureImage) } : {}),
+                ...(question.figureUploadImage !== undefined ? { figureUploadImage: toClientMediaUrl(question.figureUploadImage) } : {}),
                 // 原题直出沿用错题已保存的小问边界；举一反三按生成题文字拆分
                 subQuestions: paper.mode === 'original'
                     ? parseSubQuestions(errorItem?.subQuestions)
@@ -125,7 +136,12 @@ export const GET = withUser(async (
                 notebookName: errorItem?.subject?.name ?? null,
                 sourceSeqNo: errorItem?.seqNo ?? null,
                 attempts: practiceRecords,
-                answerCrops,
+                answerCrops: Array.isArray(answerCrops)
+                    ? answerCrops.map((crop) => ({
+                        ...crop,
+                        image: toClientMediaUrl(crop.image) ?? crop.image,
+                    }))
+                    : answerCrops,
             })),
         });
     } catch (error) {

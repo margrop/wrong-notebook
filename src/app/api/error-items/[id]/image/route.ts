@@ -6,6 +6,8 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { getMediaStorage, isMediaRef } from "@/lib/media/storage";
+import { persistImageValue } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:image');
 
@@ -62,6 +64,32 @@ export const GET = withUser(async (req: Request, { user, params }: RouteContext 
             }
         }
 
+        if (isMediaRef(targetUrl)) {
+            const storage = getMediaStorage();
+            const signedUrl = await storage.getSignedReadUrl(targetUrl);
+            if (signedUrl) {
+                return new Response(null, {
+                    status: 302,
+                    headers: {
+                        Location: signedUrl,
+                        "Cache-Control": "private, max-age=300",
+                    },
+                });
+            }
+            const loaded = await storage.get(targetUrl);
+            if (!loaded) {
+                return notFound("Image not found");
+            }
+            return new Response(new Uint8Array(loaded.buffer), {
+                headers: {
+                    "Content-Type": loaded.mimeType,
+                    "Content-Length": String(loaded.buffer.byteLength),
+                    "Cache-Control": "private, max-age=31536000, immutable",
+                    "X-Content-Type-Options": "nosniff",
+                },
+            });
+        }
+
         const match = targetUrl.match(SERVABLE_IMAGE);
         if (!match) {
             return notFound("Image not found");
@@ -100,9 +128,17 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return notFound("Item not found");
         }
 
-        await prisma.errorItem.update({ where: { id }, data: { originalImageUrl: parsed.data.imageDataUrl } });
-        logger.info({ errorItemId: id, imageLength: parsed.data.imageDataUrl.length }, 'Original image replaced');
-        return NextResponse.json({ originalImageUrl: parsed.data.imageDataUrl });
+        const persisted = await persistImageValue(parsed.data.imageDataUrl);
+        const updated = await prisma.errorItem.update({
+            where: { id },
+            data: { originalImageUrl: persisted },
+        });
+        logger.info({ errorItemId: id, imageLength: persisted.length, external: isMediaRef(persisted) }, 'Original image replaced');
+        const version = updated?.updatedAt instanceof Date ? updated.updatedAt.getTime() : Date.now();
+        const clientUrl = isMediaRef(persisted)
+            ? `/api/error-items/${id}/image?v=${version}`
+            : persisted;
+        return NextResponse.json({ originalImageUrl: clientUrl });
     } catch (error) {
         logger.error({ error }, 'Error replacing original image');
         return internalError("Failed to replace image");

@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { MAX_QR_MODULE_COUNT, MIN_QR_MODULE_COUNT, serializeQrAnchors } from "@/lib/exam/exam-answer-crop";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
+import { persistImageValue } from "@/lib/media/persist";
 
 const logger = createLogger('api:exams:answer-sheets');
 
@@ -124,6 +125,16 @@ export const POST = withUser(async (
             return validationError("Invalid exam answer sheet", [{ code: 'question_not_found', path: ['crops'], message: 'Answer crop or anchor question does not belong to this paper' }]);
         }
 
+        // 事务外完成整页照片与切图持久化（存档压缩 + 可选 S3 上传）
+        const [persistedSheetImage, persistedCrops] = await Promise.all([
+            persistImageValue(parsed.data.image),
+            Promise.all(parsed.data.crops.map(async (crop) => ({
+                questionId: crop.questionId,
+                image: await persistImageValue(crop.image),
+                source: crop.source,
+            }))),
+        ]);
+
         const sheet = await prisma.$transaction(async (tx) => {
             await tx.examAnswerSheet.deleteMany({ where: { paperId: id, page: parsed.data.page } });
             return tx.examAnswerSheet.create({
@@ -131,11 +142,11 @@ export const POST = withUser(async (
                     paperId: id,
                     userId: user.id,
                     page: parsed.data.page,
-                    image: parsed.data.image,
+                    image: persistedSheetImage,
                     width: parsed.data.width,
                     height: parsed.data.height,
                     anchors: serializeQrAnchors(parsed.data.anchors ?? []),
-                    crops: { create: parsed.data.crops.map((crop) => ({ questionId: crop.questionId, image: crop.image, source: crop.source })) },
+                    crops: { create: persistedCrops },
                 },
                 select: sheetSelect,
             });
@@ -182,10 +193,17 @@ export const PATCH = withUser(async (
             return validationError("Invalid exam answer sheet update", [{ code: 'question_not_found', path: ['crops'], message: 'Answer crop question does not belong to this paper' }]);
         }
 
+        const persistedCrops = await Promise.all(parsed.data.crops.map(async (crop) => ({
+            sheetId: sheet.id,
+            questionId: crop.questionId,
+            image: await persistImageValue(crop.image),
+            source: crop.source,
+        })));
+
         const crops = await prisma.$transaction(async (tx) => {
             await tx.examAnswerCrop.deleteMany({ where: { sheetId: sheet.id, questionId: { in: parsed.data.crops.map((crop) => crop.questionId) } } });
             await tx.examAnswerCrop.createMany({
-                data: parsed.data.crops.map((crop) => ({ sheetId: sheet.id, questionId: crop.questionId, image: crop.image, source: crop.source })),
+                data: persistedCrops,
             });
             return tx.examAnswerCrop.findMany({
                 where: { sheetId: sheet.id },

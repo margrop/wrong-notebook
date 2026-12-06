@@ -22,6 +22,7 @@ import { canWriteNotebook, getNotebookRole } from "@/lib/notebook-access";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import type { QuestionSaveOrigin } from "@/lib/question/question-save-hooks";
 import { QUESTION_SAVE_HOOKS } from "@/lib/question/question-save-hooks";
+import { persistImageValue, persistOptionalImageValue } from "@/lib/media/persist";
 import { getErrorMessage } from "@/lib/error-message";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { findDuplicateQuestion, recordDuplicateQuestion, runQuestionImportTransaction } from "@/lib/question/question-deduplication";
@@ -200,9 +201,16 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
         ? options.extraErrorItemData.ocrText : null;
     const fingerprint = questionTextFingerprint(storedQuestionText, storedOcrText);
 
+    // 事务外完成图片持久化（存档压缩 + 可选 S3 上传），避免在 SQLite 写事务内执行网络 I/O
+    const persistedOriginalImageUrl = await persistImageValue(originalImageUrl);
+    const persistedFigureImage = await persistOptionalImageValue(figureImage);
+    const bodyForDuplicate = persistedOriginalImageUrl === originalImageUrl
+        ? body
+        : { ...body, originalImageUrl: persistedOriginalImageUrl };
+
     const write = async (tx: Prisma.TransactionClient) => {
         const duplicate = await findDuplicateQuestion(tx, user.id, body);
-        if (duplicate) return recordDuplicateQuestion(tx, user.id, duplicate, body);
+        if (duplicate) return recordDuplicateQuestion(tx, user.id, duplicate, bodyForDuplicate);
 
         // 事务内确保默认分组存在（并发安全），并解析默认卷别
         let resolvedPaperLevel: string | null = paperLevel || null;
@@ -251,7 +259,7 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
                     seqNo: await allocateSeqNo(tx, user.id),
                     userId: user.id,
                     subjectId: subjectId || undefined,
-                    originalImageUrl,
+                    originalImageUrl: persistedOriginalImageUrl,
                     questionText,
                     answerText,
                     analysis,
@@ -263,7 +271,7 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
                     difficultyStars: difficultyStars ?? null,
                     hasFigure,
                     figureSvg,
-                    figureImage,
+                    figureImage: persistedFigureImage,
                     figureSource: body.figureSource ?? "svg",
                     figureScale: body.figureScale,
                     figureAlign: body.figureAlign,

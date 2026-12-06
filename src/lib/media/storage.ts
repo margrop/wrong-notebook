@@ -41,6 +41,7 @@ export interface MediaStorage {
 
 let cachedStorage: MediaStorage | null = null;
 let cachedDriverKey: string | null = null;
+let testOverrideStorage: MediaStorage | null = null;
 
 /**
  * 解析当前配置的媒体存储驱动名称（默认 inline）。
@@ -60,6 +61,10 @@ export function resolveMediaStorageDriver(env: NodeJS.ProcessEnv = process.env):
  * 获取全局媒体存储单例（按 MEDIA_STORAGE_DRIVER 惰性初始化）。
  */
 export function getMediaStorage(): MediaStorage {
+    if (testOverrideStorage) {
+        return testOverrideStorage;
+    }
+
     const driver = resolveMediaStorageDriver();
     if (cachedStorage && cachedDriverKey === driver) {
         return cachedStorage;
@@ -77,12 +82,14 @@ export function getMediaStorage(): MediaStorage {
 
 /** 仅供测试注入自定义存储实例或重置单例 */
 export function setMediaStorageForTest(storage: MediaStorage | null): void {
-    cachedStorage = storage;
-    cachedDriverKey = storage ? storage.kind : null;
+    testOverrideStorage = storage;
+    cachedStorage = null;
+    cachedDriverKey = null;
 }
 
 /** 仅供测试清空单例缓存 */
 export function resetMediaStorageForTest(): void {
+    testOverrideStorage = null;
     cachedStorage = null;
     cachedDriverKey = null;
 }

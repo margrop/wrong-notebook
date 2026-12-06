@@ -12,6 +12,7 @@ import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
 import { getErrorMessage } from "@/lib/error-message";
 import { accessibleErrorItemWhere, getNotebookAccessSets } from "@/lib/notebook-access";
+import { resolveImageToDataUrl } from "@/lib/media/persist";
 
 const logger = createLogger("api:error-items/export-questions");
 
@@ -85,6 +86,11 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
             // 按 ids 传入顺序输出；每批映射后只保留题目对象，原始行随循环释放
             rows.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));
             for (const row of rows) {
+                const [resolvedFigureImage, resolvedFigureUploadImage, resolvedOriginalImageUrl] = await Promise.all([
+                    includeFigures ? resolveImageToDataUrl(row.figureImage) : Promise.resolve(null),
+                    includeFigures ? resolveImageToDataUrl(row.figureUploadImage) : Promise.resolve(null),
+                    includeImages ? resolveImageToDataUrl(row.originalImageUrl) : Promise.resolve(null),
+                ]);
                 const mapped = fromErrorItem({
                     id: row.id,
                     questionText: row.questionText,
@@ -96,10 +102,10 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                     gradeSemester: row.gradeSemester,
                     source: row.source,
                     figureSvg: includeFigures ? row.figureSvg ?? null : null,
-                    figureImage: includeFigures ? row.figureImage ?? null : null,
-                    figureUploadImage: includeFigures ? row.figureUploadImage ?? null : null,
+                    figureImage: resolvedFigureImage,
+                    figureUploadImage: resolvedFigureUploadImage,
                     figureSource: includeFigures ? row.figureSource ?? null : null,
-                    originalImageUrl: includeImages ? row.originalImageUrl ?? '' : '',
+                    originalImageUrl: resolvedOriginalImageUrl ?? '',
                     subjectName: row.subject?.name ?? null,
                     tags: row.tags,
                 }, includeImages, includeFigures);

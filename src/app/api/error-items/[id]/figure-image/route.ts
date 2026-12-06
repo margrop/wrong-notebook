@@ -7,6 +7,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { MAX_UPLOADED_FIGURE_LENGTH, sanitizeUploadedFigureImage } from "@/lib/figure-image";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { persistImageValue, toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:figure-image');
 
@@ -39,14 +40,18 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return notFound("Item not found");
         }
 
+        const persistedImage = await persistImageValue(image);
         const updated = await prisma.errorItem.update({
             where: { id },
-            data: { figureUploadImage: image, figureSource: 'upload', hasFigure: true },
+            data: { figureUploadImage: persistedImage, figureSource: 'upload', hasFigure: true },
             select: { figureUploadImage: true, figureSource: true },
         });
 
-        logger.info({ errorItemId: id, imageLength: image.length }, 'Uploaded figure saved');
-        return NextResponse.json(updated);
+        logger.info({ errorItemId: id, imageLength: persistedImage.length }, 'Uploaded figure saved');
+        return NextResponse.json({
+            ...updated,
+            figureUploadImage: toClientMediaUrl(updated.figureUploadImage),
+        });
     } catch (error) {
         logger.error({ error }, 'Error saving uploaded figure');
         return internalError("Failed to save uploaded figure");

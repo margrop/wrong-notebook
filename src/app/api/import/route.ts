@@ -10,6 +10,7 @@ import { importSpeeches } from "@/lib/tts/speech-cache";
 import { parseBackupFile } from "@/lib/backup/format";
 import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
 import { normalizeBackupForImport } from "@/lib/backup/import-parser";
+import { persistBackupMedia } from "@/lib/backup/persist-media";
 import { importBackupData, scheduleImportMasteryEvaluation } from "@/lib/backup/import-writer";
 import { rowsBucket } from "@/lib/telemetry/schema";
 import { recordEvent } from "@/lib/telemetry/server";
@@ -89,6 +90,8 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
         }
 
         try {
+            // 事务外完成备份图片持久化（S3 模式下写入对象存储并去重，inline 模式下零开销跳过）
+            await persistBackupMedia(normalized);
             // 使用事务确保数据一致性
             const { stats, masteryIds } = await prisma.$transaction(
                 (tx) => importBackupData({ tx, user, importAll, normalized }),

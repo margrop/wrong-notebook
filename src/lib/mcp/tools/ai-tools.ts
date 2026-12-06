@@ -19,6 +19,7 @@ import { serializeWrite } from "@/lib/db-write-queue";
 import { countLatexIssues, findLatexIssuesByField, isAcceptableLatexFix, LATEX_FIELDS } from "@/lib/latex-check";
 import type { LatexField } from "@/lib/latex-check";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
+import { persistOptionalImageValue, resolveImageToDataUrl } from "@/lib/media/persist";
 import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
 import type { ErrorItemAccessFields } from "@/lib/notebook-access";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
@@ -209,7 +210,8 @@ export async function reanswerQuestionForMcp(user: User, input: ReanswerQuestion
 
     const scope = item.subject ? resolveNotebookScope(item.subject) : null;
     const subject = scope?.subject ? SUBJECT_DISPLAY_NAMES[scope.subject] : null;
-    const image = item.originalImageUrl?.startsWith('data:') ? item.originalImageUrl : undefined;
+    const resolvedOriginal = await resolveImageToDataUrl(item.originalImageUrl);
+    const image = resolvedOriginal?.startsWith('data:') ? resolvedOriginal : undefined;
     const questionText = item.questionText;
     const meta = { kind: 'reanswer' as const, subject: describeQuestion(item), target: `error-item:${item.id}:reanswer` };
     const operation = async () => {
@@ -284,18 +286,22 @@ export async function redrawFigureForMcp(user: User, input: RedrawFigureMcpInput
     if (!item) throw new McpToolError(`Question "${id}" not found`);
     assertWritableItem(user.id, item, id);
 
-    const sourceImage = imageBase64 ?? (item.originalImageUrl?.startsWith('data:') ? item.originalImageUrl : null);
+    const resolvedOriginal = imageBase64 ? null : await resolveImageToDataUrl(item.originalImageUrl);
+    const sourceImage = imageBase64 ?? (resolvedOriginal?.startsWith('data:') ? resolvedOriginal : null);
     if (!sourceImage) throw new McpToolError('NO_ORIGINAL_IMAGE');
     const image = parseMcpImage(sourceImage);
     const meta = { kind: 'figure' as const, subject: describeQuestion(item), target: `error-item:${item.id}:figure` };
     const operation = async () => {
         const figure = await (await getAIService({ userId: user.id, kind: 'figure' })).generateFigureSvg(image.base64, image.mimeType, item.questionText);
+        const persistedFigureImage = figure.figureImage
+            ? await persistOptionalImageValue(figure.figureImage)
+            : undefined;
         await prisma.errorItem.update({
             where: { id: item.id },
             data: {
                 hasFigure: figure.hasFigure,
                 figureSvg: figure.figureSvg,
-                ...(figure.figureImage ? { figureImage: figure.figureImage } : {}),
+                ...(persistedFigureImage ? { figureImage: persistedFigureImage } : {}),
             },
         });
         return {

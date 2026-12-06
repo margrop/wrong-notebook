@@ -13,6 +13,7 @@ import type { AIService, ExamAnswerGradingInput, ExamAnswerGradingResult, ExamGr
 import { consumeAiQuota, quotaRejectionCode } from "@/lib/ai-quota";
 import { getErrorMessage } from "@/lib/error-message";
 import { createLogger } from "@/lib/logger";
+import { resolveImageToDataUrl } from "@/lib/media/persist";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { prisma } from "@/lib/prisma";
@@ -304,7 +305,8 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
             slots[slotIndex] = { questionId, code: 'QUESTION_NOT_READY', message: null };
             return;
         }
-        const image = target.cropImage ? splitAnswerImage(target.cropImage) : null;
+        const resolvedCropDataUrl = target.cropImage ? await resolveImageToDataUrl(target.cropImage) : null;
+        const image = resolvedCropDataUrl ? splitAnswerImage(resolvedCropDataUrl) : null;
         if (!image) {
             slots[slotIndex] = { questionId, code: 'NO_ANSWER_CROP', message: null };
             return;
