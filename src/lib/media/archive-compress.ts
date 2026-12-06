@@ -43,7 +43,7 @@ function parsePositiveInt(raw: string | undefined, fallback: number, min: number
  */
 export function shouldArchiveCompress(
     storageKind: "inline" | "s3",
-    env: NodeJS.ProcessEnv = process.env
+    env: Record<string, string | undefined> = process.env
 ): boolean {
     const flag = env.MEDIA_ARCHIVE_COMPRESS?.trim().toLowerCase();
     if (flag === "false") return false;
@@ -63,7 +63,7 @@ export async function compressImageForArchive(
     buffer: Buffer,
     mimeType: string,
     options: ArchiveCompressOptions = {},
-    env: NodeJS.ProcessEnv = process.env
+    env: Record<string, string | undefined> = process.env
 ): Promise<ArchiveCompressResult> {
     const normalizedMime = normalizeAllowedMimeType(mimeType);
     if (!normalizedMime) {

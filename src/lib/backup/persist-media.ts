@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NormalizedBackup } from "./import-parser";
+import type { NormalizedImportData } from "./import-parser";
 import { shouldArchiveCompress } from "@/lib/media/archive-compress";
 import { persistImageValue, persistOptionalImageValue } from "@/lib/media/persist";
 import { getMediaStorage } from "@/lib/media/storage";
@@ -10,7 +10,7 @@ import { getMediaStorage } from "@/lib/media/storage";
  * - `MEDIA_STORAGE_DRIVER=inline` 且未开启存档压缩时直接跳过，零开销；
  * - `MEDIA_STORAGE_DRIVER=s3`（或显式开启存档压缩）时将 `data:` 图片压缩并落库为 `media:` 引用。
  */
-export async function persistBackupMedia(normalized: NormalizedBackup): Promise<void> {
+export async function persistBackupMedia(normalized: NormalizedImportData): Promise<void> {
     const storage = getMediaStorage();
     if (storage.kind === "inline" && !shouldArchiveCompress(storage.kind)) {
         return;

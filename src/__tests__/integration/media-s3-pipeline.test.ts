@@ -304,7 +304,6 @@ describe("MediaStorage S3 全链路集成测试", () => {
         const docxBlob = await buildQuestionsDocx(exportedQFile.questions, {
             title: "测试导出",
             includeAnswers: true,
-            includeAnalysis: true,
             includeFigures: true,
         });
         expect(docxBlob.size).toBeGreaterThan(1000);

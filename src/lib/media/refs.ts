@@ -35,6 +35,9 @@ export const EXT_TO_MIME: Record<AllowedMediaExtension, AllowedMediaMimeType> = 
 const MEDIA_REF_PATTERN = /^media:([a-f0-9]{64})\.(jpg|png|webp|gif)$/;
 const DATA_URL_PATTERN = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i;
 
+export type MediaRef = `media:${string}.${AllowedMediaExtension}`;
+export type DataUrl = `data:${string};base64,${string}`;
+
 export interface ParsedMediaRef {
     ref: string;
     hash: string;
@@ -63,7 +66,7 @@ export function normalizeAllowedMimeType(mimeType: string): AllowedMediaMimeType
 }
 
 /** 判断字符串是否为合法的外部媒体引用（`media:<sha256>.<ext>`） */
-export function isMediaRef(value: unknown): value is string {
+export function isMediaRef(value: unknown): value is MediaRef {
     return typeof value === "string" && MEDIA_REF_PATTERN.test(value);
 }
 
@@ -87,7 +90,7 @@ export function formatMediaRef(hash: string, ext: AllowedMediaExtension): string
 }
 
 /** 判断字符串是否为 base64 图片 Data URI */
-export function isDataUrl(value: unknown): value is string {
+export function isDataUrl(value: unknown): value is DataUrl {
     return typeof value === "string" && DATA_URL_PATTERN.test(value);
 }
 

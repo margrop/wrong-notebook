@@ -140,8 +140,7 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_REVIEW_SCHEDULE_BATCH_SIZE)) {
         for (const row of batch) {
-            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
-            yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
+            yield `${first ? '' : ','}${JSON.stringify(row)}`;
             first = false;
         }
         counts.reviewSchedules += batch.length;
@@ -174,8 +173,7 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_PRACTICE_QUESTION_BATCH_SIZE)) {
         for (const row of batch) {
-            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
-            yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
+            yield `${first ? '' : ','}${JSON.stringify(row)}`;
             first = false;
         }
         counts.practiceQuestions += batch.length;

@@ -24,6 +24,7 @@ import {
     buildS3ObjectKey,
     loadS3ConfigFromEnv,
 } from "@/lib/media/s3-storage";
+import type { MediaStorage } from "@/lib/media/storage";
 import {
     getMediaStorage,
     isDataUrl,
@@ -83,7 +84,7 @@ describe("media refs & MIME 校验", () => {
 });
 
 describe("InlineDataUrlStorage", () => {
-    const storage = new InlineDataUrlStorage();
+    const storage: MediaStorage = new InlineDataUrlStorage();
 
     it("put/get/exists/getSignedReadUrl 行为与内联 data URL 完全一致", async () => {
         const result = await storage.put(SAMPLE_PNG, "image/png");
