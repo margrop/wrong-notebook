@@ -13,6 +13,7 @@ import { apiClient } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { formatNotebookDisplayName } from "@/lib/notebook-display";
 import type { Notebook, PracticeQuestionListResponse, PracticeQuestionSummary } from "@/types/api";
 const PAGE_SIZE = 20;
 const DIFFICULTIES = ["easy", "medium", "hard", "harder"] as const;
@@ -115,7 +116,9 @@ export function PracticeHistory() {
                         <SelectContent>
                             <SelectItem value="all">{t.practice.history?.allNotebooks || "All notebooks"}</SelectItem>
                             {notebooks.map((notebook) => (
-                                <SelectItem key={notebook.id} value={notebook.id}>{notebook.name}</SelectItem>
+                                <SelectItem key={notebook.id} value={notebook.id}>
+                                    {formatNotebookDisplayName(notebook)}
+                                </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>

@@ -3,6 +3,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatNotebookDisplayName, isSharedNotebook } from "@/lib/notebook-display";
 import type { Notebook } from "@/types/api";
 
 interface NotebooksSectionProps {
@@ -30,13 +31,26 @@ export function NotebooksSection({ notebooks, subjectIds, onToggle, onToggleAll 
                 )}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {notebooks.map((notebook) => (
-                    <label key={notebook.id} className="flex items-center gap-2 rounded-md border p-2 text-sm cursor-pointer hover:bg-muted/50">
-                        <Checkbox checked={subjectIds.includes(notebook.id)} onCheckedChange={() => onToggle(notebook.id)} />
-                        <span className="truncate">{notebook.name}</span>
-                        <span className="ml-auto text-xs text-muted-foreground">{notebook._count?.errorItems ?? ""}</span>
-                    </label>
-                ))}
+                {notebooks.map((notebook) => {
+                    const sharedOwner = isSharedNotebook(notebook) ? notebook.ownerName?.trim() : "";
+                    const fullTitle = formatNotebookDisplayName(notebook);
+                    return (
+                        <label
+                            key={notebook.id}
+                            title={fullTitle}
+                            className="flex min-w-0 items-center gap-2 rounded-md border p-2 text-sm cursor-pointer hover:bg-muted/50"
+                        >
+                            <Checkbox checked={subjectIds.includes(notebook.id)} onCheckedChange={() => onToggle(notebook.id)} />
+                            <span className="min-w-0 flex-1">
+                                <span className="block truncate">{notebook.name}</span>
+                                {sharedOwner && (
+                                    <span className="block truncate text-[11px] text-muted-foreground">{sharedOwner}</span>
+                                )}
+                            </span>
+                            <span className="ml-auto shrink-0 text-xs text-muted-foreground">{notebook._count?.errorItems ?? ""}</span>
+                        </label>
+                    );
+                })}
             </div>
         </div>
     );

@@ -5,6 +5,7 @@ import { Check, Download, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatNotebookDisplayName } from "@/lib/notebook-display";
 import { apiClient } from "@/lib/api-client";
 import { toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
@@ -140,7 +141,7 @@ export function SharedBankPicker({ existingNames, notebooks, onImported }: Share
                                 className="rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm"
                             >
                                 {notebooks.map((notebook) => (
-                                    <option key={notebook.id} value={notebook.id}>{notebook.name}</option>
+                                    <option key={notebook.id} value={notebook.id}>{formatNotebookDisplayName(notebook)}</option>
                                 ))}
                             </select>
                         </label>

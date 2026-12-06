@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { formatNotebookDisplayName } from "@/lib/notebook-display";
 import { parseStatsRange } from "@/lib/stats/stats-range-core";
 import type { StatsRange } from "@/lib/stats/stats-range-core";
 import type { Notebook } from "@/types/api";
@@ -100,9 +101,7 @@ export function StatsFilterBar() {
                     </SelectItem>
                     {subjects.map(s => (
                         <SelectItem key={s.id} value={s.id}>
-                            {s.role && s.role !== "owner" && s.ownerName
-                                ? `${s.name} · ${t.notebooks.sharing.sharedBy.replace("{name}", s.ownerName)}`
-                                : s.name}
+                            {formatNotebookDisplayName(s, { sharedSuffix: t.notebooks.sharing.sharedBy })}
                         </SelectItem>
                     ))}
                 </SelectContent>

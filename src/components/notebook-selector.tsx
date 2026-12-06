@@ -11,6 +11,7 @@ import {
 import { BookOpen } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { formatNotebookDisplayName } from "@/lib/notebook-display";
 import { Notebook } from "@/types/api";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -43,9 +44,11 @@ export function NotebookSelector({ value, onChange, className, allowAuto = false
     return (
         <Select value={value} onValueChange={onChange}>
             <SelectTrigger className={className}>
-                <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-muted-foreground" />
-                    <SelectValue placeholder={t.notebooks?.selector?.placeholder || "Select Notebook"} />
+                <div className="flex min-w-0 items-center gap-2">
+                    <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">
+                        <SelectValue placeholder={t.notebooks?.selector?.placeholder || "Select Notebook"} />
+                    </span>
                 </div>
             </SelectTrigger>
             <SelectContent>
@@ -59,7 +62,7 @@ export function NotebookSelector({ value, onChange, className, allowAuto = false
                 ) : (
                     notebooks.map((notebook) => (
                         <SelectItem key={notebook.id} value={notebook.id}>
-                            {notebook.name}
+                            {formatNotebookDisplayName(notebook)}
                         </SelectItem>
                     ))
                 )}

@@ -7,6 +7,7 @@ import { DifficultyStars } from "@/components/difficulty-stars";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { QuestionFigure } from "@/components/question-figure";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatNotebookDisplayName } from "@/lib/notebook-display";
 import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
@@ -132,7 +133,7 @@ export function BankQuestionCard({ bankId, question, notebooks, onChanged, canMa
                     aria-label={t.banks.targetNotebook}
                 >
                     {notebooks.map((notebook) => (
-                        <option key={notebook.id} value={notebook.id}>{notebook.name}</option>
+                        <option key={notebook.id} value={notebook.id}>{formatNotebookDisplayName(notebook)}</option>
                     ))}
                 </select>
                 <Button type="button" size="sm" variant="outline" onClick={handleAdd} disabled={busy || !notebookId}>
