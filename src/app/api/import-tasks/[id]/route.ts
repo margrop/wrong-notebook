@@ -18,7 +18,7 @@ export const GET = withUser(async (req: Request, { user, params }: RouteContext 
     return NextResponse.json({ task });
 });
 
-/** DELETE /api/import-tasks/:id 丢弃任务（保存中的任务不可丢弃） */
+/** DELETE /api/import-tasks/:id 丢弃任务；任意状态均可丢弃，含识别中与保存中 */
 export const DELETE = withUser(async (_req: Request, { user, params }: RouteContext & AuthenticatedContext) => {
     const { id } = await params;
     return discardImportTask(user, id);

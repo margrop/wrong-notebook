@@ -105,7 +105,7 @@ export function ImportTaskCard({ task, now, onReview, onViewItem, onRetry, onDis
                     <Button size="sm" variant="outline" onClick={onViewItem}>{t.importTasks.viewItem}</Button>
                 )}
                 {task.status === "failed" && onRetry && <Button size="sm" onClick={onRetry}>{t.importTasks.retry}</Button>}
-                {task.status !== "saving" && task.status !== "saved" && onDiscard && (
+                {task.status !== "saved" && onDiscard && (
                     <Button size="sm" variant="ghost" onClick={onDiscard}>{t.importTasks.discard}</Button>
                 )}
             </div>

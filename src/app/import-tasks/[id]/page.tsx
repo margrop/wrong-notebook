@@ -129,6 +129,14 @@ export default function ImportTaskPage() {
         }
         if (!saved) refresh();
     };
+    /** 放弃（删除）待校对的题：从连续校对队列移除后返回来源页 */
+    const discard = async () => {
+        if (!await actions.discard(task)) return;
+        if (typeof window !== "undefined") {
+            removeFromReviewQueue(window.sessionStorage, "import-task", task.id);
+        }
+        router.push(backHref, { scroll: false });
+    };
     const saveAndNext = async (data: ReviewedQuestion) => {
         const subjectId = task.targetSubjectId ?? data.subjectId ?? null;
         // 连续校对时关闭保存后的默认跳错题本，直接切到队列里的下一道待校对题
@@ -166,6 +174,7 @@ export default function ImportTaskPage() {
                     onSave={save}
                     onSaveAndNext={queuePosition?.nextId ? saveAndNext : undefined}
                     onCancel={() => router.push(backHref, { scroll: false })}
+                    onDiscard={() => void discard()}
                     initialSubjectId={task.targetSubjectId || task.subjectId || matchedNotebook?.id}
                     figureTools={(draft, update) => (
                         <ReviewFigureTools
