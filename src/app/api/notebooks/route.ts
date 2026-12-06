@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { createNotebookSchema } from "@/lib/schemas/notebooks";
 import { stageFromEducationStage, STAGE_SUBJECTS, type NotebookSubject } from "@/lib/notebook-scope";
 import { accessibleSubjectWhere, isNotebookShareRole } from "@/lib/notebook-access";
+import { runNotebookCreateHooks } from "@/lib/notebook-hooks";
 
 const logger = createLogger('api:notebooks');
 
@@ -87,7 +88,7 @@ async function handleGet(_req: Request, { user }: AuthenticatedContext) {
         ];
         const defaultSubjects = defaults.filter((subject) => STAGE_SUBJECTS[stage].includes(subject.subjectKey));
 
-        await Promise.all(defaultSubjects.map(({ name, subjectKey }) =>
+        const createdSubjects = await Promise.all(defaultSubjects.map(({ name, subjectKey }) =>
             prisma.subject.create({
                 data: {
                     name,
@@ -97,6 +98,17 @@ async function handleGet(_req: Request, { user }: AuthenticatedContext) {
                 }
             })
         ));
+
+        for (const created of createdSubjects) {
+            await runNotebookCreateHooks({
+                userId: user.id,
+                subjectId: created.id,
+                name: created.name,
+                stage: created.stage,
+                subjectKey: created.subjectKey,
+                origin: "auto-default",
+            });
+        }
 
         notebooks = await fetchAccessibleNotebooks(user.id);
     }
@@ -159,6 +171,15 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
                 },
             },
         },
+    });
+
+    await runNotebookCreateHooks({
+        userId: user.id,
+        subjectId: notebook.id,
+        name: notebook.name,
+        stage: notebook.stage,
+        subjectKey: notebook.subjectKey,
+        origin: "manual",
     });
 
     return NextResponse.json({ ...notebook, role: 'owner' }, { status: 201 });

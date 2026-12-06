@@ -176,6 +176,31 @@ registerQuestionSaveHook(myHook);
 - 钩子在事务内运行，执行时间直接拉长事务持有时间；**不要在钩子里调用外部网络或执行耗时计算**，只做同库的数据写入。
 - 进程内按注册顺序依次执行；`clearQuestionSaveHooksForTest` 仅供测试清空注册表。
 
+## 错题本创建钩子
+
+文件：`src/lib/notebook-hooks.ts`
+
+fork 项目可在新建错题本（`Subject`）后同步执行自定义逻辑（如自动为家长/管理员建立 `NotebookShare` 共享关系），无需改动 `src/app/api/notebooks/route.ts`：
+
+```ts
+import type { NotebookCreateHook } from "@/lib/notebook-hooks";
+import { registerNotebookCreateHook } from "@/lib/notebook-hooks";
+
+const autoShareHook: NotebookCreateHook = async (event) => {
+    // event: { userId, subjectId, name, stage, subjectKey, origin }
+    await shareNotebookWithParent(event.userId, event.subjectId);
+};
+
+registerNotebookCreateHook(autoShareHook);
+```
+
+触发时机与错误处理语义：
+
+- `POST /api/notebooks` 手动创建错题本成功后触发，`origin` 为 `"manual"`。
+- `GET /api/notebooks` 首次自动初始化默认错题本（数学/英语）后，为每个新建错题本依次触发，`origin` 为 `"auto-default"`。
+- 钩子在错题本入库**之后**按注册顺序执行；单个钩子抛出异常时仅记录 `logger.error` 并继续执行后续钩子，不会影响用户正常的错题本创建主流程。
+- `clearNotebookCreateHooksForTest` 仅供测试清空注册表。
+
 ## AI 账户：额度、AI 配置与用量
 
 文件：`src/lib/ai/account.ts`（接口）、`src/lib/ai/account-default.ts`（默认实现）
