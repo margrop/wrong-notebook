@@ -68,14 +68,24 @@ afterAll(async () => {
 
 describe("SQLite WAL 与并发读写集成测试", () => {
     it("ensureSqlitePragmas 正确开启 WAL 模式与 busy_timeout", async () => {
-        const applied = await ensureSqlitePragmas({ client: database, databaseUrl: dbUrl });
-        expect(applied).toBe(true);
+        // Prisma 默认连接池会打开多个 SQLite 连接，而 PRAGMA busy_timeout 仅作用于当前连接；
+        // 使用单连接客户端验证 ensureSqlitePragmas 写入与回读命中同一条物理连接，避免并发压测下池调度抖动。
+        const { PrismaClient } = await import("@prisma/client");
+        const singleUrl = `${dbUrl}?connection_limit=1`;
+        const singleClient = new PrismaClient({ datasources: { db: { url: singleUrl } } });
+        try {
+            const applied = await ensureSqlitePragmas({ client: singleClient, databaseUrl: singleUrl });
+            expect(applied).toBe(true);
 
-        const journalRows = await database.$queryRawUnsafe<Array<{ journal_mode: string }>>("PRAGMA journal_mode;");
-        expect(journalRows[0]?.journal_mode?.toLowerCase()).toBe("wal");
+            const journalRows = await singleClient.$queryRawUnsafe<Array<{ journal_mode: string }>>("PRAGMA journal_mode;");
+            expect(journalRows[0]?.journal_mode?.toLowerCase()).toBe("wal");
 
-        const timeoutRows = await database.$queryRawUnsafe<Array<{ timeout: number }>>("PRAGMA busy_timeout;");
-        expect(Number(timeoutRows[0]?.timeout)).toBe(30000);
+            const timeoutRows = await singleClient.$queryRawUnsafe<Array<{ timeout: number }>>("PRAGMA busy_timeout;");
+            expect(Number(timeoutRows[0]?.timeout)).toBe(30000);
+        } finally {
+            resetSqlitePragmasForTest(singleClient);
+            await singleClient.$disconnect();
+        }
     });
 
     it("并发读取错题列表与写入错题不出现 SQLITE_BUSY", async () => {

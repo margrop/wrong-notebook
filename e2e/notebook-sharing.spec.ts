@@ -128,9 +128,9 @@ test.describe('错题本共享与权限', () => {
             await memberPage.getByRole('button', { name: '接受', exact: true }).click();
             await expect(memberPage.getByText('共享邀请')).toHaveCount(0);
 
-            // 成员在 /exams 使用共享错题本创建原题试卷（含 2 题的共享数学本）
+            // 成员在 /exams 使用共享错题本创建原题试卷（含 2 题的共享数学本，选择器带所属人名称）
             await memberPage.goto('/exams');
-            await memberPage.getByRole('checkbox', { name: '数学 2' }).check();
+            await memberPage.getByRole('checkbox', { name: '数学 E2E 学生 A 2' }).check();
             await memberPage.getByRole('button', { name: '原题', exact: true }).click();
             await memberPage.locator('#exam-count').fill('2');
             await memberPage.getByRole('button', { name: '创建原题试卷', exact: true }).click();
