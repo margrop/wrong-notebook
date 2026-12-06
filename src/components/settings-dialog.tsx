@@ -35,6 +35,7 @@ import { TtsSettings } from "@/components/settings/tts-settings";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNumbering } from "@/contexts/QuestionNumberingContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
+import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
 import { apiClient } from "@/lib/api-client";
 import { validateAiConfig } from "@/lib/ai-config-validation";
 import { DEFAULT_TIME_ZONE } from "@/lib/date-time";
@@ -64,7 +65,10 @@ export function SettingsDialog() {
     const { setTimeZone } = useTimeZone();
     const { setNumbering } = useQuestionNumbering();
     const { data: session } = useSession();
+    const { capabilities } = useAccountCapabilities();
     const isAdmin = session?.user?.role === 'admin';
+    const showAiSettings = isAdmin && !capabilities.hideAiSettings;
+    const showSelfDelete = !capabilities.hideSelfDelete;
     const userId = session?.user?.id ?? '';
     const userEmail = session?.user?.email ?? '';
     const { t } = useLanguage();
@@ -146,9 +150,11 @@ export function SettingsDialog() {
                         <SettingsTab value="general" icon={<Languages className="h-4 w-4" />} label={t.settings?.tabs?.general || "General"} />
                         <SettingsTab value="account" icon={<User className="h-4 w-4" />} label={t.settings?.tabs?.account || "Account"} />
                         <SettingsTab value="data" icon={<DatabaseBackup className="h-4 w-4" />} label={t.settings?.tabs?.data || "Data & Backup"} />
+                        {showAiSettings && (
+                            <SettingsTab value="ai" icon={<Bot className="h-4 w-4" />} label={t.settings?.tabs?.ai || "AI Provider"} />
+                        )}
                         {isAdmin && (
                             <>
-                                <SettingsTab value="ai" icon={<Bot className="h-4 w-4" />} label={t.settings?.tabs?.ai || "AI Provider"} />
                                 <SettingsTab value="prompts" icon={<MessageSquareText className="h-4 w-4" />} label={t.settings?.tabs?.prompts || "Prompts"} />
                                 <SettingsTab value="admin" icon={<Shield className="h-4 w-4" />} label={t.settings?.tabs?.admin || "User Management"} />
                             </>
@@ -170,10 +176,12 @@ export function SettingsDialog() {
                         <AccountLogoutSetting />
                     </TabsContent>
 
-                    <TabsContent value="ai" className="space-y-4 py-4">
-                        <AiProviderSettings config={config} setConfig={setConfig} loading={loading} saving={saving} onSave={() => handleSaveSettings("ai")} />
-                        {!loading && <TtsSettings config={config} setConfig={setConfig} saving={saving} onSave={() => handleSaveSettings("tts")} />}
-                    </TabsContent>
+                    {showAiSettings && (
+                        <TabsContent value="ai" className="space-y-4 py-4">
+                            <AiProviderSettings config={config} setConfig={setConfig} loading={loading} saving={saving} onSave={() => handleSaveSettings("ai")} />
+                            {!loading && <TtsSettings config={config} setConfig={setConfig} saving={saving} onSave={() => handleSaveSettings("tts")} />}
+                        </TabsContent>
+                    )}
 
                     <TabsContent value="prompts" className="space-y-4 py-4">
                         <PromptSettings
@@ -236,7 +244,7 @@ export function SettingsDialog() {
                     <TabsContent value="danger" className="space-y-4 py-4">
                         <div className="space-y-3">
                             <DangerZoneSettings isAdmin={isAdmin} />
-                            <DeleteAccountSettings isAdmin={isAdmin} email={userEmail} />
+                            {showSelfDelete && <DeleteAccountSettings isAdmin={isAdmin} email={userEmail} />}
                         </div>
                     </TabsContent>
 

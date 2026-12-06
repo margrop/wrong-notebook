@@ -33,6 +33,16 @@ export interface AiProviderOverride {
     model: string;
 }
 
+/** 账号扩展能力：供下游托管版本动态控制前端入口可见性与透传只读元数据 */
+export interface UserAccountCapabilities {
+    /** 是否在前端隐藏系统/个人 AI 配置入口 */
+    hideAiSettings?: boolean;
+    /** 是否隐藏账号注销入口（例如受控子账号由主账号管理） */
+    hideSelfDelete?: boolean;
+    /** 透传给扩展前端组件的只读元数据（如套餐名、角色标识） */
+    meta?: Record<string, unknown>;
+}
+
 export interface AiAccountProvider {
     /**
      * 调用前判断能否调用：返回 null 放行，否则返回拒绝原因。
@@ -45,4 +55,6 @@ export interface AiAccountProvider {
     record(scope: AiCallScope, provider: string, event: CompletionEvent): Promise<void>;
     /** 用户被删除后调用（自助注销、管理员删除、系统初始化）；出错只记日志 */
     onUserDeleted(userId: string): Promise<void>;
+    /** 可选：返回当前用户的账号扩展能力与只读元数据；未实现时前端按默认能力展示 */
+    getCapabilities?(userId: string): Promise<UserAccountCapabilities>;
 }

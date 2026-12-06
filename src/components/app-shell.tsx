@@ -20,8 +20,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useMobileNav } from "@/contexts/MobileNavContext";
 import { APP_BRAND, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-navigation";
 import { useEulaGate } from "@/lib/hooks/use-eula-gate";
+import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
+import { AppShellHeaderExtension, getExtraNavItems } from "@wrong-notebook/app-shell-extension";
 import { shareCurrentPage } from "@/lib/share-page";
 import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/share-page";
 import { cn } from "@/lib/utils";
@@ -35,6 +37,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const [manualShare, setManualShare] = useState<ManualCopySharePayload | null>(null);
     const mobileNavItems = getMobileNavItems(fourth);
     const { data: session, status } = useSession();
+    const { capabilities } = useAccountCapabilities();
+    const extraNavItems = getExtraNavItems(capabilities);
     const isAdmin = session?.user?.role === "admin";
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
@@ -84,6 +88,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 </Link>
                             );
                         })}
+                        {extraNavItems.map((item) => {
+                            const active = item.match(pathname);
+                            const Icon = item.icon;
+                            return (
+                                <Link
+                                    key={item.key}
+                                    href={item.href}
+                                    className={cn(
+                                        "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-xs font-medium transition-colors lg:gap-1.5 lg:px-3 lg:text-sm",
+                                        active
+                                            ? "bg-accent text-accent-foreground"
+                                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    )}
+                                    aria-current={active ? "page" : undefined}
+                                >
+                                    <Icon className="hidden h-4 w-4 lg:block" />
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
                     </nav>
 
                     <div className="ml-auto flex items-center gap-1">
@@ -105,6 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 </Button>
                             </Link>
                         )}
+                        <AppShellHeaderExtension capabilities={capabilities} />
                         <ThemeToggle />
                         <SettingsDialog />
                         <Button

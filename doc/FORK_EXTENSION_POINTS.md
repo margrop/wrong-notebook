@@ -213,6 +213,18 @@ AI 调用前的额度判断、每个用户使用的 AI 配置、每次补全的�
 | `resolveConfig(scope)` | 每次 `getAIService({ userId, kind })` | 返回 `null`，使用全站配置 |
 | `record(scope, provider, event)` | 每次补全结束（成功或失败） | 写入 `AiCompletion` |
 | `onUserDeleted(userId)` | 自助注销、管理员删除用户、系统初始化删除用户成功之后 | 无操作 |
+| `getCapabilities?(userId)` | `GET /api/account/capabilities`（前端查询当前用户可见性标志与扩展元数据） | 未实现，接口返回 `{}` |
+
+### 账号扩展能力与前端可见性
+
+- 接口：`GET /api/account/capabilities`（需登录，未登录返回 401）。
+- 返回结构 `UserAccountCapabilities`：
+  - `hideAiSettings?: boolean`：为 `true` 时在设置弹窗中隐藏「AI 设置」标签页与内容（默认 `false`）。
+  - `hideSelfDelete?: boolean`：为 `true` 时在设置弹窗「危险操作」中隐藏账号自助注销入口（例如受控子账号由主账号管理，默认 `false`）。
+  - `meta?: Record<string, unknown>`：透传给下游扩展前端组件的只读元数据（如套餐名、家庭角色标识）。
+- 容错：若 `getCapabilities` 抛出异常，接口记录 `logger.warn` 并降级返回 `{}`，不影响界面加载。
+- 前端消费：通过 `src/lib/hooks/use-account-capabilities.ts`（`useAccountCapabilities()`，按用户 ID 缓存并去重并发请求）获取。
+- 顶栏扩展插槽：参照 `AI_ACCOUNT_EXTENSION` 模式，可通过环境变量 `APP_SHELL_EXTENSION=src/extensions/local/app-shell.tsx`（虚拟模块 `@wrong-notebook/app-shell-extension`，默认空实现见 `src/lib/app-shell-extension-default.tsx`）导出 `getExtraNavItems(capabilities)` 与 `AppShellHeaderExtension({ capabilities })`，在不修改 `src/components/app-shell.tsx` 的前提下向顶栏注入额外导航项或账户状态徽标。
 
 约定：
 
