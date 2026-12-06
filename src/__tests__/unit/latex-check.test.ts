@@ -24,10 +24,13 @@ describe('findLatexIssues', () => {
         expect(findLatexIssues('解：\\[x=1')[0].message).toMatch(/未配对/);
         expect(findLatexIssues('角 \\angle A 等于 \\frac{1}{2}，且 a \\neq b')[0].snippet).toBe('\\angle \\frac \\neq');
         expect(findLatexIssues('价格是 \\$5')).toEqual([]);
+        // 转义的成对定界符与整行裸命令已由渲染预处理还原，不算问题
+        expect(findLatexIssues('所以共有 \\$4\\times10=40\\$ 种。')).toEqual([]);
+        expect(findLatexIssues('2\\times4+2\\times1=10')).toEqual([]);
     });
 
     it('按字段汇总', () => {
-        const byField = findLatexIssuesByField({ questionText: '$x$', answerText: '$\\frac{1}{$', analysis: '\\times 2' });
+        const byField = findLatexIssuesByField({ questionText: '$x$', answerText: '$\\frac{1}{$', analysis: '角 \\times 2' });
         expect(Object.keys(byField)).toEqual(['answerText', 'analysis']);
         expect(countLatexIssues(byField)).toBe(2);
     });
