@@ -641,6 +641,20 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `MCP_USER_EMAIL` | MCP 默认目标账号 | 无 | 固定默认账号的错题数据；填邮箱（也可填用户名），账号须启用 |
 | `MCP_ALLOWED_EMAILS` | MCP 可选账号白名单 | 无 | 逗号分隔邮箱；配置后工具可传 `account` 切换账号，留空只用默认账号 |
 
+**媒体存储（S3 兼容对象存储，可选）**
+
+| 环境变量 | 描述 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `MEDIA_STORAGE_DRIVER` | 媒体存储驱动 | `inline` | `inline`（内联存数据库）或 `s3`（S3 兼容对象存储，如 OSS、COS、R2、MinIO） |
+| `MEDIA_S3_BUCKET` | 对象存储 Bucket 名称 | 无 | `MEDIA_STORAGE_DRIVER=s3` 时必填 |
+| `MEDIA_S3_REGION` | 对象存储 Region | 无 | `MEDIA_STORAGE_DRIVER=s3` 时必填 |
+| `MEDIA_S3_ENDPOINT` | 服务端 S3 Endpoint | 无 | 可填同地域内网地址，降低服务端上传流量费用 |
+| `MEDIA_S3_PUBLIC_ENDPOINT` | 公网签名 URL Endpoint | 回退 `MEDIA_S3_ENDPOINT` | 生成浏览器访问的 Presigned URL 时使用 |
+| `MEDIA_S3_ACCESS_KEY_ID` | S3 Access Key ID | 无 | `MEDIA_STORAGE_DRIVER=s3` 时必填 |
+| `MEDIA_S3_SECRET_ACCESS_KEY` | S3 Secret Access Key | 无 | `MEDIA_STORAGE_DRIVER=s3` 时必填 |
+| `MEDIA_S3_KEY_PREFIX` | 对象键前缀 | 无 | 按 `<prefix>/<sha256前2位>/<sha256>.<ext>` 组织 |
+| `MEDIA_S3_FORCE_PATH_STYLE` | 强制 Path-Style 访问 | `false` | 兼容 MinIO 等自建对象存储时设为 `true` |
+
 新增环境变量时需同步更新 `.env.example`。
 
 </details>

@@ -610,6 +610,20 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `MCP_USER_EMAIL` | MCP default target account | None | Fixes the default account's notebook data; use an email (a username also works), and the account must be enabled |
 | `MCP_ALLOWED_EMAILS` | MCP optional account whitelist | None | Comma-separated emails; with it set, tools can pass `account` to switch accounts; empty means default only |
 
+**Media storage (S3-compatible object storage, optional)**
+
+| Variable | Description | Default | Notes |
+| :--- | :--- | :--- | :--- |
+| `MEDIA_STORAGE_DRIVER` | Media storage driver | `inline` | `inline` (store Base64 data URIs in DB) or `s3` (S3-compatible storage such as OSS, COS, R2, MinIO) |
+| `MEDIA_S3_BUCKET` | S3 bucket name | None | Required when `MEDIA_STORAGE_DRIVER=s3` |
+| `MEDIA_S3_REGION` | S3 region | None | Required when `MEDIA_STORAGE_DRIVER=s3` |
+| `MEDIA_S3_ENDPOINT` | Server-side S3 endpoint | None | Optional internal endpoint for low-cost server uploads/downloads |
+| `MEDIA_S3_PUBLIC_ENDPOINT` | Public presigned URL endpoint | Fallback to `MEDIA_S3_ENDPOINT` | Used when generating browser-accessible presigned GET URLs |
+| `MEDIA_S3_ACCESS_KEY_ID` | S3 access key ID | None | Required when `MEDIA_STORAGE_DRIVER=s3` |
+| `MEDIA_S3_SECRET_ACCESS_KEY` | S3 secret access key | None | Required when `MEDIA_STORAGE_DRIVER=s3` |
+| `MEDIA_S3_KEY_PREFIX` | Object key prefix | None | Stored as `<prefix>/<sha256[:2]>/<sha256>.<ext>` |
+| `MEDIA_S3_FORCE_PATH_STYLE` | Force path-style addressing | `false` | Set to `true` for MinIO or path-style S3 endpoints |
+
 When adding environment variables, update `.env.example` as well.
 
 </details>
