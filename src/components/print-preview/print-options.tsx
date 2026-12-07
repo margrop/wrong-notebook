@@ -5,12 +5,21 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { isAnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 import type { AnswerSpaceMode } from "@/lib/exam/exam-answer-space";
 
+/** 答案与解析的排版位置：逐题紧跟题干下方，或集中到文末从新页起印 */
+export type AnswerPlacement = "inline" | "end";
+
+export function isAnswerPlacement(value: unknown): value is AnswerPlacement {
+    return value === "inline" || value === "end";
+}
+
 export interface PrintDisplayOptions {
     showQuestionText: boolean;
     /** 是否打印拍照原图；题干已含配图时只控制无配图题的补充原图 */
     showOriginalImage: boolean;
     showAnswers: boolean;
     showAnalysis: boolean;
+    /** 答案/解析位置：inline 逐题显示 | end 文末集中显示 */
+    answerPlacement?: AnswerPlacement;
     showTags: boolean;
     imageScale: number;
     answerSpace?: AnswerSpaceMode;
@@ -47,6 +56,8 @@ function ToggleOption({ checked, onChange, label }: ToggleOptionProps) {
 export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustomSpaces }: PrintOptionsProps) {
     const { t } = useLanguage();
     const answerSpace = options.answerSpace ?? "auto";
+    const answerPlacement = options.answerPlacement ?? "inline";
+    const hasAnswerContent = options.showAnswers || options.showAnalysis;
 
     return (
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
@@ -96,6 +107,27 @@ export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustom
                 <ToggleOption checked={options.showAnalysis} onChange={(v) => onChange({ showAnalysis: v })} label={t.printPreview?.showAnalysis || 'Show Analysis'} />
                 <ToggleOption checked={options.showTags} onChange={(v) => onChange({ showTags: v })} label={t.printPreview?.showTags || 'Show Tags'} />
             </div>
+
+            {hasAnswerContent && (
+                <div className="flex items-center gap-2 text-xs sm:text-sm bg-muted/50 px-2 sm:px-3 py-1 rounded-md">
+                    <label htmlFor="print-preview-answer-placement" className="whitespace-nowrap">
+                        {t.printPreview.answerPlacement}:
+                    </label>
+                    <select
+                        id="print-preview-answer-placement"
+                        value={answerPlacement}
+                        onChange={(e) => {
+                            if (isAnswerPlacement(e.target.value)) {
+                                onChange({ answerPlacement: e.target.value });
+                            }
+                        }}
+                        className="bg-background border rounded px-2 py-0.5 text-base md:text-sm"
+                    >
+                        <option value="inline">{t.printPreview.answerPlacementInline}</option>
+                        <option value="end">{t.printPreview.answerPlacementEnd}</option>
+                    </select>
+                </div>
+            )}
         </div>
     );
 }

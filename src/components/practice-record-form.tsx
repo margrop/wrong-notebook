@@ -61,6 +61,7 @@ export function PracticeRecordForm({ errorItemId, subQuestions, onSaved, onCance
 
     return (
         <div className="space-y-3 rounded-md border bg-muted/30 p-3">
+            <p className="text-xs text-muted-foreground">{t.mastery.addRecordHint}</p>
             {questions.length > 0 ? (
                 <>
                     <SubQuestionResultEditor

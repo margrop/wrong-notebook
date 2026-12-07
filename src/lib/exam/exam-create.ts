@@ -93,7 +93,7 @@ export async function createExamPaperFromSources(args: CreateExamPaperFromSource
             questionsCreate = orderedItems.map((item, index) => ({
                 order: index + 1,
                 errorItemId: item.id,
-                sourceShortId: item.shortId!,
+                sourceShortId: item.shortId ?? item.id.slice(0, 6),
                 ...snapshotOriginalQuestion(item),
             }));
         }

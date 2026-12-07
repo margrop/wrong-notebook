@@ -205,7 +205,7 @@ describe('题目导入自动判重（真实 SQLite）', () => {
 
         expect(response.status).toBe(200);
         expect(data).toMatchObject({ id: original.id, shortId: 'AbC234', subjectId: 'math', duplicate: true, mistakeRecorded: true, similarity: 1 });
-        expect(data.message).toContain('已在已有题目的举一反三记录中记录');
+        expect(data.message).toContain('已在已有题目的作答记录中记录');
         expect(await database.errorItem.count()).toBe(1);
         // 判重时就地回填规范化指纹，原题其余字段保持不变
         const expectedFingerprint = questionTextFingerprint(original.questionText, original.ocrText)!;

@@ -10,13 +10,7 @@ import { createLogger } from "@/lib/logger";
 import { getMasteryThreshold } from "@/lib/mastery";
 import { PRACTICE_RECORD_COUNT, masteryStatusOf } from "@/lib/mastery-status";
 import { prisma } from "@/lib/prisma";
-import { accessibleErrorItemOwnerOrShareWhere } from "@/lib/notebook-access";
-import { getReviewPlan, isReviewDue } from "@/lib/review-schedule";
-import type { ReviewRecord } from "@/lib/review-schedule";
-
-/** 参与复习计划的作答结果（未作答的记录不影响计划） */
-const ANSWERED_RESULTS = ['correct', 'wrong'];
-const REVIEW_ITEM_BATCH_SIZE = 500;
+import { findDueReviewEntries } from "@/lib/review-due";
 
 /** 复习卡片与顺序复习所需字段；不读取原图、动画等大字段，原图走图片接口懒加载 */
 const REVIEW_DUE_SELECT = {
@@ -65,44 +59,8 @@ async function handleGet(req: Request, { user }: AuthenticatedContext) {
 
     try {
         const timeZone = getAppTimeZone();
-        const now = new Date();
         const masteryThreshold = await getMasteryThreshold(user.id);
-        const due: { id: string; plan: ReturnType<typeof getReviewPlan> }[] = [];
-        // 作答记录单独平铺查询，并按错题分批读取，避免一次把所有用户历史和父级 ID 放进内存/SQL 参数。
-        // 主键游标替代 skip：SQLite 的 OFFSET 需要重扫前 N 行，分批越多退化越明显。
-        let cursorId: string | null = null;
-        for (;;) {
-            const candidates: { id: string; createdAt: Date }[] = await prisma.errorItem.findMany({
-                where: { ...accessibleErrorItemOwnerOrShareWhere(user.id), ...(subjectId ? { subjectId } : {}) },
-                orderBy: { id: 'asc' },
-                take: REVIEW_ITEM_BATCH_SIZE,
-                ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
-                select: { id: true, createdAt: true },
-            });
-            if (candidates.length === 0) break;
-
-            const answeredRecords = await prisma.practiceRecord.findMany({
-                where: { userId: user.id, errorItemId: { in: candidates.map((item) => item.id) }, result: { in: ANSWERED_RESULTS } },
-                select: { errorItemId: true, result: true, createdAt: true },
-                orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-            });
-
-            const recordsByItem = new Map<string, ReviewRecord[]>();
-            for (const { errorItemId, result, createdAt } of answeredRecords) {
-                if (!errorItemId) continue;
-                const records = recordsByItem.get(errorItemId) ?? [];
-                records.push({ result, createdAt });
-                recordsByItem.set(errorItemId, records);
-            }
-
-            for (const item of candidates) {
-                const plan = getReviewPlan(item.createdAt, recordsByItem.get(item.id) ?? [], timeZone);
-                if (isReviewDue(plan, timeZone, now)) due.push({ id: item.id, plan });
-            }
-            cursorId = candidates[candidates.length - 1]?.id ?? null;
-            if (candidates.length < REVIEW_ITEM_BATCH_SIZE) break;
-        }
-        due.sort((a, b) => a.plan.nextReviewAt!.getTime() - b.plan.nextReviewAt!.getTime());
+        const due = await findDueReviewEntries(user.id, { subjectId, timeZone });
 
         const totalPages = Math.ceil(due.length / pageSize);
         // 首页角标只需数量：跳过详情查询，响应体积 < 1KB

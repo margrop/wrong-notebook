@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarCheck, ListOrdered, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, CalendarCheck, ListOrdered, Loader2, Printer, RefreshCw } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ReviewSession } from "@/components/review/review-session";
 import { Button } from "@/components/ui/button";
@@ -16,9 +16,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
-import { apiClient } from "@/lib/api-client";
+import { apiClient, ApiError } from "@/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/lib/constants/pagination";
 import { formatDateTime, getDayRange } from "@/lib/date-time";
+import { toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
 import { REVIEW_INTERVALS } from "@/lib/review-schedule";
@@ -37,7 +38,7 @@ function parseSessionLimit(value: string | null): number {
 }
 
 function ReviewContent() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { timeZone } = useTimeZone();
     usePageTitle(t.review.title);
     const router = useRouter();
@@ -49,11 +50,12 @@ function ReviewContent() {
     const urlItemId = searchParams.get("itemId");
     const [data, setData] = useState<PaginatedResponse<DueReviewItem> | null>(null);
     const [sessionActive, setSessionActive] = useState(urlSession);
-    /** 顺序复习前先选择本轮题数，默认 10 道，上限 50 */
-    const [pickerOpen, setPickerOpen] = useState(false);
+    /** 顺序复习或生成纸质复习卷前选择本轮题数，默认 10 道，上限 50 */
+    const [pickerMode, setPickerMode] = useState<"session" | "paper" | null>(null);
     const [limitInput, setLimitInput] = useState(urlLimit ? String(parseSessionLimit(urlLimit)) : "10");
     const [sessionLimit, setSessionLimit] = useState(parseSessionLimit(urlLimit));
     const [sessionInitialItemId, setSessionInitialItemId] = useState<string | null>(urlItemId);
+    const [creatingPaper, setCreatingPaper] = useState(false);
     /** 首次请求失败时展示错误与重试，避免永久停留在骨架屏 */
     const [loadError, setLoadError] = useState(false);
 
@@ -99,13 +101,39 @@ function ReviewContent() {
         const count = parseSessionLimit(limitInput);
         setSessionLimit(count);
         setSessionInitialItemId(null);
-        setPickerOpen(false);
+        setPickerMode(null);
         setSessionActive(true);
         const params = new URLSearchParams(searchParams.toString());
         params.set("session", "1");
         params.set("limit", String(count));
         params.delete("itemId");
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    };
+
+    /** 按到期顺序一键生成原题纸质复习卷，直接进入试卷打印页（含答案页与定位二维码） */
+    const createReviewPaper = async () => {
+        const count = parseSessionLimit(limitInput);
+        setCreatingPaper(true);
+        try {
+            const res = await apiClient.post<{ id: string; skippedNoTextCount?: number }>("/api/review/paper", {
+                count,
+                language,
+            });
+            setPickerMode(null);
+            if (res.skippedNoTextCount && res.skippedNoTextCount > 0) {
+                toast.info(t.review.paperSkippedNoText.replace("{count}", String(res.skippedNoTextCount)));
+            }
+            router.push(`/exams/${res.id}/print`);
+        } catch (error) {
+            if (error instanceof ApiError && error.message === "NO_PRINTABLE_DUE_ITEMS") {
+                toast.error(t.review.paperNoPrintable);
+            } else {
+                toast.error(t.review.paperCreateFailed);
+            }
+            frontendLogger.error("[Review]", "Failed to create review paper", { error });
+        } finally {
+            setCreatingPaper(false);
+        }
     };
 
     const todayStart = getDayRange(new Date(), timeZone).start;
@@ -140,10 +168,16 @@ function ReviewContent() {
                                 {t.review.sessionBack}
                             </Button>
                         ) : (
-                            <Button size="sm" onClick={() => setPickerOpen(true)}>
-                                <ListOrdered className="mr-1.5 h-3.5 w-3.5" />
-                                {t.review.sessionStart}
-                            </Button>
+                            <>
+                                <Button variant="outline" size="sm" onClick={() => setPickerMode("paper")}>
+                                    <Printer className="mr-1.5 h-3.5 w-3.5" />
+                                    {t.review.paperStart}
+                                </Button>
+                                <Button size="sm" onClick={() => setPickerMode("session")}>
+                                    <ListOrdered className="mr-1.5 h-3.5 w-3.5" />
+                                    {t.review.sessionStart}
+                                </Button>
+                            </>
                         )}
                     </div>
                 )}
@@ -161,11 +195,11 @@ function ReviewContent() {
                 />
             )}
 
-            <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+            <Dialog open={pickerMode !== null} onOpenChange={(open) => { if (!open && !creatingPaper) setPickerMode(null); }}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{t.review.sessionPickTitle}</DialogTitle>
-                        <DialogDescription>{t.review.sessionPickDesc}</DialogDescription>
+                        <DialogTitle>{pickerMode === "paper" ? t.review.paperPickTitle : t.review.sessionPickTitle}</DialogTitle>
+                        <DialogDescription>{pickerMode === "paper" ? t.review.paperPickDesc : t.review.sessionPickDesc}</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2">
                         <Label htmlFor="review-limit">{t.review.sessionPickCount}</Label>
@@ -176,12 +210,20 @@ function ReviewContent() {
                             min={1}
                             max={50}
                             value={limitInput}
+                            disabled={creatingPaper}
                             onChange={(event) => setLimitInput(event.target.value)}
                         />
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setPickerOpen(false)}>{t.review.sessionPickCancel}</Button>
-                        <Button onClick={startSession}>{t.review.sessionPickStart}</Button>
+                        <Button variant="outline" disabled={creatingPaper} onClick={() => setPickerMode(null)}>{t.review.sessionPickCancel}</Button>
+                        {pickerMode === "paper" ? (
+                            <Button disabled={creatingPaper} onClick={() => void createReviewPaper()}>
+                                {creatingPaper && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                                {creatingPaper ? t.review.paperCreating : t.review.paperPickSubmit}
+                            </Button>
+                        ) : (
+                            <Button onClick={startSession}>{t.review.sessionPickStart}</Button>
+                        )}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
