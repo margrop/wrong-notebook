@@ -15,6 +15,7 @@ import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 interface ExamDetailQuestionsProps {
     paperId: string;
     paperMode: ExamMode;
+    paperDifficulty: string;
     /** 是否按题型分大题显示 */
     groupByType: boolean;
     /** 分组设置保存中，禁用开关避免连点 */
@@ -62,6 +63,7 @@ function SectionHeader({ section }: { section: ExamSection<ExamQuestionDetail> }
 function GroupedQuestions({
     paperId,
     paperMode,
+    paperDifficulty,
     sections,
     draft,
     onResultChange,
@@ -82,6 +84,7 @@ function GroupedQuestions({
             key={item.question.id}
             paperId={paperId}
             paperMode={paperMode}
+            paperDifficulty={paperDifficulty}
             question={item.question}
             displayNumber={item.displayNumber}
             editingResult={draft ? draft[item.question.id] ?? null : undefined}
@@ -114,6 +117,7 @@ function GroupedQuestions({
 export function ExamDetailQuestions({
     paperId,
     paperMode,
+    paperDifficulty,
     groupByType,
     groupByTypeSaving,
     questions,
@@ -158,6 +162,7 @@ export function ExamDetailQuestions({
                 <GroupedQuestions
                     paperId={paperId}
                     paperMode={paperMode}
+                    paperDifficulty={paperDifficulty}
                     sections={sections}
                     draft={draft}
                     onResultChange={onResultChange}
@@ -177,6 +182,7 @@ export function ExamDetailQuestions({
                         key={question.id}
                         paperId={paperId}
                         paperMode={paperMode}
+                        paperDifficulty={paperDifficulty}
                         question={question}
                         editingResult={draft ? draft[question.id] ?? null : undefined}
                         onResultChange={(result) => onResultChange(question.id, result)}

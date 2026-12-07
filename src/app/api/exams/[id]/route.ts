@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { notFound, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { generateExamPaper, isPaperGenerating } from "@/lib/exam/exam";
+import { generateExamPaper, isPaperGenerating, resolveQuestionMode } from "@/lib/exam/exam";
+import type { ExamMode } from "@/lib/exam/exam";
 import { FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE, normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import type { FigureAlign } from "@/lib/figure-scale";
 import { MAX_CUSTOM_ANSWER_SPACE_PX, MIN_CUSTOM_ANSWER_SPACE_PX, normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
@@ -124,7 +125,7 @@ export const GET = withUser(async (
                 ...(question.figureImage !== undefined ? { figureImage: toClientMediaUrl(question.figureImage) } : {}),
                 ...(question.figureUploadImage !== undefined ? { figureUploadImage: toClientMediaUrl(question.figureUploadImage) } : {}),
                 // 原题直出沿用错题已保存的小问边界；举一反三按生成题文字拆分
-                subQuestions: paper.mode === 'original'
+                subQuestions: resolveQuestionMode(question.mode, paper.mode as ExamMode) === 'original'
                     ? parseSubQuestions(errorItem?.subQuestions)
                     : splitSubQuestions(question.questionText, question.answerText),
                 figureScale: normalizeFigureScale(question.figureScale),

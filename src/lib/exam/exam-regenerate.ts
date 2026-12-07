@@ -10,16 +10,21 @@ import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-typ
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { refreshPaperStatus } from "@/lib/exam/exam-status";
+import { ORIGINAL_SNAPSHOT_SELECT, snapshotOriginalQuestion } from "@/lib/exam/exam-results";
+import { resolveQuestionDifficulty } from "@/lib/exam/exam-types";
+import type { ExamDifficulty } from "@/lib/exam/exam-types";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 
 const logger = createLogger('exam');
 
-/** question：重新生成题目和解答（仅未录入结果时）；answer：只重新生成解答 */
-export const EXAM_REGENERATE_MODES = ['question', 'answer'] as const;
+/** question：生成/更换为举一反三变式题；original：恢复为来源原题（0 AI 额度）；answer：只重新生成解答 */
+export const EXAM_REGENERATE_MODES = ['question', 'answer', 'original'] as const;
 export type ExamRegenerateMode = typeof EXAM_REGENERATE_MODES[number];
 
 export interface RegeneratedExamQuestion {
     status: string;
+    mode: string | null;
+    difficulty: string | null;
     questionText: string | null;
     answerText: string | null;
     analysis: string | null;
@@ -27,7 +32,16 @@ export interface RegeneratedExamQuestion {
     error: string | null;
 }
 
-const REGENERATED_SELECT = { status: true, questionText: true, answerText: true, analysis: true, figureSvg: true, error: true } as const;
+const REGENERATED_SELECT = {
+    status: true,
+    mode: true,
+    difficulty: true,
+    questionText: true,
+    answerText: true,
+    analysis: true,
+    figureSvg: true,
+    error: true,
+} as const;
 
 export type ExamRegenerateErrorCode =
     | 'EXAM_QUESTION_NOT_FOUND'
@@ -55,7 +69,7 @@ export async function validateExamRegenerateTarget(
             status: true,
             questionText: true,
             paper: { select: { userId: true, mode: true } },
-            errorItem: { select: { id: true } },
+            errorItem: { select: { id: true, questionText: true } },
             _count: { select: { practiceRecords: true } },
         },
     });
@@ -66,9 +80,12 @@ export async function validateExamRegenerateTarget(
         return 'QUESTION_GENERATING';
     }
     if (mode === 'question') {
-        if (question.paper.mode === 'original') return 'ORIGINAL_MODE';
         if (question._count.practiceRecords > 0) return 'HAS_RESULTS';
         if (!question.errorItem) return 'SOURCE_DELETED';
+    } else if (mode === 'original') {
+        if (question._count.practiceRecords > 0) return 'HAS_RESULTS';
+        if (!question.errorItem) return 'SOURCE_DELETED';
+        if (!question.errorItem.questionText?.trim()) return 'NO_QUESTION_TEXT';
     } else if (question.status !== 'ready' || !question.questionText?.trim()) {
         return 'NO_QUESTION_TEXT';
     }
@@ -90,25 +107,23 @@ export async function regenerateExamQuestion(
     mode: ExamRegenerateMode,
     language: 'zh' | 'en' = 'zh',
     taskHandle?: BackgroundTaskHandle,
+    options?: { difficulty?: ExamDifficulty },
 ): Promise<RegeneratedExamQuestion> {
     const question = await prisma.examQuestion.findUnique({
         where: { id: questionId },
         select: {
             paperId: true,
             status: true,
+            mode: true,
+            difficulty: true,
             questionText: true,
             questionType: true,
             paper: { select: { userId: true, title: true, difficulty: true, mode: true } },
             errorItem: {
                 select: {
-                    questionText: true,
-                    questionType: true,
+                    ...ORIGINAL_SNAPSHOT_SELECT,
                     knowledgePoints: true,
                     gradeSemester: true,
-                    figureSvg: true,
-                    figureImage: true,
-                    figureUploadImage: true,
-                    figureSource: true,
                     tags: { select: { name: true } },
                     subject: { select: { name: true, stage: true, subjectKey: true } },
                 },
@@ -131,11 +146,6 @@ export async function regenerateExamQuestion(
     };
 
     if (mode === 'question') {
-        // 原题直出模式不允许换一道题
-        if (question.paper.mode === 'original') {
-            taskHandle?.cancel();
-            throw new Error('ORIGINAL_MODE');
-        }
         if (question._count.practiceRecords > 0) {
             taskHandle?.cancel();
             throw new Error('HAS_RESULTS');
@@ -146,11 +156,12 @@ export async function regenerateExamQuestion(
             throw new Error('SOURCE_DELETED');
         }
 
+        const effectiveDifficulty = options?.difficulty ?? resolveQuestionDifficulty(question.difficulty, question.paper.difficulty);
         const generated = await wrap('exam', async () => (await getAIService({ userId, kind: 'exam' })).generateSimilarQuestion(
             source.questionText || '',
             parseTagNames(source),
             language,
-            question.paper.difficulty as DifficultyLevel,
+            effectiveDifficulty as DifficultyLevel,
             source.gradeSemester,
             source.figureSvg
         ));
@@ -158,6 +169,8 @@ export async function regenerateExamQuestion(
         const { count } = await prisma.examQuestion.updateMany({
             where: { id: questionId, practiceRecords: { none: {} } },
             data: {
+                mode: 'generate',
+                difficulty: effectiveDifficulty,
                 status: 'ready',
                 questionText: generated.questionText,
                 answerText: generated.answerText,
@@ -169,6 +182,33 @@ export async function regenerateExamQuestion(
                     image: source.figureImage,
                     upload: source.figureUploadImage,
                 }),
+                printRegions: null,
+                qrMarkers: null,
+                error: null,
+            },
+        });
+        if (count === 0) throw new Error('HAS_RESULTS');
+        await refreshPaperStatus(paperId);
+    } else if (mode === 'original') {
+        taskHandle?.cancel();
+        if (question._count.practiceRecords > 0) {
+            throw new Error('HAS_RESULTS');
+        }
+        const source = question.errorItem;
+        if (!source) {
+            throw new Error('SOURCE_DELETED');
+        }
+        if (!source.questionText?.trim()) {
+            throw new Error('NO_QUESTION_TEXT');
+        }
+        const { count } = await prisma.examQuestion.updateMany({
+            where: { id: questionId, practiceRecords: { none: {} } },
+            data: {
+                ...snapshotOriginalQuestion(source),
+                mode: 'original',
+                difficulty: null,
+                printRegions: null,
+                qrMarkers: null,
                 error: null,
             },
         });

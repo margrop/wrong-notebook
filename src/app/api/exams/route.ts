@@ -3,8 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { badRequest, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources } from "@/lib/exam/exam";
-import type { CreateExamPaperFromSourcesArgs } from "@/lib/exam/exam";
+import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources, summarizePaperModes } from "@/lib/exam/exam";
+import type { CreateExamPaperFromSourcesArgs, ExamMode } from "@/lib/exam/exam";
 import { splitParallelSources } from "@/lib/exam/exam-parallel";
 import { DEFAULT_EXAM_SOURCE, getExamSourceProvider } from "@/lib/exam/exam-sources";
 import { parseQuestionIdEntries } from "@/lib/exam/exam-question-ids";
@@ -87,19 +87,24 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
                 requestedCount: true,
                 resultsRecordedAt: true,
                 createdAt: true,
-                    questions: { select: { status: true, _count: { select: { practiceRecords: true } } } },
+                    questions: { select: { status: true, mode: true, _count: { select: { practiceRecords: true } } } },
                 },
             }),
         ]);
 
         return NextResponse.json({
-            items: papers.map(({ questions, ...paper }) => ({
-                ...paper,
-                questionCount: questions.length,
-                readyCount: questions.filter((question) => question.status === 'ready').length,
-                // 只统计已生成题目中录入过结果的题数，与试卷详情的批改进度一致
-                gradedCount: questions.filter((question) => question.status === 'ready' && question._count.practiceRecords > 0).length,
-            })),
+            items: papers.map(({ questions, ...paper }) => {
+                const modeSummary = summarizePaperModes(questions, paper.mode as ExamMode);
+                return {
+                    ...paper,
+                    questionCount: questions.length,
+                    readyCount: questions.filter((question) => question.status === 'ready').length,
+                    // 只统计已生成题目中录入过结果的题数，与试卷详情的批改进度一致
+                    gradedCount: questions.filter((question) => question.status === 'ready' && question._count.practiceRecords > 0).length,
+                    originalCount: modeSummary.originalCount,
+                    generateCount: modeSummary.generateCount,
+                };
+            }),
             total,
             page,
             pageSize,

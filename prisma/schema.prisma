@@ -424,6 +424,8 @@ model ExamQuestion {
   errorItem     ErrorItem? @relation(fields: [errorItemId], references: [id], onDelete: SetNull)
   bankQuestionId String?  // 真题库来源题目 ID 快照；无外键，题库删除后试卷仍保留题目快照
   sourceShortId String     // 来源题目短 ID 快照，原题删除后仍保留
+  mode          String?    // 单题出题方式：original 原题直出 | generate 举一反三变式；为空时回退 paper.mode
+  difficulty    String?    // 单题变式难度：easy | medium | hard | harder；原题为 null，变式为空时回退 paper.difficulty
   status        String     @default("pending") // pending | ready | failed
   questionText  String?
   answerText    String?

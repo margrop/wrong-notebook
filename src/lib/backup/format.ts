@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 31;
+export const BACKUP_VERSION = 32;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -240,6 +240,10 @@ export interface BackupExamQuestion {
     /** version 23 起导出；真题库来源题目 ID 快照，旧版备份缺省为 null */
     bankQuestionId?: string | null;
     sourceShortId: string;
+    /** version 32 起导出；单题出题方式（original / generate），旧版备份缺省为 null */
+    mode?: string | null;
+    /** version 32 起导出；单题变式难度，旧版备份缺省为 null */
+    difficulty?: string | null;
     status: string;
     questionText: string | null;
     answerText: string | null;

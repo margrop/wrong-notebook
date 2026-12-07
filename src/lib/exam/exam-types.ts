@@ -2,6 +2,7 @@
 export const EXAM_SCOPES = ['unmastered', 'mastered', 'all'] as const;
 export type ExamScope = typeof EXAM_SCOPES[number];
 export const EXAM_DIFFICULTIES = ['easy', 'medium', 'hard', 'harder'] as const;
+export type ExamDifficulty = typeof EXAM_DIFFICULTIES[number];
 /** 组卷模式：generate 举一反三新题（默认）/ original 原题直出 */
 export const EXAM_MODES = ['generate', 'original'] as const;
 export type ExamMode = typeof EXAM_MODES[number];
@@ -49,4 +50,37 @@ export interface ExamSelection {
      * 忽略范围、知识点、卷别、题型、来源与抽题规则，count 由调用方按题号数量设置。
      */
     questionIds?: string[];
+}
+
+/** 解析单题的有效出题方式：单题 mode 优先，旧数据回退整卷 mode */
+export function resolveQuestionMode(questionMode: string | null | undefined, paperMode: ExamMode): ExamMode {
+    return questionMode === 'original' || questionMode === 'generate' ? questionMode : paperMode;
+}
+
+/** 解析单题变式的有效难度：单题 difficulty 优先，回退整卷 difficulty，原题卷默认 medium */
+export function resolveQuestionDifficulty(
+    questionDifficulty: string | null | undefined,
+    paperDifficulty: string | null | undefined,
+): ExamDifficulty {
+    if (questionDifficulty && (EXAM_DIFFICULTIES as readonly string[]).includes(questionDifficulty)) {
+        return questionDifficulty as ExamDifficulty;
+    }
+    if (paperDifficulty && (EXAM_DIFFICULTIES as readonly string[]).includes(paperDifficulty)) {
+        return paperDifficulty as ExamDifficulty;
+    }
+    return 'medium';
+}
+
+/** 汇总试卷内原题与变式题数量，判断是否为混合卷 */
+export function summarizePaperModes(
+    questions: readonly { mode?: string | null }[],
+    paperMode: ExamMode,
+): { originalCount: number; generateCount: number; isMixed: boolean } {
+    let originalCount = 0;
+    let generateCount = 0;
+    for (const question of questions) {
+        if (resolveQuestionMode(question.mode, paperMode) === 'original') originalCount += 1;
+        else generateCount += 1;
+    }
+    return { originalCount, generateCount, isMixed: originalCount > 0 && generateCount > 0 };
 }

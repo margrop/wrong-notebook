@@ -78,7 +78,13 @@ export default function ExamsPage() {
                                                 <span>{formatDateTime(paper.createdAt, "yyyy-MM-dd HH:mm", timeZone)}</span>
                                                 <span>{t.exam.questionCount.replace("{count}", String(paper.questionCount))}</span>
                                                 <span>{t.exam.scopes[paper.scope]}</span>
-                                                {paper.mode === 'original' ? (
+                                                {(paper.originalCount ?? 0) > 0 && (paper.generateCount ?? 0) > 0 ? (
+                                                    <Badge variant="secondary">
+                                                        {t.exam.modeMixedSummary
+                                                            .replace("{original}", String(paper.originalCount))
+                                                            .replace("{generate}", String(paper.generateCount))}
+                                                    </Badge>
+                                                ) : (paper.originalCount ?? 0) > 0 || paper.mode === 'original' ? (
                                                     <Badge variant="secondary">{t.exam.modes.original}</Badge>
                                                 ) : (
                                                     <span>{difficultyLabels[paper.difficulty] || paper.difficulty}</span>

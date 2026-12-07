@@ -580,6 +580,10 @@ export interface ExamPaperSummary {
     readyCount: number;
     /** 已生成题目中录入过结果的题数（批改进度） */
     gradedCount: number;
+    /** 卷内原题直出题数（用于判断混合卷） */
+    originalCount?: number;
+    /** 卷内举一反三变式题数（用于判断混合卷） */
+    generateCount?: number;
     resultsRecordedAt: string | null;
     createdAt: string;
 }
@@ -591,6 +595,10 @@ export interface ExamQuestionDetail {
     /** 真题库来源题目 ID 快照；题库题目没有错题记录 */
     bankQuestionId?: string | null;
     sourceShortId: string;
+    /** 单题出题方式；缺省回退整卷 mode */
+    mode?: ExamMode | null;
+    /** 单题变式难度；原题为 null，变式缺省回退整卷 difficulty */
+    difficulty?: string | null;
     status: 'pending' | 'ready' | 'failed';
     questionText: string | null;
     answerText: string | null;
