@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createGzip } from "node:zlib";
-import { Readable } from "node:stream";
+import { Readable, pipeline } from "node:stream";
 import { internalError, forbidden } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { withUser } from "@/lib/api-handler";
@@ -386,7 +386,11 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
         const chunks = Readable.from(bytes);
         // 异步流式压缩，不阻塞事件循环；不输出缩进，减少序列化开销
         // Node 的 toWeb 与 DOM ReadableStream 运行时同构，仅类型声明来源不同
-        const body = Readable.toWeb(compress ? chunks.pipe(createGzip()) : chunks) as unknown as ReadableStream;
+        // pipeline 把读取失败转给压缩流并销毁两端，响应流随之报错；裸 pipe 不转发 'error'，
+        // 源流出错会变成未捕获异常，压缩流也永远不会结束
+        const gzip = compress ? createGzip() : null;
+        if (gzip) pipeline(chunks, gzip, () => { /* 错误已通过销毁压缩流传给响应流 */ });
+        const body = Readable.toWeb(gzip ?? chunks) as unknown as ReadableStream;
 
         return new NextResponse(body, {
             headers: {
