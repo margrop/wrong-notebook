@@ -33,6 +33,7 @@ const userUpdateSchema = z.object({
     enableSvgAnimation: z.boolean().optional(),
     themePreference: z.enum(THEME_PREFERENCES).optional(),
     mobileNavFourth: z.enum(MOBILE_NAV_FOURTH_OPTIONS).optional(),
+    adminOwnNotebookEnabled: z.boolean().optional(),
     questionDuplicateThreshold: z.number().min(1).max(100).multipleOf(0.01).optional(),
     masteryThreshold: z.number().int().min(MIN_MASTERY_THRESHOLD).max(MAX_MASTERY_THRESHOLD).optional(),
 });
@@ -41,7 +42,7 @@ const userUpdateSchema = z.object({
  * GET /api/user
  * 获取当前用户资料；账号停用或不存在时返回 401，view-as 模式下返回目标账号资料
  */
-export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext) => {
+export const GET = withUser(async (_req: Request, { user, session }: AuthenticatedContext) => {
     try {
         const profile = await prisma.user.findUnique({
             where: { id: user.id },
@@ -57,6 +58,7 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
                 enableSvgAnimation: true,
                 themePreference: true,
                 mobileNavFourth: true,
+                adminOwnNotebookEnabled: user.role === 'admin' && user.id === session.user.id,
                 questionDuplicateThreshold: true,
                 masteryThreshold: true,
                 aiDataConsentAt: true,
@@ -80,7 +82,7 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
 async function handlePatch(req: Request, { session, user }: AuthenticatedContext) {
     try {
         const body = await req.json();
-        const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
+        const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, adminOwnNotebookEnabled, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
 
         // 管理员以他人身份查看（view-as）时，普通偏好可按目标账号更新，但账号凭据不能误改
         if (session.user.id !== user.id && (email || (password && password.length > 0))) {
@@ -88,6 +90,11 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
         }
 
         const updateData: Prisma.UserUpdateInput = {};
+        const ownAdminProfile = user.role === 'admin' && user.id === session.user.id;
+        if (adminOwnNotebookEnabled !== undefined) {
+            if (!ownAdminProfile) return forbidden("Only administrators can change their own notebook navigation");
+            updateData.adminOwnNotebookEnabled = adminOwnNotebookEnabled;
+        }
         if (gradeRecognitionMode !== undefined) updateData.gradeRecognitionMode = gradeRecognitionMode;
         if (fixedGradeSemester !== undefined) updateData.fixedGradeSemester = fixedGradeSemester;
 
@@ -169,6 +176,7 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
                     enableSvgAnimation: true,
                     themePreference: true,
                     mobileNavFourth: true,
+                    adminOwnNotebookEnabled: ownAdminProfile,
                     questionDuplicateThreshold: true,
                     masteryThreshold: true,
                 }

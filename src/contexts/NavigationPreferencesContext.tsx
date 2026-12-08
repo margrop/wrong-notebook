@@ -11,16 +11,20 @@ import type { UserProfile } from "@/types/api";
 
 export const MOBILE_NAV_STORAGE_KEY = "mobile-nav-fourth";
 
-interface MobileNavContextValue {
+interface NavigationPreferencesContextValue {
     fourth: MobileNavFourth;
     loaded: boolean;
     setFourth: (value: MobileNavFourth) => Promise<void>;
+    adminOwnNotebookEnabled: boolean | undefined;
+    setAdminOwnNotebookEnabled: (value: boolean) => Promise<void>;
 }
 
-const MobileNavContext = createContext<MobileNavContextValue>({
+const NavigationPreferencesContext = createContext<NavigationPreferencesContextValue>({
     fourth: DEFAULT_MOBILE_NAV_FOURTH,
     loaded: false,
     setFourth: async () => undefined,
+    adminOwnNotebookEnabled: undefined,
+    setAdminOwnNotebookEnabled: async () => undefined,
 });
 
 const listeners = new Set<() => void>();
@@ -52,13 +56,16 @@ function writeStoredFourth(value: MobileNavFourth) {
     listeners.forEach((listener) => listener());
 }
 
-/** 加载并保存按账号同步的手机底部导航偏好。 */
-export function MobileNavProvider({ children }: { children: ReactNode }) {
+/** 加载并保存按账号同步的导航偏好。 */
+export function NavigationPreferencesProvider({ children }: { children: ReactNode }) {
     const { data: session, status } = useSession();
     const authenticated = status === "authenticated";
     const accountEmail = session?.user?.email;
+    const adminId = session?.user?.role === "admin" ? session.user.id : undefined;
     const fourth = useSyncExternalStore(subscribe, readStoredFourth, () => DEFAULT_MOBILE_NAV_FOURTH);
     const [loaded, setLoaded] = useState(false);
+    const [adminPreference, setAdminPreference] = useState<{ userId: string; enabled: boolean }>();
+    const adminOwnNotebookEnabled = adminPreference?.userId === adminId ? adminPreference?.enabled : undefined;
 
     useEffect(() => {
         if (!authenticated || !accountEmail) {
@@ -71,8 +78,12 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
         setLoaded(false);
         apiClient.get<UserProfile>("/api/user")
             .then((user) => {
-                if (!cancelled && isMobileNavFourth(user.mobileNavFourth)) {
+                if (cancelled) return;
+                if (isMobileNavFourth(user.mobileNavFourth)) {
                     writeStoredFourth(user.mobileNavFourth);
+                }
+                if (adminId && typeof user.adminOwnNotebookEnabled === "boolean") {
+                    setAdminPreference({ userId: adminId, enabled: user.adminOwnNotebookEnabled });
                 }
             })
             .catch((error: unknown) => {
@@ -85,7 +96,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
         return () => {
             cancelled = true;
         };
-    }, [accountEmail, authenticated, status]);
+    }, [accountEmail, adminId, authenticated, status]);
 
     const setFourth = useCallback(async (value: MobileNavFourth) => {
         const previous = readStoredFourth();
@@ -99,10 +110,18 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
         }
     }, [authenticated]);
 
-    const value = useMemo(() => ({ fourth, loaded, setFourth }), [fourth, loaded, setFourth]);
-    return <MobileNavContext.Provider value={value}>{children}</MobileNavContext.Provider>;
+    const setAdminOwnNotebookEnabled = useCallback(async (enabled: boolean) => {
+        if (!authenticated || !adminId) return;
+        await apiClient.patch("/api/user", { adminOwnNotebookEnabled: enabled });
+        setAdminPreference({ userId: adminId, enabled });
+    }, [adminId, authenticated]);
+
+    const value = useMemo(() => ({
+        fourth, loaded, setFourth, adminOwnNotebookEnabled, setAdminOwnNotebookEnabled,
+    }), [fourth, loaded, setFourth, adminOwnNotebookEnabled, setAdminOwnNotebookEnabled]);
+    return <NavigationPreferencesContext.Provider value={value}>{children}</NavigationPreferencesContext.Provider>;
 }
 
-export function useMobileNav(): MobileNavContextValue {
-    return useContext(MobileNavContext);
+export function useNavigationPreferences(): NavigationPreferencesContextValue {
+    return useContext(NavigationPreferencesContext);
 }

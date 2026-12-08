@@ -76,7 +76,8 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
             return badRequest("Import data does not belong to current user");
         }
 
-        const normalized = normalizeBackupForImport(body, body.user.email === user.email);
+        const ownAdminProfile = user.role === 'admin' && user.id === session.user.id;
+        const normalized = normalizeBackupForImport(body, body.user.email === user.email, ownAdminProfile);
 
         // 按目标防重复：同一用户同一时刻只允许一个数据导入任务（reserve 失败返回 409，不写库）
         const target = `user:${user.id}:data-import`;

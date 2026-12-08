@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 32;
+export const BACKUP_VERSION = 33;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -44,6 +44,8 @@ export interface BackupUser {
     themePreference?: string;
     /** version 20 起导出；旧版缺失时按试卷处理 */
     mobileNavFourth?: string;
+    /** version 33 起随管理员自己的偏好导出 */
+    adminOwnNotebookEnabled?: boolean;
 }
 
 /** 备份文件中的学科 */

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { AdminOwnNotebookSetting } from "@/components/settings/admin-own-notebook-setting";
 import { DuplicateThresholdSetting } from "@/components/settings/duplicate-threshold-setting";
 import { GeogebraPreferenceSetting } from "@/components/settings/geogebra-preference-setting";
 import { ImportPreferenceSetting } from "@/components/settings/import-preference-setting";
@@ -15,6 +16,7 @@ import { SvgAnimationPreferenceSetting } from "@/components/settings/svg-animati
 import { QuestionNumberingSetting } from "@/components/settings/question-numbering-setting";
 import { FigureReviewSetting } from "@/components/settings/figure-review-setting";
 import { TimeZoneSetting } from "@/components/settings/time-zone-setting";
+import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNumbering } from "@/contexts/QuestionNumberingContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
@@ -35,6 +37,7 @@ interface GeneralSettingsProps {
 /** 常规设置：界面语言、时区、AI 超时（管理员）以及个人偏好 */
 export function GeneralSettings({ config, setConfig, isAdmin, disabled }: GeneralSettingsProps) {
     const { t, language, setLanguage } = useLanguage();
+    const { viewingAs } = useAdminViewAs();
     const { timeZone } = useTimeZone();
     const { numbering } = useQuestionNumbering();
     const setTimeoutSeconds = (seconds: number) => setConfig(prev => ({ ...prev, timeouts: { ...prev.timeouts, analyze: seconds * 1000 } }));
@@ -57,6 +60,8 @@ export function GeneralSettings({ config, setConfig, isAdmin, disabled }: Genera
             <TimeZoneSetting value={config.timeZone ?? timeZone} onChange={(value) => setConfig((current) => ({ ...current, timeZone: value }))} disabled={!isAdmin || disabled} />
 
             <QuestionNumberingSetting value={config.questionNumbering ?? numbering} onChange={(value) => setConfig((current) => ({ ...current, questionNumbering: value }))} disabled={!isAdmin || disabled} />
+
+            {isAdmin && !viewingAs && <AdminOwnNotebookSetting />}
 
             <MobileNavPreferenceSetting />
 

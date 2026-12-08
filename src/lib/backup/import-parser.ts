@@ -280,11 +280,14 @@ function normalizePracticeQuestion(question: ImportedBackupPracticeQuestion): No
 }
 
 /** 解析用户偏好设置：逐项校验，不合法的单项跳过 */
-export function parsePreferences(source: ImportData['user']): Prisma.UserUpdateInput {
+export function parsePreferences(source: ImportData['user'], ownAdminProfile = false): Prisma.UserUpdateInput {
     const preferences: Prisma.UserUpdateInput = {};
     for (const [key, schema] of Object.entries(PREFERENCE_SCHEMAS)) {
         const parsed = schema.safeParse(source[key as keyof typeof PREFERENCE_SCHEMAS]);
         if (parsed.success) Object.assign(preferences, { [key]: parsed.data });
+    }
+    if (ownAdminProfile && typeof source.adminOwnNotebookEnabled === 'boolean') {
+        preferences.adminOwnNotebookEnabled = source.adminOwnNotebookEnabled;
     }
     return preferences;
 }
@@ -293,9 +296,9 @@ export function parsePreferences(source: ImportData['user']): Prisma.UserUpdateI
  * 把 parseBackupFile 的结果规范化为可写库的结构。
  * belongsToCurrentUser 为 true 时解析偏好设置，否则偏好设置留空。
  */
-export function normalizeBackupForImport(body: ImportData, belongsToCurrentUser: boolean): NormalizedImportData {
+export function normalizeBackupForImport(body: ImportData, belongsToCurrentUser: boolean, ownAdminProfile = false): NormalizedImportData {
     // 偏好设置只在导出文件属于当前账户时还原
-    const preferences = belongsToCurrentUser ? parsePreferences(body.user) : {};
+    const preferences = belongsToCurrentUser ? parsePreferences(body.user, ownAdminProfile) : {};
     return {
         data: body,
         preferences,

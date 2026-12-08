@@ -34,6 +34,7 @@ model User {
   enableSvgAnimation Boolean @default(true) // 是否显示 SVG 动画讲解
   themePreference String @default("system") // 界面主题：system 跟随系统、light 浅色、dark 深色
   mobileNavFourth String @default("exams") // 手机底部第 4 个入口：exams 试卷 | review 复习
+  adminOwnNotebookEnabled Boolean @default(true) // 是否显示管理员本人视角的错题录入与管理导航
   aiDataConsentAt DateTime? // 同意将题目等数据发送给第三方 AI 服务商的时间；为空表示尚未同意，AI 功能不可用
   errorItemSeq Int @default(999) // 已分配的最大错题流水号，新错题取 +1（第一题为 1000）；删除错题不回收
 

@@ -277,9 +277,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 32 版格式，包含 tagSet、小问、练习生成题、试卷配图、单题出题方式、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
+    it('导出文件使用第 33 版格式，包含 tagSet、小问、练习生成题、试卷配图、单题出题方式、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(32);
+        expect(backup.version).toBe(33);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
@@ -1042,6 +1042,30 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         });
     });
 
+    it('还原管理员本人的错题导航设置，旧备份跳过该字段，普通账号无法还原该设置', async () => {
+        const where = { id: 'user-1' };
+        const admin = await database.user.update({ where, data: { role: 'admin' } });
+        expect(admin.adminOwnNotebookEnabled).toBe(true);
+        mocks.session.user.role = 'admin';
+        await database.user.update({ where, data: { adminOwnNotebookEnabled: false } });
+
+        const backup = await exportBackup();
+        expect(backup.user.adminOwnNotebookEnabled).toBe(false);
+
+        await database.user.update({ where, data: { adminOwnNotebookEnabled: true } });
+        expect((await importBackup(backup)).stats.preferencesRestored).toBe(true);
+        expect((await database.user.findUniqueOrThrow({ where })).adminOwnNotebookEnabled).toBe(false);
+
+        await importBackup({ version: 32, user: { email: admin.email }, errorItems: [] });
+        expect((await database.user.findUniqueOrThrow({ where })).adminOwnNotebookEnabled).toBe(false);
+
+        await database.user.update({ where, data: { role: 'user', adminOwnNotebookEnabled: true } });
+        mocks.session.user.role = 'user';
+        await importBackup(backup);
+        expect((await database.user.findUniqueOrThrow({ where })).adminOwnNotebookEnabled).toBe(true);
+        expect((await exportBackup()).user).not.toHaveProperty('adminOwnNotebookEnabled');
+    });
+
     it('旧版文件没有偏好设置时不改动当前设置', async () => {
         await database.user.update({ where: { id: 'user-1' }, data: { enableGeogebra: true, gradeRecognitionMode: 'ai', fixedGradeSemester: '四年级下' } });
         const { stats } = await importBackup({ version: 1, user: { email: mocks.session.user.email }, errorItems: [] });
@@ -1180,7 +1204,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(32);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(33);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

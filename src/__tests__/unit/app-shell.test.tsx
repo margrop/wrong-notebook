@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
     apiGet: vi.fn().mockResolvedValue({ aiProvider: "minimax" }),
     confirmDialog: vi.fn(),
     sessionRole: "user" as "user" | "admin",
+    adminOwnNotebookEnabled: undefined as boolean | undefined,
+    viewingAs: null as { id: string; name: string; email: string } | null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -31,7 +33,10 @@ vi.mock("@/lib/hooks/use-eula-gate", () => ({ useEulaGate: () => ({ pending: fal
 vi.mock("@/lib/hooks/use-page-telemetry", () => ({ usePageTelemetry: vi.fn() }));
 vi.mock("@/lib/hooks/use-setup-redirect", () => ({ useSetupRedirect: vi.fn() }));
 vi.mock("@/lib/hooks/use-import-tasks", () => ({ useImportTaskList: () => ({ data: null }) }));
-vi.mock("@/contexts/MobileNavContext", () => ({ useMobileNav: () => ({ fourth: "exams" }) }));
+vi.mock("@/contexts/AdminViewAsContext", () => ({ useAdminViewAs: () => ({ viewingAs: mocks.viewingAs }) }));
+vi.mock("@/contexts/NavigationPreferencesContext", () => ({
+    useNavigationPreferences: () => ({ fourth: "exams", adminOwnNotebookEnabled: mocks.adminOwnNotebookEnabled }),
+}));
 vi.mock("@/contexts/ThemeContext", () => ({ useTheme: () => ({ preference: "system", theme: "light", setPreference: vi.fn() }) }));
 vi.mock("@/contexts/QuestionNumberingContext", () => ({ useQuestionNumbering: () => ({ numbering: "shortId", setNumbering: vi.fn() }) }));
 vi.mock("@/contexts/TimeZoneContext", () => ({ useTimeZone: () => ({ timeZone: "Asia/Shanghai", setTimeZone: vi.fn() }) }));
@@ -53,6 +58,8 @@ const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard"
 beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     mocks.sessionRole = "user";
+    mocks.adminOwnNotebookEnabled = undefined;
+    mocks.viewingAs = null;
     mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -288,5 +295,27 @@ describe("AppShell 顶栏与设置退出入口", () => {
             );
         });
         expect(container.querySelector('[data-testid="admin-account-switcher-trigger"]')).not.toBeNull();
+    });
+
+    it.each([
+        { role: "admin", enabled: undefined, viewingStudent: false, onlyBank: false },
+        { role: "admin", enabled: true, viewingStudent: false, onlyBank: false },
+        { role: "admin", enabled: false, viewingStudent: false, onlyBank: true },
+        { role: "admin", enabled: false, viewingStudent: true, onlyBank: false },
+        { role: "user", enabled: false, viewingStudent: false, onlyBank: false },
+    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / $enabled / $viewingStudent）", async ({ role, enabled, viewingStudent, onlyBank }) => {
+        mocks.sessionRole = role;
+        mocks.adminOwnNotebookEnabled = enabled;
+        if (viewingStudent) mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
+
+        await act(async () => {
+            root.render(<LanguageProvider><AppShell>内容</AppShell></LanguageProvider>);
+        });
+
+        const [desktop, mobile] = container.querySelectorAll("nav");
+        const hrefs = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+        expect(hrefs(desktop)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/review", "/practice", "/stats", "/exams", "/banks"]);
+        expect(hrefs(mobile)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/practice", "/exams", "/stats"]);
+        expect(container.querySelector("header a")?.getAttribute("href")).toBe(onlyBank ? "/banks" : "/");
     });
 });
