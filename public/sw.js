@@ -2,10 +2,11 @@
  * 错题本 PWA Service Worker
  *
  * - 页面导航：始终走网络，断网时返回离线页 /offline.html
- * - /_next/static、/icons：文件名带哈希或基本不变，缓存优先
+ * - /_next/static：文件名带哈希，缓存优先
+ * - /icons：图标内容可能更新，在线时向服务器重新验证，断网时使用缓存
  * - API 与其他请求不经过缓存，保证数据始终来自服务器
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `wrong-notebook-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'];
@@ -15,7 +16,7 @@ const MAX_STATIC_ENTRIES = 300;
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(STATIC_CACHE)
-            .then((cache) => cache.addAll(PRECACHE))
+            .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -32,10 +33,6 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-function isStaticAsset(url) {
-    return url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/');
-}
-
 async function trimCache(cache) {
     const keys = await cache.keys();
     const excess = keys.length - MAX_STATIC_ENTRIES;
@@ -44,16 +41,33 @@ async function trimCache(cache) {
     }
 }
 
-async function cacheFirst(request) {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
+async function fetchAndCache(request, options) {
+    const response = await fetch(request, options);
     if (response.ok && response.type === 'basic') {
-        const cache = await caches.open(STATIC_CACHE);
-        await cache.put(request, response.clone());
-        trimCache(cache);
+        try {
+            const cache = await caches.open(STATIC_CACHE);
+            await cache.put(request, response.clone());
+            await trimCache(cache);
+        } catch {
+            // 浏览器限制缓存写入时，仍返回网络响应。
+        }
     }
     return response;
+}
+
+async function cacheFirst(request) {
+    const cached = await caches.match(request);
+    return cached ?? fetchAndCache(request);
+}
+
+async function networkFirstIcon(request) {
+    try {
+        return await fetchAndCache(request, { cache: 'no-cache' });
+    } catch (error) {
+        const cached = await caches.match(request, { cacheName: STATIC_CACHE });
+        if (cached) return cached;
+        throw error;
+    }
 }
 
 async function networkWithOfflineFallback(request) {
@@ -78,7 +92,12 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (isStaticAsset(url)) {
+    if (url.pathname.startsWith('/icons/')) {
+        event.respondWith(networkFirstIcon(request));
+        return;
+    }
+
+    if (url.pathname.startsWith('/_next/static/')) {
         event.respondWith(cacheFirst(request));
     }
 });
