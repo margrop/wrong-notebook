@@ -1104,6 +1104,8 @@ export const zh = {
                     shortId: "6 位 ID（如 oYMCZa）",
                     seqNo: "流水号（如 #1000）",
                 },
+                adminOwnNotebookLabel: "启用本人错题录入与管理",
+                adminOwnNotebookDesc: "默认启用。关闭后，管理员本人在电脑和手机上的主导航只显示真题库。切换到学生账号后显示学生的完整导航。",
                 mobileNavFourthLabel: "手机底部第 4 个按钮",
                 mobileNavFourthDesc: "选择手机底部导航栏第 4 个入口，默认为试卷；修改后立即生效。",
                 mobileNavFourthOptions: {

@@ -1104,6 +1104,8 @@ export const en = {
                     shortId: "6-character ID (e.g. oYMCZa)",
                     seqNo: "Serial number (e.g. #1000)",
                 },
+                adminOwnNotebookLabel: "Enable my notebook features",
+                adminOwnNotebookDesc: "On by default. When off, the main navigation shows only Question Bank on desktop and mobile. Switching to a student account shows the full student navigation.",
                 mobileNavFourthLabel: "4th mobile bottom button",
                 mobileNavFourthDesc: "Choose the 4th entry in the mobile bottom navigation. Exams is the default and changes apply immediately.",
                 mobileNavFourthOptions: {

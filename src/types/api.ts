@@ -212,6 +212,7 @@ export interface UserProfile {
     themePreference?: string;
     /** 手机底部第 4 个入口：exams / review */
     mobileNavFourth?: 'exams' | 'review';
+    adminOwnNotebookEnabled?: boolean;
     questionDuplicateThreshold?: number;
     masteryThreshold?: number;
 }
@@ -222,6 +223,7 @@ export interface UpdateUserProfileRequest {
     questionDuplicateThreshold?: number;
     masteryThreshold?: number;
     mobileNavFourth?: 'exams' | 'review';
+    adminOwnNotebookEnabled?: boolean;
     name?: string;
     email?: string;
     educationStage?: string;

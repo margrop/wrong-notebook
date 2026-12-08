@@ -354,6 +354,7 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
                 enableSvgAnimation: user.enableSvgAnimation,
                 themePreference: user.themePreference,
                 mobileNavFourth: user.mobileNavFourth,
+                adminOwnNotebookEnabled: user.role === 'admin' && user.id === session.user.id ? user.adminOwnNotebookEnabled : undefined,
             },
             subjects,
             notebookShares: notebookShares.map((share) => ({
