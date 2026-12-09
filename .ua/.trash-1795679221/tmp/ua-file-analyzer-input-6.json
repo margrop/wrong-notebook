@@ -1,0 +1,452 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/app/api/mcp/route.ts",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/minimax-code/checkin/route.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/minimax-code/login/route.ts",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/notebooks/[id]/retag/route.ts",
+      "language": "typescript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/notebooks/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 159,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/notebooks/route.ts",
+      "language": "typescript",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/openclaw/batch-upload/route.ts",
+      "language": "typescript",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/paper-groups/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/paper-groups/route.ts",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/generate/route.ts",
+      "language": "typescript",
+      "sizeLines": 228,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/grade/route.ts",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/questions/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/questions/route.ts",
+      "language": "typescript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/record/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/practice/record/route.ts",
+      "language": "typescript",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/question-banks/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/question-banks/route.ts",
+      "language": "typescript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/reanswer/route.ts",
+      "language": "typescript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/register/route.ts",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/register/status/route.ts",
+      "language": "typescript",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/requests/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/review/due/route.ts",
+      "language": "typescript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/setup/route.ts",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/stats/activity/route.ts",
+      "language": "typescript",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/stats/practice/clear/route.ts",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/stats/practice/route.ts",
+      "language": "typescript",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/stats/repeated-mistakes/route.ts",
+      "language": "typescript",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/stats/weak-tags/route.ts",
+      "language": "typescript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tags/route.ts",
+      "language": "typescript",
+      "sizeLines": 259,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tags/stats/route.ts",
+      "language": "typescript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tags/suggestions/route.ts",
+      "language": "typescript",
+      "sizeLines": 125,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/app/api/mcp/route.ts": [
+      "src/lib/logger.ts",
+      "src/lib/mcp/auth.ts",
+      "src/lib/mcp/server.ts"
+    ],
+    "src/app/api/minimax-code/checkin/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/checkin.ts",
+      "src/lib/minimax-code/constants.ts"
+    ],
+    "src/app/api/minimax-code/login/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/constants.ts"
+    ],
+    "src/app/api/notebooks/[id]/retag/route.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/background-tasks.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/tags/retag.ts"
+    ],
+    "src/app/api/notebooks/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/schemas/notebooks.ts"
+    ],
+    "src/app/api/notebooks/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/notebook-scope.ts",
+      "src/lib/prisma.ts",
+      "src/lib/schemas/notebooks.ts"
+    ],
+    "src/app/api/openclaw/batch-upload/route.ts": [
+      "src/lib/ai-limit-message.ts",
+      "src/lib/ai/schema.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/background-tasks.ts",
+      "src/lib/error-message.ts",
+      "src/lib/logger.ts",
+      "src/lib/openclaw/agent-client.ts",
+      "src/lib/openclaw/image-validation.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question/question-save.ts",
+      "src/lib/rate-limit.ts",
+      "src/lib/request-body.ts"
+    ],
+    "src/app/api/paper-groups/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/paper-groups/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/db-write-queue.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/practice/generate/route.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/ai/index.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/background-tasks.ts",
+      "src/lib/db-write-queue.ts",
+      "src/lib/last-practice.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question-bank/selection.ts",
+      "src/lib/recoverable-response.ts",
+      "src/lib/schemas/practice.ts"
+    ],
+    "src/app/api/practice/grade/route.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/ai/index.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/last-practice.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/recoverable-response.ts",
+      "src/lib/telemetry/events.ts"
+    ],
+    "src/app/api/practice/questions/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/practice/questions/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/practice/record/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/practice/record/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/figure-svg.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/mastery.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/question-banks/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question-bank/types.ts"
+    ],
+    "src/app/api/question-banks/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question-bank/format.ts",
+      "src/lib/question-bank/import.ts",
+      "src/lib/question-bank/types.ts",
+      "src/lib/recoverable-response.ts"
+    ],
+    "src/app/api/reanswer/route.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/ai/index.ts",
+      "src/lib/ai/tag-service.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/background-tasks.ts",
+      "src/lib/config/index.ts",
+      "src/lib/logger.ts",
+      "src/lib/notebook-scope.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question/question-grade.ts",
+      "src/lib/recoverable-response.ts",
+      "src/lib/request-body.ts",
+      "src/lib/schemas/ai.ts",
+      "src/lib/telemetry/events.ts"
+    ],
+    "src/app/api/register/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/config/index.ts",
+      "src/lib/prisma.ts",
+      "src/lib/rate-limit.ts"
+    ],
+    "src/app/api/register/status/route.ts": [
+      "src/lib/config/index.ts",
+      "src/lib/initialization.ts"
+    ],
+    "src/app/api/requests/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/recoverable-response.ts"
+    ],
+    "src/app/api/review/due/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/constants/pagination.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/mastery.ts",
+      "src/lib/prisma.ts",
+      "src/lib/review-schedule.ts",
+      "src/lib/schemas/practice.ts"
+    ],
+    "src/app/api/setup/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/stats/activity/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/stats/stats-filter.ts",
+      "src/lib/stats/stats-streak.ts"
+    ],
+    "src/app/api/stats/practice/clear/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/stats/practice/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/stats/stats-filter.ts",
+      "src/lib/stats/stats-range.ts"
+    ],
+    "src/app/api/stats/repeated-mistakes/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/mastery.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question/question-preview.ts",
+      "src/lib/stats/stats-filter.ts",
+      "src/lib/stats/stats-range.ts"
+    ],
+    "src/app/api/stats/weak-tags/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/mastery.ts",
+      "src/lib/prisma.ts",
+      "src/lib/stats/stats-filter.ts",
+      "src/lib/stats/stats-range.ts",
+      "src/lib/tags/weak-tags.ts"
+    ],
+    "src/app/api/tags/route.ts": [
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/schemas/tags.ts"
+    ],
+    "src/app/api/tags/stats/route.ts": [
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/types/api.ts"
+    ],
+    "src/app/api/tags/suggestions/route.ts": [
+      "src/lib/auth.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ]
+  }
+}

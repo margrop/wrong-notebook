@@ -1,0 +1,533 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/ui/back-button.tsx",
+      "type": "file",
+      "name": "back-button.tsx",
+      "filePath": "src/components/ui/back-button.tsx",
+      "summary": "通用返回按钮组件：点击后调用 router.back() 返回上一页，无浏览历史时回退到指定的 fallbackUrl，文案随语言上下文切换。",
+      "tags": ["组件", "ui", "导航", "客户端组件"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/badge.tsx",
+      "type": "file",
+      "name": "badge.tsx",
+      "filePath": "src/components/ui/badge.tsx",
+      "summary": "shadcn 风格的徽章（Badge）基础组件，基于 class-variance-authority 定义 default/secondary/destructive/outline 等变体，供全站状态标签复用。",
+      "tags": ["组件", "ui", "徽章", "变体样式"],
+      "complexity": "simple",
+      "languageNotes": "使用 cva 声明样式变体，并支持 Radix Slot 的 asChild 属性透传。"
+    },
+    {
+      "id": "file:src/components/ui/card.tsx",
+      "type": "file",
+      "name": "card.tsx",
+      "filePath": "src/components/ui/card.tsx",
+      "summary": "卡片组件族（Card/CardHeader/CardTitle/CardDescription/CardAction/CardContent/CardFooter），是全站页面与设置面板布局的基础容器。",
+      "tags": ["组件", "ui", "卡片", "布局"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/ui/checkbox.tsx",
+      "type": "file",
+      "name": "checkbox.tsx",
+      "filePath": "src/components/ui/checkbox.tsx",
+      "summary": "对 @radix-ui/react-checkbox 的转发封装，统一复选框尺寸、焦点环与选中态配色。",
+      "tags": ["组件", "ui", "表单", "radix"],
+      "complexity": "simple",
+      "languageNotes": "React.forwardRef 包装 Radix 原语并保留 displayName。"
+    },
+    {
+      "id": "file:src/components/ui/page-header.tsx",
+      "type": "file",
+      "name": "page-header.tsx",
+      "filePath": "src/components/ui/page-header.tsx",
+      "summary": "页面头部组件：组合标题、描述、可选返回按钮（BackButton）与右侧操作区，被各主要页面统一使用。",
+      "tags": ["组件", "ui", "页面布局", "导航"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/pagination.tsx",
+      "type": "file",
+      "name": "pagination.tsx",
+      "filePath": "src/components/ui/pagination.tsx",
+      "summary": "分页组件：计算带省略号的页码窗口、渲染首/末页与上下页按钮，并显示「显示 X-Y 共 Z 条」摘要，文案跟随语言上下文。",
+      "tags": ["组件", "ui", "分页", "列表"],
+      "complexity": "moderate",
+      "languageNotes": "内部 getPageNumbers 以 MAX_VISIBLE_PAGES 为界生成页码滑窗并用省略号折叠。"
+    },
+    {
+      "id": "file:src/components/ui/textarea.tsx",
+      "type": "file",
+      "name": "textarea.tsx",
+      "filePath": "src/components/ui/textarea.tsx",
+      "summary": "shadcn 风格的多行文本输入组件，统一边框、焦点环与禁用态样式，供笔记、提示词编辑等场景复用。",
+      "tags": ["组件", "ui", "表单", "文本输入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/upload-zone/drag-drop-area.tsx",
+      "type": "file",
+      "name": "drag-drop-area.tsx",
+      "filePath": "src/components/upload-zone/drag-drop-area.tsx",
+      "summary": "图片上传拖拽区域子组件：接收 react-dropzone 的根/输入属性渲染拖拽卡片，在解析中（isAnalyzing）时显示加载状态。",
+      "tags": ["组件", "ui", "上传", "拖拽"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/contexts/LanguageContext.tsx",
+      "type": "file",
+      "name": "LanguageContext.tsx",
+      "filePath": "src/contexts/LanguageContext.tsx",
+      "summary": "全局语言上下文：以 localStorage 持久化 zh/en 选择，通过 useSyncExternalStore 跨组件同步，并按需懒加载英文文案模块后合并导出 t 翻译对象。",
+      "tags": ["上下文", "国际化", "hook", "状态管理"],
+      "complexity": "moderate",
+      "languageNotes": "用 window 自定义事件 + 监听器集合实现跨组件语言变更广播；英文文案经 dynamic import 按需加载。"
+    },
+    {
+      "id": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "file",
+      "name": "QuestionNumberingContext.tsx",
+      "filePath": "src/contexts/QuestionNumberingContext.tsx",
+      "summary": "题号编号模式上下文：服务端配置注入初始值，向组件树提供当前编号模式与按序号生成「第 X 题」标签的 hook。",
+      "tags": ["上下文", "hook", "题号", "打印"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "file",
+      "name": "TimeZoneContext.tsx",
+      "filePath": "src/contexts/TimeZoneContext.tsx",
+      "summary": "时区上下文：以服务端配置的默认时区为初值，向全站组件提供当前时区状态与 setter，供日期时间展示统一使用。",
+      "tags": ["上下文", "hook", "时区", "日期时间"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/constants/project.ts",
+      "type": "file",
+      "name": "project.ts",
+      "filePath": "src/lib/constants/project.ts",
+      "summary": "项目级常量，仅导出仓库地址 PROJECT_REPO_URL，供关于页、登录帮助等组件引用。",
+      "tags": ["常量", "配置", "项目信息"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/date-time.ts",
+      "type": "file",
+      "name": "date-time.ts",
+      "filePath": "src/lib/date-time.ts",
+      "summary": "时区感知的日期时间工具集：基于 date-fns-tz 提供按指定时区格式化、取日历日/月区间、平移天数月数与日期输入转 ISO 等函数，被统计、复习、AI 配额等大量模块复用。",
+      "tags": ["工具函数", "日期时间", "时区", "serialization"],
+      "complexity": "simple",
+      "languageNotes": "toZonedTime/fromZonedTime 成对使用，把 UTC 时刻换算到用户时区的日历日边界。"
+    },
+    {
+      "id": "file:src/lib/eula/text.ts",
+      "type": "file",
+      "name": "text.ts",
+      "filePath": "src/lib/eula/text.ts",
+      "summary": "使用协议（EULA）正文静态数据：内嵌中英双语协议全文打进构建产物，供 /eula 页面与同意组件展示；与 doc/EULA.md 的一致性由单元测试校验。",
+      "tags": ["静态数据", "协议文本", "国际化", "合规"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/back-button.tsx:BackButton",
+      "type": "function",
+      "name": "BackButton",
+      "filePath": "src/components/ui/back-button.tsx",
+      "lineRange": [17, 36],
+      "summary": "渲染返回按钮，点击时 router.back()，并依据语言上下文显示「返回」文案，可传入 fallbackUrl 与样式类。",
+      "tags": ["组件", "导航", "事件处理"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/badge.tsx:Badge",
+      "type": "function",
+      "name": "Badge",
+      "filePath": "src/components/ui/badge.tsx",
+      "lineRange": [28, 44],
+      "summary": "徽章渲染函数：按 variant 应用 cva 变体类名，支持 asChild 时改用 Radix Slot 包裹子元素。",
+      "tags": ["组件", "ui", "变体样式"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:Card",
+      "type": "function",
+      "name": "Card",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [5, 16],
+      "summary": "卡片外层容器，应用圆角、边框与阴影基础样式。",
+      "tags": ["组件", "容器", "布局"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardHeader",
+      "type": "function",
+      "name": "CardHeader",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [18, 29],
+      "summary": "卡片头部区域，网格布局排布标题、描述与操作区。",
+      "tags": ["组件", "卡片", "布局"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardTitle",
+      "type": "function",
+      "name": "CardTitle",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [31, 39],
+      "summary": "卡片标题，渲染为语义化 div 并应用加粗字号样式。",
+      "tags": ["组件", "卡片", "排版"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardDescription",
+      "type": "function",
+      "name": "CardDescription",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [41, 49],
+      "summary": "卡片副标题/描述文本，弱化配色展示。",
+      "tags": ["组件", "卡片", "排版"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardAction",
+      "type": "function",
+      "name": "CardAction",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [51, 62],
+      "summary": "卡片头部右侧操作插槽，绝对定位对齐到标题行。",
+      "tags": ["组件", "卡片", "布局"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardContent",
+      "type": "function",
+      "name": "CardContent",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [64, 72],
+      "summary": "卡片正文容器，承载主要内容与内边距。",
+      "tags": ["组件", "卡片", "容器"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/card.tsx:CardFooter",
+      "type": "function",
+      "name": "CardFooter",
+      "filePath": "src/components/ui/card.tsx",
+      "lineRange": [74, 82],
+      "summary": "卡片底部区域，flex 布局放置按钮等收尾内容。",
+      "tags": ["组件", "卡片", "布局"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/checkbox.tsx:Checkbox",
+      "type": "function",
+      "name": "Checkbox",
+      "filePath": "src/components/ui/checkbox.tsx",
+      "lineRange": [9, 30],
+      "summary": "forwardRef 复选框组件：包装 Radix Checkbox Root/Indicator，选中时显示 Check 图标。",
+      "tags": ["组件", "表单", "复选框"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/page-header.tsx:PageHeader",
+      "type": "function",
+      "name": "PageHeader",
+      "filePath": "src/components/ui/page-header.tsx",
+      "lineRange": [17, 33],
+      "summary": "渲染页面头部：有 backHref 时显示 BackButton，并排布标题（可带 titleAddon）、描述与操作区。",
+      "tags": ["组件", "页面布局", "导航"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/pagination.tsx:Pagination",
+      "type": "function",
+      "name": "Pagination",
+      "filePath": "src/components/ui/pagination.tsx",
+      "lineRange": [18, 148],
+      "summary": "分页控件主组件：根据当前页与总页数生成页码列表（含省略号折叠），渲染翻页按钮与条目摘要文本，页码变化经 onPageChange 回调上报。",
+      "tags": ["组件", "分页", "列表"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/textarea.tsx:Textarea",
+      "type": "function",
+      "name": "Textarea",
+      "filePath": "src/components/ui/textarea.tsx",
+      "lineRange": [5, 16],
+      "summary": "多行文本框组件，合并传入 className 与基础样式后渲染原生 textarea。",
+      "tags": ["组件", "表单", "文本输入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/upload-zone/drag-drop-area.tsx:DragDropArea",
+      "type": "function",
+      "name": "DragDropArea",
+      "filePath": "src/components/upload-zone/drag-drop-area.tsx",
+      "lineRange": [16, 48],
+      "summary": "渲染拖拽上传卡片：绑定 dropzone 根/输入属性，拖拽悬停高亮，解析中显示 Loader 动画，提示支持拖拽或点击选择图片。",
+      "tags": ["组件", "上传", "拖拽"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/LanguageContext.tsx:loadEnTranslations",
+      "type": "function",
+      "name": "loadEnTranslations",
+      "filePath": "src/contexts/LanguageContext.tsx",
+      "lineRange": [38, 46],
+      "summary": "按需动态 import 英文文案模块（src/lib/i18n/en）并缓存 Promise，避免英文文案打进初始包体。",
+      "tags": ["国际化", "懒加载", "工具函数"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/LanguageContext.tsx:LanguageProvider",
+      "type": "function",
+      "name": "LanguageProvider",
+      "filePath": "src/contexts/LanguageContext.tsx",
+      "lineRange": [48, 82],
+      "summary": "语言 Provider：用 useSyncExternalStore 读取 localStorage 中的语言，英文模式下等待文案加载完成后合并 deepMerge 出 t 对象，setLanguage 写回并广播给监听器。",
+      "tags": ["上下文", "国际化", "状态管理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/contexts/LanguageContext.tsx:useLanguage",
+      "type": "function",
+      "name": "useLanguage",
+      "filePath": "src/contexts/LanguageContext.tsx",
+      "lineRange": [84, 90],
+      "summary": "读取语言上下文的 hook，返回当前语言、语言包 t 与 setLanguage；在 Provider 外使用时抛错。",
+      "tags": ["hook", "国际化"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/QuestionNumberingContext.tsx:QuestionNumberingProvider",
+      "type": "function",
+      "name": "QuestionNumberingProvider",
+      "filePath": "src/contexts/QuestionNumberingContext.tsx",
+      "lineRange": [16, 19],
+      "summary": "题号模式 Provider：以服务端注入的初始编号模式创建 state 并向下传递。",
+      "tags": ["上下文", "题号", "provider"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNumbering",
+      "type": "function",
+      "name": "useQuestionNumbering",
+      "filePath": "src/contexts/QuestionNumberingContext.tsx",
+      "lineRange": [21, 23],
+      "summary": "返回当前题号编号模式与设置函数的 hook。",
+      "tags": ["hook", "题号"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNo",
+      "type": "function",
+      "name": "useQuestionNo",
+      "filePath": "src/contexts/QuestionNumberingContext.tsx",
+      "lineRange": [26, 29],
+      "summary": "返回稳定的 questionNo 函数：按当前编号模式把序号格式化为「第 X 题」等题号标签。",
+      "tags": ["hook", "题号", "格式化"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/TimeZoneContext.tsx:TimeZoneProvider",
+      "type": "function",
+      "name": "TimeZoneProvider",
+      "filePath": "src/contexts/TimeZoneContext.tsx",
+      "lineRange": [14, 17],
+      "summary": "时区 Provider：以服务端配置的默认时区初始化 state 并传给子树。",
+      "tags": ["上下文", "时区", "provider"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/contexts/TimeZoneContext.tsx:useTimeZone",
+      "type": "function",
+      "name": "useTimeZone",
+      "filePath": "src/contexts/TimeZoneContext.tsx",
+      "lineRange": [19, 21],
+      "summary": "返回当前时区字符串与设置函数的 hook，供页面与组件做时区感知的时间展示。",
+      "tags": ["hook", "时区"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:isValidTimeZone",
+      "type": "function",
+      "name": "isValidTimeZone",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [6, 14],
+      "summary": "用 Intl.DateTimeFormat 构造试探的方式校验时区字符串是否合法，异常时返回 false。",
+      "tags": ["工具函数", "校验", "时区"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "function",
+      "name": "formatDateTime",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [17, 19],
+      "summary": "按 date-fns 模式串在指定时区格式化日期时间（formatInTimeZone 的薄封装）。",
+      "tags": ["工具函数", "格式化", "日期时间"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:getCalendarDate",
+      "type": "function",
+      "name": "getCalendarDate",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [22, 24],
+      "summary": "把 UTC 时刻换算到指定时区的挂历日期（toZonedTime），后续可直接读 getFullYear/getDate。",
+      "tags": ["工具函数", "时区", "日期时间"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:getDayRange",
+      "type": "function",
+      "name": "getDayRange",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [27, 30],
+      "summary": "返回指定时区下偏移 offsetDays 天的日历日 [开始, 结束) 的 UTC Date 区间，用于按天统计与复习到期判断。",
+      "tags": ["工具函数", "日期区间", "时区"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:getMonthStart",
+      "type": "function",
+      "name": "getMonthStart",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [32, 34],
+      "summary": "返回指定时区下偏移 offsetMonths 个月的月初时刻（UTC Date）。",
+      "tags": ["工具函数", "月份", "时区"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:shiftCalendarDate",
+      "type": "function",
+      "name": "shiftCalendarDate",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [37, 39],
+      "summary": "在指定时区内把日期平移若干天/月后再转回 UTC，保证跨夏令时的日历日语义正确。",
+      "tags": ["工具函数", "日期计算", "时区"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:dateInputToISOString",
+      "type": "function",
+      "name": "dateInputToISOString",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [42, 44],
+      "summary": "把日期输入框的 YYYY-MM-DD 值按指定时区取当天正午转成 ISO 字符串，避免时区导致的日期漂移。",
+      "tags": ["工具函数", "日期转换", "表单"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/date-time.ts:answeredDateToISOString",
+      "type": "function",
+      "name": "answeredDateToISOString",
+      "filePath": "src/lib/date-time.ts",
+      "lineRange": [47, 49],
+      "summary": "解答题目日期转 ISO：选中日期为当天时取当前时间，否则取该日正午，保证作答时间记录合理。",
+      "tags": ["工具函数", "日期转换", "练习记录"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/components/ui/back-button.tsx", "target": "function:src/components/ui/back-button.tsx:BackButton", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/back-button.tsx", "target": "function:src/components/ui/back-button.tsx:BackButton", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/back-button.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/back-button.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/ui/back-button.tsx:BackButton", "target": "function:src/contexts/LanguageContext.tsx:useLanguage", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/badge.tsx", "target": "function:src/components/ui/badge.tsx:Badge", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/badge.tsx", "target": "function:src/components/ui/badge.tsx:Badge", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/badge.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/badge.tsx", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:Card", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardHeader", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardTitle", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardDescription", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardAction", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardContent", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardFooter", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:Card", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardHeader", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardTitle", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardDescription", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardAction", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardContent", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/components/ui/card.tsx:CardFooter", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/card.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/card.tsx", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/checkbox.tsx", "target": "function:src/components/ui/checkbox.tsx:Checkbox", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/checkbox.tsx", "target": "function:src/components/ui/checkbox.tsx:Checkbox", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/checkbox.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/page-header.tsx", "target": "function:src/components/ui/page-header.tsx:PageHeader", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/page-header.tsx", "target": "function:src/components/ui/page-header.tsx:PageHeader", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/page-header.tsx", "target": "file:src/components/ui/back-button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/page-header.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/page-header.tsx", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/pagination.tsx", "target": "function:src/components/ui/pagination.tsx:Pagination", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/pagination.tsx", "target": "function:src/components/ui/pagination.tsx:Pagination", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/pagination.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/pagination.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/pagination.tsx", "target": "file:src/lib/constants/pagination.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/ui/pagination.tsx:Pagination", "target": "function:src/contexts/LanguageContext.tsx:useLanguage", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/textarea.tsx", "target": "function:src/components/ui/textarea.tsx:Textarea", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/textarea.tsx", "target": "function:src/components/ui/textarea.tsx:Textarea", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/textarea.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/textarea.tsx", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/upload-zone/drag-drop-area.tsx", "target": "function:src/components/upload-zone/drag-drop-area.tsx:DragDropArea", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/upload-zone/drag-drop-area.tsx", "target": "function:src/components/upload-zone/drag-drop-area.tsx:DragDropArea", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/upload-zone/drag-drop-area.tsx", "target": "file:src/components/ui/card.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/upload-zone/drag-drop-area.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/upload-zone/drag-drop-area.tsx:DragDropArea", "target": "function:src/contexts/LanguageContext.tsx:useLanguage", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:loadEnTranslations", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:LanguageProvider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:useLanguage", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:loadEnTranslations", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:LanguageProvider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "function:src/contexts/LanguageContext.tsx:useLanguage", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "file:src/lib/i18n/zh.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/LanguageContext.tsx", "target": "file:src/lib/translations.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:QuestionNumberingProvider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNumbering", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNo", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:QuestionNumberingProvider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNumbering", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNo", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/QuestionNumberingContext.tsx", "target": "file:src/lib/seq-no/seq-no-format.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/contexts/QuestionNumberingContext.tsx:useQuestionNo", "target": "function:src/lib/seq-no/seq-no-format.ts:questionNoLabel", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/contexts/TimeZoneContext.tsx", "target": "function:src/contexts/TimeZoneContext.tsx:TimeZoneProvider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/TimeZoneContext.tsx", "target": "function:src/contexts/TimeZoneContext.tsx:useTimeZone", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/TimeZoneContext.tsx", "target": "function:src/contexts/TimeZoneContext.tsx:TimeZoneProvider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/TimeZoneContext.tsx", "target": "function:src/contexts/TimeZoneContext.tsx:useTimeZone", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/TimeZoneContext.tsx", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:isValidTimeZone", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:formatDateTime", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getCalendarDate", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getDayRange", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getMonthStart", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:shiftCalendarDate", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:dateInputToISOString", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:answeredDateToISOString", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:isValidTimeZone", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:formatDateTime", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getCalendarDate", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getDayRange", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:getMonthStart", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:shiftCalendarDate", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:dateInputToISOString", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/date-time.ts", "target": "function:src/lib/date-time.ts:answeredDateToISOString", "type": "exports", "direction": "forward", "weight": 0.8}
+  ]
+}

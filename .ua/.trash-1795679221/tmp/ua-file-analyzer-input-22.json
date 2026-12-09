@@ -1,0 +1,253 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/upload-zone/image-source-buttons.tsx",
+      "language": "typescript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/upload-zone/paste-screenshot-buttons.tsx",
+      "language": "typescript",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai-concurrency-limit.ts",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/connection-test.ts",
+      "language": "typescript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/openai-instances.ts",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/provider-docs.ts",
+      "language": "typescript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/routing.ts",
+      "language": "typescript",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/vendor-presets.ts",
+      "language": "typescript",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/clipboard.ts",
+      "language": "typescript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/config/defaults.ts",
+      "language": "typescript",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/config/legacy.ts",
+      "language": "typescript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/config/store.ts",
+      "language": "typescript",
+      "sizeLines": 151,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/config/types.ts",
+      "language": "typescript",
+      "sizeLines": 121,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/exam/exam-form-preferences.ts",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/format-token-count.ts",
+      "language": "typescript",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/hooks/use-tag-stats.ts",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/seq-no/seq-no-format.ts",
+      "language": "typescript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/stats/stats-range-core.ts",
+      "language": "typescript",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/telemetry/schema.ts",
+      "language": "typescript",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tts/constants.ts",
+      "language": "typescript",
+      "sizeLines": 170,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tts/loudness.ts",
+      "language": "typescript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tts/mp3.ts",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tts/providers.ts",
+      "language": "typescript",
+      "sizeLines": 265,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tts/wav.ts",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/types/api.ts",
+      "language": "typescript",
+      "sizeLines": 560,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/upload-zone/image-source-buttons.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/upload-zone/paste-screenshot-buttons.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/lib/ai-concurrency-limit.ts": [],
+    "src/lib/ai/connection-test.ts": [
+      "src/lib/ai/routing.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts",
+      "src/types/api.ts"
+    ],
+    "src/lib/ai/openai-instances.ts": [
+      "src/lib/config/store.ts",
+      "src/lib/config/types.ts"
+    ],
+    "src/lib/ai/provider-docs.ts": [
+      "src/lib/ai/vendor-presets.ts",
+      "src/types/api.ts"
+    ],
+    "src/lib/ai/routing.ts": [
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts"
+    ],
+    "src/lib/ai/vendor-presets.ts": [],
+    "src/lib/clipboard.ts": [],
+    "src/lib/config/defaults.ts": [
+      "src/lib/ai-concurrency-limit.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts",
+      "src/lib/date-time.ts",
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/lib/tts/constants.ts"
+    ],
+    "src/lib/config/legacy.ts": [
+      "src/lib/config/types.ts"
+    ],
+    "src/lib/config/store.ts": [
+      "src/lib/config/defaults.ts",
+      "src/lib/config/legacy.ts",
+      "src/lib/config/types.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/seq-no/seq-no-format.ts"
+    ],
+    "src/lib/config/types.ts": [
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/lib/tts/constants.ts"
+    ],
+    "src/lib/exam/exam-form-preferences.ts": [
+      "src/types/api.ts"
+    ],
+    "src/lib/format-token-count.ts": [],
+    "src/lib/hooks/use-tag-stats.ts": [
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/lib/seq-no/seq-no-format.ts": [],
+    "src/lib/stats/stats-range-core.ts": [],
+    "src/lib/telemetry/schema.ts": [
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts",
+      "src/lib/tts/constants.ts"
+    ],
+    "src/lib/tts/constants.ts": [
+      "src/lib/ai/vendor-presets.ts"
+    ],
+    "src/lib/tts/loudness.ts": [
+      "src/lib/tts/constants.ts",
+      "src/lib/tts/wav.ts"
+    ],
+    "src/lib/tts/mp3.ts": [
+      "src/lib/tts/wav.ts"
+    ],
+    "src/lib/tts/providers.ts": [
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/tts/constants.ts",
+      "src/lib/tts/wav.ts"
+    ],
+    "src/lib/tts/wav.ts": [],
+    "src/types/api.ts": [
+      "src/lib/ai/types.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/question/question-type.ts",
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/lib/tts/constants.ts"
+    ]
+  }
+}

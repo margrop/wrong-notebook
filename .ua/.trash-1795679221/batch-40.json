@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/test-openclaw.js",
+      "type": "file",
+      "name": "test-openclaw.js",
+      "filePath": "scripts/test-openclaw.js",
+      "summary": "Openclaw 集成的手动集成测试脚本：在本地 8080 端口启动 mock Openclaw 识别服务，再依次调用错题本的 Openclaw API，验证凭据/API Key 鉴权、带图片识别、参数校验与错误码等十余个场景并统计通过情况。",
+      "tags": ["test", "integration-test", "openclaw", "mock-server", "script"],
+      "complexity": "moderate",
+      "languageNotes": "纯 Node.js CommonJS 脚本，仅依赖内置 http 模块，通过 WRONG_NOTEBOOK_URL 和 OPENCLAW_AUTH_MODE 环境变量控制目标服务与鉴权模式。"
+    },
+    {
+      "id": "function:scripts/test-openclaw.js:httpRequest",
+      "type": "function",
+      "name": "httpRequest",
+      "filePath": "scripts/test-openclaw.js",
+      "lineRange": [57, 79],
+      "summary": "基于 Node http.request 的 Promise 封装，向错题本服务发送请求并返回状态码与响应文本，是所有测试用例的统一请求通道。",
+      "tags": ["utility", "http", "test"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-openclaw.js:runTests",
+      "type": "function",
+      "name": "runTests",
+      "filePath": "scripts/test-openclaw.js",
+      "lineRange": [97, 226],
+      "summary": "测试主流程：启动与停止 mock Openclaw 服务，围绕鉴权失败、正常识别、带图片识别、超长输入、缺少字段等用例逐一断言响应，最后输出通过/失败统计并以退出码结束。",
+      "tags": ["test", "entry-point", "integration-test", "openclaw"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:src/app/fonts/LICENSE-geist.txt",
+      "type": "document",
+      "name": "LICENSE-geist.txt",
+      "filePath": "src/app/fonts/LICENSE-geist.txt",
+      "summary": "Geist 字体的 SIL Open Font License 1.1 许可全文（Vercel 与 basement.studio 版权），适用于本目录捆绑的两个 WOFF2 可变字体文件。",
+      "tags": ["documentation", "license", "fonts"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:src/app/fonts/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "src/app/fonts/README.md",
+      "summary": "说明捆绑 Geist 可变字体的来源：取自 npm geist 1.4.2 包并校验过 SHA-512 完整性，本地打包字体使生产构建不依赖 Google Fonts 网络访问。",
+      "tags": ["documentation", "fonts", "provenance"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/globals.css",
+      "type": "file",
+      "name": "globals.css",
+      "filePath": "src/app/globals.css",
+      "summary": "全局样式表：引入 Tailwind CSS 4 与 tw-animate-css，定义 shadcn/ui 风格的明暗两套设计令牌（oklch 品牌色、圆角、sidebar 与 chart 变量），并提供移动端安全区工具类、试卷 PDF 打印样式和旧版安卓 WebView 的 transform 降级。",
+      "tags": ["styling", "tailwind", "design-tokens", "print-styles", "dark-mode"],
+      "complexity": "moderate",
+      "languageNotes": "Tailwind CSS 4 的 @theme inline 将 CSS 变量映射为设计令牌；@custom-variant dark 特意把试卷打印容器 .exam-sheet 排除在暗色模式之外，保证打印始终为浅色。"
+    },
+    {
+      "id": "file:src/app/manifest.ts",
+      "type": "file",
+      "name": "manifest.ts",
+      "filePath": "src/app/manifest.ts",
+      "summary": "PWA Web App Manifest 路由：声明应用名称「智能错题本」、standalone 显示模式、中文语言、靛蓝主题色以及 192/512 图标（含 maskable 变体），使应用可安装到手机和平板桌面。",
+      "tags": ["pwa", "manifest", "configuration", "metadata"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/manifest.ts:manifest",
+      "type": "function",
+      "name": "manifest",
+      "filePath": "src/app/manifest.ts",
+      "lineRange": [3, 24],
+      "summary": "Next.js Metadata Route 约定导出的 manifest 生成函数，返回描述应用名称、图标、主题色与显示模式的 MetadataRoute.Manifest 对象。",
+      "tags": ["pwa", "factory", "metadata"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/tags/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/tags/page.tsx",
+      "summary": "旧知识点页面的占位路由：知识点功能已合并到统计中心，访问 /tags 会立即重定向到 /stats?tab=tags，保证历史链接不失效。",
+      "tags": ["route", "redirect", "legacy", "compatibility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/tags/page.tsx:TagsPage",
+      "type": "function",
+      "name": "TagsPage",
+      "filePath": "src/app/tags/page.tsx",
+      "lineRange": [4, 6],
+      "summary": "服务端组件，调用 next/navigation 的 redirect 将旧 /tags 路由跳转到统计中心的知识点 Tab。",
+      "tags": ["component", "redirect", "route"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/instrumentation.ts",
+      "type": "file",
+      "name": "instrumentation.ts",
+      "filePath": "src/instrumentation.ts",
+      "summary": "Next.js instrumentation 钩子：仅在 Node.js 运行时设置全局 HTTP 代理，并在非生产构建阶段启动 MiniMax 签到、匿名遥测清理、识别任务批次清理三个后台定时任务，同时在全新安装时于启动日志打印一次性管理员初始化链接。",
+      "tags": ["entry-point", "instrumentation", "scheduler", "bootstrap", "lifecycle"],
+      "complexity": "simple",
+      "languageNotes": "全部依赖用 await import() 惰性加载，避免服务端模块进入构建阶段或不支持的运行时；通过 NEXT_PHASE 判断跳过生产构建期。"
+    },
+    {
+      "id": "function:src/instrumentation.ts:register",
+      "type": "function",
+      "name": "register",
+      "filePath": "src/instrumentation.ts",
+      "lineRange": [2, 25],
+      "summary": "Next.js 约定的 register 导出：校验 NEXT_RUNTIME 为 nodejs 后，动态导入并依次执行全局代理设置、三个定时调度器的启动和初始化链接公告。",
+      "tags": ["lifecycle", "bootstrap", "dynamic-import"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/teaching-rules/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/ai/teaching-rules/index.ts",
+      "summary": "教学规则（teaching-rules）模块的 barrel 入口：聚合再导出规则清单常量 GENERIC_TEACHING_RULE_ID / TEACHING_RULES、规则解析函数 resolveTeachingRule 以及规则上下文、定义和解析结果三个类型。",
+      "tags": ["barrel", "entry-point", "ai", "teaching-rules"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/biology.ts",
+      "type": "file",
+      "name": "biology.ts",
+      "filePath": "src/lib/tags/data/biology.ts",
+      "summary": "初高中生物课程知识点数据：BIOLOGY_GRADE_ORDER 定义七年级到高三的年级顺序，BIOLOGY_CURRICULUM 按年级和章节组织知识点标签（生物圈、细胞、生态系统、遗传变异等），供生物标签种子脚本写库。",
+      "tags": ["data", "curriculum", "biology", "knowledge-tags", "seed-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/tags/data/chemistry.ts",
+      "type": "file",
+      "name": "chemistry.ts",
+      "filePath": "src/lib/tags/data/chemistry.ts",
+      "summary": "初高中化学课程知识点数据：CHEMISTRY_GRADE_ORDER 定义年级顺序，CHEMISTRY_CURRICULUM 按年级和章节组织知识点标签，供化学标签种子脚本写库。",
+      "tags": ["data", "curriculum", "chemistry", "knowledge-tags", "seed-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/tags/data/english.ts",
+      "type": "file",
+      "name": "english.ts",
+      "filePath": "src/lib/tags/data/english.ts",
+      "summary": "小学一年级到高三的英语课程知识点数据：ENGLISH_GRADE_ORDER 定义 12 个年级顺序，ENGLISH_CURRICULUM 按年级和章节组织语音、核心词汇、句型、语法与功能意念标签，供英语标签种子脚本写库。",
+      "tags": ["data", "curriculum", "english", "knowledge-tags", "seed-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/tags/data/physics.ts",
+      "type": "file",
+      "name": "physics.ts",
+      "filePath": "src/lib/tags/data/physics.ts",
+      "summary": "初高中物理课程知识点数据：PHYSICS_GRADE_ORDER 定义年级顺序，PHYSICS_CURRICULUM 按年级和章节组织知识点标签，供物理标签种子脚本写库。",
+      "tags": ["data", "curriculum", "physics", "knowledge-tags", "seed-data"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/types/ai-account-extension.d.ts",
+      "type": "file",
+      "name": "ai-account-extension.d.ts",
+      "filePath": "src/types/ai-account-extension.d.ts",
+      "summary": "为构建时可替换的虚拟模块 '@wrong-notebook/ai-account' 提供环境模块声明：next.config.ts 与 vitest.config.mts 按 AI_ACCOUNT_EXTENSION 环境变量把它指向扩展文件（缺省指向 account-default.ts），扩展模块必须导出 aiAccountProvider 实现，这是 Fork 扩展 AI 额度/账户逻辑的关键接缝。",
+      "tags": ["type-definition", "ambient-declaration", "extension-point", "ai-account"],
+      "complexity": "simple",
+      "languageNotes": "利用 declare module 为不存在的包名声明类型，配合构建别名实现「虚拟模块」式的可插拔扩展点。"
+    },
+    {
+      "id": "file:src/types/global-agent.d.ts",
+      "type": "file",
+      "name": "global-agent.d.ts",
+      "filePath": "src/types/global-agent.d.ts",
+      "summary": "global-agent 的类型转发声明：该包自带类型定义但 package.json 未声明 types 字段，这里把 'global-agent' 模块重导出到其 dist/index 声明文件。",
+      "tags": ["type-definition", "ambient-declaration", "shim", "proxy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/types/next-auth.d.ts",
+      "type": "file",
+      "name": "next-auth.d.ts",
+      "filePath": "src/types/next-auth.d.ts",
+      "summary": "NextAuth 类型增强：为 Session.user、User 和 JWT 补充 id、role、isActive 与 mustChangePassword 字段，支撑基于角色的鉴权和管理员默认密码强制修改流程。",
+      "tags": ["type-definition", "next-auth", "authentication", "module-augmentation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:vitest.config.mts",
+      "type": "file",
+      "name": "vitest.config.mts",
+      "filePath": "vitest.config.mts",
+      "summary": "Vitest 测试配置：jsdom 环境加 React 插件，挂载统一 setup 文件；别名把 '@' 指向 src、'server-only' 替换为测试桩、'@wrong-notebook/ai-account' 固定为默认账户实现以隔离扩展影响；覆盖率用 v8 统计 src/lib 与 src/app/api，阈值 statements 70 / branches 65 / functions 75 / lines 70，低于阈值时 CI 失败。",
+      "tags": ["configuration", "test", "vitest", "coverage", "build-system"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/test-openclaw.js",
+      "target": "function:scripts/test-openclaw.js:httpRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-openclaw.js",
+      "target": "function:scripts/test-openclaw.js:runTests",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/app/manifest.ts",
+      "target": "function:src/app/manifest.ts:manifest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/app/manifest.ts",
+      "target": "function:src/app/manifest.ts:manifest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/tags/page.tsx",
+      "target": "function:src/app/tags/page.tsx:TagsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/app/tags/page.tsx",
+      "target": "function:src/app/tags/page.tsx:TagsPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "function:src/instrumentation.ts:register",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "function:src/instrumentation.ts:register",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "file:src/lib/global-proxy.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "file:src/lib/minimax-code/checkin.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "file:src/lib/telemetry/scheduler.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "file:src/lib/import/import-cleanup.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/instrumentation.ts",
+      "target": "file:src/lib/initialization.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/index.ts",
+      "target": "file:src/lib/ai/teaching-rules/manifest.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/index.ts",
+      "target": "file:src/lib/ai/teaching-rules/router.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/index.ts",
+      "target": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:vitest.config.mts",
+      "target": "file:src/__tests__/setup.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:vitest.config.mts",
+      "target": "file:src/lib/ai/account-default.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/globals.css",
+      "target": "file:src/app/layout.tsx",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:src/app/fonts/README.md",
+      "target": "document:src/app/fonts/LICENSE-geist.txt",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/types/ai-account-extension.d.ts",
+      "target": "file:vitest.config.mts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/types/ai-account-extension.d.ts",
+      "target": "file:src/lib/ai/account.ts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib/tags/data/biology.ts",
+      "target": "file:scripts/seed-biology-tags.ts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib/tags/data/chemistry.ts",
+      "target": "file:scripts/seed-chemistry-tags.ts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib/tags/data/english.ts",
+      "target": "file:scripts/seed-english-tags.ts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib/tags/data/physics.ts",
+      "target": "file:scripts/seed-physics-tags.ts",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

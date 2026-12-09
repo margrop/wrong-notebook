@@ -1,0 +1,573 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/tags/retag.ts",
+   "type": "file",
+   "name": "retag.ts",
+   "filePath": "src/lib/tags/retag.ts",
+   "summary": "AI 重新标注知识点：为文本或单道错题推荐知识点、难度星级与题型（可预览不落库），并支持对整个错题本发起批量重标注后台任务（并发 2、按错题本防重复、可查询状态）。",
+   "tags": [
+    "ai-service",
+    "tag-system",
+    "background-task",
+    "service"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "type": "function",
+   "name": "suggestTagsForText",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    73,
+    117
+   ],
+   "summary": "基于题目文本、答案解析与可选知识点范围调用 AI 选出知识点、评定难度星级与题型，可被单题与批量路径复用。",
+   "tags": [
+    "ai-service",
+    "tag-system",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:suggestTagsForItem",
+   "type": "function",
+   "name": "suggestTagsForItem",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    122,
+    190
+   ],
+   "summary": "用 AI 从当前知识点库为一道错题选取知识点并评定难度星级（不保存）：题目与解答过程一并交给 AI，系统标签换成 AI 选出的、保留自定义标签，并按年级规则确定年级上下文。",
+   "tags": [
+    "ai-service",
+    "tag-system",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:previewRetagErrorItem",
+   "type": "function",
+   "name": "previewRetagErrorItem",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    195,
+    198
+   ],
+   "summary": "只返回 AI 建议的知识点而不保存，供编辑标签界面预填。",
+   "tags": [
+    "ai-service",
+    "tag-system",
+    "preview"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:retagErrorItem",
+   "type": "function",
+   "name": "retagErrorItem",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    204,
+    229
+   ],
+   "summary": "用 AI 为一道错题重新选取知识点并评定难度星级后保存：替换原有系统标签、保留自定义标签；AI 未给出星级时保留原星级，仅在题目当前题型为空时写入 AI 判断的题型。",
+   "tags": [
+    "ai-service",
+    "tag-system",
+    "service"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:getRetagJob",
+   "type": "function",
+   "name": "getRetagJob",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    245,
+    247
+   ],
+   "summary": "查询某错题本批量重新标注任务的当前状态（按 userId+subjectId 定位）。",
+   "tags": [
+    "background-task",
+    "state-query",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/tags/retag.ts:startRetagJob",
+   "type": "function",
+   "name": "startRetagJob",
+   "filePath": "src/lib/tags/retag.ts",
+   "lineRange": [
+    255,
+    310
+   ],
+   "summary": "在后台为错题本中的全部题目重新生成知识点（并发 2）：同一错题本已在运行时直接返回当前状态；支持路由层用 reserveBackgroundTask 预占的任务句柄，便于额度不足等场景统一取消。",
+   "tags": [
+    "background-task",
+    "ai-service",
+    "tag-system",
+    "concurrency-control"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/tags/tag-hierarchy.ts",
+   "type": "file",
+   "name": "tag-hierarchy.ts",
+   "filePath": "src/lib/tags/tag-hierarchy.ts",
+   "summary": "标签层级排序：DFS 保证父节点排在子节点之前，兼容备份文件中的任意节点顺序，检测到循环父子关系时抛错。",
+   "tags": [
+    "tag-system",
+    "sorting",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/tags/tag-hierarchy.ts:sortTagsByParent",
+   "type": "function",
+   "name": "sortTagsByParent",
+   "filePath": "src/lib/tags/tag-hierarchy.ts",
+   "lineRange": [
+    7,
+    26
+   ],
+   "summary": "对标签做 DFS 拓扑排序，保证父节点排在子节点之前以兼容备份文件中的任意顺序；检测到循环父子关系时抛出错误。",
+   "tags": [
+    "tag-system",
+    "sorting",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/tags/tag-recognition.ts",
+   "type": "file",
+   "name": "tag-recognition.ts",
+   "filePath": "src/lib/tags/tag-recognition.ts",
+   "summary": "为年级学期在指定学科与标签体系中找到年级父节点 ID：在该学科的系统根标签（年级）中按名称匹配，供新标签挂到正确年级下；找不到时返回 null。",
+   "tags": [
+    "tag-system",
+    "database",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+   "type": "function",
+   "name": "findParentTagIdForGrade",
+   "filePath": "src/lib/tags/tag-recognition.ts",
+   "lineRange": [
+    5,
+    90
+   ],
+   "summary": "在指定学科与标签体系的系统根标签（年级节点）中按年级学期名称匹配，返回年级父节点 ID 供新标签挂靠；无年级或匹配不到时返回 null。",
+   "tags": [
+    "tag-system",
+    "database",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/tags/tag-resolver.ts",
+   "type": "file",
+   "name": "tag-resolver.ts",
+   "filePath": "src/lib/tags/tag-resolver.ts",
+   "summary": "按名称查找或创建知识点标签的公共逻辑：在错题本的标签体系（tagSet）内找系统标签或当前用户标签，找不到时经年级父节点新建用户标签；添加错题、批量导入、编辑与数据导入等多处共用。",
+   "tags": [
+    "tag-system",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/tag-resolver.ts:inferTagScope",
+   "type": "function",
+   "name": "inferTagScope",
+   "filePath": "src/lib/tags/tag-resolver.ts",
+   "lineRange": [
+    19,
+    26
+   ],
+   "summary": "从错题本记录推断标签写入的学科与标签体系：学科以创建时保存的 subjectKey 为准，旧数据按名称推断（推断不出为 other）；标签体系取错题本自身值，缺省 default。",
+   "tags": [
+    "tag-system",
+    "inference",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "type": "function",
+   "name": "resolveOrCreateTags",
+   "filePath": "src/lib/tags/tag-resolver.ts",
+   "lineRange": [
+    40,
+    91
+   ],
+   "summary": "在错题本的 tagSet 内按名称查找系统标签或当前用户标签，找不到时经年级父节点新建用户标签；重复名称只处理一次（保持首次出现顺序），空白名称跳过。",
+   "tags": [
+    "tag-system",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:suggestTagsForItem",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:previewRetagErrorItem",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:previewRetagErrorItem",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:retagErrorItem",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:retagErrorItem",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:getRetagJob",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:getRetagJob",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:startRetagJob",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "function:src/lib/tags/retag.ts:startRetagJob",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/tag-hierarchy.ts",
+   "target": "function:src/lib/tags/tag-hierarchy.ts:sortTagsByParent",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/tag-hierarchy.ts",
+   "target": "function:src/lib/tags/tag-hierarchy.ts:sortTagsByParent",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/tag-recognition.ts",
+   "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/tag-recognition.ts",
+   "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "function:src/lib/tags/tag-resolver.ts:inferTagScope",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "function:src/lib/tags/tag-resolver.ts:inferTagScope",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/ai/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/ai/tag-service.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/background-tasks.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/config/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/grade-calculator.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/paper-level.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/tags/knowledge-tags.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/retag.ts",
+   "target": "file:src/lib/tags/tag-resolver.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/tag-recognition.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "file:src/lib/logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/tag-resolver.ts",
+   "target": "file:src/lib/tags/tag-recognition.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/ai/tag-service.ts:getScopeTagsFromDB",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/ai/tag-service.ts:getUserScopeTagsFromDB",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/ai/tag-service.ts:getMathTagsFromDB",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/tags/knowledge-tags.ts:calculateGradeNumber",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/config/index.ts:getAppTimeZone",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForText",
+   "target": "function:src/lib/ai/index.ts:getAIService",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:suggestTagsForItem",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:retagErrorItem",
+   "target": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:retagErrorItem",
+   "target": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/retag.ts:startRetagJob",
+   "target": "function:src/lib/background-tasks.ts:startBackgroundTask",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/tag-resolver.ts:inferTagScope",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

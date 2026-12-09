@@ -1,0 +1,1658 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 410,
+      "nonEmptyLines": 378,
+      "functions": [
+        {
+          "name": "isSymbolFont",
+          "startLine": 88,
+          "endLine": 92,
+          "params": [
+            "font"
+          ]
+        },
+        {
+          "name": "isMtExtraFont",
+          "startLine": 95,
+          "endLine": 98,
+          "params": [
+            "font"
+          ]
+        },
+        {
+          "name": "mapCharToLatex",
+          "startLine": 101,
+          "endLine": 116,
+          "params": [
+            "char",
+            "font"
+          ]
+        },
+        {
+          "name": "estimateTextItemWidth",
+          "startLine": 128,
+          "endLine": 131,
+          "params": [
+            "op"
+          ]
+        },
+        {
+          "name": "hasStackedFractionLines",
+          "startLine": 141,
+          "endLine": 151,
+          "params": [
+            "lines"
+          ]
+        },
+        {
+          "name": "isHorizontalLine",
+          "startLine": 154,
+          "endLine": 160,
+          "params": [
+            "points"
+          ]
+        },
+        {
+          "name": "extractHorizontalLines",
+          "startLine": 163,
+          "endLine": 176,
+          "params": [
+            "parsed"
+          ]
+        },
+        {
+          "name": "isWithinXRange",
+          "startLine": 179,
+          "endLine": 183,
+          "params": [
+            "item",
+            "line",
+            "tolerance"
+          ]
+        },
+        {
+          "name": "isAboveLine",
+          "startLine": 186,
+          "endLine": 188,
+          "params": [
+            "item",
+            "line",
+            "threshold"
+          ]
+        },
+        {
+          "name": "isBelowLine",
+          "startLine": 191,
+          "endLine": 193,
+          "params": [
+            "item",
+            "line",
+            "threshold"
+          ]
+        },
+        {
+          "name": "groupToLatex",
+          "startLine": 196,
+          "endLine": 239,
+          "params": [
+            "group"
+          ]
+        },
+        {
+          "name": "wmfToLatex",
+          "startLine": 247,
+          "endLine": 400,
+          "params": [
+            "parsed"
+          ]
+        },
+        {
+          "name": "wmfBytesToLatex",
+          "startLine": 403,
+          "endLine": 410,
+          "params": [
+            "bytes"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "wmfToLatex",
+          "line": 247,
+          "isDefault": false
+        },
+        {
+          "name": "wmfBytesToLatex",
+          "line": 403,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim().toLowerCase().startsWith",
+          "lineNumber": 91
+        },
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim().toLowerCase",
+          "lineNumber": 91
+        },
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim",
+          "lineNumber": 91
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim().toLowerCase().startsWith",
+          "lineNumber": 97
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim().toLowerCase",
+          "lineNumber": 97
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim",
+          "lineNumber": 97
+        },
+        {
+          "caller": "mapCharToLatex",
+          "callee": "char.charCodeAt",
+          "lineNumber": 102
+        },
+        {
+          "caller": "mapCharToLatex",
+          "callee": "isSymbolFont",
+          "lineNumber": 103
+        },
+        {
+          "caller": "mapCharToLatex",
+          "callee": "isMtExtraFont",
+          "lineNumber": 107
+        },
+        {
+          "caller": "mapCharToLatex",
+          "callee": "mapWmfChar",
+          "lineNumber": 112
+        },
+        {
+          "caller": "estimateTextItemWidth",
+          "callee": "Math.abs",
+          "lineNumber": 129
+        },
+        {
+          "caller": "hasStackedFractionLines",
+          "callee": "Math.min",
+          "lineNumber": 146
+        },
+        {
+          "caller": "hasStackedFractionLines",
+          "callee": "Math.max",
+          "lineNumber": 146
+        },
+        {
+          "caller": "hasStackedFractionLines",
+          "callee": "Math.abs",
+          "lineNumber": 147
+        },
+        {
+          "caller": "isHorizontalLine",
+          "callee": "Math.abs",
+          "lineNumber": 158
+        },
+        {
+          "caller": "isHorizontalLine",
+          "callee": "Math.abs",
+          "lineNumber": 159
+        },
+        {
+          "caller": "extractHorizontalLines",
+          "callee": "isHorizontalLine",
+          "lineNumber": 166
+        },
+        {
+          "caller": "extractHorizontalLines",
+          "callee": "lines.push",
+          "lineNumber": 169
+        },
+        {
+          "caller": "extractHorizontalLines",
+          "callee": "Math.min",
+          "lineNumber": 170
+        },
+        {
+          "caller": "extractHorizontalLines",
+          "callee": "Math.max",
+          "lineNumber": 171
+        },
+        {
+          "caller": "extractHorizontalLines",
+          "callee": "Math.round",
+          "lineNumber": 172
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 201
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "sizeCounts.set",
+          "lineNumber": 202
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "sizeCounts.get",
+          "lineNumber": 202
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "[...group].sort",
+          "lineNumber": 214
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 218
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Array.from(item.op.text).map((c) => mapCharToLatex(c, item.op.font)).join",
+          "lineNumber": 219
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Array.from(item.op.text).map",
+          "lineNumber": 219
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Array.from",
+          "lineNumber": 219
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "mapCharToLatex",
+          "lineNumber": 219
+        },
+        {
+          "caller": "groupToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 224
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "extractHorizontalLines",
+          "lineNumber": 254
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "parsed.polylines.some",
+          "lineNumber": 255
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "isHorizontalLine",
+          "lineNumber": 255
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "hasStackedFractionLines",
+          "lineNumber": 260
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "parsed.texts.map",
+          "lineNumber": 265
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.round",
+          "lineNumber": 267
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 267
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "estimateTextItemWidth",
+          "lineNumber": 268
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.max",
+          "lineNumber": 285
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "items.filter",
+          "lineNumber": 286
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "consumed.has",
+          "lineNumber": 287
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "isWithinXRange",
+          "lineNumber": 287
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "isAboveLine",
+          "lineNumber": 287
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "items.filter",
+          "lineNumber": 289
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "consumed.has",
+          "lineNumber": 290
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "isWithinXRange",
+          "lineNumber": 290
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "isBelowLine",
+          "lineNumber": 290
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "groupToLatex",
+          "lineNumber": 296
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "groupToLatex",
+          "lineNumber": 297
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "consumed.add",
+          "lineNumber": 302
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "consumed.add",
+          "lineNumber": 303
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "regions.push",
+          "lineNumber": 304
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.min",
+          "lineNumber": 307
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "numerators.map",
+          "lineNumber": 307
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.max",
+          "lineNumber": 308
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "denominators.map",
+          "lineNumber": 308
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "consumed.has",
+          "lineNumber": 325
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 326
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "layoutItems.push",
+          "lineNumber": 327
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Array.from(item.op.text).map((c) => mapCharToLatex(c, item.op.font)).join",
+          "lineNumber": 332
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Array.from(item.op.text).map",
+          "lineNumber": 332
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Array.from",
+          "lineNumber": 332
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "mapCharToLatex",
+          "lineNumber": 332
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "layoutItems.push",
+          "lineNumber": 339
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.max",
+          "lineNumber": 345
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.round",
+          "lineNumber": 345
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "[...layoutItems].sort",
+          "lineNumber": 354
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.max",
+          "lineNumber": 360
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "last.map",
+          "lineNumber": 360
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.abs",
+          "lineNumber": 361
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "last.push",
+          "lineNumber": 362
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "lines.push",
+          "lineNumber": 366
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "line.sort",
+          "lineNumber": 372
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "Math.max",
+          "lineNumber": 374
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "line.map",
+          "lineNumber": 374
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "parts.push",
+          "lineNumber": 391
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "parts.join(\" \").trim",
+          "lineNumber": 394
+        },
+        {
+          "caller": "wmfToLatex",
+          "callee": "parts.join",
+          "lineNumber": 394
+        },
+        {
+          "caller": "wmfBytesToLatex",
+          "callee": "parseWmf",
+          "lineNumber": 405
+        },
+        {
+          "caller": "wmfBytesToLatex",
+          "callee": "wmfToLatex",
+          "lineNumber": 406
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 13,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 549,
+      "nonEmptyLines": 508,
+      "functions": [
+        {
+          "name": "i16",
+          "startLine": 139,
+          "endLine": 141,
+          "params": [
+            "view",
+            "offset"
+          ]
+        },
+        {
+          "name": "u16",
+          "startLine": 144,
+          "endLine": 146,
+          "params": [
+            "view",
+            "offset"
+          ]
+        },
+        {
+          "name": "u32",
+          "startLine": 149,
+          "endLine": 151,
+          "params": [
+            "view",
+            "offset"
+          ]
+        },
+        {
+          "name": "decodeFaceName",
+          "startLine": 154,
+          "endLine": 167,
+          "params": [
+            "bytes"
+          ]
+        },
+        {
+          "name": "createInitialState",
+          "startLine": 188,
+          "endLine": 207,
+          "params": []
+        },
+        {
+          "name": "decodeWmfText",
+          "startLine": 213,
+          "endLine": 238,
+          "params": [
+            "bytes",
+            "font"
+          ]
+        },
+        {
+          "name": "parseWmf",
+          "startLine": 244,
+          "endLine": 549,
+          "params": [
+            "bytes"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TA_UPDATECP",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "TA_RIGHT",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "TA_CENTER",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "TA_BOTTOM",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "TA_BASELINE",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "TA_MASK_H",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "TA_MASK_V",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "BKMODE_TRANSPARENT",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "BKMODE_OPAQUE",
+          "line": 63,
+          "isDefault": false
+        },
+        {
+          "name": "decodeWmfText",
+          "line": 213,
+          "isDefault": false
+        },
+        {
+          "name": "parseWmf",
+          "line": 244,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "i16",
+          "callee": "view.getInt16",
+          "lineNumber": 140
+        },
+        {
+          "caller": "u16",
+          "callee": "view.getUint16",
+          "lineNumber": 145
+        },
+        {
+          "caller": "u32",
+          "callee": "view.getUint32",
+          "lineNumber": 150
+        },
+        {
+          "caller": "decodeFaceName",
+          "callee": "String.fromCharCode",
+          "lineNumber": 164
+        },
+        {
+          "caller": "decodeWmfText",
+          "callee": "String.fromCharCode",
+          "lineNumber": 218
+        },
+        {
+          "caller": "decodeWmfText",
+          "callee": "new TextDecoder(label, { fatal: false }).decode",
+          "lineNumber": 232
+        },
+        {
+          "caller": "decodeWmfText",
+          "callee": "String.fromCharCode",
+          "lineNumber": 235
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u32",
+          "lineNumber": 251
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 254
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 255
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 256
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 257
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 264
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "createInitialState",
+          "lineNumber": 268
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "new Array<WmfObject | null>(OBJECT_TABLE_SIZE).fill",
+          "lineNumber": 270
+        },
+        {
+          "caller": "estimateCharWidth",
+          "callee": "Math.abs",
+          "lineNumber": 296
+        },
+        {
+          "caller": "estimateCharWidth",
+          "callee": "Math.max",
+          "lineNumber": 298
+        },
+        {
+          "caller": "estimateCharWidth",
+          "callee": "Math.round",
+          "lineNumber": 298
+        },
+        {
+          "caller": "estimateTextWidth",
+          "callee": "estimateCharWidth",
+          "lineNumber": 302
+        },
+        {
+          "caller": "emitText",
+          "callee": "Math.abs",
+          "lineNumber": 313
+        },
+        {
+          "caller": "emitText",
+          "callee": "Math.round",
+          "lineNumber": 315
+        },
+        {
+          "caller": "emitText",
+          "callee": "Math.round",
+          "lineNumber": 324
+        },
+        {
+          "caller": "emitText",
+          "callee": "charWidths.reduce",
+          "lineNumber": 324
+        },
+        {
+          "caller": "emitText",
+          "callee": "charWidths.reduce",
+          "lineNumber": 326
+        },
+        {
+          "caller": "emitText",
+          "callee": "texts.push",
+          "lineNumber": 329
+        },
+        {
+          "caller": "emitText",
+          "callee": "estimateCharWidth",
+          "lineNumber": 330
+        },
+        {
+          "caller": "emitText",
+          "callee": "estimateTextWidth",
+          "lineNumber": 335
+        },
+        {
+          "caller": "emitText",
+          "callee": "Math.round",
+          "lineNumber": 337
+        },
+        {
+          "caller": "emitText",
+          "callee": "texts.push",
+          "lineNumber": 339
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u32",
+          "lineNumber": 353
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 354
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 362
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 363
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 367
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 368
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 372
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 373
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 377
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 378
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 381
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 384
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u32",
+          "lineNumber": 388
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 391
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "dcStack.push",
+          "lineNumber": 394
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 397
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "dcStack.pop",
+          "lineNumber": 399
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "Object.assign",
+          "lineNumber": 400
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 404
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 406
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 407
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 411
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 412
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "currentPenColor",
+          "lineNumber": 413
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "openPolyline.points.push",
+          "lineNumber": 415
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 417
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "polylines.push",
+          "lineNumber": 419
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 426
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 427
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "bytes.subarray",
+          "lineNumber": 433
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "Math.min",
+          "lineNumber": 433
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "decodeFaceName",
+          "lineNumber": 434
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "allocObject",
+          "lineNumber": 435
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 439
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 440
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u32",
+          "lineNumber": 441
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "allocObject",
+          "lineNumber": 442
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 446
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u32",
+          "lineNumber": 447
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "allocObject",
+          "lineNumber": 448
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 452
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 453
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 460
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 466
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 467
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "points.push",
+          "lineNumber": 470
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 470
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 470
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "currentPenColor",
+          "lineNumber": 472
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "polylines.push",
+          "lineNumber": 473
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "polygons.push",
+          "lineNumber": 474
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 478
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 479
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 480
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 481
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 482
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "polygons.push",
+          "lineNumber": 483
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "currentPenColor",
+          "lineNumber": 490
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 495
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 496
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "bytes.subarray",
+          "lineNumber": 497
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 501
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 502
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "emitText",
+          "lineNumber": 503
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "decodeWmfText",
+          "lineNumber": 503
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "flushPolyline",
+          "lineNumber": 507
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 509
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "i16",
+          "lineNumber": 510
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 511
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 512
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "bytes.subarray",
+          "lineNumber": 515
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "charWidths.push",
+          "lineNumber": 521
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "u16",
+          "lineNumber": 521
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "emitText",
+          "lineNumber": 524
+        },
+        {
+          "caller": "parseWmf",
+          "callee": "decodeWmfText",
+          "lineNumber": 524
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 11,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 177,
+      "nonEmptyLines": 160,
+      "functions": [
+        {
+          "name": "isSymbolFont",
+          "startLine": 64,
+          "endLine": 68,
+          "params": [
+            "font"
+          ]
+        },
+        {
+          "name": "isMtExtraFont",
+          "startLine": 71,
+          "endLine": 74,
+          "params": [
+            "font"
+          ]
+        },
+        {
+          "name": "mapWmfChar",
+          "startLine": 77,
+          "endLine": 91,
+          "params": [
+            "char",
+            "font"
+          ]
+        },
+        {
+          "name": "mapFontFamily",
+          "startLine": 94,
+          "endLine": 105,
+          "params": [
+            "faceName"
+          ]
+        },
+        {
+          "name": "colorToCss",
+          "startLine": 108,
+          "endLine": 110,
+          "params": [
+            "color"
+          ]
+        },
+        {
+          "name": "escapeXml",
+          "startLine": 113,
+          "endLine": 119,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "fontStyleDecl",
+          "startLine": 122,
+          "endLine": 131,
+          "params": [
+            "font"
+          ]
+        },
+        {
+          "name": "renderWmfSvg",
+          "startLine": 134,
+          "endLine": 172,
+          "params": [
+            "parsed"
+          ]
+        },
+        {
+          "name": "wmfBytesToSvg",
+          "startLine": 175,
+          "endLine": 177,
+          "params": [
+            "bytes"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "mapWmfChar",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "mapFontFamily",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "renderWmfSvg",
+          "line": 134,
+          "isDefault": false
+        },
+        {
+          "name": "wmfBytesToSvg",
+          "line": 175,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim().toLowerCase().startsWith",
+          "lineNumber": 67
+        },
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim().toLowerCase",
+          "lineNumber": 67
+        },
+        {
+          "caller": "isSymbolFont",
+          "callee": "font.faceName.trim",
+          "lineNumber": 67
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim().toLowerCase().startsWith",
+          "lineNumber": 73
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim().toLowerCase",
+          "lineNumber": 73
+        },
+        {
+          "caller": "isMtExtraFont",
+          "callee": "font.faceName.trim",
+          "lineNumber": 73
+        },
+        {
+          "caller": "mapWmfChar",
+          "callee": "isSymbolFont",
+          "lineNumber": 78
+        },
+        {
+          "caller": "mapWmfChar",
+          "callee": "char.charCodeAt",
+          "lineNumber": 79
+        },
+        {
+          "caller": "mapWmfChar",
+          "callee": "isMtExtraFont",
+          "lineNumber": 84
+        },
+        {
+          "caller": "mapWmfChar",
+          "callee": "char.charCodeAt",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "faceName.trim().toLowerCase",
+          "lineNumber": 95
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "faceName.trim",
+          "lineNumber": 95
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 96
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 97
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 97
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 98
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 99
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 100
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.startsWith",
+          "lineNumber": 101
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 101
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 101
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 102
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 102
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 103
+        },
+        {
+          "caller": "mapFontFamily",
+          "callee": "normalized.includes",
+          "lineNumber": 103
+        },
+        {
+          "caller": "colorToCss",
+          "callee": "color.toString(16).padStart",
+          "lineNumber": 109
+        },
+        {
+          "caller": "colorToCss",
+          "callee": "color.toString",
+          "lineNumber": 109
+        },
+        {
+          "caller": "escapeXml",
+          "callee": "text\n        .replace(/&/g, \"&amp;\")\n        .replace(/</g, \"&lt;\")\n        .replace(/>/g, \"&gt;\")\n        .replace",
+          "lineNumber": 114
+        },
+        {
+          "caller": "escapeXml",
+          "callee": "text\n        .replace(/&/g, \"&amp;\")\n        .replace(/</g, \"&lt;\")\n        .replace",
+          "lineNumber": 114
+        },
+        {
+          "caller": "escapeXml",
+          "callee": "text\n        .replace(/&/g, \"&amp;\")\n        .replace",
+          "lineNumber": 114
+        },
+        {
+          "caller": "escapeXml",
+          "callee": "text\n        .replace",
+          "lineNumber": 114
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "Math.abs",
+          "lineNumber": 124
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "styles.push",
+          "lineNumber": 126
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "styles.push",
+          "lineNumber": 127
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "escapeXml",
+          "lineNumber": 128
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "mapFontFamily",
+          "lineNumber": 128
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "styles.push",
+          "lineNumber": 129
+        },
+        {
+          "caller": "fontStyleDecl",
+          "callee": "styles.join",
+          "lineNumber": 130
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.max",
+          "lineNumber": 136
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.abs",
+          "lineNumber": 136
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.max",
+          "lineNumber": 137
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.abs",
+          "lineNumber": 137
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 142
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 145
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "polygon.points.map((p) => `${p.x},${p.y}`).join",
+          "lineNumber": 148
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "polygon.points.map",
+          "lineNumber": 148
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 149
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "colorToCss",
+          "lineNumber": 149
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "polyline.points.map((p) => `${p.x},${p.y}`).join",
+          "lineNumber": 153
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "polyline.points.map",
+          "lineNumber": 153
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 154
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "colorToCss",
+          "lineNumber": 154
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Array.from(text.text).map((c) => mapWmfChar(c, text.font)).join",
+          "lineNumber": 158
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Array.from(text.text).map",
+          "lineNumber": 158
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Array.from",
+          "lineNumber": 158
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "mapWmfChar",
+          "lineNumber": 158
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.abs",
+          "lineNumber": 161
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "Math.round",
+          "lineNumber": 162
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 165
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "colorToCss",
+          "lineNumber": 166
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "fontStyleDecl",
+          "lineNumber": 166
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "escapeXml",
+          "lineNumber": 166
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.push",
+          "lineNumber": 170
+        },
+        {
+          "caller": "renderWmfSvg",
+          "callee": "parts.join",
+          "lineNumber": 171
+        },
+        {
+          "caller": "wmfBytesToSvg",
+          "callee": "renderWmfSvg",
+          "lineNumber": 176
+        },
+        {
+          "caller": "wmfBytesToSvg",
+          "callee": "parseWmf",
+          "lineNumber": 176
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 4,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    }
+  ]
+}

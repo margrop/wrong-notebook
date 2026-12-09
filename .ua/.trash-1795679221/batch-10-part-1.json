@@ -1,0 +1,904 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/geogebra-demo.tsx",
+      "type": "file",
+      "name": "geogebra-demo.tsx",
+      "filePath": "src/components/geogebra-demo.tsx",
+      "summary": "客户端动态加载 GeoGebra 小程序并执行 AI 生成的绘图命令，渲染可交互的几何演示图，支持重新生成、删除与全屏切换。",
+      "tags": [
+        "component",
+        "geogebra",
+        "图形渲染",
+        "动态加载"
+      ],
+      "complexity": "complex",
+      "languageNotes": "通过 innerHTML 注入 GeoGebra DOM 并让 React 的 diff 永不进入该节点，避免受控冲突；deployggb.js 用模块级 Promise 做单例加载。"
+    },
+    {
+      "id": "function:src/components/geogebra-demo.tsx:loadGeoGebraScript",
+      "type": "function",
+      "name": "loadGeoGebraScript",
+      "filePath": "src/components/geogebra-demo.tsx",
+      "lineRange": [
+        47,
+        65
+      ],
+      "summary": "以模块级 Promise 单例方式动态注入 deployggb.js 脚本，失败时重置以便重试。",
+      "tags": [
+        "utility",
+        "动态加载",
+        "单例"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/geogebra-demo.tsx:GeogebraDemo",
+      "type": "function",
+      "name": "GeogebraDemo",
+      "filePath": "src/components/geogebra-demo.tsx",
+      "lineRange": [
+        86,
+        300
+      ],
+      "summary": "GeoGebra 演示组件：初始化 applet、执行绘图命令、处理尺寸变化，并提供重新生成/删除/全屏工具栏。",
+      "tags": [
+        "component",
+        "geogebra",
+        "图形渲染",
+        "event-handler"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/icons/github-icon.tsx",
+      "type": "file",
+      "name": "github-icon.tsx",
+      "filePath": "src/components/icons/github-icon.tsx",
+      "summary": "GitHub 品牌 SVG 图标组件，供关于设置等入口引用。",
+      "tags": [
+        "icon",
+        "svg",
+        "component"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/icons/github-icon.tsx:GithubIcon",
+      "type": "function",
+      "name": "GithubIcon",
+      "filePath": "src/components/icons/github-icon.tsx",
+      "lineRange": [
+        4,
+        23
+      ],
+      "summary": "渲染 GitHub 标志路径的 SVG 图标组件。",
+      "tags": [
+        "icon",
+        "svg",
+        "component"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-file-button.tsx",
+      "type": "file",
+      "name": "import-file-button.tsx",
+      "filePath": "src/components/import-file-button.tsx",
+      "summary": "封装隐藏 input 的文件选择按钮，按允许的导入文件类型过滤并向父组件回调所选文件。",
+      "tags": [
+        "component",
+        "文件上传",
+        "按钮",
+        "导入"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-file-button.tsx:ImportFileButton",
+      "type": "function",
+      "name": "ImportFileButton",
+      "filePath": "src/components/import-file-button.tsx",
+      "lineRange": [
+        26,
+        70
+      ],
+      "summary": "文件导入按钮：渲染隐藏 input，按类型过滤选择文件并回调 onFile，支持外部 ref 复用。",
+      "tags": [
+        "component",
+        "文件上传",
+        "按钮",
+        "导入"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "type": "file",
+      "name": "import-tasks-indicator.tsx",
+      "filePath": "src/components/import-tasks/import-tasks-indicator.tsx",
+      "summary": "应用外壳中的导入任务进度指示器，轮询进行中的批量导入任务并在完成后提示。",
+      "tags": [
+        "component",
+        "后台任务",
+        "进度指示",
+        "轮询"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-tasks/import-tasks-indicator.tsx:ImportTasksIndicator",
+      "type": "function",
+      "name": "ImportTasksIndicator",
+      "filePath": "src/components/import-tasks/import-tasks-indicator.tsx",
+      "lineRange": [
+        19,
+        68
+      ],
+      "summary": "顶栏导入任务指示器：展示进行中任务数量与进度，点击进入任务详情。",
+      "tags": [
+        "component",
+        "后台任务",
+        "进度指示",
+        "轮询"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "type": "file",
+      "name": "review-figure-tools.tsx",
+      "filePath": "src/components/import-tasks/review-figure-tools.tsx",
+      "summary": "导入任务校对页的配图工具栏：调用重新生成配图（可框选原图区域）与去掉配图（仅改草稿）。",
+      "tags": [
+        "component",
+        "配图",
+        "校对",
+        "工具栏"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-tasks/review-figure-tools.tsx:ReviewFigureTools",
+      "type": "function",
+      "name": "ReviewFigureTools",
+      "filePath": "src/components/import-tasks/review-figure-tools.tsx",
+      "lineRange": [
+        24,
+        43
+      ],
+      "summary": "校对页配图工具条：组合 RegenerateFigureButton 与去掉配图按钮，仅操作当前草稿。",
+      "tags": [
+        "component",
+        "配图",
+        "校对",
+        "工具栏"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/notebook-card.tsx",
+      "type": "file",
+      "name": "notebook-card.tsx",
+      "filePath": "src/components/notebook-card.tsx",
+      "summary": "错题本列表页的卡片组件，展示名称、学段学科范围标签与错题数量。",
+      "tags": [
+        "component",
+        "卡片",
+        "错题本",
+        "列表项"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/notebook-card.tsx:NotebookCard",
+      "type": "function",
+      "name": "NotebookCard",
+      "filePath": "src/components/notebook-card.tsx",
+      "lineRange": [
+        34,
+        65
+      ],
+      "summary": "错题本卡片：显示名称、学段学科标签、错题计数并响应点击进入。",
+      "tags": [
+        "component",
+        "卡片",
+        "错题本",
+        "列表项"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/notebook-scope-label.tsx",
+      "type": "file",
+      "name": "notebook-scope-label.tsx",
+      "filePath": "src/components/notebook-scope-label.tsx",
+      "summary": "渲染错题本的学段/学科范围标签，并提供 useNotebookScopeLabels 供其他组件复用标签文案映射。",
+      "tags": [
+        "component",
+        "hook",
+        "i18n",
+        "错题本"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/notebook-scope-label.tsx:useNotebookScopeLabels",
+      "type": "function",
+      "name": "useNotebookScopeLabels",
+      "filePath": "src/components/notebook-scope-label.tsx",
+      "lineRange": [
+        7,
+        17
+      ],
+      "summary": "返回学段与学科显示名的映射 hook，按当前语言取文案。",
+      "tags": [
+        "hook",
+        "i18n",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/notebook-scope-label.tsx:NotebookScopeLabel",
+      "type": "function",
+      "name": "NotebookScopeLabel",
+      "filePath": "src/components/notebook-scope-label.tsx",
+      "lineRange": [
+        25,
+        33
+      ],
+      "summary": "以徽章样式渲染单个错题本的学段/学科范围标签。",
+      "tags": [
+        "component",
+        "徽章",
+        "错题本"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/outdated-browser-notice.tsx",
+      "type": "file",
+      "name": "outdated-browser-notice.tsx",
+      "filePath": "src/components/outdated-browser-notice.tsx",
+      "summary": "检测 Chromium 内核版本过旧时在页面顶部显示升级浏览器提示。",
+      "tags": [
+        "component",
+        "浏览器兼容",
+        "提示",
+        "客户端"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/outdated-browser-notice.tsx:OutdatedBrowserNotice",
+      "type": "function",
+      "name": "OutdatedBrowserNotice",
+      "filePath": "src/components/outdated-browser-notice.tsx",
+      "lineRange": [
+        12,
+        28
+      ],
+      "summary": "客户端检测浏览器内核版本，过旧时渲染升级提示横幅。",
+      "tags": [
+        "component",
+        "浏览器兼容",
+        "提示"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/practice/practice-history.tsx",
+      "type": "file",
+      "name": "practice-history.tsx",
+      "filePath": "src/components/practice/practice-history.tsx",
+      "summary": "智能练习已生成变式题的浏览管理：按错题本、知识点、难度与作答状态筛选，分页加载并支持删除。",
+      "tags": [
+        "component",
+        "练习",
+        "列表",
+        "筛选",
+        "分页"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/practice/practice-history.tsx:PracticeHistory",
+      "type": "function",
+      "name": "PracticeHistory",
+      "filePath": "src/components/practice/practice-history.tsx",
+      "lineRange": [
+        24,
+        207
+      ],
+      "summary": "练习历史组件：加载变式题列表，支持多条件筛选、加载更多与删除。",
+      "tags": [
+        "component",
+        "练习",
+        "列表",
+        "筛选",
+        "分页"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/providers.tsx",
+      "type": "file",
+      "name": "providers.tsx",
+      "filePath": "src/components/providers.tsx",
+      "summary": "应用根布局的全局 Provider 聚合：嵌套主题、语言、时区、题号、移动端导航等 Context，并渲染外壳与全局对话框、安装前端错误日志。",
+      "tags": [
+        "entry-point",
+        "provider",
+        "全局配置",
+        "context"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/providers.tsx:Providers",
+      "type": "function",
+      "name": "Providers",
+      "filePath": "src/components/providers.tsx",
+      "lineRange": [
+        19,
+        43
+      ],
+      "summary": "聚合全部全局 Context Provider 与外壳组件，为应用提供统一的客户端根组件。",
+      "tags": [
+        "provider",
+        "入口点",
+        "context"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "file:src/lib/geogebra-commands.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "function:src/components/geogebra-demo.tsx:loadGeoGebraScript",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "function:src/components/geogebra-demo.tsx:GeogebraDemo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/geogebra-demo.tsx",
+      "target": "function:src/components/geogebra-demo.tsx:GeogebraDemo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/icons/github-icon.tsx",
+      "target": "function:src/components/icons/github-icon.tsx:GithubIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/icons/github-icon.tsx",
+      "target": "function:src/components/icons/github-icon.tsx:GithubIcon",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "file:src/lib/import/file-read.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "function:src/components/import-file-button.tsx:ImportFileButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-file-button.tsx",
+      "target": "function:src/components/import-file-button.tsx:ImportFileButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "file:src/lib/hooks/use-import-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "function:src/components/import-tasks/import-tasks-indicator.tsx:ImportTasksIndicator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+      "target": "function:src/components/import-tasks/import-tasks-indicator.tsx:ImportTasksIndicator",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "target": "file:src/components/regenerate-figure-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "target": "function:src/components/import-tasks/review-figure-tools.tsx:ReviewFigureTools",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "target": "function:src/components/import-tasks/review-figure-tools.tsx:ReviewFigureTools",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/notebook-card.tsx",
+      "target": "file:src/components/notebook-scope-label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/notebook-card.tsx",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/notebook-card.tsx",
+      "target": "function:src/components/notebook-card.tsx:NotebookCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/notebook-card.tsx",
+      "target": "function:src/components/notebook-card.tsx:NotebookCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "function:src/components/notebook-scope-label.tsx:useNotebookScopeLabels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "function:src/components/notebook-scope-label.tsx:useNotebookScopeLabels",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "function:src/components/notebook-scope-label.tsx:NotebookScopeLabel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/notebook-scope-label.tsx",
+      "target": "function:src/components/notebook-scope-label.tsx:NotebookScopeLabel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/outdated-browser-notice.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/outdated-browser-notice.tsx",
+      "target": "file:src/lib/browser-support.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/outdated-browser-notice.tsx",
+      "target": "file:src/lib/hooks/use-is-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/outdated-browser-notice.tsx",
+      "target": "function:src/components/outdated-browser-notice.tsx:OutdatedBrowserNotice",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/outdated-browser-notice.tsx",
+      "target": "function:src/components/outdated-browser-notice.tsx:OutdatedBrowserNotice",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "function:src/components/practice/practice-history.tsx:PracticeHistory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/practice/practice-history.tsx",
+      "target": "function:src/components/practice/practice-history.tsx:PracticeHistory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/ai-consent-dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/app-shell.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/background-tasks-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/outdated-browser-notice.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/service-worker-register.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/components/ui/feedback-host.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/contexts/MobileNavContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/contexts/ThemeContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "file:src/lib/seq-no/seq-no-format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "function:src/components/providers.tsx:Providers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/providers.tsx",
+      "target": "function:src/components/providers.tsx:Providers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/geogebra-demo.tsx:GeogebraDemo",
+      "target": "function:src/lib/geogebra-commands.ts:parseCommands",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/geogebra-demo.tsx:GeogebraDemo",
+      "target": "function:src/lib/geogebra-commands.ts:runCommands",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/import-tasks-indicator.tsx:ImportTasksIndicator",
+      "target": "function:src/lib/hooks/use-import-tasks.ts:useImportTaskList",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/providers.tsx:Providers",
+      "target": "function:src/lib/frontend-logger.ts:installGlobalErrorLogging",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/providers.tsx:Providers",
+      "target": "function:src/components/service-worker-register.tsx:ServiceWorkerRegister",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/review-figure-tools.tsx:ReviewFigureTools",
+      "target": "function:src/components/regenerate-figure-button.tsx:RegenerateFigureButton",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/notebook-card.tsx:NotebookCard",
+      "target": "function:src/components/notebook-scope-label.tsx:NotebookScopeLabel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/outdated-browser-notice.tsx:OutdatedBrowserNotice",
+      "target": "function:src/lib/browser-support.ts:detectOutdatedEngine",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

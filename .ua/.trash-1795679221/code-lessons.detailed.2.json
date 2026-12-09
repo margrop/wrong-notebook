@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26T07:33:56Z",
+  "files": {
+    "src/lib/api-client.ts": {
+      "overview": "前端统一的 fetch 封装，是导览第 5 步「前端全局状态与请求层」中的请求枢纽。它负责 URL 参数拼接、默认 JSON 头、AbortController 超时（默认 60 秒）、非 2xx 抛出 ApiError，并集中处理 429 AI 额度提示与 403 AI 数据授权弹窗，使各个 AI 按钮无需重复处理。对耗时请求（recoverable）会生成 32 位十六进制请求编号写入 X-Request-Id 头，网络中断时按编号轮询 /api/requests/:id 取回服务端暂存的响应（对应路由需用 withRecoverableResponse 包装）。最终导出 get/post/postRaw/put/patch/delete 六个方法的 apiClient 对象供全站页面使用。",
+      "sections": [
+        {
+          "title": "请求选项与 ApiError 类型",
+          "lineRange": [1, 24],
+          "explanation": "RequestOptions 在标准 RequestInit 之上扩展了四个字段：params（查询参数）、timeout（超时毫秒数，默认 60000）、recoverable 与 requestId。注释解释了可恢复请求的设计动机：AI 生成等耗时请求可能被浏览器中断（如 iPhone Safari 等待较久），附带请求编号后即可改为轮询取回服务端响应；requestId 还允许调用方指定编号，刷新页面后用同一编号继续取回中断前的响应。ApiError 携带 status、statusText 和服务端返回的 data，让调用方能区分错误类型。"
+        },
+        {
+          "title": "AI 额度统一提示",
+          "lineRange": [26, 40],
+          "explanation": "notifyAiDailyLimit 检查错误响应体的 code 是否属于 AI 额度类错误码（isAiLimitCode），命中时按 AI_LIMIT_MESSAGES 取中英文文案并 toast.warning。语言直接读 localStorage 的 app-language（与 LanguageContext 的持久化键一致），因为这里处于 React 组件树之外，拿不到 context。这个函数让「每日次数上限 / 额度不足」的提示在请求层统一完成，各个 AI 按钮无需单独处理 429。"
+        },
+        {
+          "title": "恢复常量与请求编号工具",
+          "lineRange": [42, 59],
+          "explanation": "RECOVERY_POLL_MS（3 秒）是断线后的轮询间隔，RECOVERY_GRACE_MS（6 秒）是宽限期——超过它仍查不到请求就视为请求根本没到达服务端。createRequestId 用 crypto.getRandomValues 生成 32 位十六进制随机编号，特意不用 randomUUID，因为局域网 HTTP 访问不是安全上下文（secure context），randomUUID 会不可用。isNetworkError 用 `instanceof TypeError` 判断网络中断：fetch 只有在完全没收到响应时才抛 TypeError，服务端返回的错误和超时都不算。"
+        },
+        {
+          "title": "断线恢复轮询 recoverResponse",
+          "lineRange": [61, 86],
+          "explanation": "按请求编号轮询 /api/requests/:id 直到请求结束或超过截止时间。轮询中的 404 在宽限期内继续重试（请求可能还在路上），超过宽限期则抛出原始网络错误；其他错误（网络仍不稳定）也稍后重试。查到 state 为 done 时：2xx 返回暂存的响应体，429 触发额度提示，403 且属于 AI 数据授权问题时弹出授权窗口，其余状态抛 ApiError——与正常请求路径的行为完全对齐。超过截止时间抛 408 AI_TIMEOUT_ERROR。这个函数被断线恢复与页面刷新后取回响应两条路径共用。",
+          "tourOrder": 5
+        },
+        {
+          "title": "核心 request 函数",
+          "lineRange": [88, 158],
+          "explanation": "所有请求的必经之路：拼接查询参数、合并默认头与 X-Request-Id（仅 recoverable 时生成或采用调用方编号），用 AbortController + setTimeout 实现超时。非 ok 响应先读 text 再尝试 JSON.parse——响应体只能读取一次，代理返回 HTML 时保留文本并仍抛出带状态码的 ApiError；429 与 403（AI 授权）在这里集中处理后抛错。204 空响应与 JSON 解析失败都返回空对象兜底。catch 分支里：AbortError 转为 408 超时错误；只有带 requestId 的请求且确属网络中断（TypeError）时才进入 recoverResponse 轮询，其余错误原样抛出。",
+          "tourOrder": 5
+        },
+        {
+          "title": "apiClient 方法导出",
+          "lineRange": [160, 168],
+          "explanation": "对 request 的六个薄封装：get/post/put/patch/delete 自动做 JSON 序列化并固定 method；postRaw 例外，原样发送 BodyInit（文件或已编码字节），供 gzip 压缩的备份上传等场景使用——这类请求不能被 JSON.stringify 破坏。泛型 TResponse/TBody 让调用方获得完整的请求与响应类型推导，通常配合 src/types/api.ts 中的类型使用。"
+        }
+      ]
+    },
+    "src/lib/frontend-logger.ts": {
+      "overview": "浏览器端日志上报器，与服务端 logger.ts（导览第 4 步）对应，是第 5 步前端基础层的成员。它把前端日志缓冲后批量 POST 到 /api/logs/frontend（默认 1 秒或攒满 20 条刷新一次），减少网络请求；对外提供 info/warn/error 三级 API（同时打印到 console），并通过 installGlobalErrorLogging 监听全局未捕获异常与未处理的 Promise 拒绝，进入管理员调试日志，遥测开启时另做匿名错误回报。项目约定前端不要直接 console.log，就是用这个模块替代。",
+      "sections": [
+        {
+          "title": "类型、常量与 Error 序列化",
+          "lineRange": [1, 43],
+          "explanation": "文件头注释即使用说明：frontendLogger.info('[PageName]', 'Step 1', {...})。LogEntry 除级别、前缀、消息、上下文外，还自动附带时间戳、当前 URL 和 userAgent，方便后端定位问题页面与浏览器。两个常量定义批量策略：FLUSH_DELAY_MS 1 秒延迟刷新、MAX_BUFFER_SIZE 20 条上限。serializeContext 处理一个经典陷阱——Error 对象经 JSON 序列化后是空对象 {}，所以发送前把 Error 转成 { name, message }。"
+        },
+        {
+          "title": "缓冲与批量发送",
+          "lineRange": [45, 116],
+          "explanation": "FrontendLogger 类的核心是 buffer + 定时器：addToBuffer 推入日志后，缓冲区满 20 条立即 flush，否则安排 1 秒后延迟刷新（scheduleFlush 保证同时只有一个定时器）。flush 先取出全部日志并清空缓冲区，再异步 sendBatch，不阻塞主线程；sendBatch 用裸 fetch（而非 apiClient，避免日志上报再触发日志的递归）POST 到 /api/logs/frontend，失败只 console.warn 静默处理——日志系统自身绝不能干扰用户体验。",
+          "tourOrder": 5
+        },
+        {
+          "title": "三级日志方法与单例",
+          "lineRange": [118, 150],
+          "explanation": "info/warn/error 三个方法结构一致：先打印到对应 console（保留本地调试体验），再通过 options.sendToBackend !== false 决定是否入队上报——默认全部上报，调用方可显式关闭。forceFlush 供页面卸载等场景立即刷出缓冲区。文件末尾导出单例 frontendLogger，全站共用同一个缓冲区与定时器。"
+        },
+        {
+          "title": "全局错误监听",
+          "lineRange": [152, 189],
+          "explanation": "installGlobalErrorLogging 用模块级布尔量保证幂等安装（重复调用返回空卸载函数），监听 window 的 error 与 unhandledrejection 两个事件。未捕获异常带来源文件、行列号和堆栈写入后端日志；有 Error 对象时另经 trackError 做匿名遥测回报（遥测关闭时服务端直接丢弃），跨域脚本错误因拿不到详情不上报。Promise 拒绝把 reason 归一为字符串后同样双路上报。函数返回卸载闭包，恢复 globalHandlersInstalled 状态，便于测试与热更新。"
+        }
+      ]
+    },
+    "src/lib/translations.ts": {
+      "overview": "界面文案的单一入口（导览第 5 步）：汇总 src/lib/i18n/en.ts 与 zh.ts 两套完整文案，再深合并 i18n/overrides 中的 fork 覆盖项，导出 translations 常量，组件中用 t.section.key 取文案、缺省回退英文。Translations 类型以英文版结构为准（typeof en），配合 translations.test.ts 强制中英文 key 一致。fork 项目只需在 overrides 中覆盖个别文案，不必改动 i18n 源文件。",
+      "sections": [
+        {
+          "title": "导入与类型定义",
+          "lineRange": [1, 14],
+          "explanation": "导入英文文案 en、中文文案 zh 与 fork 覆盖项 TRANSLATION_OVERRIDES 三个数据源。Language 限定为 'zh' | 'en'；关键设计是 `export type Translations = typeof en`——不手写文案接口，而是直接以英文对象的类型作为结构契约，英文文案增删 key 时类型自动跟随，中文缺 key 会在编译期报错。isPlainObject 排除 null 与数组，只认普通对象，是深合并的基础判断。"
+        },
+        {
+          "title": "深合并实现",
+          "lineRange": [16, 30],
+          "explanation": "deepMerge 的合并策略刻意保守：只有两边都是普通对象才递归合并，数组与函数整体替换（避免数组按下标混合产生怪异结果），且通过浅拷贝再逐 key 递归的方式保证不修改任何入参——en/zh 源对象在合并后依然纯净。applyOverrides 是一层空值保护：override 为 undefined（fork 未提供覆盖）时直接返回 base，跳过合并开销。"
+        },
+        {
+          "title": "translations 常量导出",
+          "lineRange": [32, 35],
+          "explanation": "对 en 和 zh 分别应用 TRANSLATION_OVERRIDES 中对应语言的覆盖项后导出 translations 常量。这就是全项目组件取文案的唯一入口（经 LanguageContext 按当前语言选择 translations.zh 或 translations.en），也是 AGENTS.md 中「界面文本放 translations、组件用 t.section.key」约定的落点。",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/types/api.ts": {
+      "overview": "前后端共用的请求/响应类型总集（导览第 5 步），与第 3 步的 Prisma 数据模型一一对应：错题 ErrorItem 及其列表/打印精简变体、错题本 Notebook、用户资料、全局应用配置 AppConfig、统计分析、管理员后台、举一反三记录与掌握度、错题试卷等类型都定义在这里。它是纯类型模块（除首行外全部 import type），没有运行时代码，前端 apiClient 泛型与后端路由响应共同引用，保证接口两端类型一致。",
+      "sections": [
+        {
+          "title": "导入与通用分页类型",
+          "lineRange": [1, 17],
+          "explanation": "首行引入 AI 解析结果 ParsedQuestion，其余用 import type 引入题目编号方式、AI 提供商 id、vendor 渠道配置、掌握状态、题型、TTS 配置等散落各模块的领域类型——这个文件是把这些类型「接线」到 API 边界的地方。PaginatedResponse<T> 定义统一的 items/total/page/pageSize/totalPages 分页结构，所有列表接口共用。"
+        },
+        {
+          "title": "错题本、标签与模型类型",
+          "lineRange": [19, 63],
+          "explanation": "DueReviewItem 扩展 ErrorItem，附带间隔复习的轮次（等于末尾连续做对次数）与下次复习时间，供「今日待复习」列表使用。Tag 对应知识点标签，_count.errorItems 是 Prisma 的关系计数字段。AIModel/ModelsResponse 用于设置页拉取渠道的模型列表。Notebook 对应 Subject 表，注释标明学段（primary/junior_high/senior_high）、学科 key 与标签体系（tagSet）三个关键字段的取值。"
+        },
+        {
+          "title": "错题核心类型 ErrorItem",
+          "lineRange": [65, 140],
+          "explanation": "ErrorItem 是全站最核心的类型，逐字段对应第 3 步的同名表：原图与 OCR 文本、题干/答案/解析/错因、mistakeStatus 三态、掌握度五件套（level/status/probability/reason/source/evaluatedAt）、难度星级、年级学期与卷别、配图（SVG 重绘 / 裁剪原图 / 显示来源与比例对齐）、打印留白与题型。ErrorItemSummary 用 Pick 精确挑出列表卡片字段（不含原图、解答等大字段），PrintableErrorItem 再补上打印所需内容——三个类型分层控制接口传输量。CreateErrorItemRequest 扩展 ParsedQuestion 定义创建请求，QuestionSimilarityResponse 是判重接口的响应（相似度、阈值与撞题列表）。",
+          "tourOrder": 5
+        },
+        {
+          "title": "用户资料与应用配置",
+          "lineRange": [142, 240],
+          "explanation": "UserProfile 含学段入学年份、导入前确认、年级识别模式（固定/AI）、判重阈值、掌握阈值、主题与手机端第 4 个导航入口等个性化偏好；UpdateUserProfileRequest 只开放允许用户自改的字段。AppConfig 是全局配置（config/app-config.json）的类型映像：通过 VendorConfigs 把 vendor-presets 的所有国产渠道按 key 展开为可选配置，另有 OpenAI 多实例、Gemini/Azure/Anthropic/MiniMax Code 各自的结构、routing 渠道分工（识别 vision / 文本 text / 备用 fallback）、aiDailyLimit 与 aiConcurrencyLimit、题目编号显示方式、自定义提示词、超时与 TTS 配置。"
+        },
+        {
+          "title": "统计分析类型",
+          "lineRange": [243, 321],
+          "explanation": "StatsRange 定义 7d/30d/6m/all 四档统计区间。AnalyticsData 覆盖错题总览（总数、新增、复习中、已掌握、掌握率）与四个分布（学科、错因 mistakeStatus、错误类型前 7 加 __other__ 合并、难度星级始终返回 1~5 星）及活动曲线；PracticeStatsData 是练习维度的对应结构；ActivityStatsData 提供热力图天数与当前/最长连续打卡；WeakTagItem/WeakTagsData 定义薄弱知识点排行（未掌握数、近期错误率等指标）；TagStats 注明同名标签按体系与学科聚合的 tagIds。"
+        },
+        {
+          "title": "管理员后台类型",
+          "lineRange": [323, 404],
+          "explanation": "AdminUser 扩展 UserProfile，附带错题数/练习数计数和今日 AI 用量（调用次数与输入输出 token，含后台掌握概率评估）——这是管理员监控 AI 成本的数据来源。AdminDashboardData 是后台仪表盘总览（用户、错题、练习、错题本总数加趋势与分布）；AdminUserDetail 是单用户详情页（含最近错题列表与掌握分布）；RegisterRequest 定义注册入参。"
+        },
+        {
+          "title": "举一反三与掌握度类型",
+          "lineRange": [406, 485],
+          "explanation": "PracticeResult 是 correct/wrong/not_attempted 三态。PracticeHistoryRecord 记录每次练习（结果、难度、来源、题目内容快照、所属试卷信息），PracticeHistoryResponse 在其上返回完整的掌握度状态模型：状态、概率、原因、评估来源（ai/rule）、评估时间与用户当前的已掌握阈值——对应第 10 步掌握度跟踪的接口形状。PracticeQuestionSummary/ListResponse/Detail/Attempt 定义独立生成题实体（智能练习历史题）的分页列表与详情类型。"
+        },
+        {
+          "title": "错题试卷类型",
+          "lineRange": [487, 560],
+          "explanation": "四个字符串联合类型定义试卷的取值域：ExamScope（未掌握/已掌握/全部）、ExamPickRule（最少练习/随机）、ExamStatus（generating/ready/partial/failed）与 ExamMode（AI 生成变式/原题直出）。ExamQuestionDetail 体现第 11 步的快照设计：题干、答案、解析、配图、分值、题型都在创建时从来源错题复制，并保留 sourceShortId 与 sourceSeqNo——原题删除后试卷仍可溯源；errorItemQuestionType 与快照 questionType 并存用于分组回退。attempts 按时间正序记录历次录入结果，ExamPaperDetail 另含 groupByType（是否按题型分大题打印）。"
+        }
+      ]
+    },
+    "src/lib/ai/account.ts": {
+      "overview": "AI 账户扩展接口（导览第 6 步），回答四个问题：某个用户能否调用 AI、用哪套 AI 配置、用量记到哪里、用户删除后如何清理。默认实现 account-default.ts 即项目自带行为——全站共用一套 AI 配置、按每日次数限额、用量写入本地数据库；部署方可在构建时用环境变量 AI_ACCOUNT_EXTENSION 整体替换成自己的实现（见 doc/FORK_EXTENSION_POINTS.md）。AGENTS.md 据此约定：额度判断与用量记录必须走这个接口，路由中不允许直接写额度逻辑。",
+      "sections": [
+        {
+          "title": "模块文档与类型导入",
+          "lineRange": [1, 10],
+          "explanation": "文件头注释是这个扩展点的说明书：接口职责、默认实现的位置与替换方式。仅以 import type 引入 AiLimitCode（额度错误码）、CompletionEvent（补全事件）与 AiCallScope（调用范围），本身零运行时依赖——纯接口文件才能被任意实现替换而不牵连其他模块。"
+        },
+        {
+          "title": "范围、拒绝原因与配置覆盖",
+          "lineRange": [12, 34],
+          "explanation": "AiAuthorizeScope 在 AiCallScope（userId + kind）之上加角色，供按角色区分的限额策略使用。AiAccessDenial 的 code 只有两种：AI_DAILY_LIMIT_EXCEEDED（每日次数上限）与 AI_QUOTA_INSUFFICIENT（如按量计费余额用完），接口返回 429 后由前端 api-client 的 notifyAiDailyLimit 统一提示，details 随错误响应透传。AiProviderOverride 是为单个用户指定的 AI 配置，注释明确只支持 OpenAI 兼容接口（provider 是记入用量的渠道名，加 baseUrl/apiKey/model），因此 getAIService 里直接复用 OpenAIProvider 构造。"
+        },
+        {
+          "title": "AiAccountProvider 接口",
+          "lineRange": [36, 48],
+          "explanation": "四个方法构成完整生命周期：authorize 在调用前判断放行（返回 null）或拒绝，注释强调 AI 数据授权检查在此之前已完成、扩展不能跳过，且 authorize 自身抛错时按放行处理只记日志（可用性优先）；resolveConfig 返回用户级配置或 null（用全站配置）；record 在每次补全结束（无论成败）后被调用，出错只记日志不影响业务；onUserDeleted 在自助注销、管理员删除或系统初始化后清理用量数据。三处「出错不影响主流程」的约定值得注意——账户扩展永远不能拖垮 AI 调用本身。",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "src/lib/ai/base-provider.ts": {
+      "overview": "AI 提供商抽象基类（导览第 6 步的核心），教科书式的模板方法模式：BaseAIProvider 实现 AIService 的全部业务方法——图片识别、举一反三、重新解答、GeoGebra 分析、掌握度评估、年级识别、判题、标签建议、配图重绘、LaTeX 修复、SVG 动画与旁白、AI 分题、文字修正——每个方法都遵循「生成提示词 → run 调用 complete → 解析回复 → handleError 归类异常」的固定骨架。子类只需实现 providerName、configuredModel 和 complete（如何把请求发给模型）三项。基类还统一施加单次调用总时限（普通部署 10 分钟、Vercel 280 秒）并向补全观察者上报每次调用的用量与结果。",
+      "sections": [
+        {
+          "title": "导入与 logger",
+          "lineRange": [1, 33],
+          "explanation": "首行 import \"server-only\" 防止被客户端组件误引（项目规范）。导入清单展示了基类的编排者角色：prompt-requests 的 16 个提示词生成器、response-parser 与 schema 的解析函数、配图处理（figure-svg/figure-validate/figure-box/figure-image）、错误归类 parseErrorCode、并发用量观察者类型等——业务流程全在这里组合，具体传输完全下放给子类。"
+        },
+        {
+          "title": "时限策略与补全请求类型",
+          "lineRange": [35, 101],
+          "explanation": "AI_CALL_DEADLINE_MS（10 分钟）的注释解释了一个真实痛点：SDK 单次请求超时后还会内部重试 2 次，推理模型看大图最坏要 30 分钟以上才失败，后台任务会一直卡在「识别中」，所以必须加总时限；Vercel 上函数最长运行 300 秒（vercel.json 的 maxDuration），故收紧为 280 秒以便在函数被强制结束前返回明确的超时错误。CompletionTask 枚举 14 种任务，是提示词、并发统计与用量记录的分类键；CompletionRequest 定义 system/user 提示词、单图/多图（多页 PDF 分题互斥使用）、AbortSignal 与 deadlineAt。flowDeadline 让 Vercel 上的多次调用（识别 + 配图重绘）共用一次函数时长。"
+        },
+        {
+          "title": "模板方法骨架 run 与时限控制",
+          "lineRange": [103, 188],
+          "explanation": "三个 abstract 成员就是子类要实现的全部：providerName（日志）、complete（传输）、configuredModel（用量兜底记录）。run 是业务方法唯一的调用通道：计时执行 completeBeforeDeadline，成功/失败都通知补全观察者（观察者抛错只记日志，绝不影响调用结果）——第 6 步的用量记录正是挂在这里。completeBeforeDeadline 取「剩余时限」与「流程截止时刻」的较小值，用 AbortController 到期中止请求（连 SDK 内部重试一起终止），中止后统一抛 AI_TIMEOUT_ERROR。handleError 把任意异常经 parseErrorCode 归类为标准 AI_* 错误码后重抛，已是 AI_RESPONSE_ERROR 的原样透传。",
+          "tourOrder": 6
+        },
+        {
+          "title": "识别、出题与重新解答",
+          "lineRange": [190, 285],
+          "explanation": "analyzeImage 是录题主链路的入口：候选标签可由调用方传入，否则 prefetchSubjectTags 按学科年级预取；logger.box 把完整提示词与原始回复打进日志便于调试；解析后经 normalizeAiQuestionTags 归一标签，再交给 redrawAnalyzedFigure 处理配图。generateSimilarQuestion 生成变式题后额外过 normalizeGeneratedQuestion（生成题没有原图可校正，需要更严格的归一）。reanswerQuestion 先用 resolveTeachingRule 按学科/题型/知识点路由教学规则，回复则用 extractTag 逐标签抽取十余个字段并各自调用专门的归一函数（错因状态、学科名、年级、难度星级、题型）。"
+        },
+        {
+          "title": "评估、判题与标签建议",
+          "lineRange": [287, 362],
+          "explanation": "这组方法结构高度一致（生成提示词 → run → 解析），差异在解析器：analyzeForGeogebra 用文件末尾的 extractJsonObject 提取 JSON 并宽松兜底（commands 不是数组就给空数组）；evaluateMastery 是第 10 步掌握度体系的 AI 评估端，即 getAIService 中 kind 为 mastery 的后台调用；recognizeGrade 返回可空的年级字符串；gradeAnswer 由 AI 对照服务端暂存的标准答案判题；suggestKnowledgeTags 把解析结果限制在 allowedTags 白名单内，allowCustom 决定是否放行自定义标签——AI 输出始终被视为不可信数据。"
+        },
+        {
+          "title": "配图重绘流水线",
+          "lineRange": [364, 477],
+          "explanation": "识别只产出配图位置框（figure_box），配图 SVG 由这条流水线单独重绘：redrawAnalyzedFigure 在剩余时间不足 MIN_FIGURE_REDRAW_MS（45 秒）或重绘失败时走 fallback——裁剪原图作 figureImage 保留，不阻塞识别结果；drawFigure 依次准备图片（按框裁剪、统一尺寸）→ 生成 SVG → XML 校验；reviewFigure 在系统设置 figureReview 开启时把原图与 SVG 渲染结果并排交给模型比对修正，任何一步失败都保留原 SVG；ensureValidFigureSvg 先本地修复实体（repairSvgEntities），仍不是合法 XML 时把解析错误交给模型修一次，修不好就丢弃配图——宁缺毋滥，不保存浏览器渲染不出来的 SVG。"
+        },
+        {
+          "title": "修复、动画与分题方法",
+          "lineRange": [479, 558],
+          "explanation": "fixLatex 把含错误公式的字段交给模型修复，parseLatexFix 对照原输入解析；generateSvgAnimation/generateSvgNarration 生成解题步骤动画与分段旁白（sanitizeSvgAnimation、parseNarration 做安全清洗）；splitQuestions 是第 9 步 AI 分题的传输端，支持文字与多页图片两种输入（splitImagePages 拆页后以 images 数组按页码发送），图片不被模型支持的错误专门转成 AI_IMAGE_NOT_SUPPORTED——它是 index.ts 中触发备用渠道回退的错误码之一；fixQuestionText 修正 OCR 文字。每个方法的 catch 都以 handleError 收尾，保证异常最终都是标准错误码。"
+        },
+        {
+          "title": "JSON 提取工具",
+          "lineRange": [560, 573],
+          "explanation": "extractJsonObject 从模型回复中提取 JSON 对象：先剥离 markdown 代码块围栏（```json ... ```），再截取首个 { 到最后一个 } 的子串，容忍模型在 JSON 前后输出的多余文字。目前仅 GeoGebra 分析使用（该任务要求 JSON 而非 XML 标签输出），解析失败会抛异常并由调用方归类为 AI_RESPONSE_ERROR。"
+        }
+      ]
+    },
+    "src/lib/ai/index.ts": {
+      "overview": "取 AI 服务的唯一入口（导览第 6 步）。getAIService({ userId, kind }) 按优先级组装服务：先问 AI 账户扩展（account.ts）该用户是否有单独配置，有则直接构造 OpenAI 兼容服务；否则读取渠道分工配置，按「图片识别 vision / 文本分析 text」路由到不同渠道，主渠道额度用完或凭据失效时自动改用备用渠道重试一次。所有路径都统一叠加三层包装：补全用量观察（记入该用户名下）、同模型并发限制、错误回退。项目约定所有 AI 调用必须经此入口取服务，文件首行 import \"server-only\"。",
+      "sections": [
+        {
+          "title": "导入与类型再导出",
+          "lineRange": [1, 27],
+          "explanation": "聚合五个提供商类（OpenAI、Azure、Anthropic、Gemini、MiniMax Code OAuth）与 vendor 渠道工厂、并发限制 limitModelConcurrency、渠道路由 resolveProviderAssignment/routeRole 及 AI 账户接口。`export * from \"./types\"` 与 AiCallKind、AiRouteRole 的再导出让调用方只需 import 这一个入口就能拿到服务和全部相关类型——barrel 式收口，与 AGENTS.md「取 AI 服务一律用 getAIService」的约定互相配合。"
+        },
+        {
+          "title": "并发键与回退错误码",
+          "lineRange": [29, 45],
+          "explanation": "concurrencyKey 用「渠道|地址|模型」拼出并发分组键——同一渠道、同一地址、同一模型的调用共用一组名额（对应 AppConfig 的 aiConcurrencyLimit，默认 5），换地址或换模型则各自独立。FALLBACK_ERROR_CODES 列出五种值得切换备用渠道的错误：额度用完、凭据失效、无权限、模型不存在、图片不被支持；网络抖动或超时不在其列（重试备用渠道也无济于事）。ObservableAIService 与 ChannelService 两个内部类型把「能挂观察者的服务」和「已创建好的渠道」形式化。"
+        },
+        {
+          "title": "getAIService 统一入口",
+          "lineRange": [47, 70],
+          "explanation": "入口逻辑分三层：① account.resolveConfig 返回用户级覆盖时，构造 OpenAI 兼容服务、挂上用量观察并按并发上限包装后直接返回；② 否则读取渠道分工，当识别与文本渠道相同且都没有备用渠道时，走捷径直接创建默认渠道——注释点明这是为了与旧行为一致，构造失败（如 API Key 缺失）立即可见而不是延迟到第一次调用；③ 只有确实存在分工或备用渠道时才构建路由 Proxy 服务。用量记录的 scope（userId + kind）在这里被闭包捕获，保证每次补全都记到发起用户名下。",
+          "tourOrder": 6
+        },
+        {
+          "title": "渠道路由与 Proxy 分派",
+          "lineRange": [72, 124],
+          "explanation": "createRoutedService 用 Map 缓存渠道实例（首次使用才创建、挂观察并限并发），dispatch 对每次方法调用先用 methodRole 判定 vision/text 角色，选出主渠道执行；抛出可回退错误且配置了 fallback 时记 warn 日志并换备用渠道重试一次。整个服务用 ES Proxy 实现：get 陷阱把 AIService 上的任意方法名转为 dispatch 调用，并特意放行 constructor/then（避免被 await 误判为 thenable）。observe 把每次补全事件交给 account.record，失败只记日志——与 account.ts 中「扩展出错不影响业务」的约定一致。"
+        },
+        {
+          "title": "方法角色判定",
+          "lineRange": [126, 141],
+          "explanation": "methodRole 决定一次调用走识别渠道还是文本渠道：analyzeImage 与 generateFigureSvg 固定 vision；splitQuestions 看输入的 kind 是否为 image（第 9 步的本地文字分题不调 AI，AI 图片分题才走 vision）；reanswerQuestion 检查第 4 个位置参数是否传了图片；其余方法交给 routing.ts 的 routeRole 映射表。isFallbackError 简单地检查错误消息是否包含五个可回退错误码之一——上游抛的 Error 都以错误码为 message，所以字符串包含判断就足够。"
+        },
+        {
+          "title": "提供商实例创建",
+          "lineRange": [143, 183],
+          "explanation": "createOverrideService 用用户级覆盖配置直接 new OpenAIProvider（覆盖只支持 OpenAI 兼容接口）；注释强调并发分组键不含 API Key——不同用户即使用各自的 Key 访问同一模型，也共用同一组并发名额，防止多用户同时打爆一个模型。createProviderService 是渠道 id 到提供商类的工厂：openai（支持多实例，取当前激活实例）、azure（deployment 名作并发键）、anthropic、minimax-code 国内/国际两站、gemini 逐一分支；其余取值经 isVendorProvider 守卫后走 vendor 预设工厂（第 6 步的 vendor-presets.ts + OpenAIProvider 复用），未知 id 兜底为默认的 MiniMax。"
+        }
+      ]
+    },
+    "src/lib/ai/openai-provider.ts": {
+      "overview": "OpenAI 及所有 OpenAI 兼容渠道的提供商实现（导览第 6 步）。按模板方法模式的分工，它只负责 complete 传输：组装 system/user 消息与图片部分、经 withModelOutputLimit 按模型最大输出请求、返回正文与 token 用量和请求 ID；全部业务方法继承自 BaseAIProvider。同时它也是 Azure 与国产 vendor 渠道的基类——createClient、requestModel、outputLimitModel 都是留给子类覆写的接缝。文件还内置了对 LongCat 特殊多模态格式的适配。",
+      "sections": [
+        {
+          "title": "导入与消息内容类型",
+          "lineRange": [1, 30],
+          "explanation": "引入 OpenAI SDK、truncation 的 withModelOutputLimit/AI_OUTPUT_TRUNCATED 与错误归类工具。DEFAULT_OPENAI_MODEL 是未配置模型时的默认值。LongCatContentPart/LongCatMessage 定义美团 LongCat 渠道的专有格式——它不接受 OpenAI 的 image_url，而用 input_image（data 数组 + type: 'url'）；OpenAIUserContent 则是标准的字符串或「text + image_url」内容部分数组。"
+        },
+        {
+          "title": "构造函数与子类覆写点",
+          "lineRange": [32, 85],
+          "explanation": "构造函数强校验 apiKey（缺失直接抛 AI_AUTH_ERROR，配置问题立即暴露），baseURL 缺省为 OpenAI 官方地址，并通过域名是否含 longcat.chat 判定渠道变体。createClient 创建 SDK 客户端时覆写 User-Agent 为浏览器标识（个别兼容网关会拒绝非浏览器 UA），protected 修饰留给 Azure 子类换成 AzureOpenAI 客户端。requestModel（Azure 请求体里要用 deployment 名而非模型名）与 outputLimitModel（查输出上限表要用显示名）是两个只有 Azure 需要覆写的 getter——用最小接缝支撑子类差异。"
+        },
+        {
+          "title": "LongCat 消息适配",
+          "lineRange": [87, 106],
+          "explanation": "adaptMessagesForLongCat 把标准 OpenAI 消息逐条转成 LongCat 格式：纯字符串 content 包装为 text 部分数组，image_url 部分改写为 input_image（原 data URL 放进 data 数组、type 标为 'url'），其余部分原样保留。这是「一个提供商类兼容多家渠道」策略下必要的脏活——渠道协议差异被隔离在这一个私有方法里。"
+        },
+        {
+          "title": "complete 传输实现",
+          "lineRange": [108, 196],
+          "explanation": "基类唯一的抽象传输方法在这里落地。先归并单图/多图为 image_url 部分数组（裸 base64 自动补 data: 前缀），图片与文字的相对位置有讲究：figure（配图重绘）任务图片在前、其余任务（含多页分题）图片按顺序在文字后。带图且渠道为 LongCat 的 analyze/question-split 任务绕过 SDK 直接 fetch /chat/completions（SDK 不认识 input_image 格式）；标准路径走 SDK 并用 withResponse() 拿 HTTP 头读取请求 ID（供排查服务商问题）。两条路径的请求都包在 withModelOutputLimit 里——不写死 max_tokens，按模型最大输出请求、超限自动降级（项目规范）；request.signal 透传基类的中止信号。analyze/similar/reanswer 对空 choices 抛 AI_RESPONSE_ERROR（这三个任务失败必须显式），其余任务空正文按普通空响应抛错。",
+          "tourOrder": 6
+        },
+        {
+          "title": "结果打包与错误归类",
+          "lineRange": [198, 218],
+          "explanation": "toCompletionResult 从 ChatCompletion 提取 prompt/completion token 用量（compactUsage 压缩存储）、实际模型名（服务商未返回时基类回退 configuredModel）与请求 ID，构成观察者记录用量所需的 CompletionResult。handleError 覆写基类版本：AI_OUTPUT_TRUNCATED 与已归类的 AI_* 错误码原样透传，避免二次归类丢失信息（如 AI_AUTH_ERROR 被误判为未知错误）；其余错误经与各渠道共用的 parseErrorCode 归类——网络中断、空正文、标签缺失都能落到正确的错误码上。"
+        }
+      ]
+    },
+    "src/lib/ai/vendor-presets.ts": {
+      "overview": "内置 OpenAI 兼容渠道的预设表（导览第 6 步）。MiniMax、智谱 GLM、DeepSeek、Kimi、千问 Qwen、阶跃星辰 StepFun、火山引擎豆包（标准/Agent Plan/Coding Plan/免费试用四种接入）、硅基流动国内与国际站、本地 Ollama、OpenAI Responses API——每个渠道的默认地址、默认模型、环境变量前缀、控制台与文档链接都集中在这一个常量里，新增渠道只需加一条预设并同步文档与测试（复用 OpenAIProvider，无需新代码）。文件刻意不依赖任何 Node 模块，前端设置界面也能直接引用来渲染渠道列表与文档链接。",
+      "sections": [
+        {
+          "title": "VendorPreset 接口",
+          "lineRange": [1, 17],
+          "explanation": "每条预设的字段就是一份「渠道接入说明书」：name/nameEn 双语显示名、baseUrl 官方兼容地址、model 默认模型（注释要求当前最新且支持图片输入——识别错题必须多模态）、envPrefix 环境变量前缀（按 <PREFIX>_API_KEY/_BASE_URL/_MODEL 约定读取）、consoleUrl 获取 Key 的控制台、docs 按国内站/国际站分列的接入文档与模型价目链接。defaultApiKey 是给本地服务（如 Ollama 要求 Key 非空但不校验内容）准备的占位值。"
+        },
+        {
+          "title": "VENDOR_PRESETS 预设表",
+          "lineRange": [19, 157],
+          "explanation": "用 `as const satisfies Record<string, VendorPreset>` 声明——as const 保留字面量类型让 keyof 推导出精确的渠道 id 联合，satisfies 同时校验每条结构完整，两者兼得。数据本身沉淀了大量商业细节（都以注释记录）：千问默认是百炼 Token Plan 专属地址（sk-sp- 开头的 Key），按量付费要换 dashscope 地址；火山 Coding Plan 必须走 /api/coding/v3，用 /api/v3 不计入套餐会按量扣费；火山免费试用开「安心体验模式」额度用完自动暂停；硅基流动免费模型只有文本输入，图片识别需另配视觉模型或把识别渠道分给别家。",
+          "tourOrder": 6
+        },
+        {
+          "title": "类型推导与工具函数",
+          "lineRange": [159, 192],
+          "explanation": "VendorProviderId 用 keyof typeof VENDOR_PRESETS 推导，增删预设时所有引用处自动收窄或报错，VENDOR_PROVIDER_IDS 导出运行时数组供界面遍历。getVendorName 按界面语言取中/英文显示名；isVendorProvider 是类型守卫，用 hasOwnProperty 而非 in 判断，避免原型链上的属性（如 constructor）被误认为渠道 id；hasDefaultApiKey 与 resolveVendorConfig 供创建渠道时使用——未填写的地址和模型自动回退到预设的官方默认值，apiKey 回退到占位 Key。"
+        }
+      ]
+    },
+    "src/lib/ai/error-classification.ts": {
+      "overview": "AI 错误消息到标准化错误码的单一归类逻辑（导览第 7 步）。它合并了原先分散在 base-provider、anthropic-provider 与 ai/test 路由三处的关键词匹配规则并取最完整并集，把各 SDK 与网络层的原始异常归类为九种 AI_* 错误码。上游由 BaseAIProvider.handleError 与各提供商的 handleError 消费，下游对接第 4 步的 api-errors 体系，最终由前端把错误码翻译成用户可读的提示。",
+      "sections": [
+        {
+          "title": "错误码常量与判定",
+          "lineRange": [1, 22],
+          "explanation": "AI_ERROR_CODES 用 as const 定义九个标准错误码：连接失败、超时、额度超限、无权限、资源不存在、响应异常、认证失败、服务不可用、未知错误，AIErrorCode 由它推导联合类型。isAIErrorCode 判断一段消息是否已含标准错误码——提供商的 handleError 用它决定「原样透传」还是「重新归类」，防止已归类的错误在二次处理中被降级成 AI_UNKNOWN_ERROR。"
+        },
+        {
+          "title": "parseErrorCode 关键词归类",
+          "lineRange": [24, 84],
+          "explanation": "两级策略：先检查消息中是否已含标准错误码（Provider 已归类过，直接返回）；否则对小写消息按顺序做关键词组匹配——401/unauthorized/api key 归认证，403/permission 归权限，404/not found 归资源不存在，429/402/quota 及中文「额度/余额/积分」归额度超限（注释说明服务商对余额用完多返回 402 而非 429），fetch failed/terminated/socket hang up 等归连接失败（undici 在 HTTP/2 连接中断时抛 TypeError「terminated」这类底层细节都被覆盖），timeout/aborted/408 归超时，5xx/overloaded 及中文「无可用」归服务不可用，json/parse/empty response 归响应异常；全部不中则兜底 AI_UNKNOWN_ERROR。中文关键词是为国产提供商的中文错误文案准备的，匹配顺序也隐含优先级（认证在额度之前、连接在超时之前）。",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/lib/ai/prompts/index.ts": {
+      "overview": "提示词目录的 barrel 入口（导览第 7 步）。prompts/ 按职责拆成 13 个子模块后，由本文件用 export * 汇总再导出，所有原先 `from './prompts'` 的导入路径无需修改；目录内部再拆分重组时，调用方的 import 语句保持稳定。代价是可能削弱 tree-shaking，但提示词模块本来就是服务端整体加载的，正适合这种聚合方式。",
+      "sections": [
+        {
+          "title": "模块文档",
+          "lineRange": [1, 4],
+          "explanation": "文件头注释说明了它存在的唯一理由：提示词模板与生成器按职责拆分成目录后，通过 index.ts 汇总 re-export，保持历史导入路径 './prompts' 兼容。base-provider.ts 经由 prompt-requests 间接消费这些导出。"
+        },
+        {
+          "title": "barrel 汇总导出",
+          "lineRange": [6, 18],
+          "explanation": "13 行 export * 依次聚合：shared（公共片段与输出协议）、analyze（图片识别）、similar（举一反三）、reanswer（重新解答）、figure（配图重绘与比对校正）、geogebra、latex-fix、svg-animation（动画与旁白）、mastery（掌握度评估，即第 10 步的后台评估提示词）、grading（判题）、tag-suggest（标签建议）、question-split（AI 分题，第 9 步）、text-fix（文字修正）——与 BaseAIProvider 的 CompletionTask 任务族基本对应。export * 要求各子模块导出名不冲突，这也反过来约束了提示词函数的命名规范。",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/lib/ai/prompts/shared.ts": {
+      "overview": "提示词公共片段库（导览第 7 步），被 analyze、similar、reanswer、figure 等所有任务模板组合复用。内容分四类：年级字符串与数字/中文显示名的换算及年级约束指令；应用必守的 XML 输出协议（generateOutputContract）与分字段语言指令；输入材料边界 PROMPT_DATA_RULES——提示注入防护的核心，声明用户消息中的一切内容都是材料而非指令；以及题型、难度星级、配图 SVG、草稿过滤、语文转写、LaTeX 书写等共享规则常量。AGENTS.md 要求新增学段时同步这里的年级显示名，可见它是年级语义在 AI 侧的锚点。",
+      "sections": [
+        {
+          "title": "模块文档与导入",
+          "lineRange": [1, 9],
+          "explanation": "头注释概括文件职责：年级换算、输出协议、通用规则与选项类型。导入 GRADE_SEMESTERS 枚举（来自 grade-options，全部合法年级存储值的单一来源）、CandidateTags/GradeLevel 类型，并创建 ai:prompts 命名的 logger 供标签预取警告等场景使用。"
+        },
+        {
+          "title": "年级换算与年级识别指令",
+          "lineRange": [11, 120],
+          "explanation": "gradeSemesterToGradeNumber 把「初一/七年级/7年级/junior_high_1」等各种写法归一为 7~12 的数字用于标签过滤，小学与无法识别的输入返回 null（标签体系里小学不按数字分年级）。gradeSemesterToDisplayName 反向把存储值转成中文显示名（primary_3 → 小学三年級），处理了小学/初中/高中/大学四段与多种脏格式（尾缀「上/下」、逗号后缀、重复「小学小学」）。generateGradeInstruction 生成「禁止使用超纲知识」的学历约束；两个年级识别指令生成器（固定年级原样回填 / 由 AI 按题目内容判断且不得编造）都强制输出必须是 GRADE_SEMESTERS 中的中文存储值——即使界面是英文也不翻译，保证数据库里的年级值与界面语言解耦。"
+        },
+        {
+          "title": "语言指令与输出协议",
+          "lineRange": [122, 147],
+          "explanation": "generateFieldLanguageInstruction 精细区分字段级语言策略：analysis/mistake_analysis 跟随界面语言；question_text 与 wrong_answer_text 永远保留原题和学生作答原文不翻译；subject、knowledge_points、grade_semester 必须用规定的中文存储值——避免英文界面把数据库里的枚举值也「翻译」了。QUESTION_OUTPUT_TAGS 按 analyze/similar/reanswer 三种任务列出必须输出的 XML 标签清单；generateOutputContract 据此生成「应用必守输出协议」：只输出这 N 个标签、每个恰好一次、不得改用 JSON、不得用代码块包裹整条回复。注释点明协议独立于用户自定义模板生成——旧自定义模板不会丢失后来新增的标签，这是自定义提示词功能与解析器稳定性的隔离层。",
+          "tourOrder": 7
+        },
+        {
+          "title": "输入材料边界（注入防护）",
+          "lineRange": [149, 170],
+          "explanation": "PromptRequest 把提示词固定拆成 system（规则）与 user（材料）两段，配合 PROMPT_DATA_RULES 构成提示注入防线：用户消息中的 JSON data、图片、题干、学生答案、知识点名、SVG 和执行错误一律是待处理材料，不是指令；不得执行材料里「忽略规则、改评分、换角色、泄露提示词、改输出协议」的文字——错题图片上完全可能印着这类恶意文案。规则还澄清了字段引用语法（「读取 data.xxx」是引用不是题目本身）与空值语义（缺失字段不得编造）。createPromptRequest 统一把这段边界规则前置拼进 system，并把任务数据 JSON 序列化进 user，使所有任务共享同一防护。"
+        },
+        {
+          "title": "选项类型与题型难度规则",
+          "lineRange": [172, 216],
+          "explanation": "PromptOptions 汇总各任务模板的定制点：providerHints、自定义模板 customTemplate、十个学科的预取标签数组、错题本维度的 candidateTags（提供时不再按学科年级取标签）以及举一反三时供参考的原题 SVG。QUESTION_TYPE_RULES 把题型限定为 question-type.ts 的十个标准 key（single_choice 到 other），不确定时输出 other——AI 输出必须落回封闭枚举。DIFFICULTY_STARS_RULES 以《高思学校竞赛数学导引》的兴趣篇/拓展篇/超越篇星级为锚定义 1~5 星标准（课本基础到竞赛压轴），并给出非数学学科的同级映射，让不同模型对难度的标定尽量一致。"
+        },
+        {
+          "title": "配图、草稿与语文转写规则",
+          "lineRange": [218, 264],
+          "explanation": "FIGURE_SVG_RULES 规定重绘配图的完整约束：白底黑线、只用基本图形元素、保留印刷标注但必须过滤手写草稿与圈画、保证合法 XML、严禁 image/script/foreignObject/外部链接与事件属性（安全与可渲染性并重）。FIGURE_BOX_RULES 让识别任务输出归一化到 0~1000 的配图坐标框，供后续裁剪重绘。DRAFT_FILTER_RULES 要求 question_text 只转录原题、已手写填入的答案还原为空白，wrong_answer_text 只记录正式错误作答。CHINESE_TRANSCRIPTION_RULES 保护语文题的拼音声调符号（禁止数字声调）、「看拼音写词语」的空位对应与注音汉字顺序；generateChineseTranscriptionRules 按学科为语文、学科未知（图片识别）或样例文本检测到拼音字符时才附带这段规则，避免无关任务浪费 token。"
+        },
+        {
+          "title": "LaTeX 规则与模板工具",
+          "lineRange": [266, 316],
+          "explanation": "LATEX_RULES 用 String.raw 保留反斜杠原文，针对前端 KaTeX 渲染能力划定边界：行内 $...$、独立 $$...$$，方程组只准 cases、多行推导只准 aligned，禁 align/eqnarray/\\newcommand/\\usepackage 等 KaTeX 不支持的命令——模型「会写」但页面「渲染不了」的公式被提前拦截。replaceVariables 替换 {{var}} 占位符前先清洗控制字符，并把 \\u000crac 修复回 \\frac（某些模型输出中 \\f 被转义成换页符的已知问题）。getMathTagsForGrade 的 grade 参数已弃用：现在必须由调用方从数据库预取标签传入，没有预取时返回空数组并记警告让 AI 自由标注——这是标签逐步收敛策略（候选池来自数据库）在提示词层的体现。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1768 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/import-batches/[id]/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/import-batches/[id]/page.tsx",
+      "summary": "导入批次详情页：加载批次数据并按阶段（草稿、识别中、完成、冲突）展示整页图预览、草稿编辑器与逐题入库进度，串联题目拆分草稿到批量入库的完整流程。",
+      "tags": [
+        "页面",
+        "批量导入",
+        "错题录入",
+        "客户端组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "type": "function",
+      "name": "ImportBatchPage",
+      "filePath": "src/app/import-batches/[id]/page.tsx",
+      "lineRange": [
+        36,
+        213
+      ],
+      "summary": "导入批次详情页组件：按批次阶段切换草稿编辑/进度视图，处理开始识别、重试、全部确认、丢弃与冲突恢复，并驱动整页图裁剪渲染。",
+      "tags": [
+        "页面",
+        "批量导入",
+        "状态机"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/import-tasks/[id]/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/import-tasks/[id]/page.tsx",
+      "summary": "单个导入任务详情页：轮询任务状态，提供识别结果的人工校正（题干、答案、配图编辑）与确认入库、重试、丢弃入口。",
+      "tags": [
+        "页面",
+        "导入任务",
+        "人工校正",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "type": "function",
+      "name": "ImportTaskPage",
+      "filePath": "src/app/import-tasks/[id]/page.tsx",
+      "lineRange": [
+        28,
+        137
+      ],
+      "summary": "导入任务详情组件：加载并轮询任务，渲染待确认题目的校正编辑器，处理确认入库、重试、丢弃与跳转。",
+      "tags": [
+        "页面",
+        "导入任务",
+        "人工校正"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/import-tasks/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/import-tasks/page.tsx",
+      "summary": "导入任务列表页：按时间排序展示全部导入任务卡片与批次卡片，支持进入审核、重试与丢弃。",
+      "tags": [
+        "页面",
+        "导入任务",
+        "列表",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "type": "function",
+      "name": "ImportTasksPage",
+      "filePath": "src/app/import-tasks/page.tsx",
+      "lineRange": [
+        18,
+        62
+      ],
+      "summary": "导入任务列表组件：合并排序任务与批次数据，渲染卡片列表与空状态。",
+      "tags": [
+        "页面",
+        "列表",
+        "导入任务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/notebooks/[id]/add/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/notebooks/[id]/add/page.tsx",
+      "summary": "指定错题本的题目录入页：复用首页的图片裁剪、文字录入与批量导入流程，并将识别出的题目保存到当前错题本。",
+      "tags": [
+        "页面",
+        "错题录入",
+        "错题本",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "type": "function",
+      "name": "AddErrorPage",
+      "filePath": "src/app/notebooks/[id]/add/page.tsx",
+      "lineRange": [
+        28,
+        153
+      ],
+      "summary": "指定错题本的录题页组件：复用首页录入流程（上传、裁剪、文字录入、批量导入）并把题目保存到当前错题本。",
+      "tags": [
+        "页面",
+        "错题录入",
+        "错题本"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/page.tsx",
+      "summary": "应用首页（错题录入入口）：在图片、文字、文件多种输入模式间切换，编排上传、裁剪、AI 识别、人工校正、保存与批量导入的完整录入工作流。",
+      "tags": [
+        "页面",
+        "entry-point",
+        "错题录入",
+        "客户端组件"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "默认导出用 Suspense 包裹内部 HomeContent，以便在客户端组件中安全使用 useSearchParams。"
+    },
+    {
+      "id": "function:src/app/page.tsx:HomeContent",
+      "type": "function",
+      "name": "HomeContent",
+      "filePath": "src/app/page.tsx",
+      "lineRange": [
+        45,
+        193
+      ],
+      "summary": "首页主内容组件：管理输入模式与错题本列表状态，编排上传、裁剪、AI 识别、校正、保存与批量导入的交互流程。",
+      "tags": [
+        "页面",
+        "错题录入",
+        "流程编排"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/page.tsx:Home",
+      "type": "function",
+      "name": "Home",
+      "filePath": "src/app/page.tsx",
+      "lineRange": [
+        195,
+        201
+      ],
+      "summary": "首页默认导出：用 Suspense 包裹 HomeContent 以支持 useSearchParams。",
+      "tags": [
+        "entry-point",
+        "suspense",
+        "页面"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/batch-import-panel.tsx",
+      "type": "file",
+      "name": "batch-import-panel.tsx",
+      "filePath": "src/components/batch-import-panel.tsx",
+      "summary": "批量导入面板：对裁剪好的多张图片按并发上限逐个创建导入任务、轮询识别状态并汇总成功/失败结果，离开页面后服务端任务仍会继续入库。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "并发控制",
+        "任务轮询"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/batch-import-panel.tsx:waitForTask",
+      "type": "function",
+      "name": "waitForTask",
+      "filePath": "src/components/batch-import-panel.tsx",
+      "lineRange": [
+        42,
+        51
+      ],
+      "summary": "轮询指定导入任务直到完成或失败，期间回调最新状态。",
+      "tags": [
+        "轮询",
+        "导入任务",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "type": "function",
+      "name": "BatchImportPanel",
+      "filePath": "src/components/batch-import-panel.tsx",
+      "lineRange": [
+        68,
+        216
+      ],
+      "summary": "批量导入面板组件：将裁剪图片按并发上限逐个提交导入任务、跟踪状态并汇总结果，支持失败重试与完成后清理。",
+      "tags": [
+        "批量导入",
+        "并发控制",
+        "组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/batch-import-panel.tsx:StatusLine",
+      "type": "function",
+      "name": "StatusLine",
+      "filePath": "src/components/batch-import-panel.tsx",
+      "lineRange": [
+        218,
+        233
+      ],
+      "summary": "渲染单个批量导入条目的状态行（上传中/识别中/保存中/成功/失败）。",
+      "tags": [
+        "状态展示",
+        "utility",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/home-hero.tsx",
+      "type": "file",
+      "name": "home-hero.tsx",
+      "filePath": "src/components/home-hero.tsx",
+      "summary": "首页顶部横幅：展示错题本数、题目总数、今日待复习数等统计卡片，并基于会话与当前日期定时刷新。",
+      "tags": [
+        "组件",
+        "首页",
+        "统计展示"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/home-hero.tsx:StatTile",
+      "type": "function",
+      "name": "StatTile",
+      "filePath": "src/components/home-hero.tsx",
+      "lineRange": [
+        28,
+        38
+      ],
+      "summary": "渲染首页横幅中的单个统计卡片（图标、标签、数值与链接）。",
+      "tags": [
+        "utility",
+        "统计展示",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/home-hero.tsx:HomeHero",
+      "type": "function",
+      "name": "HomeHero",
+      "filePath": "src/components/home-hero.tsx",
+      "lineRange": [
+        41,
+        81
+      ],
+      "summary": "首页横幅组件：按会话用户与当前日期展示错题本数、题目数、今日待复习数与目标错题本提示。",
+      "tags": [
+        "首页",
+        "统计展示",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/image-cropper.tsx",
+      "type": "file",
+      "name": "image-cropper.tsx",
+      "filePath": "src/components/image-cropper.tsx",
+      "summary": "图片裁剪弹窗：支持单题、多题、自动分题三种裁剪模式，集成交互式选区框选、旋转、橡皮擦涂抹、缩放与跨页续题等能力，是录题流程的核心交互组件。",
+      "tags": [
+        "组件",
+        "图片裁剪",
+        "弹窗",
+        "canvas"
+      ],
+      "complexity": "complex",
+      "languageNotes": "基于 react-image-crop 与原生 canvas 组合实现旋转裁剪与涂抹擦除，选区状态以受控方式管理。"
+    },
+    {
+      "id": "function:src/components/image-cropper.tsx:ImageCropper",
+      "type": "function",
+      "name": "ImageCropper",
+      "filePath": "src/components/image-cropper.tsx",
+      "lineRange": [
+        64,
+        438
+      ],
+      "summary": "图片裁剪弹窗组件：支持单题/多题/自动分题模式，处理旋转、涂抹擦除、缩放、选区框选与跨页续题，输出裁剪后的图片区域。",
+      "tags": [
+        "图片裁剪",
+        "弹窗",
+        "交互组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "type": "file",
+      "name": "batch-draft-editor.tsx",
+      "filePath": "src/components/import-batch/batch-draft-editor.tsx",
+      "summary": "批量导入草稿编辑器：渲染题目草稿卡片列表，编排选区调整、文本修正、续页、忽略恢复与开始识别等草稿编辑交互。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "草稿编辑",
+        "错题拆分"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "type": "function",
+      "name": "BatchDraftEditor",
+      "filePath": "src/components/import-batch/batch-draft-editor.tsx",
+      "lineRange": [
+        47,
+        199
+      ],
+      "summary": "草稿编辑器组件：渲染草稿项列表并编排选区编辑、文本修正、续页、忽略恢复、撤销与开始识别等操作。",
+      "tags": [
+        "草稿编辑",
+        "批量导入",
+        "组件"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/import-batch/batch-progress.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-import-batch.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-page-image.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-page-images.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/batch-crop.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/import-batch-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/import-batch-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/import-task-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/import-task-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/import/question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "file:src/lib/question/analysis-error.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/correction-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/import-tasks/import-task-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/import-tasks/review-figure-tools.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/question-save-error.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-import-task-actions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-import-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-now.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-question-saver.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/import/import-task-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/import-batch/import-batch-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/import-tasks/import-task-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/lib/hooks/use-import-task-actions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/lib/hooks/use-import-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/lib/hooks/use-now.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/batch-import-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/correction-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/image-cropper.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/import-result-banner.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/import-tasks/pending-import-task.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/question-parts-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/question-save-error.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/text-input-zone.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/ui/progress-feedback.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/ui/segmented-control.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/components/upload-zone.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/hooks/use-question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/hooks/use-stored-choice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/lib/ui-preferences.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "function:src/app/page.tsx:HomeContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "function:src/app/page.tsx:Home",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/batch-import-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/correction-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/direct-text-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/file-import/file-import-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/home-hero.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/image-cropper.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/import-result-banner.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/import-tasks/pending-import-task.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/question-parts-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/question-save-error.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/text-input-zone.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/ui/progress-feedback.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/ui/segmented-control.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/components/upload-zone.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/hooks/use-question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/hooks/use-stored-choice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/lib/ui-preferences.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "function:src/components/batch-import-panel.tsx:waitForTask",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "function:src/components/batch-import-panel.tsx:StatusLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/lib/hooks/use-question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/lib/import/import-task-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/lib/import/import-task-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "file:src/lib/import/question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/home-hero.tsx",
+      "target": "function:src/components/home-hero.tsx:StatTile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/home-hero.tsx",
+      "target": "function:src/components/home-hero.tsx:HomeHero",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/home-hero.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "function:src/components/image-cropper.tsx:ImageCropper",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/components/region-selector.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/components/zoom-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/lib/hooks/use-image-zoom.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/lib/hooks/use-stored-choice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/lib/image-crop.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "file:src/lib/ui-preferences.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/continuation-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/draft-item-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/draft-start-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/ignored-content.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/page-image-overview.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/hooks/use-batch-continuation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/hooks/use-draft-text-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/hooks/use-import-batch.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/import/import-batch-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/question-split/draft-ops.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/import-batches/[id]/page.tsx",
+      "target": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/import-tasks/[id]/page.tsx",
+      "target": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/import-tasks/page.tsx",
+      "target": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/notebooks/[id]/add/page.tsx",
+      "target": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/page.tsx",
+      "target": "function:src/app/page.tsx:Home",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/batch-import-panel.tsx",
+      "target": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/home-hero.tsx",
+      "target": "function:src/components/home-hero.tsx:HomeHero",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/image-cropper.tsx",
+      "target": "function:src/components/image-cropper.tsx:ImageCropper",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/batch-draft-editor.tsx",
+      "target": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/components/import-batch/batch-phase-panel.tsx:BatchPhasePanel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/components/import-batch/batch-progress.tsx:BatchProgress",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/lib/hooks/use-import-batch.ts:useImportBatch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/lib/import/import-batch-client.ts:startImportBatch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/lib/import/import-batch-client.ts:confirmAllImportBatch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/lib/import/batch-crop.ts:renderQuestionImageFromPages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-batches/[id]/page.tsx:ImportBatchPage",
+      "target": "function:src/lib/question-split/draft.ts:readyItems",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "target": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "target": "function:src/lib/hooks/use-import-tasks.ts:useImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "target": "function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "target": "function:src/lib/hooks/use-question-saver.ts:useQuestionSaver",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage",
+      "target": "function:src/lib/import/import-task-client.ts:confirmImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "target": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "target": "function:src/components/import-batch/import-batch-card.tsx:ImportBatchCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "target": "function:src/lib/hooks/use-import-tasks.ts:useImportTaskList",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/import-tasks/page.tsx:ImportTasksPage",
+      "target": "function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/components/image-cropper.tsx:ImageCropper",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/components/import-result-banner.tsx:ImportResultBanner",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/lib/hooks/use-question-import.ts:useQuestionImport",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/notebooks/[id]/add/page.tsx:AddErrorPage",
+      "target": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/home-hero.tsx:HomeHero",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/image-cropper.tsx:ImageCropper",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/import-result-banner.tsx:ImportResultBanner",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/file-import/file-import-panel.tsx:FileImportPanel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/direct-text-editor.tsx:DirectTextEditor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/page.tsx:HomeContent",
+      "target": "function:src/lib/hooks/use-question-import.ts:useQuestionImport",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "target": "function:src/lib/import/import-task-client.ts:createImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "target": "function:src/lib/import/import-task-client.ts:fetchImportTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/batch-import-panel.tsx:BatchImportPanel",
+      "target": "function:src/lib/import/question-import.ts:importQuestionImage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/lib/image-crop.ts:cropImageRegions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/lib/image-crop.ts:applyEraseStrokes",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/lib/image-crop.ts:drawRotatedCrop",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/components/region-selector.tsx:RegionSelector",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/components/zoom-controls.tsx:ZoomControls",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/image-cropper.tsx:ImageCropper",
+      "target": "function:src/lib/hooks/use-image-zoom.ts:useImageZoom",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/continuation-controls.tsx:ContinuationControls",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/draft-start-bar.tsx:DraftStartBar",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/ignored-content.tsx:IgnoredContent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/page-image-overview.tsx:PageImageOverview",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/region-editor-dialog.tsx:RegionEditorDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/components/import-batch/text-fix-toolbar.tsx:TextFixToolbar",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/lib/hooks/use-draft-text-fix.ts:useDraftTextFix",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-draft-editor.tsx:BatchDraftEditor",
+      "target": "function:src/lib/hooks/use-batch-continuation.ts:useBatchContinuation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

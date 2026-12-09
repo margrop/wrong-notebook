@@ -1,0 +1,438 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "scripts/migrate-error-tags.ts",
+      "language": "typescript",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/migrate-tags.ts",
+      "language": "typescript",
+      "sizeLines": 133,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/test-ai-gemini.ts",
+      "language": "typescript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/test-ai-openai.ts",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/test-grade-calc.ts",
+      "language": "typescript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/ai/test/route.ts",
+      "language": "typescript",
+      "sizeLines": 231,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/error-items/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 190,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "language": "typescript",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/correction-editor.tsx",
+      "language": "typescript",
+      "sizeLines": 253,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/correction-editor/mistake-fields.tsx",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/correction-editor/types.ts",
+      "language": "typescript",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai-limit-message.ts",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/anthropic-provider.ts",
+      "language": "typescript",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/azure-provider.ts",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/base-provider.ts",
+      "language": "typescript",
+      "sizeLines": 573,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/completion.ts",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/error-classification.ts",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/figure-box.ts",
+      "language": "typescript",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/figure-image.ts",
+      "language": "typescript",
+      "sizeLines": 106,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/figure-validate.ts",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/gemini-provider.ts",
+      "language": "typescript",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/generated-question.ts",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/index.ts",
+      "language": "typescript",
+      "sizeLines": 183,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/knowledge-points.ts",
+      "language": "typescript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/latex-fix.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/minimax-code-provider.ts",
+      "language": "typescript",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/model-output-limits.ts",
+      "language": "typescript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/openai-provider.ts",
+      "language": "typescript",
+      "sizeLines": 218,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/openai-responses-provider.ts",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/prompt-requests.ts",
+      "language": "typescript",
+      "sizeLines": 203,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/prompts/analyze.ts",
+      "language": "typescript",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/prompts/figure.ts",
+      "language": "typescript",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/prompts/geogebra.ts",
+      "language": "typescript",
+      "sizeLines": 125,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/prompts/grading.ts",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "scripts/migrate-error-tags.ts": [
+      "src/lib/tags/tag-recognition.ts"
+    ],
+    "scripts/migrate-tags.ts": [
+      "src/lib/tags/knowledge-tags.ts",
+      "src/lib/tags/tag-recognition.ts"
+    ],
+    "scripts/test-ai-gemini.ts": [
+      "src/lib/ai/gemini-provider.ts"
+    ],
+    "scripts/test-ai-openai.ts": [
+      "src/lib/ai/openai-provider.ts"
+    ],
+    "scripts/test-grade-calc.ts": [
+      "src/lib/grade-calculator.ts"
+    ],
+    "src/app/api/ai/test/route.ts": [
+      "src/lib/ai/anthropic-provider.ts",
+      "src/lib/ai/azure-provider.ts",
+      "src/lib/ai/connection-test.ts",
+      "src/lib/ai/error-classification.ts",
+      "src/lib/ai/gemini-provider.ts",
+      "src/lib/ai/minimax-code-provider.ts",
+      "src/lib/ai/openai-provider.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/ai/vendor-provider.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/error-message.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/schemas/ai.ts"
+    ],
+    "src/app/api/error-items/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/figure-scale.ts",
+      "src/lib/logger.ts",
+      "src/lib/paper-level.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/question/question-type.ts",
+      "src/lib/schemas/error-items.ts",
+      "src/lib/tags/tag-resolver.ts"
+    ],
+    "src/app/api/question-banks/[id]/questions/[qid]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/figure-scale.ts",
+      "src/lib/logger.ts",
+      "src/lib/notebook-scope.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question-bank/import.ts",
+      "src/lib/question/question-save.ts",
+      "src/lib/question/question-type.ts"
+    ],
+    "src/components/correction-editor.tsx": [
+      "src/components/correction-editor/geogebra-draft.tsx",
+      "src/components/correction-editor/meta-fields.tsx",
+      "src/components/correction-editor/mistake-fields.tsx",
+      "src/components/correction-editor/preview-panel.tsx",
+      "src/components/correction-editor/types.ts",
+      "src/components/markdown-editor.tsx",
+      "src/components/pinyin-toolbar.tsx",
+      "src/components/tag-input.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/ai/types.ts",
+      "src/lib/api-client.ts",
+      "src/lib/constants/paper-level.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-paper-groups.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/question/question-grade.ts",
+      "src/lib/question/reanswer-error.ts",
+      "src/lib/question/reanswer-request.ts",
+      "src/lib/tags/knowledge-tags.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/correction-editor/mistake-fields.tsx": [
+      "src/components/correction-editor/types.ts",
+      "src/components/markdown-editor.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question/mistake-status.ts"
+    ],
+    "src/components/correction-editor/types.ts": [
+      "src/lib/ai/index.ts"
+    ],
+    "src/lib/ai-limit-message.ts": [],
+    "src/lib/ai/anthropic-provider.ts": [
+      "src/lib/ai/base-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/error-classification.ts",
+      "src/lib/ai/truncation.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/logger.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/lib/ai/azure-provider.ts": [
+      "src/lib/ai/openai-provider.ts",
+      "src/lib/ai/types.ts"
+    ],
+    "src/lib/ai/base-provider.ts": [
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/error-classification.ts",
+      "src/lib/ai/figure-box.ts",
+      "src/lib/ai/figure-image.ts",
+      "src/lib/ai/figure-validate.ts",
+      "src/lib/ai/generated-question.ts",
+      "src/lib/ai/knowledge-points.ts",
+      "src/lib/ai/latex-fix.ts",
+      "src/lib/ai/prompt-requests.ts",
+      "src/lib/ai/question-split.ts",
+      "src/lib/ai/response-parser.ts",
+      "src/lib/ai/schema.ts",
+      "src/lib/ai/tag-service.ts",
+      "src/lib/ai/teaching-rules/router.ts",
+      "src/lib/ai/text-fix.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/config/index.ts",
+      "src/lib/figure-svg.ts",
+      "src/lib/logger.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/question/question-grade.ts",
+      "src/lib/svg-animation.ts"
+    ],
+    "src/lib/ai/completion.ts": [
+      "src/lib/ai/error-classification.ts",
+      "src/lib/ai/truncation.ts"
+    ],
+    "src/lib/ai/error-classification.ts": [],
+    "src/lib/ai/figure-box.ts": [],
+    "src/lib/ai/figure-image.ts": [
+      "src/lib/ai/figure-box.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/figure-validate.ts": [],
+    "src/lib/ai/gemini-provider.ts": [
+      "src/lib/ai/base-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/truncation.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/generated-question.ts": [
+      "src/lib/ai/types.ts"
+    ],
+    "src/lib/ai/index.ts": [
+      "src/lib/ai/account-provider.ts",
+      "src/lib/ai/account.ts",
+      "src/lib/ai/anthropic-provider.ts",
+      "src/lib/ai/azure-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/concurrency.ts",
+      "src/lib/ai/gemini-provider.ts",
+      "src/lib/ai/minimax-code-provider.ts",
+      "src/lib/ai/openai-provider.ts",
+      "src/lib/ai/routing.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/ai/usage.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/ai/vendor-provider.ts",
+      "src/lib/config/index.ts",
+      "src/lib/config/types.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/knowledge-points.ts": [
+      "src/lib/ai/prompts/index.ts",
+      "src/lib/ai/schema.ts"
+    ],
+    "src/lib/ai/latex-fix.ts": [
+      "src/lib/ai/prompts/index.ts"
+    ],
+    "src/lib/ai/minimax-code-provider.ts": [
+      "src/lib/ai/anthropic-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/constants.ts"
+    ],
+    "src/lib/ai/model-output-limits.ts": [],
+    "src/lib/ai/openai-provider.ts": [
+      "src/lib/ai/base-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/error-classification.ts",
+      "src/lib/ai/truncation.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/openai-responses-provider.ts": [
+      "src/lib/ai/base-provider.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/question-split.ts",
+      "src/lib/ai/truncation.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/lib/ai/prompt-requests.ts": [
+      "src/lib/ai/latex-fix.ts",
+      "src/lib/ai/prompts/index.ts",
+      "src/lib/ai/question-split.ts",
+      "src/lib/ai/teaching-rules/types.ts",
+      "src/lib/ai/text-fix.ts",
+      "src/lib/ai/types.ts",
+      "src/lib/grade-options.ts",
+      "src/lib/svg-animation.ts"
+    ],
+    "src/lib/ai/prompts/analyze.ts": [
+      "src/lib/ai/prompts/shared.ts",
+      "src/lib/ai/types.ts"
+    ],
+    "src/lib/ai/prompts/figure.ts": [
+      "src/lib/ai/prompts/shared.ts"
+    ],
+    "src/lib/ai/prompts/geogebra.ts": [
+      "src/lib/ai/prompts/shared.ts",
+      "src/lib/geogebra-commands.ts"
+    ],
+    "src/lib/ai/prompts/grading.ts": [
+      "src/lib/ai/prompts/shared.ts"
+    ]
+  }
+}

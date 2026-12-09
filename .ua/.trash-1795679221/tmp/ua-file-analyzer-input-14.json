@@ -1,0 +1,378 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/practice/practice-feedback.tsx",
+      "language": "typescript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/practice-question-detail.tsx",
+      "language": "typescript",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/quick-entries.tsx",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/source-picker.tsx",
+      "language": "typescript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/print-preview/answer-space-control.tsx",
+      "language": "typescript",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/print-preview/print-item-picker.tsx",
+      "language": "typescript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/print-preview/print-options.tsx",
+      "language": "typescript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/print-preview/print-question-text.tsx",
+      "language": "typescript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/print-preview/printable-question.tsx",
+      "language": "typescript",
+      "sizeLines": 159,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/question-figure.tsx",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/review/review-session.tsx",
+      "language": "typescript",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/minimax-code-checkin.tsx",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/telemetry/telemetry-records.tsx",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/telemetry/telemetry-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/short-id-badge.tsx",
+      "language": "typescript",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/activity-heatmap.tsx",
+      "language": "typescript",
+      "sizeLines": 186,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/chart-colors.ts",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/chart-tooltip.tsx",
+      "language": "typescript",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/difficulty-stars-card.tsx",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/mastery-progress-bar.tsx",
+      "language": "typescript",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/mistake-cause-card.tsx",
+      "language": "typescript",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/practice-stats.tsx",
+      "language": "typescript",
+      "sizeLines": 146,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/repeated-mistakes-card.tsx",
+      "language": "typescript",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/stat-card.tsx",
+      "language": "typescript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/stats-state.tsx",
+      "language": "typescript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/subject-pie-chart.tsx",
+      "language": "typescript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/weak-tags-card.tsx",
+      "language": "typescript",
+      "sizeLines": 128,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/wrong-answer-charts.tsx",
+      "language": "typescript",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/wrong-answer-stats.tsx",
+      "language": "typescript",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/practice/practice-feedback.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/practice/practice-question-detail.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/practice-result-card.tsx",
+      "src/components/practice/practice-feedback.tsx",
+      "src/components/question-figure.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-practice-question-session.ts"
+    ],
+    "src/components/practice/quick-entries.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/practice/source-picker.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-practice-session.ts"
+    ],
+    "src/components/print-preview/answer-space-control.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/exam/exam-answer-space.ts"
+    ],
+    "src/components/print-preview/print-item-picker.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/print/print-preview.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/print-preview/print-options.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/exam/exam-answer-space.ts"
+    ],
+    "src/components/print-preview/print-question-text.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/lib/print/choice-options.ts"
+    ],
+    "src/components/print-preview/printable-question.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/print-preview/answer-space-control.tsx",
+      "src/components/print-preview/print-options.tsx",
+      "src/components/print-preview/print-question-text.tsx",
+      "src/components/question-figure.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/exam/exam-answer-space.ts",
+      "src/lib/print/print-preview.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/question-figure.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/figure-scale.ts",
+      "src/lib/figure-svg.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/review/review-session.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/question-figure.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/constants/pagination.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/minimax-code-checkin.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/minimax-code/status.ts"
+    ],
+    "src/components/settings/telemetry/telemetry-records.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/telemetry/types.ts"
+    ],
+    "src/components/settings/telemetry/telemetry-settings.tsx": [
+      "src/components/eula/eula-consent-dialog.tsx",
+      "src/components/settings/telemetry/telemetry-endpoint-form.tsx",
+      "src/components/settings/telemetry/telemetry-records.tsx",
+      "src/components/settings/telemetry/telemetry-switch-row.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-telemetry-admin.ts",
+      "src/lib/telemetry/client.ts"
+    ],
+    "src/components/short-id-badge.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/seq-no/seq-no-format.ts"
+    ],
+    "src/components/stats/activity-heatmap.tsx": [
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-stats-data.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/stats/chart-colors.ts": [],
+    "src/components/stats/chart-tooltip.tsx": [],
+    "src/components/stats/difficulty-stars-card.tsx": [
+      "src/components/stats/chart-colors.ts",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/stats/mastery-progress-bar.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/stats/mistake-cause-card.tsx": [
+      "src/components/stats/chart-colors.ts",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question/mistake-status.ts"
+    ],
+    "src/components/stats/practice-stats.tsx": [
+      "src/components/stats/chart-colors.ts",
+      "src/components/stats/chart-tooltip.tsx",
+      "src/components/stats/stat-card.tsx",
+      "src/components/stats/stats-state.tsx",
+      "src/components/stats/subject-pie-chart.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-stats-data.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/stats/repeated-mistakes-card.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-stats-data.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/stats/stat-card.tsx": [
+      "src/components/ui/card.tsx"
+    ],
+    "src/components/stats/stats-state.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/utils.ts"
+    ],
+    "src/components/stats/subject-pie-chart.tsx": [
+      "src/components/stats/chart-colors.ts",
+      "src/components/ui/card.tsx"
+    ],
+    "src/components/stats/weak-tags-card.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-stats-data.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/stats/wrong-answer-charts.tsx": [
+      "src/components/stats/chart-colors.ts",
+      "src/components/stats/chart-tooltip.tsx",
+      "src/components/stats/difficulty-stars-card.tsx",
+      "src/components/stats/mistake-cause-card.tsx",
+      "src/components/stats/subject-pie-chart.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/stats/wrong-answer-stats.tsx": [
+      "src/components/stats/mastery-progress-bar.tsx",
+      "src/components/stats/stat-card.tsx",
+      "src/components/stats/stats-state.tsx",
+      "src/components/stats/weak-tags-card.tsx",
+      "src/components/stats/wrong-answer-charts.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-stats-data.ts",
+      "src/types/api.ts"
+    ]
+  }
+}

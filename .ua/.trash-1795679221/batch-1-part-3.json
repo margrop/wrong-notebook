@@ -1,0 +1,1214 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/base-provider.ts",
+      "type": "file",
+      "name": "base-provider.ts",
+      "filePath": "src/lib/ai/base-provider.ts",
+      "summary": "所有 AI 业务方法的统一抽象基类 BaseAIProvider：实现图片识别、举一反三、重新解答、GeoGebra 分析、掌握度评估、年级识别、判题、标签建议、配图绘制/审查/修复、SVG 动画与旁白、分题、LaTeX/文本修复等 20 余个业务流程，子类只需实现 complete 传输与错误处理。",
+      "tags": [
+        "base-class",
+        "ai",
+        "orchestration",
+        "template-method"
+      ],
+      "complexity": "complex",
+      "languageNotes": "模板方法模式：run/completeBeforeDeadline 统一超时与观测，业务流程与提供商传输解耦。"
+    },
+    {
+      "id": "function:src/lib/ai/base-provider.ts:aiCallDeadlineMs",
+      "type": "function",
+      "name": "aiCallDeadlineMs",
+      "filePath": "src/lib/ai/base-provider.ts",
+      "lineRange": [
+        46,
+        48
+      ],
+      "summary": "返回当前环境下单次 AI 调用的超时毫秒数（Vercel 部署使用更短 deadlines）。",
+      "tags": [
+        "utility",
+        "timeout",
+        "ai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/base-provider.ts:extractJsonObject",
+      "type": "function",
+      "name": "extractJsonObject",
+      "filePath": "src/lib/ai/base-provider.ts",
+      "lineRange": [
+        561,
+        573
+      ],
+      "summary": "从 AI 回复文本中提取并解析 JSON 对象，兼容代码块包裹与前后多余文字。",
+      "tags": [
+        "utility",
+        "parsing",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "class",
+      "name": "BaseAIProvider",
+      "filePath": "src/lib/ai/base-provider.ts",
+      "lineRange": [
+        108,
+        558
+      ],
+      "summary": "AI 业务能力抽象基类：统一实现图片识别、举一反三、重答、GeoGebra 分析、掌握度评估、年级识别、判题、标签建议、配图绘制/审查/XML 修复、SVG 动画与旁白、分题、LaTeX/文本修复等业务流程，内置截止时间控制与完成事件观测，子类仅覆写 complete 与 handleError。",
+      "tags": [
+        "base-class",
+        "ai",
+        "orchestration",
+        "template-method"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/ai/completion.ts",
+      "type": "file",
+      "name": "completion.ts",
+      "filePath": "src/lib/ai/completion.ts",
+      "summary": "补全调用底层工具：从多种响应头形态提取提供商请求 ID、规范化 token 用量统计，并把补全错误映射为统一 AI 错误码。",
+      "tags": [
+        "utility",
+        "ai",
+        "completion",
+        "observability"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "function",
+      "name": "readRequestId",
+      "filePath": "src/lib/ai/completion.ts",
+      "lineRange": [
+        47,
+        64
+      ],
+      "summary": "从 Headers 实例或普通对象响应头中按多个候选头名提取提供商请求 ID，用于日志追踪。",
+      "tags": [
+        "utility",
+        "http",
+        "observability"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/completion.ts:tokenCount",
+      "type": "function",
+      "name": "tokenCount",
+      "filePath": "src/lib/ai/completion.ts",
+      "lineRange": [
+        67,
+        69
+      ],
+      "summary": "把 token 数规范化为非负整数，非法值返回 undefined。",
+      "tags": [
+        "utility",
+        "tokens"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "function",
+      "name": "compactUsage",
+      "filePath": "src/lib/ai/completion.ts",
+      "lineRange": [
+        72,
+        75
+      ],
+      "summary": "构建紧凑的输入/输出 token 用量统计对象。",
+      "tags": [
+        "utility",
+        "tokens",
+        "usage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/completion.ts:completionErrorCode",
+      "type": "function",
+      "name": "completionErrorCode",
+      "filePath": "src/lib/ai/completion.ts",
+      "lineRange": [
+        78,
+        81
+      ],
+      "summary": "把补全过程抛出的错误映射为统一 AI 错误码。",
+      "tags": [
+        "utility",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/error-classification.ts",
+      "type": "file",
+      "name": "error-classification.ts",
+      "filePath": "src/lib/ai/error-classification.ts",
+      "summary": "AI 错误归类：按错误消息关键词把各 SDK 与网络错误解析为统一的 AI_* 错误码（认证、限流、超时、配额、内容策略、图片不支持等）。",
+      "tags": [
+        "utility",
+        "ai",
+        "error-handling",
+        "classification"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/error-classification.ts:isAIErrorCode",
+      "type": "function",
+      "name": "isAIErrorCode",
+      "filePath": "src/lib/ai/error-classification.ts",
+      "lineRange": [
+        20,
+        22
+      ],
+      "summary": "判断错误消息文本中是否已包含统一的 AI_* 错误码。",
+      "tags": [
+        "utility",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "function",
+      "name": "parseErrorCode",
+      "filePath": "src/lib/ai/error-classification.ts",
+      "lineRange": [
+        29,
+        84
+      ],
+      "summary": "按错误消息关键词把任意异常归类为 AI_* 统一错误码：认证失败、限流、超时、配额、内容策略、图片不支持、服务不可用等。",
+      "tags": [
+        "utility",
+        "error-classification",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/figure-box.ts",
+      "type": "file",
+      "name": "figure-box.ts",
+      "filePath": "src/lib/ai/figure-box.ts",
+      "summary": "配图边界框工具：把 AI 输出的 figure_box 字符串解析为归一化 0-1 坐标框，并按图片尺寸换算为像素级裁剪区域。",
+      "tags": [
+        "utility",
+        "ai",
+        "figure",
+        "parsing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/figure-box.ts:parseFigureBox",
+      "type": "function",
+      "name": "parseFigureBox",
+      "filePath": "src/lib/ai/figure-box.ts",
+      "lineRange": [
+        34,
+        50
+      ],
+      "summary": "解析 AI 输出的 figure_box 字符串为四个 0-1 归一化坐标并钳位，保证左上/右下顺序合法。",
+      "tags": [
+        "utility",
+        "figure",
+        "parsing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/figure-box.ts:figureBoxToRegion",
+      "type": "function",
+      "name": "figureBoxToRegion",
+      "filePath": "src/lib/ai/figure-box.ts",
+      "lineRange": [
+        53,
+        61
+      ],
+      "summary": "把归一化边界框按图片宽高换算为整数像素裁剪区域（left/top/width/height）。",
+      "tags": [
+        "utility",
+        "figure",
+        "geometry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/figure-image.ts",
+      "type": "file",
+      "name": "figure-image.ts",
+      "filePath": "src/lib/ai/figure-image.ts",
+      "summary": "配图图像处理：用 sharp 按 figure_box 裁剪并缩放原图区域，以及渲染原图与 SVG 重绘结果的左右对比图供 AI 审查，sharp 不可用时优雅降级。",
+      "tags": [
+        "utility",
+        "ai",
+        "image-processing",
+        "figure"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "sharp 通过动态 import 懒加载，缺失时回退原图而非报错。"
+    },
+    {
+      "id": "function:src/lib/ai/figure-image.ts:loadSharp",
+      "type": "function",
+      "name": "loadSharp",
+      "filePath": "src/lib/ai/figure-image.ts",
+      "lineRange": [
+        17,
+        25
+      ],
+      "summary": "动态导入 sharp 图像库并缓存结果，环境不支持时记录警告并返回 null。",
+      "tags": [
+        "utility",
+        "image-processing",
+        "lazy-loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/figure-image.ts:prepareFigureImage",
+      "type": "function",
+      "name": "prepareFigureImage",
+      "filePath": "src/lib/ai/figure-image.ts",
+      "lineRange": [
+        47,
+        71
+      ],
+      "summary": "按 figure_box 用 sharp 裁剪原图配图区域并缩放输出 base64 PNG，sharp 缺失或失败时回退原图。",
+      "tags": [
+        "utility",
+        "image-processing",
+        "figure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/figure-image.ts:renderFigureComparison",
+      "type": "function",
+      "name": "renderFigureComparison",
+      "filePath": "src/lib/ai/figure-image.ts",
+      "lineRange": [
+        81,
+        106
+      ],
+      "summary": "把原图配图与 SVG 重绘渲染结果合成为带分隔线的左右对比 PNG，供 AI 审查配图一致性。",
+      "tags": [
+        "utility",
+        "image-processing",
+        "figure",
+        "comparison"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/figure-validate.ts",
+      "type": "file",
+      "name": "figure-validate.ts",
+      "filePath": "src/lib/ai/figure-validate.ts",
+      "summary": "SVG 配图校验与修复：用 SAX 解析器定位 SVG 的首个 XML 语法错误，并修复未转义实体等常见问题。",
+      "tags": [
+        "utility",
+        "ai",
+        "svg",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/figure-validate.ts:findSvgXmlError",
+      "type": "function",
+      "name": "findSvgXmlError",
+      "filePath": "src/lib/ai/figure-validate.ts",
+      "lineRange": [
+        9,
+        22
+      ],
+      "summary": "用 SAX 解析器解析 SVG 文本，返回首个 XML 错误的位置与原因，无错误返回 null。",
+      "tags": [
+        "utility",
+        "svg",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/figure-validate.ts:repairSvgEntities",
+      "type": "function",
+      "name": "repairSvgEntities",
+      "filePath": "src/lib/ai/figure-validate.ts",
+      "lineRange": [
+        31,
+        37
+      ],
+      "summary": "修复 SVG 中未转义的 & 等 XML 实体问题。",
+      "tags": [
+        "utility",
+        "svg",
+        "repair"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/gemini-provider.ts",
+      "type": "file",
+      "name": "gemini-provider.ts",
+      "filePath": "src/lib/ai/gemini-provider.ts",
+      "summary": "Google Gemini 提供商：经 @google/genai SDK 调用 generateContent，构建多模态 contents，对限流与瞬时错误做指数退避重试并统计用量。",
+      "tags": [
+        "ai-provider",
+        "gemini",
+        "service",
+        "retry"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "type": "class",
+      "name": "GeminiProvider",
+      "filePath": "src/lib/ai/gemini-provider.ts",
+      "lineRange": [
+        21,
+        152
+      ],
+      "summary": "Gemini 提供商类：经 @google/genai 调用 generateContent 实现 complete，构建文本+图片 contents，对限流与瞬时网络错误做指数退避重试，并统计含思考 token 的用量。",
+      "tags": [
+        "ai-provider",
+        "gemini",
+        "retry",
+        "service"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/figure-box.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/figure-image.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/figure-validate.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/generated-question.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/knowledge-points.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/latex-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/prompt-requests.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/question-split.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/response-parser.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/tag-service.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/teaching-rules/router.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/text-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/figure-svg.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/question/mistake-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "file:src/lib/svg-animation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "file:src/lib/ai/truncation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "file:src/lib/ai/figure-box.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "file:src/lib/ai/base-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "file:src/lib/ai/truncation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "function:src/lib/ai/base-provider.ts:aiCallDeadlineMs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "function:src/lib/ai/base-provider.ts:aiCallDeadlineMs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "function:src/lib/ai/base-provider.ts:extractJsonObject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/base-provider.ts",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:tokenCount",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:tokenCount",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:completionErrorCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/completion.ts",
+      "target": "function:src/lib/ai/completion.ts:completionErrorCode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/error-classification.ts",
+      "target": "function:src/lib/ai/error-classification.ts:isAIErrorCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/error-classification.ts",
+      "target": "function:src/lib/ai/error-classification.ts:isAIErrorCode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/error-classification.ts",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/error-classification.ts",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-box.ts",
+      "target": "function:src/lib/ai/figure-box.ts:parseFigureBox",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-box.ts",
+      "target": "function:src/lib/ai/figure-box.ts:parseFigureBox",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-box.ts",
+      "target": "function:src/lib/ai/figure-box.ts:figureBoxToRegion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-box.ts",
+      "target": "function:src/lib/ai/figure-box.ts:figureBoxToRegion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:loadSharp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:loadSharp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:prepareFigureImage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:prepareFigureImage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:renderFigureComparison",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-image.ts",
+      "target": "function:src/lib/ai/figure-image.ts:renderFigureComparison",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-validate.ts",
+      "target": "function:src/lib/ai/figure-validate.ts:findSvgXmlError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-validate.ts",
+      "target": "function:src/lib/ai/figure-validate.ts:findSvgXmlError",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/figure-validate.ts",
+      "target": "function:src/lib/ai/figure-validate.ts:repairSvgEntities",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/figure-validate.ts",
+      "target": "function:src/lib/ai/figure-validate.ts:repairSvgEntities",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/gemini-provider.ts",
+      "target": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/figure-box.ts:parseFigureBox",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/figure-image.ts:prepareFigureImage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/figure-image.ts:renderFigureComparison",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/figure-validate.ts:findSvgXmlError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/figure-validate.ts:repairSvgEntities",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/knowledge-points.ts:normalizeAiQuestionTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/generated-question.ts:normalizeGeneratedQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/latex-fix.ts:parseLatexFix",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateAnalyzeRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSimilarQuestionRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateReanswerRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradeRecognitionRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradingRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateMasteryRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTagSuggestRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureFixRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureReviewRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGeogebraRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateLatexFixRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgAnimationRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateQuestionSplitRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTextFixRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/response-parser.ts:extractTag",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/response-parser.ts:splitKnowledgePoints",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:normalizeSubject",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseGradeRecognition",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseAnswerGrading",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseMasteryEvaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseTagSuggestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/schema.ts:parseFigure",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/tag-service.ts:prefetchSubjectTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/text-fix.ts:parseTextFix",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/question-split.ts:splitImagePages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/question-split.ts:parseQuestionSplit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/ai/question-split.ts:isImageUnsupportedError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/svg-animation.ts:sanitizeSvgAnimation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/svg-animation.ts:parseNarration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/config/index.ts:getAppConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "target": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/completion.ts:completionErrorCode",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/figure-image.ts:prepareFigureImage",
+      "target": "function:src/lib/ai/figure-box.ts:figureBoxToRegion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/gemini-provider.ts:GeminiProvider",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

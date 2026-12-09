@@ -1,0 +1,21 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": "scripts/seed-additional-subjects.ts", "language": "typescript", "sizeLines": 65, "fileCategory": "code"},
+    {"path": "scripts/seed-chinese-primary.ts", "language": "typescript", "sizeLines": 26, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/chinese.ts", "language": "typescript", "sizeLines": 131, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/geography.ts", "language": "typescript", "sizeLines": 21, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/history.ts", "language": "typescript", "sizeLines": 21, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/politics.ts", "language": "typescript", "sizeLines": 21, "fileCategory": "code"},
+    {"path": "src/lib/tags/seed/seed-chinese-tags.ts", "language": "typescript", "sizeLines": 54, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "scripts/seed-additional-subjects.ts": ["src/lib/tags/data/chinese.ts", "src/lib/tags/data/geography.ts", "src/lib/tags/data/history.ts", "src/lib/tags/data/politics.ts"],
+    "scripts/seed-chinese-primary.ts": ["src/lib/error-message.ts", "src/lib/logger.ts", "src/lib/tags/seed/seed-chinese-tags.ts"],
+    "src/lib/tags/data/chinese.ts": [],
+    "src/lib/tags/data/geography.ts": [],
+    "src/lib/tags/data/history.ts": [],
+    "src/lib/tags/data/politics.ts": [],
+    "src/lib/tags/seed/seed-chinese-tags.ts": ["src/lib/tags/data/chinese.ts"]
+  }
+}

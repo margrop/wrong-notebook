@@ -1,0 +1,389 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "type": "file",
+      "name": "latex.ts",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "summary": "把 parseWmf 的 WMF 解析结果通过坐标分析尽力还原为 LaTeX：水平线段识别为分数线生成 \\frac，按基线与字号差异推断上下标，Symbol / MT Extra 字体码点映射为 LaTeX 命令；遇到多边形、根号等无法可靠解释的内容时返回 confidence 'low'，由调用方退回「按图片保留 + [公式] 占位」。纯函数库，浏览器与服务端通用。",
+      "tags": ["latex-conversion", "formula", "docx-import", "wmf", "pure-function"],
+      "complexity": "complex",
+      "languageNotes": "采用启发式几何还原：以分数线为锚点将文字项分为分子/分母组，用基线偏移与字号统计推断 ^{…} / _{…}，是三档置信度策略（high/low）的典型实现。"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "type": "file",
+      "name": "parser.ts",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "summary": "轻量 WMF（Windows Metafile）二进制解析器，专为 docx 中 MathType / 公式编辑器 3.0 OLE 公式的 WMF 预览图设计：实现坐标变换、对象表槽位管理、SETTEXTALIGN（含 TA_UPDATECP）、TEXTOUT / EXTTEXTOUT（含逐字 dx 定位）等常用记录，弥补 rtf.js 的 WMFJS 不支持 TA_UPDATECP 导致文字全部堆在 (0,0) 的缺陷。零第三方依赖。",
+      "tags": ["wmf-parser", "binary-parsing", "docx-import", "formula", "pure-function"],
+      "complexity": "complex",
+      "languageNotes": "使用 DataView 按小端序读取二进制记录流，通过 switch 分发约 20 种 META_* 记录码；字体/画笔/画刷按 WMF 对象表槽位规则分配与复用，并维护 SAVEDC/RESTOREDC 状态栈。"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "type": "file",
+      "name": "renderer.ts",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "summary": "把 parseWmf 的解析结果渲染为 SVG 字符串：viewBox 按窗口原点与范围 1:1 映射逻辑单位，文字逐条输出 <text>（坐标已按 TA_UPDATECP / dx 数组 / 对齐标志换算），Symbol 与 MT Extra 字体字符按码点映射为 Unicode 数学符号，字体名映射为通用字体栈。纯函数库，浏览器与服务端通用。",
+      "tags": ["svg-rendering", "wmf", "docx-import", "font-mapping", "pure-function"],
+      "complexity": "moderate",
+      "languageNotes": "以字符串数组拼接方式生成 SVG（parts.push + join），SYMBOL_CHAR_MAP / MT_EXTRA_CHAR_MAP 用码点数字作键做单字节字体到 Unicode 的查表转换。"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:mapCharToLatex",
+      "type": "function",
+      "name": "mapCharToLatex",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [101, 116],
+      "summary": "把单个 WMF 字符按字体映射为 LaTeX 片段：Symbol 字体先查 SYMBOL_LATEX_MAP、MT Extra 查 MT_EXTRA_LATEX_MAP，其余字符经 renderer 的 mapWmfChar 转 Unicode 后再查 UNICODE_LATEX_MAP，未命中则原样返回。",
+      "tags": ["character-mapping", "latex-conversion", "formula", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:hasStackedFractionLines",
+      "type": "function",
+      "name": "hasStackedFractionLines",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [141, 151],
+      "summary": "判断水平线集合中是否存在上下堆叠的多条分数线（复合分式特征），用于评估公式结构复杂度。",
+      "tags": ["geometry-analysis", "fraction", "formula", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:extractHorizontalLines",
+      "type": "function",
+      "name": "extractHorizontalLines",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [163, 176],
+      "summary": "从解析结果的多段线中筛选出水平线段（候选分数线），并归一化为含 xMin / xMax / y 的线段描述列表。",
+      "tags": ["geometry-analysis", "fraction", "formula", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:groupToLatex",
+      "type": "function",
+      "name": "groupToLatex",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [196, 239],
+      "summary": "把分子或分母内的文字项组渲染为 LaTeX 片段：统计主导字号后按基线分行、行内按 x 坐标排序拼接，小字号且基线升高/降低的项转为 ^{…} / _{…} 上下标。",
+      "tags": ["latex-conversion", "superscript-subscript", "formula", "layout"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfToLatex",
+      "type": "function",
+      "name": "wmfToLatex",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [247, 400],
+      "summary": "WMF 结构还原主入口：以分数线为锚点把文字项划分为分子/分母生成 \\frac，剩余文字按基线分行、行内按 x 排序拼接，遇到多边形、非水平线或无法归属的内容时标记 confidence 'low'。返回 { latex, confidence }。",
+      "tags": ["latex-conversion", "formula", "entry-point", "geometry-analysis"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfBytesToLatex",
+      "type": "function",
+      "name": "wmfBytesToLatex",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "lineRange": [403, 410],
+      "summary": "便捷入口：接收 WMF 原始字节，先调 parseWmf 解析再交给 wmfToLatex 还原为 LaTeX 结果。",
+      "tags": ["latex-conversion", "convenience-wrapper", "formula", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:decodeFaceName",
+      "type": "function",
+      "name": "decodeFaceName",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "lineRange": [154, 167],
+      "summary": "解码 CREATEFONTINDIRECT 记录中的 lfFaceName 字节串，去掉结尾 NUL 后还原为字体名字符串。",
+      "tags": ["binary-parsing", "font", "decoding", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:createInitialState",
+      "type": "function",
+      "name": "createInitialState",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "lineRange": [188, 207],
+      "summary": "构造 WMF 设备上下文的初始状态对象（映射模式、窗口/视口原点与范围、文本对齐、当前颜色、当前位置等），供 parseWmf 及 SAVEDC/RESTOREDC 状态栈使用。",
+      "tags": ["state-initialization", "wmf-parser", "factory", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:decodeWmfText",
+      "type": "function",
+      "name": "decodeWmfText",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "lineRange": [213, 238],
+      "summary": "按字体的 charSet 把 WMF 文字字节解码为字符串：ANSI 用 Latin-1、GB2312（charSet=134）用 GBK TextDecoder、Symbol 等私有字体保留单字节码点交由后续字形映射处理，解码失败时回退逐字节 fromCharCode。",
+      "tags": ["text-decoding", "charset", "wmf-parser", "i18n"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:parseWmf",
+      "type": "function",
+      "name": "parseWmf",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "lineRange": [244, 549],
+      "summary": "WMF 记录流解析主函数：读取 placeable 头与标准头后逐条分发 META_* 记录，处理坐标变换、对象表（字体/画笔/画刷的创建、选择、删除与槽位复用）、SAVEDC/RESTOREDC 状态栈，以及 TEXTOUT / EXTTEXTOUT（含 TA_UPDATECP 当前位置推进与 dx 数组逐字定位），输出文字、多段线、多边形等结构化绘制指令。",
+      "tags": ["wmf-parser", "binary-parsing", "entry-point", "state-machine"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapWmfChar",
+      "type": "function",
+      "name": "mapWmfChar",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "lineRange": [77, 91],
+      "summary": "把 Symbol / MT Extra 私有字体的单字节码点字符映射为 Unicode 数学符号（希腊字母、运算符、箭头等），普通字体字符原样返回；被 renderer 与 latex 两个模块共用。",
+      "tags": ["character-mapping", "font-mapping", "unicode", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapFontFamily",
+      "type": "function",
+      "name": "mapFontFamily",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "lineRange": [94, 105],
+      "summary": "把 WMF 字体名归一化并映射为浏览器可用的通用字体栈（如 Times New Roman → \"Times New Roman\", serif、宋体 → SimSun, serif），未识别时回退 serif。",
+      "tags": ["font-mapping", "svg-rendering", "normalization", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:fontStyleDecl",
+      "type": "function",
+      "name": "fontStyleDecl",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "lineRange": [122, 131],
+      "summary": "根据 WMF 字体对象生成 SVG <text> 的内联样式声明：字号取 lfHeight 绝对值，附带斜体、粗体与映射后的 font-family。",
+      "tags": ["svg-rendering", "font-mapping", "styling", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:renderWmfSvg",
+      "type": "function",
+      "name": "renderWmfSvg",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "lineRange": [134, 172],
+      "summary": "把 WmfParseResult 渲染为完整 SVG 字符串：viewBox 按窗口范围 1:1 映射，依次输出多边形、多段线（带画笔颜色）与文字（坐标按对齐标志换算、Symbol 字形转 Unicode、样式经 fontStyleDecl 生成），文本内容做 XML 转义。",
+      "tags": ["svg-rendering", "wmf", "entry-point", "serialization"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:wmfBytesToSvg",
+      "type": "function",
+      "name": "wmfBytesToSvg",
+      "filePath": "src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "lineRange": [175, 177],
+      "summary": "便捷入口：接收 WMF 原始字节，调 parseWmf 解析后经 renderWmfSvg 输出 SVG 字符串。",
+      "tags": ["svg-rendering", "convenience-wrapper", "wmf", "entry-point"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:mapCharToLatex",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:hasStackedFractionLines",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:extractHorizontalLines",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:groupToLatex",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfToLatex",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfBytesToLatex",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:decodeFaceName",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:createInitialState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:decodeWmfText",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:parseWmf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapWmfChar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapFontFamily",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:fontStyleDecl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:renderWmfSvg",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:wmfBytesToSvg",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfToLatex",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/latex.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfBytesToLatex",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:decodeWmfText",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/parser.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:parseWmf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapWmfChar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapFontFamily",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:renderWmfSvg",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/import/file-parsers/docx/wmf/renderer.ts",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:wmfBytesToSvg",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:wmfBytesToLatex",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:parseWmf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/import/file-parsers/docx/wmf/latex.ts:mapCharToLatex",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:mapWmfChar",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/import/file-parsers/docx/wmf/renderer.ts:wmfBytesToSvg",
+      "target": "function:src/lib/import/file-parsers/docx/wmf/parser.ts:parseWmf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

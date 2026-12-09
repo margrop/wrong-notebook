@@ -1,0 +1,4421 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/app/import-batches/[id]/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 213,
+      "nonEmptyLines": 200,
+      "functions": [
+        {
+          "name": "ImportBatchPage",
+          "startLine": 36,
+          "endLine": 213,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImportBatchPage",
+          "line": 36,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useParams",
+          "lineNumber": 37
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useRouter",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useLanguage",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "usePageTitle",
+          "lineNumber": 41
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useImportBatch",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "toast.info",
+          "lineNumber": 42
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "usePageImage",
+          "lineNumber": 44
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "usePageImages",
+          "lineNumber": 45
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useState",
+          "lineNumber": 46
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useState",
+          "lineNumber": 47
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useState",
+          "lineNumber": 48
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useState",
+          "lineNumber": 49
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useRef",
+          "lineNumber": 50
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useState",
+          "lineNumber": 53
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "setPrevDraftRef",
+          "lineNumber": 55
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "draft.items.every",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "item.text.trim",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "readyItems",
+          "lineNumber": 60
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "setAnalysisMode",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "ready.every",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "item.answer?.trim",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useEffect",
+          "lineNumber": 66
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "fetchConfirmBeforeImport().then",
+          "lineNumber": 67
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "fetchConfirmBeforeImport",
+          "lineNumber": 67
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "useEffect",
+          "lineNumber": 71
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "markImportBatchRead(batch.id).catch",
+          "lineNumber": 74
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "markImportBatchRead",
+          "lineNumber": 74
+        },
+        {
+          "caller": "ImportBatchPage",
+          "callee": "frontendLogger.warn",
+          "lineNumber": 74
+        },
+        {
+          "caller": "run",
+          "callee": "setBusy",
+          "lineNumber": 87
+        },
+        {
+          "caller": "run",
+          "callee": "action",
+          "lineNumber": 89
+        },
+        {
+          "caller": "run",
+          "callee": "conflictBatch",
+          "lineNumber": 91
+        },
+        {
+          "caller": "run",
+          "callee": "batchState.replace",
+          "lineNumber": 93
+        },
+        {
+          "caller": "run",
+          "callee": "toast.info",
+          "lineNumber": 94
+        },
+        {
+          "caller": "run",
+          "callee": "toast.error",
+          "lineNumber": 96
+        },
+        {
+          "caller": "run",
+          "callee": "getAnalysisErrorMessage",
+          "lineNumber": 96
+        },
+        {
+          "caller": "run",
+          "callee": "setBusy",
+          "lineNumber": 99
+        },
+        {
+          "caller": "start",
+          "callee": "setStarting",
+          "lineNumber": 105
+        },
+        {
+          "caller": "start",
+          "callee": "batchState.save",
+          "lineNumber": 107
+        },
+        {
+          "caller": "start",
+          "callee": "readyItems",
+          "lineNumber": 110
+        },
+        {
+          "caller": "start",
+          "callee": "Promise.all",
+          "lineNumber": 115
+        },
+        {
+          "caller": "start",
+          "callee": "batch.images.map",
+          "lineNumber": 115
+        },
+        {
+          "caller": "start",
+          "callee": "loadImage",
+          "lineNumber": 115
+        },
+        {
+          "caller": "start",
+          "callee": "setStarting",
+          "lineNumber": 117
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.cropping.replace(\"{done}\", String(images.length + 1)).replace",
+          "lineNumber": 117
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.cropping.replace",
+          "lineNumber": 117
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 117
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 117
+        },
+        {
+          "caller": "start",
+          "callee": "renderQuestionImageFromPages",
+          "lineNumber": 118
+        },
+        {
+          "caller": "start",
+          "callee": "images.push",
+          "lineNumber": 120
+        },
+        {
+          "caller": "start",
+          "callee": "loadImage",
+          "lineNumber": 124
+        },
+        {
+          "caller": "start",
+          "callee": "setStarting",
+          "lineNumber": 126
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.cropping.replace(\"{done}\", String(images.length + 1)).replace",
+          "lineNumber": 126
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.cropping.replace",
+          "lineNumber": 126
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 126
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 126
+        },
+        {
+          "caller": "start",
+          "callee": "renderQuestionImage",
+          "lineNumber": 127
+        },
+        {
+          "caller": "start",
+          "callee": "images.push",
+          "lineNumber": 129
+        },
+        {
+          "caller": "start",
+          "callee": "images.reduce",
+          "lineNumber": 133
+        },
+        {
+          "caller": "start",
+          "callee": "toast.error",
+          "lineNumber": 134
+        },
+        {
+          "caller": "start",
+          "callee": "setStarting",
+          "lineNumber": 137
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.uploadingImages.replace(\"{count}\", String(images.length)).replace",
+          "lineNumber": 137
+        },
+        {
+          "caller": "start",
+          "callee": "t.importBatch.uploadingImages.replace",
+          "lineNumber": 137
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 137
+        },
+        {
+          "caller": "start",
+          "callee": "(bytes / 1024 / 1024).toFixed",
+          "lineNumber": 137
+        },
+        {
+          "caller": "start",
+          "callee": "batchState.replace",
+          "lineNumber": 139
+        },
+        {
+          "caller": "start",
+          "callee": "startImportBatch",
+          "lineNumber": 139
+        },
+        {
+          "caller": "start",
+          "callee": "batchState.version",
+          "lineNumber": 139
+        },
+        {
+          "caller": "start",
+          "callee": "window.scrollTo",
+          "lineNumber": 140
+        },
+        {
+          "caller": "start",
+          "callee": "frontendLogger.error",
+          "lineNumber": 142
+        },
+        {
+          "caller": "start",
+          "callee": "conflictBatch",
+          "lineNumber": 143
+        },
+        {
+          "caller": "start",
+          "callee": "batchState.replace",
+          "lineNumber": 145
+        },
+        {
+          "caller": "start",
+          "callee": "toast.info",
+          "lineNumber": 146
+        },
+        {
+          "caller": "start",
+          "callee": "toast.error",
+          "lineNumber": 148
+        },
+        {
+          "caller": "start",
+          "callee": "getAnalysisErrorMessage",
+          "lineNumber": 148
+        },
+        {
+          "caller": "start",
+          "callee": "setStarting",
+          "lineNumber": 151
+        },
+        {
+          "caller": "discard",
+          "callee": "confirmDialog",
+          "lineNumber": 156
+        },
+        {
+          "caller": "discard",
+          "callee": "run",
+          "lineNumber": 157
+        },
+        {
+          "caller": "discard",
+          "callee": "discardImportBatch",
+          "lineNumber": 158
+        },
+        {
+          "caller": "discard",
+          "callee": "toast.success",
+          "lineNumber": 159
+        },
+        {
+          "caller": "discard",
+          "callee": "router.push",
+          "lineNumber": 160
+        },
+        {
+          "caller": "retry",
+          "callee": "run",
+          "lineNumber": 164
+        },
+        {
+          "caller": "retry",
+          "callee": "batchState.replace",
+          "lineNumber": 165
+        },
+        {
+          "caller": "retry",
+          "callee": "retryImportBatch",
+          "lineNumber": 165
+        },
+        {
+          "caller": "retry",
+          "callee": "toast.info",
+          "lineNumber": 166
+        },
+        {
+          "caller": "retryOne",
+          "callee": "run",
+          "lineNumber": 169
+        },
+        {
+          "caller": "retryOne",
+          "callee": "retryImportTask",
+          "lineNumber": 170
+        },
+        {
+          "caller": "retryOne",
+          "callee": "toast.info",
+          "lineNumber": 171
+        },
+        {
+          "caller": "retryOne",
+          "callee": "batchState.refresh",
+          "lineNumber": 172
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "run",
+          "lineNumber": 175
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "confirmAllImportBatch",
+          "lineNumber": 176
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "batchState.replace",
+          "lineNumber": 177
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "toast.success",
+          "lineNumber": 178
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "t.importBatch.confirmAllDone.replace",
+          "lineNumber": 178
+        },
+        {
+          "caller": "confirmAll",
+          "callee": "String",
+          "lineNumber": 178
+        }
+      ],
+      "metrics": {
+        "importCount": 22,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/import-tasks/[id]/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 137,
+      "nonEmptyLines": 131,
+      "functions": [
+        {
+          "name": "ImportTaskPage",
+          "startLine": 28,
+          "endLine": 137,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImportTaskPage",
+          "line": 28,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useParams",
+          "lineNumber": 29
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useRouter",
+          "lineNumber": 30
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useLanguage",
+          "lineNumber": 32
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "usePageTitle",
+          "lineNumber": 33
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useImportTask",
+          "lineNumber": 34
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useImportTaskActions",
+          "lineNumber": 35
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useQuestionSaver",
+          "lineNumber": 36
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useNow",
+          "lineNumber": 37
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useRef",
+          "lineNumber": 39
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useState",
+          "lineNumber": 41
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useEffect",
+          "lineNumber": 43
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "fetchImportTask(id, { image: true })\n            .then((detail) => {\n                if (!cancelled) setImage({ id, data: detail.imageData });\n            })\n            .catch",
+          "lineNumber": 46
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "fetchImportTask(id, { image: true })\n            .then",
+          "lineNumber": 46
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "fetchImportTask",
+          "lineNumber": 46
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "setImage",
+          "lineNumber": 48
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "frontendLogger.error",
+          "lineNumber": 50
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useState",
+          "lineNumber": 56
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useEffect",
+          "lineNumber": 57
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "apiClient.get<Notebook[]>(\"/api/notebooks\")\n            .then(setNotebooks)\n            .catch",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "apiClient.get<Notebook[]>(\"/api/notebooks\")\n            .then",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "apiClient.get",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "frontendLogger.error",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "setNotebooks",
+          "lineNumber": 62
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "useEffect",
+          "lineNumber": 67
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "actions.markRead",
+          "lineNumber": 70
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "notebooks?.find",
+          "lineNumber": 86
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "notebook.name.includes",
+          "lineNumber": 86
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "subject.includes",
+          "lineNumber": 86
+        },
+        {
+          "caller": "reloadFigure",
+          "callee": "fetchImportTask",
+          "lineNumber": 92
+        },
+        {
+          "caller": "save",
+          "callee": "saver.run",
+          "lineNumber": 97
+        },
+        {
+          "caller": "save",
+          "callee": "confirmImportTask",
+          "lineNumber": 97
+        },
+        {
+          "caller": "save",
+          "callee": "router.push",
+          "lineNumber": 98
+        },
+        {
+          "caller": "save",
+          "callee": "refresh",
+          "lineNumber": 99
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "router.push",
+          "lineNumber": 111
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "Boolean",
+          "lineNumber": 119
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "update",
+          "lineNumber": 120
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "actions.viewItem",
+          "lineNumber": 128
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "actions.retry",
+          "lineNumber": 129
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "actions.discard",
+          "lineNumber": 131
+        },
+        {
+          "caller": "ImportTaskPage",
+          "callee": "router.push",
+          "lineNumber": 131
+        }
+      ],
+      "metrics": {
+        "importCount": 19,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/import-tasks/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 62,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "ImportTasksPage",
+          "startLine": 18,
+          "endLine": 62,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImportTasksPage",
+          "line": 18,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImportTasksPage",
+          "callee": "useLanguage",
+          "lineNumber": 19
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "usePageTitle",
+          "lineNumber": 20
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "useImportTaskList",
+          "lineNumber": 21
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "useImportTaskActions",
+          "lineNumber": 22
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "useNow",
+          "lineNumber": 23
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "[\n                        ...(data.batches ?? []).map((batch) => ({ kind: \"batch\" as const, createdAt: batch.createdAt, batch })),\n                        ...data.tasks.map((task) => ({ kind: \"task\" as const, createdAt: task.createdAt, task })),\n                    ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "[\n                        ...(data.batches ?? []).map((batch) => ({ kind: \"batch\" as const, createdAt: batch.createdAt, batch })),\n                        ...data.tasks.map((task) => ({ kind: \"task\" as const, createdAt: task.createdAt, task })),\n                    ].sort",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "(data.batches ?? []).map",
+          "lineNumber": 39
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "data.tasks.map",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "b.createdAt.localeCompare",
+          "lineNumber": 41
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "actions.openReview",
+          "lineNumber": 50
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "actions.viewItem",
+          "lineNumber": 51
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "actions.retry",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ImportTasksPage",
+          "callee": "actions.discard",
+          "lineNumber": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/notebooks/[id]/add/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 153,
+      "nonEmptyLines": 140,
+      "functions": [
+        {
+          "name": "AddErrorPage",
+          "startLine": 28,
+          "endLine": 153,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AddErrorPage",
+          "line": 28,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "AddErrorPage",
+          "callee": "useParams",
+          "lineNumber": 29
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useRouter",
+          "lineNumber": 30
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useLanguage",
+          "lineNumber": 32
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "usePageTitle",
+          "lineNumber": 34
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useStoredChoice",
+          "lineNumber": 36
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useState",
+          "lineNumber": 38
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useQuestionImport",
+          "lineNumber": 41
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "photoSource.trim",
+          "lineNumber": 47
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "useEffect",
+          "lineNumber": 50
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "apiClient.get<Notebook>(`/api/notebooks/${notebookId}`)\n            .then(data => setNotebook(data))\n            .catch",
+          "lineNumber": 51
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "apiClient.get<Notebook>(`/api/notebooks/${notebookId}`)\n            .then",
+          "lineNumber": 51
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "apiClient.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "setNotebook",
+          "lineNumber": 52
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "frontendLogger.error",
+          "lineNumber": 54
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "router.push",
+          "lineNumber": 55
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "flow.parts.map",
+          "lineNumber": 109
+        },
+        {
+          "caller": "AddErrorPage",
+          "callee": "flow.finishParts",
+          "lineNumber": 111
+        }
+      ],
+      "metrics": {
+        "importCount": 20,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 201,
+      "nonEmptyLines": 184,
+      "functions": [
+        {
+          "name": "HomeContent",
+          "startLine": 45,
+          "endLine": 193,
+          "params": []
+        },
+        {
+          "name": "Home",
+          "startLine": 195,
+          "endLine": 201,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Home",
+          "line": 195,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "HomeContent",
+          "callee": "useLanguage",
+          "lineNumber": 46
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "usePageTitle",
+          "lineNumber": 47
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useSearchParams",
+          "lineNumber": 48
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "searchParams.get",
+          "lineNumber": 49
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useState",
+          "lineNumber": 50
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useState",
+          "lineNumber": 51
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useStoredChoice",
+          "lineNumber": 54
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useState",
+          "lineNumber": 56
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "notebooks.find",
+          "lineNumber": 59
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useQuestionImport",
+          "lineNumber": 61
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "photoSource.trim",
+          "lineNumber": 66
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "useEffect",
+          "lineNumber": 69
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get<Notebook[]>(\"/api/notebooks\")\n            .then(data => setNotebooks(data))\n            .catch",
+          "lineNumber": 71
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get<Notebook[]>(\"/api/notebooks\")\n            .then",
+          "lineNumber": 71
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get",
+          "lineNumber": 71
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "setNotebooks",
+          "lineNumber": 72
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "frontendLogger.error",
+          "lineNumber": 73
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get<PaginatedResponse<unknown>>(\"/api/review/due?pageSize=1\")\n            .then(data => setDueCount(data.total))\n            .catch",
+          "lineNumber": 74
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get<PaginatedResponse<unknown>>(\"/api/review/due?pageSize=1\")\n            .then",
+          "lineNumber": 74
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "apiClient.get",
+          "lineNumber": 74
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "setDueCount",
+          "lineNumber": 75
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "frontendLogger.error",
+          "lineNumber": 76
+        },
+        {
+          "caller": "handleDirectSave",
+          "callee": "flow.setAnalysisStep",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handleDirectSave",
+          "callee": "flow.saveQuestion",
+          "lineNumber": 81
+        },
+        {
+          "caller": "handleDirectSave",
+          "callee": "flow.setAnalysisStep",
+          "lineNumber": 88
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "notebooks.reduce",
+          "lineNumber": 91
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "flow.parts.map",
+          "lineNumber": 136
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "flow.finishParts",
+          "lineNumber": 138
+        },
+        {
+          "caller": "HomeContent",
+          "callee": "setInputMode",
+          "lineNumber": 151
+        }
+      ],
+      "metrics": {
+        "importCount": 23,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/batch-import-panel.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 233,
+      "nonEmptyLines": 213,
+      "functions": [
+        {
+          "name": "sleep",
+          "startLine": 39,
+          "endLine": 39,
+          "params": [
+            "ms"
+          ]
+        },
+        {
+          "name": "waitForTask",
+          "startLine": 42,
+          "endLine": 51,
+          "params": [
+            "id",
+            "onStatus"
+          ]
+        },
+        {
+          "name": "runWithConcurrency",
+          "startLine": 57,
+          "endLine": 63,
+          "params": [
+            "indexes",
+            "limit",
+            "run"
+          ]
+        },
+        {
+          "name": "BatchImportPanel",
+          "startLine": 68,
+          "endLine": 216,
+          "params": [
+            "{ images, subjectId, source, onClose }"
+          ]
+        },
+        {
+          "name": "StatusLine",
+          "startLine": 218,
+          "endLine": 233,
+          "params": [
+            "{ item }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BatchImportPanel",
+          "line": 68,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sleep",
+          "callee": "setTimeout",
+          "lineNumber": 39
+        },
+        {
+          "caller": "waitForTask",
+          "callee": "fetchImportTask",
+          "lineNumber": 45
+        },
+        {
+          "caller": "waitForTask",
+          "callee": "onStatus",
+          "lineNumber": 46
+        },
+        {
+          "caller": "waitForTask",
+          "callee": "sleep",
+          "lineNumber": 49
+        },
+        {
+          "caller": "worker",
+          "callee": "run",
+          "lineNumber": 60
+        },
+        {
+          "caller": "worker",
+          "callee": "queue.shift",
+          "lineNumber": 60
+        },
+        {
+          "caller": "runWithConcurrency",
+          "callee": "Promise.all",
+          "lineNumber": 62
+        },
+        {
+          "caller": "runWithConcurrency",
+          "callee": "Array.from",
+          "lineNumber": 62
+        },
+        {
+          "caller": "runWithConcurrency",
+          "callee": "Math.min",
+          "lineNumber": 62
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useLanguage",
+          "lineNumber": 69
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useQuestionNo",
+          "lineNumber": 70
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useState",
+          "lineNumber": 71
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "images.map",
+          "lineNumber": 71
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useRef",
+          "lineNumber": 72
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useRef",
+          "lineNumber": 73
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 75
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "setItems",
+          "lineNumber": 76
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "prev.map",
+          "lineNumber": 76
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 79
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 81
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 83
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "frontendLogger.error",
+          "lineNumber": 84
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 88
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 89
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "retryImportTask",
+          "lineNumber": 94
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "createImportTask",
+          "lineNumber": 97
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "source?.trim",
+          "lineNumber": 101
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 108
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 110
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "fail",
+          "lineNumber": 113
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 119
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "waitForTask",
+          "lineNumber": 123
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 123
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "markImportTaskRead(taskId).catch",
+          "lineNumber": 125
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "markImportTaskRead",
+          "lineNumber": 125
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "updateItem",
+          "lineNumber": 126
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "fail",
+          "lineNumber": 131
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 135
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "runWithConcurrency",
+          "lineNumber": 137
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "submit",
+          "lineNumber": 138
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "submitted.push",
+          "lineNumber": 138
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "Promise.all",
+          "lineNumber": 140
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "submitted.map",
+          "lineNumber": 140
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useCallback",
+          "lineNumber": 143
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "submit",
+          "lineNumber": 144
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "watch",
+          "lineNumber": 144
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "useEffect",
+          "lineNumber": 147
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "runAll",
+          "lineNumber": 150
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "images.map",
+          "lineNumber": 150
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.filter",
+          "lineNumber": 153
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.flatMap",
+          "lineNumber": 154
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.some",
+          "lineNumber": 155
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.some",
+          "lineNumber": 157
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.filter",
+          "lineNumber": 158
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.summary\n                        .replace(\"{done}\", String(done))\n                        .replace(\"{total}\", String(items.length))\n                        .replace",
+          "lineNumber": 165
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.summary\n                        .replace(\"{done}\", String(done))\n                        .replace",
+          "lineNumber": 165
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.summary\n                        .replace",
+          "lineNumber": 165
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 166
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 167
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 168
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.uploaded.replace(\"{done}\", String(uploadedCount)).replace",
+          "lineNumber": 174
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.uploaded.replace",
+          "lineNumber": 174
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 174
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 174
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "items.map",
+          "lineNumber": 178
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "t.batchImport.question.replace",
+          "lineNumber": 182
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "String",
+          "lineNumber": 182
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "questionNoOf",
+          "lineNumber": 186
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "runOne",
+          "lineNumber": 192
+        },
+        {
+          "caller": "BatchImportPanel",
+          "callee": "runAll",
+          "lineNumber": 204
+        },
+        {
+          "caller": "StatusLine",
+          "callee": "useLanguage",
+          "lineNumber": 219
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/home-hero.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 71,
+      "functions": [
+        {
+          "name": "subscribeNothing",
+          "startLine": 19,
+          "endLine": 19,
+          "params": []
+        },
+        {
+          "name": "StatTile",
+          "startLine": 28,
+          "endLine": 38,
+          "params": [
+            "{ href, icon: Icon, label, value }"
+          ]
+        },
+        {
+          "name": "HomeHero",
+          "startLine": 41,
+          "endLine": 81,
+          "params": [
+            "{ notebookCount, itemCount, dueCount, targetNotebook }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "HomeHero",
+          "line": 41,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "HomeHero",
+          "callee": "useLanguage",
+          "lineNumber": 42
+        },
+        {
+          "caller": "HomeHero",
+          "callee": "useSession",
+          "lineNumber": 43
+        },
+        {
+          "caller": "HomeHero",
+          "callee": "useSyncExternalStore",
+          "lineNumber": 45
+        },
+        {
+          "caller": "HomeHero",
+          "callee": "new Date().getHours",
+          "lineNumber": 45
+        },
+        {
+          "caller": "HomeHero",
+          "callee": "t.common.welcome.replace",
+          "lineNumber": 48
+        },
+        {
+          "caller": "HomeHero",
+          "callee": "t.home.targetNotebook.replace",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/image-cropper.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 438,
+      "nonEmptyLines": 419,
+      "functions": [
+        {
+          "name": "ImageCropper",
+          "startLine": 64,
+          "endLine": 438,
+          "params": [
+            "{ imageSrc, open, onClose, onCropComplete, onMultiCropComplete, onRegionsSelected, allowMulti = true, onAutoSplit, onAddPart, partCount = 0, eraseEnabled = true }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImageCropper",
+          "line": 64,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImageCropper",
+          "callee": "useLanguage",
+          "lineNumber": 65
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "toSafeImageSrc",
+          "lineNumber": 66
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 68
+        },
+        {
+          "caller": "setRotation",
+          "callee": "setRotationState",
+          "lineNumber": 70
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 71
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 76
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "image.decode().then(() => {\n            if (cancelled) return;\n            const geometry = rotatedCropGeometry(image.naturalWidth, image.naturalHeight,\n                { x: 0, y: 0, width: 1, height: 1, rotation });\n            const frame = rotatedFrameSize(image.naturalWidth, image.naturalHeight, rotation);\n            const canvas = document.createElement(\"canvas\");\n            canvas.width = frame.width;\n            canvas.height = frame.height;\n            const context = canvas.getContext(\"2d\");\n            if (!context) return;\n            drawRotatedCrop(context, image, geometry, frame.width, frame.height);\n            canvas.toBlob((blob) => {\n                if (!blob || cancelled) return;\n                objectUrl = URL.createObjectURL(blob);\n                setRotatedCache({ src: safeImageSrc, rotation, url: objectUrl });\n            }, \"image/jpeg\", 0.9);\n        }).catch",
+          "lineNumber": 83
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "image.decode().then",
+          "lineNumber": 83
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "image.decode",
+          "lineNumber": 83
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "rotatedCropGeometry",
+          "lineNumber": 85
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "rotatedFrameSize",
+          "lineNumber": 87
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "document.createElement",
+          "lineNumber": 88
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "canvas.getContext",
+          "lineNumber": 91
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "drawRotatedCrop",
+          "lineNumber": 93
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "canvas.toBlob",
+          "lineNumber": 94
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "URL.createObjectURL",
+          "lineNumber": 96
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setRotatedCache",
+          "lineNumber": 97
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "frontendLogger.warn",
+          "lineNumber": 100
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "URL.revokeObjectURL",
+          "lineNumber": 104
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 108
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useRef",
+          "lineNumber": 109
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useStoredChoice",
+          "lineNumber": 111
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "modes.includes",
+          "lineNumber": 114
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 116
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "Math.max",
+          "lineNumber": 117
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useImageZoom",
+          "lineNumber": 118
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 120
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "resetZoom",
+          "lineNumber": 121
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 124
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setFitHeight",
+          "lineNumber": 126
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "observer.observe",
+          "lineNumber": 127
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "observer.disconnect",
+          "lineNumber": 128
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 131
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "container?.querySelector",
+          "lineNumber": 132
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "measureImage",
+          "lineNumber": 133
+        },
+        {
+          "caller": "setMode",
+          "callee": "resetZoom",
+          "lineNumber": 136
+        },
+        {
+          "caller": "setMode",
+          "callee": "saveMode",
+          "lineNumber": 137
+        },
+        {
+          "caller": "setMode",
+          "callee": "setErasing",
+          "lineNumber": 139
+        },
+        {
+          "caller": "setMode",
+          "callee": "setStrokes",
+          "lineNumber": 140
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 144
+        },
+        {
+          "caller": "setRegions",
+          "callee": "setRegionState",
+          "lineNumber": 146
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useRef",
+          "lineNumber": 147
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 149
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useMemo",
+          "lineNumber": 150
+        },
+        {
+          "caller": "setStrokes",
+          "callee": "setEraseState",
+          "lineNumber": 152
+        },
+        {
+          "caller": "setStrokes",
+          "callee": "next",
+          "lineNumber": 152
+        },
+        {
+          "caller": "rotate",
+          "callee": "setRotation",
+          "lineNumber": 155
+        },
+        {
+          "caller": "rotate",
+          "callee": "setCrop",
+          "lineNumber": 156
+        },
+        {
+          "caller": "rotate",
+          "callee": "setRegions",
+          "lineNumber": 157
+        },
+        {
+          "caller": "rotate",
+          "callee": "setStrokes",
+          "lineNumber": 158
+        },
+        {
+          "caller": "rotate",
+          "callee": "resetZoom",
+          "lineNumber": 159
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 161
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 162
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useState",
+          "lineNumber": 163
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useRef",
+          "lineNumber": 164
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useRef",
+          "lineNumber": 165
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 168
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "canvas.getContext",
+          "lineNumber": 175
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "context.clearRect",
+          "lineNumber": 177
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "applyEraseStrokes",
+          "lineNumber": 178
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "useEffect",
+          "lineNumber": 182
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setErasing",
+          "lineNumber": 183
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "BRUSH_SIZES.find",
+          "lineNumber": 187
+        },
+        {
+          "caller": "erasePoint",
+          "callee": "eraseCanvasRef.current!.getBoundingClientRect",
+          "lineNumber": 190
+        },
+        {
+          "caller": "erasePoint",
+          "callee": "Math.min",
+          "lineNumber": 192
+        },
+        {
+          "caller": "erasePoint",
+          "callee": "Math.max",
+          "lineNumber": 192
+        },
+        {
+          "caller": "erasePoint",
+          "callee": "Math.min",
+          "lineNumber": 193
+        },
+        {
+          "caller": "erasePoint",
+          "callee": "Math.max",
+          "lineNumber": 193
+        },
+        {
+          "caller": "handleEraseDown",
+          "callee": "event.preventDefault",
+          "lineNumber": 199
+        },
+        {
+          "caller": "handleEraseDown",
+          "callee": "eraseCanvasRef.current?.setPointerCapture",
+          "lineNumber": 200
+        },
+        {
+          "caller": "handleEraseDown",
+          "callee": "setStrokes",
+          "lineNumber": 203
+        },
+        {
+          "caller": "handleEraseDown",
+          "callee": "erasePoint",
+          "lineNumber": 203
+        },
+        {
+          "caller": "handleEraseMove",
+          "callee": "erasePoint",
+          "lineNumber": 209
+        },
+        {
+          "caller": "handleEraseMove",
+          "callee": "setStrokes",
+          "lineNumber": 210
+        },
+        {
+          "caller": "handleEraseMove",
+          "callee": "current.map",
+          "lineNumber": 210
+        },
+        {
+          "caller": "handleEraseMove",
+          "callee": "Math.abs",
+          "lineNumber": 213
+        },
+        {
+          "caller": "handleEraseMove",
+          "callee": "Math.abs",
+          "lineNumber": 213
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "onRegionsSelected",
+          "lineNumber": 227
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "regions.map",
+          "lineNumber": 227
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "setRegions",
+          "lineNumber": 228
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "onMultiCropComplete",
+          "lineNumber": 233
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "cropImageRegions",
+          "lineNumber": 233
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "regions.map",
+          "lineNumber": 233
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "setRegions",
+          "lineNumber": 234
+        },
+        {
+          "caller": "handleMultiConfirm",
+          "callee": "frontendLogger.error",
+          "lineNumber": 236
+        },
+        {
+          "caller": "onImageLoad",
+          "callee": "setCrop",
+          "lineNumber": 242
+        },
+        {
+          "caller": "onImageLoad",
+          "callee": "measureImage",
+          "lineNumber": 243
+        },
+        {
+          "caller": "onImageLoad",
+          "callee": "setImageReady",
+          "lineNumber": 244
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "selectedRegion",
+          "lineNumber": 256
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "onAutoSplit",
+          "lineNumber": 258
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "onRegionsSelected",
+          "lineNumber": 262
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "cropImageRegions",
+          "lineNumber": 267
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "onCropComplete",
+          "lineNumber": 268
+        },
+        {
+          "caller": "handleConfirm",
+          "callee": "frontendLogger.error",
+          "lineNumber": 270
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "onClose",
+          "lineNumber": 275
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "measureImage",
+          "lineNumber": 292
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setCrop",
+          "lineNumber": 296
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "rotate",
+          "lineNumber": 323
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "rotate",
+          "lineNumber": 326
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "modes.map",
+          "lineNumber": 338
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setMode",
+          "lineNumber": 343
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setErasing",
+          "lineNumber": 357
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "BRUSH_SIZES.map",
+          "lineNumber": 368
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setBrushSize",
+          "lineNumber": 373
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setStrokes",
+          "lineNumber": 382
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "strokes.slice",
+          "lineNumber": 382
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setStrokes",
+          "lineNumber": 386
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "t.batchImport.regionCount.replace",
+          "lineNumber": 399
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "String",
+          "lineNumber": 399
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "t.upload.parts.cropHint.replace",
+          "lineNumber": 402
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "String",
+          "lineNumber": 402
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "setRegions",
+          "lineNumber": 407
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "t.batchImport.start.replace",
+          "lineNumber": 416
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "String",
+          "lineNumber": 416
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "onAddPart",
+          "lineNumber": 421
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "selectedRegion",
+          "lineNumber": 421
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "t.upload.parts.confirm.replace",
+          "lineNumber": 427
+        },
+        {
+          "caller": "ImageCropper",
+          "callee": "String",
+          "lineNumber": 427
+        }
+      ],
+      "metrics": {
+        "importCount": 10,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/batch-draft-editor.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 199,
+      "nonEmptyLines": 183,
+      "functions": [
+        {
+          "name": "BatchDraftEditor",
+          "startLine": 47,
+          "endLine": 199,
+          "params": [
+            "{ batch, draft, onEdit, onUndo, canUndo, saveState, image, pages, confirmBeforeImport, starting, onStart, onDiscard, analysisMode, onAnalysisModeChange, hasConflictCopy, onRestoreConflict, onDismissConflict }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BatchDraftEditor",
+          "line": 47,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useLanguage",
+          "lineNumber": 48
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useState",
+          "lineNumber": 51
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useState",
+          "lineNumber": 52
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useState",
+          "lineNumber": 53
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.items.every",
+          "lineNumber": 55
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "item.text.trim",
+          "lineNumber": 55
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.items.filter",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "isItemReady",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.items.every",
+          "lineNumber": 58
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "isItemReady",
+          "lineNumber": 58
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.items.filter",
+          "lineNumber": 59
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "isItemReady",
+          "lineNumber": 59
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useDraftTextFix",
+          "lineNumber": 60
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "useBatchContinuation",
+          "lineNumber": 61
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "pendingTextFixes",
+          "lineNumber": 62
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "ready.filter((item) => !(item.fix && item.fix.original === item.text)).map",
+          "lineNumber": 64
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "ready.filter",
+          "lineNumber": 64
+        },
+        {
+          "caller": "focusItem",
+          "callee": "setHighlighted",
+          "lineNumber": 67
+        },
+        {
+          "caller": "focusItem",
+          "callee": "setExpanded",
+          "lineNumber": 68
+        },
+        {
+          "caller": "focusItem",
+          "callee": "document.getElementById(`draft-item-${key}`)?.scrollIntoView",
+          "lineNumber": 69
+        },
+        {
+          "caller": "focusItem",
+          "callee": "document.getElementById",
+          "lineNumber": 69
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "t.importBatch.detected.replace",
+          "lineNumber": 76
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "String",
+          "lineNumber": 76
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "t.importBatch.selected.replace",
+          "lineNumber": 78
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "String",
+          "lineNumber": 78
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "onEdit",
+          "lineNumber": 88
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setAllSelected",
+          "lineNumber": 88
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "isItemReady",
+          "lineNumber": 88
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "textFix.fix",
+          "lineNumber": 109
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "onEdit",
+          "lineNumber": 110
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "acceptTextFixes",
+          "lineNumber": 110
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.warnings.map",
+          "lineNumber": 116
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "pages?.map",
+          "lineNumber": 127
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "draft.items.map",
+          "lineNumber": 135
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setExpanded",
+          "lineNumber": 143
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setRegionTarget",
+          "lineNumber": 147
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "textFix.fix",
+          "lineNumber": 149
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "textFix.fixingKeys.includes",
+          "lineNumber": 150
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "canContinueOnNextPage",
+          "lineNumber": 152
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "continuation.pick",
+          "lineNumber": 152
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setRegionTarget",
+          "lineNumber": 160
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "onEdit",
+          "lineNumber": 165
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "restoreIgnored",
+          "lineNumber": 165
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "ready.filter",
+          "lineNumber": 171
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setRegionTarget",
+          "lineNumber": 189
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "onEdit",
+          "lineNumber": 192
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "updateItem",
+          "lineNumber": 192
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "addImageItem",
+          "lineNumber": 192
+        },
+        {
+          "caller": "BatchDraftEditor",
+          "callee": "setRegionTarget",
+          "lineNumber": 193
+        }
+      ],
+      "metrics": {
+        "importCount": 15,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/batch-phase-panel.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 49,
+      "nonEmptyLines": 45,
+      "functions": [
+        {
+          "name": "BatchPhasePanel",
+          "startLine": 16,
+          "endLine": 49,
+          "params": [
+            "{ batch, busy, onRetry, onDiscard }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BatchPhasePanel",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "BatchPhasePanel",
+          "callee": "useLanguage",
+          "lineNumber": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/batch-progress.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 126,
+      "nonEmptyLines": 119,
+      "functions": [
+        {
+          "name": "StatusLine",
+          "startLine": 28,
+          "endLine": 38,
+          "params": [
+            "{ task }"
+          ]
+        },
+        {
+          "name": "BatchProgress",
+          "startLine": 41,
+          "endLine": 126,
+          "params": [
+            "{ batch, image, pages, busy, onRetryFailed, onRetryOne, onConfirmAll }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BatchProgress",
+          "line": 41,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "StatusLine",
+          "callee": "useLanguage",
+          "lineNumber": 29
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "useLanguage",
+          "lineNumber": 42
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "useQuestionNo",
+          "lineNumber": 43
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "Math.round",
+          "lineNumber": 46
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "batch.tasks.reduce",
+          "lineNumber": 46
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "(batch.draft?.items ?? []).map",
+          "lineNumber": 47
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.progress.replace(\"{done}\", String(finished)).replace",
+          "lineNumber": 54
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.progress.replace",
+          "lineNumber": 54
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 54
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 54
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.common.progress.estimated.replace",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 57
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.counts.saved.replace",
+          "lineNumber": 59
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 59
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.counts.duplicate.replace",
+          "lineNumber": 60
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 60
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.counts.review.replace",
+          "lineNumber": 61
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 61
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.counts.failed.replace",
+          "lineNumber": 62
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 62
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.counts.active.replace",
+          "lineNumber": 63
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 63
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.retryFailed.replace",
+          "lineNumber": 69
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 69
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.confirmAll.replace",
+          "lineNumber": 74
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 74
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "batch.tasks.map",
+          "lineNumber": 81
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "items.get",
+          "lineNumber": 82
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "pages.find",
+          "lineNumber": 86
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "cn",
+          "lineNumber": 89
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "entry.item.regions.filter",
+          "lineNumber": 94
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importBatch.question.replace",
+          "lineNumber": 98
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "String",
+          "lineNumber": 98
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importTasks.savedTo.replace(\"{notebook}\", task.notebookName).replace",
+          "lineNumber": 103
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "t.importTasks.savedTo.replace",
+          "lineNumber": 103
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "questionNoOf",
+          "lineNumber": 103
+        },
+        {
+          "caller": "BatchProgress",
+          "callee": "onRetryOne",
+          "lineNumber": 114
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/continuation-controls.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 34,
+      "nonEmptyLines": 31,
+      "functions": [
+        {
+          "name": "ContinuationControls",
+          "startLine": 15,
+          "endLine": 34,
+          "params": [
+            "{ inputProps, created }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ContinuationControls",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ContinuationControls",
+          "callee": "useLanguage",
+          "lineNumber": 16
+        },
+        {
+          "caller": "ContinuationControls",
+          "callee": "created.map",
+          "lineNumber": 22
+        },
+        {
+          "caller": "ContinuationControls",
+          "callee": "t.importBatch.continuation.notice.replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "ContinuationControls",
+          "callee": "String",
+          "lineNumber": 24
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/draft-item-card.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 258,
+      "nonEmptyLines": 248,
+      "functions": [
+        {
+          "name": "ItemImageThumbnail",
+          "startLine": 46,
+          "endLine": 80,
+          "params": [
+            "{ image, alt, onRemove }"
+          ]
+        },
+        {
+          "name": "DraftItemCard",
+          "startLine": 83,
+          "endLine": 258,
+          "params": [
+            "{ item, index, total, source, expanded, onToggleExpand, onEdit, image, pages, onAdjustRegion, highlighted, onFixText, fixing, fixBusy, onContinue, continuing }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DraftItemCard",
+          "line": 83,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ItemImageThumbnail",
+          "callee": "useState",
+          "lineNumber": 47
+        },
+        {
+          "caller": "ItemImageThumbnail",
+          "callee": "setEnlarged",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ItemImageThumbnail",
+          "callee": "setEnlarged",
+          "lineNumber": 72
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "useLanguage",
+          "lineNumber": 84
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "useRef",
+          "lineNumber": 85
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "isItemReady",
+          "lineNumber": 86
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "pages.find",
+          "lineNumber": 92
+        },
+        {
+          "caller": "splitAtCursor",
+          "callee": "onEdit",
+          "lineNumber": 97
+        },
+        {
+          "caller": "splitAtCursor",
+          "callee": "splitItemAt",
+          "lineNumber": 97
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "cn",
+          "lineNumber": 103
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 113
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "setSelected",
+          "lineNumber": 113
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "t.importBatch.question.replace",
+          "lineNumber": 114
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "String",
+          "lineNumber": 114
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "t.importBatch.question.replace",
+          "lineNumber": 118
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "String",
+          "lineNumber": 118
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "t.importBatch.originalLabel.replace",
+          "lineNumber": 119
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "item.section.split",
+          "lineNumber": 123
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "item.flags.map",
+          "lineNumber": 130
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "item.regions.filter",
+          "lineNumber": 151
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 168
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "acceptTextFixes",
+          "lineNumber": 168
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 169
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "rejectTextFix",
+          "lineNumber": 169
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 180
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "updateItem",
+          "lineNumber": 180
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 193
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "updateItem",
+          "lineNumber": 193
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 198
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "updateItem",
+          "lineNumber": 198
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 206
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "updateItem",
+          "lineNumber": 206
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 209
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "item.text.trim",
+          "lineNumber": 215
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 215
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "item.text.trim",
+          "lineNumber": 225
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 236
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "duplicateItem",
+          "lineNumber": 236
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 241
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "mergeWithPrevious",
+          "lineNumber": 241
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 244
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "moveItem",
+          "lineNumber": 244
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 247
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "moveItem",
+          "lineNumber": 247
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "onEdit",
+          "lineNumber": 250
+        },
+        {
+          "caller": "DraftItemCard",
+          "callee": "removeItem",
+          "lineNumber": 250
+        }
+      ],
+      "metrics": {
+        "importCount": 13,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/draft-item-fields.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 152,
+      "nonEmptyLines": 143,
+      "functions": [
+        {
+          "name": "DraftItemFields",
+          "startLine": 25,
+          "endLine": 152,
+          "params": [
+            "{ item, onEdit }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DraftItemFields",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DraftItemFields",
+          "callee": "useLanguage",
+          "lineNumber": 26
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "useState",
+          "lineNumber": 27
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "Boolean",
+          "lineNumber": 29
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.source?.trim",
+          "lineNumber": 30
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.answer?.trim",
+          "lineNumber": 30
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.analysis?.trim",
+          "lineNumber": 30
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.wrongAnswer?.trim",
+          "lineNumber": 30
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "setOpen",
+          "lineNumber": 38
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 52
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 52
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "event.target.value.trim",
+          "lineNumber": 52
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 62
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 62
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "normalizeQuestionType",
+          "lineNumber": 62
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "QUESTION_TYPE_SELECT_OPTIONS.map",
+          "lineNumber": 68
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 81
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 81
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 91
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 91
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "(item.knowledgePoints ?? []).join",
+          "lineNumber": 100
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "event.target.value.split(/[,，、]/).map((point) => point.trim()).filter",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "event.target.value.split(/[,，、]/).map",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "event.target.value.split",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "point.trim",
+          "lineNumber": 101
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "String",
+          "lineNumber": 109
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 110
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 110
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "Number",
+          "lineNumber": 110
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "DIFFICULTY_OPTIONS.map",
+          "lineNumber": 117
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "String",
+          "lineNumber": 118
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "\"★\".repeat",
+          "lineNumber": 119
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "onEdit",
+          "lineNumber": 130
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "updateItem",
+          "lineNumber": 130
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "[\n                        item.source?.trim() && `${t.importBatch.fields.source}：${item.source.trim()}`,\n                        item.answer?.trim() && t.importBatch.fields.answer,\n                        item.analysis?.trim() && t.importBatch.fields.analysis,\n                        item.knowledgePoints?.length && `${t.importBatch.fields.knowledgePoints}（${item.knowledgePoints.length}）`,\n                        item.difficultyStars != null && \"★\".repeat(item.difficultyStars),\n                        item.wrongAnswer?.trim() && t.importBatch.fields.wrongAnswer,\n                    ].filter(Boolean).join",
+          "lineNumber": 140
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "[\n                        item.source?.trim() && `${t.importBatch.fields.source}：${item.source.trim()}`,\n                        item.answer?.trim() && t.importBatch.fields.answer,\n                        item.analysis?.trim() && t.importBatch.fields.analysis,\n                        item.knowledgePoints?.length && `${t.importBatch.fields.knowledgePoints}（${item.knowledgePoints.length}）`,\n                        item.difficultyStars != null && \"★\".repeat(item.difficultyStars),\n                        item.wrongAnswer?.trim() && t.importBatch.fields.wrongAnswer,\n                    ].filter",
+          "lineNumber": 140
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.source?.trim",
+          "lineNumber": 141
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.source.trim",
+          "lineNumber": 141
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.answer?.trim",
+          "lineNumber": 142
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.analysis?.trim",
+          "lineNumber": 143
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "\"★\".repeat",
+          "lineNumber": 145
+        },
+        {
+          "caller": "DraftItemFields",
+          "callee": "item.wrongAnswer?.trim",
+          "lineNumber": 146
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/draft-start-bar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 118,
+      "nonEmptyLines": 114,
+      "functions": [
+        {
+          "name": "DraftStartBar",
+          "startLine": 33,
+          "endLine": 118,
+          "params": [
+            "{ count, missingRegions, pendingFixes = 0, imageQuestions = 0, confirmBeforeImport, starting, onStart, onDiscard, source, allowDraftAnalysis = false, analysisMode, onAnalysisModeChange, hasTargetNotebook }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DraftStartBar",
+          "line": 33,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "DraftStartBar",
+          "callee": "useLanguage",
+          "lineNumber": 34
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "(confirmBeforeImport ? t.importBatch.startNoneReview : t.importBatch.startNoneAuto).replace",
+          "lineNumber": 38
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "String",
+          "lineNumber": 38
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "(confirmBeforeImport ? t.importBatch.startTagsReview : t.importBatch.startTagsAuto).replace",
+          "lineNumber": 40
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "String",
+          "lineNumber": 40
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "(confirmBeforeImport ? t.importBatch.startReview : t.importBatch.startAuto).replace",
+          "lineNumber": 41
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "String",
+          "lineNumber": 41
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "t.importBatch.needsRegion.replace",
+          "lineNumber": 45
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "String",
+          "lineNumber": 45
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "t.importBatch.fixText.pendingHint.replace",
+          "lineNumber": 51
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "String",
+          "lineNumber": 51
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "onAnalysisModeChange",
+          "lineNumber": 72
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "onAnalysisModeChange",
+          "lineNumber": 83
+        },
+        {
+          "caller": "DraftStartBar",
+          "callee": "onAnalysisModeChange",
+          "lineNumber": 95
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/ignored-content.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 39,
+      "functions": [
+        {
+          "name": "IgnoredContent",
+          "startLine": 15,
+          "endLine": 42,
+          "params": [
+            "{ ignored, onRestore }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "IgnoredContent",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "IgnoredContent",
+          "callee": "useLanguage",
+          "lineNumber": 16
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "useState",
+          "lineNumber": 17
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "setOpen",
+          "lineNumber": 21
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "t.importBatch.ignoredTitle.replace",
+          "lineNumber": 22
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "String",
+          "lineNumber": 22
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "ignored.map",
+          "lineNumber": 29
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "text.slice",
+          "lineNumber": 30
+        },
+        {
+          "caller": "IgnoredContent",
+          "callee": "onRestore",
+          "lineNumber": 32
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/page-image-overview.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 63,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "PageImageOverview",
+          "startLine": 21,
+          "endLine": 63,
+          "params": [
+            "{ imageUrl, pageNumber, items, onSelectItem, highlightedKey }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PageImageOverview",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PageImageOverview",
+          "callee": "useLanguage",
+          "lineNumber": 22
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "useState",
+          "lineNumber": 23
+        },
+        {
+          "caller": "regionsOf",
+          "callee": "item.regions.filter",
+          "lineNumber": 27
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "setOpen",
+          "lineNumber": 31
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "t.importBatch.pageLabel.replace",
+          "lineNumber": 36
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "String",
+          "lineNumber": 36
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "cn",
+          "lineNumber": 38
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "items.map",
+          "lineNumber": 40
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "regionsOf(item).map",
+          "lineNumber": 40
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "regionsOf",
+          "lineNumber": 40
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "onSelectItem",
+          "lineNumber": 44
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "cn",
+          "lineNumber": 45
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "t.importBatch.question.replace",
+          "lineNumber": 51
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "String",
+          "lineNumber": 51
+        },
+        {
+          "caller": "PageImageOverview",
+          "callee": "cn",
+          "lineNumber": 54
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/region-editor-dialog.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 130,
+      "nonEmptyLines": 121,
+      "functions": [
+        {
+          "name": "toCrop",
+          "startLine": 34,
+          "endLine": 36,
+          "params": [
+            "region"
+          ]
+        },
+        {
+          "name": "fromCrop",
+          "startLine": 38,
+          "endLine": 42,
+          "params": [
+            "entry"
+          ]
+        },
+        {
+          "name": "RegionEditorDialog",
+          "startLine": 45,
+          "endLine": 130,
+          "params": [
+            "{ open, imageUrl, pages, regions, onClose, onSave }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RegionEditorDialog",
+          "line": 45,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "useLanguage",
+          "lineNumber": 46
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "useState",
+          "lineNumber": 48
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "(regions.length ? regions : [DEFAULT_REGION]).map",
+          "lineNumber": 48
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "toCrop",
+          "lineNumber": 50
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "useState",
+          "lineNumber": 52
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "Math.min",
+          "lineNumber": 53
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "pages!.find",
+          "lineNumber": 55
+        },
+        {
+          "caller": "save",
+          "callee": "crops.map(fromCrop).filter",
+          "lineNumber": 58
+        },
+        {
+          "caller": "save",
+          "callee": "crops.map",
+          "lineNumber": 58
+        },
+        {
+          "caller": "save",
+          "callee": "onSave",
+          "lineNumber": 59
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "onClose",
+          "lineNumber": 63
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setCrops",
+          "lineNumber": 71
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "list.map",
+          "lineNumber": 71
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "pages!.map",
+          "lineNumber": 79
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setCrops",
+          "lineNumber": 85
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "list.map",
+          "lineNumber": 85
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "cn",
+          "lineNumber": 86
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "t.importBatch.pageLabel.replace",
+          "lineNumber": 89
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "String",
+          "lineNumber": 89
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "crops.map",
+          "lineNumber": 95
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setActive",
+          "lineNumber": 99
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "cn",
+          "lineNumber": 100
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "t.importBatch.regionTab.replace",
+          "lineNumber": 102
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "String",
+          "lineNumber": 102
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "t.importBatch.pageLabel.replace",
+          "lineNumber": 102
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "String",
+          "lineNumber": 102
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setCrops",
+          "lineNumber": 107
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "toCrop",
+          "lineNumber": 107
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setActive",
+          "lineNumber": 108
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setCrops",
+          "lineNumber": 115
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "list.filter",
+          "lineNumber": 115
+        },
+        {
+          "caller": "RegionEditorDialog",
+          "callee": "setActive",
+          "lineNumber": 116
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/region-thumbnail.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 37,
+      "functions": [
+        {
+          "name": "RegionThumbnail",
+          "startLine": 16,
+          "endLine": 40,
+          "params": [
+            "{ imageUrl, imageSize, regions, className }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RegionThumbnail",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "RegionThumbnail",
+          "callee": "boundingRegion",
+          "lineNumber": 17
+        },
+        {
+          "caller": "RegionThumbnail",
+          "callee": "Math.max",
+          "lineNumber": 19
+        },
+        {
+          "caller": "RegionThumbnail",
+          "callee": "cn",
+          "lineNumber": 22
+        },
+        {
+          "caller": "RegionThumbnail",
+          "callee": "String",
+          "lineNumber": 23
+        },
+        {
+          "caller": "RegionThumbnail",
+          "callee": "Math.max",
+          "lineNumber": 23
+        },
+        {
+          "caller": "RegionThumbnail",
+          "callee": "Math.min",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/text-fix-panel.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 50,
+      "functions": [
+        {
+          "name": "TextFixPanel",
+          "startLine": 17,
+          "endLine": 54,
+          "params": [
+            "{ fix, onAccept, onReject }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TextFixPanel",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TextFixPanel",
+          "callee": "useLanguage",
+          "lineNumber": 18
+        },
+        {
+          "caller": "TextFixPanel",
+          "callee": "useMemo",
+          "lineNumber": 19
+        },
+        {
+          "caller": "TextFixPanel",
+          "callee": "diffText",
+          "lineNumber": 19
+        },
+        {
+          "caller": "TextFixPanel",
+          "callee": "segments.map",
+          "lineNumber": 30
+        },
+        {
+          "caller": "TextFixPanel",
+          "callee": "fix.uncertain.map",
+          "lineNumber": 40
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-batch/text-fix-toolbar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 33,
+      "functions": [
+        {
+          "name": "TextFixToolbar",
+          "startLine": 18,
+          "endLine": 36,
+          "params": [
+            "{ targetCount, pendingCount, fixing, onFix, onAcceptAll }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TextFixToolbar",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TextFixToolbar",
+          "callee": "useLanguage",
+          "lineNumber": 19
+        },
+        {
+          "caller": "TextFixToolbar",
+          "callee": "t.importBatch.fixText.selected.replace",
+          "lineNumber": 25
+        },
+        {
+          "caller": "TextFixToolbar",
+          "callee": "String",
+          "lineNumber": 25
+        },
+        {
+          "caller": "TextFixToolbar",
+          "callee": "t.importBatch.fixText.acceptAll.replace",
+          "lineNumber": 29
+        },
+        {
+          "caller": "TextFixToolbar",
+          "callee": "String",
+          "lineNumber": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-result-banner.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 35,
+      "functions": [
+        {
+          "name": "ImportResultBanner",
+          "startLine": 16,
+          "endLine": 39,
+          "params": [
+            "{ imported, onDismiss }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImportResultBanner",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImportResultBanner",
+          "callee": "useLanguage",
+          "lineNumber": 17
+        },
+        {
+          "caller": "ImportResultBanner",
+          "callee": "useQuestionNo()",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ImportResultBanner",
+          "callee": "useQuestionNo",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ImportResultBanner",
+          "callee": "(imported.duplicate ? t.importFlow.duplicate : t.importFlow.imported)\n        .replace(\"{notebook}\", imported.notebookName || \"-\")\n        .replace",
+          "lineNumber": 19
+        },
+        {
+          "caller": "ImportResultBanner",
+          "callee": "(imported.duplicate ? t.importFlow.duplicate : t.importFlow.imported)\n        .replace",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-tasks/import-task-card.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 114,
+      "nonEmptyLines": 108,
+      "functions": [
+        {
+          "name": "ImportTaskCard",
+          "startLine": 38,
+          "endLine": 114,
+          "params": [
+            "{ task, now, onReview, onViewItem, onRetry, onDiscard }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImportTaskCard",
+          "line": 38,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImportTaskCard",
+          "callee": "useLanguage",
+          "lineNumber": 39
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "useQuestionNo()",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "useQuestionNo",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "useTimeZone",
+          "lineNumber": 41
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "parseErrorCode",
+          "lineNumber": 46
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "listTimingStages",
+          "lineNumber": 48
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "Date.parse",
+          "lineNumber": 49
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "cn",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "cn",
+          "lineNumber": 54
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.common.progress.estimated.replace",
+          "lineNumber": 69
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "String",
+          "lineNumber": 69
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.importTasks.savedTo.replace(\"{notebook}\", task.notebookName || \"-\").replace",
+          "lineNumber": 81
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.importTasks.savedTo.replace",
+          "lineNumber": 81
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.importTasks.createdAt.replace",
+          "lineNumber": 88
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "formatDateTime",
+          "lineNumber": 88
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.importTasks.elapsed.replace",
+          "lineNumber": 90
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "formatDuration",
+          "lineNumber": 90
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "t.importTasks.attempts.replace",
+          "lineNumber": 91
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "String",
+          "lineNumber": 91
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "stages.map",
+          "lineNumber": 95
+        },
+        {
+          "caller": "ImportTaskCard",
+          "callee": "formatDuration",
+          "lineNumber": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/import-tasks/pending-import-task.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 48,
+      "nonEmptyLines": 44,
+      "functions": [
+        {
+          "name": "PendingImportTask",
+          "startLine": 19,
+          "endLine": 48,
+          "params": [
+            "{ task, onRefresh, onDismiss }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PendingImportTask",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PendingImportTask",
+          "callee": "useLanguage",
+          "lineNumber": 20
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "useImportTaskActions",
+          "lineNumber": 21
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "useNow",
+          "lineNumber": 22
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "actions.openReview",
+          "lineNumber": 35
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "actions.viewItem",
+          "lineNumber": 36
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "actions.retry",
+          "lineNumber": 37
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "actions.discard",
+          "lineNumber": 39
+        },
+        {
+          "caller": "PendingImportTask",
+          "callee": "onDismiss",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/pinyin-toolbar.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 95,
+      "nonEmptyLines": 88,
+      "functions": [
+        {
+          "name": "PinyinToolbar",
+          "startLine": 33,
+          "endLine": 95,
+          "params": [
+            "{ value, onChange, textareaRef, subject, className }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PinyinToolbar",
+          "line": 33,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PinyinToolbar",
+          "callee": "useLanguage",
+          "lineNumber": 34
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "useState",
+          "lineNumber": 36
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "inferSubjectFromName",
+          "lineNumber": 37
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "onChange",
+          "lineNumber": 43
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "value.slice",
+          "lineNumber": 43
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "value.slice",
+          "lineNumber": 43
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "requestAnimationFrame",
+          "lineNumber": 45
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "target.focus",
+          "lineNumber": 48
+        },
+        {
+          "caller": "insertAtCursor",
+          "callee": "target.setSelectionRange",
+          "lineNumber": 49
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "cn",
+          "lineNumber": 54
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "setExpandedOverride",
+          "lineNumber": 57
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "TONE_VOWELS.map",
+          "lineNumber": 71
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "insertAtCursor",
+          "lineNumber": 75
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "t.pinyinToolbar.insertTone.replace",
+          "lineNumber": 76
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "onChange",
+          "lineNumber": 85
+        },
+        {
+          "caller": "PinyinToolbar",
+          "callee": "convertToneNumbers",
+          "lineNumber": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

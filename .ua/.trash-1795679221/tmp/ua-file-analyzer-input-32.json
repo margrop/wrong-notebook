@@ -1,0 +1,13 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": "src/lib/import/file-parsers/docx/wmf/latex.ts", "language": "typescript", "sizeLines": 410, "fileCategory": "code"},
+    {"path": "src/lib/import/file-parsers/docx/wmf/parser.ts", "language": "typescript", "sizeLines": 549, "fileCategory": "code"},
+    {"path": "src/lib/import/file-parsers/docx/wmf/renderer.ts", "language": "typescript", "sizeLines": 177, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "src/lib/import/file-parsers/docx/wmf/latex.ts": ["src/lib/import/file-parsers/docx/wmf/parser.ts", "src/lib/import/file-parsers/docx/wmf/renderer.ts"],
+    "src/lib/import/file-parsers/docx/wmf/parser.ts": [],
+    "src/lib/import/file-parsers/docx/wmf/renderer.ts": ["src/lib/import/file-parsers/docx/wmf/parser.ts"]
+  }
+}

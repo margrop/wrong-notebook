@@ -1,0 +1,510 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/error-list/question-summary.tsx",
+      "type": "file",
+      "name": "question-summary.tsx",
+      "filePath": "src/components/error-list/question-summary.tsx",
+      "summary": "错题卡片的题干摘要客户端组件：去掉题干文字的 Markdown 格式，公式用 KaTeX 行内渲染，渲染失败时回退为纯文本显示。",
+      "tags": ["component", "math-rendering", "summary", "client-component"],
+      "complexity": "simple",
+      "languageNotes": "客户端组件（\"use client\"）用 useMemo 缓存摘要分段结果；KaTeX 默认 trust:false 已转义用户内容，因此可安全使用 dangerouslySetInnerHTML 注入公式 HTML。"
+    },
+    {
+      "id": "function:src/components/error-list/question-summary.tsx:QuestionSummary",
+      "type": "function",
+      "name": "QuestionSummary",
+      "filePath": "src/components/error-list/question-summary.tsx",
+      "lineRange": [25, 40],
+      "summary": "React 组件：调用 buildQuestionSummary 把题干拆成文字/公式片段列表并逐段渲染，文字直接显示，公式经 renderMath 用 KaTeX 行内渲染，失败时退回纯文本。",
+      "tags": ["component", "math-rendering", "summary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/latex-check.ts",
+      "type": "file",
+      "name": "latex-check.ts",
+      "filePath": "src/lib/latex-check.ts",
+      "summary": "用 KaTeX 检查题目文字中的 LaTeX 语法问题（公式解析失败、未配对定界符、未放进 $…$ 的裸命令），前后端共用，并提供按字段检查与 AI 修复结果的可采用性校验。",
+      "tags": ["validation", "latex", "utility", "shared"],
+      "complexity": "moderate",
+      "languageNotes": "与页面渲染共用同一套公式切分规则（extractMathSegments），保证检查出的问题就是页面上实际显示红色错误或原样源码的地方；LATEX_FIELDS 用 as const 派生 LatexField 联合类型。"
+    },
+    {
+      "id": "function:src/lib/latex-check.ts:findLatexIssues",
+      "type": "function",
+      "name": "findLatexIssues",
+      "filePath": "src/lib/latex-check.ts",
+      "lineRange": [24, 55],
+      "summary": "检查一段 Markdown 中的所有 LaTeX 问题：逐个公式用 KaTeX 以 throwOnError 模式试渲染收集解析错误，再检查公式以外文字中未配对的 $ 与 \\( \\[ 定界符、以及没有放进 $…$ 的裸 LaTeX 命令（用 N_COMMANDS 白名单排除字面 \\n 换行误判）。",
+      "tags": ["validation", "latex", "katex", "parsing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/latex-check.ts:findLatexIssuesByField",
+      "type": "function",
+      "name": "findLatexIssuesByField",
+      "filePath": "src/lib/latex-check.ts",
+      "lineRange": [62, 69],
+      "summary": "对题目的 LATEX_FIELDS 各字段（题干、答案、解析、错误答案、错因分析）分别检查 LaTeX 问题，只返回有问题的字段。",
+      "tags": ["validation", "latex", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/latex-check.ts:countLatexIssues",
+      "type": "function",
+      "name": "countLatexIssues",
+      "filePath": "src/lib/latex-check.ts",
+      "lineRange": [72, 74],
+      "summary": "汇总按字段检查的结果，返回所有字段的 LaTeX 问题总数。",
+      "tags": ["utility", "validation", "statistics"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/latex-check.ts:isAcceptableLatexFix",
+      "type": "function",
+      "name": "isAcceptableLatexFix",
+      "filePath": "src/lib/latex-check.ts",
+      "lineRange": [79, 84],
+      "summary": "判断 AI 修复结果是否可采用：修复文本非空、与原文长度比在 0.7~1.5 之间（只改公式写法、不大幅增删内容），且修复后 LaTeX 问题数必须减少。",
+      "tags": ["validation", "latex", "ai-repair"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/markdown-math.ts",
+      "type": "file",
+      "name": "markdown-math.ts",
+      "filePath": "src/lib/markdown-math.ts",
+      "summary": "Markdown 渲染前的数学公式预处理：把公式片段抽出为占位符保护、统一定界符（\\[…\\]→$$…$$、\\(…\\)→$…$）、还原 AI 二次转义的命令，并只对公式以外的文字做换行与选择题选项分行整理，前后端共用。",
+      "tags": ["markdown", "math-rendering", "text-processing", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "核心是「掩码-还原」模式：用 @@MATH<n>@@ 占位符隔离公式，避免把 \\neq、\\nabla 中的 \"\\n\" 当作换行或在 $$…$$ 块内插入空行；负向前瞻正则只还原常见命令的双反斜杠转义，避免误伤换行符。"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:hasChoiceOptions",
+      "type": "function",
+      "name": "hasChoiceOptions",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [20, 25],
+      "summary": "判断文本中是否同时包含 A、B、C 三个选择题选项标记，支持 A. / A．/ A: / A、/ (A) / （A）等多种格式。",
+      "tags": ["text-processing", "choice-options", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:separateChoiceOptions",
+      "type": "function",
+      "name": "separateChoiceOptions",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [31, 54],
+      "summary": "将紧跟在题干同一行后面的选择题首选项（A. / (A) / A、等）拆到新行，并把选项行前的单个换行升级为指定分隔符（Markdown 渲染用 \\n\\n 防止 ReactMarkdown 合并行，纯文本用 \\n）。",
+      "tags": ["text-processing", "choice-options", "markdown"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:normalizeText",
+      "type": "function",
+      "name": "normalizeText",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [68, 83],
+      "summary": "公式以外文字的整理：字面 \"\\n\" 转为真实换行、选择题选项与题干分行、句末标点或编号 (1)、①② 后的单换行转为分段，并去掉编号行缩进避免被 Markdown 当作代码块。",
+      "tags": ["text-processing", "markdown", "normalization"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "function",
+      "name": "extractMathSegments",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [95, 104],
+      "summary": "取出内容中的公式片段（$$…$$、\\[…\\]、\\(…\\)、$…$），统一定界符并还原二次转义后，返回公式列表（含 tex 与 displayMode）和把公式替换为 @@MATH<n>@@ 占位符后的掩码文字。",
+      "tags": ["math-rendering", "text-processing", "parsing"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:restoreMathSegments",
+      "type": "function",
+      "name": "restoreMathSegments",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [107, 109],
+      "summary": "把 extractMathSegments 留下的 @@MATH<n>@@ 占位符还原为统一后的公式源码。",
+      "tags": ["math-rendering", "text-processing", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/markdown-math.ts:prepareMarkdownMath",
+      "type": "function",
+      "name": "prepareMarkdownMath",
+      "filePath": "src/lib/markdown-math.ts",
+      "lineRange": [114, 117],
+      "summary": "交给 react-markdown + remark-math 渲染前的完整预处理入口：先抽出公式，只对掩码文字做换行整理，最后还原公式片段。",
+      "tags": ["markdown", "math-rendering", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/markdown-utils.ts",
+      "type": "file",
+      "name": "markdown-utils.ts",
+      "filePath": "src/lib/markdown-utils.ts",
+      "summary": "把 Markdown 内容清洗为纯文本的工具：用 remark + strip-markdown 剥离格式，再把残留的 LaTeX 命令替换为可读符号（≤、×、√、△ 等），失败时回退原文并记录前端日志。",
+      "tags": ["markdown", "text-processing", "utility", "latex"],
+      "complexity": "moderate",
+      "languageNotes": "同步实现依赖 remark().processSync；符号替换顺序有讲究（\\leq 先于 \\le）并用负向断言禁止命令后紧跟字母，避免误替换更长的命令。"
+    },
+    {
+      "id": "function:src/lib/markdown-utils.ts:cleanMarkdown",
+      "type": "function",
+      "name": "cleanMarkdown",
+      "filePath": "src/lib/markdown-utils.ts",
+      "lineRange": [9, 65],
+      "summary": "将 Markdown 内容剥离为纯文本：先手工处理转义下划线，用 remark + strip-markdown 去格式，再对残留 LaTeX 做后处理——去掉布局命令、保留 \\text{} 内文字、把 \\frac/\\sqrt 转为可读形式、符号命令映射为 Unicode 字符，异常时经 frontendLogger 记录并回退原文。",
+      "tags": ["markdown", "text-processing", "serialization", "latex"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/print/choice-options.ts",
+      "type": "file",
+      "name": "choice-options.ts",
+      "filePath": "src/lib/print/choice-options.ts",
+      "summary": "打印排版工具：把题干末尾逐行排列的选择题选项拆出来，按选项显示宽度估算排成 4 列、2 列或 1 列，避免短选项每个独占一行浪费纸张；非选择题或格式无法可靠识别时返回 null 按原文渲染。前后端共用。",
+      "tags": ["print", "choice-options", "layout", "text-processing"],
+      "complexity": "moderate",
+      "languageNotes": "宽度估算把中文/全角字符按 2 计、公式先去掉命令和括号再计数；拆分全程用 extractMathSegments 的占位符保护公式，完成后再还原，块级内容（图片、表格）强制单列。"
+    },
+    {
+      "id": "function:src/lib/print/choice-options.ts:splitOptionLine",
+      "type": "function",
+      "name": "splitOptionLine",
+      "filePath": "src/lib/print/choice-options.ts",
+      "lineRange": [41, 56],
+      "summary": "把一行（已确认以某字母标记开头）拆成多个选项：循环匹配行首标记与行内空白后的下一个字母标记，切出各选项的标记与内容，返回选项列表和下一个待匹配的字母序号。",
+      "tags": ["text-processing", "choice-options", "parsing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "type": "function",
+      "name": "splitChoiceOptions",
+      "filePath": "src/lib/print/choice-options.ts",
+      "lineRange": [78, 114],
+      "summary": "拆出逐行排列的选择题选项的主函数：掩码保护公式后定位 A 选项所在行，逐行按 A-D 顺序匹配并允许同一行含多个选项；不足 3 项、选项原本同行、或未匹配到 D 就中断（后续可能是无法可靠拆分的续行）时返回 null，否则返回题干、选项列表、后续内容与建议列数。",
+      "tags": ["print", "choice-options", "layout", "parsing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/question/question-summary.ts",
+      "type": "file",
+      "name": "question-summary.ts",
+      "filePath": "src/lib/question/question-summary.ts",
+      "summary": "错题卡片题干摘要的生成逻辑：取题干第一段，去掉 Markdown 格式但保留公式源码交给 KaTeX 渲染，按长度上限切分为文字/公式片段列表，公式按源码长度一半计权且不会被截断到一半。",
+      "tags": ["summary", "text-processing", "math-rendering", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "先抽公式再分段，避免 $$…$$ 块内的空行把第一段拆错；利用占位符正则 /@@MATH(\\d+)@@/ split 后按下标奇偶交替区分文字与公式片段。"
+    },
+    {
+      "id": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "type": "function",
+      "name": "buildQuestionSummary",
+      "filePath": "src/lib/question/question-summary.ts",
+      "lineRange": [23, 69],
+      "summary": "根据题干文本生成摘要片段列表：抽出公式后取第一段并用 cleanMarkdown 清洗，按占位符切成交替的文字/公式片段，累计长度达到 maxLength 时截断并追加省略号；公式以源码长度的一半计权，保证不会截断到公式中间。",
+      "tags": ["summary", "text-processing", "math-rendering"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/error-list/question-summary.tsx",
+      "target": "file:src/lib/markdown-utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-list/question-summary.tsx",
+      "target": "file:src/lib/question/question-summary.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "file:src/lib/markdown-math.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/markdown-utils.ts",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/print/choice-options.ts",
+      "target": "file:src/lib/markdown-math.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/question/question-summary.ts",
+      "target": "file:src/lib/markdown-math.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/question/question-summary.ts",
+      "target": "file:src/lib/markdown-utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-list/question-summary.tsx",
+      "target": "function:src/components/error-list/question-summary.tsx:QuestionSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/components/error-list/question-summary.tsx",
+      "target": "function:src/components/error-list/question-summary.tsx:QuestionSummary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:findLatexIssues",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:findLatexIssues",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:findLatexIssuesByField",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:findLatexIssuesByField",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:countLatexIssues",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:countLatexIssues",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:isAcceptableLatexFix",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/latex-check.ts",
+      "target": "function:src/lib/latex-check.ts:isAcceptableLatexFix",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:hasChoiceOptions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:hasChoiceOptions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:separateChoiceOptions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:separateChoiceOptions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:normalizeText",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:restoreMathSegments",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:restoreMathSegments",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:prepareMarkdownMath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-math.ts",
+      "target": "function:src/lib/markdown-math.ts:prepareMarkdownMath",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/markdown-utils.ts",
+      "target": "function:src/lib/markdown-utils.ts:cleanMarkdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/markdown-utils.ts",
+      "target": "function:src/lib/markdown-utils.ts:cleanMarkdown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/print/choice-options.ts",
+      "target": "function:src/lib/print/choice-options.ts:splitOptionLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/print/choice-options.ts",
+      "target": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/print/choice-options.ts",
+      "target": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/question/question-summary.ts",
+      "target": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/question/question-summary.ts",
+      "target": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/error-list/question-summary.tsx:QuestionSummary",
+      "target": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/latex-check.ts:findLatexIssues",
+      "target": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "target": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "target": "function:src/lib/markdown-math.ts:separateChoiceOptions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/print/choice-options.ts:splitChoiceOptions",
+      "target": "function:src/lib/markdown-math.ts:restoreMathSegments",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "target": "function:src/lib/markdown-math.ts:extractMathSegments",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/question/question-summary.ts:buildQuestionSummary",
+      "target": "function:src/lib/markdown-utils.ts:cleanMarkdown",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

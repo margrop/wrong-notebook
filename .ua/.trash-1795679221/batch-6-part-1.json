@@ -1,0 +1,1059 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/mcp/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/mcp/route.ts",
+      "summary": "MCP Streamable HTTP 端点（无状态）：校验 Bearer/x-api-key 密钥后，为每个 JSON-RPC 请求创建独立的 MCP server 与传输实例并返回 JSON 响应。",
+      "tags": [
+        "api-handler",
+        "mcp",
+        "streamable-http",
+        "authentication"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "通过 force-dynamic 禁用路由缓存；GET/DELETE 返回 405 以符合无状态 Streamable HTTP 语义。"
+    },
+    {
+      "id": "function:src/app/api/mcp/route.ts:mcpHttpError",
+      "type": "function",
+      "name": "mcpHttpError",
+      "filePath": "src/app/api/mcp/route.ts",
+      "lineRange": [
+        15,
+        27
+      ],
+      "summary": "构造 HTTP 层的 JSON-RPC 错误响应（鉴权失败或配置错误时使用）。",
+      "tags": [
+        "utility",
+        "json-rpc",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/mcp/route.ts:POST",
+      "type": "function",
+      "name": "POST",
+      "filePath": "src/app/api/mcp/route.ts",
+      "lineRange": [
+        48,
+        70
+      ],
+      "summary": "处理 MCP JSON-RPC 请求：补齐 Accept 头、鉴权 API key、创建 server/transport 并返回响应。",
+      "tags": [
+        "route-handler",
+        "mcp",
+        "authentication"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/mcp/route.ts:GET",
+      "type": "function",
+      "name": "GET",
+      "filePath": "src/app/api/mcp/route.ts",
+      "lineRange": [
+        73,
+        77
+      ],
+      "summary": "无状态端点不提供 GET SSE 流，返回 405 JSON-RPC 错误提示客户端改用 POST。",
+      "tags": [
+        "route-handler",
+        "mcp",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/mcp/route.ts:DELETE",
+      "type": "function",
+      "name": "DELETE",
+      "filePath": "src/app/api/mcp/route.ts",
+      "lineRange": [
+        80,
+        84
+      ],
+      "summary": "无状态端点没有可终止的会话，返回 405 JSON-RPC 错误。",
+      "tags": [
+        "route-handler",
+        "mcp",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/minimax-code/checkin/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/minimax-code/checkin/route.ts",
+      "summary": "POST /api/minimax-code/checkin：管理员手动触发一次 MiniMax Code 签到，?site=global 切换国际站，返回签到记录。",
+      "tags": [
+        "api-handler",
+        "minimax",
+        "签到",
+        "admin-only"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/minimax-code/login/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/minimax-code/login/route.ts",
+      "summary": "MiniMax Code 网页登录端点：POST 发起 OAuth 设备码登录并返回授权地址，GET 轮询一次授权结果，仅管理员可用。",
+      "tags": [
+        "api-handler",
+        "oauth",
+        "minimax",
+        "登录"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/notebooks/[id]/retag/route.ts",
+      "summary": "错题本批量重新生成知识点：GET 查询后台 retag 任务进度，POST 校验 AI 额度与任务占用后启动后台重新打标任务。",
+      "tags": [
+        "api-handler",
+        "知识点标签",
+        "background-task",
+        "批量操作"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/[id]/retag/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/notebooks/[id]/retag/route.ts",
+      "lineRange": [
+        24,
+        35
+      ],
+      "summary": "按错题本 ID 查询进行中的批量 retag 任务进度，错题本不存在时返回 404。",
+      "tags": [
+        "route-handler",
+        "polling",
+        "background-task"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/notebooks/[id]/retag/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/notebooks/[id]/retag/route.ts",
+      "lineRange": [
+        50,
+        80
+      ],
+      "summary": "启动错题本批量 retag：校验归属、占用后台任务槽位、扣减 AI 额度后调用 startRetagJob。",
+      "tags": [
+        "route-handler",
+        "ai-quota",
+        "background-task"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/notebooks/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/notebooks/[id]/route.ts",
+      "summary": "单个错题本的增删改查路由：GET 返回错题本详情，PUT 经 zod schema 校验更新信息，DELETE 删除错题本，均校验归属权。",
+      "tags": [
+        "api-handler",
+        "crud",
+        "错题本",
+        "鉴权"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/[id]/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/notebooks/[id]/route.ts",
+      "lineRange": [
+        17,
+        44
+      ],
+      "summary": "读取单个错题本详情（含标签与统计信息），无权限或不存在时返回错误。",
+      "tags": [
+        "route-handler",
+        "crud",
+        "错题本"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/[id]/route.ts:handlePut",
+      "type": "function",
+      "name": "handlePut",
+      "filePath": "src/app/api/notebooks/[id]/route.ts",
+      "lineRange": [
+        59,
+        99
+      ],
+      "summary": "用 updateNotebookSchema 校验请求体后更新错题本字段并返回最新数据。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/[id]/route.ts:handleDelete",
+      "type": "function",
+      "name": "handleDelete",
+      "filePath": "src/app/api/notebooks/[id]/route.ts",
+      "lineRange": [
+        114,
+        150
+      ],
+      "summary": "校验归属后删除错题本及其关联数据，记录删除日志。",
+      "tags": [
+        "route-handler",
+        "crud",
+        "deletion"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/notebooks/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/notebooks/route.ts",
+      "summary": "错题本列表与创建路由：GET 返回用户全部错题本及统计，POST 创建新错题本并校验学段/学科范围定义。",
+      "tags": [
+        "api-handler",
+        "crud",
+        "错题本",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/notebooks/route.ts",
+      "lineRange": [
+        16,
+        72
+      ],
+      "summary": "聚合用户错题本列表，附带题数、标签数等统计信息返回。",
+      "tags": [
+        "route-handler",
+        "aggregation",
+        "错题本"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/notebooks/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/notebooks/route.ts",
+      "lineRange": [
+        87,
+        132
+      ],
+      "summary": "用 createNotebookSchema 校验并创建错题本，重名时返回 conflict。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/openclaw/batch-upload/route.ts",
+      "summary": "Openclaw 批量图片上传接口：支持 API Key 或用户名密码双模式认证与 IP 限流，校验图片后调用 Openclaw agent 识别题目并逐题保存为错题，全程记录后台任务进度。",
+      "tags": [
+        "api-handler",
+        "批量上传",
+        "ai-recognition",
+        "openclaw",
+        "background-task"
+      ],
+      "complexity": "complex",
+      "languageNotes": "认证模式由 OPENCLAW_AUTH_MODE 环境变量切换；API Key 比对使用 timingSafeEqual 防时序攻击。"
+    },
+    {
+      "id": "function:src/app/api/openclaw/batch-upload/route.ts:POST",
+      "type": "function",
+      "name": "POST",
+      "filePath": "src/app/api/openclaw/batch-upload/route.ts",
+      "lineRange": [
+        52,
+        352
+      ],
+      "summary": "批量上传主流程：限流、认证、请求体与图片校验、逐图调用 Openclaw agent 识别、按 schema 解析后 saveQuestion 入库并跟踪后台任务。",
+      "tags": [
+        "route-handler",
+        "authentication",
+        "ai-recognition",
+        "batch"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/api/paper-groups/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/paper-groups/[id]/route.ts",
+      "summary": "试卷分组单组操作：PATCH 重命名/排序/切换启用，DELETE 删除分组——组内有错题时返回 409 或按 clear/migrateTo 参数清空、迁移后再删除，系统默认分组禁止删除。",
+      "tags": [
+        "api-handler",
+        "试卷分组",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/paper-groups/[id]/route.ts:handlePatch",
+      "type": "function",
+      "name": "handlePatch",
+      "filePath": "src/app/api/paper-groups/[id]/route.ts",
+      "lineRange": [
+        19,
+        53
+      ],
+      "summary": "校验归属与 zod 字段后更新试卷分组的名称、顺序与启用状态。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/paper-groups/[id]/route.ts:handleDelete",
+      "type": "function",
+      "name": "handleDelete",
+      "filePath": "src/app/api/paper-groups/[id]/route.ts",
+      "lineRange": [
+        57,
+        96
+      ],
+      "summary": "删除试卷分组：默认分组拒绝，有错题时依据 clear/migrateTo 参数处置关联错题后删除。",
+      "tags": [
+        "route-handler",
+        "deletion",
+        "试卷分组"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "file:src/lib/mcp/auth.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "file:src/lib/mcp/server.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:mcpHttpError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:POST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:GET",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:DELETE",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:POST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:GET",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/app/api/mcp/route.ts:DELETE",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/lib/mcp/auth.ts:authenticateMcpRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/mcp/route.ts",
+      "target": "function:src/lib/mcp/server.ts:createMcpServer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "file:src/lib/minimax-code/checkin.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "file:src/lib/minimax-code/constants.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "function:src/lib/minimax-code/checkin.ts:runCheckin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/minimax-code/checkin/route.ts",
+      "target": "function:src/lib/minimax-code/constants.ts:resolveMiniMaxCodeSite",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "file:src/lib/minimax-code/auth.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "file:src/lib/minimax-code/constants.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "function:src/lib/minimax-code/auth.ts:startLogin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "function:src/lib/minimax-code/auth.ts:pollLogin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/minimax-code/login/route.ts",
+      "target": "function:src/lib/minimax-code/constants.ts:resolveMiniMaxCodeSite",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "file:src/lib/tags/retag.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/app/api/notebooks/[id]/retag/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/app/api/notebooks/[id]/retag/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/tags/retag.ts:getRetagJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/api-errors.ts:taskAlreadyRunning",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/background-tasks.ts:findRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/retag/route.ts",
+      "target": "function:src/lib/tags/retag.ts:startRetagJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "file:src/lib/schemas/notebooks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/app/api/notebooks/[id]/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/app/api/notebooks/[id]/route.ts:handlePut",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/app/api/notebooks/[id]/route.ts:handleDelete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:forbidden",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "file:src/lib/schemas/notebooks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "function:src/app/api/notebooks/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "function:src/app/api/notebooks/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "function:src/lib/notebook-scope.ts:stageFromEducationStage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/notebooks/route.ts",
+      "target": "function:src/lib/api-errors.ts:conflict",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/ai-limit-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/openclaw/agent-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/openclaw/image-validation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/question/question-save.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/rate-limit.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "file:src/lib/request-body.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/app/api/openclaw/batch-upload/route.ts:POST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/app/api/openclaw/batch-upload/route.ts:POST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/rate-limit.ts:getClientIp",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/api-errors.ts:tooManyRequests",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/request-body.ts:readJsonBody",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/api-errors.ts:createErrorResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/background-tasks.ts:startBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/openclaw/image-validation.ts:validateImage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/openclaw/agent-client.ts:callOpenclawAgent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/question/question-save.ts:saveQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/ai-limit-message.ts:isAiRejectionCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/openclaw/batch-upload/route.ts",
+      "target": "function:src/lib/error-message.ts:getErrorMessage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "function:src/app/api/paper-groups/[id]/route.ts:handlePatch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "function:src/app/api/paper-groups/[id]/route.ts:handleDelete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:validationError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/paper-groups/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

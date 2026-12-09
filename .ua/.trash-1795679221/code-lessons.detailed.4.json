@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26T07:30:49Z",
+  "files": {
+    "src/lib/ai/prompts/mastery.ts": {
+      "overview": "掌握概率评估的提示词模板与生成函数，对应导览第 10 步「举一反三练习与掌握度跟踪」中 getAIService({ kind: 'mastery' }) 的后台评估能力。模板要求 AI 扮演学习诊断老师，根据原题、知识点、最初的错误情况与按时间排列的练习历史，推测学生现在已掌握原题的概率，并把规则公式的估算值作为参考一并提供。generateMasteryPrompt 负责把枚举值翻译成中文标签、拼装历史列表并通过 shared.ts 的 replaceVariables 填充模板，输出严格的 JSON 格式约定供 response-parser 解析。",
+      "sections": [
+        {
+          "title": "掌握评估提示词模板",
+          "lineRange": [1, 44],
+          "explanation": "DEFAULT_MASTERY_TEMPLATE 是掌握概率评估的单一提示词来源，遵循项目「提示词集中在 prompts/ 目录」的约定。模板结构化为角色任务、原题、知识点、最初错误、评估时间（UTC）、练习历史、规则参考值和判断要点等区块，其中「判断要点」把领域经验显式写进提示词：近期表现权重更高、做对高难度变式更有说服力、「不会做」比「做错」掌握度更低、距上次练习越久遗忘越多、练习次数少时概率要保守。第 33 行把规则公式估算的 rule_probability 作为参考值传给 AI，但明确「可以参考，请给出你自己的判断」——这是规则法与 AI 法互补的设计。输出格式约定只返回一个 JSON 对象 {probability: 0-100 整数, reason: 60 字以内}，便于服务端稳定解析。",
+          "tourOrder": 10
+        },
+        {
+          "title": "提示词生成与变量填充",
+          "lineRange": [46, 83],
+          "explanation": "generateMasteryPrompt 把结构化的评估输入转换成最终提示词。四张 Record 映射表（resultLabels、difficultyLabels、sourceLabels、mistakeLabels）把数据库里的英文枚举（correct/wrong/not_attempted、easy/medium/hard/harder、practice/manual/exam/duplicate_import）翻译成中文标签，未知值原样回退，避免模型看到裸枚举。练习历史按「序号｜日期｜难度｜来源｜结果」逐行拼装，日期用 slice(0, 10) 只保留 YYYY-MM-DD；无记录时写「暂无练习记录」。第 58-59 行对 evaluatedAt 做兜底与合法性校验（无法解析的时间直接抛 AI_RESPONSE_ERROR），保证模板里的评估时间始终有效。rule_probability 乘 100 后四舍五入为百分比整数，语言指令按 language 切换 reason 字段的中英文，最后经 replaceVariables 填充并 trim。",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/lib/mastery-status.ts": {
+      "overview": "错题复习状态的纯定义与判定模块，对应导览第 10 步掌握度体系的「状态模型」层。它定义 new（待复习）/reviewing（复习中）/mastered（已掌握）三态、默认与边界的已掌握阈值，并把状态判定同时实现为两种形态：内存中的纯函数（masteryStatusOf/isMastered）和可直接下推到数据库的 Prisma 查询条件（masteryStatusWhere），保证列表筛选、统计与单题展示对「已掌握」的定义完全一致。mastery.ts、exam.ts 与多个 API 路由都以本模块为阈值语义的单一来源。",
+      "sections": [
+        {
+          "title": "状态模型与阈值常量",
+          "lineRange": [1, 29],
+          "explanation": "MasteryStatus 三态的语义在文件头注释中给出：new 是还没有举一反三记录，reviewing 是有记录但掌握概率低于阈值或尚未评估，mastered 是有记录且概率达到阈值。MASTERY_STATUSES 数组既是合法值白名单（isMasteryStatus 类型守卫据此校验），又是 masteryLevel 数值的来源（见文末）。阈值以百分比保存（默认 50，范围 1-100，每个用户可在设置中单独调整），而数据库中的 masteryProbability 是 0~1 的小数，probabilityOf 私有函数承担这一单位换算，isMastered 用它比较并对 null/undefined 做了防御——尚未评估的题永远不算已掌握。",
+          "tourOrder": 10
+        },
+        {
+          "title": "状态到 Prisma 查询条件的翻译",
+          "lineRange": [31, 46],
+          "explanation": "masteryStatusWhere 把复习状态翻译成 Prisma 的 ErrorItemWhereInput，让「筛选未掌握的题」这类需求直接下推到 SQLite 而不是取回全部数据再过滤。关键约定是只有录入了结果（result 非 null）的练习记录才算举一反三记录——HAS_PRACTICE_RECORDS 常量用 practiceRecords: { some: { result: { not: null } } } 表达这一点，new 状态则是它的取反（none）。reviewing 用 OR 同时覆盖「概率为 null（尚未评估）」和「概率低于阈值」两种情况。注释提醒调用方：与其他条件合并时要放进 AND 数组，否则同名的 practiceRecords 键会被覆盖——exam.ts 的 buildSourceWhere 正是这样消费的。",
+          "tourOrder": 10
+        },
+        {
+          "title": "状态推导与 masteryLevel 映射",
+          "lineRange": [48, 63],
+          "explanation": "PRACTICE_RECORD_COUNT 是一个可复用的 Prisma select 片段（用 satisfies 约束类型），配合 masteryStatusOf 在内存中推导状态：练习记录数为 0 返回 new，否则由 isMastered 判定 mastered 或 reviewing。masteryLevelOf 直接用 MASTERY_STATUSES.indexOf(status) 得出 0/1/2，与 Prisma schema 中 masteryLevel 字段的约定（0 待复习、1 复习中、2 已掌握）保持一致——把枚举数组顺序当作数据库数值的单一来源，避免两处硬编码不同步。",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/lib/mastery.ts": {
+      "overview": "掌握度体系的实现层，对应导览第 10 步：在 mastery-status.ts 的状态模型之上实现规则法概率计算、AI 优先的重新评估、按状态统计与后台评估队列。核心入口 evaluateErrorItemMastery 优先调用 getAIService({ kind: 'mastery' }) 让 AI 结合练习历史推测掌握概率，AI 不可用（包括用户未同意数据授权）时回退到带时间衰减与先验收缩的规则公式；scheduleMasteryEvaluation 提供进程内的串行后台队列，练习保存等请求路径调用它即可触发重评而不阻塞响应。",
+      "sections": [
+        {
+          "title": "导入与规则打分常量",
+          "lineRange": [1, 26],
+          "explanation": "模块依赖第 4 步的 prisma/logger 枢纽、第 6 步的 getAIService 唯一入口，以及 mastery-status 的阈值与查询条件——体现「额度与用量一律经 AI 账户接口、不在业务模块直接写额度逻辑」的项目约定。规则打分的可调参数集中在这里：做对按难度给分（easy 0.85、medium 0.95、hard/harder 1，难度越高做对越能说明掌握），做错 0.1、不会做 0；RECENCY_DECAY = 0.7 表示每往前一次练习权重乘以 0.7（近期更重要）；PRIOR = 0.3 与 PRIOR_WEIGHT = 0.5 构成先验，记录很少时估算值向 0.3 收缩，避免一两次做对就给出过高概率。",
+          "tourOrder": 10
+        },
+        {
+          "title": "规则公式与阈值同步",
+          "lineRange": [28, 66],
+          "explanation": "computeRuleMastery 实现加权平均：对按时间从早到晚排列的历史，第 i 条权重为 0.7^(n-1-i)（越新权重越大），得分按结果与难度查表，最后加上先验项 weightedSum/weightTotal 并保留两位小数；无记录返回 null，调用方据此把题目重置为 new 状态。getMasteryThreshold 读取用户级阈值，用户不存在时回退默认 50。syncMasteryLevels 在用户改阈值后批量同步 masteryLevel：对 reviewing 和 mastered 各执行一次 updateMany，where 里叠加「当前 level 不等于目标值」条件，只更新状态真正改变的错题——注释解释了动机：避免无关错题的 updatedAt 被无谓刷新。",
+          "tourOrder": 10
+        },
+        {
+          "title": "单题重评：AI 优先、规则兜底",
+          "lineRange": [68, 146],
+          "explanation": "evaluateErrorItemMastery 是掌握度评估的核心：一次查询取回题目文本、错因、用户阈值与 AI 数据授权时间、标签名和全部有结果的练习记录（按创建时间升序），转成 MasteryHistoryEntry 数组后先算规则概率。规则概率为 null（无记录）时清空全部 mastery 字段并回到 new 状态。随后尝试 AI 评估：第 116 行先检查 aiDataConsentAt，用户未同意数据授权时抛 AI_CONSENT_REQUIRED，绝不把题目发给模型；同意时经 getAIService({ userId, kind: 'mastery' }) 调 evaluateMastery（即 prompts/mastery.ts 的能力），成功则采用 AI 的概率与理由并记 source='ai'。任何失败都落入 catch：记 warn 日志，用「共练习 N 次，做对 M 次（规则估算）」生成兜底理由，source 保持 'rule'。最后一次性写回概率、理由、来源、评估时间，并按该用户自己的阈值重算 masteryLevel。",
+          "tourOrder": 10
+        },
+        {
+          "title": "按状态统计错题数量",
+          "lineRange": [148, 161],
+          "explanation": "countByMasteryStatus 解决一个多用户系统的细节：每个用户的已掌握阈值可能不同，而阈值参与 mastered/reviewing 的判定条件，无法用一条 count 查询完成。实现先用 distinct 查出系统中出现过的全部阈值，再对「阈值 × 状态」的笛卡尔组合并行发起 count（where 中同时限定 user.masteryThreshold 与该阈值下的 masteryStatusWhere），最后把各组的计数按状态累加汇总，返回 { new, reviewing, mastered } 的完整记录。",
+          "tourOrder": 10
+        },
+        {
+          "title": "进程内后台评估队列",
+          "lineRange": [163, 189],
+          "explanation": "掌握度重评涉及 AI 调用，不能阻塞保存练习记录的请求，于是用一个极简的进程内队列：pendingIds 是 Set，天然去重——同一道题在队列未消费前被多次触发只会评估一次；running 标志保证 drainQueue 全局只有一个循环在跑，串行消费避免并发打满 AI 接口，单题失败只记 error 日志不中断队列。scheduleMasteryEvaluation 把 ID 加入集合后 void drainQueue() 触发消费且不等待结果，finally 中复位 running，保证异常后队列还能被下一次调度唤醒。这是「后台评估」在不引入消息中间件的自托管场景下的轻量实现。",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/app/exams/[id]/print/page.tsx": {
+      "overview": "试卷打印页，导览第 11 步「组卷、试卷与打印导出」的前端落点：把电子试卷变成可发放的纸质卷。页面是客户端组件，从 /api/exams/:id 拉取试卷详情，顶栏提供「包含答案页」勾选、答题留白模式选择、配图统一缩放条、HTML 下载与立即打印；实际排版委托给 ExamPrintSheet 子组件，打印样式来自 exam-print.ts 的 EXAM_PRINT_CSS。用户的偏好（是否含答案、留白模式）记在本机 localStorage，逐题的答题留白与配图缩放则通过 PATCH 接口持久化到试卷数据。",
+      "sections": [
+        {
+          "title": "导入与模块级常量",
+          "lineRange": [1, 29],
+          "explanation": "首行 \"use client\" 声明这是客户端组件——打印交互（window.print、localStorage、Blob 下载）都只能在浏览器执行。导入按项目规范分层：React/Next → 第三方图标 → @/components 的 ui 与 exam 组件 → @/lib 的 apiClient、打印文档构建（EXAM_PRINT_CSS/buildExamHtmlDocument/examFileName）、答题留白模块与两个自定义 hook → types。第 29 行的 EMPTY_QUESTIONS 是模块级空数组常量，作为 ?? 的兜底值保持引用稳定，避免每次渲染都生成新数组导致下游 memo 失效。",
+          "tourOrder": 11
+        },
+        {
+          "title": "状态初始化与留白保存",
+          "lineRange": [31, 58],
+          "explanation": "usePageTitle 把浏览器标题设为「试卷标题 - 打印」；includeAnswers 用 useStoredChoice 持久化到 localStorage，默认 \"0\"（不含答案页），注释说明选择记在本机、下次打印沿用。saveAnswerSpaces 是逐题答题留白的保存回调：当一次变更是多题且全部恢复默认（answerSpacePx 为 null）时，只发一次整卷级 PATCH { answerSpacePx: null } 清除，否则对每题并行发 PATCH { questionId, answerSpacePx }——用整卷字段与逐题字段两级存储表达「自定义或跟随全局」。useSavedAnswerSpaces 封装自定义留白的本地状态、批量重置与保存失败标志。",
+          "tourOrder": 11
+        },
+        {
+          "title": "本地偏好读取与试卷拉取",
+          "lineRange": [60, 87],
+          "explanation": "第一个 effect 只在挂载后从 localStorage 读答题留白模式（auto/none/small/medium/large），读取失败静默用默认值；setState 在 effect 中是刻意为之——本地存储只能在客户端读取，否则与服务端渲染结果不一致，因此按项目规范加了带原因说明的 eslint-disable-next-line。changeAnswerSpace 先用 isAnswerSpaceMode 类型守卫校验再写入 localStorage，无痕模式写失败时只在本次会话生效。第二个 effect 按路由参数 params.id 拉取试卷详情，失败置 null；paper 未就绪时整个页面只渲染加载文案，其后的逻辑都建立在 paper 非空的前提上。",
+          "tourOrder": 11
+        },
+        {
+          "title": "配图设置保存与 HTML 下载",
+          "lineRange": [89, 127],
+          "explanation": "figureQuestions 过滤出有题干且带 SVG 或图片配图的已生成题目，供统一缩放条使用；readyCount 用于在顶栏提示「还有题目未生成完」。三个保存函数（单题缩放/对齐、单题配图来源切换 svg|image、整卷统一缩放）都遵循同一模式：先 PATCH /api/exams/:id 持久化，再函数式 setPaper 就地更新对应题目字段，保证界面即时反映而不重新拉取。downloadHtml 把试卷 DOM 克隆一份，删除缩放编辑器控件、留白控件与所有 print:hidden 元素（即屏幕上可见但不该打印的工具栏），用 buildExamHtmlDocument 包上打印 CSS 生成完整 HTML，经 Blob URL 触发下载后立即 revokeObjectURL 释放内存。",
+          "tourOrder": 11
+        },
+        {
+          "title": "打印工具栏与试卷渲染",
+          "lineRange": [129, 203],
+          "explanation": "JSX 分两块：print:hidden 的 sticky 顶栏和真正的试卷 ExamPrintSheet。顶栏依次是返回按钮、标题、「包含答案页」勾选框、答题留白模式下拉（auto 时显示提示文案）、存在自定义留白时的「全部恢复默认」按钮、下载 HTML 与立即打印（window.print()）两个动作，以及留白保存失败与题目未就绪的警示行；有配图题时追加 ExamFigureScaleBar 统一缩放条，预览态经 uniformPreview 传给试卷组件实现「先预览后保存」。所有文案取自 t.exam.*（translations 体系），ExamPrintSheet 通过 ref 暴露 DOM 供下载克隆，并接收全部保存回调——页面组件只做编排，排版细节下沉到子组件，符合项目约 200 行拆分的组件规范。",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/lib/exam/exam.ts": {
+      "overview": "组卷核心模块，导览第 11 步的服务端主体：从选题（随机采样、最少练习优先、按知识点标签均衡）到 AI 生成变式题或原题直出，再到试卷状态机（generating/ready/partial/failed）与结果录入的完整编排。选题查询针对 SQLite 参数上限做了游标分批；生成过程由进程内并发 worker 与后台任务句柄驱动，服务重启后可续生成；recordExamResults 把试卷作答写成原题的举一反三记录并快照题目内容，与第 10 步的掌握度体系闭环。",
+      "sections": [
+        {
+          "title": "组卷常量与模式定义",
+          "lineRange": [1, 35],
+          "explanation": "文件头集中定义组卷的全部枚举：EXAM_SCOPES（unmastered/mastered/all 组卷范围）、EXAM_DIFFICULTIES、EXAM_MODES（generate 举一反三新题 / original 原题直出）、EXAM_PICK_RULES（least_practiced 默认 / random）与 EXAM_LAST_RESULTS（按上次作答结果筛选），都用 as const 数组加 typeof 索引取类型，保证运行时白名单与 TypeScript 类型同源。MAX_EXAM_QUESTIONS 限 50 题；GENERATION_CONCURRENCY = 3 控制同时生成的题目数。EXAM_SELECTION_RELATION_BATCH_SIZE = 500 是一个针对 SQLite 的防御性常量：单条查询参数上限通常为 999，错题超过 1000 道时 Prisma 展开 relation 查询可能参数溢出甚至查询引擎崩溃，因此关联查询按 500 个错题分批。",
+          "tourOrder": 11
+        },
+        {
+          "title": "ExamSelection 选题条件接口",
+          "lineRange": [37, 56],
+          "explanation": "ExamSelection 是选题入参的完整契约：错题本 ID 列表、知识点标签、卷别分组、题型多选（\"none\" 表示未设置题型）、掌握范围、题数、抽题规则、上次作答结果筛选、是否按标签均衡、原题直出是否要求题干、选题来源 key，以及 excludeIds——A/B 卷平行组卷时用它排除已选原题，避免两卷重复。接口字段与 API 请求参数一一对应，注释说明了各字段的缺省语义（如空数组不限制题型），路由层解析校验后原样传入 selectSourceItems。",
+          "tourOrder": 11
+        },
+        {
+          "title": "抽题条件构造与三种抽样算法",
+          "lineRange": [58, 149],
+          "explanation": "buildSourceWhere 把 ExamSelection 翻译成 Prisma 条件：限定用户与错题本、shortId 非空；unmastered 用 NOT masteryStatusWhere('mastered') 表达（覆盖待复习与复习中），mastered 放进 AND；标签、卷别按 some/in 过滤。题型多选的处理最细：具体题型 in 条件与「none → questionType: null」取 OR，再合并进已有的 AND 数组——因为 AND 可能已被 scope 占用，需要归一化成数组再追加。sampleItems 是标准 Fisher-Yates 洗牌（random 参数可注入便于测试）；pickLeastPracticed 先整体洗牌再按练习次数稳定排序，同次数时优先未进过试卷的题（isInExam 兼容 inExam 布尔与 examCount 两种形态），洗牌保证了同分题目间的随机性；pickBalancedByTag 按 count/tagNames.length 计算每个标签的基础配额并把余数分给靠前的标签，逐标签从含该标签且未选过的候选题中抽取，不足时用剩余候选题按同一规则补齐。",
+          "tourOrder": 11
+        },
+        {
+          "title": "游标分批选题 selectSourceItems",
+          "lineRange": [151, 247],
+          "explanation": "selectSourceItems 是选题的执行入口：先取用户阈构造 where，excludeIds 以 notIn 注入，然后用主键游标（orderBy id asc + cursor + skip 1）每批 500 条拉取候选题。注释解释了为什么用游标而不是 offset：大错题本下 offset 分页会重复扫描，且选题过程中发生新增/删除时游标能保持分页边界稳定。每批只 select 必要字段，questionText 仅在原题直出模式读取，practiceRecords 只取最近一条（按 createdAt/id 倒序 take 1）用于 lastResult 筛选，_count 取练习数与试卷题数。取出后在内存中整形成统一的候选结构，依次过滤：原题直出排除题干为空或纯空白的题（where 无法表达 trim 语义），lastResult 按最近一次作答的 result/isCorrect 双字段判定对/错。最后按 balanceByTag 与 pickRule 分派到三种抽样算法之一。summarizePaperStatus 由全部题目状态归纳试卷状态：有 pending 即 generating，全 ready 为 ready，全不 ready 为 failed，否则 partial；parseTagNames 优先用关联标签，回退解析 knowledgePoints 的 JSON 字符串。",
+          "tourOrder": 11
+        },
+        {
+          "title": "AI 生成题目与试卷生成编排",
+          "lineRange": [249, 370],
+          "explanation": "generateQuestion 生成单道变式题：读取来源错题快照，源题已删除时直接标记 failed 并写 SOURCE_DELETED；否则经 getAIService({ kind: 'exam' }) 调 generateSimilarQuestion，成功时写入题干/答案/解析/AI 绘制的 SVG，并保留来源错题裁剪的原配图快照——AI 没画新图时回退显示原图（figureSource 按有无新 SVG 与原图决定）。失败只影响该题：记 warn 日志、status 置 failed、错误信息截断 200 字符。generateExamPaper 是整卷编排：runningPapers Set 防止同卷并发（重复调用时取消传入的后台任务句柄），只处理 status 非 ready 的题目，因此新建、重试失败题、服务重启续生成三种场景共用；taskHandle 由路由层用 reserveBackgroundTask 预占传入（按 target 防重复），未传时内部自行 startBackgroundTask 登记进度。生成用「共享队列 + 最多 3 个 worker」模式并发消费，每题完成后更新进度，最终按 summarizePaperStatus 写回试卷状态并 succeed/fail 任务。isPaperGenerating 暴露进程内运行集合，用于识别服务重启后中断的试卷。",
+          "tourOrder": 11
+        },
+        {
+          "title": "单题重新生成与重新解答",
+          "lineRange": [372, 509],
+          "explanation": "regenerateExamQuestion 支持两种模式：question（换一道题并重新解答）与 answer（保留题目只重新生成解答）。前置校验层层递进：题目存在且属于该试卷与该用户、不在生成中（pending 报 QUESTION_GENERATING）、question 模式还要求非原题直出（ORIGINAL_MODE）、未录入过结果（HAS_RESULTS）且源题未删除。AI 调用经 wrap 辅助函数统一包装后台任务句柄（路由未传时回退普通登记，便于测试直接调用）。question 模式有一个关键的竞态防御：AI 生成耗时较长，期间用户可能已录入结果，因此写入用 updateMany 附带 practiceRecords: { none: {} } 条件，count 为 0 说明状态已变，抛 HAS_RESULTS 放弃覆盖。answer 模式生成空答案时抛 EMPTY_ANSWER，成功则在一个事务里同时更新试卷题与该题已录入练习记录的解答快照（二者是同一道题）。注意用量记账的细节：重新解答操作传 kind 'reanswer' 登记任务，但取 AI 服务仍用 kind: 'exam'，与额度扣减口径一致。",
+          "tourOrder": 11
+        },
+        {
+          "title": "录入试卷结果并回写练习历史",
+          "lineRange": [511, 581],
+          "explanation": "recordExamResults 把整卷作答一次性写入数据库：先校验试卷归属，然后在单个事务中为每个选择了结果的题目创建 PracticeRecord——source 记 'exam'，挂到原题 errorItemId 与试卷题 examQuestionId 上，并完整快照题干、答案、解析与 SVG 配图，即使日后试卷或原题被删，练习历史仍自包含。同一题可多次录入，每次都是一条新记录。两个细节：原题直出模式没有 AI 生成难度，记录难度写 null；原题已删除（errorItemId 为空）的题目无法计入举一反三历史，直接跳过。事务最后更新 resultsRecordedAt，函数返回受影响的原题 ID 集合，调用方将其交给 mastery.ts 的 scheduleMasteryEvaluation 触发掌握度重评——这正是试卷与掌握度闭环的衔接点。",
+          "tourOrder": 11
+        },
+        {
+          "title": "原题直出快照与建卷",
+          "lineRange": [583, 702],
+          "explanation": "snapshotOriginalQuestion 定义原题直出模式从来源错题复制的字段集（题干、答案、解析、双配图、缩放对齐、答题留白、题型），status 直接置 ready，因为不需要 AI 生成。createExamPaperFromSources 是建卷统一入口：original 模式先按 ORIGINAL_SNAPSHOT_SELECT 批量查原题，再按 sources 的抽题顺序重排（保持 least_practiced/random 的优先级），难度字段改写为 'original'，试卷创建即 ready 且不消耗 AI 额度；generate 模式只建带 order、errorItemId、sourceShortId 与题型的待生成题目，创建后经 startGeneration 回调（缺省 fire-and-forget 调用 generateExamPaper，测试可注入替身避免副作用）触发后台生成。ExamPaper 记录组卷范围、难度与 requestedCount 等原始参数，返回创建结果供路由组装响应。",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "docker-compose.yml": {
+      "overview": "Docker 部署的编排文件，对应导览第 12 步「容器化部署」：用官方 ghcr.io/margrop/wrong-notebook:latest 镜像跑单服务，把 SQLite 数据库目录与配置目录挂载为宿主机卷，实现升级镜像不丢数据。文件只有 18 行，是用户接触本项目容器化部署的最小入口。",
+      "sections": [
+        {
+          "title": "服务定义与端口映射",
+          "lineRange": [1, 9],
+          "explanation": "单服务 wrong-notebook 直接使用官方镜像 ghcr.io/margrop/wrong-notebook:latest（由 ci.yml 在版本标签上构建推送的多架构镜像），container_name 固定便于 docker logs/exec 操作，restart: always 让 NAS 等设备断电重启后自动拉起。端口映射 3000:3000 与 Dockerfile 中 runner 阶段的 EXPOSE 3000、ENV PORT=3000 对应。",
+          "tourOrder": 12
+        },
+        {
+          "title": "环境变量与数据卷挂载",
+          "lineRange": [10, 18],
+          "explanation": "environment 给出 NEXTAUTH_SECRET 占位值并注释提示 NEXTAUTH_URL 按实际域名设置——若用户不改密钥，entrypoint 检测到已设置就不会自动生成（自动生成逻辑只在该变量为空时触发）。两个卷挂载是「升级不丢数据」的关键：./data:/app/data 持久化 SQLite 数据库（runner 阶段 ENV DATABASE_URL=file:/app/data/dev.db 正指向这里，entrypoint 也在该目录写密钥、版本标记与种子标记），./config:/app/config 持久化应用配置文件（entrypoint 的 CONFIG_DIR 默认值即 /app/config）。",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "docker-entrypoint.sh": {
+      "overview": "容器启动脚本，对应导览第 12 步：在 Next.js 服务启动前完成运行环境的全部准备——以 root 启动时修正数据/配置目录属主并降权到 nextjs 用户，缺失时生成并持久化 NEXTAUTH_SECRET，首次运行从镜像内预置数据库初始化 SQLite，每次启动执行 prisma migrate deploy 增量迁移，按需补种管理员与系统标签，可选生成自签名证书并启动 HTTPS 代理，最后 exec 主命令。它与安装包启动器 launcher.js 殊途同归，共同实现「已有安装升级只迁移、不覆盖数据」的部署约定。",
+      "sections": [
+        {
+          "title": "路径与版本变量定义",
+          "lineRange": [1, 20],
+          "explanation": "set -e 让任何步骤失败都立即退出。开头集中定义关键路径：SOURCE_DB 是镜像内由 db-builder 阶段预置的种子数据库，TARGET_DB 是数据卷里的运行库，SEED_MARKER 与 VERSION_FILE 分别记录种子完成标记与上次运行的应用版本。PRISMA_BIN 直接指向 node_modules 里的 Prisma CLI 入口（node /app/node_modules/prisma/build/index.js），不依赖全局安装；四个种子/维护脚本全部来自 dist-scripts/ 编译产物——这印证了项目约定：镜像只运行编译后的脚本，新增种子脚本必须同步 Dockerfile 编译清单。CURRENT_VERSION 从 package.json 读当前版本，CONFIG_DIR 允许把配置目录挪进数据卷。",
+          "tourOrder": 12
+        },
+        {
+          "title": "属主修正、降权与密钥生成",
+          "lineRange": [22, 50],
+          "explanation": "脚本兼容两种启动身份：以 root 启动（标准 Docker）时设置 RUN_AS=\"su-exec nextjs:nodejs\" 并 chown 数据与配置目录，之后所有主进程都经 su-exec 降权到非特权用户 nextjs；以其他用户启动（如群晖 docker-project 强制套件用户）时无权也无需改属主，RUN_AS 置空直接运行。own() 辅助函数把「交给运行用户」的 chown 逻辑收敛为仅在 root 下生效的空操作安全调用。NEXTAUTH_SECRET 未设置时在数据目录生成 .nextauth_secret（umask 077 保证 600 权限，openssl rand -base64 32），重启和升级后读取同一文件保持不变，避免每次重启导致全员登录失效——与安装包启动器的 ensureSecret 行为一致。",
+          "tourOrder": 12
+        },
+        {
+          "title": "数据库初始化与版本记录",
+          "lineRange": [52, 78],
+          "explanation": "先记住 DB_ALREADY_EXISTS（运行库是否已存在），再决定初始化方式：库不存在且镜像内有预置数据库时直接 cp 复制——该库由 Dockerfile 的 db-builder 阶段跑完迁移、种子与系统标签重建后打包，新安装因此免去首次 migrate + seed 的耗时，复制后 touch 种子标记并写入初始版本号；预置库缺失时留给下一步的迁移初始化。库已存在则完全不动，只记录标志。最后读出 VERSION_FILE 里的 PREVIOUS_VERSION，供后面的版本升级检测使用。",
+          "tourOrder": 12
+        },
+        {
+          "title": "增量迁移与条件种子",
+          "lineRange": [80, 115],
+          "explanation": "每次启动都执行 prisma migrate deploy（只应用未跑过的迁移，不改数据），失败则拒绝启动（exit 1）——宁可不服务也不带着不一致的 schema 运行。管理员种子按「已有安装 + PRESERVE_EXISTING_DATA=true 则跳过」的规则执行：runner 阶段默认设置该环境变量为 true，因此生产升级不会重置账户，只为已存在的默认管理员恢复角色。版本变化检测（PREVIOUS_VERSION != CURRENT_VERSION）触发系统标签重建，同样受 PRESERVE_EXISTING_DATA 保护，完成后更新版本标记；语文课程标签与大学年级根节点两个脚本则无条件增量补齐——它们只新增缺失数据、保留已有标签 ID 与题目关联，对应大学学段知识点挂载的约定。",
+          "tourOrder": 12
+        },
+        {
+          "title": "HTTPS 自签证书与代理",
+          "lineRange": [117, 160],
+          "explanation": "HTTPS_ENABLED=true 时启用可选的容器内 HTTPS：证书目录 /app/certs 下若没有 cert.pem/key.pem，用 openssl 生成有效期 10 年的自签名证书，CN 优先取 CERT_DOMAIN 否则 localhost，生成失败只警告不中断（HTTP 仍可用）；已有证书则直接复用。证书就绪后以 $RUN_AS 降权在后台（&）启动 https-server.js 监听 443 做 TLS 代理，把流量转给即将启动的 Next.js——这让没有反向代理的 NAS 部署也能开箱即用 HTTPS。",
+          "tourOrder": 12
+        },
+        {
+          "title": "降权执行主命令",
+          "lineRange": [162, 163],
+          "explanation": "exec $RUN_AS \"$@\" 是 entrypoint 的收尾：RUN_AS 非空时经 su-exec 切换到 nextjs:nodejs，否则以当前用户执行；exec 使主进程（CMD 的 node server.js）替换 shell 进程占据 PID 1，从而正确接收 docker stop 发出的 SIGTERM 实现优雅停机。",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "Dockerfile": {
+      "overview": "多阶段构建的生产镜像定义，对应导览第 12 步：deps 安装依赖并生成 Prisma Client，db-builder 预构建含种子数据的 SQLite 库，ci 阶段在镜像内跑完整 Vitest 测试与脚本语法检查（测试不过就产不出最终镜像），builder 生成 Next.js standalone 产物，runner 以非特权 nextjs 用户组装最小化运行镜像。层顺序按变更频率排列（系统包与依赖在前、源码在后）并用 BuildKit 缓存挂载，最大化构建缓存命中；镜像同时是 ghcr 发布物与群晖/威联通套件的内置镜像来源。",
+      "sections": [
+        {
+          "title": "base 与 deps：依赖层",
+          "lineRange": [1, 15],
+          "explanation": "ARG NODE_IMAGE=node:24-alpine 让基础镜像可参数化（CI 双架构构建时可替换）。deps 阶段先装 libc6-compat、python3、openssl、bash 等系统包，注释说明放在复制源码之前是为了源码变化时不必重新下载。随后只 COPY package.json、package-lock.json 与 prisma/schema.prisma，用 --mount=type=cache 挂载 npm 缓存执行 npm ci 与 prisma generate——这一层只在锁文件或 schema 变化时失效，是整份 Dockerfile 缓存策略的基石。",
+          "tourOrder": 12
+        },
+        {
+          "title": "db-builder：预构建种子数据库",
+          "lineRange": [17, 29],
+          "explanation": "db-builder 在隔离阶段预构建运行库：只复制迁移文件、四个种子/标签脚本、标签数据与少量被依赖的 src/lib 模块（logger、error-message 等），用 tsc 编译出 dist-scripts，再依次执行 prisma migrate deploy、prisma db seed 与系统标签重建，产出 /app/prisma/dev.db。注释解释了独立成阶段的两个理由：纯代码改动可以复用缓存的数据库层，且 BuildKit 能让它与其他阶段并行构建。这个库随后被 runner 复制进镜像，entrypoint 首次运行时直接复制到数据卷，新容器即刻可用。",
+          "tourOrder": 12
+        },
+        {
+          "title": "ci：镜像内测试阶段",
+          "lineRange": [31, 39],
+          "explanation": "ci 阶段 COPY 全部源码后在镜像内运行 npm test（完整 Vitest），并用 sh -n / bash -n 对 docker-entrypoint.sh 与两个构建脚本做语法检查。ARG TEST_TIMEOUT_MS=5000 可调大单个测试与钩子的超时，因为 QEMU 模拟构建其他架构时测试会慢数倍。把 CI 测试做成构建管线中的一个阶段意味着：测试不通过，builder 与 runner 阶段根本不会执行，坏镜像在结构上不可能产出。",
+          "tourOrder": 12
+        },
+        {
+          "title": "builder：Next.js standalone 构建",
+          "lineRange": [41, 57],
+          "explanation": "builder 继承自 ci（FROM ci AS builder），确保只有通过测试的代码才会被构建。NEXT_TELEMETRY_DISABLED=1 关闭构建期遥测；ARG AI_ACCOUNT_EXTENSION 是 fork 扩展点——构建时按相对路径替换 AI 账户实现（见 doc/FORK_EXTENSION_POINTS.md），留空用默认实现。npm run build 用 --mount=type=cache 挂载 .next/cache 避免构建缓存写入镜像层；构建后清理 standalone 产物：删除被文件追踪带入的源码目录（只保留 server.js、package.json、.next、node_modules），并移除 standalone 里重复的 .prisma/@prisma 副本——runner 会从 deps 阶段单独复制一份可控的 Prisma 引擎。",
+          "tourOrder": 12
+        },
+        {
+          "title": "runner：最小化运行镜像组装",
+          "lineRange": [59, 102],
+          "explanation": "runner 从干净的 base 重新开始，环境变量固化生产形态：PRESERVE_EXISTING_DATA=true（升级保留账户与标签）、DATABASE_URL 指向持久卷 /app/data/dev.db、AUTH_TRUST_HOST=true、WN_PLATFORM=docker 标记匿名遥测的部署形态。系统层只装 su-exec 与 openssl，创建 uid/gid 1001 的 nextjs 用户与数据目录，并把这层放在版本 ARG 之前以保证缓存。随后的 COPY 按来源分三组：Prisma CLI 与引擎来自 deps（跨源码变化可缓存）、schema/迁移/预置库/dist-scripts 来自 db-builder、standalone 产物与 .next/static 来自 builder，全部 --chown=nextjs:nodejs；config、entrypoint（--chmod=755）与 https-server.js 从构建上下文复制。",
+          "tourOrder": 12
+        },
+        {
+          "title": "版本标签、健康检查与启动",
+          "lineRange": [104, 120],
+          "explanation": "APP_REVISION 与 APP_VERSION 两个构建参数写进 OCI 标准标签（image.source/revision/version），版本号留空时运行时回退 package.json——CI 在标签构建时传入由 Git 标签得出的版本。HEALTHCHECK 每 15 秒用 node -e 内联 fetch 探测 /api/health，要求响应 ok 且 JSON 的 status 字段为 'ok'，start-period 45 秒容忍首次迁移耗时。ENTRYPOINT 指向 docker-entrypoint.sh 完成数据库初始化与降权，CMD 的 node server.js 作为 \"$@\" 传入，运行 standalone 的 Next.js 服务器监听 0.0.0.0:3000。",
+          "tourOrder": 12
+        }
+      ]
+    },
+    ".github/workflows/ci.yml": {
+      "overview": "主 CI 工作流，对应导览第 13 步「CI/CD 与全平台安装包」：push/PR 到 main 与版本标签时触发。所有作业先经过公开历史检查（防止私有部署分支信息进入公开仓库），随后按引用类型分流——分支/PR 并行执行 Lint、单元测试、集成测试、覆盖率、生产构建、双架构 Docker 构建验证与 Playwright E2E；标签推送则走原生双架构镜像构建、按 digest 推送再合并多架构 manifest 的发布链路。全部第三方 action 以完整 commit SHA 固定版本，顶层权限默认只读。",
+      "sections": [
+        {
+          "title": "触发器与权限基线",
+          "lineRange": [1, 14],
+          "explanation": "on 定义三类触发：push 到 main、push v* 标签、面向 main 的 pull_request——同一工作流用 if 条件按 github.ref 区分「测试链路」与「镜像发布链路」。顶层 permissions 只给 contents: read（默认最小权限），需要写权限的作业（推送 ghcr 镜像）在作业级单独声明 packages: write。",
+          "tourOrder": 13
+        },
+        {
+          "title": "公开历史与签名前置检查",
+          "lineRange": [15, 39],
+          "explanation": "publication-check 是所有后续作业的 needs 前置：fetch-depth 0 拉全量历史后运行 tests/publication 的 Python unittest 与 scripts/check-public-history.py，落实 AGENTS.md「main 为公开主线，禁止私有部署分支信息进入公开历史」的约定；if 条件限定只在 github.com 上运行（Gitea 镜像读取 main 时跳过）。windows-signing-check 在 Windows Runner 上用 PowerShell 测试脚本验证签名配置校验与异常拦截逻辑，仅非标签推送时运行——它是 packages.yml 签名流程的回归防线。",
+          "tourOrder": 13
+        },
+        {
+          "title": "Lint、单元、集成与覆盖率",
+          "lineRange": [41, 135],
+          "explanation": "三个测试作业并行且都以 publication-check 为前置、都跳过标签推送：unit-test 把 Lint（--max-warnings=0 的零警告约定）与单元测试放在同一作业；integration-test 与 coverage 额外先 npx prisma generate。coverage 作业在 vitest.config.mts 阈值不达标时失败，并用 if: always() 的两步收尾——内联 Node 脚本把 statements/branches/functions/lines 四项汇总写成 Markdown 表格追加到 GITHUB_STEP_SUMMARY，再把完整 coverage/ 目录作为 artifact 保留 14 天，失败时也能看到报告。所有作业统一 Node 24 并启用 setup-node 的 npm 缓存。",
+          "tourOrder": 13
+        },
+        {
+          "title": "生产构建与双架构 Docker 验证",
+          "lineRange": [137, 201],
+          "explanation": "build-check 运行 npm run build 验证生产构建可通过，.next/cache 用 actions/cache 以锁文件哈希 + commit SHA 为键加速增量构建。docker-build-check 用 matrix 在 ubuntu-24.04（amd64）与 ubuntu-24.04-arm（arm64）两台原生 Runner 上以 push: false 完整构建正式 Dockerfile——因为镜像内含 ci 测试阶段，这一步同时验证了 Alpine 环境下的测试与双架构构建上下文；type=gha 的构建缓存按架构分 scope，与后面真正发布的 docker-build-arch 共享，使标签构建能命中分支上预热的缓存。fail-fast: false 保证单架构失败不掩盖另一架构的结果。",
+          "tourOrder": 13
+        },
+        {
+          "title": "Playwright E2E 测试",
+          "lineRange": [203, 253],
+          "explanation": "e2e-test 依赖单元、集成与构建三个作业全部通过后才运行（needs 数组），超时放宽到 60 分钟。Playwright 浏览器安装带三层容错：托管机器偶发解析不了 Ubuntu 软件源域名，因此每次最多等 4 分钟、重试 3 次，仍失败时降级为只装浏览器本体（托管镜像已带大部分系统库）。E2E 用独立的 .next/e2e-cache 缓存键避免与 build-check 互相污染；npm run test:e2e 实际执行 scripts/run-e2e.mjs（本地模型服务的隔离 E2E）。失败时上传 Playwright 报告保留 30 天。",
+          "tourOrder": 13
+        },
+        {
+          "title": "标签触发的双架构镜像构建",
+          "lineRange": [255, 331],
+          "explanation": "docker-build-arch 仅在 v* 标签推送时运行（且仍需通过公开历史检查），matrix 在 amd64/arm64 两台原生 Runner 上并行构建——原生构建避免 QEMU 模拟的性能损失。作业级声明 packages: write 权限登录 ghcr.io（凭据就是内置的 GITHUB_TOKEN）。docker/metadata-action 从标签推导镜像 tag 集：完整语义化版本、major.minor、major、sha-前缀，且只有不含 '-' 的正式标签才打 latest（预览版 v2026.10.22-1 不会污染 latest）。构建用 push-by-digest=true 按内容摘要推送单架构镜像（此时还没有 tag），把 digest 写成文件并作为 per-架构 artifact 上传，交给下一个作业合并。",
+          "tourOrder": 13
+        },
+        {
+          "title": "多架构 manifest 合并推送",
+          "lineRange": [333, 393],
+          "explanation": "docker-build 汇总两个架构的 digest artifact（merge-multiple 合并到 /tmp/digests），重新登录 ghcr 并用同一套 metadata 生成 tag 列表，然后 docker buildx imagetools create 把各架构的 image@sha256:... 引用组合成多架构 manifest list 并一次性打上全部标签——用户 docker pull 时由 registry 按其平台自动选择对应架构的镜像。最后 imagetools inspect 验证发布结果。这种「按 digest 分架构推送 + 集中合并」的模式是 GitHub Actions 上发布多架构镜像的标准做法，避免了在单作业里用 QEMU 跨架构构建。",
+          "tourOrder": 13
+        }
+      ]
+    },
+    ".github/workflows/packages.yml": {
+      "overview": "全平台安装包发布工作流，对应导览第 13 步：v* 标签推送（或手动 workflow_dispatch）时构建 npm 包、Windows/macOS/Linux 桌面安装包、飞牛OS fpk、群晖 SPK、威联通 QPKG 与安卓 APK，全部产物汇聚到 release 作业上传 GitHub Release 并生成 SHA256SUMS。npm 发布经 OIDC Trusted Publishing 免存 token；Windows 包经 SignPath 签名且生产签名需维护者人工批准；群晖/威联通套件内置与 ci.yml 同一标签构建的同版本 Docker 镜像。",
+      "sections": [
+        {
+          "title": "触发器与签名模式选项",
+          "lineRange": [1, 25],
+          "explanation": "文件头注释概括了产物矩阵与关键约束：Prisma 引擎与构建机平台绑定，因此原生平台必须在对应架构的 Runner 上分别构建。触发器除 v* 标签外还有 workflow_dispatch，其 windows_signing 选项实现调试约定——auto 按 SIGNPATH_ENABLED 决定生产签名，test 仅限 main 分支手动运行时用 SignPath 测试证书签名并单独上传、不替换正式安装包。permissions 顶层给 contents: write（release 作业上传资产需要），NEXT_TELEMETRY_DISABLED=1 全局关闭构建遥测。",
+          "tourOrder": 13
+        },
+        {
+          "title": "npm 包构建与 OIDC 发布",
+          "lineRange": [26, 118],
+          "explanation": "npm 作业用 scripts/package/build.mjs 先产 bundle 再打 tgz，随后的冒烟测试很实在：把 tgz 全局装进临时 prefix，用临时数据目录真实启动 wrong-notebook 命令，最多轮询 90 秒等待 /api/health 通过，失败时打印服务器日志——验证 launcher.js 的完整启动链路而不只是打包成功。npm-publish 独立成作业（发布失败不影响安装包上传 Release），权限含 id-token: write 以使用 npm Trusted Publishing（OIDC 联合身份换令牌，无需 NPM_TOKEN）；标签含 '-' 的预览版发 next tag，正式版发 latest，并附 --provenance 构建来源证明。发布日志用 grep 筛出认证相关行，因为 OIDC 换令牌失败时 npm 只在 verbose 日志中说明原因。",
+          "tourOrder": 13
+        },
+        {
+          "title": "桌面安装包矩阵与 SignPath 签名",
+          "lineRange": [119, 295],
+          "explanation": "desktop 作业用 matrix 覆盖五个目标：windows-x64、macos-arm64、macos-x64（专用 Intel Runner）、linux-x64 与 linux-arm64（arm64 上 electron-builder 自带 fpm 只有 x86_64 版，改用系统 gem 安装的 fpm 生成 deb）。SIGNPATH_MODE 由一个多分支表达式计算：非 Windows 恒为 off，main 上手动选 test 时为 test，SIGNPATH_ENABLED 开启且是 main 或版本标签时为 production。签名流程分四步：先用 pwsh 校验五个 SignPath 变量齐全、必须同时产出一个安装版和一个免安装版、产品名与版本一致；再把未签名 exe 作为 artifact 上传（SignPath 要验证 GitHub 构建来源）；提交签名请求并 wait-for-completion 等待维护者在 SignPath 人工批准（最长 30 分钟）；最后 verify-windows-signatures.ps1 验签——production 模式用签名文件替换发布文件，test 模式只验证并单独上传供核对，绝不混入 Release。Electron 运行时改走国内镜像并带三次重试，规避 GitHub release-assets CDN 偶发 504。产物按 package-desktop-* 命名上传，匹配 release 作业的下载规则。",
+          "tourOrder": 13
+        },
+        {
+          "title": "飞牛OS fpk 打包",
+          "lineRange": [296, 355],
+          "explanation": "fnos 作业在 amd64/arm64 两台原生 Runner 上分别打包飞牛OS 套件：先从官方地址下载对应架构的 fnpack 工具并用 sha256sum -c 校验哈希后才 chmod 执行——对外部下载的二进制做完整性验证是本工作流的普遍做法。随后与其他作业共用同一套 Next.js 构建缓存，node scripts/package/build.mjs bundle && fnos --arch 产出 WrongNotebook-FnOS-*.fpk。飞牛OS 包不含内置镜像，运行时在线拉取 ghcr 镜像。",
+          "tourOrder": 13
+        },
+        {
+          "title": "群晖 SPK 与威联通 QPKG",
+          "lineRange": [356, 490],
+          "explanation": "synology 与 qnap 两个作业结构对称，都按 x86_64/arm64 出包且超时放宽到 100 分钟，因为发版时要等 ci.yml 在同一标签上把镜像推送到 ghcr：Export Docker image 步骤用 skopeo inspect 每 30 秒轮询、最多 150 次（约 75 分钟），镜像出现后 skopeo copy 导出为 docker-archive 并 gzip——内置进套件的与用户从 ghcr 拉到的是同一份镜像，保证「测试通过的那份」被分发。威联通侧先从 QNAP 官方 Release 下载 qdk deb（同样 sha256 校验）安装 qbuild 工具。最终分别经 build.mjs synology/qnap 产出 .spk 与 .qpkg。",
+          "tourOrder": 13
+        },
+        {
+          "title": "安卓 APK 构建与签名校验",
+          "lineRange": [491, 602],
+          "explanation": "android 作业超时 90 分钟，因为 Prisma 不提供安卓引擎，未命中缓存时要用 Runner 自带的 rustup 与 Android NDK 按引擎 commit 交叉编译（编译产物以引擎版本 + 脚本哈希为键缓存）。构建链路：bundle 内置与其他安装包相同的服务端 → 交叉编译/复用 Prisma 引擎 → 安装 patchelf（组装单机版运行时改写 Node.js 依赖库名称）→ Gradle 构建 APK。签名密钥来自 base64 编码的 Secret：发布版（v* 标签）缺密钥直接报错退出，因为必须使用固定签名密钥用户才能覆盖安装升级；非发布分支降级为调试签名并警告。构建后先删除临时 keystore 文件，再用 apksigner verify --print-certs 逐个校验，发布版检出 CN=Android Debug 即失败。",
+          "tourOrder": 13
+        },
+        {
+          "title": "Release 汇总上传",
+          "lineRange": [603, 628],
+          "explanation": "release 作业 needs 全部六个构建作业，仅在 GitHub 上的 v* 标签运行时执行：download-artifact 用 pattern: package-* 合并下载所有平台的产物——这正是各作业产物统一以 package- 前缀命名、而 SignPath 中间产物刻意避开该前缀的原因。sha256sum 为全部资产生成 SHA256SUMS.txt 供用户校验，然后 gh release view 探测 Release 是否已由 release.yml 创建、没有则先创建，最后 gh release upload --clobber 上传（可重跑覆盖）。",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "package.json": {
+      "overview": "项目清单文件，对应导览第 13 步：定义 CalVer 版本号（2026.10.19，年.月.日）与全部 npm 脚本入口——dev/build/lint/test 系列命令即 AGENTS.md 常用命令与 ci.yml 各作业实际调用的目标。依赖清单反映了技术栈全貌：Next.js 16 + React 19 + Prisma 5 + NextAuth v4，四家 AI SDK，Radix UI 组件基座，以及 docx/pdfjs/excel 等文档处理库。private: true 表明应用本体不发 npm，发布的是 scripts/package/build.mjs 另行打包的 wrong-notebook 安装包。",
+      "sections": [
+        {
+          "title": "元数据与脚本入口",
+          "lineRange": [1, 20],
+          "explanation": "version 采用 CalVer（年.月.日），与发布标签 v年.月.日-n 的约定一致，Dockerfile 的 APP_VERSION 回退与 entrypoint 的版本升级检测都读这里。scripts 是全部工具链的入口：predev/prebuild 钩子先复制 pdf.js 静态资源；dev 监听 0.0.0.0 便于局域网访问；lint 带 --max-warnings=0 落实「零警告」规范；test 系列按 vitest 目录拆分单元与集成，test:coverage 低于 vitest.config.mts 阈值时失败；test:e2e 实际执行 scripts/run-e2e.mjs 而非直接调 Playwright，以便先拉起本地模型服务做隔离 E2E。",
+          "tourOrder": 13
+        },
+        {
+          "title": "运行时依赖",
+          "lineRange": [21, 68],
+          "explanation": "dependencies 按用途可分几组：框架层是 next 16.4.6、react/react-dom 19.3.1、next-auth 4 与 @prisma/client 5.22.0（版本精确锁定）；AI 层是 @google/genai、openai、@anthropic-ai/sdk 三家 SDK（Azure 复用 openai 包）加 @modelcontextprotocol/sdk（MCP 工具）；UI 层是十余个 @radix-ui 无样式组件包（shadcn/ui 基座）；文档与媒体处理有 docx、pdfjs-dist、read/write-excel-file、heic-to（HEIC 图片解码）、katex 与 remark/rehype 系列（数学公式与 Markdown 渲染）、recharts（统计图表）。server-only 包支撑「服务端模块首行 import \"server-only\"」的约定，zod 承担输入校验，global-agent 用于 instrumentation.ts 安装的全局 HTTP 代理。",
+          "tourOrder": 13
+        },
+        {
+          "title": "开发依赖与 Prisma 种子配置",
+          "lineRange": [69, 100],
+          "explanation": "devDependencies 覆盖测试（vitest、@vitest/coverage-v8、@playwright/test、jsdom）、样式（tailwindcss 4 与 @tailwindcss/postcss、tailwind-merge、class-variance-authority、tw-animate-css）、代码质量（eslint 9 + eslint-config-next）与 TypeScript 5。prisma.seed 配置让 npx prisma db seed 用 ts-node（CommonJS 编译选项）执行 prisma/seed.ts——Dockerfile 的 db-builder 阶段正是这样预构建种子数据库的。overrides 统一 katex 版本（$katex 引用顶层声明）并强制 minimatch ^11，收敛传递依赖的安全与兼容性问题。",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "packaging/runtime/launcher.js": {
+      "overview": "npm、桌面端与飞牛OS 安装包共用的通用启动器，对应导览第 13 步：以纯 Node CommonJS 实现与 docker-entrypoint.sh 一致的启动序列——准备数据目录、生成并持久化 NextAuth 密钥、首次运行复制预置种子数据库、每次启动执行增量迁移与标签补种，最后在当前进程内 require standalone 的 server.js 启动 Next.js。它还处理了打包环境特有的三个坑：Prisma Client 缺失时补生成、Turbopack 带哈希的外部包别名解析、复用内置查询引擎避免迁移时联网下载。",
+      "sections": [
+        {
+          "title": "头部说明与参数解析",
+          "lineRange": [1, 48],
+          "explanation": "文件头注释列出与 docker-entrypoint.sh 对齐的五步行为，并强调数据目录设计：数据库、配置、密钥都放在数据目录，安装目录可以只读——这是 npm 全局安装与桌面版能正常升级的前提。parseArgs 手写极简解析，支持 --port/-p、--host/-H、--data-dir/-d，且同时接受空格分隔与 = 内联两种写法（next() 闭包按有无 inline 值决定取哪个）。defaultDataDir 优先 WRONG_NOTEBOOK_HOME 环境变量，否则用 ~/.wrong-notebook；appVersion 读安装目录 package.json 的版本，失败回退 'unknown'。",
+          "tourOrder": 13
+        },
+        {
+          "title": "密钥生成与 Prisma CLI 封装",
+          "lineRange": [50, 93],
+          "explanation": "ensureSecret 首次运行随机生成 32 字节 base64 密钥写入数据目录的 .nextauth_secret（mode 0600），之后保持不变避免重启登录失效；写文件用 flag: 'wx'（已存在即失败）处理并发启动竞态——两个进程同时首启时后写者收到 EEXIST 后改读对方生成的密钥，只有对方留下空文件时才覆盖。sqliteUrl 把路径统一成正斜杠拼 file: URL，因为 Prisma 不接受 Windows 盘符反斜杠路径。runPrisma 通过 require.resolve 定位安装目录内的 Prisma CLI 入口，用 spawnSync 以当前 Node 可执行文件同步运行并透传 stdio，返回是否成功。",
+          "tourOrder": 13
+        },
+        {
+          "title": "打包环境的三个兼容补丁",
+          "lineRange": [95, 147],
+          "explanation": "这一段全是安装包场景特有的坑。ensurePrismaClient：npm 安装时 Prisma Client 由 postinstall 生成，用户加 --ignore-scripts 会跳过，这里检测到 .prisma/client 缺 schema 就现场补 prisma generate。installExternalAliasResolver 最巧妙：Turbopack 把 serverExternalPackages 编译成带 16 位哈希后缀的别名（如 @prisma/client-2c3a283f134fdcb6），standalone 靠 .next/node_modules 的符号链接解析，但 npm 打包会丢弃该目录、飞牛OS 打包不接受符号链接，于是用 Node 22.15+ 的 Module.registerHooks 注册解析钩子——正常解析失败时用正则去掉哈希后缀重试，同时覆盖 require 与 import（bcryptjs 3 是 ESM）。useBundledQueryEngine 让 Prisma CLI 复用 .prisma/client 里已打包的那份查询引擎（设置 PRISMA_QUERY_ENGINE_LIBRARY），避免运行迁移时联网下载——离线 NAS 环境的刚需。",
+          "tourOrder": 13
+        },
+        {
+          "title": "prepare：数据目录、迁移与补种",
+          "lineRange": [149, 199],
+          "explanation": "prepare 是启动前的完整准备序列：解析并创建数据目录与 config 子目录，组装 env——NODE_ENV=production、DATABASE_URL 指向数据目录的 wrong-notebook.db、NEXTAUTH_SECRET 经 ensureSecret、PRESERVE_EXISTING_DATA=true（与镜像一致，升级只迁移不重置）、WN_PLATFORM 标记部署形态（桌面/飞牛/安卓由外层启动器覆写，直接跑 npm 包时为 npm）。随后依次执行三个兼容补丁、首次运行时从安装目录 prisma/seed.db 复制预置数据库（含系统标签不含管理员，初始化链接打印在启动日志中）、prisma migrate deploy 增量迁移（失败即抛错停止启动），最后运行 dist-scripts 里的语文标签与大学年级两个补种脚本——与 docker-entrypoint.sh 无条件增量补齐的行为一一对应。",
+          "tourOrder": 13
+        },
+        {
+          "title": "start：进程内启动 Next.js",
+          "lineRange": [201, 223],
+          "explanation": "start 调 prepare 后把端口（默认 3000）与主机（默认 0.0.0.0）写入 process.env，打印版本、数据目录与访问地址（监听通配地址时显示 127.0.0.1），安装别名解析钩子，最后 require 安装目录的 server.js——standalone 服务器会切换工作目录到自身所在目录并读取 PORT/HOSTNAME，因此 Next.js 直接跑在启动器进程内而非子进程，省去进程管理。module.exports 导出 prepare/start 等函数供桌面端与飞牛OS 的外层启动器复用；require.main 守卫让文件被直接执行时解析命令行参数启动，失败打印中文错误并以退出码 1 结束。",
+          "tourOrder": 13
+        }
+      ]
+    }
+  }
+}

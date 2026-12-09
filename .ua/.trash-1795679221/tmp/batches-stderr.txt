@@ -1,0 +1,21 @@
+Loaded 863 files (819 code).
+Warning: compute-batches: community size 102 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 183 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 115 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 77 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 118 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 75 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Warning: compute-batches: community size 40 > max 35 — splitting via alphabetical chunking — modularity may decrease
+Info: compute-batches: merged 84 small batches (91 files) into 4 misc batches — singletons and orphans consolidated
+Warning: compute-batches: neighborMap for src/lib/api-errors.ts has high 1-hop degree 97 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (38 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/api-handler.ts has high 1-hop degree 102 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (42 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/logger.ts has high 1-hop degree 127 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (65 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/prisma.ts has high 1-hop degree 96 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (36 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/components/ui/button.tsx has high 1-hop degree 141 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (80 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/api-client.ts has high 1-hop degree 102 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (39 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/contexts/LanguageContext.tsx has high 1-hop degree 243 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (189 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/error-message.ts has high 1-hop degree 51 — exceeds soft cap of 50 — keeping top 46 cross-batch entries (0 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/feedback.ts has high 1-hop degree 80 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (26 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/lib/frontend-logger.ts has high 1-hop degree 114 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (54 dropped by degree sort)
+Warning: compute-batches: neighborMap for src/types/api.ts has high 1-hop degree 94 — exceeds soft cap of 50 — keeping top 50 cross-batch entries (36 dropped by degree sort)
+Wrote 40 batches (sizes: max=34, min=3) to D:\MBA\OutsourcingProject\winin\project\wrong-notebook\.ua\intermediate\batches.json

@@ -1,0 +1,419 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/app/api/settings/route.ts",
+      "language": "typescript",
+      "sizeLines": 163,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/admin/ai-concurrency-limit-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/admin/ai-usage-today.tsx",
+      "language": "typescript",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/admin/user-management.tsx",
+      "language": "typescript",
+      "sizeLines": 309,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/correction-editor/meta-fields.tsx",
+      "language": "typescript",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/direct-text-editor.tsx",
+      "language": "typescript",
+      "sizeLines": 306,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-create-form.tsx",
+      "language": "typescript",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-mode-toggle.tsx",
+      "language": "typescript",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/grade-semester-select.tsx",
+      "language": "typescript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/notebook-selector.tsx",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/paper-group-select.tsx",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/account-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 242,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/ai-connection-test.tsx",
+      "language": "typescript",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/ai-provider-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/anthropic-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/azure-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/channel-routing-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 156,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/duplicate-threshold-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/field-label.tsx",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/figure-review-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/gemini-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/general-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/geogebra-preference-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/import-preference-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/mastery-threshold-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/minimax-code-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/app/api/settings/route.ts": [
+      "src/lib/ai-concurrency-limit.ts",
+      "src/lib/ai/routing.ts",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/lib/tts/constants.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/admin/ai-concurrency-limit-setting.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai-concurrency-limit.ts",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/admin/ai-usage-today.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/format-token-count.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/admin/user-management.tsx": [
+      "src/components/admin/ai-concurrency-limit-setting.tsx",
+      "src/components/admin/ai-usage-today.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/components/ui/table.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/correction-editor/meta-fields.tsx": [
+      "src/components/correction-editor/types.ts",
+      "src/components/difficulty-stars.tsx",
+      "src/components/grade-semester-select.tsx",
+      "src/components/notebook-selector.tsx",
+      "src/components/paper-group-select.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question/question-type.ts"
+    ],
+    "src/components/direct-text-editor.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/notebook-selector.tsx",
+      "src/components/paper-group-select.tsx",
+      "src/components/pinyin-toolbar.tsx",
+      "src/components/tag-input.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/tags/knowledge-tags.ts"
+    ],
+    "src/components/exam/exam-create-form.tsx": [
+      "src/components/exam/exam-mode-toggle.tsx",
+      "src/components/tag-input.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/exam/exam-form-preferences.ts",
+      "src/lib/hooks/use-paper-groups.ts",
+      "src/lib/hooks/use-stored-choice.ts",
+      "src/lib/question/question-type.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/exam/exam-mode-toggle.tsx": [
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/grade-semester-select.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/grade-options.ts"
+    ],
+    "src/components/notebook-selector.tsx": [
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/paper-group-select.tsx": [
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-paper-groups.ts"
+    ],
+    "src/components/settings/account-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/grade-options.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/ai-connection-test.tsx": [
+      "src/components/settings/provider-error-detail.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/connection-test.ts",
+      "src/lib/ai/routing.ts",
+      "src/lib/api-client.ts",
+      "src/lib/config/types.ts",
+      "src/lib/error-message.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/ai-provider-settings.tsx": [
+      "src/components/settings/ai-connection-test.tsx",
+      "src/components/settings/channel-routing-settings.tsx",
+      "src/components/settings/provider-config-form.tsx",
+      "src/components/settings/provider-doc-links.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/routing.ts",
+      "src/lib/config/types.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/anthropic-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/model-selector.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/provider-docs.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/azure-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/provider-docs.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/channel-routing-settings.tsx": [
+      "src/components/settings/provider-config-form.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/routing.ts",
+      "src/lib/config/types.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/duplicate-threshold-setting.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/question/question-similarity.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/field-label.tsx": [
+      "src/components/ui/label.tsx"
+    ],
+    "src/components/settings/figure-review-setting.tsx": [
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/gemini-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/model-selector.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/provider-docs.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/general-settings.tsx": [
+      "src/components/settings/duplicate-threshold-setting.tsx",
+      "src/components/settings/figure-review-setting.tsx",
+      "src/components/settings/geogebra-preference-setting.tsx",
+      "src/components/settings/import-preference-setting.tsx",
+      "src/components/settings/mastery-threshold-setting.tsx",
+      "src/components/settings/mobile-nav-preference-setting.tsx",
+      "src/components/settings/question-grade-setting.tsx",
+      "src/components/settings/question-numbering-setting.tsx",
+      "src/components/settings/svg-animation-preference-setting.tsx",
+      "src/components/settings/time-zone-setting.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/geogebra-preference-setting.tsx": [
+      "src/components/settings/user-preference-switch.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/import-preference-setting.tsx": [
+      "src/components/settings/user-preference-switch.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/mastery-threshold-setting.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/minimax-code-settings.tsx": [
+      "src/components/settings/minimax-code-checkin.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-minimax-code-account.ts",
+      "src/lib/minimax-code/constants.ts"
+    ]
+  }
+}

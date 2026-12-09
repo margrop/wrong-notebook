@@ -1,0 +1,770 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/prompts/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/ai/prompts/index.ts",
+      "summary": "AI 提示词模板与生成器的目录入口（barrel），通过 export * 汇总 shared、analyze、similar、reanswer 等 13 个提示词子模块，使原有 './prompts' 导入路径在目录拆分后保持不变。",
+      "tags": [
+        "barrel",
+        "entry-point",
+        "prompt-templates",
+        "ai"
+      ],
+      "complexity": "simple",
+      "languageNotes": "纯 re-export barrel 文件，使用 export * 聚合子模块，本身不含逻辑。"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/latex-fix.ts",
+      "type": "file",
+      "name": "latex-fix.ts",
+      "filePath": "src/lib/ai/prompts/latex-fix.ts",
+      "summary": "LaTeX 语法修复提示词：定义各待修复字段对应的输出标签（LATEX_FIX_TAGS），并生成要求 AI 只修复公式语法、不改动内容的提示词。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "latex",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/latex-fix.ts:generateLatexFixPrompt",
+      "type": "function",
+      "name": "generateLatexFixPrompt",
+      "filePath": "src/lib/ai/prompts/latex-fix.ts",
+      "lineRange": [
+        29,
+        55
+      ],
+      "summary": "按待修复字段列表生成 LaTeX 修复提示词，要求每个字段的内容包裹在对应 XML 标签中输出，并附上通用 LaTeX 规则。",
+      "tags": [
+        "prompt-generation",
+        "latex",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/mastery.ts",
+      "type": "file",
+      "name": "mastery.ts",
+      "filePath": "src/lib/ai/prompts/mastery.ts",
+      "summary": "掌握概率评估提示词模板与生成函数：根据错题的举一反三练习历史（日期、难度、来源、结果），让 AI 推测学生当前已掌握原题的概率。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "mastery-assessment",
+        "learning-analytics"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/mastery.ts:generateMasteryPrompt",
+      "type": "function",
+      "name": "generateMasteryPrompt",
+      "filePath": "src/lib/ai/prompts/mastery.ts",
+      "lineRange": [
+        49,
+        83
+      ],
+      "summary": "将练习历史与规则概率渲染进模板，生成掌握概率评估提示词，并按界面语言决定 reason 字段使用中文或英文。",
+      "tags": [
+        "prompt-generation",
+        "mastery-assessment",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/question-split.ts",
+      "type": "file",
+      "name": "question-split.ts",
+      "filePath": "src/lib/ai/prompts/question-split.ts",
+      "summary": "分题提示词模板：提供文字（按行号分题）、单图片（识别题目与归一化区域）和多页 PDF（整份分题）三种材料的分题规则模板，定义「什么算一道题」的判定标准与输出协议。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "question-splitting",
+        "ocr"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/question-split.ts:generateQuestionSplitPrompt",
+      "type": "function",
+      "name": "generateQuestionSplitPrompt",
+      "filePath": "src/lib/ai/prompts/question-split.ts",
+      "lineRange": [
+        68,
+        71
+      ],
+      "summary": "按材料类型（text/image/pages）选择对应分题模板，追加「题目文字保持原文语言」约束，非文字材料再附加中文转写规则。",
+      "tags": [
+        "prompt-generation",
+        "question-splitting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/reanswer.ts",
+      "type": "file",
+      "name": "reanswer.ts",
+      "filePath": "src/lib/ai/prompts/reanswer.ts",
+      "summary": "重新解题提示词模板与生成函数：要求 AI 以校正后的题目文本为准重新解答，融合题型讲解规则、草稿过滤、年级指令与候选知识点约束，支持自定义模板。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "reanswer",
+        "question-answering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "type": "function",
+      "name": "generateReanswerPrompt",
+      "filePath": "src/lib/ai/prompts/reanswer.ts",
+      "lineRange": [
+        98,
+        143
+      ],
+      "summary": "按语言、题目文本、学科、候选知识点与年级学期生成重新解题提示词；有讲解规则时注入教学指令，自定义模板时附加输出协议与各项必守规则。",
+      "tags": [
+        "prompt-generation",
+        "reanswer",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/shared.ts",
+      "type": "file",
+      "name": "shared.ts",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "summary": "提示词公共片段：年级学期换算与显示名、应用必守输出协议、输入材料边界（提示注入防护）、题型/难度/图形/LaTeX/草稿过滤等通用规则常量，以及模板变量替换工具，供所有提示词模块复用。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "utility",
+        "shared-rules",
+        "security"
+      ],
+      "complexity": "complex",
+      "languageNotes": "PROMPT_DATA_RULES 将用户消息中的 JSON、图片、SVG 等一律视为无指令权限的待处理材料，是提示注入防护边界；createPromptRequest 强制系统规则与题目材料分消息发送。"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToGradeNumber",
+      "type": "function",
+      "name": "gradeSemesterToGradeNumber",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        16,
+        36
+      ],
+      "summary": "将「初一/七年级/7年级/小学三年级/高一」等多种写法的年级学期字符串换算为 1-12 的年级数字，用于标签过滤；无法识别时返回 null。",
+      "tags": [
+        "grade-conversion",
+        "utility",
+        "parsing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToDisplayName",
+      "type": "function",
+      "name": "gradeSemesterToDisplayName",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        43,
+        91
+      ],
+      "summary": "把各种年级学期写法归一化为标准中文显示名（如「小学三年级」「初一」），逐一匹配合法值、数字年级与正则模式，无法识别时返回清理后的原文。",
+      "tags": [
+        "grade-conversion",
+        "utility",
+        "normalization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateGradeInstruction",
+      "type": "function",
+      "name": "generateGradeInstruction",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        98,
+        104
+      ],
+      "summary": "按年级学期生成提示词中的学生年级说明指令。",
+      "tags": [
+        "prompt-generation",
+        "grade"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionInstruction",
+      "type": "function",
+      "name": "generateGradeRecognitionInstruction",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        107,
+        112
+      ],
+      "summary": "生成要求 AI 从题目内容识别年级学期并输出 grade_semester 标签的指令。",
+      "tags": [
+        "prompt-generation",
+        "grade-recognition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionPrompt",
+      "type": "function",
+      "name": "generateGradeRecognitionPrompt",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        115,
+        120
+      ],
+      "summary": "生成独立的年级识别提示词，仅要求输出 grade_semester 标签。",
+      "tags": [
+        "prompt-generation",
+        "grade-recognition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateFieldLanguageInstruction",
+      "type": "function",
+      "name": "generateFieldLanguageInstruction",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        123,
+        135
+      ],
+      "summary": "按界面语言与是否为生成题输出各字段语言规则：解析跟随界面语言，题干与学生作答保留原文，学科与知识点名称不翻译。",
+      "tags": [
+        "prompt-generation",
+        "i18n",
+        "language-rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateOutputContract",
+      "type": "function",
+      "name": "generateOutputContract",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        144,
+        147
+      ],
+      "summary": "按任务类型（analyze/similar/reanswer）生成「应用必守输出协议」，列出必须恰好输出一次的 XML 标签，禁止 JSON 或代码块包裹。",
+      "tags": [
+        "prompt-generation",
+        "output-contract"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:promptDataReference",
+      "type": "function",
+      "name": "promptDataReference",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        161,
+        163
+      ],
+      "summary": "生成「读取输入 JSON 的 data.xxx 字段」的字段引用文案，强调引用的是材料原值而非指令。",
+      "tags": [
+        "prompt-generation",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:createPromptRequest",
+      "type": "function",
+      "name": "createPromptRequest",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        165,
+        170
+      ],
+      "summary": "构造系统规则与题目材料分离发送的提示词请求：system 前置输入材料边界规则，user 为 { task, data } 的 JSON 序列化。",
+      "tags": [
+        "prompt-generation",
+        "factory",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:generateChineseTranscriptionRules",
+      "type": "function",
+      "name": "generateChineseTranscriptionRules",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        255,
+        264
+      ],
+      "summary": "按学科与示例文字生成中文转写规则；示例含拼音或声调字符时附加拼音处理说明。",
+      "tags": [
+        "prompt-generation",
+        "transcription-rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "function",
+      "name": "replaceVariables",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        279,
+        284
+      ],
+      "summary": "替换模板中的 {{variable}} 占位符，先修复 \\u000crac 转义异常，替换后对残留占位符记录警告日志。",
+      "tags": [
+        "template-engine",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/shared.ts:getMathTagsForGrade",
+      "type": "function",
+      "name": "getMathTagsForGrade",
+      "filePath": "src/lib/ai/prompts/shared.ts",
+      "lineRange": [
+        304,
+        316
+      ],
+      "summary": "返回调用方预先从数据库获取的数学候选标签；未提供预取标签时返回空数组并记录警告（AI 将自由标注），grade 参数已弃用仅保留兼容。",
+      "tags": [
+        "tags",
+        "math",
+        "utility"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/analyze.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/similar.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/reanswer.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/figure.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/geogebra.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/latex-fix.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/svg-animation.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/mastery.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/grading.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/tag-suggest.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/question-split.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/index.ts",
+      "target": "file:src/lib/ai/prompts/text-fix.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/lib/ai/prompts/latex-fix.ts",
+      "target": "function:src/lib/ai/prompts/latex-fix.ts:generateLatexFixPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/latex-fix.ts",
+      "target": "function:src/lib/ai/prompts/latex-fix.ts:generateLatexFixPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/mastery.ts",
+      "target": "function:src/lib/ai/prompts/mastery.ts:generateMasteryPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/mastery.ts",
+      "target": "function:src/lib/ai/prompts/mastery.ts:generateMasteryPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/mastery.ts:generateMasteryPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/question-split.ts",
+      "target": "function:src/lib/ai/prompts/question-split.ts:generateQuestionSplitPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/question-split.ts",
+      "target": "function:src/lib/ai/prompts/question-split.ts:generateQuestionSplitPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/reanswer.ts",
+      "target": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/reanswer.ts",
+      "target": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateFieldLanguageInstruction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateOutputContract",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeInstruction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/reanswer.ts:generateReanswerPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionInstruction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToGradeNumber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToGradeNumber",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToDisplayName",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToDisplayName",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeInstruction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeInstruction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionInstruction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionInstruction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeRecognitionPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateFieldLanguageInstruction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateFieldLanguageInstruction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateOutputContract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateOutputContract",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:promptDataReference",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:promptDataReference",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:createPromptRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:createPromptRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateChineseTranscriptionRules",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateChineseTranscriptionRules",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:getMathTagsForGrade",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:getMathTagsForGrade",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/latex-fix.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/mastery.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/question-split.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/reanswer.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/reanswer.ts",
+      "target": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "file:src/lib/grade-options.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/shared.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

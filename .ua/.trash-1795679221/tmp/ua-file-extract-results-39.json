@@ -1,0 +1,1805 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 20,
+  "filesSkipped": [
+    "prisma/schema.prisma",
+    "public/offline.html",
+    "scripts/package/android-runtime.d.mts",
+    "scripts/package/android-version.d.mts",
+    "scripts/package/verify-windows-signatures.ps1"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 20,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 19,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "playwright.config.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 16,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "postcss.config.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 7,
+      "nonEmptyLines": 6,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "prisma/seed.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 25,
+      "nonEmptyLines": 22,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 9,
+          "endLine": 16,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "prisma.user.count",
+          "lineNumber": 10
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 12
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "public/sw.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 74,
+      "functions": [
+        {
+          "name": "isStaticAsset",
+          "startLine": 35,
+          "endLine": 37,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "trimCache",
+          "startLine": 39,
+          "endLine": 45,
+          "params": [
+            "cache"
+          ]
+        },
+        {
+          "name": "cacheFirst",
+          "startLine": 47,
+          "endLine": 57,
+          "params": [
+            "request"
+          ]
+        },
+        {
+          "name": "networkWithOfflineFallback",
+          "startLine": 59,
+          "endLine": 67,
+          "params": [
+            "request"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isStaticAsset",
+          "callee": "url.pathname.startsWith",
+          "lineNumber": 36
+        },
+        {
+          "caller": "isStaticAsset",
+          "callee": "url.pathname.startsWith",
+          "lineNumber": 36
+        },
+        {
+          "caller": "trimCache",
+          "callee": "cache.keys",
+          "lineNumber": 40
+        },
+        {
+          "caller": "trimCache",
+          "callee": "keys[i].url.endsWith",
+          "lineNumber": 43
+        },
+        {
+          "caller": "trimCache",
+          "callee": "cache.delete",
+          "lineNumber": 43
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "caches.match",
+          "lineNumber": 48
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "fetch",
+          "lineNumber": 50
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "caches.open",
+          "lineNumber": 52
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "cache.put",
+          "lineNumber": 53
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "response.clone",
+          "lineNumber": 53
+        },
+        {
+          "caller": "cacheFirst",
+          "callee": "trimCache",
+          "lineNumber": 54
+        },
+        {
+          "caller": "networkWithOfflineFallback",
+          "callee": "fetch",
+          "lineNumber": 61
+        },
+        {
+          "caller": "networkWithOfflineFallback",
+          "callee": "caches.match",
+          "lineNumber": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/check-api-models.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 187,
+      "nonEmptyLines": 159,
+      "functions": [
+        {
+          "name": "checkModelsAndVision",
+          "startLine": 14,
+          "endLine": 185,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 15
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "rootURL.endsWith",
+          "lineNumber": 33
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "rootURL.slice",
+          "lineNumber": 34
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "rootURL.endsWith",
+          "lineNumber": 36
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "rootURL.slice",
+          "lineNumber": 37
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 42
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fetch",
+          "lineNumber": 47
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "response.json",
+          "lineNumber": 59
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Array.isArray",
+          "lineNumber": 61
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "data.data.map(m => m.id).sort",
+          "lineNumber": 62
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "data.data.map",
+          "lineNumber": 62
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 63
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Object.entries",
+          "lineNumber": 67
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "models.forEach",
+          "lineNumber": 68
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "allModels.add",
+          "lineNumber": 68
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Array.from(allModels).sort",
+          "lineNumber": 70
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Array.from",
+          "lineNumber": 70
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 71
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.error",
+          "lineNumber": 73
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.error",
+          "lineNumber": 78
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "path.join",
+          "lineNumber": 83
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.existsSync",
+          "lineNumber": 86
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.readFileSync(imagePath).toString",
+          "lineNumber": 87
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.readFileSync",
+          "lineNumber": 87
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.existsSync",
+          "lineNumber": 91
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.readFileSync(artifactImage).toString",
+          "lineNumber": 92
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fs.readFileSync",
+          "lineNumber": 92
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 93
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.error",
+          "lineNumber": 95
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 103
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "availableModels.filter",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "visionKeywords.some",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "m.toLowerCase().includes",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "m.toLowerCase",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 113
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "process.stdout.write",
+          "lineNumber": 119
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Date.now",
+          "lineNumber": 142
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "fetch",
+          "lineNumber": 143
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "JSON.stringify",
+          "lineNumber": 149
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "res.json",
+          "lineNumber": 152
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "Date.now",
+          "lineNumber": 153
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 161
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "supportedModels.push",
+          "lineNumber": 162
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 164
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "msg.includes",
+          "lineNumber": 169
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "msg.includes",
+          "lineNumber": 169
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "msg.includes",
+          "lineNumber": 169
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 170
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 172
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "msg.substring",
+          "lineNumber": 172
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "unsupportedModels.push",
+          "lineNumber": 174
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 178
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 182
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 183
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "supportedModels.sort((a, b) => a.duration - b.duration).forEach",
+          "lineNumber": 184
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "supportedModels.sort",
+          "lineNumber": 184
+        },
+        {
+          "caller": "checkModelsAndVision",
+          "callee": "console.log",
+          "lineNumber": 184
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/check-db-data.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 34,
+      "functions": [
+        {
+          "name": "checkData",
+          "startLine": 11,
+          "endLine": 37,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "checkData",
+          "callee": "prisma.errorItem.count",
+          "lineNumber": 13
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "checkData",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 16
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.log",
+          "lineNumber": 26
+        },
+        {
+          "caller": "checkData",
+          "callee": "items.forEach",
+          "lineNumber": 27
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.log",
+          "lineNumber": 28
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.log",
+          "lineNumber": 29
+        },
+        {
+          "caller": "checkData",
+          "callee": "item.questionText?.substring",
+          "lineNumber": 29
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.log",
+          "lineNumber": 30
+        },
+        {
+          "caller": "checkData",
+          "callee": "console.error",
+          "lineNumber": 33
+        },
+        {
+          "caller": "checkData",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 35
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/check-db-users.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 31,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 11,
+          "endLine": 33,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "prisma.user.findMany",
+          "lineNumber": 13
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "users.forEach",
+          "lineNumber": 15
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 15
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.user.create",
+          "lineNumber": 19
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "console.error",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 31
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/check-network.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 25,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/check-public-history.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 121,
+      "nonEmptyLines": 110,
+      "functions": [
+        {
+          "name": "git",
+          "startLine": 42,
+          "endLine": 43,
+          "params": [
+            "*args"
+          ]
+        },
+        {
+          "name": "private_path",
+          "startLine": 46,
+          "endLine": 49,
+          "params": [
+            "path"
+          ]
+        },
+        {
+          "name": "inspect_data",
+          "startLine": 52,
+          "endLine": 63,
+          "params": [
+            "data",
+            "path"
+          ]
+        },
+        {
+          "name": "check",
+          "startLine": 66,
+          "endLine": 114,
+          "params": [
+            "ref"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "git",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "private_path",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "inspect_data",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "check",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "git",
+          "callee": "subprocess.check_output",
+          "lineNumber": 43
+        },
+        {
+          "caller": "private_path",
+          "callee": "any",
+          "lineNumber": 47
+        },
+        {
+          "caller": "private_path",
+          "callee": "path.startswith",
+          "lineNumber": 47
+        },
+        {
+          "caller": "private_path",
+          "callee": "path.rsplit(\"/\", 1)[-1].startswith",
+          "lineNumber": 48
+        },
+        {
+          "caller": "private_path",
+          "callee": "path.rsplit",
+          "lineNumber": 48
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "any",
+          "lineNumber": 53
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "pattern.search",
+          "lineNumber": 53
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "IPV4.finditer",
+          "lineNumber": 55
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "match.group().decode",
+          "lineNumber": 56
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "match.group",
+          "lineNumber": 56
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "ipaddress.IPv4Address",
+          "lineNumber": 58
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "any",
+          "lineNumber": 61
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "EXAMPLE_ADDRESSES.get",
+          "lineNumber": 61
+        },
+        {
+          "caller": "inspect_data",
+          "callee": "set",
+          "lineNumber": 61
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 67
+        },
+        {
+          "caller": "check",
+          "callee": "git(\"rev-parse\", \"--is-shallow-repository\").strip",
+          "lineNumber": 68
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 68
+        },
+        {
+          "caller": "check",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "check",
+          "callee": "set",
+          "lineNumber": 71
+        },
+        {
+          "caller": "check",
+          "callee": "git(\"log\", \"--format=\", \"--name-only\", \"--no-renames\", ref).decode().splitlines",
+          "lineNumber": 72
+        },
+        {
+          "caller": "check",
+          "callee": "git(\"log\", \"--format=\", \"--name-only\", \"--no-renames\", ref).decode",
+          "lineNumber": 72
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 72
+        },
+        {
+          "caller": "check",
+          "callee": "private_path",
+          "lineNumber": 73
+        },
+        {
+          "caller": "check",
+          "callee": "issues.add",
+          "lineNumber": 74
+        },
+        {
+          "caller": "check",
+          "callee": "subprocess.run",
+          "lineNumber": 76
+        },
+        {
+          "caller": "check",
+          "callee": "arguments.extend",
+          "lineNumber": 82
+        },
+        {
+          "caller": "check",
+          "callee": "git(*arguments).splitlines",
+          "lineNumber": 84
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 84
+        },
+        {
+          "caller": "check",
+          "callee": "entry.partition",
+          "lineNumber": 85
+        },
+        {
+          "caller": "check",
+          "callee": "path.decode",
+          "lineNumber": 86
+        },
+        {
+          "caller": "check",
+          "callee": "git(\"rev-parse\", ref).strip",
+          "lineNumber": 87
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 87
+        },
+        {
+          "caller": "check",
+          "callee": "git(\"cat-file\", \"-t\", resolved.decode()).strip",
+          "lineNumber": 88
+        },
+        {
+          "caller": "check",
+          "callee": "git",
+          "lineNumber": 88
+        },
+        {
+          "caller": "check",
+          "callee": "resolved.decode",
+          "lineNumber": 88
+        },
+        {
+          "caller": "check",
+          "callee": "subprocess.Popen",
+          "lineNumber": 90
+        },
+        {
+          "caller": "check",
+          "callee": "objects.items",
+          "lineNumber": 91
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdin.write",
+          "lineNumber": 92
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdin.flush",
+          "lineNumber": 93
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdout.readline().split",
+          "lineNumber": 94
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdout.readline",
+          "lineNumber": 94
+        },
+        {
+          "caller": "check",
+          "callee": "len",
+          "lineNumber": 95
+        },
+        {
+          "caller": "check",
+          "callee": "RuntimeError",
+          "lineNumber": 96
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdout.read",
+          "lineNumber": 97
+        },
+        {
+          "caller": "check",
+          "callee": "int",
+          "lineNumber": 97
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdout.read",
+          "lineNumber": 98
+        },
+        {
+          "caller": "check",
+          "callee": "inspect_data",
+          "lineNumber": 101
+        },
+        {
+          "caller": "check",
+          "callee": "issues.add",
+          "lineNumber": 103
+        },
+        {
+          "caller": "check",
+          "callee": "oid.decode",
+          "lineNumber": 103
+        },
+        {
+          "caller": "check",
+          "callee": "process.stdin.close",
+          "lineNumber": 104
+        },
+        {
+          "caller": "check",
+          "callee": "process.wait",
+          "lineNumber": 105
+        },
+        {
+          "caller": "check",
+          "callee": "RuntimeError",
+          "lineNumber": 106
+        },
+        {
+          "caller": "check",
+          "callee": "sorted",
+          "lineNumber": 107
+        },
+        {
+          "caller": "check",
+          "callee": "print",
+          "lineNumber": 108
+        },
+        {
+          "caller": "check",
+          "callee": "print",
+          "lineNumber": 110
+        },
+        {
+          "caller": "check",
+          "callee": "print",
+          "lineNumber": 113
+        },
+        {
+          "caller": "check",
+          "callee": "len",
+          "lineNumber": 113
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/copy-pdfjs-assets.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 34,
+      "nonEmptyLines": 30,
+      "functions": [
+        {
+          "name": "copyAsset",
+          "startLine": 19,
+          "endLine": 29,
+          "params": [
+            "name"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "copyAsset",
+          "callee": "path.join",
+          "lineNumber": 20
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "path.join",
+          "lineNumber": 21
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "fs.existsSync",
+          "lineNumber": 22
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "fs.rmSync",
+          "lineNumber": 25
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "fs.cpSync",
+          "lineNumber": 26
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "fs.readdirSync",
+          "lineNumber": 27
+        },
+        {
+          "caller": "copyAsset",
+          "callee": "console.log",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/package/build-android-prisma-engines.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 63,
+      "nonEmptyLines": 56,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/prepare-e2e.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "readConfig",
+          "startLine": 20,
+          "endLine": 27,
+          "params": []
+        },
+        {
+          "name": "markSetupCompleted",
+          "startLine": 29,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "main",
+          "startLine": 36,
+          "endLine": 59,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "readConfig",
+          "callee": "JSON.parse",
+          "lineNumber": 22
+        },
+        {
+          "caller": "readConfig",
+          "callee": "fs.readFileSync",
+          "lineNumber": 22
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "readConfig",
+          "lineNumber": 30
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 32
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "path.dirname",
+          "lineNumber": 32
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 33
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "JSON.stringify",
+          "lineNumber": 33
+        },
+        {
+          "caller": "markSetupCompleted",
+          "callee": "new Date().toISOString",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "hash",
+          "lineNumber": 39
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.user.upsert",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "hash",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.user.upsert",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "markSetupCompleted",
+          "lineNumber": 53
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 55
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/reset-password.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 32,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 6,
+          "endLine": 30,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "prisma.user.findMany",
+          "lineNumber": 7
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 8
+        },
+        {
+          "caller": "main",
+          "callee": "users.forEach",
+          "lineNumber": 9
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 9
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 15
+        },
+        {
+          "caller": "main",
+          "callee": "hash",
+          "lineNumber": 19
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.user.update",
+          "lineNumber": 22
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "console.error",
+          "lineNumber": 28
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/run-e2e.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 142,
+      "nonEmptyLines": 140,
+      "functions": [
+        {
+          "name": "stopChildren",
+          "startLine": 19,
+          "endLine": 26,
+          "params": []
+        },
+        {
+          "name": "interrupt",
+          "startLine": 28,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "run",
+          "startLine": 32,
+          "endLine": 40,
+          "params": [
+            "command",
+            "arguments_"
+          ]
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "stopChildren",
+          "callee": "child.kill",
+          "lineNumber": 20
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "Promise.all",
+          "lineNumber": 21
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "[...children].map",
+          "lineNumber": 21
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "Promise.resolve",
+          "lineNumber": 21
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "setTimeout",
+          "lineNumber": 22
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "child.kill",
+          "lineNumber": 22
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "child.once",
+          "lineNumber": 23
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "clearTimeout",
+          "lineNumber": 23
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "resolve_",
+          "lineNumber": 23
+        },
+        {
+          "caller": "stopChildren",
+          "callee": "children.clear",
+          "lineNumber": 25
+        },
+        {
+          "caller": "interrupt",
+          "callee": "child.kill",
+          "lineNumber": 28
+        },
+        {
+          "caller": "run",
+          "callee": "reject",
+          "lineNumber": 33
+        },
+        {
+          "caller": "run",
+          "callee": "spawn",
+          "lineNumber": 34
+        },
+        {
+          "caller": "run",
+          "callee": "children.add",
+          "lineNumber": 35
+        },
+        {
+          "caller": "run",
+          "callee": "createWriteStream",
+          "lineNumber": 36
+        },
+        {
+          "caller": "run",
+          "callee": "join",
+          "lineNumber": 36
+        },
+        {
+          "caller": "run",
+          "callee": "child.stdout?.pipe",
+          "lineNumber": 37
+        },
+        {
+          "caller": "run",
+          "callee": "child.stderr?.pipe",
+          "lineNumber": 37
+        },
+        {
+          "caller": "run",
+          "callee": "child.once",
+          "lineNumber": 38
+        },
+        {
+          "caller": "run",
+          "callee": "child.once",
+          "lineNumber": 39
+        },
+        {
+          "caller": "run",
+          "callee": "children.delete",
+          "lineNumber": 39
+        },
+        {
+          "caller": "run",
+          "callee": "log.end",
+          "lineNumber": 39
+        },
+        {
+          "caller": "run",
+          "callee": "resolve_",
+          "lineNumber": 39
+        },
+        {
+          "caller": "run",
+          "callee": "reject",
+          "lineNumber": 39
+        },
+        {
+          "caller": "run",
+          "callee": "arguments_.join",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-admin.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 58,
+      "nonEmptyLines": 50,
+      "functions": [
+        {
+          "name": "seedAdmin",
+          "startLine": 15,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "main",
+          "startLine": 36,
+          "endLine": 49,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seedAdmin",
+          "callee": "prisma.user.findUnique",
+          "lineNumber": 16
+        },
+        {
+          "caller": "seedAdmin",
+          "callee": "prisma.user.update",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "seedAdmin",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 42
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 47
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-biology-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 82,
+      "nonEmptyLines": 70,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 73,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "Object.entries",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 72
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-chemistry-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 82,
+      "nonEmptyLines": 70,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 73,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "Object.entries",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 72
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-english-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 82,
+      "nonEmptyLines": 70,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 73,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "Object.entries",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 72
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-physics-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 82,
+      "nonEmptyLines": 70,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 73,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "Object.entries",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 72
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/test-openclaw-integration.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 140,
+      "nonEmptyLines": 120,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

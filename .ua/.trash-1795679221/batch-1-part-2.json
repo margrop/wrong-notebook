@@ -1,0 +1,918 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "summary": "API 路由：PATCH/DELETE 供管理员修改或删除题库单题，POST 供用户把题库题目写入自己的错题本并返回保存结果或错误码。",
+      "tags": [
+        "api-handler",
+        "question-bank",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:PATCH",
+      "type": "function",
+      "name": "PATCH",
+      "filePath": "src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "lineRange": [
+        28,
+        55
+      ],
+      "summary": "管理员更新题库单题内容（题干、答案、解析、分组等字段）。",
+      "tags": [
+        "api-handler",
+        "admin",
+        "question-bank"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:DELETE",
+      "type": "function",
+      "name": "DELETE",
+      "filePath": "src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "lineRange": [
+        58,
+        78
+      ],
+      "summary": "管理员删除题库单题及其关联数据。",
+      "tags": [
+        "api-handler",
+        "admin",
+        "question-bank"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:POST",
+      "type": "function",
+      "name": "POST",
+      "filePath": "src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "lineRange": [
+        81,
+        127
+      ],
+      "summary": "把题库单题写入用户错题本：组装题目数据并复用题库导入与保存逻辑，返回去重状态或错误码。",
+      "tags": [
+        "api-handler",
+        "question-bank",
+        "error-items"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/correction-editor.tsx",
+      "type": "file",
+      "name": "correction-editor.tsx",
+      "filePath": "src/components/correction-editor.tsx",
+      "summary": "校对编辑器主组件：展示并编辑 AI 识别结果（题干、答案、错因、知识点标签、年级学期、卷别、GeoGebra 配图），加载错题本与用户偏好，处理重新解答请求与保存提交。",
+      "tags": [
+        "component",
+        "editor",
+        "ai-review",
+        "form"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "type": "function",
+      "name": "CorrectionEditor",
+      "filePath": "src/components/correction-editor.tsx",
+      "lineRange": [
+        44,
+        253
+      ],
+      "summary": "校对编辑器主组件：管理草稿编辑状态，加载错题本列表与用户偏好（GeoGebra 开关、固定年级），处理重新解答与保存流程，组合元信息、错因、预览与 GeoGebra 子组件。",
+      "tags": [
+        "component",
+        "editor",
+        "state-management"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/correction-editor/mistake-fields.tsx",
+      "type": "file",
+      "name": "mistake-fields.tsx",
+      "filePath": "src/components/correction-editor/mistake-fields.tsx",
+      "summary": "校对编辑器的错因信息子组件：编辑错误答案文本（Markdown）、选择错因状态并填写错因分析。",
+      "tags": [
+        "component",
+        "form",
+        "sub-component"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/correction-editor/mistake-fields.tsx:MistakeFields",
+      "type": "function",
+      "name": "MistakeFields",
+      "filePath": "src/components/correction-editor/mistake-fields.tsx",
+      "lineRange": [
+        17,
+        60
+      ],
+      "summary": "错因信息编辑组件：Markdown 编辑错误答案、Select 选择错因状态、文本域填写错因分析。",
+      "tags": [
+        "component",
+        "form",
+        "sub-component"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/correction-editor/types.ts",
+      "type": "file",
+      "name": "types.ts",
+      "filePath": "src/components/correction-editor/types.ts",
+      "summary": "校对编辑器类型定义：CorrectionDraft 在 AI 解析结果 ParsedQuestion 基础上扩展错题本、年级学期、卷别、题型与 GeoGebra 命令字段，以及 UpdateDraft 更新函数类型。",
+      "tags": [
+        "type-definition",
+        "editor",
+        "types"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai-limit-message.ts",
+      "type": "file",
+      "name": "ai-limit-message.ts",
+      "filePath": "src/lib/ai-limit-message.ts",
+      "summary": "AI 限额错误码与提示文案集合：定义 AI_DAILY_LIMIT、AI_QUOTA_INSUFFICIENT 等错误码的判断函数及中英文用户提示映射。",
+      "tags": [
+        "utility",
+        "ai",
+        "error-messages",
+        "i18n"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-limit-message.ts:isAiLimitCode",
+      "type": "function",
+      "name": "isAiLimitCode",
+      "filePath": "src/lib/ai-limit-message.ts",
+      "lineRange": [
+        14,
+        16
+      ],
+      "summary": "判断给定错误码是否属于 AI 限额类错误码集合。",
+      "tags": [
+        "utility",
+        "validation",
+        "ai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-limit-message.ts:isAiRejectionCode",
+      "type": "function",
+      "name": "isAiRejectionCode",
+      "filePath": "src/lib/ai-limit-message.ts",
+      "lineRange": [
+        18,
+        20
+      ],
+      "summary": "判断给定错误码是否属于 AI 拒绝类错误码（每日限额或配额不足）。",
+      "tags": [
+        "utility",
+        "validation",
+        "ai"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/anthropic-provider.ts",
+      "type": "file",
+      "name": "anthropic-provider.ts",
+      "filePath": "src/lib/ai/anthropic-provider.ts",
+      "summary": "Anthropic (Claude) 提供商：创建官方或兼容端点的 SDK 客户端，实现 complete 传输（多模态图片块、按模型输出上限请求、用量统计与请求 ID 提取）并做错误归类。",
+      "tags": [
+        "ai-provider",
+        "anthropic",
+        "service"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "遵循项目约定：提供商只负责 complete 传输，业务方法统一在 BaseAIProvider 实现。"
+    },
+    {
+      "id": "function:src/lib/ai/anthropic-provider.ts:imageBlock",
+      "type": "function",
+      "name": "imageBlock",
+      "filePath": "src/lib/ai/anthropic-provider.ts",
+      "lineRange": [
+        31,
+        42
+      ],
+      "summary": "把 base64 图片（可含 data URI 前缀）转换为 Anthropic 消息所需的 image 内容块并推断媒体类型。",
+      "tags": [
+        "utility",
+        "anthropic",
+        "multimodal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/anthropic-provider.ts:createAnthropicClient",
+      "type": "function",
+      "name": "createAnthropicClient",
+      "filePath": "src/lib/ai/anthropic-provider.ts",
+      "lineRange": [
+        62,
+        75
+      ],
+      "summary": "创建 Anthropic SDK 客户端：官方域名用 x-api-key，第三方兼容端点改用 authToken 并附兼容版本头。",
+      "tags": [
+        "factory",
+        "anthropic",
+        "client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "type": "class",
+      "name": "AnthropicProvider",
+      "filePath": "src/lib/ai/anthropic-provider.ts",
+      "lineRange": [
+        88,
+        185
+      ],
+      "summary": "Anthropic 提供商类：实现 complete 传输（系统提示、多模态图片块、按模型输出上限请求、用量与请求 ID 统计）及 handleError 错误归类。",
+      "tags": [
+        "ai-provider",
+        "anthropic",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/azure-provider.ts",
+      "type": "file",
+      "name": "azure-provider.ts",
+      "filePath": "src/lib/ai/azure-provider.ts",
+      "summary": "Azure OpenAI 提供商：继承 OpenAIProvider，仅覆写客户端创建与部署名/模型映射，把 endpoint、deployment 配置转换为 OpenAI 形态。",
+      "tags": [
+        "ai-provider",
+        "azure",
+        "service"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "通过继承复用 OpenAI 兼容通道，是提供商分层约定的典型示例。"
+    },
+    {
+      "id": "class:src/lib/ai/azure-provider.ts:AzureOpenAIProvider",
+      "type": "class",
+      "name": "AzureOpenAIProvider",
+      "filePath": "src/lib/ai/azure-provider.ts",
+      "lineRange": [
+        26,
+        81
+      ],
+      "summary": "Azure OpenAI 提供商类：继承 OpenAIProvider，把 endpoint/deployment/apiVersion 配置转换为 OpenAI 形态并覆写客户端创建与请求模型、输出上限模型映射。",
+      "tags": [
+        "ai-provider",
+        "azure",
+        "service"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/question-bank/import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/question/question-save.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/correction-editor/geogebra-draft.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/correction-editor/meta-fields.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/correction-editor/mistake-fields.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/correction-editor/preview-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/correction-editor/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/markdown-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/pinyin-toolbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/tag-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/constants/paper-level.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/question/mistake-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/question/reanswer-error.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/question/reanswer-request.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/lib/tags/knowledge-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/components/correction-editor/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/components/markdown-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "file:src/lib/question/mistake-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/types.ts",
+      "target": "file:src/lib/ai/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/ai/base-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/ai/truncation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/azure-provider.ts",
+      "target": "file:src/lib/ai/openai-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/azure-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:PATCH",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:PATCH",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:DELETE",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:DELETE",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:POST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/questions/[qid]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/questions/[qid]/route.ts:POST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/correction-editor.tsx",
+      "target": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "function:src/components/correction-editor/mistake-fields.tsx:MistakeFields",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/correction-editor/mistake-fields.tsx",
+      "target": "function:src/components/correction-editor/mistake-fields.tsx:MistakeFields",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai-limit-message.ts",
+      "target": "function:src/lib/ai-limit-message.ts:isAiLimitCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai-limit-message.ts",
+      "target": "function:src/lib/ai-limit-message.ts:isAiLimitCode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai-limit-message.ts",
+      "target": "function:src/lib/ai-limit-message.ts:isAiRejectionCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai-limit-message.ts",
+      "target": "function:src/lib/ai-limit-message.ts:isAiRejectionCode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "function:src/lib/ai/anthropic-provider.ts:imageBlock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "function:src/lib/ai/anthropic-provider.ts:createAnthropicClient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "function:src/lib/ai/anthropic-provider.ts:createAnthropicClient",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/anthropic-provider.ts",
+      "target": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/azure-provider.ts",
+      "target": "class:src/lib/ai/azure-provider.ts:AzureOpenAIProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/azure-provider.ts",
+      "target": "class:src/lib/ai/azure-provider.ts:AzureOpenAIProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:src/lib/ai/azure-provider.ts:AzureOpenAIProvider",
+      "target": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/contexts/TimeZoneContext.tsx:useTimeZone",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/contexts/LanguageContext.tsx:useLanguage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/hooks/use-paper-groups.ts:usePaperGroups",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/constants/paper-level.ts:getDefaultPaperLevelKey",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/question/reanswer-request.ts:buildReanswerRequestBody",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/question/reanswer-error.ts:getReanswerErrorMessage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor.tsx:CorrectionEditor",
+      "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/correction-editor/mistake-fields.tsx:MistakeFields",
+      "target": "function:src/contexts/LanguageContext.tsx:useLanguage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/ai/truncation.ts:withModelOutputLimit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/utils.ts:trimTrailingSlashes",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "target": "function:src/lib/ai/error-classification.ts:isAIErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

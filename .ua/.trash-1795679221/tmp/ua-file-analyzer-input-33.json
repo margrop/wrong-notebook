@@ -1,0 +1,10 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": ".dockerignore", "language": "unknown", "sizeLines": 91, "fileCategory": "infra"},
+    {"path": "Dockerfile", "language": "dockerfile", "sizeLines": 120, "fileCategory": "infra"},
+    {"path": "docker-compose.https.yml", "language": "yaml", "sizeLines": 47, "fileCategory": "infra"},
+    {"path": "docker-compose.yml", "language": "yaml", "sizeLines": 18, "fileCategory": "infra"}
+  ],
+  "batchImportData": {".dockerignore": [], "Dockerfile": [], "docker-compose.https.yml": [], "docker-compose.yml": []}
+}

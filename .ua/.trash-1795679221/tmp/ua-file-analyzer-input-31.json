@@ -1,0 +1,13 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": "scripts/seed-math-tags.ts", "language": "typescript", "sizeLines": 99, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/math-gaosi.ts", "language": "typescript", "sizeLines": 125, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/math.ts", "language": "typescript", "sizeLines": 597, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "scripts/seed-math-tags.ts": ["src/lib/tags/data/math.ts"],
+    "src/lib/tags/data/math-gaosi.ts": [],
+    "src/lib/tags/data/math.ts": ["src/lib/tags/data/math-gaosi.ts"]
+  }
+}

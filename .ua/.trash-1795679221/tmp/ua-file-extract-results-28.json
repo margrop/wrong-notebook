@@ -1,0 +1,481 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 6,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/rebuild-system-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 195,
+      "nonEmptyLines": 163,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 28,
+          "endLine": 186,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$transaction",
+          "lineNumber": 35
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 37
+        },
+        {
+          "caller": "main",
+          "callee": "tx.errorItem.findMany",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "associations.push",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 65
+        },
+        {
+          "caller": "main",
+          "callee": "seedMath",
+          "lineNumber": 66
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 69
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 70
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 74
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 77
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 78
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 81
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 82
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 85
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 86
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 89
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 90
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 94
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 97
+        },
+        {
+          "caller": "main",
+          "callee": "seedStandardSubject",
+          "lineNumber": 98
+        },
+        {
+          "caller": "main",
+          "callee": "seedUniversityGrades",
+          "lineNumber": 101
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 103
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 106
+        },
+        {
+          "caller": "main",
+          "callee": "associationsByItem.get",
+          "lineNumber": 110
+        },
+        {
+          "caller": "main",
+          "callee": "list.push",
+          "lineNumber": 111
+        },
+        {
+          "caller": "main",
+          "callee": "associationsByItem.set",
+          "lineNumber": 112
+        },
+        {
+          "caller": "main",
+          "callee": "tx.user.findFirst",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.findFirst",
+          "lineNumber": 125
+        },
+        {
+          "caller": "main",
+          "callee": "newTagIds.push",
+          "lineNumber": 135
+        },
+        {
+          "caller": "main",
+          "callee": "console.warn",
+          "lineNumber": 139
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.findFirst",
+          "lineNumber": 141
+        },
+        {
+          "caller": "main",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 151
+        },
+        {
+          "caller": "main",
+          "callee": "newTagIds.push",
+          "lineNumber": 163
+        },
+        {
+          "caller": "main",
+          "callee": "tx.errorItem.update",
+          "lineNumber": 169
+        },
+        {
+          "caller": "main",
+          "callee": "newTagIds.map",
+          "lineNumber": 173
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 180
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 185
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-university-grades.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 14,
+          "endLine": 22,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "prisma.$transaction",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "seedUniversityGrades",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "logger.info",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 10,
+      "nonEmptyLines": 10,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/university.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 16,
+      "nonEmptyLines": 14,
+      "exports": [
+        {
+          "name": "UNIVERSITY_GRADES",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "UNIVERSITY_SUBJECTS",
+          "line": 14,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/seed/rebuild.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 117,
+      "nonEmptyLines": 109,
+      "functions": [
+        {
+          "name": "seedMath",
+          "startLine": 9,
+          "endLine": 66,
+          "params": [
+            "tx",
+            "curriculum",
+            "gradeOrder"
+          ]
+        },
+        {
+          "name": "seedStandardSubject",
+          "startLine": 69,
+          "endLine": 117,
+          "params": [
+            "tx",
+            "subject",
+            "curriculum",
+            "gradeOrder"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "seedMath",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "seedStandardSubject",
+          "line": 69,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seedMath",
+          "callee": "Object.entries",
+          "lineNumber": 11
+        },
+        {
+          "caller": "seedMath",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 12
+        },
+        {
+          "caller": "seedMath",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 25
+        },
+        {
+          "caller": "seedMath",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 38
+        },
+        {
+          "caller": "seedMath",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 51
+        },
+        {
+          "caller": "seedStandardSubject",
+          "callee": "Object.entries",
+          "lineNumber": 76
+        },
+        {
+          "caller": "seedStandardSubject",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 77
+        },
+        {
+          "caller": "seedStandardSubject",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 90
+        },
+        {
+          "caller": "seedStandardSubject",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 103
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/seed/university-grades.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 31,
+      "nonEmptyLines": 30,
+      "functions": [
+        {
+          "name": "seedUniversityGrades",
+          "startLine": 9,
+          "endLine": 31,
+          "params": [
+            "tx",
+            "subjects"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "seedUniversityGrades",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seedUniversityGrades",
+          "callee": "UNIVERSITY_GRADES.entries",
+          "lineNumber": 12
+        },
+        {
+          "caller": "seedUniversityGrades",
+          "callee": "tx.knowledgeTag.findFirst",
+          "lineNumber": 13
+        },
+        {
+          "caller": "seedUniversityGrades",
+          "callee": "tx.knowledgeTag.update",
+          "lineNumber": 20
+        },
+        {
+          "caller": "seedUniversityGrades",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 24
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

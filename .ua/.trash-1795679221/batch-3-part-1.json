@@ -1,0 +1,523 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/error-codes.ts",
+   "type": "file",
+   "name": "error-codes.ts",
+   "filePath": "src/lib/error-codes.ts",
+   "summary": "API 错误码常量：按认证、权限、资源、AI 额度、冲突、服务器错误分组的错误码枚举，领域模块与响应工具共用，不依赖 HTTP 层。",
+   "tags": [
+    "constants",
+    "error-handling",
+    "type-definition",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/figure-image.ts",
+   "type": "file",
+   "name": "figure-image.ts",
+   "filePath": "src/lib/figure-image.ts",
+   "summary": "识别时裁剪出的原配图（PNG data URI）的净化与长度限制，前后端共用；化学结构式等复杂图形用原图显示比 AI 重绘更准确，保存为独立字段便于切换。",
+   "tags": [
+    "utility",
+    "validation",
+    "image-processing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/figure-image.ts:sanitizeFigureImage",
+   "type": "function",
+   "name": "sanitizeFigureImage",
+   "filePath": "src/lib/figure-image.ts",
+   "lineRange": [
+    12,
+    17
+   ],
+   "summary": "校验原配图输入：只接受不超长的 base64 PNG data URI，格式不符或超长时返回 null。",
+   "tags": [
+    "validation",
+    "image-processing",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/figure-svg.ts",
+   "type": "file",
+   "name": "figure-svg.ts",
+   "filePath": "src/lib/figure-svg.ts",
+   "summary": "AI 生成的题目配图 SVG 的安全净化：删除脚本与外链等危险元素、修复重复属性、补全 xmlns 并转换为 data URI；前后端共用，配合 <img> 安全显示。",
+   "tags": [
+    "utility",
+    "validation",
+    "svg",
+    "security"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "采用多轮迭代正则净化（上限 10 轮）处理嵌套危险元素；XML 不允许重复属性，需专门修复，否则 <img> 加载时整张图不渲染。"
+  },
+  {
+   "id": "function:src/lib/figure-svg.ts:repairDuplicateSvgAttributes",
+   "type": "function",
+   "name": "repairDuplicateSvgAttributes",
+   "filePath": "src/lib/figure-svg.ts",
+   "lineRange": [
+    30,
+    54
+   ],
+   "summary": "修复 SVG 同一元素中重复出现的属性（XML 不允许，否则 <img> 整张不渲染）：多组 x2/y2 的折线按原意改写为 polyline，其余重复属性只保留第一个。",
+   "tags": [
+    "svg",
+    "repair",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+   "type": "function",
+   "name": "sanitizeFigureSvg",
+   "filePath": "src/lib/figure-svg.ts",
+   "lineRange": [
+    59,
+    103
+   ],
+   "summary": "从 AI 回复中取出 <svg>…</svg> 并多轮净化：删除脚本/iframe 等危险元素、限定 <image> 只允许内嵌位图 data URI、去除事件属性并补全 xmlns；无有效 SVG、超长或净化后为空时返回 null。",
+   "tags": [
+    "svg",
+    "security",
+    "sanitization"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/figure-svg.ts:figureSvgToDataUri",
+   "type": "function",
+   "name": "figureSvgToDataUri",
+   "filePath": "src/lib/figure-svg.ts",
+   "lineRange": [
+    106,
+    108
+   ],
+   "summary": "把 SVG 转为可用于 <img src> 的 data URI，同时修复已保存旧数据中的重复属性，旧配图不必重新生成。",
+   "tags": [
+    "svg",
+    "utility",
+    "serialization"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/grade-calculator.ts",
+   "type": "file",
+   "name": "grade-calculator.ts",
+   "filePath": "src/lib/grade-calculator.ts",
+   "summary": "根据教育阶段、入学年份与当前日期计算学生所在年级和学期（以 9 月学年为界，含寒暑假过渡），按语言输出中文或英文的年级学期名。",
+   "tags": [
+    "utility",
+    "date",
+    "grade-calculation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "type": "function",
+   "name": "calculateGrade",
+   "filePath": "src/lib/grade-calculator.ts",
+   "lineRange": [
+    3,
+    68
+   ],
+   "summary": "按教育阶段与入学年份计算当前年级学期：以 9 月为学年分界，结合当前月份推算年级数与上/下学期，输出中文（如「初二上」）或英文年级名。",
+   "tags": [
+    "grade-calculation",
+    "date",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/grade-options.ts",
+   "type": "file",
+   "name": "grade-options.ts",
+   "filePath": "src/lib/grade-options.ts",
+   "summary": "年级学期选项常量：小学到大学共 16 个年级名与上/下学期组合、各教育阶段的年级索引区间，以及年级学期字符串解析工具；统一用中文保存、按语言显示。",
+   "tags": [
+    "constants",
+    "grade-calculation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/grade-options.ts:gradesForStage",
+   "type": "function",
+   "name": "gradesForStage",
+   "filePath": "src/lib/grade-options.ts",
+   "lineRange": [
+    15,
+    19
+   ],
+   "summary": "返回某教育阶段对应的全部年级名（按 STAGE_GRADE_RANGES 索引区间截取）。",
+   "tags": [
+    "constants",
+    "grade-calculation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/grade-options.ts:parseGradeSemester",
+   "type": "function",
+   "name": "parseGradeSemester",
+   "filePath": "src/lib/grade-options.ts",
+   "lineRange": [
+    22,
+    26
+   ],
+   "summary": "把年级学期字符串（如「初二上」）拆解为年级名与学期（上/下）。",
+   "tags": [
+    "parsing",
+    "grade-calculation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/hooks/use-svg-narration.ts",
+   "type": "file",
+   "name": "use-svg-narration.ts",
+   "filePath": "src/lib/hooks/use-svg-narration.ts",
+   "summary": "SVG 动画语音讲解的 React hook：管理讲解开关、语速与朗读解锁状态，创建播放控制实例，使分段朗读（云端 TTS 或浏览器语音）与动画时间轴同步。",
+   "tags": [
+    "hook",
+    "text-to-speech",
+    "svg",
+    "playback-control"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "客户端 hook（\"use client\"），通过可变 deps 对象把最新渲染状态注入非 React 的播放控制器，避免 hooks lint 对渲染期访问 ref 的限制。"
+  },
+  {
+   "id": "function:src/lib/hooks/use-svg-narration.ts:useSpeechSupport",
+   "type": "function",
+   "name": "useSpeechSupport",
+   "filePath": "src/lib/hooks/use-svg-narration.ts",
+   "lineRange": [
+    24,
+    58
+   ],
+   "summary": "查询当前朗读方式（云端 TTS 或浏览器语音）并跟踪系统语音列表，判断当前语言是否可朗读。",
+   "tags": [
+    "hook",
+    "text-to-speech",
+    "browser-api"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "type": "function",
+   "name": "useSvgNarration",
+   "filePath": "src/lib/hooks/use-svg-narration.ts",
+   "lineRange": [
+    66,
+    212
+   ],
+   "summary": "SVG 动画语音讲解主 hook：由语音控制时间轴——播放到某段 begin 时朗读该段，画面快到下一段而未读完时暂停等待；管理开关/语速的本地持久化、iOS 解锁监听与云端语音预合成。",
+   "tags": [
+    "hook",
+    "text-to-speech",
+    "playback-control",
+    "svg"
+   ],
+   "complexity": "complex"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/figure-image.ts",
+   "target": "function:src/lib/figure-image.ts:sanitizeFigureImage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/figure-image.ts",
+   "target": "function:src/lib/figure-image.ts:sanitizeFigureImage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:repairDuplicateSvgAttributes",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:repairDuplicateSvgAttributes",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:figureSvgToDataUri",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/figure-svg.ts",
+   "target": "function:src/lib/figure-svg.ts:figureSvgToDataUri",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/grade-calculator.ts",
+   "target": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/grade-calculator.ts",
+   "target": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/grade-options.ts",
+   "target": "function:src/lib/grade-options.ts:gradesForStage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/grade-options.ts",
+   "target": "function:src/lib/grade-options.ts:gradesForStage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/grade-options.ts",
+   "target": "function:src/lib/grade-options.ts:parseGradeSemester",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/grade-options.ts",
+   "target": "function:src/lib/grade-options.ts:parseGradeSemester",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "function:src/lib/hooks/use-svg-narration.ts:useSpeechSupport",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/grade-calculator.ts",
+   "target": "file:src/lib/date-time.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "file:src/lib/cloud-speech.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "file:src/lib/svg-animation.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "file:src/lib/svg-narration/browser-speech.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "file:src/lib/svg-narration/playback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/hooks/use-svg-narration.ts",
+   "target": "file:src/lib/svg-narration/timing.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "target": "function:src/lib/date-time.ts:getCalendarDate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSpeechSupport",
+   "target": "function:src/lib/cloud-speech.ts:getSpeechMode",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSpeechSupport",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSpeechSupport",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:findVoice",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/timing.ts:readStorage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:unlockSpeech",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:unlockSpeechAudio",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/timing.ts:writeStorage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/timing.ts:nextRate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:getSpeechAudio",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:isSpeechAudioUnlocked",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:isSpeechUnlocked",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:prepareSpeech",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration",
+   "target": "function:src/lib/cloud-speech.ts:isSpeechReady",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

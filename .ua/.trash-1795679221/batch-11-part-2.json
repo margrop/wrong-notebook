@@ -1,0 +1,303 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/tags/tag-subjects.ts",
+      "type": "file",
+      "name": "tag-subjects.ts",
+      "filePath": "src/components/tags/tag-subjects.ts",
+      "summary": "标签模块的学科常量定义：导出各学科 key 列表 SUBJECTS 及中英文显示名映射，并提供 getSubjectName 按语言取学科名。",
+      "tags": ["常量定义", "标签管理", "学科", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/tags/tag-subjects.ts:getSubjectName",
+      "type": "function",
+      "name": "getSubjectName",
+      "filePath": "src/components/tags/tag-subjects.ts",
+      "lineRange": [27, 29],
+      "summary": "按学科 key 从当前语言的学科名表中取显示名，缺省回退到 fallback。",
+      "tags": ["utility", "学科", "i18n"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/tags/tag-tree-node.tsx",
+      "type": "file",
+      "name": "tag-tree-node.tsx",
+      "filePath": "src/components/tags/tag-tree-node.tsx",
+      "summary": "知识点标签树的递归展示节点：渲染标签名、子节点数量 Badge 与使用统计数，按展开状态递归渲染子树。",
+      "tags": ["component", "树形结构", "标签管理", "递归"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/tags/tag-tree-node.tsx:TagTreeNodeView",
+      "type": "function",
+      "name": "TagTreeNodeView",
+      "filePath": "src/components/tags/tag-tree-node.tsx",
+      "lineRange": [18, 63],
+      "summary": "根据 expandedNodes 决定是否渲染可见子节点，统计含后代的标签使用数（countByTagId Map），点击切换 onToggle。",
+      "tags": ["component", "树形结构", "递归", "标签管理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/telemetry-notice-banner.tsx",
+      "type": "file",
+      "name": "telemetry-notice-banner.tsx",
+      "filePath": "src/components/telemetry-notice-banner.tsx",
+      "summary": "遥测数据收集告知横幅：在管理员界面提示当前遥测状态，可一键接受 EULA 并开启转发，或标记已知晓而关闭横幅。",
+      "tags": ["component", "遥测", "通知横幅", "privacy"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner",
+      "type": "function",
+      "name": "TelemetryNoticeBanner",
+      "filePath": "src/components/telemetry-notice-banner.tsx",
+      "lineRange": [18, 72],
+      "summary": "挂载时经 fetchTelemetryNotice 判断是否显示；「查看协议」打开 EulaConsentDialog，「开启」调用 acceptEulaAndEnableForwarding，「知晓」经 updateTelemetry 记录关闭。",
+      "tags": ["component", "遥测", "通知横幅", "数据获取"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/text-input-zone.tsx",
+      "type": "file",
+      "name": "text-input-zone.tsx",
+      "filePath": "src/components/text-input-zone.tsx",
+      "summary": "文字录题输入区：输入多题文本时本地预切分并提示拆分数，支持整题提交、AI 拆分预览（创建导入批次）与导入文本文件后回填。",
+      "tags": ["component", "文字录入", "题目切分", "导入"],
+      "complexity": "complex",
+      "languageNotes": "用 useDeferredValue + useMemo 对长文本做客户端预切分（splitQuestionText），避免输入卡顿。"
+    },
+    {
+      "id": "function:src/components/text-input-zone.tsx:TextInputZone",
+      "type": "function",
+      "name": "TextInputZone",
+      "filePath": "src/components/text-input-zone.tsx",
+      "lineRange": [32, 198],
+      "summary": "组合 textarea、导入文件按钮与拆分提示：检测文件类型（txt/md 走解码回填，题库文件建议切换文件导入），Ctrl+Enter 提交，超量或检测到多题时触发 preview 走 AI 拆分批次。",
+      "tags": ["component", "文字录入", "题目切分", "文件导入"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/theme-toggle.tsx",
+      "type": "file",
+      "name": "theme-toggle.tsx",
+      "filePath": "src/components/theme-toggle.tsx",
+      "summary": "主题切换下拉菜单：列出浅色/深色/跟随系统三种偏好，选择后调用 ThemeContext 的 setPreference 持久化。",
+      "tags": ["component", "主题切换", "dropdown", "ui"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/theme-toggle.tsx:ThemeToggle",
+      "type": "function",
+      "name": "ThemeToggle",
+      "filePath": "src/components/theme-toggle.tsx",
+      "lineRange": [25, 58],
+      "summary": "渲染主题偏好 DropdownMenu，菜单项来自 THEME_PREFERENCES，点击经 isThemePreference 收窄类型后 setPreference。",
+      "tags": ["component", "主题切换", "dropdown"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/button.tsx",
+      "type": "file",
+      "name": "button.tsx",
+      "filePath": "src/components/ui/button.tsx",
+      "summary": "shadcn/ui 基础按钮组件：基于 class-variance-authority 定义 variant/size 样式变体，支持 asChild 通过 Slot 渲染为子元素。",
+      "tags": ["component", "ui-基础组件", "button", "design-system"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/button.tsx:Button",
+      "type": "function",
+      "name": "Button",
+      "filePath": "src/components/ui/button.tsx",
+      "lineRange": [39, 58],
+      "summary": "按钮实现：forwardRef 合并 className（cn + buttonVariants），asChild 时改用 Radix Slot 包裹子节点。",
+      "tags": ["component", "button", "ui-基础组件"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/dialog.tsx",
+      "type": "file",
+      "name": "dialog.tsx",
+      "filePath": "src/components/ui/dialog.tsx",
+      "summary": "shadcn/ui 对话框组件：封装 Radix Dialog 原语，添加遮罩、居中动画样式，并导出 DialogHeader/DialogFooter 等布局辅助组件。",
+      "tags": ["component", "ui-基础组件", "dialog", "design-system"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/dialog.tsx:DialogHeader",
+      "type": "function",
+      "name": "DialogHeader",
+      "filePath": "src/components/ui/dialog.tsx",
+      "lineRange": [62, 73],
+      "summary": "对话框头部布局容器：flex 纵向排列并合并自定义 className。",
+      "tags": ["component", "layout", "dialog"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/dialog.tsx:DialogFooter",
+      "type": "function",
+      "name": "DialogFooter",
+      "filePath": "src/components/ui/dialog.tsx",
+      "lineRange": [76, 87],
+      "summary": "对话框底部按钮区容器：移动端纵向、桌面端右对齐的 flex 布局。",
+      "tags": ["component", "layout", "dialog"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/dropdown-menu.tsx",
+      "type": "file",
+      "name": "dropdown-menu.tsx",
+      "filePath": "src/components/ui/dropdown-menu.tsx",
+      "summary": "shadcn/ui 下拉菜单组件：封装 Radix DropdownMenu 全套原语（Trigger/Content/Item/Checkbox/Radio/Sub 等）并统一样式与快捷键图标。",
+      "tags": ["component", "ui-基础组件", "dropdown", "design-system"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/dropdown-menu.tsx:DropdownMenuShortcut",
+      "type": "function",
+      "name": "DropdownMenuShortcut",
+      "filePath": "src/components/ui/dropdown-menu.tsx",
+      "lineRange": [171, 181],
+      "summary": "菜单项右侧快捷键文本的展示组件，使用等宽字体与弱化色。",
+      "tags": ["component", "dropdown", "ui-基础组件"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/feedback-host.tsx",
+      "type": "file",
+      "name": "feedback-host.tsx",
+      "filePath": "src/components/ui/feedback-host.tsx",
+      "summary": "全局反馈宿主组件：订阅 lib/feedback 的 toast 与确认对话框事件流，在页面顶层渲染 toast 列表与受控 Dialog 确认框。",
+      "tags": ["component", "toast", "全局反馈", "ui-基础组件"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/feedback-host.tsx:FeedbackHost",
+      "type": "function",
+      "name": "FeedbackHost",
+      "filePath": "src/components/ui/feedback-host.tsx",
+      "lineRange": [27, 93],
+      "summary": "useEffect 中 subscribeFeedback 同步 toasts/confirm 状态，toast 按级别着色可手动 dismiss，确认框 resolve Promise 返回用户选择。",
+      "tags": ["component", "toast", "确认对话框", "事件订阅"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/contexts/MobileNavContext.tsx",
+      "type": "file",
+      "name": "MobileNavContext.tsx",
+      "filePath": "src/contexts/MobileNavContext.tsx",
+      "summary": "移动端底部导航第四项偏好的 Context：用 useSyncExternalStore 同步 localStorage 与用户档案（/api/user），修改时乐观更新并 PATCH 回服务端。",
+      "tags": ["context", "移动端导航", "偏好设置", "state-management"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/contexts/MobileNavContext.tsx:MobileNavProvider",
+      "type": "function",
+      "name": "MobileNavProvider",
+      "filePath": "src/contexts/MobileNavContext.tsx",
+      "lineRange": [56, 104],
+      "summary": "登录后从 /api/user 读取 mobileNavFourth 写入本地存储；setFourth 先本地生效再 PATCH 服务端，失败回滚并记录日志。",
+      "tags": ["provider", "移动端导航", "偏好设置"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/contexts/MobileNavContext.tsx:useMobileNav",
+      "type": "function",
+      "name": "useMobileNav",
+      "filePath": "src/contexts/MobileNavContext.tsx",
+      "lineRange": [106, 108],
+      "summary": "读取 MobileNavContext 的 hook，返回当前第四导航项与设置函数。",
+      "tags": ["hook", "context", "移动端导航"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/components/tags/tag-subjects.ts", "target": "function:src/components/tags/tag-subjects.ts:getSubjectName", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/tags/tag-subjects.ts", "target": "function:src/components/tags/tag-subjects.ts:getSubjectName", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/tags/tag-tree-node.tsx", "target": "file:src/components/tags/tag-subjects.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/tags/tag-tree-node.tsx", "target": "file:src/components/ui/badge.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/tags/tag-tree-node.tsx", "target": "function:src/components/tags/tag-tree-node.tsx:TagTreeNodeView", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/tags/tag-tree-node.tsx", "target": "function:src/components/tags/tag-tree-node.tsx:TagTreeNodeView", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/components/eula/eula-consent-dialog.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/lib/feedback.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "file:src/lib/hooks/use-telemetry-admin.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/telemetry-notice-banner.tsx", "target": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner", "target": "function:src/lib/hooks/use-telemetry-admin.ts:fetchTelemetryNotice", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner", "target": "function:src/lib/hooks/use-telemetry-admin.ts:updateTelemetry", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/telemetry-notice-banner.tsx:TelemetryNoticeBanner", "target": "function:src/lib/hooks/use-telemetry-admin.ts:acceptEulaAndEnableForwarding", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/components/import-file-button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/components/ui/card.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/components/ui/label.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/components/ui/textarea.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/lib/error-message.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/lib/feedback.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/lib/import/file-read.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "file:src/lib/question-split/text.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "function:src/components/text-input-zone.tsx:TextInputZone", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/text-input-zone.tsx", "target": "function:src/components/text-input-zone.tsx:TextInputZone", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/text-input-zone.tsx:TextInputZone", "target": "function:src/lib/question-split/text.ts:splitQuestionText", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/text-input-zone.tsx:TextInputZone", "target": "function:src/lib/import/file-read.ts:detectImportFileType", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/text-input-zone.tsx:TextInputZone", "target": "function:src/lib/import/file-read.ts:decodeTextFile", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/text-input-zone.tsx:TextInputZone", "target": "function:src/lib/feedback.ts:confirmDialog", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/theme-toggle.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "file:src/components/ui/dropdown-menu.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "file:src/contexts/ThemeContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "file:src/lib/theme.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "function:src/components/theme-toggle.tsx:ThemeToggle", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/theme-toggle.tsx", "target": "function:src/components/theme-toggle.tsx:ThemeToggle", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/theme-toggle.tsx:ThemeToggle", "target": "function:src/contexts/ThemeContext.tsx:useTheme", "type": "depends_on", "direction": "forward", "weight": 0.6},
+
+    {"source": "file:src/components/ui/button.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/button.tsx", "target": "function:src/components/ui/button.tsx:Button", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/button.tsx", "target": "function:src/components/ui/button.tsx:Button", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/button.tsx:Button", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/dialog.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/dialog.tsx", "target": "function:src/components/ui/dialog.tsx:DialogHeader", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/dialog.tsx", "target": "function:src/components/ui/dialog.tsx:DialogFooter", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/dialog.tsx", "target": "function:src/components/ui/dialog.tsx:DialogHeader", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/dialog.tsx", "target": "function:src/components/ui/dialog.tsx:DialogFooter", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/dialog.tsx:DialogHeader", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/dialog.tsx:DialogFooter", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/dropdown-menu.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/dropdown-menu.tsx", "target": "function:src/components/ui/dropdown-menu.tsx:DropdownMenuShortcut", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/dropdown-menu.tsx", "target": "function:src/components/ui/dropdown-menu.tsx:DropdownMenuShortcut", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/dropdown-menu.tsx:DropdownMenuShortcut", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "file:src/components/ui/dialog.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "file:src/lib/feedback.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "function:src/components/ui/feedback-host.tsx:FeedbackHost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/feedback-host.tsx", "target": "function:src/components/ui/feedback-host.tsx:FeedbackHost", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/feedback-host.tsx:FeedbackHost", "target": "function:src/lib/feedback.ts:subscribeFeedback", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/feedback-host.tsx:FeedbackHost", "target": "function:src/lib/feedback.ts:dismissToast", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/feedback-host.tsx:FeedbackHost", "target": "function:src/lib/utils.ts:cn", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "file:src/lib/error-message.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "file:src/lib/mobile-nav.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "function:src/contexts/MobileNavContext.tsx:MobileNavProvider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "function:src/contexts/MobileNavContext.tsx:useMobileNav", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "function:src/contexts/MobileNavContext.tsx:MobileNavProvider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/MobileNavContext.tsx", "target": "function:src/contexts/MobileNavContext.tsx:useMobileNav", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/contexts/MobileNavContext.tsx:MobileNavProvider", "target": "function:src/lib/mobile-nav.ts:isMobileNavFourth", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

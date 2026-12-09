@@ -1,0 +1,50 @@
+[
+ {
+  "filePath": "README.md",
+  "tourOrder": 1
+ },
+ {
+  "filePath": "src/app/layout.tsx",
+  "tourOrder": 2
+ },
+ {
+  "filePath": "src/app/page.tsx",
+  "tourOrder": 2
+ },
+ {
+  "filePath": "src/instrumentation.ts",
+  "tourOrder": 2
+ },
+ {
+  "filePath": "src/proxy.ts",
+  "tourOrder": 2
+ },
+ {
+  "filePath": "prisma/schema.prisma",
+  "tourOrder": 3
+ },
+ {
+  "filePath": "src/lib/api-errors.ts",
+  "tourOrder": 4
+ },
+ {
+  "filePath": "src/lib/api-handler.ts",
+  "tourOrder": 4
+ },
+ {
+  "filePath": "src/lib/auth.ts",
+  "tourOrder": 4
+ },
+ {
+  "filePath": "src/lib/logger.ts",
+  "tourOrder": 4
+ },
+ {
+  "filePath": "src/lib/prisma.ts",
+  "tourOrder": 4
+ },
+ {
+  "filePath": "src/contexts/LanguageContext.tsx",
+  "tourOrder": 5
+ }
+]

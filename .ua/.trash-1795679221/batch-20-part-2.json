@@ -1,0 +1,836 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "type": "file",
+      "name": "batch-phase-panel.tsx",
+      "filePath": "src/components/import-batch/batch-phase-panel.tsx",
+      "summary": "批次阶段面板：按批次的识别阶段（排队、进行中、失败等）展示状态提示，并提供重试与丢弃操作。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "状态展示"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/batch-phase-panel.tsx:BatchPhasePanel",
+      "type": "function",
+      "name": "BatchPhasePanel",
+      "filePath": "src/components/import-batch/batch-phase-panel.tsx",
+      "lineRange": [
+        16,
+        49
+      ],
+      "summary": "批次阶段面板组件：按阶段文案展示批次状态并提供重试与丢弃按钮。",
+      "tags": [
+        "状态展示",
+        "批量导入",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-batch/batch-progress.tsx",
+      "type": "file",
+      "name": "batch-progress.tsx",
+      "filePath": "src/components/import-batch/batch-progress.tsx",
+      "summary": "批次进度面板：展示逐题识别任务的总体进度、状态行与区域缩略图，支持失败重试、单题重试与全部确认入库。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "进度展示"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/batch-progress.tsx:StatusLine",
+      "type": "function",
+      "name": "StatusLine",
+      "filePath": "src/components/import-batch/batch-progress.tsx",
+      "lineRange": [
+        28,
+        38
+      ],
+      "summary": "渲染单个逐题识别任务的状态行（等待/识别中/成功/失败）。",
+      "tags": [
+        "状态展示",
+        "utility",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/batch-progress.tsx:BatchProgress",
+      "type": "function",
+      "name": "BatchProgress",
+      "filePath": "src/components/import-batch/batch-progress.tsx",
+      "lineRange": [
+        41,
+        126
+      ],
+      "summary": "批次进度组件：汇总识别进度与成功/失败计数，展示区域缩略图列表并提供重试与全部确认入口。",
+      "tags": [
+        "进度展示",
+        "批量导入",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-batch/continuation-controls.tsx",
+      "type": "file",
+      "name": "continuation-controls.tsx",
+      "filePath": "src/components/import-batch/continuation-controls.tsx",
+      "summary": "续页控件：为跨页被截断的题目显示已创建的续页批次并提供续页输入入口。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "续页"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/continuation-controls.tsx:ContinuationControls",
+      "type": "function",
+      "name": "ContinuationControls",
+      "filePath": "src/components/import-batch/continuation-controls.tsx",
+      "lineRange": [
+        15,
+        34
+      ],
+      "summary": "续页控件组件：展示已创建的续页批次并提供续页输入入口。",
+      "tags": [
+        "续页",
+        "批量导入",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-batch/draft-item-card.tsx",
+      "type": "file",
+      "name": "draft-item-card.tsx",
+      "filePath": "src/components/import-batch/draft-item-card.tsx",
+      "summary": "草稿题目卡片：展示单个拆分草稿项的题干、答案与选区缩略图，提供展开编辑、拆分、合并、上移下移、复制、删除与文本修正接受/拒绝等完整操作集。",
+      "tags": [
+        "组件",
+        "草稿编辑",
+        "错题拆分"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/import-batch/draft-item-card.tsx:ItemImageThumbnail",
+      "type": "function",
+      "name": "ItemImageThumbnail",
+      "filePath": "src/components/import-batch/draft-item-card.tsx",
+      "lineRange": [
+        46,
+        80
+      ],
+      "summary": "图片草稿项的缩略图：显示整页图裁片并支持移除该图片项。",
+      "tags": [
+        "缩略图",
+        "utility",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "type": "function",
+      "name": "DraftItemCard",
+      "filePath": "src/components/import-batch/draft-item-card.tsx",
+      "lineRange": [
+        83,
+        258
+      ],
+      "summary": "草稿项卡片组件：展示单个题目草稿的题干、答案与选区裁片，提供拆分、合并、移动、复制、删除、拼音插入与文本修正处理。",
+      "tags": [
+        "草稿编辑",
+        "错题拆分",
+        "组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/import-batch/draft-item-fields.tsx",
+      "type": "file",
+      "name": "draft-item-fields.tsx",
+      "filePath": "src/components/import-batch/draft-item-fields.tsx",
+      "summary": "草稿项字段编辑表单：编辑题号、题型、知识点标签、答案与解析等字段，写回草稿时复用 draft-ops 的更新函数。",
+      "tags": [
+        "组件",
+        "表单",
+        "草稿编辑"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "type": "function",
+      "name": "DraftItemFields",
+      "filePath": "src/components/import-batch/draft-item-fields.tsx",
+      "lineRange": [
+        25,
+        152
+      ],
+      "summary": "草稿字段表单组件：编辑题号、题型、知识点标签、答案与解析，经 draft-ops 写回草稿。",
+      "tags": [
+        "表单",
+        "草稿编辑",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-batch/draft-start-bar.tsx",
+      "type": "file",
+      "name": "draft-start-bar.tsx",
+      "filePath": "src/components/import-batch/draft-start-bar.tsx",
+      "summary": "草稿开始栏：汇总就绪题目数与缺选区、待修正项，提供识别模式选择、导入前确认设置与开始识别/丢弃操作。",
+      "tags": [
+        "组件",
+        "批量导入",
+        "操作栏"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/draft-start-bar.tsx:DraftStartBar",
+      "type": "function",
+      "name": "DraftStartBar",
+      "filePath": "src/components/import-batch/draft-start-bar.tsx",
+      "lineRange": [
+        33,
+        118
+      ],
+      "summary": "开始识别栏组件：汇总就绪数量与缺选区、待修正提示，选择识别模式并触发开始识别或丢弃。",
+      "tags": [
+        "操作栏",
+        "批量导入",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-batch/ignored-content.tsx",
+      "type": "file",
+      "name": "ignored-content.tsx",
+      "filePath": "src/components/import-batch/ignored-content.tsx",
+      "summary": "已忽略内容面板：折叠展示被忽略的草稿区域文本，支持逐项恢复到草稿。",
+      "tags": [
+        "组件",
+        "草稿编辑",
+        "折叠面板"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/ignored-content.tsx:IgnoredContent",
+      "type": "function",
+      "name": "IgnoredContent",
+      "filePath": "src/components/import-batch/ignored-content.tsx",
+      "lineRange": [
+        15,
+        42
+      ],
+      "summary": "已忽略内容组件：折叠展示被忽略文本并支持逐项恢复。",
+      "tags": [
+        "折叠面板",
+        "草稿编辑",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-batch/page-image-overview.tsx",
+      "type": "file",
+      "name": "page-image-overview.tsx",
+      "filePath": "src/components/import-batch/page-image-overview.tsx",
+      "summary": "整页图概览：显示页面原图缩略图并按各草稿项选区高亮其在原图中的位置，点击可定位到对应题目卡片。",
+      "tags": [
+        "组件",
+        "图片预览",
+        "选区高亮"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/page-image-overview.tsx:PageImageOverview",
+      "type": "function",
+      "name": "PageImageOverview",
+      "filePath": "src/components/import-batch/page-image-overview.tsx",
+      "lineRange": [
+        21,
+        63
+      ],
+      "summary": "整页图概览组件：按选区包围盒高亮各草稿项在原图上的位置，点击定位对应题目。",
+      "tags": [
+        "图片预览",
+        "选区高亮",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "type": "file",
+      "name": "region-editor-dialog.tsx",
+      "filePath": "src/components/import-batch/region-editor-dialog.tsx",
+      "summary": "选区编辑弹窗：基于 react-image-crop 在整页图上逐个调整矩形选区，多页批次可切换页码，保存时将裁剪结果回写为草稿区域。",
+      "tags": [
+        "组件",
+        "弹窗",
+        "选区编辑",
+        "图片裁剪"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/region-editor-dialog.tsx:RegionEditorDialog",
+      "type": "function",
+      "name": "RegionEditorDialog",
+      "filePath": "src/components/import-batch/region-editor-dialog.tsx",
+      "lineRange": [
+        45,
+        130
+      ],
+      "summary": "选区编辑弹窗组件：在整页（或多页）图上逐个调整矩形选区，保存时转换回草稿区域坐标。",
+      "tags": [
+        "弹窗",
+        "选区编辑",
+        "组件"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "target": "function:src/components/import-batch/batch-phase-panel.tsx:BatchPhasePanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "target": "file:src/lib/import/import-batch-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "function:src/components/import-batch/batch-progress.tsx:StatusLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "function:src/components/import-batch/batch-progress.tsx:BatchProgress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/components/import-batch/region-thumbnail.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/components/ui/progress.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/lib/import/import-batch-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/lib/import/import-task-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/continuation-controls.tsx",
+      "target": "function:src/components/import-batch/continuation-controls.tsx:ContinuationControls",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/continuation-controls.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "function:src/components/import-batch/draft-item-card.tsx:ItemImageThumbnail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/import-batch/draft-item-fields.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/import-batch/region-thumbnail.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/import-batch/text-fix-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/pinyin-toolbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/ui/checkbox.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/components/ui/textarea.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/lib/import/import-batch-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/lib/question-split/draft-ops.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/components/ui/textarea.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/lib/question-split/draft-ops.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-start-bar.tsx",
+      "target": "function:src/components/import-batch/draft-start-bar.tsx:DraftStartBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/draft-start-bar.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/draft-start-bar.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/ignored-content.tsx",
+      "target": "function:src/components/import-batch/ignored-content.tsx:IgnoredContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/ignored-content.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/ignored-content.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "function:src/components/import-batch/page-image-overview.tsx:PageImageOverview",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "function:src/components/import-batch/region-editor-dialog.tsx:RegionEditorDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/batch-phase-panel.tsx",
+      "target": "function:src/components/import-batch/batch-phase-panel.tsx:BatchPhasePanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/batch-progress.tsx",
+      "target": "function:src/components/import-batch/batch-progress.tsx:BatchProgress",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/continuation-controls.tsx",
+      "target": "function:src/components/import-batch/continuation-controls.tsx:ContinuationControls",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-card.tsx",
+      "target": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/draft-item-fields.tsx",
+      "target": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/draft-start-bar.tsx",
+      "target": "function:src/components/import-batch/draft-start-bar.tsx:DraftStartBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/ignored-content.tsx",
+      "target": "function:src/components/import-batch/ignored-content.tsx:IgnoredContent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/page-image-overview.tsx",
+      "target": "function:src/components/import-batch/page-image-overview.tsx:PageImageOverview",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/region-editor-dialog.tsx",
+      "target": "function:src/components/import-batch/region-editor-dialog.tsx:RegionEditorDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/batch-progress.tsx:BatchProgress",
+      "target": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/components/import-batch/text-fix-panel.tsx:TextFixPanel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/lib/question-split/draft-ops.ts:splitItemAt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-card.tsx:DraftItemCard",
+      "target": "function:src/lib/question-split/draft-ops.ts:mergeWithPrevious",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/draft-item-fields.tsx:DraftItemFields",
+      "target": "function:src/lib/question-split/draft-ops.ts:updateItem",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

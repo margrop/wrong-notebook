@@ -1,0 +1,616 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/backup/import-writer/tags.ts",
+      "type": "file",
+      "name": "tags.ts",
+      "filePath": "src/lib/backup/import-writer/tags.ts",
+      "summary": "导入步骤：系统标签与自定义标签的映射与创建，以及错题引用标签的预加载；通过 sortTagsByParent 按父子顺序导入，保留不同年级下同名章节与知识点的层级路径。",
+      "tags": [
+        "backup",
+        "import",
+        "tags",
+        "hierarchy",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/tags.ts:importSystemTags",
+      "type": "function",
+      "name": "importSystemTags",
+      "filePath": "src/lib/backup/import-writer/tags.ts",
+      "lineRange": [
+        9,
+        39
+      ],
+      "summary": "按标签体系与父节点路径以父子顺序导入系统标签：查重后创建或复用，建立旧 ID→新 ID 映射，保留不同年级下的同名章节。",
+      "tags": [
+        "import",
+        "tags",
+        "hierarchy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/tags.ts:importCustomTags",
+      "type": "function",
+      "name": "importCustomTags",
+      "filePath": "src/lib/backup/import-writer/tags.ts",
+      "lineRange": [
+        42,
+        77
+      ],
+      "summary": "导入用户自定义标签：按体系与名称去重创建，登记学科→体系映射、标签 ID 映射与名称映射。",
+      "tags": [
+        "import",
+        "tags",
+        "user-tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/tags.ts:preloadErrorItemTags",
+      "type": "function",
+      "name": "preloadErrorItemTags",
+      "filePath": "src/lib/backup/import-writer/tags.ts",
+      "lineRange": [
+        80,
+        119
+      ],
+      "summary": "批量预加载错题引用的标签名：查询数据库中「体系+名称」对应 ID，建立名称→ID 与 ID→名称映射，供错题写入时关联标签。",
+      "tags": [
+        "import",
+        "tags",
+        "preload"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/types.ts",
+      "type": "file",
+      "name": "types.ts",
+      "filePath": "src/lib/backup/import-writer/types.ts",
+      "summary": "备份导入写库侧的共享类型与上下文工厂：定义导入统计 ImportStats、写入选项/结果接口和携带各类 ID 映射的 ImportContext，并在一处初始化全部映射与计数器。",
+      "tags": [
+        "backup",
+        "import",
+        "type-definition",
+        "context"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/types.ts:createImportContext",
+      "type": "function",
+      "name": "createImportContext",
+      "filePath": "src/lib/backup/import-writer/types.ts",
+      "lineRange": [
+        77,
+        119
+      ],
+      "summary": "初始化导入上下文：创建学科、系统/自定义标签、卷别分组、错题、试卷、试卷题、生成题等全部旧→新 ID 映射与归属映射，统计计数器归零。",
+      "tags": [
+        "factory",
+        "context",
+        "import"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/cloud-speech.ts",
+      "type": "file",
+      "name": "cloud-speech.ts",
+      "filePath": "src/lib/cloud-speech.ts",
+      "summary": "云端语音（服务端 TTS）的前端部分：查询朗读方式、请求单段/批量合成、模块级缓存合成结果，并用同一个 audio 元素播放；针对 iOS Safari 在用户点击中以静音 WAV 解锁自动播放。",
+      "tags": [
+        "tts",
+        "speech",
+        "client-side",
+        "cache",
+        "ios-compatibility"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "用模块级 Map 缓存「文本+语言 → 音频 URL Promise」，保证同页同文只请求一次；失败时删除缓存条目以便下次重试。"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+      "type": "function",
+      "name": "trackTtsUsed",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        28,
+        33
+      ],
+      "summary": "查询当前朗读方式并上报 tts_used 遥测事件（每种方式会话内仅一次）。",
+      "tags": [
+        "telemetry",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:getSpeechMode",
+      "type": "function",
+      "name": "getSpeechMode",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        36,
+        38
+      ],
+      "summary": "获取当前朗读方式：browser（浏览器合成）或具体云端 TTS 渠道。",
+      "tags": [
+        "tts",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:getSpeechAudio",
+      "type": "function",
+      "name": "getSpeechAudio",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        43,
+        47
+      ],
+      "summary": "返回全局唯一的 audio 播放元素（惰性创建），所有语音共用以便切换时停止上一段。",
+      "tags": [
+        "audio",
+        "singleton"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:silentWavUrl",
+      "type": "function",
+      "name": "silentWavUrl",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        50,
+        71
+      ],
+      "summary": "手工构造静音 WAV 文件的 data URI，用于 iOS 音频解锁播放。",
+      "tags": [
+        "audio",
+        "ios-compatibility",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:unlockSpeechAudio",
+      "type": "function",
+      "name": "unlockSpeechAudio",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        74,
+        83
+      ],
+      "summary": "在用户点击手势中播放静音音频，解锁 iOS Safari 的自动播放限制，之后换音频自动播放也能出声。",
+      "tags": [
+        "audio",
+        "ios-compatibility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:isSpeechAudioUnlocked",
+      "type": "function",
+      "name": "isSpeechAudioUnlocked",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        85,
+        87
+      ],
+      "summary": "返回音频是否已在用户手势中解锁。",
+      "tags": [
+        "audio",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:requestSpeech",
+      "type": "function",
+      "name": "requestSpeech",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        100,
+        109
+      ],
+      "summary": "请求服务端合成一段讲解并返回音频地址；同文本同语言只请求一次，失败时清除缓存记录以便重试。",
+      "tags": [
+        "tts",
+        "cache",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:prepareSpeech",
+      "type": "function",
+      "name": "prepareSpeech",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        126,
+        137
+      ],
+      "summary": "一次批量合成动画的全部讲解（服务端登记为后台任务，有缓存立即返回）：只请求缺失段落，失败时清除记录、播放时再逐段请求。",
+      "tags": [
+        "tts",
+        "batch",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:regenerateSpeech",
+      "type": "function",
+      "name": "regenerateSpeech",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        142,
+        145
+      ],
+      "summary": "忽略服务端缓存重新合成全部讲解语音，并用新地址覆盖本地缓存。",
+      "tags": [
+        "tts",
+        "batch",
+        "regeneration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:isSpeechReady",
+      "type": "function",
+      "name": "isSpeechReady",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        148,
+        152
+      ],
+      "summary": "查询动画的讲解语音是否已全部合成，查询失败时返回 false。",
+      "tags": [
+        "tts",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/cloud-speech.ts:resetCloudSpeechForTest",
+      "type": "function",
+      "name": "resetCloudSpeechForTest",
+      "filePath": "src/lib/cloud-speech.ts",
+      "lineRange": [
+        155,
+        160
+      ],
+      "summary": "仅供测试：重置模式缓存、audio 元素、解锁状态与合成结果缓存。",
+      "tags": [
+        "testing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/constants/paper-level.ts",
+      "type": "file",
+      "name": "paper-level.ts",
+      "filePath": "src/lib/constants/paper-level.ts",
+      "summary": "卷别相关常量：paperLevel 字段最大长度（64，兼容迁移用 32 位 hex ID 与 Prisma cuid），以及按难度星级的默认 A/B 卷分组规则。",
+      "tags": [
+        "constants",
+        "paper-level",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/constants/paper-level.ts:getDefaultPaperLevelKey",
+      "type": "function",
+      "name": "getDefaultPaperLevelKey",
+      "filePath": "src/lib/constants/paper-level.ts",
+      "lineRange": [
+        13,
+        16
+      ],
+      "summary": "按难度星级返回默认卷别键：1~3 星为 A 卷、4~5 星为 B 卷，未评级（非法或非 1-5 整数）返回 null 不自动分组。",
+      "tags": [
+        "paper-level",
+        "utility",
+        "rules"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importSystemTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importSystemTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importCustomTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importCustomTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:preloadErrorItemTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "function:src/lib/backup/import-writer/tags.ts:preloadErrorItemTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/tags.ts:importSystemTags",
+      "target": "function:src/lib/tags/tag-hierarchy.ts:sortTagsByParent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/tags.ts:importCustomTags",
+      "target": "function:src/lib/tags/tag-hierarchy.ts:sortTagsByParent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/types.ts",
+      "target": "function:src/lib/backup/import-writer/types.ts:createImportContext",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/types.ts",
+      "target": "function:src/lib/backup/import-writer/types.ts:createImportContext",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:getSpeechMode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:getSpeechMode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:getSpeechAudio",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:getSpeechAudio",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:silentWavUrl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:unlockSpeechAudio",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:unlockSpeechAudio",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:isSpeechAudioUnlocked",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:isSpeechAudioUnlocked",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:requestSpeech",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:requestSpeech",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:prepareSpeech",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:prepareSpeech",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:regenerateSpeech",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:regenerateSpeech",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:isSpeechReady",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:isSpeechReady",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:resetCloudSpeechForTest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "function:src/lib/cloud-speech.ts:resetCloudSpeechForTest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+      "target": "function:src/lib/telemetry/client.ts:firstInSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/cloud-speech.ts:trackTtsUsed",
+      "target": "function:src/lib/telemetry/client.ts:trackEvent",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/constants/paper-level.ts",
+      "target": "function:src/lib/constants/paper-level.ts:getDefaultPaperLevelKey",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/constants/paper-level.ts",
+      "target": "function:src/lib/constants/paper-level.ts:getDefaultPaperLevelKey",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/tags.ts",
+      "target": "file:src/lib/tags/tag-hierarchy.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/types.ts",
+      "target": "file:src/lib/backup/import-parser.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "file:src/lib/telemetry/client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/cloud-speech.ts",
+      "target": "file:src/lib/tts/constants.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

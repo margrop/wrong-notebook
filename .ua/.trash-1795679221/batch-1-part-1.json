@@ -1,0 +1,565 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/migrate-error-tags.ts",
+      "type": "file",
+      "name": "migrate-error-tags.ts",
+      "filePath": "scripts/migrate-error-tags.ts",
+      "summary": "数据迁移脚本：把错题的 knowledgePoints 文本字段迁移为结构化 KnowledgeTag 标签，按学科与年级查找或创建标签并重建关联。",
+      "tags": [
+        "migration",
+        "script",
+        "tags",
+        "data-migration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/migrate-error-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/migrate-error-tags.ts",
+      "lineRange": [
+        13,
+        115
+      ],
+      "summary": "迁移主流程：遍历全部错题，解析知识点文本（JSON 数组或逗号分隔），按学科与年级父节点查找或创建 KnowledgeTag 并重建错题关联。",
+      "tags": [
+        "migration",
+        "cli",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/migrate-tags.ts",
+      "type": "file",
+      "name": "migrate-tags.ts",
+      "filePath": "scripts/migrate-tags.ts",
+      "summary": "数据迁移脚本：解析错题的知识点字符串并推断学科，为每条错题查找或创建知识点标签后批量建立关联，输出迁移进度统计。",
+      "tags": [
+        "migration",
+        "script",
+        "tags",
+        "data-migration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/migrate-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/migrate-tags.ts",
+      "lineRange": [
+        8,
+        124
+      ],
+      "summary": "迁移主流程：解析错题 knowledgePoints 字符串并推断学科，查找或创建知识点标签后批量去重连接，输出进度与统计。",
+      "tags": [
+        "migration",
+        "cli",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-ai-gemini.ts",
+      "type": "file",
+      "name": "test-ai-gemini.ts",
+      "filePath": "scripts/test-ai-gemini.ts",
+      "summary": "手工测试脚本：验证 GeminiProvider 的举一反三生成与图片识别能力，从环境或测试图片读取输入并打印 JSON 结果。",
+      "tags": [
+        "test",
+        "script",
+        "ai",
+        "gemini"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-ai-gemini.ts:testGemini",
+      "type": "function",
+      "name": "testGemini",
+      "filePath": "scripts/test-ai-gemini.ts",
+      "lineRange": [
+        18,
+        60
+      ],
+      "summary": "测试 Gemini 提供商的举一反三生成，若存在测试图片则再验证图片识别，打印 JSON 结果或错误。",
+      "tags": [
+        "test",
+        "gemini",
+        "cli"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/test-ai-openai.ts",
+      "type": "file",
+      "name": "test-ai-openai.ts",
+      "filePath": "scripts/test-ai-openai.ts",
+      "summary": "手工测试脚本：验证 OpenAIProvider 的举一反三生成与图片识别能力，支持从环境变量或配置文件读取 API 配置。",
+      "tags": [
+        "test",
+        "script",
+        "ai",
+        "openai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-ai-openai.ts:testOpenAI",
+      "type": "function",
+      "name": "testOpenAI",
+      "filePath": "scripts/test-ai-openai.ts",
+      "lineRange": [
+        19,
+        82
+      ],
+      "summary": "测试 OpenAI 提供商的举一反三生成与可选的图片识别，从环境变量或 config/app-config.json 读取配置。",
+      "tags": [
+        "test",
+        "openai",
+        "cli"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-grade-calc.ts",
+      "type": "file",
+      "name": "test-grade-calc.ts",
+      "filePath": "scripts/test-grade-calc.ts",
+      "summary": "手工测试脚本：以多组用例验证 calculateGrade 在小学、初中等教育阶段及不同日期下的年级与学期计算结果。",
+      "tags": [
+        "test",
+        "script",
+        "grade-calculation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/ai/test/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/ai/test/route.ts",
+      "summary": "API 路由 POST /api/ai/test：对指定 AI 提供商（OpenAI/Gemini/Anthropic/Azure/MiniMax Coding/国产厂商预设）实际执行图片识别或举一反三调用来测试连通性，并把失败归类为配置类错误码返回诊断信息。",
+      "tags": [
+        "api-handler",
+        "ai",
+        "connection-test",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/api/ai/test/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/ai/test/route.ts",
+      "lineRange": [
+        24,
+        229
+      ],
+      "summary": "AI 连接测试核心处理：zod 校验请求体，按 provider 类型构建实例并执行 analyzeImage 或 generateSimilarQuestion，把失败映射为配置类错误码并记录诊断日志。",
+      "tags": [
+        "api-handler",
+        "ai",
+        "connection-test"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/route.ts",
+      "summary": "API 路由：GET 获取单条错题详情（含标签、学科等关联数据），PUT 更新错题的题干、答案、错因、配图缩放对齐、难度星级与题型等字段，均经 withUser 鉴权并校验归属。",
+      "tags": [
+        "api-handler",
+        "crud",
+        "error-items",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/route.ts:GET",
+      "type": "function",
+      "name": "GET",
+      "filePath": "src/app/api/error-items/[id]/route.ts",
+      "lineRange": [
+        19,
+        47
+      ],
+      "summary": "获取单条错题详情（含标签与学科关联），不存在或非当前用户所有时返回 404。",
+      "tags": [
+        "api-handler",
+        "read",
+        "error-items"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/route.ts:PUT",
+      "type": "function",
+      "name": "PUT",
+      "filePath": "src/app/api/error-items/[id]/route.ts",
+      "lineRange": [
+        49,
+        190
+      ],
+      "summary": "更新错题字段：zod 校验请求体，检查配图缩放/对齐、难度星级与题型合法性，构建增量更新数据并解析知识点标签后写库。",
+      "tags": [
+        "api-handler",
+        "update",
+        "validation"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/migrate-error-tags.ts",
+      "target": "file:src/lib/tags/tag-recognition.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/migrate-tags.ts",
+      "target": "file:src/lib/tags/knowledge-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/migrate-tags.ts",
+      "target": "file:src/lib/tags/tag-recognition.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/test-ai-gemini.ts",
+      "target": "file:src/lib/ai/gemini-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/test-ai-openai.ts",
+      "target": "file:src/lib/ai/openai-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/test-grade-calc.ts",
+      "target": "file:src/lib/grade-calculator.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/anthropic-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/azure-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/connection-test.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/gemini-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/minimax-code-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/openai-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/vendor-presets.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/ai/vendor-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/minimax-code/constants.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "file:src/lib/schemas/ai.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/paper-level.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/question/mistake-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/schemas/error-items.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "file:src/lib/tags/tag-resolver.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/migrate-error-tags.ts",
+      "target": "function:scripts/migrate-error-tags.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/migrate-tags.ts",
+      "target": "function:scripts/migrate-tags.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-ai-gemini.ts",
+      "target": "function:scripts/test-ai-gemini.ts:testGemini",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-ai-openai.ts",
+      "target": "function:scripts/test-ai-openai.ts:testOpenAI",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/ai/test/route.ts",
+      "target": "function:src/app/api/ai/test/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "function:src/app/api/error-items/[id]/route.ts:GET",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "function:src/app/api/error-items/[id]/route.ts:GET",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "function:src/app/api/error-items/[id]/route.ts:PUT",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/error-items/[id]/route.ts",
+      "target": "function:src/app/api/error-items/[id]/route.ts:PUT",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/migrate-error-tags.ts:main",
+      "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/migrate-tags.ts:main",
+      "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/migrate-tags.ts:main",
+      "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/test-grade-calc.ts",
+      "target": "function:src/lib/grade-calculator.ts:calculateGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "function:src/lib/ai/vendor-presets.ts:isVendorProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "function:src/lib/ai/vendor-presets.ts:hasDefaultApiKey",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "function:src/lib/ai/vendor-provider.ts:createVendorProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "function:src/lib/error-message.ts:getErrorDetail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/ai/test/route.ts:handlePost",
+      "target": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

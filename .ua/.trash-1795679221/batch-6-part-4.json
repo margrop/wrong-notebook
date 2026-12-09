@@ -1,0 +1,568 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/stats/practice/clear/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/stats/practice/clear/route.ts",
+      "summary": "DELETE /api/stats/practice/clear：清空当前用户全部练习作答记录，用于重置练习统计数据。",
+      "tags": [
+        "api-handler",
+        "statistics",
+        "cleanup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/stats/practice/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/stats/practice/route.ts",
+      "summary": "练习统计路由：按时间范围与粒度聚合已作答/答对数量与正确率，支持学科筛选，兼容 result 为空的旧记录按 isCorrect 判断。",
+      "tags": [
+        "api-handler",
+        "statistics",
+        "practice",
+        "aggregation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/stats/repeated-mistakes/route.ts",
+      "summary": "重复错题统计：聚合选定范围内多次答错的错题，返回题干预览、错误次数与掌握状态，按重复错误次数排序。",
+      "tags": [
+        "api-handler",
+        "statistics",
+        "repeated-mistakes"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/stats/weak-tags/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/stats/weak-tags/route.ts",
+      "summary": "薄弱知识点排行：按（学科、体系、标签名）聚合错题与答错记录，用 buildWeakTags 计算排行取前 10，时间口径与 /api/analytics 一致。",
+      "tags": [
+        "api-handler",
+        "statistics",
+        "weak-tags",
+        "aggregation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/tags/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/tags/route.ts",
+      "summary": "知识点标签 API：GET 按学科/标签体系返回构建好的标签树（buildTagTree），POST 创建自定义标签，DELETE 删除自定义标签。",
+      "tags": [
+        "api-handler",
+        "tags",
+        "crud",
+        "tree-structure"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/api/tags/route.ts:buildTagTree",
+      "type": "function",
+      "name": "buildTagTree",
+      "filePath": "src/app/api/tags/route.ts",
+      "lineRange": [
+        29,
+        55
+      ],
+      "summary": "把扁平标签行按父子关系组装成嵌套标签树。",
+      "tags": [
+        "utility",
+        "tree-structure",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/tags/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/tags/route.ts",
+      "lineRange": [
+        65,
+        135
+      ],
+      "summary": "按 subject/tagSet 查询标签并构建树返回，支持 includeStats 等查询参数。",
+      "tags": [
+        "route-handler",
+        "tags",
+        "tree-structure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/tags/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/tags/route.ts",
+      "lineRange": [
+        151,
+        208
+      ],
+      "summary": "用 createTagSchema 校验后创建用户自定义标签，处理重名与父节点校验。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/tags/route.ts:handleDelete",
+      "type": "function",
+      "name": "handleDelete",
+      "filePath": "src/app/api/tags/route.ts",
+      "lineRange": [
+        224,
+        250
+      ],
+      "summary": "按 deleteTagQuerySchema 校验后删除自定义标签并清理引用。",
+      "tags": [
+        "route-handler",
+        "deletion",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/tags/stats/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/tags/stats/route.ts",
+      "summary": "GET /api/tags/stats：统计当前用户标签使用频率，按标签体系+学科+标签名分组，传 tagSet 时仅统计该体系。",
+      "tags": [
+        "api-handler",
+        "tags",
+        "statistics",
+        "aggregation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/tags/stats/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/tags/stats/route.ts",
+      "lineRange": [
+        18,
+        66
+      ],
+      "summary": "聚合错题的标签使用次数并分组排序，返回各体系的标签使用频率。",
+      "tags": [
+        "route-handler",
+        "aggregation",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/tags/suggestions/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/tags/suggestions/route.ts",
+      "summary": "GET /api/tags/suggestions：按搜索词、学科、学段从数据库 KnowledgeTag 表检索标签建议，同时包含系统标签与用户自定义标签。",
+      "tags": [
+        "api-handler",
+        "tags",
+        "search",
+        "suggestions"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/tags/suggestions/route.ts:GET",
+      "type": "function",
+      "name": "GET",
+      "filePath": "src/app/api/tags/suggestions/route.ts",
+      "lineRange": [
+        20,
+        124
+      ],
+      "summary": "会话鉴权后解析 q/subject/stage 参数，组合系统标签与用户标签的候选查询并去重返回。",
+      "tags": [
+        "route-handler",
+        "search",
+        "tags"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/stats/practice/clear/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/clear/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/clear/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/clear/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/stats/stats-filter.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/practice/route.ts",
+      "target": "file:src/lib/stats/stats-range.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/question/question-preview.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/stats/stats-filter.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/repeated-mistakes/route.ts",
+      "target": "file:src/lib/stats/stats-range.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/stats/stats-filter.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/stats/stats-range.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/weak-tags/route.ts",
+      "target": "file:src/lib/tags/weak-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "file:src/lib/schemas/tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "function:src/app/api/tags/route.ts:buildTagTree",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "function:src/app/api/tags/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "function:src/app/api/tags/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/route.ts",
+      "target": "function:src/app/api/tags/route.ts:handleDelete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/stats/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/stats/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/stats/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/stats/route.ts",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/stats/route.ts",
+      "target": "function:src/app/api/tags/stats/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/suggestions/route.ts",
+      "target": "file:src/lib/auth.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/suggestions/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/suggestions/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/tags/suggestions/route.ts",
+      "target": "function:src/app/api/tags/suggestions/route.ts:GET",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/tags/suggestions/route.ts",
+      "target": "function:src/app/api/tags/suggestions/route.ts:GET",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/error-list/question-summary.tsx",
+      "language": "typescript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/latex-check.ts",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/markdown-math.ts",
+      "language": "typescript",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/markdown-utils.ts",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/print/choice-options.ts",
+      "language": "typescript",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question/question-summary.ts",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/error-list/question-summary.tsx": [
+      "src/lib/markdown-utils.ts",
+      "src/lib/question/question-summary.ts"
+    ],
+    "src/lib/latex-check.ts": [
+      "src/lib/markdown-math.ts"
+    ],
+    "src/lib/markdown-math.ts": [],
+    "src/lib/markdown-utils.ts": [
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/lib/print/choice-options.ts": [
+      "src/lib/markdown-math.ts"
+    ],
+    "src/lib/question/question-summary.ts": [
+      "src/lib/markdown-math.ts",
+      "src/lib/markdown-utils.ts"
+    ]
+  }
+}

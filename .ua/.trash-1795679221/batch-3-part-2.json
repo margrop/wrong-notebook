@@ -1,0 +1,850 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/import/draft-to-parsed.ts",
+   "type": "file",
+   "name": "draft-to-parsed.ts",
+   "filePath": "src/lib/import/draft-to-parsed.ts",
+   "summary": "「按原样入库」路径：把分题草稿中的一道题直接转换为 AI 识别结果（ParsedQuestion）并经 schema 校验，不调用 AI；供多题批次 analysis=none 时使用。",
+   "tags": [
+    "import",
+    "data-transformation",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/import/draft-to-parsed.ts:draftItemToParsed",
+   "type": "function",
+   "name": "draftItemToParsed",
+   "filePath": "src/lib/import/draft-to-parsed.ts",
+   "lineRange": [
+    46,
+    69
+   ],
+   "summary": "草稿条目转 ParsedQuestion：公共材料拼在题干前，答案/解析为空时用单空格占位以通过 schema 校验，知识点去重后最多保留 5 个，有错答时 mistakeStatus 记为 wrong_attempt；题干为空返回 null。",
+   "tags": [
+    "import",
+    "data-transformation",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/import/import-question-grade.ts",
+   "type": "file",
+   "name": "import-question-grade.ts",
+   "filePath": "src/lib/import/import-question-grade.ts",
+   "summary": "导入识别前的年级补充：判断是否需要 AI 年级识别并消耗额度、登记后台任务，把额度超限响应转换为领域失败结果；重复题不调用 AI 也不消耗额度。",
+   "tags": [
+    "import",
+    "ai-service",
+    "grade-recognition",
+    "quota-management"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/import/import-question-grade.ts:quotaFailure",
+   "type": "function",
+   "name": "quotaFailure",
+   "filePath": "src/lib/import/import-question-grade.ts",
+   "lineRange": [
+    27,
+    39
+   ],
+   "summary": "把 AI 额度超限的 HTTP 响应转换为领域失败结果，状态码与错误码同响应保持一致。",
+   "tags": [
+    "error-handling",
+    "quota-management",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "type": "function",
+   "name": "prepareImportGrade",
+   "filePath": "src/lib/import/import-question-grade.ts",
+   "lineRange": [
+    42,
+    58
+   ],
+   "summary": "导入时在数据库事务外补充年级识别：按用户规则判断是否需要 AI 识别，需要时先消耗额度并登记后台任务再调用 recognizeGrade；重复题直接返回不消耗额度，AI 失败经 classifyQuestionSaveError 转为可公开失败。",
+   "tags": [
+    "import",
+    "ai-service",
+    "grade-recognition",
+    "quota-management"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/mcp/server.ts",
+   "type": "file",
+   "name": "server.ts",
+   "filePath": "src/lib/mcp/server.ts",
+   "summary": "MCP 服务器工厂：为固定账号创建独立实例（无状态 Streamable HTTP），用 zod 参数 schema 注册错题本管理、题目增查、标签、到期复习、薄弱知识点、练习记录、变式题生成与判题等全部工具。",
+   "tags": [
+    "mcp",
+    "api-handler",
+    "service",
+    "zod-validation"
+   ],
+   "complexity": "complex",
+   "languageNotes": "每次 HTTP 请求创建独立服务器实例，不跨请求保存会话状态；工具结果统一序列化为 JSON 文本内容。"
+  },
+  {
+   "id": "function:src/lib/mcp/server.ts:createMcpServer",
+   "type": "function",
+   "name": "createMcpServer",
+   "filePath": "src/lib/mcp/server.ts",
+   "lineRange": [
+    48,
+    288
+   ],
+   "summary": "为固定账号创建 MCP 服务器并注册全部工具：app_info、错题本列表/创建、题目查询/详情/添加、标签列表、到期复习、薄弱知识点、练习记录、变式题生成/查询与判题；每个工具用 zod 定义参数并把结果序列化为 JSON 文本。",
+   "tags": [
+    "mcp",
+    "factory",
+    "api-handler",
+    "zod-validation"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/lib/notebook-resolver.ts",
+   "type": "file",
+   "name": "notebook-resolver.ts",
+   "filePath": "src/lib/notebook-resolver.ts",
+   "summary": "按学科名为用户查找或创建错题本：精确与包含匹配（如「数学」匹配「初二数学」）优先，找不到时新建同名错题本，并用 upsert 防并发重复创建。",
+   "tags": [
+    "notebook-management",
+    "database",
+    "service"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "type": "function",
+   "name": "resolveNotebookForSubject",
+   "filePath": "src/lib/notebook-resolver.ts",
+   "lineRange": [
+    10,
+    48
+   ],
+   "summary": "按学科名查找错题本：先精确再包含匹配；找不到时新建同名错题本（学段取用户教育阶段、学科由名称推断），学科记录用 upsert 防并发重复创建。",
+   "tags": [
+    "notebook-management",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/notebook-scope.ts",
+   "type": "file",
+   "name": "notebook-scope.ts",
+   "filePath": "src/lib/notebook-scope.ts",
+   "summary": "错题本学段与学科的核心定义：学段/学科清单、各学段可选学科与显示名，以及学段学科校验、年级归属判断、从用户教育阶段和旧数据推断等工具；前后端共用。",
+   "tags": [
+    "constants",
+    "notebook-management",
+    "type-definition",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:isNotebookStage",
+   "type": "function",
+   "name": "isNotebookStage",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    42,
+    44
+   ],
+   "summary": "校验值是否为合法的错题本学段（primary/junior_high/senior_high/university）。",
+   "tags": [
+    "validation",
+    "utility",
+    "notebook-management"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:isNotebookSubject",
+   "type": "function",
+   "name": "isNotebookSubject",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    46,
+    48
+   ],
+   "summary": "校验值是否为合法的错题本学科（math/english/chinese 等 10 科）。",
+   "tags": [
+    "validation",
+    "utility",
+    "notebook-management"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:isValidNotebookScope",
+   "type": "function",
+   "name": "isValidNotebookScope",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    51,
+    53
+   ],
+   "summary": "校验学段与学科的组合是否为该学段可选项。",
+   "tags": [
+    "validation",
+    "utility",
+    "notebook-management"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:isGradeInStage",
+   "type": "function",
+   "name": "isGradeInStage",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    56,
+    58
+   ],
+   "summary": "判断年级节点名称是否属于该学段（按各学段的年级正则匹配）。",
+   "tags": [
+    "validation",
+    "grade-calculation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:stageFromEducationStage",
+   "type": "function",
+   "name": "stageFromEducationStage",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    61,
+    63
+   ],
+   "summary": "由用户资料的教育阶段得到错题本学段，未设置时按小学处理。",
+   "tags": [
+    "utility",
+    "notebook-management",
+    "inference"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "function",
+   "name": "resolveNotebookScope",
+   "filePath": "src/lib/notebook-scope.ts",
+   "lineRange": [
+    71,
+    77
+   ],
+   "summary": "读取错题本的学段和学科；旧错题本未记录学科时按名称推断。",
+   "tags": [
+    "utility",
+    "notebook-management",
+    "inference"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/paper-level.ts",
+   "type": "file",
+   "name": "paper-level.ts",
+   "filePath": "src/lib/paper-level.ts",
+   "summary": "试卷默认分组（服务端）：按难度星级返回用户的默认分组 id（1～3 星→A 卷、4～5 星→B 卷），并确保用户存在 a/b/other 三个系统默认分组。",
+   "tags": [
+    "exam-paper",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "type": "function",
+   "name": "getDefaultPaperLevelGroupId",
+   "filePath": "src/lib/paper-level.ts",
+   "lineRange": [
+    16,
+    29
+   ],
+   "summary": "按难度星级返回用户默认分组 id：1～3 星对应 A 卷（key=a）、4～5 星对应 B 卷（key=b）；未评级或默认分组不存在时返回 null。",
+   "tags": [
+    "exam-paper",
+    "database",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/paper-level.ts:ensureDefaultPaperGroups",
+   "type": "function",
+   "name": "ensureDefaultPaperGroups",
+   "filePath": "src/lib/paper-level.ts",
+   "lineRange": [
+    34,
+    59
+   ],
+   "summary": "确保用户存在默认系统分组（a/b/other，即 A 卷/B 卷/其他），缺失时创建并返回 key→id 映射；用于新用户首次创建错题或旧数据补分组。",
+   "tags": [
+    "exam-paper",
+    "database",
+    "initialization"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "function:src/lib/import/draft-to-parsed.ts:draftItemToParsed",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "function:src/lib/import/draft-to-parsed.ts:draftItemToParsed",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "function:src/lib/import/import-question-grade.ts:quotaFailure",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "function:src/lib/mcp/server.ts:createMcpServer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "function:src/lib/mcp/server.ts:createMcpServer",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-resolver.ts",
+   "target": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-resolver.ts",
+   "target": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookStage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookStage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookSubject",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookSubject",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isValidNotebookScope",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isValidNotebookScope",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isGradeInStage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:isGradeInStage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:stageFromEducationStage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:stageFromEducationStage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "function:src/lib/paper-level.ts:ensureDefaultPaperGroups",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "function:src/lib/paper-level.ts:ensureDefaultPaperGroups",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "file:src/lib/ai/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "file:src/lib/ai/schema.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "file:src/lib/question-split/draft.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/draft-to-parsed.ts",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/ai-limit-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/ai-quota.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/ai/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/background-tasks.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/config/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/question/question-grade.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/import/import-question-grade.ts",
+   "target": "file:src/lib/question/question-save-failure.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/app-version.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/figure-svg.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/mastery-status.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/mastery.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/mcp/service.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/mcp/server.ts",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/notebook-resolver.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/notebook-resolver.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/notebook-resolver.ts",
+   "target": "file:src/lib/tags/knowledge-tags.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/notebook-scope.ts",
+   "target": "file:src/lib/tags/knowledge-tags.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "file:src/lib/constants/paper-level.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/paper-level.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/import/draft-to-parsed.ts:draftItemToParsed",
+   "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:quotaFailure",
+   "target": "function:src/lib/ai-limit-message.ts:isAiRejectionCode",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/config/index.ts:getAppTimeZone",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/question/question-grade.ts:needsQuestionGradeRecognition",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/background-tasks.ts:trackBackgroundTask",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/background-tasks.ts:describeQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/ai/index.ts:getAIService",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "target": "function:src/lib/question/question-save-failure.ts:classifyQuestionSaveError",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/app-version.ts:getAppVersion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:listNotebooks",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:createNotebook",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:listQuestions",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:getQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:addQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:listTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:listDueReviews",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:getWeakTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:recordPracticeResult",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:generateVariant",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:getVariant",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/mcp/server.ts:createMcpServer",
+   "target": "function:src/lib/mcp/service.ts:gradeAnswer",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "target": "function:src/lib/notebook-scope.ts:stageFromEducationStage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookSubject",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "target": "function:src/lib/constants/paper-level.ts:getDefaultPaperLevelKey",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

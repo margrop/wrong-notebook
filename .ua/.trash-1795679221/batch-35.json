@@ -1,0 +1,427 @@
+{
+  "nodes": [
+    {
+      "id": "config:.env.example",
+      "type": "config",
+      "name": ".env.example",
+      "filePath": ".env.example",
+      "summary": "环境变量配置模板，定义 69 个带中文注释的变量：SQLite 数据库连接、NextAuth 密钥与主机信任、十余家 AI 提供商（MiniMax、智谱 GLM、DeepSeek、Kimi、千问、阶跃星辰、火山引擎、硅基流动、Ollama、Anthropic、OpenAI、Gemini）的 API Key/基础地址/模型，以及 Openclaw 集成、MCP 访问、日志级别、数据库调试和遥测开关。",
+      "tags": ["配置", "环境变量", "ai-provider", "security"],
+      "complexity": "moderate",
+      "languageNotes": "dotenv 格式（KEY=VALUE 每行一个）；真实密钥须写入 .env 或 config/app-config.json，两者均不入版本库。"
+    },
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "面向 AI 代理（Claude Code、Codex、Cursor 等）的仓库工作约定：项目概览与目录结构、常用命令、中文回复要求、TypeScript/React 代码规范、AI 业务方法集中在 BaseAIProvider 的架构约定、学段学科与种子脚本的同步点、导入导出格式同步清单、Git 分支与提交发布流程、文档同步规则。",
+      "tags": ["文档", "开发规范", "ai-agent", "约定"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "按版本倒序排列的更新日志，记录 2026.10.20 至 2026.11.19 共 17 个发布版本的新功能与修复条目（52 个小节），每个版本标题链接到对应的 GitHub Release。",
+      "tags": ["文档", "变更日志", "发布记录"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:CODE_OF_CONDUCT.md",
+      "type": "document",
+      "name": "CODE_OF_CONDUCT.md",
+      "filePath": "CODE_OF_CONDUCT.md",
+      "summary": "社区行为准则，说明项目对包容环境的承诺、期望的行为、不可接受的行为以及违规举报与执行方式。",
+      "tags": ["文档", "社区", "行为准则"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "贡献指南：Issue 与 Bug 反馈规范（附版本号、部署方式、脱敏日志）、开发环境搭建步骤（Node.js 22+、Prisma 迁移与种子、默认管理员账号）、分支/提交信息/PR 流程、lint 与单元/集成/E2E 测试要求，以及 CodeQL 和 Dependabot 依赖安全检查说明。",
+      "tags": ["文档", "贡献指南", "开发流程"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.en.md",
+      "type": "document",
+      "name": "README.en.md",
+      "filePath": "README.en.md",
+      "summary": "英文版项目 README：功能亮点与截图、四种部署方式（各平台安装包、Docker 镜像、源码运行、源码构建镜像）、Unraid/群晖/威联通 NAS 专项教程、AI 提供商与云端语音配置、环境变量参考表、PWA、截屏与技术栈说明（37 个小节）。",
+      "tags": ["文档", "readme", "entry-point", "部署", "english"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "中文项目 README 与主入口文档：介绍 AI 识别录入、错题本管理、举一反三练习、组卷打印与掌握度统计等核心功能，详述四种部署方式（Windows/macOS/Linux/飞牛OS/群晖/威联通/安卓/npm 安装包、Docker、源码运行、源码构建镜像）、AI 提供商与语音配置、环境变量参考和开发测试指南。",
+      "tags": ["文档", "readme", "entry-point", "部署"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:SECURITY.md",
+      "type": "document",
+      "name": "SECURITY.md",
+      "filePath": "SECURITY.md",
+      "summary": "安全策略：只为最新发布版本修复安全问题，漏洞须经 GitHub Security Advisory 私密报告而非公开 Issue；描述 CodeQL、Dependabot 与密钥扫描等自动检查，并给出生产部署建议（随机 NEXTAUTH_SECRET、修改默认管理员密码、按需关闭注册）。",
+      "tags": ["文档", "security", "漏洞报告"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:SUPPORT.md",
+      "type": "document",
+      "name": "SUPPORT.md",
+      "filePath": "SUPPORT.md",
+      "summary": "中英双语帮助指引：优先查阅 Wiki 与 FAQ，Issue 提交需附版本号、部署方式、AI 提供商与脱敏日志，另有 QQ 用户群与作者 X 联系方式，安全问题转 SECURITY.md、贡献转 CONTRIBUTING.md。",
+      "tags": ["文档", "支持", "社区", "i18n"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:components.json",
+      "type": "config",
+      "name": "components.json",
+      "filePath": "components.json",
+      "summary": "shadcn/ui 组件库配置：new-york 风格、启用 React Server Components 与 TSX、Tailwind 采用 CSS 变量方案（基础色 neutral，样式入口 src/app/globals.css）、lucide 图标库，路径别名将组件映射到 @/components 与 @/components/ui、工具映射到 @/lib/utils。",
+      "tags": ["配置", "shadcn-ui", "tailwind", "ui-components"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:docker-entrypoint.sh",
+      "type": "file",
+      "name": "docker-entrypoint.sh",
+      "filePath": "docker-entrypoint.sh",
+      "summary": "Docker 容器启动入口脚本：root 启动时修正数据/配置目录属主并经 su-exec 降权到 nextjs 用户，缺失时生成并持久化 NEXTAUTH_SECRET；从预置数据库或迁移初始化 SQLite，每次启动执行 prisma migrate deploy，按版本变化与 PRESERVE_EXISTING_DATA 决定运行管理员种子和系统标签重建脚本，并增量补齐语文课程与大学年级标签；HTTPS_ENABLED 时自动生成自签名证书并启动 443 代理，最后 exec 主命令。",
+      "tags": ["容器化", "entry-point", "数据库迁移", "部署", "shell"],
+      "complexity": "moderate",
+      "languageNotes": "POSIX sh 脚本（非 bash）；兼容以非 root 强制运行的 NAS 环境（如群晖 docker-project 套件用户）——id -u 非 0 时跳过 chown 直接以当前用户运行。own() 辅助函数仅在 root 模式下把新建文件属主交给运行用户。"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "npm 项目清单：CalVer 版本号（2026.10.19）、MIT 许可，定义 dev/build/lint/test 脚本（predev/prebuild 复制 pdf.js 资源，Vitest 单元/集成/覆盖率，Playwright E2E）；依赖含 Next.js 16、React 19、Prisma 5、NextAuth v4、OpenAI/Anthropic/Google GenAI/MCP SDK、Radix UI、KaTeX 与 Excel/Word 处理库，并配置 Prisma 种子命令及 katex/minimatch 版本覆盖。",
+      "tags": ["配置", "npm", "构建系统", "依赖管理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "tsconfig.json",
+      "summary": "TypeScript 编译器配置：strict 严格模式、ES2017 目标、bundler 模块解析与 react-jsx、启用 Next.js 插件，noEmit（构建产物由 Next.js 负责），@/* 路径别名映射到 src/*，include 覆盖全部 .ts/.tsx/.mts 及 .next 生成的类型文件。",
+      "tags": ["配置", "typescript", "构建系统"],
+      "complexity": "simple",
+      "languageNotes": "noEmit + moduleResolution bundler 是 Next.js App Router 项目的标准配置，tsconfig 只承担类型检查职责。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:.env.example",
+      "target": "file:src/lib/config/defaults.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.example",
+      "target": "file:src/lib/auth.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "file:src/lib/ai/base-provider.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "file:src/lib/translations.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "file:src/lib/backup/format.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "file:docker-entrypoint.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "config:package.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CODE_OF_CONDUCT.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:SECURITY.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:AGENTS.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "config:.env.example",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:src/lib/translations.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/ci.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.en.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.en.md",
+      "target": "config:.env.example",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.en.md",
+      "target": "service:docker-compose.yml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:README.en.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:.env.example",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "service:docker-compose.yml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "schema:prisma/schema.prisma",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SECURITY.md",
+      "target": "config:.env.example",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SUPPORT.md",
+      "target": "document:SECURITY.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SUPPORT.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:components.json",
+      "target": "file:src/lib/utils.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:components.json",
+      "target": "file:src/app/globals.css",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "config:.env.example",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "config:package.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "schema:prisma/schema.prisma",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "file:scripts/seed-admin.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "file:scripts/rebuild-system-tags.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "file:scripts/seed-chinese-primary.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "file:scripts/seed-university-grades.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "file:https-server.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docker-entrypoint.sh",
+      "target": "service:Dockerfile",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:src/lib/app-version.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:prisma/seed.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:tsconfig.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:src/app/layout.tsx",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:next.config.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:vitest.config.mts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

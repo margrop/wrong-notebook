@@ -1,0 +1,260 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/rebuild-system-tags.ts",
+      "type": "file",
+      "name": "rebuild-system-tags.ts",
+      "filePath": "scripts/rebuild-system-tags.ts",
+      "summary": "系统标签重建脚本，可在 Docker entrypoint 中自动运行：在单个 Prisma 事务内先备份错题与系统标签的关联，再删除并重建九个学科的系统标签树（数学四层、其余学科三层、大学仅年级根节点），最后按标签名恢复关联，找不到的标签转为 admin 名下的自定义标签。",
+      "tags": ["entry-point", "seed-data", "tag-rebuild", "data-migration", "script"],
+      "complexity": "complex",
+      "languageNotes": "整个重建过程包裹在 prisma.$transaction（120 秒超时）中保证原子性，失败时整体回滚。"
+    },
+    {
+      "id": "function:scripts/rebuild-system-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/rebuild-system-tags.ts",
+      "lineRange": [28, 186],
+      "summary": "标签重建主流程：三步执行——备份错题与系统标签的关联、按学科删除并重建系统标签、按名称恢复关联（缺失标签降级为 admin 自定义标签），并统计创建/恢复数量输出日志。",
+      "tags": ["entry-point", "data-migration", "tag-rebuild"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/seed-university-grades.ts",
+      "type": "file",
+      "name": "seed-university-grades.ts",
+      "filePath": "scripts/seed-university-grades.ts",
+      "summary": "大学年级根节点（大一 ~ 大四）的增量补齐种子脚本：不删除或改动已有标签，供 PRESERVE_EXISTING_DATA=true 的已有安装在升级后补上年级节点，使用 logger 与 getErrorMessage 记录结果。",
+      "tags": ["entry-point", "seed-data", "script", "tag-rebuild"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-university-grades.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-university-grades.ts",
+      "lineRange": [14, 22],
+      "summary": "在 Prisma 事务中调用 seedUniversityGrades 完成大学年级节点同步，记录创建数量日志并在 finally 中断开数据库连接。",
+      "tags": ["entry-point", "seed-data", "logging"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/tags/data/index.ts",
+      "summary": "各学科知识点标签数据的汇总入口（barrel）：重导出数学、物理、英语、化学、生物、语文、历史、地理、政治、大学十个学科目录下的课程体系与年级顺序常量。",
+      "tags": ["barrel", "entry-point", "data-model", "tag-data"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/university.ts",
+      "type": "file",
+      "name": "university.ts",
+      "filePath": "src/lib/tags/data/university.ts",
+      "summary": "大学学段的数据常量：定义 UNIVERSITY_GRADES（大一 ~ 大四）年级根节点名与 UNIVERSITY_SUBJECTS 可建大学错题本的学科清单；大学不内置知识点，由 AI 在错题本内生成后挂到年级下。",
+      "tags": ["data-model", "constants", "tag-data"],
+      "complexity": "simple",
+      "languageNotes": "常量使用 as const 得到只读字面量类型；文件刻意不导入任何模块，以便 Docker 与安装包构建时 tsc 可脱离路径别名单独编译。"
+    },
+    {
+      "id": "file:src/lib/tags/seed/rebuild.ts",
+      "type": "file",
+      "name": "rebuild.ts",
+      "filePath": "src/lib/tags/seed/rebuild.ts",
+      "summary": "系统标签重建的底层种子函数库：定义 SectionedCurriculum 与 ChapterCurriculum 类型，提供 seedMath（年级→章→节→知识点四层）与 seedStandardSubject（年级→章→知识点三层）两个函数，在外部事务中按 curriculum 数据逐层创建系统标签树并返回创建数量。",
+      "tags": ["seed-data", "tag-rebuild", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "参数类型为 Prisma.TransactionClient，自身不开事务，由调用方保证原子性。"
+    },
+    {
+      "id": "function:src/lib/tags/seed/rebuild.ts:seedMath",
+      "type": "function",
+      "name": "seedMath",
+      "filePath": "src/lib/tags/seed/rebuild.ts",
+      "lineRange": [9, 66],
+      "summary": "为数学学科创建「年级→章→节→知识点」四层系统标签树：年级顺序取自 gradeOrder，章/节/知识点按数组下标排序，逐层记录 parentId 并返回创建的标签总数。",
+      "tags": ["seed-data", "tag-rebuild", "data-model"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/tags/seed/rebuild.ts:seedStandardSubject",
+      "type": "function",
+      "name": "seedStandardSubject",
+      "filePath": "src/lib/tags/seed/rebuild.ts",
+      "lineRange": [69, 117],
+      "summary": "为除数学外的标准学科创建「年级→章→知识点」三层系统标签树：结构与排序逻辑与 seedMath 一致，少一层节节点，返回创建的标签总数。",
+      "tags": ["seed-data", "tag-rebuild", "data-model"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/tags/seed/university-grades.ts",
+      "type": "file",
+      "name": "university-grades.ts",
+      "filePath": "src/lib/tags/seed/university-grades.ts",
+      "summary": "大学年级根节点种子模块：按学科幂等地创建或修正「大一 ~ 大四」四个系统根节点（order 为 13+序号），不建章节点与知识点，重复执行不会产生重复节点，供重建脚本与增量补齐脚本共用。",
+      "tags": ["seed-data", "tag-rebuild", "idempotent"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades",
+      "type": "function",
+      "name": "seedUniversityGrades",
+      "filePath": "src/lib/tags/seed/university-grades.ts",
+      "lineRange": [9, 31],
+      "summary": "遍历学科（默认 UNIVERSITY_SUBJECTS）与 UNIVERSITY_GRADES，在事务中查找已有的系统年级根节点：存在则仅在 order 漂移时更新，不存在则创建，返回新建节点数量；重复执行安全。",
+      "tags": ["seed-data", "tag-rebuild", "idempotent"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/rebuild-system-tags.ts",
+      "target": "file:src/lib/tags/data/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/rebuild-system-tags.ts",
+      "target": "file:src/lib/tags/seed/rebuild.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/rebuild-system-tags.ts",
+      "target": "file:src/lib/tags/seed/university-grades.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "file:src/lib/tags/seed/university-grades.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/tags/seed/university-grades.ts",
+      "target": "file:src/lib/tags/data/university.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/rebuild-system-tags.ts",
+      "target": "function:scripts/rebuild-system-tags.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "function:scripts/seed-university-grades.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/rebuild.ts",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedMath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/rebuild.ts",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedStandardSubject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/university-grades.ts",
+      "target": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/rebuild.ts",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedMath",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/tags/seed/rebuild.ts",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedStandardSubject",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/tags/seed/university-grades.ts",
+      "target": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/rebuild-system-tags.ts:main",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedMath",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/rebuild-system-tags.ts:main",
+      "target": "function:src/lib/tags/seed/rebuild.ts:seedStandardSubject",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/rebuild-system-tags.ts:main",
+      "target": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/seed-university-grades.ts:main",
+      "target": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "function:src/lib/logger.ts:createLogger",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/seed-university-grades.ts",
+      "target": "function:src/lib/error-message.ts:getErrorMessage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

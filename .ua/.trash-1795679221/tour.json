@@ -1,0 +1,164 @@
+[
+  {
+    "order": 1,
+    "title": "项目概览：智能错题本",
+    "description": "从中文 README 开始了解项目全貌：这是一个基于 AI 的智能错题管理系统，拍照或输入题目后由 AI 识别、解答、打知识点标签并评定难度，支持错题本管理、举一反三练习、组卷打印和掌握程度跟踪。文档还详述了 Windows/macOS/Linux 桌面版、飞牛OS/群晖/威联通 NAS、安卓、npm 与 Docker 等多种部署方式，说明它既是 Web 应用也是可自托管的多平台产品。技术栈为 Next.js 16（App Router）+ React 19 + TypeScript + Prisma/SQLite + NextAuth，多 AI 提供商封装在 src/lib/ai/。这份 README 是后续所有步骤的路线图。",
+    "nodeIds": ["document:README.md"]
+  },
+  {
+    "order": 2,
+    "title": "应用入口与运行时",
+    "description": "第 1 步的功能在 Next.js 运行时中由这四个文件挂载：layout.tsx 是 App Router 根布局，注入全局样式、主题初始化脚本并用 Providers 包裹所有页面；page.tsx 是首页即错题录入入口，在图片/文字/文件多种输入模式间切换，编排上传、裁剪、AI 识别、人工校正到保存的完整工作流（扇出 23，是全项目依赖最广的页面之一）；instrumentation.ts 是服务端启动钩子，安装全局 HTTP 代理并启动遥测清理等后台定时任务；proxy.ts 承担页面级登录保护，未登录重定向到 /login。理解这条入口链路后，后面的数据层与服务层就有了上下文。",
+    "nodeIds": [
+      "file:src/app/layout.tsx",
+      "file:src/app/page.tsx",
+      "file:src/instrumentation.ts",
+      "file:src/proxy.ts"
+    ],
+    "languageLesson": "Next.js App Router 约定：layout.tsx 是嵌套布局的根，instrumentation.ts 在服务端启动时执行一次（适合装代理、起定时任务），proxy.ts 是 Next.js 16 对原 middleware 的更名，在请求到达页面前做鉴权拦截。"
+  },
+  {
+    "order": 3,
+    "title": "数据模型：Prisma Schema",
+    "description": "schema.prisma 是全站 20 张表（SQLite 数据源）的单一来源，也是备份格式的依据。四张核心表构成领域骨架：User 是所有业务数据的归属根节点，保存登录凭据、角色、学段年级与判重/掌握阈值等个性化偏好；Subject 即错题本，按学段、学科与标签体系（tagSet）创建；ErrorItem 是错题核心表，存原图与 OCR 文本、AI 识别的题干/答案/解析/错因、难度星级、SVG 配图与掌握概率评估；KnowledgeTag 用邻接表模式支持无限层级知识点，区分系统预设与用户自定义。后续每个业务步骤都会回到这些表。",
+    "nodeIds": [
+      "schema:prisma/schema.prisma",
+      "table:prisma/schema.prisma:User",
+      "table:prisma/schema.prisma:Subject",
+      "table:prisma/schema.prisma:ErrorItem",
+      "table:prisma/schema.prisma:KnowledgeTag"
+    ],
+    "languageLesson": "Prisma schema 用声明式 DSL 定义模型与关系，由 prisma migrate 生成增量 SQL 迁移；KnowledgeTag 的自引用外键是典型的邻接表（adjacency list）模式，用一行父指针换取无限层级的树结构。"
+  },
+  {
+    "order": 4,
+    "title": "服务端横切基础设施",
+    "description": "这五个模块是全项目扇入最高的服务端枢纽（logger 被导入 126 次、prisma 97 次、api-handler 96 次、api-errors 95 次），106 个 API 路由都建立在它们之上。api-handler.ts 导出 withUser/withAdmin 包装器，统一完成会话解析、按邮箱查用户、401/403、EULA 拦截与未捕获异常转 500；api-errors.ts 是错误响应的单一来源，定义 ErrorCode 与统一的 { error, code, details } 结构；auth.ts 配置 NextAuth credentials 登录（bcrypt 比对、按账号与 IP 双维度限速、JWT 会话并在回调中复查用户有效性）；logger.ts 提供开发态彩色、生产态 JSON 的结构化日志；prisma.ts 是防止热重载重复建连接的客户端单例。第 2 步的 proxy.ts 页面鉴权与这里的 API 鉴权共同构成完整认证边界。",
+    "nodeIds": [
+      "file:src/lib/api-handler.ts",
+      "file:src/lib/api-errors.ts",
+      "file:src/lib/auth.ts",
+      "file:src/lib/logger.ts",
+      "file:src/lib/prisma.ts"
+    ],
+    "languageLesson": "两个 TypeScript 惯用法：一是高阶函数包装器（withUser/withAdmin 接收路由处理器返回新处理器），把鉴权与异常捕获从每个路由中抽走；二是首行 import \"server-only\"，让含 Node 内置依赖的模块被客户端组件误引时在构建期直接报错。"
+  },
+  {
+    "order": 5,
+    "title": "前端全局状态与请求层",
+    "description": "与第 4 步的服务端枢纽对应，前端也有自己的高扇入基础层。LanguageContext.tsx 是全项目被导入最多的模块（241 次），以 localStorage 持久化 zh/en 语言选择并按需懒加载文案；translations.ts 是界面文案入口，把 i18n/en、i18n/zh 与 fork 覆盖项深合并成 translations 常量，组件中用 t.section.key 取文案；api-client.ts 封装 fetch（超时、X-Request-Id 幂等、ApiError 抛出），网络中断时按请求 id 轮询 /api/recover 恢复响应；frontend-logger.ts 批量上报前端日志并监听全局错误；types/api.ts 是前后端共用的请求/响应类型总集，与第 3 步的数据模型一一对应。",
+    "nodeIds": [
+      "file:src/contexts/LanguageContext.tsx",
+      "file:src/lib/translations.ts",
+      "file:src/lib/api-client.ts",
+      "file:src/lib/frontend-logger.ts",
+      "file:src/types/api.ts"
+    ],
+    "languageLesson": "useSyncExternalStore 是 React 18+ 订阅外部存储（这里是 localStorage）的官方 hook，能避免多组件各自监听 storage 事件导致的状态撕裂；中文文案模块懒加载则用动态 import 把非默认语言拆出主包。"
+  },
+  {
+    "order": 6,
+    "title": "AI 服务层：统一入口与提供商抽象",
+    "description": "AI 是本项目的核心能力，架构上严格分层。src/lib/ai/index.ts 的 getAIService({ userId, kind }) 是取 AI 服务的唯一入口，按用户级配置覆盖或角色路由选择提供商，并统一叠加用量观测、模型并发限制与主备通道回退；base-provider.ts 的抽象基类 BaseAIProvider 实现全部业务方法（图片识别、举一反三、重新解答、掌握度评估、判题、分题、SVG 配图绘制等），新增或修改 AI 功能只改基类；openai-provider.ts 等具体提供商只负责 complete 传输，vendor-presets.ts 让 MiniMax、智谱 GLM、DeepSeek、Kimi、千问、豆包等国产 OpenAI 兼容渠道复用同一提供商实现；account.ts 定义 AI 账户扩展接口（额度判断、按用户配置与用量记录），路由中不允许直接写额度逻辑。",
+    "nodeIds": [
+      "file:src/lib/ai/index.ts",
+      "file:src/lib/ai/base-provider.ts",
+      "file:src/lib/ai/openai-provider.ts",
+      "file:src/lib/ai/vendor-presets.ts",
+      "file:src/lib/ai/account.ts"
+    ],
+    "languageLesson": "这是教科书式的模板方法模式（Template Method）：抽象基类固化业务流程骨架，子类只覆写「如何把请求发给模型」这一步；配合 TypeScript 的 abstract class 与接口（AiAccountProvider），fork 项目可以整体替换实现而不动调用方。"
+  },
+  {
+    "order": 7,
+    "title": "AI 提示词、解析与输出控制",
+    "description": "承接第 6 步的 BaseAIProvider，这一步看它依赖的四个支撑模块。prompts/ 目录集中全部提示词模板，index.ts 作为 barrel 汇总 shared、analyze、similar 等 13 个子模块，shared.ts 定义应用必守输出协议、年级显示名换算与输入材料边界（提示注入防护）；response-parser.ts 统一解析四个提供商的回答，收敛原先各自实现的 extractTag 与 parseResponse；truncation.ts 管理输出上限——不写死 max_tokens，而是按模型允许的最大输出请求（已知模型查表、未知默认 256K），接口报超限时读出真实上限自动降级重试；error-classification.ts 把各 SDK 与网络错误按关键词归类为统一的 AI_* 错误码，供第 4 步的 api-errors 体系消费。",
+    "nodeIds": [
+      "file:src/lib/ai/prompts/index.ts",
+      "file:src/lib/ai/prompts/shared.ts",
+      "file:src/lib/ai/response-parser.ts",
+      "file:src/lib/ai/truncation.ts",
+      "file:src/lib/ai/error-classification.ts"
+    ],
+    "languageLesson": "barrel 文件用 export * from './xxx' 把目录内多个模块聚合成单一导入路径，目录拆分重组时调用方的 import 语句保持稳定；代价是可能削弱 tree-shaking，适合提示词这类整体加载的模块。"
+  },
+  {
+    "order": 8,
+    "title": "录题主链路：识别任务与保存事务",
+    "description": "现在把第 2 步的首页工作流与第 6-7 步的 AI 能力串起来。POST /api/import-tasks 上传题目图片创建识别任务，立即返回 202 与任务编号，以 clientRequestId 幂等提交，服务重启后可取回草稿；浏览器端先经 image-pipeline.ts 处理图片——按文件头识别真实格式（含 HEIC/HEIF/AVIF）、系统优先解码，并在最长边、总像素与体积三重限制下编码；校对确认后，question-save.ts 执行保存事务：校验输入、补充年级识别、解析卷别分组与知识点标签、判重与做错快照、分配流水号与短 ID 并写入第 3 步的 ErrorItem 表。question-save 不依赖 HTTP 层，「添加错题」接口与识别导入任务共用，question-save-hooks.ts 还允许 fork 项目在同一数据库事务内注册扩展钩子。",
+    "nodeIds": [
+      "file:src/app/api/import-tasks/route.ts",
+      "file:src/lib/image-pipeline.ts",
+      "file:src/lib/question/question-save.ts",
+      "file:src/lib/question/question-save-hooks.ts"
+    ]
+  },
+  {
+    "order": 9,
+    "title": "多题批量导入与本地分题引擎",
+    "description": "一段多题文字或一张多题照片走批量导入链路。POST /api/import-batches 创建批次：文字默认按本地规则立即分题（不调 AI），照片或「用 AI 分题」则由模型后台分题；question-split/text.ts 是 934 行的确定性本地分题引擎，识别顶层题号（同写法、连续递增的最长序列）、区分大题分组标题与小问编号、分离公共材料并抽取【答案】【解析】等标记；draft.ts 用 zod 定义分题草稿的单一结构来源；import-batches.ts 负责批次状态机（更新/确认/重试/丢弃）与逐题派发导入任务——它与批次进度组件、类型模块构成图谱中耦合度最高的功能簇（9 条相互依赖边），适合作为一个子系统整体理解。每道题确认后仍复用第 8 步的 question-save 入库。",
+    "nodeIds": [
+      "file:src/app/api/import-batches/route.ts",
+      "file:src/lib/question-split/text.ts",
+      "file:src/lib/question-split/draft.ts",
+      "file:src/lib/import/import-batches.ts"
+    ],
+    "languageLesson": "「确定性引擎优先、AI 兜底」是这里的关键设计：本地规则分题零成本、可测试、结果可复现，只有规则搞不定的材料（如照片）才走 AI；AI 分题的输出也被视为不可信——文字分题只接受行号范围并由服务端按原文拼回，防止模型改写题目内容。"
+  },
+  {
+    "order": 10,
+    "title": "举一反三练习与掌握度跟踪",
+    "description": "错题入库后的核心学习闭环在这里。practice/generate 路由先预留后台任务并校验 AI 额度（经第 6 步的 account.ts），再从真题库选题或调用 AI 生成变式题；grade 路由由 AI 对照服务端暂存的标准答案判题，不信任客户端传入的答案。掌握度体系分两层：mastery-status.ts 定义 unlearned/learning/mastered 状态模型与阈值，mastery.ts 实现规则法概率计算、按状态统计与后台评估队列，prompts/mastery.ts 让 AI 根据练习历史（日期、难度、来源、结果）推测已掌握原题的概率——这就是 getAIService 中 kind 为 mastery 的后台评估。practice/page.tsx 练习页通过 usePracticeSession 管理生成、作答与批改反馈的完整交互。",
+    "nodeIds": [
+      "file:src/app/api/practice/generate/route.ts",
+      "file:src/lib/mastery.ts",
+      "file:src/lib/mastery-status.ts",
+      "file:src/lib/ai/prompts/mastery.ts",
+      "file:src/app/practice/page.tsx"
+    ]
+  },
+  {
+    "order": 11,
+    "title": "组卷、试卷与打印导出",
+    "description": "exam.ts 是组卷核心：源题挑选支持随机采样、标签均衡与最少练习三种规则，可 AI 生成变式题或原题直出，整个生成过程由后台任务编排；ExamPaper 表记录组卷范围（未掌握/已掌握/全部）、难度与生成状态（generating/ready），ExamQuestion 表在创建时从来源错题快照题干、答案、解析与配图——即使原题删除，试卷题仍保留短 ID 溯源，这与第 10 步 PracticeRecord 的快照思路一致。exams/[id]/print/page.tsx 负责打印排版（扇出 17），把电子错题本变成可发放的纸质试卷，是产品「组卷打印」卖点的落地处。",
+    "nodeIds": [
+      "file:src/lib/exam/exam.ts",
+      "table:prisma/schema.prisma:ExamPaper",
+      "table:prisma/schema.prisma:ExamQuestion",
+      "file:src/app/exams/[id]/print/page.tsx"
+    ]
+  },
+  {
+    "order": 12,
+    "title": "容器化部署",
+    "description": "第 1 步提到的 Docker 部署方式由这三个文件实现。Dockerfile 采用六阶段多架构构建：deps 安装依赖、db-builder 预构建含种子数据的 SQLite 库、ci 在镜像内跑完整 Vitest 测试、builder 生成 Next.js standalone 产物、runner 以 nextjs 用户组装最小化运行镜像；docker-entrypoint.sh 在容器启动时修正数据目录属主并降权、缺失时生成并持久化 NEXTAUTH_SECRET、从预置数据库或迁移初始化 SQLite 并每次启动执行增量迁移；docker-compose.yml 用官方 ghcr 镜像编排单服务，把数据库与配置挂载为卷实现升级不丢数据。",
+    "nodeIds": [
+      "service:Dockerfile",
+      "file:docker-entrypoint.sh",
+      "service:docker-compose.yml"
+    ],
+    "languageLesson": "多阶段 Docker 构建用多个 FROM 分离构建依赖与运行产物：本项目甚至把 CI 测试做成镜像内的一个阶段，测试不过就产不出最终镜像；层顺序按变更频率排列（系统包在前、源码在后）以最大化构建缓存命中。"
+  },
+  {
+    "order": 13,
+    "title": "CI/CD 与全平台安装包",
+    "description": "ci.yml 是主 CI 工作流：push/PR 到 main 时先做公开历史检查（防止私有部署分支信息进入公开仓库），再并行执行 Lint、单元/集成测试、覆盖率、生产构建、双架构 Docker 构建验证与 Playwright E2E；packages.yml 在版本标签推送时构建 npm 包（经 OIDC Trusted Publishing 发布）、Windows/macOS/Linux 桌面安装包（Windows 经 SignPath 签名）与 NAS 套件。launcher.js 是 npm、桌面端与飞牛OS 安装包共用的通用启动器：准备数据目录、生成密钥、首次运行复制种子数据库、每次启动执行增量迁移与标签补种，最后在当前进程内启动 Next.js——与第 12 步的 entrypoint 殊途同归。package.json 定义 CalVer 版本号与全部脚本入口。",
+    "nodeIds": [
+      "pipeline:.github/workflows/ci.yml",
+      "pipeline:.github/workflows/packages.yml",
+      "file:packaging/runtime/launcher.js",
+      "config:package.json"
+    ],
+    "languageLesson": "GitHub Actions 用 on 定义触发器（push/PR/标签/定时）、jobs 并行、steps 串行；matrix 策略让同一构建在 amd64/arm64 两种 Runner 上并行执行；OIDC Trusted Publishing 免存 npm token，用云身份联合直接发包。"
+  },
+  {
+    "order": 14,
+    "title": "开发约定与配置索引",
+    "description": "最后一步是参与开发前必读的约定文档。AGENTS.md 面向 AI 代理与协作者，浓缩了目录结构、代码规范（零警告 lint、server-only 标记、withUser/withAdmin 鉴权、文案进 translations）、AI 扩展点（业务方法只改 BaseAIProvider、取服务只用 getAIService）以及导入导出同步清单（新增字段须同步 backup/format.ts 的 BACKUP_VERSION 与导入导出路由）；CONTRIBUTING.md 给出开发环境搭建（Node.js 22+、Prisma 迁移与种子、默认管理员账号）与分支/提交/PR 流程；.env.example 以 69 个带中文注释的变量覆盖 SQLite、NextAuth 与十余家 AI 提供商配置，是全部可配置项的总索引。读完这三份文件，你就可以按项目的方式提交第一个改动了。",
+    "nodeIds": [
+      "document:AGENTS.md",
+      "document:CONTRIBUTING.md",
+      "config:.env.example"
+    ]
+  }
+]

@@ -1,0 +1,871 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/schema.ts",
+      "type": "file",
+      "name": "schema.ts",
+      "filePath": "src/lib/ai/schema.ts",
+      "summary": "AI 回复的 Zod 校验 schema 与解析函数集合：定义 ParsedQuestion、MasteryEvaluation、AnswerGrading 等 schema，并提供思考标签剥离、JSON 提取、难度星级、题型、学科与知识点建议解析等共用工具。",
+      "tags": [
+        "ai",
+        "validation",
+        "schema",
+        "zod",
+        "parsing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:validateParsedQuestion",
+      "type": "function",
+      "name": "validateParsedQuestion",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        46,
+        48
+      ],
+      "summary": "用 ParsedQuestionSchema 校验解析后的题目数据，不合法时抛出 ZodError。",
+      "tags": [
+        "validation",
+        "zod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:safeParseParsedQuestion",
+      "type": "function",
+      "name": "safeParseParsedQuestion",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        54,
+        56
+      ],
+      "summary": "安全校验解析后的题目，返回 success 标记与数据或错误对象，不抛异常。",
+      "tags": [
+        "validation",
+        "zod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "function",
+      "name": "stripThinkingTags",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        69,
+        71
+      ],
+      "summary": "移除 AI 回复中的 <think>/<thinking> 标签及其内容，供各解析入口共用。",
+      "tags": [
+        "text-processing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:extractJsonObject",
+      "type": "function",
+      "name": "extractJsonObject",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        76,
+        88
+      ],
+      "summary": "从文本中提取 JSON 对象：优先匹配代码块，否则按首尾大括号截取，解析失败返回 null。",
+      "tags": [
+        "json-parsing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseGradeRecognition",
+      "type": "function",
+      "name": "parseGradeRecognition",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        91,
+        94
+      ],
+      "summary": "解析年级识别回复，经 parseRecognizedGrade 归一化后返回合法年级学期或 null。",
+      "tags": [
+        "parsing",
+        "grade-recognition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseAnswerGrading",
+      "type": "function",
+      "name": "parseAnswerGrading",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        104,
+        106
+      ],
+      "summary": "解析答案判定回复为「是否正确 + 一句话判定依据」。",
+      "tags": [
+        "parsing",
+        "grading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseMasteryEvaluation",
+      "type": "function",
+      "name": "parseMasteryEvaluation",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        111,
+        117
+      ],
+      "summary": "解析掌握概率评估回复，校验概率为 0~1 数值并返回理由。",
+      "tags": [
+        "parsing",
+        "mastery-assessment"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:normalizeSubject",
+      "type": "function",
+      "name": "normalizeSubject",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        122,
+        125
+      ],
+      "summary": "将学科名规范化为 ParsedQuestionSchema 支持的标准中文学科，不合法时返回 null。",
+      "tags": [
+        "normalization",
+        "subject"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "type": "function",
+      "name": "parseQuestionType",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        138,
+        140
+      ],
+      "summary": "将题型字符串规范化为标准题型枚举值。",
+      "tags": [
+        "normalization",
+        "question-type"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "function",
+      "name": "parseDifficultyStars",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        145,
+        160
+      ],
+      "summary": "解析难度星级：支持数字与「3星/★★★」等文本形式，钳制到 1-5 整数，无法识别时返回 null。",
+      "tags": [
+        "parsing",
+        "difficulty",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseTagSuggestion",
+      "type": "function",
+      "name": "parseTagSuggestion",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        173,
+        194
+      ],
+      "summary": "解析知识点建议回复：按候选清单把标签拆分为复用（known）与新建（created）两组并截断超量项，同时解析难度星级与题型。",
+      "tags": [
+        "parsing",
+        "tag-suggestion",
+        "knowledge-points"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/schema.ts:parseFigure",
+      "type": "function",
+      "name": "parseFigure",
+      "filePath": "src/lib/ai/schema.ts",
+      "lineRange": [
+        206,
+        209
+      ],
+      "summary": "解析图形识别结果：按 has_figure 标记决定是否保留并清洗 SVG 内容。",
+      "tags": [
+        "parsing",
+        "figure",
+        "sanitization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/tag-service.ts",
+      "type": "file",
+      "name": "tag-service.ts",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "summary": "从数据库获取 AI 分析所需的候选知识点标签：按年级（数学）或学科查询叶子知识点，按错题本学段过滤空壳年级节点，大学等无课程库学段合并该错题本已有用户标签并标记 allowCustom。",
+      "tags": [
+        "ai",
+        "tags",
+        "database",
+        "knowledge-points",
+        "service"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:getMathTagsFromDB",
+      "type": "function",
+      "name": "getMathTagsFromDB",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        19,
+        122
+      ],
+      "summary": "按年级从数据库取数学候选标签：有年级时定位年级根节点并递归收集全部后代叶子，无年级时返回顶层结构；查询失败记录错误并返回空数组。",
+      "tags": [
+        "database-query",
+        "tags",
+        "math"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:getTagsFromDB",
+      "type": "function",
+      "name": "getTagsFromDB",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        130,
+        149
+      ],
+      "summary": "按学科标签体系从数据库取全部叶子知识点名称，过滤无子节点的顶层节点。",
+      "tags": [
+        "database-query",
+        "tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:getScopeTagsFromDB",
+      "type": "function",
+      "name": "getScopeTagsFromDB",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        154,
+        187
+      ],
+      "summary": "按错题本学段取某学科的系统知识点：年级根节点按名称归入学段，跳过无子节点的空壳年级（如大学「大一~大四」）。",
+      "tags": [
+        "database-query",
+        "tags",
+        "notebook-scope"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:getUserScopeTagsFromDB",
+      "type": "function",
+      "name": "getUserScopeTagsFromDB",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        193,
+        220
+      ],
+      "summary": "取学段内用户自建标签，供无内置课程库的学段（如大学）作为 AI 优先复用清单，避免知识点发散。",
+      "tags": [
+        "database-query",
+        "tags",
+        "user-tags"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+      "type": "function",
+      "name": "getNotebookCandidateTags",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        226,
+        238
+      ],
+      "summary": "按错题本范围生成 AI 候选知识点：系统知识点为空时标记 allowCustom 并改用该错题本已有用户标签。",
+      "tags": [
+        "tags",
+        "notebook-scope",
+        "candidate-tags"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/tag-service.ts:prefetchSubjectTags",
+      "type": "function",
+      "name": "prefetchSubjectTags",
+      "filePath": "src/lib/ai/tag-service.ts",
+      "lineRange": [
+        244,
+        257
+      ],
+      "summary": "未指定错题本时预取各科候选标签：数学按学生年级，其他学科取全量；学科未知时各科都取，由 AI 判断后再按学科过滤。",
+      "tags": [
+        "tags",
+        "prefetch",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/teaching-rules/manifest.ts",
+      "type": "file",
+      "name": "manifest.ts",
+      "filePath": "src/lib/ai/teaching-rules/manifest.ts",
+      "summary": "题型讲解规则清单：以源码版本化维护，目前含数学计算题、数学解答题与英语阅读题三条规则，只描述「如何讲」，不重复全局输出协议与题目材料。",
+      "tags": [
+        "ai",
+        "teaching-rules",
+        "configuration",
+        "data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/teaching-rules/router.ts",
+      "type": "file",
+      "name": "router.ts",
+      "filePath": "src/lib/ai/teaching-rules/router.ts",
+      "summary": "讲解规则路由：按受控的学科与题型在 TEACHING_RULES 中精确匹配讲解规则，无法匹配时返回通用兜底规则，保证旧题和新题都能继续解答。",
+      "tags": [
+        "ai",
+        "teaching-rules",
+        "router",
+        "fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "type": "function",
+      "name": "resolveTeachingRule",
+      "filePath": "src/lib/ai/teaching-rules/router.ts",
+      "lineRange": [
+        9,
+        36
+      ],
+      "summary": "规范化学科与题型后查找匹配的讲解规则，返回带置信度（high/fallback）的解析结果，按语言选择中英文讲解指令。",
+      "tags": [
+        "teaching-rules",
+        "matching",
+        "router"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "file",
+      "name": "types.ts",
+      "filePath": "src/lib/ai/teaching-rules/types.ts",
+      "summary": "讲解规则的类型定义：规则匹配上下文 TeachingRuleContext、规则定义 TeachingRuleDefinition（中英双语指令）与解析结果 TeachingRuleResolution。",
+      "tags": [
+        "type-definition",
+        "ai",
+        "teaching-rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/text-fix.ts",
+      "type": "file",
+      "name": "text-fix.ts",
+      "filePath": "src/lib/ai/text-fix.ts",
+      "summary": "修正题目文字（删草稿、修 OCR 错字）的输入输出类型与回复解析，四个提供商共用；模型输出不可信：只接受输入中出现过的 id，每个 id 取第一项，文字安全校验由调用方按原文进行。",
+      "tags": [
+        "ai",
+        "text-correction",
+        "parsing",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/text-fix.ts:readJson",
+      "type": "function",
+      "name": "readJson",
+      "filePath": "src/lib/ai/text-fix.ts",
+      "lineRange": [
+        18,
+        33
+      ],
+      "summary": "剥离思考标签后从回复文本中提取并解析 JSON，支持代码块与首尾大括号定位。",
+      "tags": [
+        "json-parsing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/text-fix.ts:parseTextFix",
+      "type": "function",
+      "name": "parseTextFix",
+      "filePath": "src/lib/ai/text-fix.ts",
+      "lineRange": [
+        36,
+        53
+      ],
+      "summary": "解析文字修正回复：按输入 id 集合过滤并去重（每个 id 取第一项），uncertain 列表逐项截断到 200 字符，返回逐题修正文本。",
+      "tags": [
+        "parsing",
+        "text-correction",
+        "validation"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:validateParsedQuestion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:validateParsedQuestion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:safeParseParsedQuestion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:safeParseParsedQuestion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:extractJsonObject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:extractJsonObject",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseGradeRecognition",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseGradeRecognition",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseAnswerGrading",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseAnswerGrading",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseMasteryEvaluation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseMasteryEvaluation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:normalizeSubject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:normalizeSubject",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseTagSuggestion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseTagSuggestion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseFigure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "function:src/lib/ai/schema.ts:parseFigure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/schema.ts:parseGradeRecognition",
+      "target": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/schema.ts:parseFigure",
+      "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getMathTagsFromDB",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getMathTagsFromDB",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getTagsFromDB",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getTagsFromDB",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getScopeTagsFromDB",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getScopeTagsFromDB",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getUserScopeTagsFromDB",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getUserScopeTagsFromDB",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:prefetchSubjectTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "function:src/lib/ai/tag-service.ts:prefetchSubjectTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/tag-service.ts:getScopeTagsFromDB",
+      "target": "function:src/lib/notebook-scope.ts:isGradeInStage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "target": "function:src/lib/ai/schema.ts:normalizeSubject",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/teaching-rules/router.ts:resolveTeachingRule",
+      "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/text-fix.ts",
+      "target": "function:src/lib/ai/text-fix.ts:readJson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/text-fix.ts",
+      "target": "function:src/lib/ai/text-fix.ts:parseTextFix",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/text-fix.ts",
+      "target": "function:src/lib/ai/text-fix.ts:parseTextFix",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/text-fix.ts:readJson",
+      "target": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "file:src/lib/figure-svg.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/schema.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/tag-service.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/manifest.ts",
+      "target": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "file:src/lib/ai/teaching-rules/manifest.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/router.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/teaching-rules/types.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/text-fix.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

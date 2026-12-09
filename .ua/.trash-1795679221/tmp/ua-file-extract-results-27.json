@@ -1,0 +1,368 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 7,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 7,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/seed-additional-subjects.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "seedSubject",
+          "startLine": 16,
+          "endLine": 45,
+          "params": [
+            "subjectKey",
+            "subjectName",
+            "curriculum",
+            "gradeOrder"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 47,
+          "endLine": 56,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seedSubject",
+          "callee": "console.log",
+          "lineNumber": 22
+        },
+        {
+          "caller": "seedSubject",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "seedSubject",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 26
+        },
+        {
+          "caller": "seedSubject",
+          "callee": "Object.entries",
+          "lineNumber": 31
+        },
+        {
+          "caller": "seedSubject",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 33
+        },
+        {
+          "caller": "seedSubject",
+          "callee": "console.log",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 48
+        },
+        {
+          "caller": "main",
+          "callee": "seedSubject",
+          "lineNumber": 50
+        },
+        {
+          "caller": "main",
+          "callee": "seedSubject",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "seedSubject",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "seedSubject",
+          "lineNumber": 53
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/seed-chinese-primary.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 23,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 21,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "seedChineseTags",
+          "lineNumber": 16
+        },
+        {
+          "caller": "main",
+          "callee": "logger.info",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.$disconnect",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/chinese.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 131,
+      "nonEmptyLines": 130,
+      "exports": [
+        {
+          "name": "CHINESE_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "CHINESE_CURRICULUM",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/geography.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 20,
+      "exports": [
+        {
+          "name": "GEOGRAPHY_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "GEOGRAPHY_CURRICULUM",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/history.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 20,
+      "exports": [
+        {
+          "name": "HISTORY_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "HISTORY_CURRICULUM",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/politics.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 20,
+      "exports": [
+        {
+          "name": "POLITICS_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "POLITICS_CURRICULUM",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/seed/seed-chinese-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 51,
+      "functions": [
+        {
+          "name": "seedChineseTags",
+          "startLine": 6,
+          "endLine": 54,
+          "params": [
+            "prisma"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "seedChineseTags",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "seedChineseTags",
+          "callee": "prisma.$transaction",
+          "lineNumber": 7
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "tx.knowledgeTag.findMany",
+          "lineNumber": 8
+        },
+        {
+          "caller": "key",
+          "callee": "JSON.stringify",
+          "lineNumber": 13
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "key",
+          "lineNumber": 17
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "byPath.has",
+          "lineNumber": 18
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "byPath.set",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ensureTag",
+          "callee": "key",
+          "lineNumber": 24
+        },
+        {
+          "caller": "ensureTag",
+          "callee": "byPath.get",
+          "lineNumber": 25
+        },
+        {
+          "caller": "ensureTag",
+          "callee": "tx.knowledgeTag.update",
+          "lineNumber": 28
+        },
+        {
+          "caller": "ensureTag",
+          "callee": "tx.knowledgeTag.create",
+          "lineNumber": 34
+        },
+        {
+          "caller": "ensureTag",
+          "callee": "byPath.set",
+          "lineNumber": 38
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "Object.entries",
+          "lineNumber": 43
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "ensureTag",
+          "lineNumber": 44
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "chapters.entries",
+          "lineNumber": 45
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "ensureTag",
+          "lineNumber": 46
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "chapter.tags.entries",
+          "lineNumber": 47
+        },
+        {
+          "caller": "seedChineseTags",
+          "callee": "ensureTag",
+          "lineNumber": 48
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

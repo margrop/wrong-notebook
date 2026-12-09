@@ -1,0 +1,1151 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/question-similarity-dialog.tsx",
+      "type": "file",
+      "name": "question-similarity-dialog.tsx",
+      "filePath": "src/components/question-similarity-dialog.tsx",
+      "summary": "两题相似度对比对话框：调用判重接口展示对比结果，内嵌阈值调整并在保存后重新读取。",
+      "tags": [
+        "component",
+        "对话框",
+        "相似度",
+        "判重"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/question-similarity-dialog.tsx:QuestionSimilarityDialog",
+      "type": "function",
+      "name": "QuestionSimilarityDialog",
+      "filePath": "src/components/question-similarity-dialog.tsx",
+      "lineRange": [
+        20,
+        91
+      ],
+      "summary": "打开时调用 /api/error-items/similarity 对比两题相似度，渲染 Markdown 对比结果并支持阈值调整刷新。",
+      "tags": [
+        "component",
+        "对话框",
+        "相似度",
+        "判重"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/regenerate-answer-button.tsx",
+      "type": "file",
+      "name": "regenerate-answer-button.tsx",
+      "filePath": "src/components/regenerate-answer-button.tsx",
+      "summary": "重新生成错题 AI 解答的按钮，借助 useRunningTask 防止同一任务重复触发。",
+      "tags": [
+        "component",
+        "按钮",
+        "ai",
+        "重新生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/regenerate-answer-button.tsx:RegenerateAnswerButton",
+      "type": "function",
+      "name": "RegenerateAnswerButton",
+      "filePath": "src/components/regenerate-answer-button.tsx",
+      "lineRange": [
+        24,
+        82
+      ],
+      "summary": "触发单题解答重新生成，二次确认后调用接口并借助运行中任务状态防止重复。",
+      "tags": [
+        "component",
+        "按钮",
+        "ai",
+        "重新生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/regenerate-figure-button.tsx",
+      "type": "file",
+      "name": "regenerate-figure-button.tsx",
+      "filePath": "src/components/regenerate-figure-button.tsx",
+      "summary": "重新生成题目配图按钮：支持先框选/裁剪原图区域，再将图片提交给后台重绘任务。",
+      "tags": [
+        "component",
+        "按钮",
+        "配图",
+        "裁剪",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/regenerate-figure-button.tsx:RegenerateFigureButton",
+      "type": "function",
+      "name": "RegenerateFigureButton",
+      "filePath": "src/components/regenerate-figure-button.tsx",
+      "lineRange": [
+        35,
+        148
+      ],
+      "summary": "打开裁剪框选原图区域，经 image-pipeline 处理后提交配图重绘后台任务，完成后回读结果。",
+      "tags": [
+        "component",
+        "按钮",
+        "配图",
+        "裁剪"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/rename-notebook-dialog.tsx",
+      "type": "file",
+      "name": "rename-notebook-dialog.tsx",
+      "filePath": "src/components/rename-notebook-dialog.tsx",
+      "summary": "重命名错题本的对话框，提交后回调父组件刷新。",
+      "tags": [
+        "component",
+        "对话框",
+        "错题本",
+        "表单"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/rename-notebook-dialog.tsx:RenameNotebookDialog",
+      "type": "function",
+      "name": "RenameNotebookDialog",
+      "filePath": "src/components/rename-notebook-dialog.tsx",
+      "lineRange": [
+        26,
+        84
+      ],
+      "summary": "受控重命名对话框：校验非空后提交新名称并回调 onRename。",
+      "tags": [
+        "component",
+        "对话框",
+        "错题本",
+        "表单"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/replace-question-image-button.tsx",
+      "type": "file",
+      "name": "replace-question-image-button.tsx",
+      "filePath": "src/components/replace-question-image-button.tsx",
+      "summary": "替换题目原图的按钮：经图片处理管线裁剪后上传新图。",
+      "tags": [
+        "component",
+        "按钮",
+        "图片替换",
+        "裁剪"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/replace-question-image-button.tsx:ReplaceQuestionImageButton",
+      "type": "function",
+      "name": "ReplaceQuestionImageButton",
+      "filePath": "src/components/replace-question-image-button.tsx",
+      "lineRange": [
+        25,
+        99
+      ],
+      "summary": "选择并裁剪新图片替换题目原图，上传成功后触发 onDone。",
+      "tags": [
+        "component",
+        "按钮",
+        "图片替换",
+        "裁剪"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/retag-item-button.tsx",
+      "type": "file",
+      "name": "retag-item-button.tsx",
+      "filePath": "src/components/retag-item-button.tsx",
+      "summary": "对单道错题重新进行 AI 知识点标注的按钮，完成后回调建议结果。",
+      "tags": [
+        "component",
+        "按钮",
+        "标签",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/retag-item-button.tsx:RetagItemButton",
+      "type": "function",
+      "name": "RetagItemButton",
+      "filePath": "src/components/retag-item-button.tsx",
+      "lineRange": [
+        24,
+        86
+      ],
+      "summary": "对单题重新打知识点标签，运行中任务状态防止重复提交。",
+      "tags": [
+        "component",
+        "按钮",
+        "标签",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/retag-notebook-button.tsx",
+      "type": "file",
+      "name": "retag-notebook-button.tsx",
+      "filePath": "src/components/retag-notebook-button.tsx",
+      "summary": "对整个错题本批量重新打知识点标签的按钮，以防重复后台任务方式执行。",
+      "tags": [
+        "component",
+        "按钮",
+        "标签",
+        "后台任务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/retag-notebook-button.tsx:RetagNotebookButton",
+      "type": "function",
+      "name": "RetagNotebookButton",
+      "filePath": "src/components/retag-notebook-button.tsx",
+      "lineRange": [
+        28,
+        109
+      ],
+      "summary": "确认后对整个错题本发起批量重打标签后台任务，完成后回调刷新。",
+      "tags": [
+        "component",
+        "按钮",
+        "标签",
+        "后台任务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/service-worker-register.tsx",
+      "type": "file",
+      "name": "service-worker-register.tsx",
+      "filePath": "src/components/service-worker-register.tsx",
+      "summary": "客户端注册 PWA service worker 的无渲染组件，供根布局挂载。",
+      "tags": [
+        "component",
+        "service-worker",
+        "pwa",
+        "离线"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/service-worker-register.tsx:ServiceWorkerRegister",
+      "type": "function",
+      "name": "ServiceWorkerRegister",
+      "filePath": "src/components/service-worker-register.tsx",
+      "lineRange": [
+        10,
+        19
+      ],
+      "summary": "挂载时注册 /sw.js service worker，失败仅记录日志。",
+      "tags": [
+        "component",
+        "service-worker",
+        "pwa"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/settings-dialog.tsx",
+      "type": "file",
+      "name": "settings-dialog.tsx",
+      "filePath": "src/components/settings-dialog.tsx",
+      "summary": "设置大对话框：以 tabs 组织常规、AI 配置、提示词、语音、数据备份、调试日志、危险操作、管理等各设置分区。",
+      "tags": [
+        "component",
+        "对话框",
+        "设置",
+        "tabs"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "type": "function",
+      "name": "SettingsDialog",
+      "filePath": "src/components/settings-dialog.tsx",
+      "lineRange": [
+        61,
+        229
+      ],
+      "summary": "设置对话框主体：按 tabs 编排各设置分区组件，处理打开关闭与管理员可见性。",
+      "tags": [
+        "component",
+        "对话框",
+        "设置",
+        "tabs"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/settings/about-settings.tsx",
+      "type": "file",
+      "name": "about-settings.tsx",
+      "filePath": "src/components/settings/about-settings.tsx",
+      "summary": "关于分区：展示项目 GitHub 仓库链接与安卓 App 连接状态入口。",
+      "tags": [
+        "component",
+        "设置",
+        "关于",
+        "外部链接"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/about-settings.tsx:AboutSettings",
+      "type": "function",
+      "name": "AboutSettings",
+      "filePath": "src/components/settings/about-settings.tsx",
+      "lineRange": [
+        12,
+        62
+      ],
+      "summary": "关于分区组件：项目仓库链接与安卓 App 设置入口。",
+      "tags": [
+        "component",
+        "设置",
+        "关于"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/components/settings/duplicate-threshold-setting.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "function:src/components/question-similarity-dialog.tsx:QuestionSimilarityDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/question-similarity-dialog.tsx",
+      "target": "function:src/components/question-similarity-dialog.tsx:QuestionSimilarityDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "function:src/components/regenerate-answer-button.tsx:RegenerateAnswerButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/regenerate-answer-button.tsx",
+      "target": "function:src/components/regenerate-answer-button.tsx:RegenerateAnswerButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/components/image-cropper.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/image-crop.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "file:src/lib/image-pipeline.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "function:src/components/regenerate-figure-button.tsx:RegenerateFigureButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/regenerate-figure-button.tsx",
+      "target": "function:src/components/regenerate-figure-button.tsx:RegenerateFigureButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "function:src/components/rename-notebook-dialog.tsx:RenameNotebookDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/rename-notebook-dialog.tsx",
+      "target": "function:src/components/rename-notebook-dialog.tsx:RenameNotebookDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/components/image-cropper.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/lib/image-crop.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "file:src/lib/image-pipeline.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "function:src/components/replace-question-image-button.tsx:ReplaceQuestionImageButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/replace-question-image-button.tsx",
+      "target": "function:src/components/replace-question-image-button.tsx:ReplaceQuestionImageButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "function:src/components/retag-item-button.tsx:RetagItemButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/retag-item-button.tsx",
+      "target": "function:src/components/retag-item-button.tsx:RetagItemButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "function:src/components/retag-notebook-button.tsx:RetagNotebookButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/retag-notebook-button.tsx",
+      "target": "function:src/components/retag-notebook-button.tsx:RetagNotebookButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/service-worker-register.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/service-worker-register.tsx",
+      "target": "function:src/components/service-worker-register.tsx:ServiceWorkerRegister",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/service-worker-register.tsx",
+      "target": "function:src/components/service-worker-register.tsx:ServiceWorkerRegister",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/admin/user-management.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/about-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/account-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/ai-consent-setting.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/ai-provider-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/danger-zone-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/data-backup-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/debug-log-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/delete-account-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/general-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/paper-group-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/prompt-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/telemetry/telemetry-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/settings/tts-settings.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/components/ui/tabs.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/ai-config-validation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/seq-no/seq-no-format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/telemetry/client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/lib/telemetry/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings-dialog.tsx",
+      "target": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "file:src/components/icons/github-icon.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "file:src/components/settings/android-app-setting.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "file:src/lib/constants/project.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "function:src/components/settings/about-settings.tsx:AboutSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/about-settings.tsx",
+      "target": "function:src/components/settings/about-settings.tsx:AboutSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/regenerate-answer-button.tsx:RegenerateAnswerButton",
+      "target": "function:src/lib/hooks/use-running-task.ts:useRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/regenerate-figure-button.tsx:RegenerateFigureButton",
+      "target": "function:src/lib/hooks/use-running-task.ts:useRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/retag-item-button.tsx:RetagItemButton",
+      "target": "function:src/lib/hooks/use-running-task.ts:useRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/retag-notebook-button.tsx:RetagNotebookButton",
+      "target": "function:src/lib/hooks/use-running-task.ts:useRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/about-settings.tsx:AboutSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/ai-consent-setting.tsx:AiConsentSetting",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/cnm-tag-import-settings.tsx:CnmTagImportSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/danger-zone-settings.tsx:DangerZoneSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/data-backup-settings.tsx:DataBackupSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/delete-account-settings.tsx:DeleteAccountSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/paper-group-settings.tsx:PaperGroupSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings-dialog.tsx:SettingsDialog",
+      "target": "function:src/components/settings/question-grade-setting.tsx:QuestionGradeSetting",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

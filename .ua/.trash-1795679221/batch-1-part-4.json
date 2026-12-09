@@ -1,0 +1,795 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/generated-question.ts",
+      "type": "file",
+      "name": "generated-question.ts",
+      "filePath": "src/lib/ai/generated-question.ts",
+      "summary": "AI 生成题目规范化：去除分值标注与题号前缀，识别字母或圈码选项格式并统一规整，推断是否为选择题。",
+      "tags": [
+        "utility",
+        "ai",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/generated-question.ts:normalizeGeneratedQuestion",
+      "type": "function",
+      "name": "normalizeGeneratedQuestion",
+      "filePath": "src/lib/ai/generated-question.ts",
+      "lineRange": [
+        4,
+        33
+      ],
+      "summary": "清洗 AI 生成的题目：去除分值标注与题号前缀，识别字母选项或圈码选项格式并统一规范，推断选择题类型。",
+      "tags": [
+        "utility",
+        "ai",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/ai/index.ts",
+      "summary": "AI 服务入口（server-only）：getAIService 按用户级配置覆盖或角色路由获取提供商实例，统一叠加用量观测、模型并发限制与主备通道回退。",
+      "tags": [
+        "entry-point",
+        "ai",
+        "service-factory",
+        "routing"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "createRoutedService 用 Proxy 按方法角色动态分发到对应提供商通道，失败时回退默认通道。"
+    },
+    {
+      "id": "function:src/lib/ai/index.ts:getAIService",
+      "type": "function",
+      "name": "getAIService",
+      "filePath": "src/lib/ai/index.ts",
+      "lineRange": [
+        52,
+        70
+      ],
+      "summary": "获取 AI 服务实例：优先使用用户级配置覆盖，否则按调用角色路由或退回单一提供商，统一叠加用量观测与模型并发限制。",
+      "tags": [
+        "factory",
+        "ai",
+        "routing",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/index.ts:createRoutedService",
+      "type": "function",
+      "name": "createRoutedService",
+      "filePath": "src/lib/ai/index.ts",
+      "lineRange": [
+        77,
+        111
+      ],
+      "summary": "创建按角色路由的 AI 服务 Proxy：每个方法调用解析目标提供商并复用通道缓存，主通道出现可回退错误时自动切换默认通道。",
+      "tags": [
+        "factory",
+        "ai",
+        "routing",
+        "proxy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/index.ts:methodRole",
+      "type": "function",
+      "name": "methodRole",
+      "filePath": "src/lib/ai/index.ts",
+      "lineRange": [
+        127,
+        136
+      ],
+      "summary": "把 AI 业务方法名（结合个别参数）映射为路由角色名，用于按任务分配提供商。",
+      "tags": [
+        "utility",
+        "ai",
+        "routing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/index.ts:createProviderService",
+      "type": "function",
+      "name": "createProviderService",
+      "filePath": "src/lib/ai/index.ts",
+      "lineRange": [
+        153,
+        183
+      ],
+      "summary": "按提供商 ID 实例化对应提供商类（openai/azure/gemini/anthropic/openai-responses/minimax-code/国产厂商预设），并生成并发限制键。",
+      "tags": [
+        "factory",
+        "ai-provider",
+        "instantiation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/knowledge-points.ts",
+      "type": "file",
+      "name": "knowledge-points.ts",
+      "filePath": "src/lib/ai/knowledge-points.ts",
+      "summary": "AI 输出知识点标签规范化：对标签去重、去空白，按允许的候选池过滤并截断到数量上限。",
+      "tags": [
+        "utility",
+        "ai",
+        "tags",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/knowledge-points.ts:normalizeAiQuestionTags",
+      "type": "function",
+      "name": "normalizeAiQuestionTags",
+      "filePath": "src/lib/ai/knowledge-points.ts",
+      "lineRange": [
+        15,
+        36
+      ],
+      "summary": "对 AI 输出的知识点标签做去空白、去重，按学科允许的候选标签池过滤并截断到数量上限。",
+      "tags": [
+        "utility",
+        "tags",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/latex-fix.ts",
+      "type": "file",
+      "name": "latex-fix.ts",
+      "filePath": "src/lib/ai/latex-fix.ts",
+      "summary": "解析 LaTeX 修复提示词的响应：按字段起止标记从回复文本中提取各字段的修复结果。",
+      "tags": [
+        "utility",
+        "ai",
+        "latex",
+        "parsing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/latex-fix.ts:parseLatexFix",
+      "type": "function",
+      "name": "parseLatexFix",
+      "filePath": "src/lib/ai/latex-fix.ts",
+      "lineRange": [
+        11,
+        24
+      ],
+      "summary": "按字段起止标记从 LaTeX 修复响应文本中提取每个待修复字段的修复结果。",
+      "tags": [
+        "utility",
+        "latex",
+        "parsing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/minimax-code-provider.ts",
+      "type": "file",
+      "name": "minimax-code-provider.ts",
+      "filePath": "src/lib/ai/minimax-code-provider.ts",
+      "summary": "MiniMax Coding 提供商：以 OAuth 访问令牌包装请求，把全部 AI 业务方法委托给内部按站点动态创建的 Anthropic 兼容提供商。",
+      "tags": [
+        "ai-provider",
+        "minimax",
+        "adapter",
+        "delegation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "type": "class",
+      "name": "MiniMaxCodeProvider",
+      "filePath": "src/lib/ai/minimax-code-provider.ts",
+      "lineRange": [
+        12,
+        95
+      ],
+      "summary": "MiniMax Coding 提供商类：实现 AIService 接口，每次调用经 withAccessToken 获取 OAuth 令牌后委托给按站点创建的 Anthropic 兼容提供商执行业务方法。",
+      "tags": [
+        "ai-provider",
+        "minimax",
+        "adapter",
+        "delegation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/model-output-limits.ts",
+      "type": "file",
+      "name": "model-output-limits.ts",
+      "filePath": "src/lib/ai/model-output-limits.ts",
+      "summary": "模型输出上限注册表：按模型名正则匹配已知模型的最大输出 token 数，并支持从错误消息解析服务商实际允许的上限。",
+      "tags": [
+        "utility",
+        "ai",
+        "model-limits",
+        "configuration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/model-output-limits.ts:getKnownModelMaxOutputTokens",
+      "type": "function",
+      "name": "getKnownModelMaxOutputTokens",
+      "filePath": "src/lib/ai/model-output-limits.ts",
+      "lineRange": [
+        62,
+        66
+      ],
+      "summary": "按模型名正则匹配注册表，返回已知模型的最大输出 token 数。",
+      "tags": [
+        "utility",
+        "model-limits",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/model-output-limits.ts:parseMaxOutputTokensFromError",
+      "type": "function",
+      "name": "parseMaxOutputTokensFromError",
+      "filePath": "src/lib/ai/model-output-limits.ts",
+      "lineRange": [
+        79,
+        87
+      ],
+      "summary": "从 max_tokens 类错误消息中解析服务商实际允许的输出上限数值。",
+      "tags": [
+        "utility",
+        "error-parsing",
+        "model-limits"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/model-output-limits.ts:isMaxTokensError",
+      "type": "function",
+      "name": "isMaxTokensError",
+      "filePath": "src/lib/ai/model-output-limits.ts",
+      "lineRange": [
+        90,
+        92
+      ],
+      "summary": "判断错误消息是否为 max_tokens/output tokens 相关的上限错误。",
+      "tags": [
+        "utility",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/openai-provider.ts",
+      "type": "file",
+      "name": "openai-provider.ts",
+      "filePath": "src/lib/ai/openai-provider.ts",
+      "summary": "OpenAI 兼容提供商：SDK 与原生 fetch 双通道对接 OpenAI 及国产兼容端点，适配 LongCat 多模态消息格式，经 withModelOutputLimit 请求模型最大输出并做错误归类。",
+      "tags": [
+        "ai-provider",
+        "openai",
+        "service",
+        "compatibility"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "国产大模型官方渠道（MiniMax、GLM、DeepSeek、Kimi 等）复用此类，仅配置不同。"
+    },
+    {
+      "id": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "type": "class",
+      "name": "OpenAIProvider",
+      "filePath": "src/lib/ai/openai-provider.ts",
+      "lineRange": [
+        32,
+        218
+      ],
+      "summary": "OpenAI 兼容提供商类：SDK chat.completions 与原生 fetch 双通道，适配 LongCat 多模态消息格式，经 withModelOutputLimit 请求模型最大输出并在超限时降级，统计用量并归类错误。",
+      "tags": [
+        "ai-provider",
+        "openai",
+        "service",
+        "compatibility"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/generated-question.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/account-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/account.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/anthropic-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/azure-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/concurrency.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/gemini-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/minimax-code-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/openai-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/routing.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/usage.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/vendor-presets.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/ai/vendor-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/config/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/knowledge-points.ts",
+      "target": "file:src/lib/ai/prompts/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/knowledge-points.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/latex-fix.ts",
+      "target": "file:src/lib/ai/prompts/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "file:src/lib/ai/anthropic-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "file:src/lib/minimax-code/auth.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "file:src/lib/minimax-code/constants.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/ai/base-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/ai/truncation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/generated-question.ts",
+      "target": "function:src/lib/ai/generated-question.ts:normalizeGeneratedQuestion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/generated-question.ts",
+      "target": "function:src/lib/ai/generated-question.ts:normalizeGeneratedQuestion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "function:src/lib/ai/index.ts:getAIService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "function:src/lib/ai/index.ts:getAIService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "function:src/lib/ai/index.ts:createRoutedService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "function:src/lib/ai/index.ts:methodRole",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/index.ts",
+      "target": "function:src/lib/ai/index.ts:createProviderService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/knowledge-points.ts",
+      "target": "function:src/lib/ai/knowledge-points.ts:normalizeAiQuestionTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/knowledge-points.ts",
+      "target": "function:src/lib/ai/knowledge-points.ts:normalizeAiQuestionTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/latex-fix.ts",
+      "target": "function:src/lib/ai/latex-fix.ts:parseLatexFix",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/latex-fix.ts",
+      "target": "function:src/lib/ai/latex-fix.ts:parseLatexFix",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/minimax-code-provider.ts",
+      "target": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:getKnownModelMaxOutputTokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:getKnownModelMaxOutputTokens",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:parseMaxOutputTokensFromError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:parseMaxOutputTokensFromError",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:isMaxTokensError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/model-output-limits.ts",
+      "target": "function:src/lib/ai/model-output-limits.ts:isMaxTokensError",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/openai-provider.ts",
+      "target": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:getAIService",
+      "target": "function:src/lib/ai/account-provider.ts:getAiAccountProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:getAIService",
+      "target": "function:src/lib/ai/concurrency.ts:limitModelConcurrency",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:getAIService",
+      "target": "function:src/lib/ai/routing.ts:resolveProviderAssignment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:getAIService",
+      "target": "function:src/lib/config/index.ts:getAppConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:createRoutedService",
+      "target": "function:src/lib/ai/routing.ts:resolveProviderAssignment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:createProviderService",
+      "target": "function:src/lib/ai/vendor-provider.ts:createVendorProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:createProviderService",
+      "target": "function:src/lib/ai/vendor-presets.ts:isVendorProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/index.ts:createProviderService",
+      "target": "function:src/lib/config/index.ts:getActiveOpenAIConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "target": "function:src/lib/minimax-code/auth.ts:withAccessToken",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/minimax-code-provider.ts:MiniMaxCodeProvider",
+      "target": "class:src/lib/ai/anthropic-provider.ts:AnthropicProvider",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "function:src/lib/ai/truncation.ts:withModelOutputLimit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "function:src/lib/ai/error-classification.ts:isAIErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-provider.ts:OpenAIProvider",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,993 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/seq-no/seq-no.ts",
+   "type": "file",
+   "name": "seq-no.ts",
+   "filePath": "src/lib/seq-no/seq-no.ts",
+   "summary": "错题流水号分配（服务端）：在创建错题的同一事务内原子自增用户计数器分配流水号；导入备份时旧编号空闲则保留并推进计数器；同时转出 seq-no-format 的格式化工具。",
+   "tags": [
+    "sequence-number",
+    "database",
+    "transaction",
+    "utility"
+   ],
+   "complexity": "simple",
+   "languageNotes": "barrel：formatSeqNo/parseSeqNoQuery/questionNoLabel 为对 seq-no-format 的 re-export。"
+  },
+  {
+   "id": "function:src/lib/seq-no/seq-no.ts:allocateSeqNo",
+   "type": "function",
+   "name": "allocateSeqNo",
+   "filePath": "src/lib/seq-no/seq-no.ts",
+   "lineRange": [
+    8,
+    15
+   ],
+   "summary": "为用户分配下一个错题流水号：在创建错题的同一事务内原子自增用户计数器，并发保存不会重号。",
+   "tags": [
+    "sequence-number",
+    "transaction",
+    "database"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/seq-no/seq-no.ts:resolveImportedSeqNo",
+   "type": "function",
+   "name": "resolveImportedSeqNo",
+   "filePath": "src/lib/seq-no/seq-no.ts",
+   "lineRange": [
+    21,
+    30
+   ],
+   "summary": "导入备份时确定错题流水号：备份编号仍空闲则保留并把用户计数器推进到不小于该编号，否则分配新编号。",
+   "tags": [
+    "sequence-number",
+    "import",
+    "transaction"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/svg-animation.ts",
+   "type": "file",
+   "name": "svg-animation.ts",
+   "filePath": "src/lib/svg-animation.ts",
+   "summary": "AI 生成的题目 SVG 动画讲解工具：净化（保留 SMIL/CSS 动画）、metadata 讲解稿的读写与校验、动画总时长解析、旧动画字幕提取讲解稿、宽高比与 sandbox iframe 文档构建；前后端共用。",
+   "tags": [
+    "svg",
+    "animation",
+    "sanitization",
+    "narration"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "讲解稿以 JSON 保存在 SVG 的 <metadata id=\"narration\"> 内，随动画导入导出，不占数据库字段。"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:sanitizeSvgAnimation",
+   "type": "function",
+   "name": "sanitizeSvgAnimation",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    19,
+    24
+   ],
+   "summary": "从 AI 回复中取出动画 SVG 并净化（复用配图净化规则、保留 SMIL/CSS 动画）：删除改写链接属性的动画，内嵌讲解稿重新规范化，无效或超长返回 null。",
+   "tags": [
+    "svg",
+    "sanitization",
+    "security"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:decodeXmlText",
+   "type": "function",
+   "name": "decodeXmlText",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    43,
+    49
+   ],
+   "summary": "解码 XML 文本内容，还原常见转义实体。",
+   "tags": [
+    "utility",
+    "parsing",
+    "xml"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:parseNarration",
+   "type": "function",
+   "name": "parseNarration",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    55,
+    89
+   ],
+   "summary": "校验并规范化讲解稿（JSON 字符串或数组）：每段需有非负 begin（秒）与非空 text，按 begin 排序、同一时间的多段合并、过长文字截断；无有效段落返回 null。",
+   "tags": [
+    "narration",
+    "validation",
+    "parsing"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:getEmbeddedNarration",
+   "type": "function",
+   "name": "getEmbeddedNarration",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    92,
+    98
+   ],
+   "summary": "读取 SVG 内 <metadata id=\"narration\"> 中保存的讲解稿；没有或无效时返回 null。",
+   "tags": [
+    "narration",
+    "svg",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:embedNarration",
+   "type": "function",
+   "name": "embedNarration",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    103,
+    109
+   ],
+   "summary": "把讲解稿写入 SVG（替换已有讲解稿并放在根元素开头）；narration 为 null 时只删除已有讲解稿。",
+   "tags": [
+    "narration",
+    "svg",
+    "serialization"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:parseClockValue",
+   "type": "function",
+   "name": "parseClockValue",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    119,
+    128
+   ],
+   "summary": "解析 SMIL 时钟值（如 2s、500ms、1.5、0:05、1min）为秒数，无法解析时返回 null。",
+   "tags": [
+    "svg",
+    "parsing",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:getSvgAnimationDuration",
+   "type": "function",
+   "name": "getSvgAnimationDuration",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    134,
+    147
+   ],
+   "summary": "计算动画总时长（秒）：取各 SMIL 动画元素 begin + dur × repeatCount 的最大值；begin 引用其他元素（如 a.end）或无限循环的动画不计入。",
+   "tags": [
+    "svg",
+    "animation",
+    "time-calculation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:getAppearTime",
+   "type": "function",
+   "name": "getAppearTime",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    166,
+    179
+   ],
+   "summary": "求元素开始显示的时间：从自身向上查找控制可见性的 <set>/<animate> 并取显示动画的 begin；一直可见时为 0，无法确定时返回 null。",
+   "tags": [
+    "svg",
+    "animation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:extractSubtitleNarration",
+   "type": "function",
+   "name": "extractSubtitleNarration",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    185,
+    204
+   ],
+   "summary": "为没有讲解稿的旧动画从画面底部字幕区的 <text> 提取朗读内容，按元素出现时间分段；参数为已渲染的 SVG 根元素，仅在浏览器中调用。",
+   "tags": [
+    "svg",
+    "narration",
+    "browser-api"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:getSvgAspectRatio",
+   "type": "function",
+   "name": "getSvgAspectRatio",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    207,
+    214
+   ],
+   "summary": "由 viewBox（或 width/height）得出动画宽高比，缺省为 8:5。",
+   "tags": [
+    "svg",
+    "utility",
+    "layout"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-animation.ts:buildSvgAnimationDocument",
+   "type": "function",
+   "name": "buildSvgAnimationDocument",
+   "filePath": "src/lib/svg-animation.ts",
+   "lineRange": [
+    219,
+    224
+   ],
+   "summary": "构建放进 sandbox iframe 的 HTML 文档：CSP 禁止加载任何外部资源，SVG 铺满画面。",
+   "tags": [
+    "svg",
+    "security",
+    "browser-api"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/svg-narration/browser-speech.ts",
+   "type": "file",
+   "name": "browser-speech.ts",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "summary": "浏览器语音合成（Web Speech API）封装：按语言前缀选择语音（zh/cmn、en），iOS 需在用户点击中先朗读无声内容解锁，之后定时触发的朗读才会出声。",
+   "tags": [
+    "text-to-speech",
+    "browser-api",
+    "utility",
+    "ios-compatibility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "function",
+   "name": "getSynth",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "lineRange": [
+    10,
+    14
+   ],
+   "summary": "获取浏览器 speechSynthesis 对象；不支持的环境（含 SSR）返回 null。",
+   "tags": [
+    "browser-api",
+    "text-to-speech",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/browser-speech.ts:findVoice",
+   "type": "function",
+   "name": "findVoice",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "lineRange": [
+    16,
+    23
+   ],
+   "summary": "按语言前缀（zh/cmn、en）筛选系统语音，优先匹配地区偏好（zh-CN/en-US）的本地语音。",
+   "tags": [
+    "text-to-speech",
+    "browser-api",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/browser-speech.ts:unlockSpeech",
+   "type": "function",
+   "name": "unlockSpeech",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "lineRange": [
+    29,
+    36
+   ],
+   "summary": "iOS 语音解锁：在用户点击处理中朗读一段无声内容，此后定时触发的朗读才会出声；整个页面只需解锁一次。",
+   "tags": [
+    "text-to-speech",
+    "browser-api",
+    "ios-compatibility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/browser-speech.ts:resetSpeechUnlockForTest",
+   "type": "function",
+   "name": "resetSpeechUnlockForTest",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "lineRange": [
+    39,
+    41
+   ],
+   "summary": "仅供测试：重置浏览器语音的解锁状态。",
+   "tags": [
+    "test-utility",
+    "text-to-speech"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/browser-speech.ts:isSpeechUnlocked",
+   "type": "function",
+   "name": "isSpeechUnlocked",
+   "filePath": "src/lib/svg-narration/browser-speech.ts",
+   "lineRange": [
+    44,
+    46
+   ],
+   "summary": "查询浏览器语音是否已解锁。",
+   "tags": [
+    "text-to-speech",
+    "utility",
+    "state-query"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/svg-narration/playback.ts",
+   "type": "file",
+   "name": "playback.ts",
+   "filePath": "src/lib/svg-narration/playback.ts",
+   "summary": "SVG 动画语音讲解的播放控制：分段朗读队列、云端 TTS 优先并回退浏览器语音、上一段未读完时暂停画面等待；不依赖 React，通过可变 deps 对象注入状态，供 useSvgNarration 使用。",
+   "tags": [
+    "text-to-speech",
+    "playback-control",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "type": "function",
+   "name": "createSvgNarrationPlayback",
+   "filePath": "src/lib/svg-narration/playback.ts",
+   "lineRange": [
+    37,
+    213
+   ],
+   "summary": "创建讲解播放控制器：时间轴进入某段 begin 时朗读该段，上一段未读完且画面快到下一段时暂停等待；云端 TTS 优先、失败回退浏览器语音（每段只回退一次），提供 update/stop/dispose 接口，用 generation 标记忽略已取消的回调。",
+   "tags": [
+    "text-to-speech",
+    "playback-control",
+    "factory"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/lib/svg-narration/timing.ts",
+   "type": "file",
+   "name": "timing.ts",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "summary": "SVG 动画语音讲解的纯工具函数：localStorage 安全读写、按文字长度估计最长朗读时长、时间段定位、语速循环切换与各类超时/等待常量；不依赖 React，可单独测试。",
+   "tags": [
+    "utility",
+    "text-to-speech",
+    "time-calculation",
+    "constants"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/timing.ts:readStorage",
+   "type": "function",
+   "name": "readStorage",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "lineRange": [
+    12,
+    18
+   ],
+   "summary": "安全读取 localStorage（异常时返回 null，兼容 SSR 与隐私模式）。",
+   "tags": [
+    "utility",
+    "storage",
+    "browser-api"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/timing.ts:writeStorage",
+   "type": "function",
+   "name": "writeStorage",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "lineRange": [
+    20,
+    26
+   ],
+   "summary": "安全写入 localStorage；无痕模式等无法写入时静默失败，只在本次会话生效。",
+   "tags": [
+    "utility",
+    "storage",
+    "browser-api"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/timing.ts:maxSpeakingMs",
+   "type": "function",
+   "name": "maxSpeakingMs",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "lineRange": [
+    31,
+    33
+   ],
+   "summary": "按文字长度与语速估计最长朗读时长（毫秒）：超过后视为读完，防止浏览器不触发 onend 时画面一直等待。",
+   "tags": [
+    "time-calculation",
+    "text-to-speech",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/timing.ts:segmentIndexAt",
+   "type": "function",
+   "name": "segmentIndexAt",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "lineRange": [
+    36,
+    40
+   ],
+   "summary": "返回时间点所在的讲解段索引（最后一个 begin ≤ time 的段），在第一段之前为 -1。",
+   "tags": [
+    "time-calculation",
+    "narration",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/svg-narration/timing.ts:nextRate",
+   "type": "function",
+   "name": "nextRate",
+   "filePath": "src/lib/svg-narration/timing.ts",
+   "lineRange": [
+    56,
+    59
+   ],
+   "summary": "语速循环切换：返回 NARRATION_RATES 中当前值的下一个（到末尾回到开头）。",
+   "tags": [
+    "utility",
+    "text-to-speech",
+    "rate-control"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/tags/knowledge-tags.ts",
+   "type": "file",
+   "name": "knowledge-tags.ts",
+   "filePath": "src/lib/tags/knowledge-tags.ts",
+   "summary": "知识点标签通用工具：按教育阶段与入学年份计算当前年级数字（1-12，9 月开学为界），并从错题本名称的中英文关键词推断学科标识；课程数据本身已迁移到数据库。",
+   "tags": [
+    "tag-system",
+    "utility",
+    "grade-calculation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/knowledge-tags.ts:calculateGradeNumber",
+   "type": "function",
+   "name": "calculateGradeNumber",
+   "filePath": "src/lib/tags/knowledge-tags.ts",
+   "lineRange": [
+    17,
+    64
+   ],
+   "summary": "根据教育阶段（小学/初中/高中）与入学年份计算当前年级数字（1-12）：当前月份在 9 月前视为未开学减 1，超出学段范围返回 null。",
+   "tags": [
+    "grade-calculation",
+    "utility",
+    "tag-system"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+   "type": "function",
+   "name": "inferSubjectFromName",
+   "filePath": "src/lib/tags/knowledge-tags.ts",
+   "lineRange": [
+    71,
+    88
+   ],
+   "summary": "从错题本名称按中英文关键词推断学科标识（数学/物理/化学/英语等 10 科），推断不出返回 null。",
+   "tags": [
+    "utility",
+    "inference",
+    "tag-system"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/seq-no/seq-no.ts",
+   "target": "function:src/lib/seq-no/seq-no.ts:allocateSeqNo",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/seq-no/seq-no.ts",
+   "target": "function:src/lib/seq-no/seq-no.ts:allocateSeqNo",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/seq-no/seq-no.ts",
+   "target": "function:src/lib/seq-no/seq-no.ts:resolveImportedSeqNo",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/seq-no/seq-no.ts",
+   "target": "function:src/lib/seq-no/seq-no.ts:resolveImportedSeqNo",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:sanitizeSvgAnimation",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:sanitizeSvgAnimation",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:decodeXmlText",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:decodeXmlText",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:parseNarration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:parseNarration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getEmbeddedNarration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getEmbeddedNarration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:embedNarration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:embedNarration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:parseClockValue",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:parseClockValue",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getSvgAnimationDuration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getSvgAnimationDuration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getAppearTime",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:extractSubtitleNarration",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:extractSubtitleNarration",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getSvgAspectRatio",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:getSvgAspectRatio",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:buildSvgAnimationDocument",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "function:src/lib/svg-animation.ts:buildSvgAnimationDocument",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:findVoice",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:findVoice",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:unlockSpeech",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:unlockSpeech",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:resetSpeechUnlockForTest",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:resetSpeechUnlockForTest",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:isSpeechUnlocked",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/browser-speech.ts",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:isSpeechUnlocked",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:readStorage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:readStorage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:writeStorage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:writeStorage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:maxSpeakingMs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:maxSpeakingMs",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:segmentIndexAt",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:segmentIndexAt",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:nextRate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "function:src/lib/svg-narration/timing.ts:nextRate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "function:src/lib/tags/knowledge-tags.ts:calculateGradeNumber",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "function:src/lib/tags/knowledge-tags.ts:calculateGradeNumber",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/svg-animation.ts",
+   "target": "file:src/lib/figure-svg.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "file:src/lib/cloud-speech.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "file:src/lib/svg-animation.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "file:src/lib/svg-narration/browser-speech.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/svg-narration/playback.ts",
+   "target": "file:src/lib/svg-narration/timing.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/svg-narration/timing.ts",
+   "target": "file:src/lib/svg-animation.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "file:src/lib/ai/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/tags/knowledge-tags.ts",
+   "target": "file:src/lib/date-time.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/svg-animation.ts:sanitizeSvgAnimation",
+   "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "target": "function:src/lib/svg-narration/browser-speech.ts:getSynth",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "target": "function:src/lib/svg-narration/timing.ts:maxSpeakingMs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "target": "function:src/lib/cloud-speech.ts:requestSpeech",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "target": "function:src/lib/cloud-speech.ts:getSpeechAudio",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/svg-narration/playback.ts:createSvgNarrationPlayback",
+   "target": "function:src/lib/svg-narration/timing.ts:segmentIndexAt",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/tags/knowledge-tags.ts:calculateGradeNumber",
+   "target": "function:src/lib/date-time.ts:getCalendarDate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

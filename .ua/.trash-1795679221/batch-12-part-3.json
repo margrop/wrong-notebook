@@ -1,0 +1,857 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/stats/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/stats/page.tsx",
+      "summary": "统计页：以 Tabs 组织练习统计、错答统计、活动热力图、重复错题与标签管理五个视图，活动标签与筛选范围通过 URL 搜索参数持久化。",
+      "tags": [
+        "页面路由",
+        "统计",
+        "标签页",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/stats/page.tsx:StatsTabs",
+      "type": "function",
+      "name": "StatsTabs",
+      "filePath": "src/app/stats/page.tsx",
+      "lineRange": [
+        26,
+        93
+      ],
+      "summary": "标签容器：从 ?tab= 读取活动标签，handleTabChange 与 buildUrl 同步标签及时间范围参数，渲染对应统计组件。",
+      "tags": [
+        "子组件",
+        "url-状态同步"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/stats/page.tsx:StatsPage",
+      "type": "function",
+      "name": "StatsPage",
+      "filePath": "src/app/stats/page.tsx",
+      "lineRange": [
+        95,
+        110
+      ],
+      "summary": "默认导出页面：PageHeader 加 Suspense 包裹的 StatsTabs。",
+      "tags": [
+        "页面组件",
+        "suspense"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/admin/admin-user-table.tsx",
+      "type": "file",
+      "name": "admin-user-table.tsx",
+      "filePath": "src/components/admin/admin-user-table.tsx",
+      "summary": "管理后台用户表格组件：按注册时间排序展示用户行（角色、错题数、AI 用量等），支持展开查看用量明细并跳转用户详情。",
+      "tags": [
+        "组件",
+        "管理后台",
+        "数据表格",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/admin/admin-user-table.tsx:UserTable",
+      "type": "function",
+      "name": "UserTable",
+      "filePath": "src/components/admin/admin-user-table.tsx",
+      "lineRange": [
+        14,
+        141
+      ],
+      "summary": "命名导出组件：渲染用户行与可展开的 AI 用量子表，时间经用户时区格式化。",
+      "tags": [
+        "表格组件",
+        "展开行"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/admin/dashboard-charts.tsx",
+      "type": "file",
+      "name": "dashboard-charts.tsx",
+      "filePath": "src/components/admin/dashboard-charts.tsx",
+      "summary": "管理后台图表组件集：概览数字卡片、每日趋势条形图、学科分布条与掌握度分布卡片，全部由 div + Tailwind 手绘实现。",
+      "tags": [
+        "组件",
+        "数据可视化",
+        "管理后台",
+        "纯css图表"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "未引入第三方图表库，趋势图用百分比宽度的 div 条形实现。"
+    },
+    {
+      "id": "function:src/components/admin/dashboard-charts.tsx:OverviewCards",
+      "type": "function",
+      "name": "OverviewCards",
+      "filePath": "src/components/admin/dashboard-charts.tsx",
+      "lineRange": [
+        9,
+        58
+      ],
+      "summary": "总览卡片行：用户、题目、今日新增、AI 调用等指标网格。",
+      "tags": [
+        "图表组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/admin/dashboard-charts.tsx:DailyTrendChart",
+      "type": "function",
+      "name": "DailyTrendChart",
+      "filePath": "src/components/admin/dashboard-charts.tsx",
+      "lineRange": [
+        60,
+        93
+      ],
+      "summary": "每日趋势条形图：按最大值归一化渲染近 7 天新增题量。",
+      "tags": [
+        "图表组件",
+        "条形图"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/admin/dashboard-charts.tsx:SubjectDistributionChart",
+      "type": "function",
+      "name": "SubjectDistributionChart",
+      "filePath": "src/components/admin/dashboard-charts.tsx",
+      "lineRange": [
+        95,
+        139
+      ],
+      "summary": "学科分布：横向堆叠条显示各学科占比。",
+      "tags": [
+        "图表组件",
+        "占比统计"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/admin/dashboard-charts.tsx:MasteryDistributionCard",
+      "type": "function",
+      "name": "MasteryDistributionCard",
+      "filePath": "src/components/admin/dashboard-charts.tsx",
+      "lineRange": [
+        141,
+        189
+      ],
+      "summary": "掌握度分布卡片：各掌握状态数量与百分比列表。",
+      "tags": [
+        "图表组件",
+        "占比统计"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/auth-shell.tsx",
+      "type": "file",
+      "name": "auth-shell.tsx",
+      "filePath": "src/components/auth-shell.tsx",
+      "summary": "认证页面外壳布局：居中卡片式布局承载登录、注册等认证页内容，支持宽版模式与多语言页脚。",
+      "tags": [
+        "组件",
+        "布局",
+        "认证"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "function",
+      "name": "AuthShell",
+      "filePath": "src/components/auth-shell.tsx",
+      "lineRange": [
+        13,
+        33
+      ],
+      "summary": "命名导出布局组件：渲染居中标题与 children 卡片容器。",
+      "tags": [
+        "布局组件",
+        "复用"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/correction-editor/preview-panel.tsx",
+      "type": "file",
+      "name": "preview-panel.tsx",
+      "filePath": "src/components/correction-editor/preview-panel.tsx",
+      "summary": "订正编辑器预览面板：以卡片分组实时渲染题干、答案、配图与批注预览，供左侧编辑内容所见即所得查看。",
+      "tags": [
+        "组件",
+        "预览",
+        "订正编辑器"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/correction-editor/preview-panel.tsx:PreviewCard",
+      "type": "function",
+      "name": "PreviewCard",
+      "filePath": "src/components/correction-editor/preview-panel.tsx",
+      "lineRange": [
+        18,
+        27
+      ],
+      "summary": "预览小卡片：标题加内容的通用容器。",
+      "tags": [
+        "子组件",
+        "复用"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/correction-editor/preview-panel.tsx:PreviewPanel",
+      "type": "function",
+      "name": "PreviewPanel",
+      "filePath": "src/components/correction-editor/preview-panel.tsx",
+      "lineRange": [
+        30,
+        75
+      ],
+      "summary": "命名导出面板：组合 MarkdownRenderer 与 QuestionFigure 渲染各字段预览。",
+      "tags": [
+        "面板组件",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/difficulty-stars.tsx",
+      "type": "file",
+      "name": "difficulty-stars.tsx",
+      "filePath": "src/components/difficulty-stars.tsx",
+      "summary": "难度星级组件：以 1-5 星（含未评级）展示与选择题目难度，可只读展示或交互设置，无障碍标签完整。",
+      "tags": [
+        "组件",
+        "评分控件",
+        "复用",
+        "无障碍"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/difficulty-stars.tsx:DifficultyStars",
+      "type": "function",
+      "name": "DifficultyStars",
+      "filePath": "src/components/difficulty-stars.tsx",
+      "lineRange": [
+        21,
+        58
+      ],
+      "summary": "命名导出组件：STAR_VALUES 渲染星标按钮，点击回调 onChange，只读时渲染静态星形。",
+      "tags": [
+        "控件组件",
+        "交互"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/error-detail/edit-controls.tsx",
+      "type": "file",
+      "name": "edit-controls.tsx",
+      "filePath": "src/components/error-detail/edit-controls.tsx",
+      "summary": "错题详情各区块共用的编辑控件：编辑按钮、保存/取消按钮组与区块头三个小组件。",
+      "tags": [
+        "组件",
+        "表单控件",
+        "复用",
+        "客户端组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/error-detail/edit-controls.tsx:EditButton",
+      "type": "function",
+      "name": "EditButton",
+      "filePath": "src/components/error-detail/edit-controls.tsx",
+      "lineRange": [
+        14,
+        21
+      ],
+      "summary": "编辑入口按钮（笔图标）。",
+      "tags": [
+        "控件组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/error-detail/edit-controls.tsx:SaveCancelButtons",
+      "type": "function",
+      "name": "SaveCancelButtons",
+      "filePath": "src/components/error-detail/edit-controls.tsx",
+      "lineRange": [
+        30,
+        39
+      ],
+      "summary": "保存/取消按钮组，可附加自定义操作。",
+      "tags": [
+        "控件组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/error-detail/edit-controls.tsx:SectionHeader",
+      "type": "function",
+      "name": "SectionHeader",
+      "filePath": "src/components/error-detail/edit-controls.tsx",
+      "lineRange": [
+        48,
+        50
+      ],
+      "summary": "区块头：标题加右侧操作区。",
+      "tags": [
+        "布局组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "type": "file",
+      "name": "figure-scale-editor.tsx",
+      "filePath": "src/components/error-detail/figure-scale-editor.tsx",
+      "summary": "配图缩放编辑器：调整题目配图的缩放比例与对齐方式并保存，支持直接编辑配图 SVG 源码，含校验、toast 反馈与错误日志。",
+      "tags": [
+        "组件",
+        "配图编辑",
+        "表单",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "type": "function",
+      "name": "FigureScaleEditor",
+      "filePath": "src/components/error-detail/figure-scale-editor.tsx",
+      "lineRange": [
+        40,
+        189
+      ],
+      "summary": "命名导出组件：维护缩放/对齐草稿状态，save 校验后回调 onSave，saveSource 提交 SVG 源码变更。",
+      "tags": [
+        "编辑组件",
+        "表单校验"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "function:src/app/stats/page.tsx:StatsTabs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "function:src/app/stats/page.tsx:StatsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "function:src/app/stats/page.tsx:StatsPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "function:src/components/admin/admin-user-table.tsx:UserTable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "function:src/components/admin/admin-user-table.tsx:UserTable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:OverviewCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:OverviewCards",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:DailyTrendChart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:DailyTrendChart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:SubjectDistributionChart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:SubjectDistributionChart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:MasteryDistributionCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "function:src/components/admin/dashboard-charts.tsx:MasteryDistributionCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/auth-shell.tsx",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/auth-shell.tsx",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "function:src/components/correction-editor/preview-panel.tsx:PreviewCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "function:src/components/correction-editor/preview-panel.tsx:PreviewPanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "function:src/components/correction-editor/preview-panel.tsx:PreviewPanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/difficulty-stars.tsx",
+      "target": "function:src/components/difficulty-stars.tsx:DifficultyStars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/difficulty-stars.tsx",
+      "target": "function:src/components/difficulty-stars.tsx:DifficultyStars",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:EditButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:EditButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:SaveCancelButtons",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:SaveCancelButtons",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:SectionHeader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "function:src/components/error-detail/edit-controls.tsx:SectionHeader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/stats/activity-heatmap.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/stats/practice-stats.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/stats/repeated-mistakes-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/stats/stats-filter-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/stats/wrong-answer-stats.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/tags/tag-management.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/components/ui/tabs.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/stats/page.tsx",
+      "target": "file:src/lib/stats/stats-range-core.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/admin-user-table.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "file:src/lib/translations.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/admin/dashboard-charts.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/auth-shell.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "file:src/components/correction-editor/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "file:src/components/question-figure.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/correction-editor/preview-panel.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/difficulty-stars.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/difficulty-stars.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/edit-controls.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/components/question-figure.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/components/admin/admin-user-table.tsx:UserTable",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/stats/page.tsx:StatsTabs",
+      "target": "function:src/lib/stats/stats-range-core.ts:parseStatsRange",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/difficulty-stars.tsx:DifficultyStars",
+      "target": "function:src/lib/utils.ts:cn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "target": "function:src/lib/figure-scale.ts:normalizeFigureScale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "target": "function:src/lib/figure-scale.ts:normalizeFigureAlign",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "target": "function:src/lib/figure-scale.ts:isValidFigureScale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,1154 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/components/banks/bank-detail.tsx",
+   "type": "file",
+   "name": "bank-detail.tsx",
+   "filePath": "src/components/banks/bank-detail.tsx",
+   "summary": "题库详情组件：分页加载题库内题目，支持关键词/标签/年级筛选，以及题库重命名、删除和把题目加入错题本。",
+   "tags": [
+    "component",
+    "题库",
+    "分页",
+    "筛选"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:src/components/banks/bank-detail.tsx:BankDetail",
+   "type": "function",
+   "name": "BankDetail",
+   "filePath": "src/components/banks/bank-detail.tsx",
+   "lineRange": [
+    29,
+    219
+   ],
+   "summary": "题库详情组件：分页拉取题目、组合筛选参数、处理重命名/删除题库，并在题目变化后与父级同步。",
+   "tags": [
+    "component",
+    "题库",
+    "分页",
+    "筛选"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/components/banks/bank-import-panel.tsx",
+   "type": "file",
+   "name": "bank-import-panel.tsx",
+   "filePath": "src/components/banks/bank-import-panel.tsx",
+   "summary": "本地题库导入面板：解析并校验题库包 JSON 文件，允许自定义题库名与目标错题本，可选在导入时同步题目到错题本。",
+   "tags": [
+    "component",
+    "题库",
+    "导入",
+    "文件解析"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/banks/bank-import-panel.tsx:BankImportPanel",
+   "type": "function",
+   "name": "BankImportPanel",
+   "filePath": "src/components/banks/bank-import-panel.tsx",
+   "lineRange": [
+    25,
+    197
+   ],
+   "summary": "题库导入面板组件：读取所选 JSON 题库文件并用 parseBankFile 校验，预览题目数后提交导入并映射错误码提示。",
+   "tags": [
+    "component",
+    "导入",
+    "文件解析"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/banks/bank-question-card.tsx",
+   "type": "file",
+   "name": "bank-question-card.tsx",
+   "filePath": "src/components/banks/bank-question-card.tsx",
+   "summary": "题库题目卡片：展示题干（Markdown+LaTeX）、配图、选项、知识点、难度与年级信息，支持把题目加入错题本及管理员删除。",
+   "tags": [
+    "component",
+    "题库",
+    "card",
+    "题目展示"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/banks/bank-question-card.tsx:BankQuestionCard",
+   "type": "function",
+   "name": "BankQuestionCard",
+   "filePath": "src/components/banks/bank-question-card.tsx",
+   "lineRange": [
+    29,
+    136
+   ],
+   "summary": "题库题目卡片组件：渲染题目内容与元数据，处理加入错题本与删除请求逻辑。",
+   "tags": [
+    "component",
+    "题库",
+    "card"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/banks/shared-bank-picker.tsx",
+   "type": "file",
+   "name": "shared-bank-picker.tsx",
+   "filePath": "src/components/banks/shared-bank-picker.tsx",
+   "summary": "共享题库选择器：从官方源拉取并解析题库索引，列出可导入的题库包，支持一键下载导入并标记已导入题库。",
+   "tags": [
+    "component",
+    "题库",
+    "远程导入",
+    "索引"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "type": "function",
+   "name": "SharedBankPicker",
+   "filePath": "src/components/banks/shared-bank-picker.tsx",
+   "lineRange": [
+    32,
+    159
+   ],
+   "summary": "共享题库选择组件：带超时控制地拉取远端题库索引（AbortSignal.timeout），逐个下载题库包并导入，标记已导入项。",
+   "tags": [
+    "component",
+    "远程导入",
+    "题库"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "type": "file",
+   "name": "geogebra-draft.tsx",
+   "filePath": "src/components/correction-editor/geogebra-draft.tsx",
+   "summary": "批改编辑器内的 GeoGebra 草稿组件：调用 AI 分析题目与答案文本生成 GeoGebra 命令，并通过 GeogebraDemo 预览。",
+   "tags": [
+    "component",
+    "geogebra",
+    "ai",
+    "correction-editor"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/correction-editor/geogebra-draft.tsx:GeogebraDraft",
+   "type": "function",
+   "name": "GeogebraDraft",
+   "filePath": "src/components/correction-editor/geogebra-draft.tsx",
+   "lineRange": [
+    19,
+    76
+   ],
+   "summary": "GeoGebra 草稿组件：校验题目/答案文本后调用 AI 分析接口生成命令，回调批改编辑器更新数据。",
+   "tags": [
+    "component",
+    "geogebra",
+    "ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/create-notebook-dialog.tsx",
+   "type": "file",
+   "name": "create-notebook-dialog.tsx",
+   "filePath": "src/components/create-notebook-dialog.tsx",
+   "summary": "新建错题本对话框：填写名称并选择学段/学科/标签体系，学段切换时校验学科归属，提交后回调刷新列表。",
+   "tags": [
+    "component",
+    "dialog",
+    "错题本",
+    "表单"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/create-notebook-dialog.tsx:CreateNotebookDialog",
+   "type": "function",
+   "name": "CreateNotebookDialog",
+   "filePath": "src/components/create-notebook-dialog.tsx",
+   "lineRange": [
+    47,
+    170
+   ],
+   "summary": "新建错题本对话框组件：管理名称、学段、学科与标签体系的表单状态，学段变更时联动修正学科，校验后提交创建。",
+   "tags": [
+    "component",
+    "dialog",
+    "表单"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "type": "file",
+   "name": "crop-from-original-image-button.tsx",
+   "filePath": "src/components/error-detail/crop-from-original-image-button.tsx",
+   "summary": "错题详情“从原图裁剪”按钮：解码原图、打开裁剪器框选区域，把裁剪渲染结果上传更新题目图片。",
+   "tags": [
+    "component",
+    "图片裁剪",
+    "error-detail",
+    "canvas"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/error-detail/crop-from-original-image-button.tsx:blobFromDataUrl",
+   "type": "function",
+   "name": "blobFromDataUrl",
+   "filePath": "src/components/error-detail/crop-from-original-image-button.tsx",
+   "lineRange": [
+    18,
+    29
+   ],
+   "summary": "工具函数：解析 dataURL 的 MIME 与 Base64 内容并转换为 Blob。",
+   "tags": [
+    "utility",
+    "图片处理",
+    "转换"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/components/error-detail/crop-from-original-image-button.tsx:CropFromOriginalImageButton",
+   "type": "function",
+   "name": "CropFromOriginalImageButton",
+   "filePath": "src/components/error-detail/crop-from-original-image-button.tsx",
+   "lineRange": [
+    48,
+    110
+   ],
+   "summary": "裁剪按钮组件：prepareImage 解码原图、打开 ImageCropper 框选，renderRegion 渲染选区后 PUT 更新题目图片。",
+   "tags": [
+    "component",
+    "图片裁剪",
+    "canvas"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/error-detail/geogebra-section.tsx",
+   "type": "file",
+   "name": "geogebra-section.tsx",
+   "filePath": "src/components/error-detail/geogebra-section.tsx",
+   "summary": "错题详情页 GeoGebra 区块：展示已保存的 GeoGebra 命令与预览，支持 AI 重新分析、保存编辑命令与删除，任务运行中可轮询恢复。",
+   "tags": [
+    "component",
+    "geogebra",
+    "error-detail",
+    "ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/error-detail/geogebra-section.tsx:GeogebraSection",
+   "type": "function",
+   "name": "GeogebraSection",
+   "filePath": "src/components/error-detail/geogebra-section.tsx",
+   "lineRange": [
+    22,
+    103
+   ],
+   "summary": "GeoGebra 区块组件：加载已存命令，支持 AI 重新分析、命令保存与删除，并用 useRunningTask 在后台任务完成时刷新。",
+   "tags": [
+    "component",
+    "geogebra",
+    "ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/error-list-selection-bar.tsx",
+   "type": "file",
+   "name": "error-list-selection-bar.tsx",
+   "filePath": "src/components/error-list-selection-bar.tsx",
+   "summary": "错题列表多选模式操作栏：显示选中数量，提供批量删除、移动到错题本、导出题目与相似题对比的操作入口。",
+   "tags": [
+    "component",
+    "批量操作",
+    "toolbar",
+    "错题列表"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/error-list-selection-bar.tsx:ErrorListSelectionBar",
+   "type": "function",
+   "name": "ErrorListSelectionBar",
+   "filePath": "src/components/error-list-selection-bar.tsx",
+   "lineRange": [
+    20,
+    71
+   ],
+   "summary": "多选操作栏组件：显示选中数量，控制导出与移动对话框的开启并触发批量删除。",
+   "tags": [
+    "component",
+    "批量操作",
+    "toolbar"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/error-list.tsx",
+   "type": "file",
+   "name": "error-list.tsx",
+   "filePath": "src/components/error-list.tsx",
+   "summary": "错题列表入口组件：从 URL searchParams 解析初始筛选条件后委托 ErrorListContent 渲染，外层用 Suspense 包裹。",
+   "tags": [
+    "component",
+    "entry-point",
+    "错题列表",
+    "wrapper"
+   ],
+   "complexity": "simple",
+   "languageNotes": "useSearchParams 必须包在 <Suspense> 中，否则 Next.js 构建时整页会被强制客户端渲染。"
+  },
+  {
+   "id": "function:src/components/error-list.tsx:ErrorList",
+   "type": "function",
+   "name": "ErrorList",
+   "filePath": "src/components/error-list.tsx",
+   "lineRange": [
+    22,
+    28
+   ],
+   "summary": "错题列表导出组件：用 Suspense 包裹 ErrorListWithSearchParams 并提供加载中 fallback。",
+   "tags": [
+    "component",
+    "wrapper",
+    "错题列表"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "function:src/components/banks/bank-detail.tsx:BankDetail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "function:src/components/banks/bank-detail.tsx:BankDetail",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/components/banks/bank-question-card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/components/ui/card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/grade-options.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-detail.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "function:src/components/banks/bank-import-panel.tsx:BankImportPanel",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "function:src/components/banks/bank-import-panel.tsx:BankImportPanel",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/components/ui/card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/question-bank/errors.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/question-bank/format.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-import-panel.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "function:src/components/banks/bank-question-card.tsx:BankQuestionCard",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "function:src/components/banks/bank-question-card.tsx:BankQuestionCard",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/components/difficulty-stars.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/components/markdown-renderer.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/components/question-figure.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/grade-options.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/bank-question-card.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/components/ui/card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/question-bank/errors.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/question-bank/format.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/banks/shared-bank-picker.tsx",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "function:src/components/correction-editor/geogebra-draft.tsx:GeogebraDraft",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "function:src/components/correction-editor/geogebra-draft.tsx:GeogebraDraft",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/components/correction-editor/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/components/geogebra-demo.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/correction-editor/geogebra-draft.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "function:src/components/create-notebook-dialog.tsx:CreateNotebookDialog",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "function:src/components/create-notebook-dialog.tsx:CreateNotebookDialog",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/notebook-scope-label.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/ui/dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/ui/input.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/ui/label.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/components/ui/select.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/create-notebook-dialog.tsx",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "function:src/components/error-detail/crop-from-original-image-button.tsx:blobFromDataUrl",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "function:src/components/error-detail/crop-from-original-image-button.tsx:CropFromOriginalImageButton",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "function:src/components/error-detail/crop-from-original-image-button.tsx:CropFromOriginalImageButton",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/components/image-cropper.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/lib/image-crop.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+   "target": "file:src/lib/image-pipeline.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "function:src/components/error-detail/geogebra-section.tsx:GeogebraSection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "function:src/components/error-detail/geogebra-section.tsx:GeogebraSection",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/components/error-detail/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/components/geogebra-demo.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "function:src/components/error-list-selection-bar.tsx:ErrorListSelectionBar",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "function:src/components/error-list-selection-bar.tsx:ErrorListSelectionBar",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "file:src/components/error-list/export-questions-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "file:src/components/question-similarity-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list-selection-bar.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list.tsx",
+   "target": "function:src/components/error-list.tsx:ErrorList",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list.tsx",
+   "target": "function:src/components/error-list.tsx:ErrorList",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list.tsx",
+   "target": "file:src/components/error-list/error-list-content.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list.tsx",
+   "target": "file:src/lib/error-list/error-list-filters.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/components/banks/bank-import-panel.tsx:BankImportPanel",
+   "target": "function:src/lib/question-bank/format.ts:parseBankFile",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/banks/bank-import-panel.tsx:BankImportPanel",
+   "target": "function:src/lib/question-bank/errors.ts:bankErrorCodeFromMessage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "target": "function:src/lib/question-bank/format.ts:parseBankIndex",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "target": "function:src/lib/question-bank/format.ts:parseBankFile",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "target": "function:src/lib/question-bank/format.ts:bankPackageUrl",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/banks/shared-bank-picker.tsx:SharedBankPicker",
+   "target": "function:src/lib/question-bank/errors.ts:bankErrorCodeFromMessage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-detail/crop-from-original-image-button.tsx:CropFromOriginalImageButton",
+   "target": "function:src/lib/image-pipeline.ts:prepareImage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-detail/crop-from-original-image-button.tsx:CropFromOriginalImageButton",
+   "target": "function:src/lib/image-pipeline.ts:renderRegion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list.tsx",
+   "target": "function:src/lib/error-list/error-list-filters.ts:parseErrorListSearchParams",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-detail/geogebra-section.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  }
+ ]
+}

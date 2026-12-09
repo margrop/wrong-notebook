@@ -1,0 +1,416 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [
+    ".dockerignore"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "Dockerfile",
+      "language": "dockerfile",
+      "fileCategory": "infra",
+      "totalLines": 120,
+      "nonEmptyLines": 102,
+      "services": [
+        {
+          "name": "base",
+          "image": "${NODE_IMAGE}",
+          "ports": [],
+          "startLine": 2,
+          "endLine": 4
+        },
+        {
+          "name": "deps",
+          "image": "base",
+          "ports": [],
+          "startLine": 5,
+          "endLine": 18
+        },
+        {
+          "name": "db-builder",
+          "image": "deps",
+          "ports": [],
+          "startLine": 19,
+          "endLine": 31
+        },
+        {
+          "name": "ci",
+          "image": "deps",
+          "ports": [],
+          "startLine": 32,
+          "endLine": 41
+        },
+        {
+          "name": "builder",
+          "image": "ci",
+          "ports": [],
+          "startLine": 42,
+          "endLine": 59
+        },
+        {
+          "name": "runner",
+          "image": "base",
+          "ports": [
+            3000
+          ],
+          "startLine": 60,
+          "endLine": 121
+        }
+      ],
+      "steps": [
+        {
+          "name": "ARG NODE_IMAGE=node:24-alpine",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "name": "FROM ${NODE_IMAGE} AS base",
+          "startLine": 2,
+          "endLine": 2
+        },
+        {
+          "name": "FROM base AS deps",
+          "startLine": 5,
+          "endLine": 5
+        },
+        {
+          "name": "RUN apk add --no-cache libc6-compat python3 openssl bash",
+          "startLine": 8,
+          "endLine": 8
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 9,
+          "endLine": 9
+        },
+        {
+          "name": "COPY package.json package-lock.json ./",
+          "startLine": 12,
+          "endLine": 12
+        },
+        {
+          "name": "COPY prisma/schema.prisma ./prisma/schema.prisma",
+          "startLine": 13,
+          "endLine": 13
+        },
+        {
+          "name": "RUN --mount=type=cache,target=/root/.npm \\",
+          "startLine": 14,
+          "endLine": 14
+        },
+        {
+          "name": "FROM deps AS db-builder",
+          "startLine": 19,
+          "endLine": 19
+        },
+        {
+          "name": "ENV DATABASE_URL=\"file:/app/prisma/dev.db\"",
+          "startLine": 20,
+          "endLine": 20
+        },
+        {
+          "name": "COPY prisma ./prisma",
+          "startLine": 21,
+          "endLine": 21
+        },
+        {
+          "name": "COPY scripts/rebuild-system-tags.ts scripts/seed-chinese-primary.",
+          "startLine": 22,
+          "endLine": 22
+        },
+        {
+          "name": "COPY src/lib/tags/data ./src/lib/tags/data",
+          "startLine": 23,
+          "endLine": 23
+        },
+        {
+          "name": "COPY src/lib/tags/seed/seed-chinese-tags.ts src/lib/tags/seed/reb",
+          "startLine": 24,
+          "endLine": 24
+        },
+        {
+          "name": "COPY src/lib/error-message.ts src/lib/logger.ts src/lib/debug-log",
+          "startLine": 25,
+          "endLine": 25
+        },
+        {
+          "name": "RUN npx tsc scripts/rebuild-system-tags.ts scripts/seed-chinese-",
+          "startLine": 26,
+          "endLine": 26
+        },
+        {
+          "name": "FROM deps AS ci",
+          "startLine": 32,
+          "endLine": 32
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 33,
+          "endLine": 33
+        },
+        {
+          "name": "ARG TEST_TIMEOUT_MS=5000",
+          "startLine": 35,
+          "endLine": 35
+        },
+        {
+          "name": "COPY . .",
+          "startLine": 36,
+          "endLine": 36
+        },
+        {
+          "name": "RUN npm test -- --testTimeout=\"${TEST_TIMEOUT_MS}\" --hookTimeout",
+          "startLine": 37,
+          "endLine": 37
+        },
+        {
+          "name": "FROM ci AS builder",
+          "startLine": 42,
+          "endLine": 42
+        },
+        {
+          "name": "ENV NEXT_TELEMETRY_DISABLED=1",
+          "startLine": 47,
+          "endLine": 47
+        },
+        {
+          "name": "ARG AI_ACCOUNT_EXTENSION=",
+          "startLine": 49,
+          "endLine": 49
+        },
+        {
+          "name": "RUN --mount=type=cache,target=/app/.next/cache \\",
+          "startLine": 52,
+          "endLine": 52
+        },
+        {
+          "name": "FROM base AS runner",
+          "startLine": 60,
+          "endLine": 60
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 61,
+          "endLine": 61
+        },
+        {
+          "name": "ENV PRESERVE_EXISTING_DATA=true",
+          "startLine": 64,
+          "endLine": 64
+        },
+        {
+          "name": "ENV NODE_ENV=production",
+          "startLine": 65,
+          "endLine": 65
+        },
+        {
+          "name": "ENV NEXT_TELEMETRY_DISABLED=1",
+          "startLine": 67,
+          "endLine": 67
+        },
+        {
+          "name": "ENV PORT=3000",
+          "startLine": 68,
+          "endLine": 68
+        },
+        {
+          "name": "ENV HOSTNAME=\"0.0.0.0\"",
+          "startLine": 70,
+          "endLine": 70
+        },
+        {
+          "name": "ENV DATABASE_URL=\"file:/app/data/dev.db\"",
+          "startLine": 72,
+          "endLine": 72
+        },
+        {
+          "name": "ENV AUTH_TRUST_HOST=true",
+          "startLine": 73,
+          "endLine": 73
+        },
+        {
+          "name": "ENV WN_PLATFORM=docker",
+          "startLine": 75,
+          "endLine": 75
+        },
+        {
+          "name": "RUN apk add --no-cache su-exec openssl \\",
+          "startLine": 78,
+          "endLine": 78
+        },
+        {
+          "name": "COPY --from=deps --chown=nextjs:nodejs /app/node_modules/.prisma ",
+          "startLine": 85,
+          "endLine": 85
+        },
+        {
+          "name": "COPY --from=deps --chown=nextjs:nodejs /app/node_modules/prisma .",
+          "startLine": 86,
+          "endLine": 86
+        },
+        {
+          "name": "COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@prisma ",
+          "startLine": 87,
+          "endLine": 87
+        },
+        {
+          "name": "COPY --from=db-builder --chown=nextjs:nodejs /app/prisma ./prisma",
+          "startLine": 90,
+          "endLine": 90
+        },
+        {
+          "name": "COPY --from=db-builder --chown=nextjs:nodejs /app/dist-scripts ./",
+          "startLine": 91,
+          "endLine": 91
+        },
+        {
+          "name": "COPY --from=db-builder --chown=nextjs:nodejs /app/scripts/seed-ad",
+          "startLine": 92,
+          "endLine": 92
+        },
+        {
+          "name": "COPY public ./public",
+          "startLine": 95,
+          "endLine": 95
+        },
+        {
+          "name": "COPY --chown=nextjs:nodejs config ./config",
+          "startLine": 96,
+          "endLine": 96
+        },
+        {
+          "name": "COPY --chown=nextjs:nodejs --chmod=755 docker-entrypoint.sh ./",
+          "startLine": 97,
+          "endLine": 97
+        },
+        {
+          "name": "COPY --chown=nextjs:nodejs https-server.js ./",
+          "startLine": 98,
+          "endLine": 98
+        },
+        {
+          "name": "COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone .",
+          "startLine": 101,
+          "endLine": 101
+        },
+        {
+          "name": "COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.ne",
+          "startLine": 102,
+          "endLine": 102
+        },
+        {
+          "name": "ARG APP_REVISION=unknown",
+          "startLine": 104,
+          "endLine": 104
+        },
+        {
+          "name": "ENV APP_REVISION=${APP_REVISION}",
+          "startLine": 105,
+          "endLine": 105
+        },
+        {
+          "name": "ARG APP_VERSION=",
+          "startLine": 107,
+          "endLine": 107
+        },
+        {
+          "name": "ENV APP_VERSION=${APP_VERSION}",
+          "startLine": 108,
+          "endLine": 108
+        },
+        {
+          "name": "EXPOSE 3000",
+          "startLine": 113,
+          "endLine": 113
+        },
+        {
+          "name": "HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=4 \\",
+          "startLine": 115,
+          "endLine": 115
+        },
+        {
+          "name": "ENTRYPOINT [\"./docker-entrypoint.sh\"]",
+          "startLine": 119,
+          "endLine": 119
+        },
+        {
+          "name": "CMD [\"node\", \"server.js\"]",
+          "startLine": 120,
+          "endLine": 120
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "serviceCount": 6,
+        "stepCount": 56
+      }
+    },
+    {
+      "path": "docker-compose.https.yml",
+      "language": "yaml",
+      "fileCategory": "infra",
+      "totalLines": 47,
+      "nonEmptyLines": 43,
+      "sections": [
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "services",
+          "level": 1,
+          "line": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "yaml",
+      "fileCategory": "infra",
+      "totalLines": 18,
+      "nonEmptyLines": 16,
+      "sections": [
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "services",
+          "level": 1,
+          "line": 3
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    }
+  ]
+}

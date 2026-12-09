@@ -1,0 +1,250 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/ui/back-button.tsx",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "language": "typescript",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/page-header.tsx",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/pagination.tsx",
+      "language": "typescript",
+      "sizeLines": 148,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/upload-zone/drag-drop-area.tsx",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/contexts/LanguageContext.tsx",
+      "language": "typescript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/contexts/QuestionNumberingContext.tsx",
+      "language": "typescript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/contexts/TimeZoneContext.tsx",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/constants/project.ts",
+      "language": "typescript",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/date-time.ts",
+      "language": "typescript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/eula/text.ts",
+      "language": "typescript",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/exam/exam-answer-space.ts",
+      "language": "typescript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/exam/exam-print.ts",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/exam/exam-score.ts",
+      "language": "typescript",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/exam/exam-sections.ts",
+      "language": "typescript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/figure-scale.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/hooks/use-saved-answer-spaces.ts",
+      "language": "typescript",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/hooks/use-stats-data.ts",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/page-title.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/print/print-images.ts",
+      "language": "typescript",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/print/print-preview-options.ts",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/print/print-preview.ts",
+      "language": "typescript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question/question-similarity.ts",
+      "language": "typescript",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/review-schedule.ts",
+      "language": "typescript",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/tags/item-tags.ts",
+      "language": "typescript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/ui/back-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/ui/badge.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/card.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/checkbox.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/page-header.tsx": [
+      "src/components/ui/back-button.tsx",
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/pagination.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/constants/pagination.ts"
+    ],
+    "src/components/ui/textarea.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/upload-zone/drag-drop-area.tsx": [
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/contexts/LanguageContext.tsx": [
+      "src/lib/i18n/zh.ts",
+      "src/lib/translations.ts"
+    ],
+    "src/contexts/QuestionNumberingContext.tsx": [
+      "src/lib/seq-no/seq-no-format.ts"
+    ],
+    "src/contexts/TimeZoneContext.tsx": [
+      "src/lib/date-time.ts"
+    ],
+    "src/lib/constants/project.ts": [],
+    "src/lib/date-time.ts": [],
+    "src/lib/eula/text.ts": [],
+    "src/lib/exam/exam-answer-space.ts": [],
+    "src/lib/exam/exam-print.ts": [],
+    "src/lib/exam/exam-score.ts": [],
+    "src/lib/exam/exam-sections.ts": [
+      "src/lib/exam/exam-score.ts",
+      "src/lib/question/question-type.ts"
+    ],
+    "src/lib/figure-scale.ts": [],
+    "src/lib/hooks/use-saved-answer-spaces.ts": [
+      "src/lib/exam/exam-answer-space.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/lib/hooks/use-stats-data.ts": [
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/lib/page-title.ts": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/lib/print/print-images.ts": [],
+    "src/lib/print/print-preview-options.ts": [
+      "src/components/print-preview/print-options.tsx",
+      "src/lib/exam/exam-answer-space.ts"
+    ],
+    "src/lib/print/print-preview.ts": [
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/types/api.ts"
+    ],
+    "src/lib/question/question-similarity.ts": [],
+    "src/lib/review-schedule.ts": [
+      "src/lib/date-time.ts"
+    ],
+    "src/lib/tags/item-tags.ts": []
+  }
+}

@@ -1,0 +1,1346 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/admin/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/admin/page.tsx",
+      "summary": "管理后台仪表盘页面：校验当前会话为管理员后拉取 /api/admin/dashboard 数据，渲染概览卡片、每日趋势图、学科分布与掌握度分布以及用户列表。",
+      "tags": [
+        "页面路由",
+        "管理后台",
+        "数据看板",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/admin/page.tsx:AdminPage",
+      "type": "function",
+      "name": "AdminPage",
+      "filePath": "src/app/admin/page.tsx",
+      "lineRange": [
+        18,
+        104
+      ],
+      "summary": "默认导出页面组件：守卫管理员角色（非管理员重定向首页），加载失败提供重试按钮，成功后组合图表组件与用户表格。",
+      "tags": [
+        "页面组件",
+        "权限校验",
+        "数据加载"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/admin/user/[id]/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/admin/user/[id]/page.tsx",
+      "summary": "管理后台用户详情页：展示指定用户的错题本、掌握度统计、学科分布与最近错题记录，并提供 view-as 入口让管理员以该用户视角进入界面。",
+      "tags": [
+        "页面路由",
+        "管理后台",
+        "用户详情",
+        "客户端组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/admin/user/[id]/page.tsx:AdminUserDetailPage",
+      "type": "function",
+      "name": "AdminUserDetailPage",
+      "filePath": "src/app/admin/user/[id]/page.tsx",
+      "lineRange": [
+        19,
+        293
+      ],
+      "summary": "页面组件：加载 /api/admin/users/[id] 数据，渲染各统计区块；enterViewAs 调用 view-as API 后跳转并刷新会话。",
+      "tags": [
+        "页面组件",
+        "数据加载",
+        "管理员操作"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/error-items/[id]/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/error-items/[id]/page.tsx",
+      "summary": "错题详情页：加载单条错题记录，组合题干卡片、笔记、解析、错误答案、掌握度面板、GeoGebra 与 SVG 动画讲解等区块，支持难度即时调整与多字段保存。",
+      "tags": [
+        "页面路由",
+        "错题详情",
+        "内容编辑",
+        "客户端组件"
+      ],
+      "complexity": "complex",
+      "languageNotes": "按用户配置（educationStage、enableGeogebra、enableSvgAnimation）动态显示对应内容区块。"
+    },
+    {
+      "id": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "type": "function",
+      "name": "ErrorDetailPage",
+      "filePath": "src/app/error-items/[id]/page.tsx",
+      "lineRange": [
+        34,
+        237
+      ],
+      "summary": "页面组件：fetchItem 加载错题并处理 404 跳转；saveFields/handleDifficultyChange 通过 PUT 保存编辑字段；reload 触发各子卡片重新取值。",
+      "tags": [
+        "页面组件",
+        "数据加载",
+        "字段保存"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/eula/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/eula/page.tsx",
+      "summary": "EULA（最终用户许可协议）页面：按当前语言用 MarkdownRenderer 渲染 lib/eula/text 中的协议全文。",
+      "tags": [
+        "页面路由",
+        "法律文本",
+        "静态内容",
+        "客户端组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/eula/page.tsx:EulaPage",
+      "type": "function",
+      "name": "EulaPage",
+      "filePath": "src/app/eula/page.tsx",
+      "lineRange": [
+        9,
+        17
+      ],
+      "summary": "默认导出页面组件：读取双语 EULA 文本并以 Markdown 渲染，设置页面标题。",
+      "tags": [
+        "页面组件",
+        "静态文本"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "type": "file",
+      "name": "exam-detail-questions.tsx",
+      "filePath": "src/app/exams/[id]/exam-detail-questions.tsx",
+      "summary": "试卷详情的题目列表组件：支持按题型分组显示大题标题与计分统计，逐题渲染 ExamQuestionCard 并透传作答结果、分值与配图缩放等回调。",
+      "tags": [
+        "组件",
+        "试卷",
+        "题目列表",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/exams/[id]/exam-detail-questions.tsx:SectionHeader",
+      "type": "function",
+      "name": "SectionHeader",
+      "filePath": "src/app/exams/[id]/exam-detail-questions.tsx",
+      "lineRange": [
+        32,
+        50
+      ],
+      "summary": "大题标题：显示分组标题、已计分/未计分题目数量摘要。",
+      "tags": [
+        "子组件",
+        "分组标题"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/exams/[id]/exam-detail-questions.tsx:GroupedQuestions",
+      "type": "function",
+      "name": "GroupedQuestions",
+      "filePath": "src/app/exams/[id]/exam-detail-questions.tsx",
+      "lineRange": [
+        53,
+        96
+      ],
+      "summary": "按大题分组渲染题目卡片列表，透传各保存回调。",
+      "tags": [
+        "子组件",
+        "列表渲染"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/exams/[id]/exam-detail-questions.tsx:ExamDetailQuestions",
+      "type": "function",
+      "name": "ExamDetailQuestions",
+      "filePath": "src/app/exams/[id]/exam-detail-questions.tsx",
+      "lineRange": [
+        99,
+        172
+      ],
+      "summary": "命名导出的题目列表容器：调用 groupExamQuestions 分组，并在分组/不分组两种模式间切换渲染。",
+      "tags": [
+        "容器组件",
+        "条件渲染"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/exams/[id]/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/exams/[id]/page.tsx",
+      "summary": "试卷详情页：加载试卷与题目，支持开始练习（草稿作答）、保存作答结果、统一配图缩放、按题型分组，并通过 useRunningTask 跟踪 AI 判题后台任务。",
+      "tags": [
+        "页面路由",
+        "试卷",
+        "练习作答",
+        "客户端组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/exams/[id]/page.tsx:ExamDetailPage",
+      "type": "function",
+      "name": "ExamDetailPage",
+      "filePath": "src/app/exams/[id]/page.tsx",
+      "lineRange": [
+        28,
+        293
+      ],
+      "summary": "页面组件：load 拉取 /api/exams/[id]，startRecording/saveResults 管理作答草稿与 POST 提交；未就绪题目被过滤。",
+      "tags": [
+        "页面组件",
+        "状态机",
+        "表单提交"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "type": "file",
+      "name": "exam-print-sheet.tsx",
+      "filePath": "src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "summary": "试卷打印正文组件：渲染试卷标题、满分行、按题型分组的大题与每题作答空白区及可选答案页，供打印页克隆根节点导出 HTML。",
+      "tags": [
+        "组件",
+        "试卷打印",
+        "布局渲染",
+        "客户端组件"
+      ],
+      "complexity": "complex",
+      "languageNotes": "使用 React forwardRef 暴露打印表格根节点；满分仅统计已设分值题目，与旧版打印行为一致。"
+    },
+    {
+      "id": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintQuestion",
+      "type": "function",
+      "name": "ExamPrintQuestion",
+      "filePath": "src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "lineRange": [
+        44,
+        101
+      ],
+      "summary": "单题打印块：显示题号、分值、去配图描述的题干与按模式计算高度的作答空白区，并挂出空白高度控件。",
+      "tags": [
+        "子组件",
+        "打印布局"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSectionHeader",
+      "type": "function",
+      "name": "ExamPrintSectionHeader",
+      "filePath": "src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "lineRange": [
+        104,
+        122
+      ],
+      "summary": "打印大题标题：分组标题加计分摘要文本。",
+      "tags": [
+        "子组件",
+        "打印布局"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSheet",
+      "type": "function",
+      "name": "ExamPrintSheet",
+      "filePath": "src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "lineRange": [
+        125,
+        223
+      ],
+      "summary": "forwardRef 组件：过滤就绪题目，按 groupByType 决定是否分组，渲染正文与可选答案页。",
+      "tags": [
+        "打印布局",
+        "forward-ref"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/exams/[id]/print/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/exams/[id]/print/page.tsx",
+      "summary": "试卷打印设置页：管理是否包含答案、作答空白模式（localStorage 持久化）与配图缩放批量保存，克隆打印表节点后下载为 HTML 文档。",
+      "tags": [
+        "页面路由",
+        "试卷打印",
+        "配置选项",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/exams/[id]/print/page.tsx:ExamPrintPage",
+      "type": "function",
+      "name": "ExamPrintPage",
+      "filePath": "src/app/exams/[id]/print/page.tsx",
+      "lineRange": [
+        31,
+        203
+      ],
+      "summary": "页面组件：加载试卷、changeAnswerSpace 持久化空白模式、saveQuestionFigureScale 等 PATCH 同步配图变更，downloadHtml 用 buildExamHtmlDocument 生成文件。",
+      "tags": [
+        "页面组件",
+        "批量保存",
+        "文件下载"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "function:src/app/admin/page.tsx:AdminPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "function:src/app/admin/page.tsx:AdminPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "function:src/app/admin/user/[id]/page.tsx:AdminUserDetailPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "function:src/app/admin/user/[id]/page.tsx:AdminUserDetailPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "function:src/app/eula/page.tsx:EulaPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "function:src/app/eula/page.tsx:EulaPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "function:src/app/exams/[id]/exam-detail-questions.tsx:SectionHeader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "function:src/app/exams/[id]/exam-detail-questions.tsx:GroupedQuestions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "function:src/app/exams/[id]/exam-detail-questions.tsx:ExamDetailQuestions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "function:src/app/exams/[id]/exam-detail-questions.tsx:ExamDetailQuestions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "function:src/app/exams/[id]/page.tsx:ExamDetailPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "function:src/app/exams/[id]/page.tsx:ExamDetailPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintQuestion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSectionHeader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSheet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSheet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "function:src/app/exams/[id]/print/page.tsx:ExamPrintPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "function:src/app/exams/[id]/print/page.tsx:ExamPrintPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/components/admin/admin-user-table.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/components/admin/dashboard-charts.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/admin/user/[id]/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/difficulty-stars.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/geogebra-section.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/image-viewer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/markdown-field-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/notes-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/question-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/toggle-image.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/error-detail/wrong-answer-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/fix-latex-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/mastery-panel.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/mastery-status-badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/regenerate-answer-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/short-id-badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/svg-animation-explainer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "file:src/lib/eula/text.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/eula/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/components/exam/exam-question-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/components/exam/exam-score-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/components/ui/checkbox.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/lib/exam/exam-sections.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/app/exams/[id]/exam-detail-questions.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/exam/exam-figure-scale-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/exam/exam-status-badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/ui/back-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/exam/exam-score.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/components/print-preview/answer-space-control.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/components/print-preview/print-question-text.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/lib/exam/exam-answer-space.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/lib/exam/exam-score.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/lib/exam/exam-sections.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/lib/question/question-similarity.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/components/exam/exam-figure-scale-bar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/components/ui/back-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/components/ui/checkbox.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/exam/exam-answer-space.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/exam/exam-print.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/hooks/use-saved-answer-spaces.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/hooks/use-stored-choice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/app/admin/page.tsx:AdminPage",
+      "target": "function:src/components/admin/admin-user-table.tsx:UserTable",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/admin/page.tsx:AdminPage",
+      "target": "function:src/components/admin/dashboard-charts.tsx:OverviewCards",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/admin/page.tsx:AdminPage",
+      "target": "function:src/components/admin/dashboard-charts.tsx:DailyTrendChart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/admin/page.tsx:AdminPage",
+      "target": "function:src/components/admin/dashboard-charts.tsx:SubjectDistributionChart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/admin/page.tsx:AdminPage",
+      "target": "function:src/components/admin/dashboard-charts.tsx:MasteryDistributionCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "target": "function:src/components/error-detail/question-card.tsx:QuestionCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "target": "function:src/components/error-detail/notes-card.tsx:NotesCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "target": "function:src/components/error-detail/markdown-field-card.tsx:MarkdownFieldCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "target": "function:src/components/difficulty-stars.tsx:DifficultyStars",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/error-items/[id]/page.tsx:ErrorDetailPage",
+      "target": "function:src/components/error-detail/image-viewer.tsx:ImageViewer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/page.tsx:ExamDetailPage",
+      "target": "function:src/app/exams/[id]/exam-detail-questions.tsx:ExamDetailQuestions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/print/page.tsx:ExamPrintPage",
+      "target": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSheet",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/admin/user/[id]/page.tsx:AdminUserDetailPage",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/page.tsx:ExamDetailPage",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/exam-detail-questions.tsx:ExamDetailQuestions",
+      "target": "function:src/lib/exam/exam-sections.ts:groupExamQuestions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintSheet",
+      "target": "function:src/lib/exam/exam-sections.ts:groupExamQuestions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintQuestion",
+      "target": "function:src/lib/exam/exam-score.ts:formatExamScore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintQuestion",
+      "target": "function:src/lib/question/question-similarity.ts:stripFigureDescriptions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/[id]/print/exam-print-sheet.tsx:ExamPrintQuestion",
+      "target": "function:src/lib/exam/exam-answer-space.ts:resolveQuestionAnswerSpacePx",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/[id]/page.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/hooks/use-saved-answer-spaces.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/page.tsx",
+      "target": "file:src/lib/hooks/use-stored-choice.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/error-items/[id]/page.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/exams/[id]/print/exam-print-sheet.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

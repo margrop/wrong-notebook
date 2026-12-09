@@ -1,0 +1,109 @@
+> + e.target);
+    const key = [e.source, e.target].sort().join("||");
+    pairCount.set(key, (pairCount.get(key) || 0) + 1);
+    neighbors.get(e.source).add(e.target);
+    neighbors.get(e.target).add(e.source);
+  }
+
+  // Seed clusters from bidirectional pairs (mutual imports/calls)
+  const seeds = [];
+  for (const key of pairCount.keys()) {
+    const [a, b] = key.split("||");
+    if (directed.has(a + ">" + b) && directed.has(b + ">" + a)) {
+      seeds.push([a, b]);
+    }
+  }
+
+  const countInternalEdges = (members) => {
+    const set = new Set(members);
+    let c = 0;
+    for (const key of pairCount.keys()) {
+      const [a, b] = key.split("||");
+      if (set.has(a) && set.has(b)) c += pairCount.get(key);
+    }
+    return c;
+  };
+
+  const clusters = [];
+  const seenCluster = new Set();
+  for (const seed of seeds) {
+    const members = new Set(seed);
+    // Expand: add nodes connected to 2+ current members, until size 5
+    let changed = true;
+    while (changed && members.size < 5) {
+      changed = false;
+      const candidates = new Map();
+      for (const m of members) {
+        for (const nb of neighbors.get(m) || []) {
+          if (members.has(nb)) continue;
+          candidates.set(nb, (candidates.get(nb) || 0) + 1);
+        }
+      }
+      let best = null;
+      for (const [cand, cnt] of candidates) {
+        if (cnt >= 2 && (!best || cnt > best[1])) best = [cand, cnt];
+      }
+      if (best) {
+        members.add(best[0]);
+        changed = true;
+      }
+    }
+    const sorted = [...members].sort();
+    const sig = sorted.join("|");
+    if (seenCluster.has(sig)) continue;
+    seenCluster.add(sig);
+    // Skip clusters that are a subset of an already-recorded cluster
+    let redundant = false;
+    for (const prev of clusters) {
+      if (sorted.every((m) => prev.nodes.includes(m))) {
+        redundant = true;
+        break;
+      }
+    }
+    if (redundant) continue;
+    clusters.push({ nodes: sorted, edgeCount: countInternalEdges(sorted) });
+  }
+  clusters.sort((a, b) => b.edgeCount - a.edgeCount || b.nodes.length - a.nodes.length);
+  const topClusters = clusters.slice(0, 10);
+
+  // G. Layers
+  const layerInfo = {
+    count: layers.length,
+    list: layers.map((l) => ({ id: l.id, name: l.name, description: l.description || "" })),
+  };
+
+  // H. Node summary index
+  const nodeSummaryIndex = {};
+  for (const n of nodes) {
+    nodeSummaryIndex[n.id] = { name: n.name, type: n.type, summary: n.summary || "" };
+  }
+
+  const result = {
+    scriptCompleted: true,
+    entryPointCandidates,
+    fanInRanking,
+    fanOutRanking,
+    bfsTraversal: bfsResult,
+    nonCodeFiles,
+    clusters: topClusters,
+    layers: layerInfo,
+    nodeSummaryIndex,
+    totalNodes: nodes.length,
+    totalEdges: edges.length,
+  };
+
+  fs.writeFileSync(outputPath, JSON.stringify(result, null, 2));
+  console.error(
+    "OK: entries=" + entryPointCandidates.length +
+    " bfsStart=" + bfsResult.startNode +
+    " bfsReached=" + bfsResult.order.length +
+    " clusters=" + topClusters.length
+  );
+}
+
+try {
+  main();
+} catch (err) {
+  console.error("Fatal:", err && err.stack ? err.stack : String(err));
+  process.exit(1);
+}

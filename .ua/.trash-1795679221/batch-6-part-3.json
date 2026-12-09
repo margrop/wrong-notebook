@@ -1,0 +1,965 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/question-banks/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/question-banks/route.ts",
+      "summary": "全站共享真题库 API：GET 列出题库摘要，POST 供管理员导入题库包文件（解析校验后经 importQuestionBank 入库，可选同时写入自己的错题本）。",
+      "tags": [
+        "api-handler",
+        "question-bank",
+        "import",
+        "admin-only"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/question-banks/route.ts:toSummary",
+      "type": "function",
+      "name": "toSummary",
+      "filePath": "src/app/api/question-banks/route.ts",
+      "lineRange": [
+        17,
+        36
+      ],
+      "summary": "把题库行转换为摘要 DTO，统一列表与详情返回结构。",
+      "tags": [
+        "utility",
+        "serialization",
+        "question-bank"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/question-banks/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/question-banks/route.ts",
+      "lineRange": [
+        39,
+        53
+      ],
+      "summary": "查询全站题库列表及题目统计，返回摘要数组。",
+      "tags": [
+        "route-handler",
+        "question-bank",
+        "listing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/question-banks/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/question-banks/route.ts",
+      "lineRange": [
+        56,
+        94
+      ],
+      "summary": "管理员导入题库包：限制体积、parseBankFile 解析校验、importQuestionBank 事务入库，重名返回 conflict。",
+      "tags": [
+        "route-handler",
+        "import",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/reanswer/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/reanswer/route.ts",
+      "summary": "AI 重新作答接口：读取限大的请求体并校验，扣减 AI 额度、解析年级与候选知识点标签后调用 AI 重新解答错题，记录遥测并支持可恢复响应取回。",
+      "tags": [
+        "api-handler",
+        "ai-reanswer",
+        "ai-quota",
+        "recoverable-response"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/reanswer/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/reanswer/route.ts",
+      "lineRange": [
+        22,
+        99
+      ],
+      "summary": "重答主流程：reanswerBodySchema 校验、消耗额度、解析错题本范围与候选标签、调用 AI reanswer 并跟踪后台任务与遥测。",
+      "tags": [
+        "route-handler",
+        "ai-reanswer",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/register/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/register/route.ts",
+      "summary": "用户注册接口：检查配置是否开放注册、按 IP 限流、zod 校验邮箱与密码后以 bcrypt 哈希创建用户。",
+      "tags": [
+        "api-handler",
+        "registration",
+        "authentication",
+        "rate-limit"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/register/route.ts:POST",
+      "type": "function",
+      "name": "POST",
+      "filePath": "src/app/api/register/route.ts",
+      "lineRange": [
+        18,
+        79
+      ],
+      "summary": "注册主流程：allowRegistration 开关、registerIpLimiter 限流、字段校验、查重后哈希密码写入用户。",
+      "tags": [
+        "route-handler",
+        "registration",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/register/status/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/register/status/route.ts",
+      "summary": "GET /api/register/status：返回是否开放注册、是否已创建管理员，供登录/注册页判断展示初始化链接提示。",
+      "tags": [
+        "api-handler",
+        "registration",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/register/status/route.ts:GET",
+      "type": "function",
+      "name": "GET",
+      "filePath": "src/app/api/register/status/route.ts",
+      "lineRange": [
+        6,
+        12
+      ],
+      "summary": "读取应用配置与初始化状态，返回 allowRegistration 与 initialized 标志。",
+      "tags": [
+        "route-handler",
+        "status"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/requests/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/requests/[id]/route.ts",
+      "summary": "GET /api/requests/:id：按请求 ID 取回被浏览器中断的耗时请求结果，返回 { state: running } 或 { state: done, status, body }，未命中或过期返回 404。",
+      "tags": [
+        "api-handler",
+        "recoverable-response",
+        "polling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/review/due/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/review/due/route.ts",
+      "summary": "今日待复习列表：基于作答历史与间隔复习计划推算到期错题，最早到期排前，支持分页与学科筛选，并附掌握度状态。",
+      "tags": [
+        "api-handler",
+        "review",
+        "spaced-repetition",
+        "pagination"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/review/due/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/review/due/route.ts",
+      "lineRange": [
+        22,
+        106
+      ],
+      "summary": "解析复习到期查询参数，结合 getReviewPlan/isReviewDue 与掌握度阈值筛选到期错题并分页返回。",
+      "tags": [
+        "route-handler",
+        "review",
+        "filtering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/setup/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/setup/route.ts",
+      "summary": "安装向导状态路由：GET 判断是否需进入向导（未完成且无任何错题本，旧实例升级不打扰），POST 标记向导完成或跳过后不再自动进入。",
+      "tags": [
+        "api-handler",
+        "setup",
+        "onboarding",
+        "admin-only"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/setup/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/setup/route.ts",
+      "lineRange": [
+        33,
+        43
+      ],
+      "summary": "写入 setupCompletedAt 到应用配置，记录向导完成日志并返回时间戳。",
+      "tags": [
+        "route-handler",
+        "setup",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/stats/activity/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/stats/activity/route.ts",
+      "summary": "学习活跃热力图统计：按用户时区聚合最近 26 周的每日作答量（练习题与错题复习），并用 computeStreaks 计算当前与最长连续学习天数。",
+      "tags": [
+        "api-handler",
+        "statistics",
+        "heatmap",
+        "streak"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/question-bank/format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/question-bank/import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/question-bank/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/app/api/question-banks/route.ts:toSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/app/api/question-banks/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/app/api/question-banks/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/lib/question-bank/format.ts:parseBankFile",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/lib/question-bank/import.ts:importQuestionBank",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/route.ts",
+      "target": "function:src/lib/api-errors.ts:conflict",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/ai/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/ai/tag-service.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/request-body.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/schemas/ai.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "file:src/lib/telemetry/events.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/app/api/reanswer/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/request-body.ts:readJsonBody",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/ai/index.ts:getAIService",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/config/index.ts:getAppTimeZone",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/background-tasks.ts:trackBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/background-tasks.ts:describeQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/telemetry/events.ts:trackReanswer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/api-errors.ts:reportApiError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/reanswer/route.ts",
+      "target": "function:src/lib/api-errors.ts:createErrorResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "file:src/lib/rate-limit.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/app/api/register/route.ts:POST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/app/api/register/route.ts:POST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/lib/config/index.ts:getAppConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/lib/rate-limit.ts:getClientIp",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/lib/api-errors.ts:tooManyRequests",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/route.ts",
+      "target": "function:src/lib/api-errors.ts:validationError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "file:src/lib/initialization.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "function:src/app/api/register/status/route.ts:GET",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "function:src/app/api/register/status/route.ts:GET",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "function:src/lib/config/index.ts:getAppConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/register/status/route.ts",
+      "target": "function:src/lib/initialization.ts:isInitialized",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "function:src/lib/recoverable-response.ts:parseRequestId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "function:src/lib/recoverable-response.ts:getStoredResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/requests/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/constants/pagination.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/review-schedule.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "file:src/lib/schemas/practice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/app/api/review/due/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/config/index.ts:getAppTimeZone",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/mastery.ts:getMasteryThreshold",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/review-schedule.ts:getReviewPlan",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/review-schedule.ts:isReviewDue",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/mastery-status.ts:masteryStatusOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/review/due/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "function:src/app/api/setup/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "function:src/lib/config/index.ts:updateAppConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/setup/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/stats/stats-filter.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/stats/activity/route.ts",
+      "target": "file:src/lib/stats/stats-streak.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

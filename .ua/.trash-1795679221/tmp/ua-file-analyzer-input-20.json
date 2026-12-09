@@ -1,0 +1,416 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/app/import-batches/[id]/page.tsx",
+      "language": "typescript",
+      "sizeLines": 213,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/import-tasks/[id]/page.tsx",
+      "language": "typescript",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/import-tasks/page.tsx",
+      "language": "typescript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/notebooks/[id]/add/page.tsx",
+      "language": "typescript",
+      "sizeLines": 153,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "language": "typescript",
+      "sizeLines": 201,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/batch-import-panel.tsx",
+      "language": "typescript",
+      "sizeLines": 233,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/home-hero.tsx",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/image-cropper.tsx",
+      "language": "typescript",
+      "sizeLines": 438,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/batch-draft-editor.tsx",
+      "language": "typescript",
+      "sizeLines": 199,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/batch-phase-panel.tsx",
+      "language": "typescript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/batch-progress.tsx",
+      "language": "typescript",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/continuation-controls.tsx",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/draft-item-card.tsx",
+      "language": "typescript",
+      "sizeLines": 258,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/draft-item-fields.tsx",
+      "language": "typescript",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/draft-start-bar.tsx",
+      "language": "typescript",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/ignored-content.tsx",
+      "language": "typescript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/page-image-overview.tsx",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/region-editor-dialog.tsx",
+      "language": "typescript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/region-thumbnail.tsx",
+      "language": "typescript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/text-fix-panel.tsx",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/text-fix-toolbar.tsx",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-result-banner.tsx",
+      "language": "typescript",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-tasks/import-task-card.tsx",
+      "language": "typescript",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-tasks/pending-import-task.tsx",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/pinyin-toolbar.tsx",
+      "language": "typescript",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/app/import-batches/[id]/page.tsx": [
+      "src/components/import-batch/batch-draft-editor.tsx",
+      "src/components/import-batch/batch-phase-panel.tsx",
+      "src/components/import-batch/batch-progress.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/empty-state.tsx",
+      "src/components/ui/page-header.tsx",
+      "src/components/ui/page-loading.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-import-batch.ts",
+      "src/lib/hooks/use-page-image.ts",
+      "src/lib/hooks/use-page-images.ts",
+      "src/lib/import/batch-crop.ts",
+      "src/lib/import/import-batch-client.ts",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/import/import-task-client.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/import/question-import.ts",
+      "src/lib/page-title.ts",
+      "src/lib/question-split/draft.ts",
+      "src/lib/question/analysis-error.ts"
+    ],
+    "src/app/import-tasks/[id]/page.tsx": [
+      "src/components/correction-editor.tsx",
+      "src/components/import-tasks/import-task-card.tsx",
+      "src/components/import-tasks/review-figure-tools.tsx",
+      "src/components/question-save-error.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/empty-state.tsx",
+      "src/components/ui/page-header.tsx",
+      "src/components/ui/page-loading.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-import-task-actions.ts",
+      "src/lib/hooks/use-import-tasks.ts",
+      "src/lib/hooks/use-now.ts",
+      "src/lib/hooks/use-question-import.ts",
+      "src/lib/hooks/use-question-saver.ts",
+      "src/lib/import/import-task-client.ts",
+      "src/lib/page-title.ts",
+      "src/types/api.ts"
+    ],
+    "src/app/import-tasks/page.tsx": [
+      "src/components/import-batch/import-batch-card.tsx",
+      "src/components/import-tasks/import-task-card.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/empty-state.tsx",
+      "src/components/ui/page-header.tsx",
+      "src/components/ui/page-loading.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-import-task-actions.ts",
+      "src/lib/hooks/use-import-tasks.ts",
+      "src/lib/hooks/use-now.ts",
+      "src/lib/page-title.ts"
+    ],
+    "src/app/notebooks/[id]/add/page.tsx": [
+      "src/components/batch-import-panel.tsx",
+      "src/components/correction-editor.tsx",
+      "src/components/image-cropper.tsx",
+      "src/components/import-result-banner.tsx",
+      "src/components/import-tasks/pending-import-task.tsx",
+      "src/components/question-parts-bar.tsx",
+      "src/components/question-save-error.tsx",
+      "src/components/text-input-zone.tsx",
+      "src/components/ui/page-header.tsx",
+      "src/components/ui/progress-feedback.tsx",
+      "src/components/ui/segmented-control.tsx",
+      "src/components/upload-zone.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-question-import.ts",
+      "src/lib/hooks/use-stored-choice.ts",
+      "src/lib/page-title.ts",
+      "src/lib/ui-preferences.ts",
+      "src/types/api.ts"
+    ],
+    "src/app/page.tsx": [
+      "src/components/batch-import-panel.tsx",
+      "src/components/correction-editor.tsx",
+      "src/components/direct-text-editor.tsx",
+      "src/components/file-import/file-import-panel.tsx",
+      "src/components/home-hero.tsx",
+      "src/components/image-cropper.tsx",
+      "src/components/import-result-banner.tsx",
+      "src/components/import-tasks/pending-import-task.tsx",
+      "src/components/question-parts-bar.tsx",
+      "src/components/question-save-error.tsx",
+      "src/components/text-input-zone.tsx",
+      "src/components/ui/page-loading.tsx",
+      "src/components/ui/progress-feedback.tsx",
+      "src/components/ui/segmented-control.tsx",
+      "src/components/upload-zone.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-question-import.ts",
+      "src/lib/hooks/use-stored-choice.ts",
+      "src/lib/page-title.ts",
+      "src/lib/ui-preferences.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/batch-import-panel.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-question-import.ts",
+      "src/lib/import/import-task-client.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/import/question-import.ts"
+    ],
+    "src/components/home-hero.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/image-cropper.tsx": [
+      "src/components/region-selector.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/zoom-controls.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-image-zoom.ts",
+      "src/lib/hooks/use-stored-choice.ts",
+      "src/lib/image-crop.ts",
+      "src/lib/ui-preferences.ts"
+    ],
+    "src/components/import-batch/batch-draft-editor.tsx": [
+      "src/components/import-batch/continuation-controls.tsx",
+      "src/components/import-batch/draft-item-card.tsx",
+      "src/components/import-batch/draft-start-bar.tsx",
+      "src/components/import-batch/ignored-content.tsx",
+      "src/components/import-batch/page-image-overview.tsx",
+      "src/components/import-batch/region-editor-dialog.tsx",
+      "src/components/import-batch/text-fix-toolbar.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-batch-continuation.ts",
+      "src/lib/hooks/use-draft-text-fix.ts",
+      "src/lib/hooks/use-import-batch.ts",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/question-split/draft-ops.ts",
+      "src/lib/question-split/draft.ts"
+    ],
+    "src/components/import-batch/batch-phase-panel.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/import/import-batch-types.ts"
+    ],
+    "src/components/import-batch/batch-progress.tsx": [
+      "src/components/import-batch/region-thumbnail.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/progress.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-batch/continuation-controls.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/import-batch/draft-item-card.tsx": [
+      "src/components/import-batch/draft-item-fields.tsx",
+      "src/components/import-batch/region-thumbnail.tsx",
+      "src/components/import-batch/text-fix-panel.tsx",
+      "src/components/pinyin-toolbar.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/question-split/draft-ops.ts",
+      "src/lib/question-split/draft.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-batch/draft-item-fields.tsx": [
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question-split/draft-ops.ts",
+      "src/lib/question-split/draft.ts",
+      "src/lib/question/question-type.ts"
+    ],
+    "src/components/import-batch/draft-start-bar.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/import-batch/ignored-content.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/import-batch/page-image-overview.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question-split/draft.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-batch/region-editor-dialog.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question-split/draft.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-batch/region-thumbnail.tsx": [
+      "src/lib/question-split/draft.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-batch/text-fix-panel.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question-split/draft.ts",
+      "src/lib/question-split/text-fix.ts"
+    ],
+    "src/components/import-batch/text-fix-toolbar.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/import-result-banner.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/lib/import/question-import.ts"
+    ],
+    "src/components/import-tasks/import-task-card.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/progress.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/ai/error-classification.ts",
+      "src/lib/date-time.ts",
+      "src/lib/import/import-task-format.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-tasks/pending-import-task.tsx": [
+      "src/components/import-tasks/import-task-card.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-import-task-actions.ts",
+      "src/lib/hooks/use-now.ts",
+      "src/lib/import/import-task-types.ts"
+    ],
+    "src/components/pinyin-toolbar.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/pinyin-tone.ts",
+      "src/lib/tags/knowledge-tags.ts",
+      "src/lib/utils.ts"
+    ]
+  }
+}

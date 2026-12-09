@@ -1,0 +1,3285 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/package/android-runtime.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 273,
+      "nonEmptyLines": 252,
+      "functions": [
+        {
+          "name": "splitDebianVersion",
+          "startLine": 26,
+          "endLine": 32,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "compareVersionPart",
+          "startLine": 35,
+          "endLine": 53,
+          "params": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "compareDebianVersions",
+          "startLine": 56,
+          "endLine": 63,
+          "params": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "parseTermuxPackages",
+          "startLine": 65,
+          "endLine": 88,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "resolveTermuxDependencies",
+          "startLine": 91,
+          "endLine": 106,
+          "params": [
+            "index",
+            "name"
+          ]
+        },
+        {
+          "name": "androidLibraryName",
+          "startLine": 109,
+          "endLine": 114,
+          "params": [
+            "soname"
+          ]
+        },
+        {
+          "name": "extractDebData",
+          "startLine": 117,
+          "endLine": 128,
+          "params": [
+            "buffer"
+          ]
+        },
+        {
+          "name": "run",
+          "startLine": 130,
+          "endLine": 137,
+          "params": [
+            "cmd",
+            "args"
+          ]
+        },
+        {
+          "name": "download",
+          "startLine": 139,
+          "endLine": 143,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "fetchTermuxNode",
+          "startLine": 146,
+          "endLine": 168,
+          "params": [
+            "workDir",
+            "log"
+          ]
+        },
+        {
+          "name": "patchelf",
+          "startLine": 170,
+          "endLine": 172,
+          "params": [
+            "args"
+          ]
+        },
+        {
+          "name": "collectLibraries",
+          "startLine": 175,
+          "endLine": 189,
+          "params": [
+            "entry",
+            "libDir"
+          ]
+        },
+        {
+          "name": "installElf",
+          "startLine": 192,
+          "endLine": 202,
+          "params": [
+            "src",
+            "dest",
+            "renames",
+            "soname"
+          ]
+        },
+        {
+          "name": "copyLicense",
+          "startLine": 204,
+          "endLine": 206,
+          "params": [
+            "src",
+            "licensesDir",
+            "name"
+          ]
+        },
+        {
+          "name": "buildAndroidRuntime",
+          "startLine": 215,
+          "endLine": 273,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "TERMUX_ARCH",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "ANDROID_ABI",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "NODE_PACKAGE",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "compareDebianVersions",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "parseTermuxPackages",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "resolveTermuxDependencies",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "androidLibraryName",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "extractDebData",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "buildAndroidRuntime",
+          "line": 215,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "splitDebianVersion",
+          "callee": "value.indexOf",
+          "lineNumber": 27
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "Number",
+          "lineNumber": 28
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "value.slice",
+          "lineNumber": 28
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "value.slice",
+          "lineNumber": 29
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "rest.lastIndexOf",
+          "lineNumber": 30
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "rest.slice",
+          "lineNumber": 31
+        },
+        {
+          "caller": "splitDebianVersion",
+          "callee": "rest.slice",
+          "lineNumber": 31
+        },
+        {
+          "caller": "compareVersionPart",
+          "callee": "left.match",
+          "lineNumber": 36
+        },
+        {
+          "caller": "compareVersionPart",
+          "callee": "right.match",
+          "lineNumber": 37
+        },
+        {
+          "caller": "compareVersionPart",
+          "callee": "Math.max",
+          "lineNumber": 38
+        },
+        {
+          "caller": "compareVersionPart",
+          "callee": "/^\\d+$/.test",
+          "lineNumber": 43
+        },
+        {
+          "caller": "compareVersionPart",
+          "callee": "/^\\d+$/.test",
+          "lineNumber": 43
+        },
+        {
+          "caller": "compareDebianVersions",
+          "callee": "splitDebianVersion",
+          "lineNumber": 57
+        },
+        {
+          "caller": "compareDebianVersions",
+          "callee": "splitDebianVersion",
+          "lineNumber": 58
+        },
+        {
+          "caller": "compareDebianVersions",
+          "callee": "compareVersionPart",
+          "lineNumber": 60
+        },
+        {
+          "caller": "compareDebianVersions",
+          "callee": "compareVersionPart",
+          "lineNumber": 62
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "text.split",
+          "lineNumber": 67
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "block.split",
+          "lineNumber": 70
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "/^\\s/.test",
+          "lineNumber": 71
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "line.trim",
+          "lineNumber": 72
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "/^([\\w-]+):\\s*(.*)$/.exec",
+          "lineNumber": 74
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "index.get",
+          "lineNumber": 83
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "compareDebianVersions",
+          "lineNumber": 84
+        },
+        {
+          "caller": "parseTermuxPackages",
+          "callee": "index.set",
+          "lineNumber": 84
+        },
+        {
+          "caller": "visit",
+          "callee": "seen.has",
+          "lineNumber": 94
+        },
+        {
+          "caller": "visit",
+          "callee": "index.get",
+          "lineNumber": 95
+        },
+        {
+          "caller": "visit",
+          "callee": "seen.set",
+          "lineNumber": 97
+        },
+        {
+          "caller": "visit",
+          "callee": "(entry.Depends || '').split",
+          "lineNumber": 98
+        },
+        {
+          "caller": "visit",
+          "callee": "dep.split('|')[0].trim().split",
+          "lineNumber": 100
+        },
+        {
+          "caller": "visit",
+          "callee": "dep.split('|')[0].trim",
+          "lineNumber": 100
+        },
+        {
+          "caller": "visit",
+          "callee": "dep.split",
+          "lineNumber": 100
+        },
+        {
+          "caller": "visit",
+          "callee": "visit",
+          "lineNumber": 101
+        },
+        {
+          "caller": "resolveTermuxDependencies",
+          "callee": "visit",
+          "lineNumber": 104
+        },
+        {
+          "caller": "resolveTermuxDependencies",
+          "callee": "[...seen.values()].sort",
+          "lineNumber": 105
+        },
+        {
+          "caller": "resolveTermuxDependencies",
+          "callee": "seen.values",
+          "lineNumber": 105
+        },
+        {
+          "caller": "resolveTermuxDependencies",
+          "callee": "a.Package.localeCompare",
+          "lineNumber": 105
+        },
+        {
+          "caller": "androidLibraryName",
+          "callee": "/^lib.+\\.so$/.test",
+          "lineNumber": 110
+        },
+        {
+          "caller": "androidLibraryName",
+          "callee": "/^(lib.+)\\.so\\.([\\d.]+)$/.exec",
+          "lineNumber": 111
+        },
+        {
+          "caller": "androidLibraryName",
+          "callee": "m[2].replace",
+          "lineNumber": 113
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(0, 8).toString",
+          "lineNumber": 118
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray",
+          "lineNumber": 118
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(offset, offset + 16).toString('latin1').trim().replace",
+          "lineNumber": 121
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(offset, offset + 16).toString('latin1').trim",
+          "lineNumber": 121
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(offset, offset + 16).toString",
+          "lineNumber": 121
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray",
+          "lineNumber": 121
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "Number.parseInt",
+          "lineNumber": 122
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(offset + 48, offset + 58).toString('latin1').trim",
+          "lineNumber": 122
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray(offset + 48, offset + 58).toString",
+          "lineNumber": 122
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray",
+          "lineNumber": 122
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "name.startsWith",
+          "lineNumber": 124
+        },
+        {
+          "caller": "extractDebData",
+          "callee": "buffer.subarray",
+          "lineNumber": 124
+        },
+        {
+          "caller": "run",
+          "callee": "spawnSync",
+          "lineNumber": 131
+        },
+        {
+          "caller": "run",
+          "callee": "args.join",
+          "lineNumber": 134
+        },
+        {
+          "caller": "download",
+          "callee": "fetch",
+          "lineNumber": 140
+        },
+        {
+          "caller": "download",
+          "callee": "Buffer.from",
+          "lineNumber": 142
+        },
+        {
+          "caller": "download",
+          "callee": "response.arrayBuffer",
+          "lineNumber": 142
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "(process.env.TERMUX_MIRROR || DEFAULT_TERMUX_MIRROR).replace",
+          "lineNumber": 147
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "parseTermuxPackages",
+          "lineNumber": 148
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "(await download(`${mirror}/dists/stable/main/binary-${TERMUX_ARCH}/Packages`)).toString",
+          "lineNumber": 148
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "download",
+          "lineNumber": 148
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "resolveTermuxDependencies",
+          "lineNumber": 149
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "path.join",
+          "lineNumber": 150
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "fs.rmSync",
+          "lineNumber": 151
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 152
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "log",
+          "lineNumber": 154
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "download",
+          "lineNumber": 155
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "crypto.createHash('sha256').update(deb).digest",
+          "lineNumber": 156
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "crypto.createHash('sha256').update",
+          "lineNumber": 156
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "crypto.createHash",
+          "lineNumber": 156
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "extractDebData",
+          "lineNumber": 158
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "path.join",
+          "lineNumber": 159
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 160
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "run",
+          "lineNumber": 161
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "fs.rmSync",
+          "lineNumber": 162
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "path.join",
+          "lineNumber": 165
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "Object.fromEntries",
+          "lineNumber": 166
+        },
+        {
+          "caller": "fetchTermuxNode",
+          "callee": "packages.map",
+          "lineNumber": 166
+        },
+        {
+          "caller": "patchelf",
+          "callee": "run(process.env.PATCHELF || 'patchelf', args).trim",
+          "lineNumber": 171
+        },
+        {
+          "caller": "patchelf",
+          "callee": "run",
+          "lineNumber": 171
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "queue.shift",
+          "lineNumber": 179
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "patchelf(['--print-needed', file]).split('\\n').filter",
+          "lineNumber": 180
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "patchelf(['--print-needed', file]).split",
+          "lineNumber": 180
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "patchelf",
+          "lineNumber": 180
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "SYSTEM_LIBRARIES.has",
+          "lineNumber": 181
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "found.has",
+          "lineNumber": 181
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "path.join",
+          "lineNumber": 182
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "fs.existsSync",
+          "lineNumber": 183
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "path.basename",
+          "lineNumber": 183
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "found.set",
+          "lineNumber": 184
+        },
+        {
+          "caller": "collectLibraries",
+          "callee": "queue.push",
+          "lineNumber": 185
+        },
+        {
+          "caller": "installElf",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 193
+        },
+        {
+          "caller": "installElf",
+          "callee": "fs.chmodSync",
+          "lineNumber": 194
+        },
+        {
+          "caller": "installElf",
+          "callee": "args.push",
+          "lineNumber": 196
+        },
+        {
+          "caller": "installElf",
+          "callee": "patchelf(['--print-needed', dest]).split('\\n').filter",
+          "lineNumber": 197
+        },
+        {
+          "caller": "installElf",
+          "callee": "patchelf(['--print-needed', dest]).split",
+          "lineNumber": 197
+        },
+        {
+          "caller": "installElf",
+          "callee": "patchelf",
+          "lineNumber": 197
+        },
+        {
+          "caller": "installElf",
+          "callee": "renames.get",
+          "lineNumber": 198
+        },
+        {
+          "caller": "installElf",
+          "callee": "args.push",
+          "lineNumber": 199
+        },
+        {
+          "caller": "installElf",
+          "callee": "patchelf",
+          "lineNumber": 201
+        },
+        {
+          "caller": "copyLicense",
+          "callee": "fs.existsSync",
+          "lineNumber": 205
+        },
+        {
+          "caller": "copyLicense",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 205
+        },
+        {
+          "caller": "copyLicense",
+          "callee": "path.join",
+          "lineNumber": 205
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.existsSync",
+          "lineNumber": 217
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 217
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.rmSync",
+          "lineNumber": 221
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 222
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 223
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 224
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 225
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fetchTermuxNode",
+          "lineNumber": 227
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 228
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 229
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "collectLibraries",
+          "lineNumber": 230
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "[...libraries.keys()].map",
+          "lineNumber": 231
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "libraries.keys",
+          "lineNumber": 231
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "androidLibraryName",
+          "lineNumber": 231
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "log",
+          "lineNumber": 232
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "[...renames.values()].join",
+          "lineNumber": 232
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "renames.values",
+          "lineNumber": 232
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "installElf",
+          "lineNumber": 234
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 234
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "installElf",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "renames.get",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "renames.get",
+          "lineNumber": 235
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 236
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 236
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 236
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 237
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 237
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 237
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "Object.keys",
+          "lineNumber": 239
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 240
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.existsSync",
+          "lineNumber": 241
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.readdirSync",
+          "lineNumber": 242
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "/^(copyright|license)/i.test",
+          "lineNumber": 243
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "copyLicense",
+          "lineNumber": 243
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 243
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "copyLicense",
+          "lineNumber": 246
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 246
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 249
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.rmSync",
+          "lineNumber": 250
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.cpSync",
+          "lineNumber": 251
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 253
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 253
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 254
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.existsSync",
+          "lineNumber": 255
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.readdirSync",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "enginePattern.test",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.rmSync",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 258
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "run",
+          "lineNumber": 259
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.existsSync",
+          "lineNumber": 261
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 261
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.readFileSync(path.join(enginesDir, 'COMMIT'), 'utf8').trim",
+          "lineNumber": 262
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.readFileSync",
+          "lineNumber": 262
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 262
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "crypto.createHash('sha256').update(fs.readFileSync(zip)).digest",
+          "lineNumber": 264
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "crypto.createHash('sha256').update",
+          "lineNumber": 264
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "crypto.createHash",
+          "lineNumber": 264
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.readFileSync",
+          "lineNumber": 264
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 265
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.join",
+          "lineNumber": 265
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "JSON.stringify",
+          "lineNumber": 265
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "log",
+          "lineNumber": 272
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "path.relative",
+          "lineNumber": 272
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "process.cwd",
+          "lineNumber": 272
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "(fs.statSync(zip).size / 1048576).toFixed",
+          "lineNumber": 272
+        },
+        {
+          "caller": "buildAndroidRuntime",
+          "callee": "fs.statSync",
+          "lineNumber": 272
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 9,
+        "functionCount": 15,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/package/android-version.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 16,
+      "nonEmptyLines": 16,
+      "functions": [
+        {
+          "name": "androidVersionCode",
+          "startLine": 7,
+          "endLine": 16,
+          "params": [
+            "version"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "androidVersionCode",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "androidVersionCode",
+          "callee": "/^v?(\\d{4})\\.(\\d{1,2})\\.(\\d{1,2})(?:-(\\d+))?/.exec",
+          "lineNumber": 8
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "String",
+          "lineNumber": 8
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 11
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 11
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 14
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 15
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 15
+        },
+        {
+          "caller": "androidVersionCode",
+          "callee": "Number",
+          "lineNumber": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/package/build.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 582,
+      "nonEmptyLines": 534,
+      "functions": [
+        {
+          "name": "parseFlags",
+          "startLine": 40,
+          "endLine": 49,
+          "params": [
+            "args"
+          ]
+        },
+        {
+          "name": "readJson",
+          "startLine": 51,
+          "endLine": 53,
+          "params": [
+            "file"
+          ]
+        },
+        {
+          "name": "writeJson",
+          "startLine": 55,
+          "endLine": 57,
+          "params": [
+            "file",
+            "data"
+          ]
+        },
+        {
+          "name": "log",
+          "startLine": 59,
+          "endLine": 61,
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "name": "run",
+          "startLine": 63,
+          "endLine": 74,
+          "params": [
+            "cmd",
+            "args"
+          ]
+        },
+        {
+          "name": "runNodeBin",
+          "startLine": 77,
+          "endLine": 79,
+          "params": [
+            "relPath",
+            "args",
+            "options"
+          ]
+        },
+        {
+          "name": "copy",
+          "startLine": 81,
+          "endLine": 88,
+          "params": [
+            "src",
+            "dest"
+          ]
+        },
+        {
+          "name": "rm",
+          "startLine": 90,
+          "endLine": 92,
+          "params": [
+            "target"
+          ]
+        },
+        {
+          "name": "buildSeedDatabase",
+          "startLine": 95,
+          "endLine": 108,
+          "params": []
+        },
+        {
+          "name": "collectRuntimeDependencies",
+          "startLine": 111,
+          "endLine": 138,
+          "params": [
+            "nodeModules"
+          ]
+        },
+        {
+          "name": "pruneBundle",
+          "startLine": 146,
+          "endLine": 169,
+          "params": []
+        },
+        {
+          "name": "dirSize",
+          "startLine": 171,
+          "endLine": 179,
+          "params": [
+            "dir"
+          ]
+        },
+        {
+          "name": "buildBundle",
+          "startLine": 181,
+          "endLine": 238,
+          "params": []
+        },
+        {
+          "name": "requireBundle",
+          "startLine": 240,
+          "endLine": 244,
+          "params": []
+        },
+        {
+          "name": "buildNpm",
+          "startLine": 246,
+          "endLine": 279,
+          "params": []
+        },
+        {
+          "name": "buildDesktop",
+          "startLine": 281,
+          "endLine": 293,
+          "params": []
+        },
+        {
+          "name": "verifyDesktopOutput",
+          "startLine": 296,
+          "endLine": 321,
+          "params": [
+            "releaseDir"
+          ]
+        },
+        {
+          "name": "buildFnos",
+          "startLine": 323,
+          "endLine": 357,
+          "params": []
+        },
+        {
+          "name": "synologyVersion",
+          "startLine": 360,
+          "endLine": 362,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "qnapVersion",
+          "startLine": 365,
+          "endLine": 368,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "bundledImage",
+          "startLine": 387,
+          "endLine": 398,
+          "params": []
+        },
+        {
+          "name": "verifyQpkg",
+          "startLine": 401,
+          "endLine": 409,
+          "params": [
+            "file",
+            "expectedName",
+            "expectedVersion"
+          ]
+        },
+        {
+          "name": "verifySpk",
+          "startLine": 412,
+          "endLine": 424,
+          "params": [
+            "file",
+            "required"
+          ]
+        },
+        {
+          "name": "buildSynology",
+          "startLine": 432,
+          "endLine": 468,
+          "params": []
+        },
+        {
+          "name": "buildQnap",
+          "startLine": 474,
+          "endLine": 517,
+          "params": []
+        },
+        {
+          "name": "buildAndroid",
+          "startLine": 527,
+          "endLine": 570,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseFlags",
+          "callee": "/^--(version|arch|flavor|mode|image)(?:=(.*))?$/.exec",
+          "lineNumber": 43
+        },
+        {
+          "caller": "parseFlags",
+          "callee": "out._.push",
+          "lineNumber": 46
+        },
+        {
+          "caller": "readJson",
+          "callee": "JSON.parse",
+          "lineNumber": 52
+        },
+        {
+          "caller": "readJson",
+          "callee": "fs.readFileSync",
+          "lineNumber": 52
+        },
+        {
+          "caller": "writeJson",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 56
+        },
+        {
+          "caller": "writeJson",
+          "callee": "JSON.stringify",
+          "lineNumber": 56
+        },
+        {
+          "caller": "log",
+          "callee": "console.log",
+          "lineNumber": 60
+        },
+        {
+          "caller": "run",
+          "callee": "spawnSync",
+          "lineNumber": 64
+        },
+        {
+          "caller": "run",
+          "callee": "path.isAbsolute",
+          "lineNumber": 67
+        },
+        {
+          "caller": "run",
+          "callee": "args.join",
+          "lineNumber": 72
+        },
+        {
+          "caller": "runNodeBin",
+          "callee": "run",
+          "lineNumber": 78
+        },
+        {
+          "caller": "runNodeBin",
+          "callee": "path.join",
+          "lineNumber": 78
+        },
+        {
+          "caller": "copy",
+          "callee": "fs.cpSync",
+          "lineNumber": 82
+        },
+        {
+          "caller": "copy",
+          "callee": "path.basename",
+          "lineNumber": 86
+        },
+        {
+          "caller": "rm",
+          "callee": "fs.rmSync",
+          "lineNumber": 91
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "log",
+          "lineNumber": 96
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "path.join",
+          "lineNumber": 97
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "path.join",
+          "lineNumber": 98
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "seedDb.split(path.sep).join",
+          "lineNumber": 99
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "seedDb.split",
+          "lineNumber": 99
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "runNodeBin",
+          "lineNumber": 100
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "runNodeBin",
+          "lineNumber": 104
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "run",
+          "lineNumber": 105
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "run",
+          "lineNumber": 106
+        },
+        {
+          "caller": "buildSeedDatabase",
+          "callee": "path.join",
+          "lineNumber": 106
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "fs.readdirSync",
+          "lineNumber": 114
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "entry.startsWith",
+          "lineNumber": 115
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "entry.startsWith",
+          "lineNumber": 116
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "fs.readdirSync",
+          "lineNumber": 117
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "path.join",
+          "lineNumber": 117
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "names.push",
+          "lineNumber": 117
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "names.push",
+          "lineNumber": 119
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "Object.fromEntries",
+          "lineNumber": 124
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "names.map",
+          "lineNumber": 124
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "readJson",
+          "lineNumber": 124
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "path.join",
+          "lineNumber": 124
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "Object.values",
+          "lineNumber": 126
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "Object.keys",
+          "lineNumber": 128
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "covered.add",
+          "lineNumber": 128
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "names.sort",
+          "lineNumber": 132
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "name.startsWith",
+          "lineNumber": 133
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "covered.has",
+          "lineNumber": 134
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "readJson",
+          "lineNumber": 136
+        },
+        {
+          "caller": "collectRuntimeDependencies",
+          "callee": "path.join",
+          "lineNumber": 136
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 147
+        },
+        {
+          "caller": "isQueryEngine",
+          "callee": "/^(lib)?query_engine[-_.]/.test",
+          "lineNumber": 148
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.readdirSync(path.join(ROOT, 'node_modules', '@prisma', 'engines')).find",
+          "lineNumber": 149
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 149
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 149
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "dirSize",
+          "lineNumber": 151
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 153
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 154
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "isQueryEngine",
+          "lineNumber": 155
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "name.startsWith",
+          "lineNumber": 155
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "rm",
+          "lineNumber": 155
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 155
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 157
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 157
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 158
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "isQueryEngine",
+          "lineNumber": 158
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "rm",
+          "lineNumber": 158
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 158
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 160
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 161
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "/\\.wasm$|^(edge|edge-esm|wasm|react-native)\\.(js|d\\.ts)$/.test",
+          "lineNumber": 162
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "rm",
+          "lineNumber": 162
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 162
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "rm",
+          "lineNumber": 164
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 164
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "fs.existsSync",
+          "lineNumber": 166
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "path.join",
+          "lineNumber": 166
+        },
+        {
+          "caller": "mb",
+          "callee": "(bytes / 1048576).toFixed",
+          "lineNumber": 167
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "log",
+          "lineNumber": 168
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "mb",
+          "lineNumber": 168
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "mb",
+          "lineNumber": 168
+        },
+        {
+          "caller": "pruneBundle",
+          "callee": "dirSize",
+          "lineNumber": 168
+        },
+        {
+          "caller": "dirSize",
+          "callee": "fs.readdirSync",
+          "lineNumber": 173
+        },
+        {
+          "caller": "dirSize",
+          "callee": "path.join",
+          "lineNumber": 174
+        },
+        {
+          "caller": "dirSize",
+          "callee": "entry.isDirectory",
+          "lineNumber": 175
+        },
+        {
+          "caller": "dirSize",
+          "callee": "dirSize",
+          "lineNumber": 175
+        },
+        {
+          "caller": "dirSize",
+          "callee": "entry.isFile",
+          "lineNumber": 176
+        },
+        {
+          "caller": "dirSize",
+          "callee": "fs.statSync",
+          "lineNumber": 176
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "rm",
+          "lineNumber": 182
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 183
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "log",
+          "lineNumber": 184
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "runNodeBin",
+          "lineNumber": 185
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "buildSeedDatabase",
+          "lineNumber": 186
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "log",
+          "lineNumber": 189
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "run",
+          "lineNumber": 191
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 191
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "runNodeBin",
+          "lineNumber": 192
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 194
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.existsSync",
+          "lineNumber": 195
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 195
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "log",
+          "lineNumber": 199
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "rm",
+          "lineNumber": 200
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 201
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 204
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "allowedTopLevel.has",
+          "lineNumber": 205
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "rm",
+          "lineNumber": 205
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 205
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "rm",
+          "lineNumber": 208
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 208
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "collectRuntimeDependencies",
+          "lineNumber": 211
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 211
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "writeJson",
+          "lineNumber": 212
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 212
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 214
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 214
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 214
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 215
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 215
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 215
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 216
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 216
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 217
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 217
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 217
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 218
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 218
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 218
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 219
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 219
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 220
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 220
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 220
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "copy",
+          "lineNumber": 223
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 223
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 223
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "pruneBundle",
+          "lineNumber": 225
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 226
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 226
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 226
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 228
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 228
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 228
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "readJson",
+          "lineNumber": 230
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 230
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "writeJson",
+          "lineNumber": 231
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "path.join",
+          "lineNumber": 231
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "log",
+          "lineNumber": 237
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.readdirSync(BUNDLE).join",
+          "lineNumber": 237
+        },
+        {
+          "caller": "buildBundle",
+          "callee": "fs.readdirSync",
+          "lineNumber": 237
+        },
+        {
+          "caller": "requireBundle",
+          "callee": "fs.existsSync",
+          "lineNumber": 241
+        },
+        {
+          "caller": "requireBundle",
+          "callee": "path.join",
+          "lineNumber": 241
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "requireBundle",
+          "lineNumber": 247
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 248
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "rm",
+          "lineNumber": 249
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 250
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "log",
+          "lineNumber": 251
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.readdirSync",
+          "lineNumber": 252
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "copy",
+          "lineNumber": 254
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 254
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 254
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "copy",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 256
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 257
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 257
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 257
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 259
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 260
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.readFileSync(schemaFile, 'utf8').replace",
+          "lineNumber": 260
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "fs.readFileSync",
+          "lineNumber": 260
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "writeJson",
+          "lineNumber": 262
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 262
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "readJson",
+          "lineNumber": 275
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "path.join",
+          "lineNumber": 275
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "run",
+          "lineNumber": 277
+        },
+        {
+          "caller": "buildNpm",
+          "callee": "log",
+          "lineNumber": 278
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "requireBundle",
+          "lineNumber": 282
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 283
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "rm",
+          "lineNumber": 284
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "log",
+          "lineNumber": 285
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "copy",
+          "lineNumber": 286
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 286
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "copy",
+          "lineNumber": 287
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 287
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 288
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 288
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 288
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "run",
+          "lineNumber": 289
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "log",
+          "lineNumber": 290
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "run",
+          "lineNumber": 291
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "verifyDesktopOutput",
+          "lineNumber": 292
+        },
+        {
+          "caller": "buildDesktop",
+          "callee": "path.join",
+          "lineNumber": 292
+        },
+        {
+          "caller": "walk",
+          "callee": "fs.existsSync",
+          "lineNumber": 300
+        },
+        {
+          "caller": "walk",
+          "callee": "fs.readdirSync",
+          "lineNumber": 301
+        },
+        {
+          "caller": "walk",
+          "callee": "entry.isDirectory",
+          "lineNumber": 302
+        },
+        {
+          "caller": "walk",
+          "callee": "path.join",
+          "lineNumber": 303
+        },
+        {
+          "caller": "walk",
+          "callee": "/^resources$/i.test",
+          "lineNumber": 304
+        },
+        {
+          "caller": "walk",
+          "callee": "path.basename",
+          "lineNumber": 304
+        },
+        {
+          "caller": "walk",
+          "callee": "roots.push",
+          "lineNumber": 305
+        },
+        {
+          "caller": "walk",
+          "callee": "walk",
+          "lineNumber": 307
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "walk",
+          "lineNumber": 311
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "log",
+          "lineNumber": 313
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "required.filter",
+          "lineNumber": 317
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "fs.existsSync",
+          "lineNumber": 317
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "path.join",
+          "lineNumber": 317
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "missing.join",
+          "lineNumber": 318
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "log",
+          "lineNumber": 320
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "roots.map((r) => path.relative(ROOT, r)).join",
+          "lineNumber": 320
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "roots.map",
+          "lineNumber": 320
+        },
+        {
+          "caller": "verifyDesktopOutput",
+          "callee": "path.relative",
+          "lineNumber": 320
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "requireBundle",
+          "lineNumber": 324
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "['x86', 'arm'].includes",
+          "lineNumber": 326
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 327
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "rm",
+          "lineNumber": 328
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "log",
+          "lineNumber": 329
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "copy",
+          "lineNumber": 330
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 330
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "copy",
+          "lineNumber": 331
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 331
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 332
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 333
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.readFileSync(manifestFile, 'utf8')\n        .replace(/^version\\s*=.*$/m, `version               = ${version}`)\n        .replace",
+          "lineNumber": 333
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.readFileSync(manifestFile, 'utf8')\n        .replace",
+          "lineNumber": 333
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.readFileSync",
+          "lineNumber": 333
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "fs.readdirSync",
+          "lineNumber": 338
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "path.join",
+          "lineNumber": 339
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "entry.isSymbolicLink",
+          "lineNumber": 340
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "rm",
+          "lineNumber": 340
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "entry.isDirectory",
+          "lineNumber": 341
+        },
+        {
+          "caller": "dropLinks",
+          "callee": "dropLinks",
+          "lineNumber": 341
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "dropLinks",
+          "lineNumber": 344
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.readdirSync",
+          "lineNumber": 345
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 345
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.chmodSync",
+          "lineNumber": 345
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 345
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "spawnSync",
+          "lineNumber": 347
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "log",
+          "lineNumber": 349
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "rm",
+          "lineNumber": 352
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 352
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "run",
+          "lineNumber": 353
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 354
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "fs.renameSync",
+          "lineNumber": 355
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.join",
+          "lineNumber": 355
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "log",
+          "lineNumber": 356
+        },
+        {
+          "caller": "buildFnos",
+          "callee": "path.relative",
+          "lineNumber": 356
+        },
+        {
+          "caller": "synologyVersion",
+          "callee": "value.includes",
+          "lineNumber": 361
+        },
+        {
+          "caller": "qnapVersion",
+          "callee": "value.replace",
+          "lineNumber": 366
+        },
+        {
+          "caller": "qnapVersion",
+          "callee": "short.slice",
+          "lineNumber": 367
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "Object.keys(NAS_IMAGE_ARCHS).join",
+          "lineNumber": 390
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "Object.keys",
+          "lineNumber": 390
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "path.resolve",
+          "lineNumber": 391
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "Buffer.alloc",
+          "lineNumber": 392
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "fs.openSync",
+          "lineNumber": 393
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "fs.readSync",
+          "lineNumber": 394
+        },
+        {
+          "caller": "bundledImage",
+          "callee": "fs.closeSync",
+          "lineNumber": 395
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "path.basename",
+          "lineNumber": 402
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "path.basename",
+          "lineNumber": 402
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "fs.readFileSync",
+          "lineNumber": 403
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "data.subarray(data.length - 100).toString",
+          "lineNumber": 405
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "data.subarray",
+          "lineNumber": 405
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "tail.includes",
+          "lineNumber": 406
+        },
+        {
+          "caller": "verifyQpkg",
+          "callee": "tail.includes",
+          "lineNumber": 406
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "fs.readFileSync(file).subarray",
+          "lineNumber": 413
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "fs.readFileSync",
+          "lineNumber": 413
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename",
+          "lineNumber": 414
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "head.subarray(257, 262).toString",
+          "lineNumber": 415
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "head.subarray",
+          "lineNumber": 415
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename",
+          "lineNumber": 415
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "spawnSync",
+          "lineNumber": 416
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "listing.stdout.split('\\n').map",
+          "lineNumber": 418
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "listing.stdout.split",
+          "lineNumber": 418
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "line.replace(/^\\.\\//, '').replace",
+          "lineNumber": 418
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "line.replace",
+          "lineNumber": 418
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "names.has",
+          "lineNumber": 420
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename",
+          "lineNumber": 420
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "[...names].filter",
+          "lineNumber": 422
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename(name).startsWith",
+          "lineNumber": 422
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename",
+          "lineNumber": 422
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "path.basename",
+          "lineNumber": 423
+        },
+        {
+          "caller": "verifySpk",
+          "callee": "stray.join",
+          "lineNumber": 423
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 433
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "rm",
+          "lineNumber": 434
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "log",
+          "lineNumber": 435
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "copy",
+          "lineNumber": 436
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 436
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 437
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 438
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync(composeFile, 'utf8').replace",
+          "lineNumber": 438
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync",
+          "lineNumber": 438
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readdirSync",
+          "lineNumber": 439
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 439
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.chmodSync",
+          "lineNumber": 439
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 439
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "bundledImage",
+          "lineNumber": 442
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 444
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 444
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 445
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "readJson",
+          "lineNumber": 446
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "writeJson",
+          "lineNumber": 448
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "run",
+          "lineNumber": 455
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "crypto.createHash('md5').update(fs.readFileSync(path.join(stage, 'package.tgz'))).digest",
+          "lineNumber": 456
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "crypto.createHash('md5').update",
+          "lineNumber": 456
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "crypto.createHash",
+          "lineNumber": 456
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync",
+          "lineNumber": 456
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 456
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 457
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 458
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync(infoFile, 'utf8')\n        .replace(/^version=.*$/m, `version=\"${synologyVersion(version)}\"`)\n        .replace(/^arch=.*$/m, `arch=\"${image ? image.synology : 'noarch'}\"`)\n        .replace",
+          "lineNumber": 458
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync(infoFile, 'utf8')\n        .replace(/^version=.*$/m, `version=\"${synologyVersion(version)}\"`)\n        .replace",
+          "lineNumber": 458
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync(infoFile, 'utf8')\n        .replace",
+          "lineNumber": 458
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "fs.readFileSync",
+          "lineNumber": 458
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "synologyVersion",
+          "lineNumber": 459
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.join",
+          "lineNumber": 463
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "run",
+          "lineNumber": 465
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "verifySpk",
+          "lineNumber": 466
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "log",
+          "lineNumber": 467
+        },
+        {
+          "caller": "buildSynology",
+          "callee": "path.relative",
+          "lineNumber": 467
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 475
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "rm",
+          "lineNumber": 476
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "log",
+          "lineNumber": 477
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "copy",
+          "lineNumber": 478
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 478
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "copy",
+          "lineNumber": 479
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 479
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 479
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 480
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 480
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.chmodSync",
+          "lineNumber": 481
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 481
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.chmodSync",
+          "lineNumber": 482
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 482
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.chmodSync",
+          "lineNumber": 483
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 483
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "bundledImage",
+          "lineNumber": 486
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 488
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 488
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 489
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 489
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 494
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 495
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.readFileSync(cfgFile, 'utf8')\n        .replace",
+          "lineNumber": 495
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.readFileSync",
+          "lineNumber": 495
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "qnapVersion",
+          "lineNumber": 496
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "spawnSync",
+          "lineNumber": 498
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "log",
+          "lineNumber": 500
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "run",
+          "lineNumber": 503
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.readdirSync(path.join(stage, 'build')).filter",
+          "lineNumber": 504
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.readdirSync",
+          "lineNumber": 504
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 504
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "file.endsWith",
+          "lineNumber": 504
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 506
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "qnapVersion",
+          "lineNumber": 507
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "verifyQpkg",
+          "lineNumber": 508
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "qnapVersion",
+          "lineNumber": 508
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.statSync",
+          "lineNumber": 511
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.statSync",
+          "lineNumber": 511
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.join",
+          "lineNumber": 514
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "fs.renameSync",
+          "lineNumber": 515
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "log",
+          "lineNumber": 516
+        },
+        {
+          "caller": "buildQnap",
+          "callee": "path.relative",
+          "lineNumber": 516
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "modes.some",
+          "lineNumber": 530
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "['standalone', 'client'].includes",
+          "lineNumber": 530
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "flavors.some",
+          "lineNumber": 531
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "['phone', 'tablet'].includes",
+          "lineNumber": 531
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 535
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 536
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "modes.includes",
+          "lineNumber": 537
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "requireBundle",
+          "lineNumber": 538
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "log",
+          "lineNumber": 539
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "buildAndroidRuntime",
+          "lineNumber": 540
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.resolve",
+          "lineNumber": 542
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 542
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 544
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "androidVersionCode",
+          "lineNumber": 550
+        },
+        {
+          "caller": "capitalize",
+          "callee": "s[0].toUpperCase",
+          "lineNumber": 551
+        },
+        {
+          "caller": "capitalize",
+          "callee": "s.slice",
+          "lineNumber": 551
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "modes.flatMap",
+          "lineNumber": 552
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "flavors.map",
+          "lineNumber": 552
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "capitalize",
+          "lineNumber": 552
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "log",
+          "lineNumber": 553
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "variants.map((v) => v.name).join",
+          "lineNumber": 553
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "variants.map",
+          "lineNumber": 553
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "run",
+          "lineNumber": 554
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "variants.map",
+          "lineNumber": 556
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "capitalize",
+          "lineNumber": 556
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 561
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 563
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "fs.existsSync",
+          "lineNumber": 564
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.relative",
+          "lineNumber": 564
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.join",
+          "lineNumber": 566
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "capitalize",
+          "lineNumber": 566
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 567
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "log",
+          "lineNumber": 568
+        },
+        {
+          "caller": "buildAndroid",
+          "callee": "path.relative",
+          "lineNumber": 568
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 0,
+        "functionCount": 26,
+        "classCount": 0
+      }
+    }
+  ]
+}

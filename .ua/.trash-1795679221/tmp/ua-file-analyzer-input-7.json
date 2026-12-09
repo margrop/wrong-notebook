@@ -1,0 +1,341 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/app/api/tasks/route.ts",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/telemetry/route.ts",
+      "language": "typescript",
+      "sizeLines": 83,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tts/[id]/route.ts",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tts/batch/route.ts",
+      "language": "typescript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tts/route.ts",
+      "language": "typescript",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/tts/status/route.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/user/ai-consent/route.ts",
+      "language": "typescript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/user/route.ts",
+      "language": "typescript",
+      "sizeLines": 215,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/app/api/version/route.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/admin-view-as.ts",
+      "language": "typescript",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai-consent-store.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai-quota.ts",
+      "language": "typescript",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/account-default.ts",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/account-provider.ts",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/account.ts",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/concurrency.ts",
+      "language": "typescript",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/daily-limit.ts",
+      "language": "typescript",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ai/usage.ts",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/api-errors.ts",
+      "language": "typescript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/api-handler.ts",
+      "language": "typescript",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/app-version.ts",
+      "language": "typescript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/auth-errors.ts",
+      "language": "typescript",
+      "sizeLines": 2,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/auth-utils.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/auth.ts",
+      "language": "typescript",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/background-tasks.ts",
+      "language": "typescript",
+      "sizeLines": 379,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/backup-extensions.ts",
+      "language": "typescript",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/backup/format.ts",
+      "language": "typescript",
+      "sizeLines": 485,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/backup/limits.ts",
+      "language": "typescript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/config/index.ts",
+      "language": "typescript",
+      "sizeLines": 5,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/constants/pagination.ts",
+      "language": "typescript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/current-user.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/app/api/tasks/route.ts": [
+      "src/lib/api-handler.ts",
+      "src/lib/background-tasks.ts"
+    ],
+    "src/app/api/telemetry/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/logger.ts",
+      "src/lib/rate-limit.ts",
+      "src/lib/telemetry/schema.ts",
+      "src/lib/telemetry/server.ts"
+    ],
+    "src/app/api/tts/[id]/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/tts/speech-cache.ts"
+    ],
+    "src/app/api/tts/batch/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/background-tasks.ts",
+      "src/lib/prisma.ts",
+      "src/lib/recoverable-response.ts",
+      "src/lib/tts/request.ts",
+      "src/lib/tts/speech-cache.ts"
+    ],
+    "src/app/api/tts/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/recoverable-response.ts",
+      "src/lib/tts/request.ts",
+      "src/lib/tts/speech-cache.ts"
+    ],
+    "src/app/api/tts/status/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/tts/request.ts",
+      "src/lib/tts/speech-cache.ts"
+    ],
+    "src/app/api/user/ai-consent/route.ts": [
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/app/api/user/route.ts": [
+      "src/lib/ai/account-provider.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/auth.ts",
+      "src/lib/default-admin.ts",
+      "src/lib/grade-options.ts",
+      "src/lib/logger.ts",
+      "src/lib/mastery-status.ts",
+      "src/lib/mastery.ts",
+      "src/lib/mobile-nav.ts",
+      "src/lib/prisma.ts",
+      "src/lib/question/question-grade.ts",
+      "src/lib/theme.ts"
+    ],
+    "src/app/api/version/route.ts": [
+      "src/lib/app-version.ts"
+    ],
+    "src/lib/admin-view-as.ts": [],
+    "src/lib/ai-consent-store.ts": [
+      "src/lib/prisma.ts"
+    ],
+    "src/lib/ai-quota.ts": [
+      "src/lib/ai-consent-store.ts",
+      "src/lib/ai-limit-message.ts",
+      "src/lib/ai/account-provider.ts",
+      "src/lib/ai/account.ts",
+      "src/lib/ai/daily-limit.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/account-default.ts": [
+      "src/lib/ai/account.ts",
+      "src/lib/ai/daily-limit.ts",
+      "src/lib/ai/usage.ts"
+    ],
+    "src/lib/ai/account-provider.ts": [
+      "src/lib/ai/account.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/account.ts": [
+      "src/lib/ai-limit-message.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/ai/usage.ts"
+    ],
+    "src/lib/ai/concurrency.ts": [
+      "src/lib/ai-concurrency-limit.ts",
+      "src/lib/config/index.ts",
+      "src/lib/logger.ts"
+    ],
+    "src/lib/ai/daily-limit.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/ai/account.ts",
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/lib/ai/usage.ts": [
+      "src/lib/ai-quota.ts",
+      "src/lib/ai/completion.ts",
+      "src/lib/db-write-queue.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/lib/api-errors.ts": [
+      "src/lib/background-tasks.ts",
+      "src/lib/error-codes.ts"
+    ],
+    "src/lib/api-handler.ts": [
+      "src/lib/admin-view-as.ts",
+      "src/lib/api-errors.ts",
+      "src/lib/auth.ts",
+      "src/lib/eula/server.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts"
+    ],
+    "src/lib/app-version.ts": [
+      "package.json"
+    ],
+    "src/lib/auth-errors.ts": [],
+    "src/lib/auth-utils.ts": [],
+    "src/lib/auth.ts": [
+      "src/lib/auth-errors.ts",
+      "src/lib/default-admin.ts",
+      "src/lib/logger.ts",
+      "src/lib/prisma.ts",
+      "src/lib/rate-limit.ts"
+    ],
+    "src/lib/background-tasks.ts": [
+      "src/lib/logger.ts"
+    ],
+    "src/lib/backup-extensions.ts": [
+      "src/lib/logger.ts"
+    ],
+    "src/lib/backup/format.ts": [
+      "src/lib/backup/limits.ts"
+    ],
+    "src/lib/backup/limits.ts": [],
+    "src/lib/config/index.ts": [],
+    "src/lib/constants/pagination.ts": [],
+    "src/lib/current-user.ts": [
+      "src/lib/auth.ts",
+      "src/lib/prisma.ts"
+    ]
+  }
+}

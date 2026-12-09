@@ -1,0 +1,52 @@
+{
+    // Next.js 调试配置（参考 Next.js 官方调试指南）
+    // 服务端（API 路由、lib、Prisma）断点用「调试服务端」或「全栈调试」；
+    // 浏览器端（客户端组件）断点用「调试客户端」或「全栈调试」。
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            // 以 npm run dev -- --inspect 启动，等价于终端调试，会先执行 predev 的资源拷贝
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "Next.js: 调试服务端",
+            "command": "npm run dev -- --inspect"
+        },
+        {
+            // 调试浏览器端代码，需要开发服务器已运行
+            "type": "chrome",
+            "request": "launch",
+            "name": "Next.js: 调试客户端",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}"
+        },
+        {
+            // 一条命令同时调试服务端与浏览器端，服务就绪后自动打开浏览器
+            // 用 Edge 调试浏览器端时把 action 改为 debugWithEdge
+            // 注意：直接启动 next 二进制会跳过 predev 脚本，首次使用前先跑一次 npm run dev 或 npm run predev
+            "type": "node",
+            "request": "launch",
+            "name": "Next.js: 全栈调试",
+            "program": "${workspaceFolder}/node_modules/next/dist/bin/next",
+            "args": ["dev", "-H", "0.0.0.0"],
+            "runtimeArgs": ["--inspect"],
+            "skipFiles": ["<node_internals>/**"],
+            "serverReadyAction": {
+                "action": "debugWithChrome",
+                "killOnServerStop": true,
+                "pattern": "- Local:.+(https?://.+)",
+                "uriFormat": "%s",
+                "webRoot": "${workspaceFolder}"
+            }
+        },
+        {
+            // 开发服务器已在运行时的附加模式：
+            // 先在终端执行 npm run dev -- --inspect（要在首行编译前停住可用 NODE_OPTIONS=--inspect-brk npm run dev）
+            "type": "node",
+            "request": "attach",
+            "name": "Next.js: 附加到服务端 (9229)",
+            "port": 9229,
+            "skipFiles": ["<node_internals>/**"]
+        }
+    ]
+}

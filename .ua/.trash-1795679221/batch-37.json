@@ -1,0 +1,526 @@
+{
+  "nodes": [
+    {
+      "id": "config:.claude/settings.json",
+      "type": "config",
+      "name": "settings.json",
+      "filePath": ".claude/settings.json",
+      "summary": "Claude Code 项目级设置，启用 understand-anything 插件用于本仓库的知识图谱分析。",
+      "tags": ["configuration", "claude-code", "tooling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.gitattributes",
+      "type": "file",
+      "name": ".gitattributes",
+      "filePath": ".gitattributes",
+      "summary": "Git 属性配置：全仓库文本文件统一使用 LF 换行（避免 Windows 检出后 shell 脚本无法执行），并将 png/jpg/webp/ico 等图片标记为二进制。",
+      "tags": ["git", "configuration", "line-endings"],
+      "complexity": "simple",
+      "languageNotes": "text=auto eol=lf 保证跨平台检出的脚本在 Linux 容器和 NAS 中可直接执行。"
+    },
+    {
+      "id": "file:.githooks/pre-push",
+      "type": "file",
+      "name": "pre-push",
+      "filePath": ".githooks/pre-push",
+      "summary": "Git pre-push 钩子：仅对 github 远程生效，对每个待推送引用运行 scripts/check-public-history.py，防止私有部署分支的历史进入公开主线。",
+      "tags": ["git-hook", "security", "history-check", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.github/CODEOWNERS",
+      "type": "file",
+      "name": "CODEOWNERS",
+      "filePath": ".github/CODEOWNERS",
+      "summary": "GitHub 代码所有者配置：所有改动默认指派仓库维护者 @margrop 评审。",
+      "tags": ["github", "code-review", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/PULL_REQUEST_TEMPLATE.md",
+      "type": "document",
+      "name": "PULL_REQUEST_TEMPLATE.md",
+      "filePath": ".github/PULL_REQUEST_TEMPLATE.md",
+      "summary": "中英双语 Pull Request 模板：包含改动说明、测试命令清单（lint / 单元 / 集成 / E2E）以及项目约定检查清单（中英文案同步、只新增列的数据库迁移、README 文档更新、界面截图）。",
+      "tags": ["documentation", "pull-request", "github", "checklist"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Dependabot 配置：每周一（Asia/Shanghai）检查四个生态的依赖更新——根目录 npm、桌面版 npm（packaging/desktop）、安卓 gradle（packaging/android）和 GitHub Actions；minor/patch 更新合并为一个 PR，Prisma 主版本升级被显式忽略（涉及迁移与安卓引擎交叉编译，需人工评估）。",
+      "tags": ["dependabot", "configuration", "dependency-management", "ci-cd"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:.mailmap",
+      "type": "file",
+      "name": ".mailmap",
+      "filePath": ".mailmap",
+      "summary": "Git mailmap：将 Claude Sonnet 4.5、claude 等 AI 提交身份映射到主开发者 wttwins，统一 git log 与 GitHub 上的贡献者显示。",
+      "tags": ["git", "mailmap", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.nvmrc",
+      "type": "file",
+      "name": ".nvmrc",
+      "filePath": ".nvmrc",
+      "summary": "固定项目 Node.js 版本为 24，供 nvm 和 CI 环境统一取用（与飞牛OS/桌面版依赖的 nodejs_v24 运行时一致）。",
+      "tags": ["nodejs", "version-pinning", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:config/.gitkeep",
+      "type": "file",
+      "name": ".gitkeep",
+      "filePath": "config/.gitkeep",
+      "summary": "占位文件，确保 config 目录被 Git 跟踪；实际的 app-config.json 配置文件已被 .gitignore 忽略。",
+      "tags": ["placeholder", "git", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:eslint.config.mjs",
+      "type": "file",
+      "name": "eslint.config.mjs",
+      "filePath": "eslint.config.mjs",
+      "summary": "ESLint flat config：组合 Next.js core-web-vitals 与 TypeScript 规则集，放宽 no-unused-vars 以允许解构剔除字段（ignoreRestSiblings），关闭 no-img-element（应用内图片均为 base64 data URL 或本地 blob URL，next/image 无法优化），并覆盖默认忽略目录。",
+      "tags": ["eslint", "lint", "configuration", "build-system"],
+      "complexity": "simple",
+      "languageNotes": "使用 ESLint 9 的 flat config 形式（defineConfig + globalIgnores），项目要求 lint 零警告。"
+    },
+    {
+      "id": "file:https-server.js",
+      "type": "file",
+      "name": "https-server.js",
+      "filePath": "https-server.js",
+      "summary": "HTTPS 反向代理：从 CERT_DIR（默认 /app/certs）加载证书后监听 443 端口，将请求转发到本机 Next.js standalone HTTP 服务；设置与 AI 分析一致的 5 分钟代理超时，处理 502/504 错误、客户端断开与日志换行注入。",
+      "tags": ["https", "reverse-proxy", "server", "security"],
+      "complexity": "moderate",
+      "languageNotes": "CommonJS 单文件代理，用流式 pipe 透传请求与响应体，证书缺失时直接退出。"
+    },
+    {
+      "id": "file:next.config.ts",
+      "type": "file",
+      "name": "next.config.ts",
+      "filePath": "next.config.ts",
+      "summary": "Next.js 构建配置：standalone 输出（供 Docker 与安装包直接运行），通过 Turbopack resolveAlias 将 @wrong-notebook/ai-account 指向可替换的 AI 账户扩展实现（环境变量 AI_ACCOUNT_EXTENSION，Fork 扩展点），外部化 @prisma/client 与 bcryptjs，并为所有响应附加安全头（防嵌入、Permissions-Policy 仅开放摄像头/屏幕截图）。",
+      "tags": ["nextjs", "configuration", "build-system", "security"],
+      "complexity": "simple",
+      "languageNotes": "不设置 HSTS 与严格 CSP 脚本来源，因局域网常用 HTTP 访问且 GeoGebra/KaTeX 需要内联脚本。"
+    },
+    {
+      "id": "function:next.config.ts:aiAccountExtensionPath",
+      "type": "function",
+      "name": "aiAccountExtensionPath",
+      "filePath": "next.config.ts",
+      "lineRange": [20, 24],
+      "summary": "解析 AI 账户扩展模块路径：环境变量 AI_ACCOUNT_EXTENSION 未设置时回退默认实现 ./src/lib/ai/account-default.ts，并把非相对/绝对路径规范为 ./ 前缀。",
+      "tags": ["configuration", "path-resolution", "ai-account", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/desktop/main.js",
+      "type": "file",
+      "name": "main.js",
+      "filePath": "packaging/desktop/main.js",
+      "summary": "Electron 桌面壳主进程：用 Electron 自带 Node（ELECTRON_RUN_AS_NODE）spawn 内置服务端 launcher.js，服务只监听 127.0.0.1:39300（端口被占自动顺延），数据存放在 userData/data；全新安装无管理员时直接打开一次性初始化链接设置管理员，外部链接用系统浏览器打开，退出时结束服务进程。",
+      "tags": ["electron", "desktop", "entry-point", "process-management"],
+      "complexity": "moderate",
+      "languageNotes": "打包后服务端位于 resources/server（electron-builder extraResources），开发态位于同目录 server/。"
+    },
+    {
+      "id": "function:packaging/desktop/main.js:findFreePort",
+      "type": "function",
+      "name": "findFreePort",
+      "filePath": "packaging/desktop/main.js",
+      "lineRange": [29, 39],
+      "summary": "从首选端口 39300 起用 net.createServer 试探可用端口，被占用则端口 +1 递归重试，最多 50 次。",
+      "tags": ["port", "network", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/desktop/main.js:waitForHealthy",
+      "type": "function",
+      "name": "waitForHealthy",
+      "filePath": "packaging/desktop/main.js",
+      "lineRange": [41, 54],
+      "summary": "每 500ms 轮询服务端 /api/health 直至就绪或超时；若服务进程已提前退出则立即抛错。",
+      "tags": ["health-check", "polling", "startup"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/desktop/main.js:startServer",
+      "type": "function",
+      "name": "startServer",
+      "filePath": "packaging/desktop/main.js",
+      "lineRange": [56, 92],
+      "summary": "准备 userData/data 数据目录与 server.log 日志，找到空闲端口后以 ELECTRON_RUN_AS_NODE 方式 spawn launcher.js，把子进程输出写入日志文件，启动失败时弹出错误对话框并退出应用。",
+      "tags": ["spawn", "server", "startup", "logging"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:packaging/desktop/main.js:createWindow",
+      "type": "function",
+      "name": "createWindow",
+      "filePath": "packaging/desktop/main.js",
+      "lineRange": [126, 153],
+      "summary": "创建 BrowserWindow：ready-to-show 后才显示窗口，拦截 window.open 与新导航，仅允许本机服务地址，外链改用系统浏览器打开；有 setup-token 时加载带令牌的一次性初始化链接。",
+      "tags": ["electron", "window", "security", "navigation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:packaging/desktop/main.js:boot",
+      "type": "function",
+      "name": "boot",
+      "filePath": "packaging/desktop/main.js",
+      "lineRange": [155, 169],
+      "summary": "启动流程编排：清空应用菜单、先创建窗口展示加载页，再启动内置服务，健康检查通过后把窗口导航到实际服务地址；失败时弹出错误对话框并清理服务进程退出。",
+      "tags": ["startup", "orchestration", "electron"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packaging/desktop/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "packaging/desktop/package.json",
+      "summary": "桌面版 electron-builder 打包配置：主进程为 main.js，asar 关闭，server 目录及其 node_modules 以 extraResources 方式随包分发；产物覆盖 Windows NSIS 安装版与便携版、Mac dmg/zip（教育分类）、Linux AppImage/deb（含运行库依赖声明）。",
+      "tags": ["electron-builder", "packaging", "configuration", "deployment"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:packaging/docker/docker-container.sh",
+      "type": "file",
+      "name": "docker-container.sh",
+      "filePath": "packaging/docker/docker-container.sh",
+      "summary": "威联通 QPKG 的 Docker 容器控制函数库（群晖套件改由 Container Manager 的 docker-project 资源管理）：定位 docker CLI、从内置归档导入或拉取 ghcr.io 镜像并清理旧版本、生成 NEXTAUTH_SECRET、启停容器并等待健康检查；调用方先设置 WN_IMAGE_TAG、WN_DATA_DIR、WN_CONFIG_DIR 再 source 本文件。",
+      "tags": ["docker", "shell", "qnap", "container-management"],
+      "complexity": "moderate",
+      "languageNotes": "以 source 方式复用的 POSIX sh 函数库，变量约定 WN_ 前缀，默认宿主端口 39300。"
+    },
+    {
+      "id": "function:packaging/docker/docker-container.sh:wn_docker_bin",
+      "type": "function",
+      "name": "wn_docker_bin",
+      "filePath": "packaging/docker/docker-container.sh",
+      "lineRange": [13, 31],
+      "summary": "定位 docker CLI 可执行文件：优先查 PATH，找不到时依次检查群晖 Container Manager 与威联通 Container Station 的常见安装路径。",
+      "tags": ["docker", "path-resolution", "compatibility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/docker/docker-container.sh:wn_generate_secret",
+      "type": "function",
+      "name": "wn_generate_secret",
+      "filePath": "packaging/docker/docker-container.sh",
+      "lineRange": [45, 55],
+      "summary": "生成 NEXTAUTH_SECRET 写入配置目录供容器挂载使用；已存在时复用旧值，保证升级后会话签名不变。",
+      "tags": ["secret", "security", "initialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/docker/docker-container.sh:wn_ensure_image",
+      "type": "function",
+      "name": "wn_ensure_image",
+      "filePath": "packaging/docker/docker-container.sh",
+      "lineRange": [63, 74],
+      "summary": "确保目标镜像存在：本机没有时优先从套件内置的 docker save 归档（WN_IMAGE_ARCHIVE）导入，无归档则从 ghcr.io 拉取。",
+      "tags": ["docker", "image", "offline-install"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/docker/docker-container.sh:wn_wait_health",
+      "type": "function",
+      "name": "wn_wait_health",
+      "filePath": "packaging/docker/docker-container.sh",
+      "lineRange": [86, 101],
+      "summary": "轮询容器健康状态（docker inspect health），直至 healthy 或超时，供安装/升级流程确认服务已就绪。",
+      "tags": ["health-check", "docker", "polling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/docker/docker-container.sh:wn_start_container",
+      "type": "function",
+      "name": "wn_start_container",
+      "filePath": "packaging/docker/docker-container.sh",
+      "lineRange": [103, 120],
+      "summary": "以 docker run 启动 wrong-notebook 容器：映射宿主端口 39300，挂载数据与配置目录，注入密钥环境变量并设置重启策略，随后等待健康检查通过。",
+      "tags": ["docker", "container", "startup"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:packaging/fnos/app/initial-admin.mjs",
+      "type": "file",
+      "name": "initial-admin.mjs",
+      "filePath": "packaging/fnos/app/initial-admin.mjs",
+      "summary": "飞牛OS 安装向导设置管理员脚本（由 install_callback 调用）：从环境变量读取管理员邮箱与密码（避免出现在进程参数），校验格式后借用服务端目录里的 bcryptjs 生成密码哈希，以 0600 权限原子写入 initial-admin.json（不保存明文密码），服务首次启动时据此创建管理员；同意的使用协议版本经 WN_EULA_ACCEPTED 一并记录。",
+      "tags": ["fnos", "admin-setup", "security", "script"],
+      "complexity": "simple",
+      "languageNotes": "通过 pathToFileURL 动态 import standalone 构建中 bcryptjs 的 ESM 入口（index.js），因为该构建不保留 require 入口。"
+    },
+    {
+      "id": "file:packaging/fnos/app/ui/config",
+      "type": "file",
+      "name": "config",
+      "filePath": "packaging/fnos/app/ui/config",
+      "summary": "飞牛OS 应用中心 UI 描述文件（JSON）：注册「错题本」Web 门户入口，以 http 协议打开本机 39300 端口的根路径，图标按分辨率规格加载，对所有用户可见。",
+      "tags": ["fnos", "ui-config", "portal", "json"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/config_callback",
+      "type": "file",
+      "name": "config_callback",
+      "filePath": "packaging/fnos/cmd/config_callback",
+      "summary": "飞牛OS 套件「配置后置」生命周期回调的空实现，直接以 0 退出（配置页无后置动作）。",
+      "tags": ["fnos", "lifecycle-hook", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/config_init",
+      "type": "file",
+      "name": "config_init",
+      "filePath": "packaging/fnos/cmd/config_init",
+      "summary": "飞牛OS 套件「配置初始化」生命周期回调的空实现，直接以 0 退出。",
+      "tags": ["fnos", "lifecycle-hook", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/install_callback",
+      "type": "file",
+      "name": "install_callback",
+      "filePath": "packaging/fnos/cmd/install_callback",
+      "summary": "飞牛OS 安装后置回调：解析数据目录（TRIM_PKGVAR 或卷内 @appdata）并定位 Node.js 运行时（优先应用中心 nodejs_v24），用安装向导填写的管理员邮箱/密码环境变量调用 initial-admin.mjs 生成密码哈希配置；失败时不中断安装，改由首次启动日志中的一次性初始化链接创建管理员。",
+      "tags": ["fnos", "installation", "admin-setup", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/install_init",
+      "type": "file",
+      "name": "install_init",
+      "filePath": "packaging/fnos/cmd/install_init",
+      "summary": "飞牛OS 套件「安装初始化」生命周期回调的空实现，直接以 0 退出（数据库在首次启动时由 launcher.js 初始化）。",
+      "tags": ["fnos", "lifecycle-hook", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/main",
+      "type": "file",
+      "name": "main",
+      "filePath": "packaging/fnos/cmd/main",
+      "summary": "飞牛OS 服务控制脚本（start / stop / status / restart）：定位服务端目录与应用中心 nodejs_v24 运行时，以 nohup 启动 launcher.js（WN_PLATFORM=fnos，监听 0.0.0.0:39300），用 PID 文件管理进程，最长等待 90 秒轮询 /api/health 确认启动（首次启动需复制数据库并执行迁移），stop 时同时清理残留的 launcher.js 进程。",
+      "tags": ["fnos", "service-control", "shell", "process-management"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:packaging/fnos/cmd/main:start",
+      "type": "function",
+      "name": "start",
+      "filePath": "packaging/fnos/cmd/main",
+      "lineRange": [44, 67],
+      "summary": "启动服务：已在运行则跳过；否则进入服务端目录 nohup 启动 launcher.js 并写 PID 文件，随后最长 90 秒轮询健康检查，期间进程退出则清理 PID 文件并报启动失败。",
+      "tags": ["service-startup", "health-check", "process-management"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/uninstall_callback",
+      "type": "file",
+      "name": "uninstall_callback",
+      "filePath": "packaging/fnos/cmd/uninstall_callback",
+      "summary": "飞牛OS 卸载后置回调：不做删除，保留数据目录（数据库、配置），重新安装后数据仍在。",
+      "tags": ["fnos", "lifecycle-hook", "data-retention", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/uninstall_init",
+      "type": "file",
+      "name": "uninstall_init",
+      "filePath": "packaging/fnos/cmd/uninstall_init",
+      "summary": "飞牛OS 卸载前置回调：调用同目录 main 脚本的 stop 命令停止服务，失败也不阻断卸载。",
+      "tags": ["fnos", "lifecycle-hook", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/cmd/upgrade_callback",
+      "type": "file",
+      "name": "upgrade_callback",
+      "filePath": "packaging/fnos/cmd/upgrade_callback",
+      "summary": "飞牛OS 升级后置回调：无需动作，数据目录保留，数据库迁移在服务下次启动时自动执行。",
+      "tags": ["fnos", "lifecycle-hook", "migration", "shell"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:next.config.ts",
+      "target": "function:next.config.ts:aiAccountExtensionPath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:next.config.ts",
+      "target": "function:next.config.ts:aiAccountExtensionPath",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "function:packaging/desktop/main.js:findFreePort",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "function:packaging/desktop/main.js:waitForHealthy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "function:packaging/desktop/main.js:startServer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "function:packaging/desktop/main.js:createWindow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "function:packaging/desktop/main.js:boot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "function:packaging/docker/docker-container.sh:wn_docker_bin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "function:packaging/docker/docker-container.sh:wn_generate_secret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "function:packaging/docker/docker-container.sh:wn_ensure_image",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "function:packaging/docker/docker-container.sh:wn_wait_health",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "function:packaging/docker/docker-container.sh:wn_start_container",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/fnos/cmd/main",
+      "target": "function:packaging/fnos/cmd/main:start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:.githooks/pre-push",
+      "target": "file:scripts/check-public-history.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:next.config.ts",
+      "target": "file:src/lib/ai/account-default.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/desktop/main.js",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/fnos/cmd/install_callback",
+      "target": "file:packaging/fnos/app/initial-admin.mjs",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/fnos/cmd/main",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/fnos/cmd/uninstall_init",
+      "target": "file:packaging/fnos/cmd/main",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:packaging/desktop/package.json",
+      "target": "file:packaging/desktop/main.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:packaging/desktop/package.json",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:eslint.config.mjs",
+      "target": "file:src/app/layout.tsx",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:.github/PULL_REQUEST_TEMPLATE.md",
+      "target": "file:src/lib/translations.ts",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:packaging/docker/docker-container.sh",
+      "target": "service:Dockerfile",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

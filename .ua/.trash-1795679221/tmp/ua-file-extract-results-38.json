@@ -1,0 +1,603 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [
+    "packaging/fnos/cmd/upgrade_init",
+    "packaging/fnos/config/privilege",
+    "packaging/fnos/config/resource",
+    "packaging/fnos/manifest",
+    "packaging/fnos/wizard/install",
+    "packaging/qnap/package_routines",
+    "packaging/qnap/qpkg.cfg",
+    "packaging/signpath/windows-installers.xml",
+    "packaging/synology/INFO",
+    "packaging/synology/conf/privilege",
+    "packaging/synology/conf/resource",
+    "packaging/synology/package/README.txt",
+    "packaging/synology/package/ui/config",
+    "packaging/synology/scripts/postinst",
+    "packaging/synology/scripts/postuninst",
+    "packaging/synology/scripts/postupgrade",
+    "packaging/synology/scripts/preinst",
+    "packaging/synology/scripts/preuninst",
+    "packaging/synology/scripts/preupgrade",
+    "packaging/synology/scripts/start-stop-status"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 2,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "packaging/npm/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 36,
+      "nonEmptyLines": 24,
+      "sections": [
+        {
+          "heading": "wrong-notebook",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "安装与启动",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "数据目录",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "常见问题",
+          "level": 2,
+          "line": 31
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "packaging/npm/bin/wrong-notebook.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 60,
+      "nonEmptyLines": 53,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/qnap/shared/wrongnotebook.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 62,
+      "nonEmptyLines": 53,
+      "functions": [
+        {
+          "name": "setup_hint",
+          "startLine": 28,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "start",
+          "startLine": 36,
+          "endLine": 39,
+          "params": []
+        },
+        {
+          "name": "stop",
+          "startLine": 41,
+          "endLine": 44,
+          "params": []
+        },
+        {
+          "name": "status",
+          "startLine": 46,
+          "endLine": 53,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/runtime/launcher.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 223,
+      "nonEmptyLines": 204,
+      "functions": [
+        {
+          "name": "parseArgs",
+          "startLine": 24,
+          "endLine": 35,
+          "params": [
+            "argv"
+          ]
+        },
+        {
+          "name": "defaultDataDir",
+          "startLine": 37,
+          "endLine": 40,
+          "params": []
+        },
+        {
+          "name": "appVersion",
+          "startLine": 42,
+          "endLine": 48,
+          "params": []
+        },
+        {
+          "name": "ensureSecret",
+          "startLine": 51,
+          "endLine": 67,
+          "params": [
+            "dataDir"
+          ]
+        },
+        {
+          "name": "readTextIfExists",
+          "startLine": 69,
+          "endLine": 76,
+          "params": [
+            "file"
+          ]
+        },
+        {
+          "name": "sqliteUrl",
+          "startLine": 79,
+          "endLine": 81,
+          "params": [
+            "file"
+          ]
+        },
+        {
+          "name": "runPrisma",
+          "startLine": 83,
+          "endLine": 93,
+          "params": [
+            "args",
+            "env"
+          ]
+        },
+        {
+          "name": "ensurePrismaClient",
+          "startLine": 96,
+          "endLine": 108,
+          "params": [
+            "env"
+          ]
+        },
+        {
+          "name": "installExternalAliasResolver",
+          "startLine": 115,
+          "endLine": 133,
+          "params": []
+        },
+        {
+          "name": "useBundledQueryEngine",
+          "startLine": 138,
+          "endLine": 147,
+          "params": [
+            "env"
+          ]
+        },
+        {
+          "name": "prepare",
+          "startLine": 149,
+          "endLine": 199,
+          "params": []
+        },
+        {
+          "name": "start",
+          "startLine": 201,
+          "endLine": 212,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseArgs",
+          "callee": "arg.split",
+          "lineNumber": 28
+        },
+        {
+          "caller": "parseArgs",
+          "callee": "next",
+          "lineNumber": 30
+        },
+        {
+          "caller": "parseArgs",
+          "callee": "next",
+          "lineNumber": 31
+        },
+        {
+          "caller": "parseArgs",
+          "callee": "next",
+          "lineNumber": 32
+        },
+        {
+          "caller": "defaultDataDir",
+          "callee": "path.join",
+          "lineNumber": 39
+        },
+        {
+          "caller": "defaultDataDir",
+          "callee": "os.homedir",
+          "lineNumber": 39
+        },
+        {
+          "caller": "appVersion",
+          "callee": "JSON.parse",
+          "lineNumber": 44
+        },
+        {
+          "caller": "appVersion",
+          "callee": "fs.readFileSync",
+          "lineNumber": 44
+        },
+        {
+          "caller": "appVersion",
+          "callee": "path.join",
+          "lineNumber": 44
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "path.join",
+          "lineNumber": 52
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "readTextIfExists(file).trim",
+          "lineNumber": 53
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "readTextIfExists",
+          "lineNumber": 53
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "crypto.randomBytes(32).toString",
+          "lineNumber": 55
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "crypto.randomBytes",
+          "lineNumber": 55
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 58
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "readTextIfExists(file).trim",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "readTextIfExists",
+          "lineNumber": 61
+        },
+        {
+          "caller": "ensureSecret",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 64
+        },
+        {
+          "caller": "readTextIfExists",
+          "callee": "fs.readFileSync",
+          "lineNumber": 71
+        },
+        {
+          "caller": "sqliteUrl",
+          "callee": "file.split(path.sep).join",
+          "lineNumber": 80
+        },
+        {
+          "caller": "sqliteUrl",
+          "callee": "file.split",
+          "lineNumber": 80
+        },
+        {
+          "caller": "runPrisma",
+          "callee": "require.resolve",
+          "lineNumber": 84
+        },
+        {
+          "caller": "runPrisma",
+          "callee": "spawnSync",
+          "lineNumber": 85
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "path.dirname",
+          "lineNumber": 99
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "require.resolve",
+          "lineNumber": 99
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "fs.existsSync",
+          "lineNumber": 103
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "path.join",
+          "lineNumber": 103
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "console.log",
+          "lineNumber": 104
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "runPrisma",
+          "lineNumber": 105
+        },
+        {
+          "caller": "ensurePrismaClient",
+          "callee": "path.join",
+          "lineNumber": 105
+        },
+        {
+          "caller": "installExternalAliasResolver",
+          "callee": "require",
+          "lineNumber": 116
+        },
+        {
+          "caller": "installExternalAliasResolver",
+          "callee": "Module.registerHooks",
+          "lineNumber": 122
+        },
+        {
+          "caller": "resolve",
+          "callee": "nextResolve",
+          "lineNumber": 125
+        },
+        {
+          "caller": "resolve",
+          "callee": "alias.exec",
+          "lineNumber": 127
+        },
+        {
+          "caller": "resolve",
+          "callee": "nextResolve",
+          "lineNumber": 129
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "path.dirname",
+          "lineNumber": 141
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "require.resolve",
+          "lineNumber": 141
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "fs.readdirSync(clientDir).find",
+          "lineNumber": 142
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "fs.readdirSync",
+          "lineNumber": 142
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "/^(lib)?query_engine-.*\\.node$/.test",
+          "lineNumber": 142
+        },
+        {
+          "caller": "useBundledQueryEngine",
+          "callee": "path.join",
+          "lineNumber": 143
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.resolve",
+          "lineNumber": 150
+        },
+        {
+          "caller": "prepare",
+          "callee": "defaultDataDir",
+          "lineNumber": 150
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.join",
+          "lineNumber": 151
+        },
+        {
+          "caller": "prepare",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 152
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.join",
+          "lineNumber": 154
+        },
+        {
+          "caller": "prepare",
+          "callee": "appVersion",
+          "lineNumber": 155
+        },
+        {
+          "caller": "prepare",
+          "callee": "sqliteUrl",
+          "lineNumber": 160
+        },
+        {
+          "caller": "prepare",
+          "callee": "ensureSecret",
+          "lineNumber": 162
+        },
+        {
+          "caller": "prepare",
+          "callee": "ensurePrismaClient",
+          "lineNumber": 172
+        },
+        {
+          "caller": "prepare",
+          "callee": "useBundledQueryEngine",
+          "lineNumber": 173
+        },
+        {
+          "caller": "prepare",
+          "callee": "fs.existsSync",
+          "lineNumber": 175
+        },
+        {
+          "caller": "prepare",
+          "callee": "fs.statSync",
+          "lineNumber": 175
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.join",
+          "lineNumber": 176
+        },
+        {
+          "caller": "prepare",
+          "callee": "fs.existsSync",
+          "lineNumber": 177
+        },
+        {
+          "caller": "prepare",
+          "callee": "console.log",
+          "lineNumber": 178
+        },
+        {
+          "caller": "prepare",
+          "callee": "fs.copyFileSync",
+          "lineNumber": 179
+        },
+        {
+          "caller": "prepare",
+          "callee": "console.log",
+          "lineNumber": 183
+        },
+        {
+          "caller": "prepare",
+          "callee": "runPrisma",
+          "lineNumber": 184
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.join",
+          "lineNumber": 184
+        },
+        {
+          "caller": "prepare",
+          "callee": "spawnSync",
+          "lineNumber": 189
+        },
+        {
+          "caller": "prepare",
+          "callee": "path.join",
+          "lineNumber": 189
+        },
+        {
+          "caller": "start",
+          "callee": "prepare",
+          "lineNumber": 202
+        },
+        {
+          "caller": "start",
+          "callee": "String",
+          "lineNumber": 203
+        },
+        {
+          "caller": "start",
+          "callee": "Object.assign",
+          "lineNumber": 205
+        },
+        {
+          "caller": "start",
+          "callee": "console.log",
+          "lineNumber": 206
+        },
+        {
+          "caller": "start",
+          "callee": "console.log",
+          "lineNumber": 208
+        },
+        {
+          "caller": "start",
+          "callee": "installExternalAliasResolver",
+          "lineNumber": 209
+        },
+        {
+          "caller": "start",
+          "callee": "require",
+          "lineNumber": 211
+        },
+        {
+          "caller": "start",
+          "callee": "path.join",
+          "lineNumber": 211
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 12,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/synology/package/compose/compose.yaml",
+      "language": "yaml",
+      "fileCategory": "infra",
+      "totalLines": 17,
+      "nonEmptyLines": 17,
+      "sections": [
+        {
+          "heading": "services",
+          "level": 1,
+          "line": 5
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    }
+  ]
+}

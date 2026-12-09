@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26T07:33:49Z",
+  "files": {
+    "src/lib/ai/response-parser.ts": {
+      "overview": "统一的 AI 回答解析模块，对应导览第 7 步「AI 提示词、解析与输出控制」。此前 OpenAI / Azure / Gemini / Anthropic 四个提供商各自实现了一份 extractTag 与 parseResponse，行为存在细微差异，本文件把它们收敛为单一实现，供 BaseAIProvider 的全部业务方法共用。核心职责是把模型按提示词协议输出的 XML 风格标签文本（如 <question_text>、<analysis>）解析为强类型的 ParsedQuestion 对象，并对输出截断、标签缺失、非法学科值等真实世界的脏数据做容错。",
+      "sections": [
+        {
+          "title": "模块约定与依赖",
+          "lineRange": [1, 26],
+          "explanation": "文件头注释本身就是一份行为契约：明确以 OpenAI 版本为基准收敛四家实现，并逐条记录约定——analysis 标签缺闭合时读到文本末尾、其余标签缺闭合返回 null、必需标签缺失直接抛错。导入依赖体现了分层：./schema 提供字段级解析器（难度星级、配图、题型）与 zod 校验，stripThinkingTags 先剥掉推理模型的思考标签，question-grade / mistake-status / question-split 则复用领域层的规范化工具，避免解析器重复造轮子。"
+        },
+        {
+          "title": "extractTag 与知识点切分",
+          "lineRange": [28, 58],
+          "explanation": "extractTag 是整个 AI 链路最基础的原子操作：先剥离思考标签，再用 indexOf/lastIndexOf 定位开闭标签取内容。两个非显而易见的细节值得注意：一是用 lastIndexOf 找闭合标签，容忍正文中出现同名标签文本；二是对 analysis 标签特判——它是协议中最后一个标签，输出被 max_tokens 截断时最容易丢失闭合标签，此时读到文本末尾并记 warn，尽力保住解析结果而不是整题报废。splitKnowledgePoints 则按中英文逗号或换行把知识点字符串切成数组。",
+          "tourOrder": 7
+        },
+        {
+          "title": "parseQuestionResponse 主流程",
+          "lineRange": [60, 122],
+          "explanation": "题目识别回答的解析主函数：逐个抽取十余个标签，题干额外经 stripDottedQuestionNumber 去掉「1.」式点号题号（题号单独记录，避免被 Markdown 渲染成有序列表）。校验策略分两级——question_text/answer_text/analysis 三个关键标签缺失直接抛错，而学科值非法时静默回退「其他」、requires_image 只在明确为 true 时置真，体现「宽进严出」。最后的 zod schema 校验失败时只记 warn 仍返回结果，因为手工抽取比 schema 更可信，这一取舍在注释中写得很明白。",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/lib/ai/truncation.ts": {
+      "overview": "AI 调用的输出上限（max_tokens）管理模块，对应导览第 7 步。项目的核心决策是不写死 max_tokens：主流模型最大输出已达数万到数十万 token，推理模型（MiniMax、DeepSeek 等）的思考过程也计入输出，小上限会让思考耗尽额度、正文为空。因此每次调用直接按模型允许的最大输出请求——已知模型查 model-output-limits.ts 的官方上限表，未知模型默认 256K；接口报超限时从错误信息读出真实上限自动降级重试并记住。导览第 6 步提到的所有提供商的 complete 传输都必须经 withModelOutputLimit 包装。",
+      "sections": [
+        {
+          "title": "设计动机与上限常量",
+          "lineRange": [1, 24],
+          "explanation": "文件头注释完整记录了设计权衡：与其保守地写死一个小的 max_tokens 再因正文为空而重试（更慢），不如直接按模型最大输出请求。三个常量构成降级阶梯：DEFAULT_MAX_OUTPUT_TOKENS（256K）用于未收录模型，FALLBACK_MAX_OUTPUT_TOKENS（64K/32K/8K）用于接口拒绝上限又读不出具体数字时的保底尝试。learnedLimits 是模块级 Map，把运行期从报错中学到的模型上限按模型名缓存，避免每次调用都撞一次墙。"
+        },
+        {
+          "title": "上限查询与截断判断",
+          "lineRange": [26, 56],
+          "explanation": "getModelMaxOutputTokens 按「运行期学到的值优先、已知模型表次之」的顺序解析模型上限，模型名统一 trim + 小写做键；outputTokenLimit 再叠加默认值兜底。ChatCompletionLike 是一个刻意的结构化最小接口（只要求 choices[0] 的 finish_reason 与 message.content），让 OpenAI 兼容响应无需类型转换即可传入。isTruncatedWithoutContent 区分两种截断：完全没有正文（必须报错）与只有部分正文（值得尽力解析）。"
+        },
+        {
+          "title": "自动降级重试与统一入口",
+          "lineRange": [58, 95],
+          "explanation": "callWithinModelLimit 是降级循环的核心：调用失败时用 parseMaxOutputTokensFromError 从错误文本里解析出接口认可的真实上限，解析成功则写入 learnedLimits 缓存；解析不出但确认是 max_tokens 类错误时，依次降到 FALLBACK 序列中第一个小于当前值的档位；都不是则原样抛出，不做无意义重试。对外只暴露 withModelOutputLimit：按最大上限发起调用，用满上限仍被截断且零正文时抛 AI_OUTPUT_TRUNCATED，有部分正文时记 warn 并交给调用方尽力解析——这正是 AGENTS.md 中「AI 调用不要写死 max_tokens」规范的落地实现。",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/app/api/import-tasks/route.ts": {
+      "overview": "识别导入任务的 HTTP 入口，对应导览第 8 步「录题主链路」。路由本身极薄：鉴权交给 withUser 包装器（第 4 步的横切基础设施），错误码来自 api-errors，业务全部委托给 lib 层的 listImportCenter 与 createImportTask。两个方法共同支撑首页拍照/上传录题的异步工作流——POST 创建任务后立即返回，识别与入库在服务端后台执行；GET 是「识别任务中心」的数据源，服务重启后用户也能从这里取回未完成的草稿。",
+      "sections": [
+        {
+          "title": "GET 任务中心列表",
+          "lineRange": [1, 14],
+          "explanation": "GET 直接一行委托 listImportCenter(user)，返回当前用户的全部识别任务：执行中、待校对、失败的一个不漏，已保存的只返回最近若干条。注意注释里的约定——多题批次（第 9 步的 import-batches）汇总在 batches 字段中，批次内的任务不单独列出，避免任务中心出现重复条目。用户隔离由查询按 user 过滤保证，路由层不需要再做归属判断。"
+        },
+        {
+          "title": "POST 创建识别任务",
+          "lineRange": [16, 35],
+          "explanation": "POST 是拍照录题的起点：上传题目图片（经第 8 步 image-pipeline 在浏览器端处理后的 data URL）创建识别任务，立即返回 202 与任务编号，AI 识别与入库在后台异步执行。幂等性由 clientRequestId 保证——重复提交返回已有任务（200），不会重复识别、也不会重复扣 AI 额度，这依赖 createImportTask 内部对 (userId, clientRequestId) 唯一约束的处理。一个有趣的细节：读取请求体的耗时被当作上传速度记入任务的阶段耗时（receiveMs），用于观测慢网络下的用户体验。返回结构用 'response' in result 区分「校验/额度失败的响应」与「成功创建的任务」两种联合类型分支。",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/lib/image-pipeline.ts": {
+      "overview": "浏览器端的题目图片处理流水线，对应导览第 8 步。在图片上传到 /api/import-tasks 之前，这里完成读取 → 解码（含 HEIC/HEIF 转换与 EXIF 方向校正）→ 预览缩略图 → 按原图裁剪 → 三重限制下编码的完整流程。三个关键设计：按文件头嗅探真实格式而不信任扩展名或浏览器 MIME；优先用系统原生解码，只有系统解不了的 HEIC 才动态加载约 2MB 的 libheif 解码库；输出同时受最长边、总像素、体积三重限制，且质量降到下限后宁可缩小尺寸也不继续压质量——因为题目里的小字与公式一旦糊掉，AI 识别就废了。",
+      "sections": [
+        {
+          "title": "流水线约定与输出限制",
+          "lineRange": [1, 65],
+          "explanation": "文件头注释是整条流水线的规格书，逐条列出格式嗅探、系统优先解码、方向处理、裁剪策略与隐私（日志不记录图片内容）的约定。ImageOutputLimits 把五个可调参数收进一个接口，DEFAULT_IMAGE_LIMITS 给出默认值：约 490 万像素（2560×1920）、最长边 4096、1.5MB、质量 0.9→0.8，注释还记录了相对旧版的行为变化（横拍照片保留更多细节、长图不再原样上传）。ImageDecodeError 用错误码区分三种失败（HEIC 解码库也失败 / 系统无法解码 / 不是图片），便于前端给出针对性提示；HEVC_BRANDS 等三个集合为格式嗅探准备。"
+        },
+        {
+          "title": "格式嗅探与尺寸计算",
+          "lineRange": [67, 98],
+          "explanation": "sniffImageFormat 纯靠字节魔数识别格式：JPEG 的 FF D8 FF、PNG 的 89 P N G、RIFF…WEBP、GIF、BM 逐一比对；ISO BMFF 容器（HEIC/AVIF）则解析 ftyp box 的品牌列表，HEVC 品牌判为 heic、avif 品牌判为 avif、通用 mif1/msf1 兜底判为 heic——这正是「不信任扩展名与浏览器 MIME」的落地。computeOutputSize 用一次 Math.min 同时施加最长边与总像素两个约束（总像素约束经平方根换算为线性缩放比），且只缩小不放大（scale 上限 1），返回的 scale 供调用方换算裁剪坐标。",
+          "tourOrder": 8
+        },
+        {
+          "title": "解码与编码底层辅助",
+          "lineRange": [100, 190],
+          "explanation": "这一组小函数封装了浏览器图片 API 的种种不友好之处。decodeNative 优先用 createImageBitmap({ imageOrientation: 'from-image' }) 按 EXIF 方向解码，浏览器不支持该选项时退回 <img> 元素（现代浏览器默认也按 EXIF 方向绘制）。convertHeic 用动态 import('heic-to/csp') 按需加载解码库，不进首屏 bundle——这是「系统优先、HEIC 才付 2MB 代价」策略的实现点。encodeImage 优先编 WebP（同质量体积小约 25%），通过检查返回 blob 的实际 type 判断浏览器是否支持，不支持时把回退产物统一重编为 JPEG。canvasToBlob 用 Promise.withResolvers 包装回调，blobToDataUrl 包装 FileReader。"
+        },
+        {
+          "title": "prepareImage：解码与预览生成",
+          "lineRange": [192, 260],
+          "explanation": "prepareImage 是流水线第一阶段：读 ArrayBuffer、嗅探格式、先尝试系统解码，失败且格式为 heic 时通过 onConverting 回调通知 UI 进入「转换中」阶段，再走解码库转 JPEG 后重新解码。返回的 PreparedImage 持有已按方向校正的原图（ImageBitmap 或 <img>）与一张最长边 1600 的预览缩略图 blob URL——注释强调预览只用于显示和框选，裁剪坐标是相对坐标（0～1），最终从原图裁剪，避免多次高分辨率转换损失画质。dispose 函数负责释放 blob URL 并关闭 ImageBitmap，防止内存泄漏。",
+          "tourOrder": 8
+        },
+        {
+          "title": "renderRegion：裁剪与压缩循环",
+          "lineRange": [262, 316],
+          "explanation": "renderRegion 从原图裁出指定区域（drawRegion 铺白底绘制，透明 PNG 转 JPEG 不会变黑，并可按需擦除做题笔迹），然后进入最多 12 轮的压缩循环：体积超标时先每次降 0.05 质量，降到 minQuality（0.8）后改为每次缩小 15% 尺寸重画重编——「保质量优先于保尺寸」的顺序是刻意选择，保护题目中的小字与公式。describeImage 把源图与产物的元信息（格式、像素、体积、解码器、质量）打包成随任务上报的 ImportImageInfo，不含图片内容本身；processImageBlob 则是不裁剪的整图快捷路径，用 try/finally 确保 dispose。",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/lib/question/question-save-hooks.ts": {
+      "overview": "题目保存的全局钩子注册表，对应导览第 8 步，是 fork 项目在题目入库时同步写自己数据的官方扩展点（AGENTS.md 中 doc/FORK_EXTENSION_POINTS.md 提到的一类扩展方式）。文件刻意保持零依赖、零逻辑：只定义来源枚举、事件类型、钩子签名和一个模块级数组。钩子由 question-save.ts 在错题写入的同一数据库事务内、options.afterWrite 之后依次执行，任何钩子抛错都会使整笔事务回滚——扩展数据与错题要么一起成功，要么一起消失。",
+      "sections": [
+        {
+          "title": "钩子契约与事件类型",
+          "lineRange": [1, 34],
+          "explanation": "头注释写明了两条铁律：钩子运行在错题写入的同一事务内（抛错即整笔回滚，并记 logger.error）；因此绝不能在钩子里调用外部网络或做耗时计算，只能做同库的数据写入——否则会直接拉长事务持有时间。QuestionSaveOrigin 联合类型枚举了题目入库的四条来源路径（manual 单题 API、import-task 识别导入、openclaw 批量上传、mcp 工具），每个成员都注明了对应的路由文件，钩子可按来源区分处理。QuestionSaveEvent 携带事务客户端之外的全部上下文：用户、错题 ID、是否判重（重复题只记做错历史不新建）、来源与原始输入。"
+        },
+        {
+          "title": "注册表与注册函数",
+          "lineRange": [36, 51],
+          "explanation": "QUESTION_SAVE_HOOKS 是一个直接导出的可变数组，question-save.ts 导入同一引用后在事务内遍历执行。registerQuestionSaveHook 推入钩子并返回闭包形式的取消注册函数（用 indexOf + splice 精确移除自身），这是事件订阅 API 的惯用形态。clearQuestionSaveHooksForTest 用 length = 0 原地清空——刻意不重新赋值，保证已导入该数组的模块看到的仍是同一个引用，测试间不会互相污染。",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/lib/question/question-save.ts": {
+      "overview": "保存一道题为错题的领域核心，对应导览第 8 步。它不依赖 HTTP 层（首行 import \"server-only\"），「添加错题」接口、识别导入任务、Openclaw 批量上传与 MCP 工具四条路径共用这一个函数，保证验证、判重与年级/卷别规则完全一致。完整流程是：zod 校验输入 → 卷别与错题本归属校验 → 年级识别（可能调 AI）→ 在单个数据库事务内判重（重复题只记做错快照）、解析卷别分组与知识点标签、分配短 ID 与流水号并写入 ErrorItem → 执行 afterWrite 回调与全局钩子 → 触发掌握度评估。返回领域结果 SaveQuestionResult，由调用方转换为 HTTP 响应。",
+      "sections": [
+        {
+          "title": "zod 输入 schema",
+          "lineRange": [1, 63],
+          "explanation": "importSchema 是所有录题入口共用的输入契约，每个字段都带上限（题干/答案 2 万字符、解析 5 万、知识点最多 100 个），长度常量直接复用 figure-svg、paper-level 等模块的定义，避免两处漂移。knowledgePoints 用 z.preprocess 兼容字符串形式——按中英文逗号切分后再校验数组，照顾 Openclaw 等外部调用方。两处「宽松接受」的注释值得注意：无法识别的题型不拒绝整题（保存时规范化为 null），空字符串卷别视为未选（旧版校对页的兼容），体现对外部输入的防御性宽容。"
+        },
+        {
+          "title": "结果类型与失败分类",
+          "lineRange": [65, 95],
+          "explanation": "SaveQuestionOptions 定义了三个扩展点：afterWrite 在同一事务内执行调用方的关联写入（如把识别任务标记为已保存，失败时整笔回滚）、extraErrorItemData 追加 ErrorItem 字段（ocrText、errorType 等）、origin 标记来源供全局钩子区分。SaveQuestionResult 是可辨识联合：created（新题）、duplicate（重复题，附带相似度、做错记录 ID 与提示语）、失败（携带 QuestionSaveFailure——已由 classifyQuestionSaveError 归类为可公开的错误码与 HTTP 状态）。这种「领域结果而非抛异常」的设计让 HTTP 适配层（question-save-response.ts）可以完全独立。"
+        },
+        {
+          "title": "入口包装与前置校验",
+          "lineRange": [97, 183],
+          "explanation": "saveQuestion 是薄包装：捕获一切异常、记日志、按 stage 归类为失败结果；stage 变量通过回调在 saveQuestionInner 内部推进（grade / save），让错误分类能指出失败发生在哪个阶段。前置校验有三段：卷别若明确指定必须属于当前用户且启用；subjectId 必须在领域层再查一次归属——注释解释了原因，保存函数被多入口共用，只依赖路由层校验会产生跨用户的 ErrorItem→Subject 关联；然后是年级识别的巧妙编排——若需要 AI 识别年级，先在识别前做一次判重（重复题根本不用花 AI 额度识别年级），prepareImportGrade 据 duplicateBeforeRecognition 决定是否真的调 AI。",
+          "tourOrder": 8
+        },
+        {
+          "title": "事务内写入逻辑",
+          "lineRange": [185, 272],
+          "explanation": "write 闭包是保存事务的主体：先再判一次重（事务内判重才能防并发），命中则走 recordDuplicateQuestion 记录做错快照并提前返回；未命中时依次完成——ensureDefaultPaperGroups 在事务内并发安全地建默认卷别分组、按难度星级解析默认卷别；未指定错题本时按学科名匹配或新建（resolveNotebookForSubject）；inferTagScope 从错题本推断学科与标签体系，resolveOrCreateTags 在该体系限定内解析或创建知识点标签。最后创建 ErrorItem：generateUniqueShortId 分配防碰撞短 ID、allocateSeqNo 分配用户内流水号、mistakeStatus 归一化、masteryLevel 初始为 0，extraErrorItemData 展开合入。ErrorItem 创建失败时单独 catch 记详细上下文再抛出，便于定位标签连接等数据问题。",
+          "tourOrder": 8
+        },
+        {
+          "title": "事务编排与扩展钩子",
+          "lineRange": [273, 300],
+          "explanation": "runQuestionImportTransaction 把三类写入绑成一个原子提交：write 的错题（或做错记录）、调用方的 afterWrite（识别任务标记已保存等）、以及 QUESTION_SAVE_HOOKS 中全部 fork 扩展钩子——钩子在 afterWrite 之后按注册顺序执行，收到 userId、errorItemId、duplicate、origin 与原始输入；钩子抛错时先记 logger.error（含错误详情与来源）再重新抛出触发整笔回滚。事务提交后，重复题额外触发 scheduleMasteryEvaluation 后台掌握度评估（第 10 步的 mastery 体系——又做错一次说明掌握度需要重估），并把结果打上 created/duplicate 状态标签返回。",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/app/api/import-batches/route.ts": {
+      "overview": "多题批量导入的 HTTP 入口，对应导览第 9 步「多题批量导入与本地分题引擎」。与 import-tasks 路由一样是刻意做薄的适配层：withUser 完成鉴权，zod 校验与全部业务都在 lib/import/import-batches.ts 中。POST 创建批次的三种形态——纯文字（默认本地规则立即分题，不调 AI）、文字选择「用 AI 分题」、照片或多页扫描 PDF（始终由模型后台分题）——对本路由完全透明，它只负责解析 JSON、委托 createImportBatch 并把结果映射为 201/200。",
+      "sections": [
+        {
+          "title": "路由契约与导入",
+          "lineRange": [1, 11],
+          "explanation": "注释写清了接口语义：文字批次按本地规则立即分题（零 AI 成本、同步拿到草稿），照片或显式选择「用 AI 分题」时在后台调用模型（异步，期间可离开页面）；同一 clientRequestId 重复提交返回已有批次，与 import-tasks 一致的幂等约定。导入面很小——badRequest 负责统一错误结构，createImportBatch 承载全部逻辑，withUser 与 AuthenticatedContext 来自第 4 步的鉴权基础设施。"
+        },
+        {
+          "title": "handlePost 与状态码映射",
+          "lineRange": [12, 24],
+          "explanation": "处理函数只做三件事：req.json() 解析失败即返回 IMPORT_BATCH_INVALID_INPUT；把原始 body 原样交给 createImportBatch（zod 校验在 lib 层做，路由不重复定义 schema）；用 'response' in result 区分联合类型——lib 层直接产出的 NextResponse（校验失败、额度不足的 429 等）原样透传，成功则按 created 标志返回 201（新建）或 200（幂等命中已有批次）。这种「lib 层可以返回 HTTP 响应」的模式让额度拒绝等复杂错误无需在路由层重新映射。",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/lib/import/import-batches.ts": {
+      "overview": "多题录入批次的服务端核心，对应导览第 9 步，是图谱中耦合度最高的功能簇（与批次进度组件、类型模块共 9 条相互依赖边）。它实现了完整的批次状态机：创建（splitting/draft）→ 后台 AI 分题或本地立即分题 → 草稿编辑（乐观锁版本号）→ 开始解析（条件更新抢占 draft→started，一次建出全部识别任务）→ 逐题重试/确认/丢弃，另有中断恢复（心跳 + bootId）与保留期清理。核心设计是复用：每道题确认后就是一个普通的识别任务，沿用第 8 步已有的后台执行、判重、年级/卷别规则与中断恢复，最终仍走 question-save 入库；所有读写按用户过滤，其他用户的批次一律视为不存在。",
+      "sections": [
+        {
+          "title": "模块职责与导入网络",
+          "lineRange": [1, 54],
+          "explanation": "头注释四条概括了模块契约：本地/后台 AI 两种分题方式且随时可离开页面；草稿服务端持久化并带版本号防静默覆盖；开始解析用条件更新抢占，同一批次只建一次任务、只有真正建出的任务计 AI 额度；一切按用户过滤。导入列表本身就是这个「耦合度最高功能簇」的地图——import-tasks 复用任务执行与心跳、question-split/draft 与 text 提供草稿结构和分题引擎、ai-quota 管额度、db-write-queue 串行化 SQLite 写入、api-errors 直接产出 HTTP 响应（lib 层返回 NextResponse 是本模块的既定模式）。常量部分定义图片 data URL 上限（15MB，与单题上传一致）与列表最多返回 10 个已完成批次。"
+        },
+        {
+          "title": "请求校验 schema",
+          "lineRange": [56, 139],
+          "explanation": "createImportBatchSchema 是创建批次的完整契约：clientRequestId 幂等键、source（text/image）、splitter（local/ai，图片强制 ai）、forceNumbered（编号像小问时用户明确选择仍拆分），以及三种互斥的题目载体——纯 text、结构化 items（题库文件在浏览器解析后直接按草稿字段提交，服务端不调 AI 不计额度）、单图 imageBase64 或多页 images（整份扫描 PDF，页码不得重复）。superRefine 集中处理这些跨字段互斥/依赖规则并给出精确错误码。startSchema 的 analysis 字段是逐题解析方式的三态开关：ai 完整识别（默认）、tags 只让 AI 补知识点/难度/题型、none 按草稿原样入库——后两者是零/低成本的快速通道。"
+        },
+        {
+          "title": "读取视图与汇总",
+          "lineRange": [141, 220],
+          "explanation": "batchSelect 是一个重要的性能决策：默认不选 imageData 列（整页图可能几 MB），状态轮询、列表与草稿保存都不从数据库读原图，只有预览页明确 ?include=image 或后台分题时才取。toBatchSummary 把批次折叠成列表摘要——任务按草稿条目顺序排序、countTasks 统计六种状态、batchPhase 推导展示阶段、excerpt 取首个选中题目的描述、unread 规则是「用户正在等待的结果出来了才显示未读」（分题完成/失败、各题结束）。toDetail 在摘要之上附加草稿、版本号与图片；多页批次的 imageData 存的是页图清单，经 batchPageImages 解析后从 images 字段返回而非当作整页图。"
+        },
+        {
+          "title": "状态调和与草稿辅助",
+          "lineRange": [222, 305],
+          "explanation": "reconcileInterrupted 处理「分题中但执行进程已死」的批次：按 runnerId + 心跳时间判断中断，条件更新为 failed 可重试——这是服务重启后状态自愈的关键。findOwnBatch 是所有单批次读写的统一入口：先调和自己与任务两层中断状态，再按 (id, userId) 查询，别人的批次自然为 null（404）。draftFromSplit 把模型分题结果转为草稿，选中规则体现了一个经验判断：空文字的图片题通常只是图形碎片或续页残片，图片题需同时有区域和文字才默认选中，避免解析时裁出无效小图。isScannedPdfBatch 通过 imageInfo.sourceType 识别扫描 PDF 来源，服务于后续的特殊删除策略。"
+        },
+        {
+          "title": "runSplit 后台 AI 分题",
+          "lineRange": [307, 369],
+          "explanation": "后台分题的完整执行体：startHeartbeat 先续心跳（让 reconcile 不误判），按来源组装 QuestionSplitInput——文字用 compactLines 规整行、多页 PDF 解析页图清单逐页转 base64、单图直接解析 data URL，然后交给 splitQuestionsForUser（第 6-7 步的 AI 服务层）。错误处理区分三种结局：旧版扫描 PDF 单页分不出可用题（答案页、空白页）时直接删除批次而非标记失败——把无题页当失败批次会困扰用户；其他分不出题或出错的情况标记 failed 可重试；成功则条件更新写入草稿并递增版本号。所有 updateMany 都带 status: 'splitting' 条件，防止与用户的丢弃/重试操作竞争。"
+        },
+        {
+          "title": "createImportBatch 创建批次",
+          "lineRange": [371, 504],
+          "explanation": "创建流程把三种分题路径汇聚成一个入口：结构化 items 直接在服务端构造草稿（浏览器已解析好题库文件，不调 AI 不计额度）；splitter=local 时同步调 splitQuestionText 本地引擎立即得到草稿；只有 splitter=ai 时批次以 splitting 状态落库、register 抢占执行权、scheduleWork 后台跑 runSplit。超长文字明确拒绝而非截断（由用户分次录入）。幂等有双保险：先查 (userId, clientRequestId)，并发插入撞 P2002 唯一约束时再查一次返回「赢家」的批次。额度检查放在创建成功之后——超额时批次标记失败（含拒绝码），用户可次日重试或丢弃，避免了「先扣额度后创建失败」的退款问题。sourceText 对结构化/多页批次存可读说明（文件名、页码范围）而非空值。",
+          "tourOrder": 9
+        },
+        {
+          "title": "草稿读取与乐观锁更新",
+          "lineRange": [506, 527],
+          "explanation": "updateImportBatchDraft 是草稿保存的乐观锁实现：updateMany 的 where 同时要求 status='draft' 且 version 等于客户端提交的版本号，命中则版本号自增。更新数为 0 时区分两种冲突——批次仍是草稿但版本变了返回 IMPORT_BATCH_VERSION_CONFLICT，批次已开始解析则返回 IMPORT_BATCH_NOT_EDITABLE，两者都附带最新批次详情（409），前端据此提示用户载入新草稿而不是静默覆盖。多处同时编辑（手机 + 电脑）的安全性完全由这一个条件更新保证。"
+        },
+        {
+          "title": "startImportBatch 抢占派发",
+          "lineRange": [529, 645],
+          "explanation": "「开始解析」是批次状态机最关键的一步：先用带条件的 updateMany（draft + version 匹配）在事务内抢占为 started，抢到后才逐个创建识别任务——并发或重复提交只有一次生效，其余收到 alreadyStarted 或版本冲突。校验密集而有层次：图片批次要求每道已选题都有裁片（带文字的扫描 PDF 例外）、图片总量限制、目标错题本归属；readyItems 只取「已选且就绪」的题。任务创建在 runSerializedTransaction 内完成，imageData/inputText 按来源与是否带图组合（带原图的题按图片识别、文字层作参考），mode 由用户的 confirmBeforeImport 偏好决定 review 或 auto。额度在任务建出后逐题结算：带图计 analyze、纯文字计 reanswer，超额的题单独 markFailed 而不影响其他题——部分成功优于全部失败。analysis 为 none/tags 时提前分流到 startWithDraftResults。",
+          "tourOrder": 9
+        },
+        {
+          "title": "startWithDraftResults 快速通道",
+          "lineRange": [647, 759],
+          "explanation": "「按原样入库」（none）与「AI 只补标签」（tags）共用的启动路径：先用 draftItemToParsed 把草稿字段直接构造成识别结果写入 task.result，跳过完整识别。none 模式任务直接以终态创建（review 或 saving），不调 AI 不计额度，saving 任务由 executeTask 跳过识别直接保存；tags 模式任务以 analyzing 创建，executeTask 检测到已有结果时只让 AI 补知识点/难度/题型，每题计一次 retag 额度。tags 的超额处理很讲究：不标失败、不调 AI，直接把任务推进到与正常完成识别相同的下一状态（结果保持原样）——额度用完不应该阻塞用户入库自己的题目。两种方式的 targetSubjectId 都固定为目标错题本，保证自动入库落对地方。"
+        },
+        {
+          "title": "重试、确认、丢弃与列表",
+          "lineRange": [761, 889],
+          "explanation": "批次状态机的收尾操作族。retryImportBatch 按状态分流：failed 批次先确认源材料还在（图片未被清理/文字未丢）才重新分题并再计一次额度；started 批次只重试失败的题，且已有识别结果的题只重试保存不重调 AI。confirmAllImportBatch 是校对模式下的一键入库：逐题把识别结果转为保存载荷调 confirmImportTask（最终仍走第 8 步的 question-save），统计成功/失败数。discardImportBatch 删除批次与未入库任务，但有题正在 saving 时拒绝（409），已入库错题不受影响。listImportBatches 的查询策略保证「未完成的全部返回、不被新批次挤出列表，已完成只留最近 10 个」；listImportCenter 把批次与单题任务合并成任务中心视图，执行中数与未读数都含批次——这正是 import-tasks 路由 GET 的数据源。",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/lib/question-split/draft.ts": {
+      "overview": "多题批次分题草稿的单一结构来源，对应导览第 9 步。用 zod 定义 BatchDraft / DraftItem / DraftRegion 等全部结构与校验规则，预览页编辑（浏览器）、服务端保存（乐观锁校验）与开始解析三方共用同一份 schema——文件头特意注明「不依赖数据库，可在浏览器中引用」。除结构定义外还提供一组纯函数工具：本地分题结果转草稿、批次来源填充、就绪题筛选与区域外接矩形计算。多个字段标注「旧草稿没有此字段」（nullish/optional），保证服务端已持久化的历史草稿在结构演进后仍能通过校验。",
+      "sections": [
+        {
+          "title": "基础常量与子 schema",
+          "lineRange": [1, 51],
+          "explanation": "先立规矩再定结构：每题文字上限 20000 与保存错题的题干上限一致（保证分出的题一定存得进去），一题最多 4 个原图区域，区域最小边长 1%（过小的框不可能包含一道题）。draftRegionSchema 用相对坐标 0～1 描述区域，refine 校验越界时留了 1.0001 的浮点容差，可选 page 字段支持多页扫描 PDF。draftImageSchema 对题目原图 data URL 校验格式（jpeg/png/webp）与大小（约 1.5MB），失败时返回 DRAFT_IMAGE_TOO_LARGE / DRAFT_IMAGE_INVALID 等明确错误码而非笼统 400。draftTextFixSchema 定义 AI 修正文字建议：必须基于 original 生成（题目文字已改动则建议作废），uncertain 列出模型拿不准的片段——用户接受前题目仍按原文解析，AI 建议永远只是建议。"
+        },
+        {
+          "title": "草稿条目与整批 schema",
+          "lineRange": [53, 99],
+          "explanation": "draftItemSchema 是一道题在草稿中的完整形态：key 是草稿内唯一标识（新题随机生成），label/text/material/section 来自分题结果，selected 控制是否参与解析，regions 关联原图区域，flags（unclear/partial/unlocated）标记模型提示的异常。答案、解析、知识点、难度、题型、错答、来源、原图等字段全部 nullish/optional 并注明「旧草稿没有此字段」——这是持久化结构做向前兼容的标准手法，老批次不会因为新字段而校验失败。batchDraftSchema 在整批层面用 superRefine 检查 key 唯一性（DUPLICATE_ITEM_KEY），ignored 收纳未计入题目的内容（上限 200 段），warnings 是整批级提示（模糊、截断、题数超限等）。",
+          "tourOrder": 9
+        },
+        {
+          "title": "草稿构造与来源填充",
+          "lineRange": [101, 146],
+          "explanation": "newItemKey 用随机 36 进制串生成草稿内唯一的题目 key，碰撞时循环重试。draftFromTextSplit 把本地分题引擎（text.ts）的结果转为草稿：所有文本字段按上限截断（防御性二次限制），题干非空即默认选中，题型经 normalizeQuestionType 规范化，超出上限的题数换算成 tooMany 警告而不是静默丢弃。applyDraftSource 把批次级的「题目来源」填进尚无来源的题目——已逐题改过来源的保持不变，批量默认值不覆盖用户的手工输入。"
+        },
+        {
+          "title": "就绪判断与几何工具",
+          "lineRange": [148, 166],
+          "explanation": "isItemReady 定义「可以开始解析」的最低条件：文字批次要有题干，图片批次要有区域——服务端 startImportBatch 用 readyItems（已选且就绪）过滤实际派发的题目，两个函数是批次启动校验的判定依据。boundingRegion 计算多个区域的外接矩形（min/max 四个边），用于预览页在原图上标出一道题（可能跨区域）的整体位置，纯几何计算不涉及业务规则。"
+        }
+      ]
+    },
+    "src/lib/question-split/text.ts": {
+      "overview": "934 行的确定性本地分题引擎，对应导览第 9 步，是「确定性引擎优先、AI 兜底」设计哲学的代表作：零成本、可测试、结果可复现，浏览器实时提示与服务端建批次共用同一实现。核心算法是「同一种写法、编号连续递增的最长序列」——1) 小问、A．选项、（1）小问都留在所属题内不会拆散大题；只有汉字序号没有阿拉伯题号时汉字序号才作题号，否则作分组标题。引擎还负责分离公共阅读材料（含「完成 1～3 题」的范围材料）、识别大题分组标题（支持题号回到 1 的多段编号链）、抽取【答案】【解析】【知识点】等行首标记，并把试卷末尾答案区按题号回填到各题。找不到两道以上编号题时绝不猜测，交给用户选择「作为一道题」或「用 AI 分题」。",
+      "sections": [
+        {
+          "title": "结果类型与上限常量",
+          "lineRange": [1, 84],
+          "explanation": "头注释就是算法规格书，五条规则定义了分题的全部行为边界。SplitTextQuestion 是单题结果：label 保留原文题号（答案区回填靠它匹配）、text 是去掉题号的正文、material 是解析时拼在题干前的公共材料、section 只用于显示，answer/analysis/knowledgePoints/difficultyStars/questionType/wrongAnswer 来自行首标记抽取，lineRange 仅当调用方按行数组语义传入（PDF/DOCX 解析器）时有值。TextSplitResult 的 ambiguous 与 candidateCount 支撑「编号像小问」的交互：不自动拆，把选择权交给用户。上限常量分服务端默认（20000 字 / 60 题）与客户端绝对上限（100 万字 / 2000 题）两档，注释明确服务端 createImportBatch 不得传入超过默认值的参数——浏览器可以分批处理大文档，服务端请求必须受限。"
+        },
+        {
+          "title": "题号识别与剥离",
+          "lineRange": [86, 158],
+          "explanation": "NUMBER_PATTERNS 按优先级列出八种题号写法（dot/comma/paren/colon/第N题/例题N/Q N/汉字序号），正则里的否定环视处处是实战经验：1.(?!\\d) 不把小数 1.5 当题号，但全角「．」后跟数字（如 2．3×4=）仍算题号；「、，,」和「:：」后紧跟数字也跳过。matchQuestionNumber 要求题号后必须还有文字（纯编号行不算题），并先剥离「（选做）」「（多选）」等题型前缀——前缀计入 prefixLength 供一并去掉。stripQuestionNumber 去掉顶层题号但保留汉字序号写法，stripDottedQuestionNumber 只去「1.」式点号题号——后者被 response-parser.ts 用于图片识别的题干，两个函数的差异正好对应各自的调用场景。",
+          "tourOrder": 9
+        },
+        {
+          "title": "行规范化与内容分类",
+          "lineRange": [160, 226],
+          "explanation": "normalizeLines 统一换行符、去行首缩进（含全角空格）与行尾空白，是全引擎的输入预处理；compactLines 再把连续空行压成一个，专供 AI 分题的行号编号；joinLines 把行拼回正文时保留题内空行结构。一组分类正则构成「这行是什么」的判定词汇表：NOISE_PATTERN 认姓名/班级/得分栏与「共 N 道」说明，MATERIAL_PATTERN 认阅读材料提示语（中英文），ANSWER_HEADING 认「参考答案」页（其后的内容不参与分题），SECTION/CHAPTER/VOLUME 三种标题模式分别认「第一部分」「第三章作业」「晚课卷（10月26日-30日）」。isMaterial 的兜底规则很实用：没有提示语但长度 ≥80 且成句的段落也按材料保留，避免丢失无引导语的阅读短文。"
+        },
+        {
+          "title": "分组标题与最长编号链",
+          "lineRange": [228, 304],
+          "explanation": "longestChain 是「最长同写法连续递增序列」的实现：从每个候选出发向后扫描，只接纳同 family 且值 +1 的候选，另容忍三种现实脏数据——分组标题后重新从 1 开始（restarted）、同一题号连续重复最多两次（试卷印刷错误）、缺口 ≤2 的跳号（8→10 缺 9；注释说明缺口放宽到 3 会把 OCR 错号吞进前一题，这正是近期一次 fix 的收敛）。isShortSectionHeading 判定「兴趣篇」「Part B」这类短标题时层层设防：≤12 字、无标点、无数字，必须以篇/章/节/部分/组结尾或为 Part/Section X 格式，且其后紧接从 1 开始的新一段题号才确认——宁可漏判也不把题干短句误当标题。isSectionLine 组合这些判定，并规定有阿拉伯题号时「一、选择题」这样的汉字序号是大题标题而非题号。",
+          "tourOrder": 9
+        },
+        {
+          "title": "多段切分与标题定位",
+          "lineRange": [306, 460],
+          "explanation": "collectSegments 把一条长链按「题号回到 1」的位置切成多段，但每个分段点必须找到分组标题作证，否则不拆、并入前一段——保持保守的原有单段行为。findHeadingBefore/findHeadingBefore 向上或两行之间扫描标题，允许跳过普通正文行（标题可能被说明文字隔开），但遇到题号行即停止（已越过首题前区域）。fillAnswersFromSegmentedTail 处理多段批次的答案区：先按各段题数把 questions 切片，再扫描答案区段落，遇到与某段 sectionHeading 匹配的标题行就切换当前段，段内按题号回填 answer/analysis——解决了「第一段和第二段都有第 1 题」时答案错配的难题；匹配不上的行保留在 ignored 由用户人工处理。materialRange 从材料文字里解析「完成 1～3 题」的题号范围，让材料只作用于指定题目。"
+        },
+        {
+          "title": "splitQuestionText 主流程",
+          "lineRange": [462, 671],
+          "explanation": "主函数把前面的构件串成完整流水线：截断超长文字并标记 tooLong → 找「参考答案」标题行，其后的答案区摘出为 ignoredTail → 收集阿拉伯/汉字两组题号候选与分组标题候选行 → longestChain 选最长链（阿拉伯链不足两道时退回汉字链）→ collectSegments 切多段。链不足两道时走 single() 兜底：整段文字作为一道题返回（仍尝试抽取行首标记与回填答案），detected=false 交由用户决定；若 looksLikeSubQuestions 判定编号像小问则标记 ambiguous。多题路径逐题处理：pendingMaterials 从当前题生效、按 range 过滤适用材料，题目内部出现分组标题时标题及其后说明归属下一组，题目末尾以材料提示语开头的段落推给后面的题组（trailing 处理），每题经 extractMarkedFields 抽取标记字段。收尾时答案区回填按单段/多段分策略，超出题数上限的题不静默丢弃——原文列入 ignored 并报告 overflow 数量。",
+          "tourOrder": 9
+        },
+        {
+          "title": "行首标记字段抽取",
+          "lineRange": [673, 764],
+          "explanation": "MARK_PATTERNS 定义六种行首标记的中英文写法：【答案】/答案：/Answer:、【解析】（含分析/详解/解答/点评变体）、【知识点】/【考点】、【难度】、【题型】、【错答】/我的答案/学生答案。extractMarkedFields 是一个小型状态机：命中标记行后 currentKey 生效，后续非空行持续并入该字段（多行解析），直到下一个标记或空行；标记内容从题干移除，其余行原样保留为 text。parseDifficulty 把「3 星」「★★★」「中等」等多种难度写法归一为 1～5 整数（DIFFICULTY_WORDS 映射易/较易/中等/较难/难），无法识别返回 null 不硬猜；parseKnowledgePoints 按顿号、中英文逗号/分号切分。这层抽取让题库文件自带的结构化信息零 AI 成本直接进草稿。",
+          "tourOrder": 9
+        },
+        {
+          "title": "答案区解析与回填",
+          "lineRange": [766, 899],
+          "explanation": "答案区（试卷末尾的「参考答案」部分）解析支持三种写法，parseAnswerLine 按优先级尝试：区间写法「1～5 BCADB」（字母个数必须严格等于区间长度才逐题分配，否则放弃）、一行多题「1.B 2.C 3.A」（要求 ≥2 个片段、每段 ≤30 字、题号严格递增、不含句号等完整句子标点，小数 2.5 不当题号）、单条「1. B」。parseAnswerEntryContent 进一步从条目内容里剥离「答案：12 解析：因为…」的复合结构。fillAnswersFromTail 把解析出的条目按 label 匹配回填到题目：已有 answer 不覆盖、analysis 追加合并，整行都匹配不上时原样保留在 ignored，并返回 matchedAny 供调用方决定是否回退（单题场景匹配失败时恢复原 ignored，避免答案被吞）。",
+          "tourOrder": 9
+        },
+        {
+          "title": "小问歧义与解析输入拼装",
+          "lineRange": [901, 934],
+          "explanation": "looksLikeSubQuestions 实现「编号可能是小问」的保守判定：向上找编号前紧邻的一段文字作题干候选，标题/姓名栏/「完成 1～3 题」的材料都排除；括号编号（1) 2)）要求题干足够长（≥15 字）或以句读结尾，其他编号要求题干以冒号结尾且命中「完成下列小题/回答下列问题」等提示语——误拆一道大题的代价远高于漏拆，所以判定从严。composeQuestionInput 是草稿题目送去 AI 解析（或直接入库）时的最终拼装：公共材料在前、题干在后，自带的参考答案/解析/学生作答以固定中文小节标题附在末尾供 AI 参考；注释明确这些小节标题不做翻译，AI 能理解即可。它同时被 import-batches 的任务创建与 overflow 题目的原文保留复用。"
+        }
+      ]
+    },
+    "src/app/api/practice/generate/route.ts": {
+      "overview": "举一反三练习的生成接口，对应导览第 10 步「举一反三练习与掌握度跟踪」。GET 读取某错题最近一次生成的练习题（ErrorItem.lastPractice 暂存字段），POST 按三种来源生成新题：bank 从真题库选题（零 AI 成本）、bankVariant 先选题库题再让 AI 生成变式、默认由 AI 基于原题生成。安全与配额设计密集：只能基于自己的错题生成（否则等于间接读取他人题目）、同一错题同一时刻只允许一个生成任务（reserve 失败返回 409 不扣额度）、额度经 consumeAiQuota 在调用 AI 前扣除且各失败路径都正确释放预留任务；整个 POST 再包一层 withRecoverableResponse，耗时 AI 请求被浏览器中断后可通过 /api/requests/:id 取回响应。",
+      "sections": [
+        {
+          "title": "GET 最近练习读取",
+          "lineRange": [1, 47],
+          "explanation": "GET 按 errorItemId 查询错题的 lastPractice 暂存字段，经 parseLastPractice 反序列化后返回，没有时 practice 为 null——练习页进入时先调它实现「上次生成的题直接显示」。归属校验用「查不到或 userId 不匹配都返回同一个 Item not found」的写法，不向调用方泄露题目是否存在。DIFFICULTIES 常量（easy/medium/hard/harder）供 POST 归一化难度参数。"
+        },
+        {
+          "title": "POST 前置：校验、归属与任务预留",
+          "lineRange": [49, 105],
+          "explanation": "generatePracticeSchema 校验请求后，先连 subject 与 tags 一起查出错题并做归属校验——注释点明安全动机：只能基于自己的错题生成，否则等于间接读取他人题目。标签取关联的 KnowledgeTag 名称，为空时回退解析旧的 knowledgePoints JSON 字段（历史数据兼容）。然后按 target 键 error-item:{id}:practice 预留后台任务：reserveBackgroundTask 失败说明同题已有生成任务在跑，返回 409 taskAlreadyRunning 且不扣额度、不调 AI——防重复的关键闸门在花钱的操作之前。",
+          "tourOrder": 10
+        },
+        {
+          "title": "三种题目来源分支",
+          "lineRange": [107, 168],
+          "explanation": "source 参数决定生成路径，三条分支的额度语义各不相同：bank 纯题库选题（selectBankQuestion 按知识点、难度、题库 ID 匹配），不调 AI 不消耗额度，选不中返回 BANK_NO_MATCH 并 cancel 预留；bankVariant 先选题再让 AI 以该题为原题生成变式——选题失败发生在扣额度之前，所以不扣额度；默认 ai 路径先扣 practice 额度（超额时 cancel 并原样返回 429 响应），再经 getAIService({ userId, kind: 'practice' }) 调 generateSimilarQuestion（第 6 步的统一入口，用量据此记入用户名下）。AI 路径最后从数据库注入学科名：用白名单校验后写入，不在名单内回退「其他」——不信任 AI 返回的学科字段。",
+          "tourOrder": 10
+        },
+        {
+          "title": "持久化与可恢复响应",
+          "lineRange": [170, 228],
+          "explanation": "生成结果双写：在一个序列化事务里新建 PracticeQuestion 历史记录（每次生成都留档，练习历史页的数据源），同时把 lastPractice 快照写回 ErrorItem 供旧版页面与 GET 直接显示——写入失败只记 warn 并返回 saved: false，不影响本次已生成的题目返回给用户。响应在练习题字段外附加 difficulty/source/generatedAt/practiceQuestionId/saved 元信息。最后一行的包装顺序值得注意：withRecoverableResponse(withUser(handlePostInner))，可恢复层在最外——浏览器中断连接后，前端可按请求 id 从 /api/recover 取回完整响应，AI 生成的钱不白花，这正是第 5 步 api-client 恢复机制的服务端 counterpart。",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/app/practice/page.tsx": {
+      "overview": "练习页的客户端组件，对应导览第 10 步。页面本身是纯展示层：生成、作答、批改、历史的全部状态与请求逻辑都收敛在 usePracticeSession hook 中（符合 AGENTS.md「可复用逻辑抽成 use-* hook」的规范），组件只负责按会话状态渲染。一个路由承载三种视图：带 questionId 参数显示历史题详情、带 id（errorItemId）参数进入练习会话、都不带时显示练习历史列表页。useSearchParams 的使用要求外层包 Suspense（Next.js App Router 对客户端读取查询参数的约定），force-dynamic 保证页面不被静态化。",
+      "sections": [
+        {
+          "title": "会话入口与无效请求",
+          "lineRange": [1, 38],
+          "explanation": "「use client」声明客户端组件后，PracticeContent 从 useSearchParams 取 errorItemId，把整个练习会话委托给 usePracticeSession(errorItemId)——question、loading、error、生成/作答/批改的全部动作与状态都来自这个 hook，组件自身没有任何 useState 或 fetch。usePageTitle 同步浏览器标题，useLanguage 提供 t 文案与语言（文案全部走 translations 体系，缺省回退英文的 || 写法贯穿全文件）。缺少 id 参数时直接渲染 invalidRequest 提示，不进入会话。",
+          "tourOrder": 10
+        },
+        {
+          "title": "生成入口与练习题卡片",
+          "lineRange": [40, 98],
+          "explanation": "页面主体按会话状态三态渲染：session.error 显示错误横幅（role=\"alert\"，whitespace-pre-wrap 保留服务端错误码换行）；loadingCached 且无题时显示加载转圈（读取上次练习的暂存结果）；无题且非加载时显示首次生成入口——PracticeSourcePicker 选题目来源（真题库/变式/AI，对应 POST 的 source 参数）、DifficultyPicker 选难度、GenerateButton 触发生成。有题后渲染练习题卡片：标题栏内嵌来源选择、难度下拉与「重新生成」按钮（同一组控件复用，regenerate 形态），卡片正文用 MarkdownRenderer 渲染题干（题目可能含 LaTeX/Markdown）、QuestionFigure 渲染 AI 配图 SVG，generatedAt 按当前语言格式化显示。"
+        },
+        {
+          "title": "作答、批改反馈与答案",
+          "lineRange": [100, 167],
+          "explanation": "作答卡片提供答案输入框与选填的思路记录 Textarea，提交后（isSubmitted）双双禁用防止改答案。PracticeFeedback 组件承接批改交互的全部状态：isSubmitted/grading（AI 判题中）/isCorrect/gradeFailed/gradeReason（判题理由），提交按钮在答案非空时可用（canSubmit），另有 revealAnswer 直接看答案的出口——判题本身走 grade 路由，由 AI 对照服务端暂存的标准答案进行，不信任客户端。showAnswer 后依次渲染 PracticeResultCard（以 questionVersion 为 key，重新生成时强制重挂载以清空内部状态）、正确答案与详细解析两张卡片，解析同样走 MarkdownRenderer。",
+          "tourOrder": 10
+        },
+        {
+          "title": "三视图路由与 Suspense",
+          "lineRange": [169, 209],
+          "explanation": "PracticeRoot 按查询参数分发三种视图：questionId 存在时渲染 PracticeQuestionDetailView（练习历史中某道题的详情回看）；id 存在时渲染上面的 PracticeContent 练习会话；都不带时是练习历史列表页——PageHeader + PracticeQuickEntries（快捷入口）+ PracticeHistory（历史列表），页面标题也随视图切换。默认的 PracticePage 导出用 Suspense 包裹 PracticeRoot 并给出转圈 fallback：这是 Next.js App Router 中使用 useSearchParams 的客户端组件避免构建期预渲染报错的标准做法；文件顶部的 export const dynamic = 'force-dynamic' 则确保页面始终按请求动态渲染。"
+        }
+      ]
+    }
+  }
+}

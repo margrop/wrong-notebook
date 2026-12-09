@@ -1,0 +1,243 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/error-items/[id]/notes/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/notes/route.ts",
+      "summary": "错题笔记接口：PATCH 经 updateNotesSchema 校验并确认错题归属后，更新当前用户对该错题的学习笔记（userNotes）字段。",
+      "tags": ["api-handler", "错题管理", "笔记"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/practice-records/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/practice-records/route.ts",
+      "summary": "错题练习记录接口：返回该错题的掌握概率、掌握状态（按练习次数与掌握阈值计算）及举一反三练习历史（按时间倒序），并为每条记录标注来源试卷信息。",
+      "tags": ["api-handler", "练习记录", "掌握程度", "错题管理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/reanswer/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/reanswer/route.ts",
+      "summary": "AI 重新解答接口：根据题目文字（有原图时一并提供）让 AI 重新生成完整答案和解析并保存，只覆盖答案与解析，知识点、错误解答、错因分析和难度保持不变；上报遥测事件并支持断线恢复。",
+      "tags": ["api-handler", "ai-解答", "后台任务", "telemetry"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/error-items/[id]/reanswer/route.ts",
+      "lineRange": [24, 106],
+      "summary": "校验错题归属与题目文字，解析错题本的学段学科范围（resolveNotebookScope）后预留后台任务、消耗 AI 额度，调用 getAIService().reanswerQuestion 重新解答并在结果有效时保存答案与解析，同时上报 trackReanswer 遥测。",
+      "tags": ["ai-解答", "后台任务", "额度控制", "telemetry"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/retag/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/retag/route.ts",
+      "summary": "AI 重新打标签接口：按预览（preview）或执行模式让 AI 为错题重新挑选知识点标签并更新关联；无题目文字、无可用标签等业务错误码映射为 400 响应，经后台任务运行并支持断线恢复。",
+      "tags": ["api-handler", "ai-打标签", "后台任务", "标签体系"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/error-items/[id]/retag/route.ts",
+      "lineRange": [22, 71],
+      "summary": "校验 retag 请求体与错题归属，预留后台任务并消耗 AI 额度，随后按模式调用 previewRetagErrorItem 或 retagErrorItem 执行预览或实际打标，并把已知业务错误码映射为标准错误响应。",
+      "tags": ["ai-打标签", "后台任务", "额度控制"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/svg-animation/narration/route.ts",
+      "summary": "SVG 动画讲解词接口：让 AI 为已有的 SVG 讲解动画生成分段讲解词，经 embedNarration 嵌入动画文档后保存到对应语言字段；经后台任务运行并支持断线恢复。",
+      "tags": ["api-handler", "svg-动画", "ai-讲解词", "后台任务"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/error-items/[id]/svg-animation/narration/route.ts",
+      "lineRange": [24, 84],
+      "summary": "校验请求体与错题已有的动画字段，预留后台任务并在写队列中消耗 AI 额度，调用 getAIService().generateSvgNarration 生成讲解词，用 embedNarration 嵌入 SVG 后写回数据库。",
+      "tags": ["svg-动画", "ai-讲解词", "后台任务"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/[id]/svg-animation/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/[id]/svg-animation/route.ts",
+      "summary": "SVG 动画讲解接口：让 AI 根据题目、答案、解析与配图生成动画讲解，按语言分别保存（中文 svgAnimation / 英文 svgAnimationEn）；DELETE 清除指定语言的已有动画；经后台任务运行并支持断线恢复。",
+      "tags": ["api-handler", "svg-动画", "ai-生成", "多语言"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/error-items/[id]/svg-animation/route.ts",
+      "lineRange": [42, 98],
+      "summary": "解析动画语言（zh/en），校验错题归属与题目文字后预留后台任务并在写队列中消耗 AI 额度，调用 getAIService().generateSvgAnimation 生成动画写入对应语言字段。",
+      "tags": ["svg-动画", "ai-生成", "后台任务", "多语言"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/answer-space/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/answer-space/route.ts",
+      "summary": "打印留白接口：PUT 批量保存错题打印时手动调整的题下留白高度（null 表示恢复全局档位），相同取值合并为一次 updateMany，且只更新当前用户自己的错题。",
+      "tags": ["api-handler", "打印设置", "批量更新"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/error-items/batch-delete/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/batch-delete/route.ts",
+      "summary": "批量删除错题接口：校验 id 列表（最多 100 条）后过滤出属于当前用户的错题再批量删除，返回成功数量与失败（不存在或无权限）的 id 列表。",
+      "tags": ["api-handler", "错题管理", "批量删除"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/batch-move/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/batch-move/route.ts",
+      "summary": "批量移动错题接口：校验目标错题本属于当前用户后，把选中的错题批量移动到该错题本，知识点标签保持不变，返回成功数量与失败的 id 列表。",
+      "tags": ["api-handler", "错题管理", "批量移动"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+
+    {"source": "file:src/app/api/error-items/[id]/notes/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/notes/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/notes/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/notes/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/notes/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "file:src/lib/mastery-status.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/ai-quota.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/ai/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/background-tasks.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/notebook-scope.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/recoverable-response.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "file:src/lib/telemetry/events.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/ai-quota.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/background-tasks.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/recoverable-response.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "file:src/lib/tags/retag.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/ai-quota.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/ai/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/background-tasks.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/db-write-queue.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/recoverable-response.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "file:src/lib/svg-animation.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/ai-quota.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/ai/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/background-tasks.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/db-write-queue.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/recoverable-response.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/constants/pagination.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/exam/exam-answer-space.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/answer-space/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/batch-delete/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-delete/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-delete/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-delete/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-delete/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/batch-move/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-move/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-move/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-move/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/error-items/batch-move/route.ts", "target": "file:src/lib/schemas/error-items.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/error-items/[id]/practice-records/route.ts", "target": "function:src/lib/mastery-status.ts:masteryStatusOf", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/telemetry/events.ts:trackReanswer", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/ai/index.ts:getAIService", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/ai-quota.ts:consumeAiQuota", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:runReservedTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/reanswer/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:findRunningTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/error-items/[id]/reanswer/route.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/tags/retag.ts:previewRetagErrorItem", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/tags/retag.ts:retagErrorItem", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/ai-quota.ts:consumeAiQuota", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:runReservedTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/retag/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:findRunningTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/error-items/[id]/retag/route.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/svg-animation.ts:embedNarration", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/ai/index.ts:getAIService", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/db-write-queue.ts:serializeWrite", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/ai-quota.ts:consumeAiQuota", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:runReservedTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/narration/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:findRunningTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/narration/route.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/ai/index.ts:getAIService", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/db-write-queue.ts:serializeWrite", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/ai-quota.ts:consumeAiQuota", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:runReservedTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/error-items/[id]/svg-animation/route.ts:handlePost", "target": "function:src/lib/background-tasks.ts:findRunningTask", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/error-items/[id]/svg-animation/route.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "filePath": "src/lib/api-client.ts",
+  "tourOrder": 5
+ },
+ {
+  "filePath": "src/lib/frontend-logger.ts",
+  "tourOrder": 5
+ },
+ {
+  "filePath": "src/lib/translations.ts",
+  "tourOrder": 5
+ },
+ {
+  "filePath": "src/types/api.ts",
+  "tourOrder": 5
+ },
+ {
+  "filePath": "src/lib/ai/account.ts",
+  "tourOrder": 6
+ },
+ {
+  "filePath": "src/lib/ai/base-provider.ts",
+  "tourOrder": 6
+ },
+ {
+  "filePath": "src/lib/ai/index.ts",
+  "tourOrder": 6
+ },
+ {
+  "filePath": "src/lib/ai/openai-provider.ts",
+  "tourOrder": 6
+ },
+ {
+  "filePath": "src/lib/ai/vendor-presets.ts",
+  "tourOrder": 6
+ },
+ {
+  "filePath": "src/lib/ai/error-classification.ts",
+  "tourOrder": 7
+ },
+ {
+  "filePath": "src/lib/ai/prompts/index.ts",
+  "tourOrder": 7
+ },
+ {
+  "filePath": "src/lib/ai/prompts/shared.ts",
+  "tourOrder": 7
+ }
+]

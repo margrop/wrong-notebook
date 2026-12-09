@@ -1,0 +1,1209 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/question-bank/import.ts",
+   "type": "file",
+   "name": "import.ts",
+   "filePath": "src/lib/question-bank/import.ts",
+   "summary": "真题库导入（服务端）：把题库包写入全站共享真题库（名称重复时拒绝以免覆盖），可选同时经 saveQuestion 写入用户错题本；含年级学期生成与题干拼接。",
+   "tags": [
+    "question-bank",
+    "import",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question-bank/import.ts:bankQuestionGradeSemester",
+   "type": "function",
+   "name": "bankQuestionGradeSemester",
+   "filePath": "src/lib/question-bank/import.ts",
+   "lineRange": [
+    20,
+    25
+   ],
+   "summary": "由题库题目的年级与学期生成年级学期字符串；高中真题没有学期信息时按上学期处理。",
+   "tags": [
+    "question-bank",
+    "data-transformation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question-bank/import.ts:composeBankQuestionText",
+   "type": "function",
+   "name": "composeBankQuestionText",
+   "filePath": "src/lib/question-bank/import.ts",
+   "lineRange": [
+    28,
+    40
+   ],
+   "summary": "把题库单题转为错题题干：公共材料、题干与选项依次拼接。",
+   "tags": [
+    "question-bank",
+    "text-composition",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question-bank/import.ts:importQuestionBank",
+   "type": "function",
+   "name": "importQuestionBank",
+   "filePath": "src/lib/question-bank/import.ts",
+   "lineRange": [
+    58,
+    163
+   ],
+   "summary": "导入题库包到全站共享真题库：名称重复时拒绝以免覆盖已有题库，逐题写入题目与知识点等元数据；可选同时保存到用户错题本（经 saveQuestion，默认只进真题库不产生错题）。",
+   "tags": [
+    "question-bank",
+    "import",
+    "database",
+    "service"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/lib/question-bank/selection.ts",
+   "type": "file",
+   "name": "selection.ts",
+   "filePath": "src/lib/question-bank/selection.ts",
+   "summary": "从全站共享真题库按知识点选题（服务端）：只选知识点真正匹配错题标签的题目（同名 10 分、包含 5 分），再按同学段同学科与难度筛选，并排除最近已练过的题干；无匹配时返回 null 不做随机兜底。",
+   "tags": [
+    "question-bank",
+    "question-selection",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question-bank/selection.ts:knowledgeScore",
+   "type": "function",
+   "name": "knowledgeScore",
+   "filePath": "src/lib/question-bank/selection.ts",
+   "lineRange": [
+    53,
+    65
+   ],
+   "summary": "计算题库题目与错题标签的知识点匹配分：名称归一化后同名 10 分、包含关系 5 分，无匹配返回 0。",
+   "tags": [
+    "question-selection",
+    "scoring",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "type": "function",
+   "name": "selectBankQuestion",
+   "filePath": "src/lib/question-bank/selection.ts",
+   "lineRange": [
+    87,
+    176
+   ],
+   "summary": "从真题库按知识点选题：只返回知识点有匹配的题目（无匹配返回 null，不做同学科随机兜底），按同学段同学科筛选、排除最近练过的 20 条题干，同分题中优先所选难度、无候选时放宽。",
+   "tags": [
+    "question-selection",
+    "question-bank",
+    "database",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/question/mistake-status.ts",
+   "type": "file",
+   "name": "mistake-status.ts",
+   "filePath": "src/lib/question/mistake-status.ts",
+   "summary": "做答状态工具：归一化 not_attempted/wrong_attempt/unknown 三态（有错答文本即视为做错过），并提供中英文显示标签。",
+   "tags": [
+    "utility",
+    "constants",
+    "data-transformation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatus",
+   "type": "function",
+   "name": "normalizeMistakeStatus",
+   "filePath": "src/lib/question/mistake-status.ts",
+   "lineRange": [
+    3,
+    8
+   ],
+   "summary": "把任意输入归一化为做答状态三态之一，非法值按 unknown 处理。",
+   "tags": [
+    "validation",
+    "utility",
+    "data-transformation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+   "type": "function",
+   "name": "normalizeMistakeStatusForSave",
+   "filePath": "src/lib/question/mistake-status.ts",
+   "lineRange": [
+    10,
+    18
+   ],
+   "summary": "保存错题时归一化做答状态：错答文本非空时强制记为 wrong_attempt，否则按输入归一化。",
+   "tags": [
+    "validation",
+    "mistake-saving",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/mistake-status.ts:getMistakeStatusLabel",
+   "type": "function",
+   "name": "getMistakeStatusLabel",
+   "filePath": "src/lib/question/mistake-status.ts",
+   "lineRange": [
+    20,
+    36
+   ],
+   "summary": "按做答状态返回中文或英文显示标签。",
+   "tags": [
+    "internationalization",
+    "utility",
+    "display"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/question-analysis.ts",
+   "type": "file",
+   "name": "question-analysis.ts",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "summary": "AI 题目识别领域逻辑：按用户年级规则与错题本候选知识点调用 AI 识别图片题、解析文字题并分题，统一映射错误码、登记后台任务；/api/analyze 与识别导入任务共用。",
+   "tags": [
+    "ai-service",
+    "recognition",
+    "service",
+    "question-analysis"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-analysis.ts:parseImageDataUrl",
+   "type": "function",
+   "name": "parseImageDataUrl",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "lineRange": [
+    42,
+    48
+   ],
+   "summary": "拆分图片 data URL 为 mimeType 与 base64 内容；不是 data URL 时原样返回。",
+   "tags": [
+    "utility",
+    "image-processing",
+    "parsing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "type": "function",
+   "name": "analyzeQuestionForUser",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "lineRange": [
+    51,
+    120
+   ],
+   "summary": "调用 AI 识别题目图片：按错题本学段学科取候选知识点、按用户年级规则确定年级上下文，识别后按年级规则解析最终年级并登记后台任务；AI 错误原样抛出由调用方映射错误码。",
+   "tags": [
+    "ai-service",
+    "recognition",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-analysis.ts:mapAnalysisError",
+   "type": "function",
+   "name": "mapAnalysisError",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "lineRange": [
+    129,
+    135
+   ],
+   "summary": "把识别异常映射为前端可翻译的错误码（额度、认证、连接、响应等）。",
+   "tags": [
+    "error-handling",
+    "internationalization",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "type": "function",
+   "name": "analyzeQuestionTextForUser",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "lineRange": [
+    150,
+    189
+   ],
+   "summary": "解析一道文字题（多题批次中的文字任务）：题干使用用户确认的原文不由 AI 改写，按错题本候选知识点与账户年级规则调用 AI。",
+   "tags": [
+    "ai-service",
+    "recognition",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-analysis.ts:splitQuestionsForUser",
+   "type": "function",
+   "name": "splitQuestionsForUser",
+   "filePath": "src/lib/question/question-analysis.ts",
+   "lineRange": [
+    192,
+    197
+   ],
+   "summary": "调用 AI 分题（文字按行号、图片附带图片内容），并记入后台任务供前端跟踪。",
+   "tags": [
+    "ai-service",
+    "question-splitting",
+    "background-task"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/question-deduplication.ts",
+   "type": "file",
+   "name": "question-deduplication.ts",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "summary": "题目判重：分页加载用户全部题库为候选集、计算文本相似度找出重复题，重复时在同一事务内保存做错快照；判重与写入经进程内串行化事务提交，避免并发导入互锁或都判为新题。",
+   "tags": [
+    "deduplication",
+    "database",
+    "transaction",
+    "service"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-deduplication.ts:loadDuplicateCandidates",
+   "type": "function",
+   "name": "loadDuplicateCandidates",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "lineRange": [
+    33,
+    57
+   ],
+   "summary": "分页加载当前用户的完整题库作为判重候选集；不同错题本的题目也参与判重，不受导入时间限制。",
+   "tags": [
+    "deduplication",
+    "database",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-deduplication.ts:findDuplicateInCandidates",
+   "type": "function",
+   "name": "findDuplicateInCandidates",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "lineRange": [
+    60,
+    77
+   ],
+   "summary": "在已加载的候选集中比较一道题的相似度，供批量导入复用同一候选集。",
+   "tags": [
+    "deduplication",
+    "similarity",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-deduplication.ts:findDuplicateQuestion",
+   "type": "function",
+   "name": "findDuplicateQuestion",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "lineRange": [
+    80,
+    87
+   ],
+   "summary": "分页加载并在用户全部题库中查找一道题的重复项。",
+   "tags": [
+    "deduplication",
+    "database",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-deduplication.ts:recordDuplicateQuestion",
+   "type": "function",
+   "name": "recordDuplicateQuestion",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "lineRange": [
+    90,
+    124
+   ],
+   "summary": "与判重处于同一事务内为重复题保存本次做错快照，原题内容与历史记录均保留。",
+   "tags": [
+    "deduplication",
+    "database",
+    "transaction"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-deduplication.ts:runQuestionImportTransaction",
+   "type": "function",
+   "name": "runQuestionImportTransaction",
+   "filePath": "src/lib/question/question-deduplication.ts",
+   "lineRange": [
+    127,
+    130
+   ],
+   "summary": "把判重与写入放在同一事务提交，并在进程内串行执行，避免同时导入的相同题目都判为新题或互相锁等待。",
+   "tags": [
+    "transaction",
+    "concurrency-control",
+    "database"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/question-grade.ts",
+   "type": "file",
+   "name": "question-grade.ts",
+   "filePath": "src/lib/question/question-grade.ts",
+   "summary": "题目年级解析规则：按手工选择、固定年级、AI 识别的优先级解析最终年级学期，构造传给 AI 的年级上下文，并判断是否需要补充 AI 年级识别；保存/导入/识别路径共用。",
+   "tags": [
+    "grade-calculation",
+    "rule-engine",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+   "type": "function",
+   "name": "parseRecognizedGrade",
+   "filePath": "src/lib/question/question-grade.ts",
+   "lineRange": [
+    17,
+    21
+   ],
+   "summary": "只接收年级清单中的 AI 识别结果，缺失或无法确定时保持未设置（返回 null）。",
+   "tags": [
+    "validation",
+    "grade-calculation",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+   "type": "function",
+   "name": "getFixedQuestionGrade",
+   "filePath": "src/lib/question/question-grade.ts",
+   "lineRange": [
+    24,
+    29
+   ],
+   "summary": "取固定年级模式下的年级学期：用户指定了固定值则沿用（不随学年变化），否则按账户资料（教育阶段+入学年份）计算。",
+   "tags": [
+    "grade-calculation",
+    "rule-engine",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-grade.ts:getQuestionGradeContext",
+   "type": "function",
+   "name": "getQuestionGradeContext",
+   "filePath": "src/lib/question/question-grade.ts",
+   "lineRange": [
+    32,
+    37
+   ],
+   "summary": "构造传给 AI 的年级上下文：固定年级模式下传学生当前年级以约束知识点范围与解题方法，AI 识别模式不传。",
+   "tags": [
+    "grade-calculation",
+    "ai-service",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "function",
+   "name": "resolveQuestionGrade",
+   "filePath": "src/lib/question/question-grade.ts",
+   "lineRange": [
+    40,
+    49
+   ],
+   "summary": "解析题目最终年级学期：手工选择优先，其次应用用户规则（固定年级或按资料计算）；AI 结果缺失时不回填学生当前年级。",
+   "tags": [
+    "grade-calculation",
+    "rule-engine",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-grade.ts:needsQuestionGradeRecognition",
+   "type": "function",
+   "name": "needsQuestionGradeRecognition",
+   "filePath": "src/lib/question/question-grade.ts",
+   "lineRange": [
+    52,
+    58
+   ],
+   "summary": "判断是否需要补充 AI 年级识别：仅当完全缺少识别字段时才需要，null 表示已尝试识别但无法确定。",
+   "tags": [
+    "grade-recognition",
+    "validation",
+    "utility"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:bankQuestionGradeSemester",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:bankQuestionGradeSemester",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:composeBankQuestionText",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:composeBankQuestionText",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:importQuestionBank",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "function:src/lib/question-bank/import.ts:importQuestionBank",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "function:src/lib/question-bank/selection.ts:knowledgeScore",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatus",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:getMistakeStatusLabel",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/mistake-status.ts",
+   "target": "function:src/lib/question/mistake-status.ts:getMistakeStatusLabel",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:parseImageDataUrl",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:parseImageDataUrl",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:mapAnalysisError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:mapAnalysisError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:splitQuestionsForUser",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "function:src/lib/question/question-analysis.ts:splitQuestionsForUser",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:loadDuplicateCandidates",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:loadDuplicateCandidates",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:findDuplicateInCandidates",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:findDuplicateInCandidates",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:findDuplicateQuestion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:findDuplicateQuestion",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:recordDuplicateQuestion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:recordDuplicateQuestion",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:runQuestionImportTransaction",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "function:src/lib/question/question-deduplication.ts:runQuestionImportTransaction",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:getQuestionGradeContext",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:getQuestionGradeContext",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:needsQuestionGradeRecognition",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "function:src/lib/question/question-grade.ts:needsQuestionGradeRecognition",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/figure-scale.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/import.ts",
+   "target": "file:src/lib/question/question-save.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "file:src/lib/ai/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "file:src/lib/ai/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question-bank/selection.ts",
+   "target": "file:src/lib/question-bank/import.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/ai-limit-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/ai/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/ai/schema.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/ai/tag-service.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/ai/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/background-tasks.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/config/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/notebook-scope.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/question/mistake-status.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/question/question-grade.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-analysis.ts",
+   "target": "file:src/lib/telemetry/events.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "file:src/lib/db-write-queue.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "file:src/lib/question/question-similarity.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-deduplication.ts",
+   "target": "file:src/lib/translations.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "file:src/lib/ai/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "file:src/lib/date-time.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "file:src/lib/grade-calculator.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-grade.ts",
+   "target": "file:src/lib/grade-options.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/question-bank/import.ts:importQuestionBank",
+   "target": "function:src/lib/notebook-scope.ts:isNotebookSubject",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question-bank/import.ts:importQuestionBank",
+   "target": "function:src/lib/question/question-save.ts:saveQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "target": "function:src/lib/question-bank/import.ts:composeBankQuestionText",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+   "target": "function:src/lib/question-bank/import.ts:bankQuestionGradeSemester",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/question/question-grade.ts:getQuestionGradeContext",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/config/index.ts:getAppTimeZone",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/ai/index.ts:getAIService",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/background-tasks.ts:trackBackgroundTask",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/telemetry/events.ts:trackAnalyze",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionForUser",
+   "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/ai/tag-service.ts:getNotebookCandidateTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/config/index.ts:getAppTimeZone",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/background-tasks.ts:trackBackgroundTask",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/background-tasks.ts:describeQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/ai/index.ts:getAIService",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatus",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/ai/schema.ts:normalizeSubject",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser",
+   "target": "function:src/lib/question/question-grade.ts:resolveQuestionGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:splitQuestionsForUser",
+   "target": "function:src/lib/background-tasks.ts:trackBackgroundTask",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-analysis.ts:splitQuestionsForUser",
+   "target": "function:src/lib/ai/index.ts:getAIService",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-deduplication.ts:findDuplicateInCandidates",
+   "target": "function:src/lib/question/question-similarity.ts:duplicateQuestionSimilarity",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-deduplication.ts:runQuestionImportTransaction",
+   "target": "function:src/lib/db-write-queue.ts:runSerializedTransaction",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-grade.ts:getFixedQuestionGrade",
+   "target": "function:src/lib/grade-calculator.ts:calculateGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

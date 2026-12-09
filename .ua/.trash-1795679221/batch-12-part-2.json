@@ -1,0 +1,1239 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/exams/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/exams/page.tsx",
+      "summary": "试卷列表页：拉取 /api/exams 展示试卷摘要卡片，无试卷时自动展开新建抽屉 ExamCreateDrawer。",
+      "tags": [
+        "页面路由",
+        "试卷",
+        "列表",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/exams/page.tsx:ExamsPage",
+      "type": "function",
+      "name": "ExamsPage",
+      "filePath": "src/app/exams/page.tsx",
+      "lineRange": [
+        21,
+        95
+      ],
+      "summary": "页面组件：加载试卷摘要列表并按创建时间倒序渲染，空列表时默认打开新建表单。",
+      "tags": [
+        "页面组件",
+        "列表渲染"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/initialize/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/initialize/page.tsx",
+      "summary": "系统初始化页面：查询 /api/register/status 判断是否已初始化，未完成时渲染 SetupGuide 与 InitializeForm 以创建首个管理员账户。",
+      "tags": [
+        "页面路由",
+        "初始化",
+        "认证",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/initialize/page.tsx:InitializeContent",
+      "type": "function",
+      "name": "InitializeContent",
+      "filePath": "src/app/initialize/page.tsx",
+      "lineRange": [
+        16,
+        46
+      ],
+      "summary": "内容组件：检测初始化状态，已初始化则提示并引导跳转登录，否则渲染初始化表单。",
+      "tags": [
+        "子组件",
+        "状态检测"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/initialize/page.tsx:InitializePage",
+      "type": "function",
+      "name": "InitializePage",
+      "filePath": "src/app/initialize/page.tsx",
+      "lineRange": [
+        48,
+        66
+      ],
+      "summary": "默认导出页面：AuthShell 包裹 + Suspense 包裹 InitializeContent（供 useSearchParams 使用）。",
+      "tags": [
+        "页面组件",
+        "suspense"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/login/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/login/page.tsx",
+      "summary": "登录页：用户名密码表单调用 next-auth signIn，检查注册开放状态，按错误类型（如 TOO_MANY_ATTEMPTS）提示并支持跳转注册或初始化。",
+      "tags": [
+        "页面路由",
+        "认证",
+        "登录表单",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/login/page.tsx:LoginPage",
+      "type": "function",
+      "name": "LoginPage",
+      "filePath": "src/app/login/page.tsx",
+      "lineRange": [
+        17,
+        124
+      ],
+      "summary": "页面组件：handleSubmit 执行 signIn(\"credentials\")，成功后跳转来源页并 router.refresh；失败分类显示错误文案。",
+      "tags": [
+        "页面组件",
+        "表单提交",
+        "错误处理"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/practice/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/practice/page.tsx",
+      "summary": "举一反三练习页：经 usePracticeSession 管理变式题生成、作答提交与批改反馈，组织难度选择、题目来源、历史与快捷入口等子组件。",
+      "tags": [
+        "页面路由",
+        "练习",
+        "客户端组件"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "导出 force-dynamic 路由段配置；用 Suspense 包裹依赖 useSearchParams 的内容组件。"
+    },
+    {
+      "id": "function:src/app/practice/page.tsx:PracticeContent",
+      "type": "function",
+      "name": "PracticeContent",
+      "filePath": "src/app/practice/page.tsx",
+      "lineRange": [
+        27,
+        168
+      ],
+      "summary": "练习主体：读取 ?id= 错题来源，渲染生成按钮、题目详情、作答输入与批改结果。",
+      "tags": [
+        "子组件",
+        "会话状态"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/practice/page.tsx:PracticeRoot",
+      "type": "function",
+      "name": "PracticeRoot",
+      "filePath": "src/app/practice/page.tsx",
+      "lineRange": [
+        170,
+        195
+      ],
+      "summary": "根内容：按参数决定展示练习界面或历史记录/题目详情视图，提供返回导航。",
+      "tags": [
+        "子组件",
+        "视图切换"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/practice/page.tsx:PracticePage",
+      "type": "function",
+      "name": "PracticePage",
+      "filePath": "src/app/practice/page.tsx",
+      "lineRange": [
+        197,
+        209
+      ],
+      "summary": "默认导出页面：Suspense 包裹 PracticeRoot。",
+      "tags": [
+        "页面组件",
+        "suspense"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/print-preview/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/print-preview/page.tsx",
+      "summary": "打印预览页：分页拉取错题数据（fetchAllPages），管理打印选项本地存储、批量保存作答空白高度，预加载图片后触发 window.print。",
+      "tags": [
+        "页面路由",
+        "打印预览",
+        "分页加载",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/print-preview/page.tsx:PrintPreviewContent",
+      "type": "function",
+      "name": "PrintPreviewContent",
+      "filePath": "src/app/print-preview/page.tsx",
+      "lineRange": [
+        37,
+        199
+      ],
+      "summary": "内容组件：读取存储的打印选项、拉取全部页面条目、管理选择状态，handlePrint 加载图片并调用浏览器打印。",
+      "tags": [
+        "子组件",
+        "打印流程"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/print-preview/page.tsx:PrintPreviewPage",
+      "type": "function",
+      "name": "PrintPreviewPage",
+      "filePath": "src/app/print-preview/page.tsx",
+      "lineRange": [
+        201,
+        208
+      ],
+      "summary": "默认导出页面：Suspense 包裹 PrintPreviewContent。",
+      "tags": [
+        "页面组件",
+        "suspense"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/register/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/register/page.tsx",
+      "summary": "注册页：提交昵称、邮箱、密码、时区等表单到 /api/register，校验注册开放状态与两次密码一致，成功后提示并跳转登录。",
+      "tags": [
+        "页面路由",
+        "认证",
+        "注册表单",
+        "客户端组件"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/register/page.tsx:RegisterPage",
+      "type": "function",
+      "name": "RegisterPage",
+      "filePath": "src/app/register/page.tsx",
+      "lineRange": [
+        21,
+        281
+      ],
+      "summary": "页面组件：checkRegistrationStatus 查询注册开关，handleSubmit 完成字段校验与注册请求，错误经 getApiErrorMessage 展示。",
+      "tags": [
+        "页面组件",
+        "表单校验",
+        "错误处理"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/review/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/review/page.tsx",
+      "summary": "复习页：按艾宾浩斯式复习间隔（review-schedule）拉取到期错题，分页展示逾期/到期文案，支持进入复习会话并在结束后刷新列表。",
+      "tags": [
+        "页面路由",
+        "复习计划",
+        "分页",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/review/page.tsx:ReviewContent",
+      "type": "function",
+      "name": "ReviewContent",
+      "filePath": "src/app/review/page.tsx",
+      "lineRange": [
+        29,
+        166
+      ],
+      "summary": "内容组件：解析 ?page= 参数，fetchDue 加载到期复习项，changePage 以 router.replace 同步 URL，closeSession 结束后重新拉取。",
+      "tags": [
+        "子组件",
+        "分页",
+        "数据加载"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/review/page.tsx:ReviewPage",
+      "type": "function",
+      "name": "ReviewPage",
+      "filePath": "src/app/review/page.tsx",
+      "lineRange": [
+        168,
+        180
+      ],
+      "summary": "默认导出页面：Suspense 包裹 ReviewContent。",
+      "tags": [
+        "页面组件",
+        "suspense"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/setup/page.tsx",
+      "type": "file",
+      "name": "page.tsx",
+      "filePath": "src/app/setup/page.tsx",
+      "summary": "系统设置向导页：校验登录后读取 /api/setup 状态，渲染 SetupWizard 完成强制改密与初始配置，支持退出登录。",
+      "tags": [
+        "页面路由",
+        "初始化",
+        "设置向导",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/setup/page.tsx:SetupPage",
+      "type": "function",
+      "name": "SetupPage",
+      "filePath": "src/app/setup/page.tsx",
+      "lineRange": [
+        19,
+        65
+      ],
+      "summary": "页面组件：未登录重定向，拉取 setup 状态后传入向导，mustChangePassword 时提示修改。",
+      "tags": [
+        "页面组件",
+        "状态检测"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "function:src/app/exams/page.tsx:ExamsPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "function:src/app/exams/page.tsx:ExamsPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "function:src/app/initialize/page.tsx:InitializeContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "function:src/app/initialize/page.tsx:InitializePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "function:src/app/initialize/page.tsx:InitializePage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "function:src/app/login/page.tsx:LoginPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "function:src/app/login/page.tsx:LoginPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "function:src/app/practice/page.tsx:PracticeContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "function:src/app/practice/page.tsx:PracticeRoot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "function:src/app/practice/page.tsx:PracticePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "function:src/app/practice/page.tsx:PracticePage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "function:src/app/print-preview/page.tsx:PrintPreviewContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "function:src/app/print-preview/page.tsx:PrintPreviewPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "function:src/app/print-preview/page.tsx:PrintPreviewPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "function:src/app/register/page.tsx:RegisterPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "function:src/app/register/page.tsx:RegisterPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "function:src/app/review/page.tsx:ReviewContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "function:src/app/review/page.tsx:ReviewPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "function:src/app/review/page.tsx:ReviewPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "function:src/app/setup/page.tsx:SetupPage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "function:src/app/setup/page.tsx:SetupPage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/exam/exam-create-drawer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/exam/exam-status-badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/components/ui/page-loading.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/exams/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/components/auth-shell.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/components/initialize/initialize-form.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/components/initialize/setup-guide.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/initialize/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/auth-shell.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/initialize/setup-guide.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/login-help.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/lib/auth-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/login/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice-result-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/difficulty-picker.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/generate-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/practice-feedback.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/practice-history.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/practice-question-detail.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/quick-entries.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/practice/source-picker.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/question-figure.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/components/ui/textarea.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/lib/hooks/use-practice-session.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/components/print-preview/print-item-picker.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/components/print-preview/print-options.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/components/print-preview/printable-question.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/components/ui/back-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/constants/pagination.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/hooks/use-saved-answer-spaces.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/print/print-images.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/print/print-preview-options.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/print/print-preview.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/components/auth-shell.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/register/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/error-list/error-item-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/review/review-session.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/ui/empty-state.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/ui/page-header.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/components/ui/pagination.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/constants/pagination.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/lib/review-schedule.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/review/page.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/components/auth-shell.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/components/setup/setup-wizard.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/setup/page.tsx",
+      "target": "file:src/lib/page-title.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/app/login/page.tsx:LoginPage",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/register/page.tsx:RegisterPage",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/setup/page.tsx:SetupPage",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/initialize/page.tsx:InitializePage",
+      "target": "function:src/components/auth-shell.tsx:AuthShell",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/exams/page.tsx:ExamsPage",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/review/page.tsx:ReviewContent",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/print-preview/page.tsx",
+      "target": "file:src/lib/hooks/use-saved-answer-spaces.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/practice/page.tsx",
+      "target": "file:src/lib/hooks/use-practice-session.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

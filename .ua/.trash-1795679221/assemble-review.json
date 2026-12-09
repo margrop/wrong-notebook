@@ -1,0 +1,18 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 3,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "Fixed 段落正常：批次输出质量高，0 个节点需要 ID 修正（远低于 30% 预警线），无未知节点/边类型，无缺失 id 的节点，无未知 complexity 值；complexity 分布合理（simple 1281 / moderate 912 / complex 199）。输入 7590 边 - 130 悬空 - 1 tested_by + 1 importMap 恢复 = 文件中 7460 边，数字自洽。",
+    "130 条被丢弃的悬空边中，120 条 calls 边指向 57 个低于显著性阈值的函数符号：经与 ua-file-extract-results-*.json 结构提取数据逐一比对，0 个是重要符号（无一个 ≥10 行）；41 个是 3-8 行的琐碎导出函数（如 api-errors.ts 的 notFound/badRequest 系列、mastery.ts 的 scheduleMasteryEvaluation），16 个根本不是函数（config/index.ts、tags/seed/index.ts、question-format/index.ts 为纯 re-export barrel；apiClient、frontendLogger、toast 为常量对象）。这是 file-analyzer 显著性过滤（跳过琐碎一行函数与简单 re-export）的预期行为，非数据丢失。不重建占位节点：重建会引入 57 个英文占位 summary（与中文分析语言冲突、会被 graph-reviewer 判为 generic summary），并按增量保留规则把这些琐碎符号永久固化进后续每次增量分析的 previousSymbols 基线。调用方与被调模块之间的关系已由文件级 imports 边完整覆盖。",
+    "恢复 3 条边（目标节点存在，仅批次 LLM 写错类型前缀，保留原 weight/direction）：service:Dockerfile → schema:prisma/schema.prisma (deploys, 0.7，原引用误写为 file:)；pipeline:.github/workflows/ci.yml → file:vitest.config.mts 和 → file:playwright.config.ts (depends_on, 0.6，原引用误写为 config:)。已加 restoredByReviewer 标记。",
+    "1 条 imports 边 file:src/lib/app-version.ts → file:package.json：图中已存在正确版本 file:src/lib/app-version.ts → config:package.json，被丢的是错前缀重复引用，无需处理。",
+    "6 条边指向 .understandignore 排除目录（tests/publication/test_public_history.py、tests/packaging/test-windows-signatures.ps1、e2e/support/mock-ai.mjs、e2e/support/local-origin.ts、src/__tests__/setup.ts），按设计无节点，跳过。",
+    "1 条 tested_by 边（file:src/app/api/openclaw/batch-upload/route.ts → file:scripts/test-openclaw-integration.js, 0.5）被 link_tests 的 prod↔prod 规则丢弃：两端节点都存在，但 JS/TS 约定只认 *.test.* / *.spec.* 中缀为测试文件，scripts/test-*.js 是手动集成冒烟脚本，被判为 prod。这是合并脚本的刻意规范化；即使人工恢复，下次增量 merge 仍会再丢，且源节点不会获得配套 tested 标签，故接受丢弃。全图因此没有 tested_by 边（项目测试均在被排除的 tests/、e2e/、src/__tests__/ 目录，属预期）。",
+    "跨批次 imports 校验（Step 3）：importMap 3361 对导入关系 100% 在图中有对应 imports 边（含脚本恢复的 1 条），且图中没有超出 importMap 的多余 imports 边；importMap 中所有源/目标文件都有节点。无跨批次缺口需要补。",
+    "完整性校验通过：2392 节点 / 7463 边（修复后），无悬空边、无重复节点 ID、无重复 (source,target,type)、无自环；所有节点有 tags、filePath、非占位中文 summary；所有 function/class/table 节点都有 contains 入边；边 weight 范围 0.5-1。"
+  ]
+}

@@ -1,0 +1,442 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/recoverable-response.ts",
+      "type": "file",
+      "name": "recoverable-response.ts",
+      "filePath": "src/lib/recoverable-response.ts",
+      "summary": "为耗时 AI 请求提供响应暂存机制：按前端随机生成的 X-Request-Id 把最终响应缓存在进程内存中，浏览器中断请求后可通过 GET /api/requests/:id 轮询取回，带 TTL 与容量裁剪。",
+      "tags": ["utility", "middleware", "请求恢复", "内存缓存"],
+      "complexity": "moderate",
+      "languageNotes": "暂存 Map 挂在 globalThis 上以在 Next.js 热重载间保留状态；仅适用于单进程部署，服务重启即清空。"
+    },
+    {
+      "id": "function:src/lib/recoverable-response.ts:prune",
+      "type": "function",
+      "name": "prune",
+      "filePath": "src/lib/recoverable-response.ts",
+      "lineRange": [40, 52],
+      "summary": "清理暂存条目：删除超过完成/进行中 TTL 的记录，并在超出 200 条上限时按登记顺序淘汰最早的。",
+      "tags": ["utility", "缓存清理", "内存管理"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/recoverable-response.ts:parseRequestId",
+      "type": "function",
+      "name": "parseRequestId",
+      "filePath": "src/lib/recoverable-response.ts",
+      "lineRange": [55, 58],
+      "summary": "校验前端传来的请求编号（32 位十六进制），无效时返回 null。",
+      "tags": ["validation", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/recoverable-response.ts:withRecoverableResponse",
+      "type": "function",
+      "name": "withRecoverableResponse",
+      "filePath": "src/lib/recoverable-response.ts",
+      "lineRange": [71, 96],
+      "summary": "高阶函数包装路由 handler：请求带有效编号时先登记 running 状态，处理完成后把响应状态码与内容暂存供断线取回，失败则删除条目。",
+      "tags": ["middleware", "高阶函数", "请求恢复"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/recoverable-response.ts:getStoredResponse",
+      "type": "function",
+      "name": "getStoredResponse",
+      "filePath": "src/lib/recoverable-response.ts",
+      "lineRange": [99, 104],
+      "summary": "按请求编号查询暂存结果：返回 running、done（含状态码与响应体）或 null（未到达/已过期/服务重启）。",
+      "tags": ["查询", "请求恢复", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/recoverable-response.ts:resetRecoverableResponsesForTest",
+      "type": "function",
+      "name": "resetRecoverableResponsesForTest",
+      "filePath": "src/lib/recoverable-response.ts",
+      "lineRange": [107, 109],
+      "summary": "仅供测试使用：清空响应暂存 Map。",
+      "tags": ["test", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/request-body.ts",
+      "type": "file",
+      "name": "request-body.ts",
+      "filePath": "src/lib/request-body.ts",
+      "summary": "读取并解析请求体 JSON 的工具，限制最大字节数，超过上限抛出 RequestBodyTooLargeError，避免超大负载继续进入业务解析。",
+      "tags": ["utility", "validation", "解析", "请求体"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib/request-body.ts:RequestBodyTooLargeError",
+      "type": "class",
+      "name": "RequestBodyTooLargeError",
+      "filePath": "src/lib/request-body.ts",
+      "lineRange": [4, 9],
+      "summary": "请求体超出字节上限时抛出的专用错误类型，name 固定为 REQUEST_BODY_TOO_LARGE。",
+      "tags": ["error", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/request-body.ts:readJsonBody",
+      "type": "function",
+      "name": "readJsonBody",
+      "filePath": "src/lib/request-body.ts",
+      "lineRange": [12, 27],
+      "summary": "读取请求流并按 maxBytes 限制累计长度，超限即抛 RequestBodyTooLargeError，否则解析为 JSON 返回。",
+      "tags": ["解析", "utility", "请求体"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/admin.ts",
+      "type": "file",
+      "name": "admin.ts",
+      "filePath": "src/lib/schemas/admin.ts",
+      "summary": "管理员用户 PATCH 接口的 zod 请求体 schema，仅校验 isActive 布尔字段用于启用/禁用用户。",
+      "tags": ["validation", "schema", "admin"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/ai.ts",
+      "type": "file",
+      "name": "ai.ts",
+      "filePath": "src/lib/schemas/ai.ts",
+      "summary": "AI 相关接口（题目分析、重新解答、GeoGebra 分析、连通性测试、模型列表）的 zod 请求体 schema，含图片 base64/解码字节上限与 MIME 白名单校验。",
+      "tags": ["validation", "schema", "ai", "图片校验"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/schemas/ai.ts:validateImagePayload",
+      "type": "function",
+      "name": "validateImagePayload",
+      "filePath": "src/lib/schemas/ai.ts",
+      "lineRange": [21, 40],
+      "summary": "zod superRefine 校验器：检查 data URL 的 MIME 是否在白名单，并按 base64 长度与估算解码字节数限制图片大小。",
+      "tags": ["validation", "图片校验", "ai"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/error-items.ts",
+      "type": "file",
+      "name": "error-items.ts",
+      "filePath": "src/lib/schemas/error-items.ts",
+      "summary": "错题条目相关接口的 zod 校验 schema 集合：更新字段、备注、批量删除/移动、GeoGebra 分析、重答、重打标签、SVG 动画与分页查询参数。",
+      "tags": ["validation", "schema", "api-handler", "分页"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/schemas/logs.ts",
+      "type": "file",
+      "name": "logs.ts",
+      "filePath": "src/lib/schemas/logs.ts",
+      "summary": "前端日志上报接口的单条 entry zod 校验，采取宽进策略：字段可缺省、level 非法回退 info、context 非对象则忽略。",
+      "tags": ["validation", "schema", "logging"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/schemas/logs.ts:parseFrontendLogEntry",
+      "type": "function",
+      "name": "parseFrontendLogEntry",
+      "filePath": "src/lib/schemas/logs.ts",
+      "lineRange": [28, 31],
+      "summary": "安全解析单条前端日志：校验失败返回 null 而不抛出，保证一条坏数据不影响整批日志。",
+      "tags": ["validation", "logging", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/notebooks.ts",
+      "type": "file",
+      "name": "notebooks.ts",
+      "filePath": "src/lib/schemas/notebooks.ts",
+      "summary": "创建/更新错题本接口的 zod 请求体 schema，结合 notebook-scope 校验名称、学段与学科组合的合法性。",
+      "tags": ["validation", "schema", "notebook"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/practice.ts",
+      "type": "file",
+      "name": "practice.ts",
+      "filePath": "src/lib/schemas/practice.ts",
+      "summary": "举一反三练习生成接口与到期复习查询的 zod 请求/查询参数 schema（难度枚举、语言等）。",
+      "tags": ["validation", "schema", "practice"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/schemas/tags.ts",
+      "type": "file",
+      "name": "tags.ts",
+      "filePath": "src/lib/schemas/tags.ts",
+      "summary": "标签创建与删除接口的 zod 请求校验：名称/学科必填，parentId 可空，体系缺省回退 default。",
+      "tags": ["validation", "schema", "tag"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/setup-token.ts",
+      "type": "file",
+      "name": "setup-token.ts",
+      "filePath": "src/lib/setup-token.ts",
+      "summary": "一次性初始化令牌模块：全新安装时在配置目录生成令牌文件，提供恒定时间校验与文件改名式原子占用，防止并发用同一链接创建多个管理员。",
+      "tags": ["security", "初始化", "令牌", "服务端专用"],
+      "complexity": "moderate",
+      "languageNotes": "用 fs rename 竞争实现跨进程互斥（仅一个请求改名成功），timingSafeEqual + SHA-256 摘要防时序攻击与长度泄漏。"
+    },
+    {
+      "id": "function:src/lib/setup-token.ts:ensureSetupToken",
+      "type": "function",
+      "name": "ensureSetupToken",
+      "filePath": "src/lib/setup-token.ts",
+      "lineRange": [27, 43],
+      "summary": "读取已有初始化令牌，没有时以 0600 权限和 wx 标志生成写入；并发进程已写入时沿用对方的令牌。",
+      "tags": ["初始化", "security", "文件系统"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/setup-token.ts:removeSetupToken",
+      "type": "function",
+      "name": "removeSetupToken",
+      "filePath": "src/lib/setup-token.ts",
+      "lineRange": [45, 47],
+      "summary": "删除初始化令牌文件（管理员创建成功后调用），使用 force 忽略不存在。",
+      "tags": ["cleanup", "令牌", "文件系统"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/setup-token.ts:verifySetupToken",
+      "type": "function",
+      "name": "verifySetupToken",
+      "filePath": "src/lib/setup-token.ts",
+      "lineRange": [50, 56],
+      "summary": "恒定时间比较输入令牌与文件令牌：先各自取 SHA-256 摘要再 timingSafeEqual，长度不同也走等时比较。",
+      "tags": ["security", "validation", "令牌"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/setup-token.ts:claimSetupToken",
+      "type": "function",
+      "name": "claimSetupToken",
+      "filePath": "src/lib/setup-token.ts",
+      "lineRange": [69, 83],
+      "summary": "校验并占用令牌：把令牌文件改名为带随机后缀的 claimed 文件，改名成功者独占；返回可 consume（删除）或 release（放回）的句柄。",
+      "tags": ["security", "并发控制", "令牌"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/short-id/short-id.ts",
+      "type": "file",
+      "name": "short-id.ts",
+      "filePath": "src/lib/short-id/short-id.ts",
+      "summary": "短 ID 生成工具：base58 拒绝采样生成 6 位随机短码，并提供与数据库唯一约束配合的重试生成器；格式化常量从 short-id-format 再导出。",
+      "tags": ["utility", "id-generation", "serialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/short-id/short-id.ts:generateShortId",
+      "type": "function",
+      "name": "generateShortId",
+      "filePath": "src/lib/short-id/short-id.ts",
+      "lineRange": [11, 22],
+      "summary": "用 crypto randomBytes 做拒绝采样，均匀生成 6 位 base58 短 ID。",
+      "tags": ["id-generation", "utility", "安全随机"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/short-id/short-id.ts:generateUniqueShortId",
+      "type": "function",
+      "name": "generateUniqueShortId",
+      "filePath": "src/lib/short-id/short-id.ts",
+      "lineRange": [31, 40],
+      "summary": "循环生成短 ID 并查库确认未被占用，最多重试若干次后抛出冲突错误。",
+      "tags": ["id-generation", "数据库", "重试"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/stats/stats-filter.ts",
+      "type": "file",
+      "name": "stats-filter.ts",
+      "filePath": "src/lib/stats/stats-filter.ts",
+      "summary": "统计接口共用的 Prisma 筛选工具：校验 subjectId 是否属于当前用户，并提供排除重复导入记录的统一 where 条件。",
+      "tags": ["utility", "filter", "statistics", "database"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-filter.ts:resolveStatsSubjectId",
+      "type": "function",
+      "name": "resolveStatsSubjectId",
+      "filePath": "src/lib/stats/stats-filter.ts",
+      "lineRange": [10, 20],
+      "summary": "校验 subjectId 属于当前用户才返回，不属于或无效时返回 null 当作未筛选，防止越权查询他人统计。",
+      "tags": ["validation", "security", "statistics"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-filter.ts:practiceSubjectWhere",
+      "type": "function",
+      "name": "practiceSubjectWhere",
+      "filePath": "src/lib/stats/stats-filter.ts",
+      "lineRange": [26, 36],
+      "summary": "按学科 ID 或学科名构造练习记录查询的 Prisma where 条件（二者取其一生效）。",
+      "tags": ["data-model", "filter", "statistics"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/stats/stats-range.ts",
+      "type": "file",
+      "name": "stats-range.ts",
+      "filePath": "src/lib/stats/stats-range.ts",
+      "summary": "统计时间范围工具：按 7d/30d/6m/all 计算筛选起始时间、趋势粒度（按天/按月）与分桶列表，并组合解析为 StatsRangeInfo 供分析接口使用。",
+      "tags": ["utility", "statistics", "时间分桶", "date"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/stats/stats-range.ts:getRangeStart",
+      "type": "function",
+      "name": "getRangeStart",
+      "filePath": "src/lib/stats/stats-range.ts",
+      "lineRange": [34, 45],
+      "summary": "根据范围与用户时区计算筛选起始时间：7d/30d 取 N 天前的零点，6m 取 5 个月前的月初，all 返回 null。",
+      "tags": ["date", "statistics", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-range.ts:getStatsGranularity",
+      "type": "function",
+      "name": "getStatsGranularity",
+      "filePath": "src/lib/stats/stats-range.ts",
+      "lineRange": [48, 50],
+      "summary": "决定趋势粒度：7d/30d 按天分桶，6m/all 按月分桶。",
+      "tags": ["statistics", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-range.ts:buildStatsBuckets",
+      "type": "function",
+      "name": "buildStatsBuckets",
+      "filePath": "src/lib/stats/stats-range.ts",
+      "lineRange": [58, 122],
+      "summary": "生成趋势分桶列表：day 粒度从起始日到当天逐日成桶，month 粒度逐月成桶；all 从最早数据所在月开始，每桶覆盖 [start, end) 并带显示标签。",
+      "tags": ["时间分桶", "statistics", "date"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/stats/stats-range.ts:resolveStatsRange",
+      "type": "function",
+      "name": "resolveStatsRange",
+      "filePath": "src/lib/stats/stats-range.ts",
+      "lineRange": [131, 141],
+      "summary": "解析并组合范围信息：复用 parseStatsRange 后计算起始时间、粒度与分桶，返回完整的 StatsRangeInfo。",
+      "tags": ["statistics", "validation", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/stats/stats-streak.ts",
+      "type": "file",
+      "name": "stats-streak.ts",
+      "filePath": "src/lib/stats/stats-streak.ts",
+      "summary": "学习连续天数（streak）纯函数：以应用时区的活跃日期集合为输入，计算当前连续、历史最长连续与累计活跃天数，供活动统计接口使用。",
+      "tags": ["utility", "statistics", "pure-function", "streak"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/stats/stats-streak.ts:computeCurrentStreak",
+      "type": "function",
+      "name": "computeCurrentStreak",
+      "filePath": "src/lib/stats/stats-streak.ts",
+      "lineRange": [33, 45],
+      "summary": "计算截至今天的连续活跃天数：今天无活动但昨天有时从昨天往前回溯。",
+      "tags": ["statistics", "pure-function", "streak"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-streak.ts:computeLongestStreak",
+      "type": "function",
+      "name": "computeLongestStreak",
+      "filePath": "src/lib/stats/stats-streak.ts",
+      "lineRange": [48, 63],
+      "summary": "遍历排序后的活跃日期集合，求全部历史中最长的连续天数。",
+      "tags": ["statistics", "pure-function", "streak"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/stats/stats-streak.ts:computeStreaks",
+      "type": "function",
+      "name": "computeStreaks",
+      "filePath": "src/lib/stats/stats-streak.ts",
+      "lineRange": [66, 72],
+      "summary": "一次性返回当前连续、最长连续与累计活跃天数的 StreakResult。",
+      "tags": ["statistics", "aggregation", "streak"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:prune", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:parseRequestId", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:getStoredResponse", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:resetRecoverableResponsesForTest", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:parseRequestId", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:withRecoverableResponse", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:getStoredResponse", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "function:src/lib/recoverable-response.ts:resetRecoverableResponsesForTest", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/recoverable-response.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/request-body.ts", "target": "class:src/lib/request-body.ts:RequestBodyTooLargeError", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/request-body.ts", "target": "function:src/lib/request-body.ts:readJsonBody", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/request-body.ts", "target": "class:src/lib/request-body.ts:RequestBodyTooLargeError", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/request-body.ts", "target": "function:src/lib/request-body.ts:readJsonBody", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/schemas/ai.ts", "target": "function:src/lib/schemas/ai.ts:validateImagePayload", "type": "contains", "direction": "forward", "weight": 1.0},
+
+    {"source": "file:src/lib/schemas/error-items.ts", "target": "file:src/lib/constants/pagination.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/schemas/error-items.ts", "target": "file:src/lib/figure-scale.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/schemas/logs.ts", "target": "function:src/lib/schemas/logs.ts:parseFrontendLogEntry", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/schemas/logs.ts", "target": "function:src/lib/schemas/logs.ts:parseFrontendLogEntry", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/schemas/notebooks.ts", "target": "file:src/lib/notebook-scope.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:ensureSetupToken", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:removeSetupToken", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:verifySetupToken", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:claimSetupToken", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:ensureSetupToken", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:removeSetupToken", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:verifySetupToken", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/setup-token.ts", "target": "function:src/lib/setup-token.ts:claimSetupToken", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/short-id/short-id.ts", "target": "function:src/lib/short-id/short-id.ts:generateShortId", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/short-id/short-id.ts", "target": "function:src/lib/short-id/short-id.ts:generateUniqueShortId", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/short-id/short-id.ts", "target": "function:src/lib/short-id/short-id.ts:generateShortId", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/short-id/short-id.ts", "target": "function:src/lib/short-id/short-id.ts:generateUniqueShortId", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/short-id/short-id.ts", "target": "file:src/lib/short-id/short-id-format.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/stats/stats-filter.ts", "target": "function:src/lib/stats/stats-filter.ts:resolveStatsSubjectId", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-filter.ts", "target": "function:src/lib/stats/stats-filter.ts:practiceSubjectWhere", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-filter.ts", "target": "function:src/lib/stats/stats-filter.ts:resolveStatsSubjectId", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-filter.ts", "target": "function:src/lib/stats/stats-filter.ts:practiceSubjectWhere", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-filter.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:getRangeStart", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:getStatsGranularity", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:buildStatsBuckets", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:resolveStatsRange", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:getRangeStart", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:getStatsGranularity", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:buildStatsBuckets", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "function:src/lib/stats/stats-range.ts:resolveStatsRange", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/stats/stats-range.ts", "target": "file:src/lib/stats/stats-range-core.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/lib/stats/stats-range.ts:getRangeStart", "target": "function:src/lib/date-time.ts:getDayRange", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/stats/stats-range.ts:getRangeStart", "target": "function:src/lib/date-time.ts:getMonthStart", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/stats/stats-range.ts:buildStatsBuckets", "target": "function:src/lib/date-time.ts:formatDateTime", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/stats/stats-range.ts:resolveStatsRange", "target": "function:src/lib/stats/stats-range-core.ts:parseStatsRange", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeCurrentStreak", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeLongestStreak", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeStreaks", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeCurrentStreak", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeLongestStreak", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/stats/stats-streak.ts", "target": "function:src/lib/stats/stats-streak.ts:computeStreaks", "type": "exports", "direction": "forward", "weight": 0.8}
+  ]
+}

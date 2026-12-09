@@ -1,0 +1,161 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/build-docker.yml",
+      "type": "pipeline",
+      "name": "build-docker.yml",
+      "filePath": ".github/workflows/build-docker.yml",
+      "summary": "手动触发的 Docker 镜像构建与发布工作流：在 amd64/arm64 两种架构的 Runner 上并行构建镜像并按 digest 推送到 ghcr.io，再合并为多架构 manifest 统一发布指定标签（默认 latest）。",
+      "tags": ["ci-cd", "containerization", "deployment", "multi-arch", "手动触发"],
+      "complexity": "moderate",
+      "languageNotes": "第三方 action 全部按 commit SHA 固定版本以加固供应链安全；采用 push-by-digest 加 docker buildx imagetools create 合并多架构 manifest；通过 github.server_url 条件跳过 Gitea 镜像环境，从 git 标签解析 APP_VERSION 构建参数。"
+    },
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "主 CI 工作流：push/PR 到 main 时先做公开历史检查，再并行执行 Lint、单元测试、集成测试、覆盖率、生产构建、双架构 Docker 构建验证和 Playwright E2E；推送 v* 版本标签时构建 Docker 镜像推送 ghcr.io 并合并多架构 manifest。",
+      "tags": ["ci-cd", "quality-assurance", "测试", "containerization", "deployment"],
+      "complexity": "complex",
+      "languageNotes": "以 publication-check（Python unittest + check-public-history.py）作为所有 Job 的门禁，防止私有部署分支历史进入公开 CI；测试类 Job 仅在非标签推送时运行、Docker 构建仅在标签推送时运行，二者按 github.ref 条件互斥；覆盖率摘要写入 GITHUB_STEP_SUMMARY。"
+    },
+    {
+      "id": "pipeline:.github/workflows/codeql.yml",
+      "type": "pipeline",
+      "name": "codeql.yml",
+      "filePath": ".github/workflows/codeql.yml",
+      "summary": "CodeQL 安全扫描工作流：在 main 的 push/PR 以及每周定时任务中，以 build-mode none 对 JavaScript/TypeScript、Java/Kotlin（安卓壳）和 GitHub Actions 三类代码执行 security-extended 查询集分析。",
+      "tags": ["ci-cd", "security", "代码扫描", "monitoring"],
+      "complexity": "simple",
+      "languageNotes": "三种语言均无需编译即可分析（build-mode: none），矩阵并行扫描并各自上报 security-events。"
+    },
+    {
+      "id": "pipeline:.github/workflows/packages.yml",
+      "type": "pipeline",
+      "name": "packages.yml",
+      "filePath": ".github/workflows/packages.yml",
+      "summary": "全平台安装包构建工作流：版本标签推送或手动触发时，构建 npm 包（OIDC Trusted Publishing 发布到 npmjs）、Windows/macOS/Linux 桌面安装包（Windows 经 SignPath 签名并验证）、飞牛OS fpk、群晖 SPK、威联通 QPKG 和安卓 APK（交叉编译 Prisma 引擎），最后统一生成 SHA256 校验和并上传到 GitHub Release。",
+      "tags": ["ci-cd", "deployment", "打包发布", "代码签名", "multi-platform"],
+      "complexity": "complex",
+      "languageNotes": "Prisma 引擎与构建机平台绑定，各原生平台在对应架构 Runner 上分别构建；群晖/威联通套件发版时用 skopeo 轮询等待并导出 CI 推送的同版本 ghcr 镜像内置到套件中；Windows 签名按 SIGNPATH_MODE（off/test/production）三态控制，测试证书产物单独上传不替换发布文件；npm 发布独立成 Job，失败不影响安装包上传。"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "GitHub Release 发布工作流：v* 标签推送时解析版本号并判断正式版/预览版，调用 scripts/release-notes.sh 与上一版本比较生成 changelog，随后创建 Release 并附代码签名与隐私政策链接。",
+      "tags": ["ci-cd", "deployment", "发布", "changelog"],
+      "complexity": "simple",
+      "languageNotes": "标签名含连字符后缀（如 v2026.10.22-1）时判定为预览版（prerelease=true），与项目的预览版/正式版标签约定一致；changelog 通过 GITHUB_OUTPUT heredoc 传递给 softprops/action-gh-release。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/check-public-history.py",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/publication/test_public_history.py",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/packaging/test-windows-signatures.ps1",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "service:Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "config:vitest.config.mts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "config:playwright.config.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build-docker.yml",
+      "target": "service:Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/build-docker.yml",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "pipeline:.github/workflows/codeql.yml",
+      "target": "pipeline:.github/workflows/packages.yml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "pipeline:.github/workflows/packages.yml",
+      "target": "file:scripts/package/build.mjs",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/packages.yml",
+      "target": "file:scripts/package/verify-windows-signatures.ps1",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/packages.yml",
+      "target": "file:scripts/package/build-android-prisma-engines.sh",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/packages.yml",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/packages.yml",
+      "target": "pipeline:.github/workflows/release.yml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/release-notes.sh",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

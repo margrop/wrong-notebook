@@ -1,0 +1,19 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": "scripts/rebuild-system-tags.ts", "language": "typescript", "sizeLines": 195, "fileCategory": "code"},
+    {"path": "scripts/seed-university-grades.ts", "language": "typescript", "sizeLines": 26, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/index.ts", "language": "typescript", "sizeLines": 10, "fileCategory": "code"},
+    {"path": "src/lib/tags/data/university.ts", "language": "typescript", "sizeLines": 15, "fileCategory": "code"},
+    {"path": "src/lib/tags/seed/rebuild.ts", "language": "typescript", "sizeLines": 117, "fileCategory": "code"},
+    {"path": "src/lib/tags/seed/university-grades.ts", "language": "typescript", "sizeLines": 30, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "scripts/rebuild-system-tags.ts": ["src/lib/tags/data/index.ts", "src/lib/tags/seed/rebuild.ts", "src/lib/tags/seed/university-grades.ts"],
+    "scripts/seed-university-grades.ts": ["src/lib/error-message.ts", "src/lib/logger.ts", "src/lib/tags/seed/university-grades.ts"],
+    "src/lib/tags/data/index.ts": [],
+    "src/lib/tags/data/university.ts": [],
+    "src/lib/tags/seed/rebuild.ts": [],
+    "src/lib/tags/seed/university-grades.ts": ["src/lib/tags/data/university.ts"]
+  }
+}

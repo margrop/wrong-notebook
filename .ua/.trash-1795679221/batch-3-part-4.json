@@ -1,0 +1,651 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/lib/question/question-save-failure.ts",
+   "type": "file",
+   "name": "question-save-failure.ts",
+   "filePath": "src/lib/question/question-save-failure.ts",
+   "summary": "保存题目失败的领域分类：把保存与年级识别阶段的异常归类为可公开的失败结果（错误码 + 可翻译参数），不泄漏原始 SQL、路径、凭据或 AI 服务商原文；HTTP 转换由 question-save-response 负责。",
+   "tags": [
+    "error-handling",
+    "security",
+    "type-definition"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-save-failure.ts:classifyQuestionSaveError",
+   "type": "function",
+   "name": "classifyQuestionSaveError",
+   "filePath": "src/lib/question/question-save-failure.ts",
+   "lineRange": [
+    46,
+    91
+   ],
+   "summary": "把保存/年级识别阶段的异常分类为可公开的保存失败结果：识别 AI 额度与拒绝、数据库只读、存储已满、数据库忙、JSON/Schema 校验失败等，不泄漏原始 SQL、路径、凭据或服务商原文。",
+   "tags": [
+    "error-handling",
+    "security",
+    "classification"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/lib/question/question-save-hooks.ts",
+   "type": "file",
+   "name": "question-save-hooks.ts",
+   "filePath": "src/lib/question/question-save-hooks.ts",
+   "summary": "题目保存全局钩子机制：fork 项目注册钩子，在错题写入的同一数据库事务内同步写自己的数据；定义了保存来源路径（manual/import-task/openclaw/mcp）与事件类型。",
+   "tags": [
+    "hook",
+    "extension-point",
+    "event-handler",
+    "type-definition"
+   ],
+   "complexity": "simple",
+   "languageNotes": "钩子在事务内执行，任何抛错都会回滚整笔事务；不允许在钩子里调用外部网络或做耗时计算。"
+  },
+  {
+   "id": "function:src/lib/question/question-save-hooks.ts:registerQuestionSaveHook",
+   "type": "function",
+   "name": "registerQuestionSaveHook",
+   "filePath": "src/lib/question/question-save-hooks.ts",
+   "lineRange": [
+    40,
+    46
+   ],
+   "summary": "注册一个题目保存钩子并返回取消注册函数；钩子在错题写入的同一事务内、afterWrite 之后按注册顺序执行。",
+   "tags": [
+    "hook",
+    "extension-point",
+    "event-handler"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-save-hooks.ts:clearQuestionSaveHooksForTest",
+   "type": "function",
+   "name": "clearQuestionSaveHooksForTest",
+   "filePath": "src/lib/question/question-save-hooks.ts",
+   "lineRange": [
+    49,
+    51
+   ],
+   "summary": "仅供测试：清空所有已注册的全局题目保存钩子。",
+   "tags": [
+    "test-utility",
+    "hook"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/question-save.ts",
+   "type": "file",
+   "name": "question-save.ts",
+   "filePath": "src/lib/question/question-save.ts",
+   "summary": "保存题目为错题的核心领域逻辑：校验输入、补充年级识别、解析卷别分组与知识点标签、判重与做错快照、分配流水号与短 ID 并写库；「添加错题」接口与识别导入任务共用，不依赖 HTTP 层。",
+   "tags": [
+    "service",
+    "database",
+    "transaction",
+    "mistake-saving",
+    "core-logic"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:src/lib/question/question-save.ts:saveQuestion",
+   "type": "function",
+   "name": "saveQuestion",
+   "filePath": "src/lib/question/question-save.ts",
+   "lineRange": [
+    101,
+    113
+   ],
+   "summary": "保存题目为错题的入口：返回领域结果——新题 created、重复题 duplicate（仅记录做错历史）、失败时携带可公开错误分类；失败记日志，HTTP 转换由 question-save-response 负责。",
+   "tags": [
+    "mistake-saving",
+    "service",
+    "transaction"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "type": "function",
+   "name": "saveQuestionInner",
+   "filePath": "src/lib/question/question-save.ts",
+   "lineRange": [
+    115,
+    300
+   ],
+   "summary": "错题保存主流程：schema 校验输入、事务外补充 AI 年级识别、解析卷别默认分组、解析或创建知识点标签、分配流水号与短 ID、判重（重复时保存做错快照）并在串行化事务内写入错题与执行保存钩子。",
+   "tags": [
+    "mistake-saving",
+    "transaction",
+    "core-logic",
+    "database"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/lib/question/question-type.ts",
+   "type": "file",
+   "name": "question-type.ts",
+   "filePath": "src/lib/question/question-type.ts",
+   "summary": "题目类型常量与规范化：单选/多选/判断/填空等 10 种题型清单、中英文显示名映射与归一化函数；题型字段在导入、编辑、展示与备份中统一由此模块维护。",
+   "tags": [
+    "constants",
+    "type-definition",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+   "type": "function",
+   "name": "normalizeQuestionType",
+   "filePath": "src/lib/question/question-type.ts",
+   "lineRange": [
+    123,
+    128
+   ],
+   "summary": "把任意输入归一化为合法题型（QUESTION_TYPES 之一），无法识别时返回 null。",
+   "tags": [
+    "validation",
+    "utility",
+    "data-transformation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/reanswer-error.ts",
+   "type": "file",
+   "name": "reanswer-error.ts",
+   "filePath": "src/lib/question/reanswer-error.ts",
+   "summary": "校对页「重新解题」失败的提示文案：按后端返回的 AI 错误码（认证/连接/响应）选择对应中英文案，带默认兜底。",
+   "tags": [
+    "error-handling",
+    "internationalization",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/reanswer-error.ts:getReanswerErrorMessage",
+   "type": "function",
+   "name": "getReanswerErrorMessage",
+   "filePath": "src/lib/question/reanswer-error.ts",
+   "lineRange": [
+    12,
+    21
+   ],
+   "summary": "按后端返回的 AI 错误码（AI_AUTH_ERROR/AI_CONNECTION_FAILED/AI_RESPONSE_ERROR）选择重新解题失败的提示文案，多级回退到默认文案。",
+   "tags": [
+    "error-handling",
+    "internationalization",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/lib/question/reanswer-request.ts",
+   "type": "file",
+   "name": "reanswer-request.ts",
+   "filePath": "src/lib/question/reanswer-request.ts",
+   "summary": "构建重新解题接口的请求体：组合题干、语言、学科、图片预览（base64）、年级学期与所在错题本（用于限定候选知识点）。",
+   "tags": [
+    "utility",
+    "request-building",
+    "data-transformation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/lib/question/reanswer-request.ts:buildReanswerRequestBody",
+   "type": "function",
+   "name": "buildReanswerRequestBody",
+   "filePath": "src/lib/question/reanswer-request.ts",
+   "lineRange": [
+    10,
+    44
+   ],
+   "summary": "组装重新解题请求体：题干、语言、学科必填，图片预览转 base64 附带，年级学期与所在错题本（subjectId，用于限定候选知识点）可选。",
+   "tags": [
+    "request-building",
+    "utility",
+    "data-transformation"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/lib/question/question-save-failure.ts",
+   "target": "function:src/lib/question/question-save-failure.ts:classifyQuestionSaveError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-save-failure.ts",
+   "target": "function:src/lib/question/question-save-failure.ts:classifyQuestionSaveError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-save-hooks.ts",
+   "target": "function:src/lib/question/question-save-hooks.ts:registerQuestionSaveHook",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-save-hooks.ts",
+   "target": "function:src/lib/question/question-save-hooks.ts:registerQuestionSaveHook",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-save-hooks.ts",
+   "target": "function:src/lib/question/question-save-hooks.ts:clearQuestionSaveHooksForTest",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-save-hooks.ts",
+   "target": "function:src/lib/question/question-save-hooks.ts:clearQuestionSaveHooksForTest",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "function:src/lib/question/question-save.ts:saveQuestion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "function:src/lib/question/question-save.ts:saveQuestion",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-type.ts",
+   "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/question-type.ts",
+   "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/reanswer-error.ts",
+   "target": "function:src/lib/question/reanswer-error.ts:getReanswerErrorMessage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/reanswer-error.ts",
+   "target": "function:src/lib/question/reanswer-error.ts:getReanswerErrorMessage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/reanswer-request.ts",
+   "target": "function:src/lib/question/reanswer-request.ts:buildReanswerRequestBody",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/lib/question/reanswer-request.ts",
+   "target": "function:src/lib/question/reanswer-request.ts:buildReanswerRequestBody",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/lib/question/question-save-failure.ts",
+   "target": "file:src/lib/ai-limit-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save-failure.ts",
+   "target": "file:src/lib/error-codes.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save-failure.ts",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save-hooks.ts",
+   "target": "file:src/lib/question/question-save.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/constants/paper-level.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/figure-image.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/figure-scale.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/figure-svg.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/import/import-question-grade.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/mastery.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/notebook-resolver.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/paper-level.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/prisma.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/mistake-status.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/question-deduplication.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/question-grade.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/question-save-failure.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/question-save-hooks.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/seq-no/seq-no.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/short-id/short-id.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/question-save.ts",
+   "target": "file:src/lib/tags/tag-resolver.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/reanswer-error.ts",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/lib/question/reanswer-error.ts",
+   "target": "file:src/lib/translations.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/lib/question/question-save-failure.ts:classifyQuestionSaveError",
+   "target": "function:src/lib/error-message.ts:getErrorMessage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/figure-image.ts:sanitizeFigureImage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/question-grade.ts:needsQuestionGradeRecognition",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/question-deduplication.ts:findDuplicateQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/import/import-question-grade.ts:prepareImportGrade",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/question-deduplication.ts:recordDuplicateQuestion",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/paper-level.ts:ensureDefaultPaperGroups",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/paper-level.ts:getDefaultPaperLevelGroupId",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/notebook-resolver.ts:resolveNotebookForSubject",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/tags/tag-resolver.ts:inferTagScope",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/tags/tag-resolver.ts:resolveOrCreateTags",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/short-id/short-id.ts:generateUniqueShortId",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/seq-no/seq-no.ts:allocateSeqNo",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/question/question-deduplication.ts:runQuestionImportTransaction",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/error-message.ts:getErrorMessage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/question-save.ts:saveQuestionInner",
+   "target": "function:src/lib/mastery.ts:scheduleMasteryEvaluation",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/lib/question/reanswer-error.ts:getReanswerErrorMessage",
+   "target": "function:src/lib/error-message.ts:getApiErrorMessage",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

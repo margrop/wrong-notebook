@@ -1,0 +1,390 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/error-detail/question-tags.tsx",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/error-detail/toggle-image.tsx",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/error-detail/types.ts",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/error-detail/use-editable-field.ts",
+      "language": "typescript",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/error-detail/wrong-answer-card.tsx",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/error-list/error-item-card.tsx",
+      "language": "typescript",
+      "sizeLines": 117,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/eula/eula-consent-dialog.tsx",
+      "language": "typescript",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/eula/eula-consent.tsx",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/eula/eula-summary.tsx",
+      "language": "typescript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-create-drawer.tsx",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-figure-scale-bar.tsx",
+      "language": "typescript",
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-question-card.tsx",
+      "language": "typescript",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-question-score-input.tsx",
+      "language": "typescript",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-score-bar.tsx",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/exam/exam-status-badge.tsx",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-batch/import-batch-card.tsx",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/initialize/initialize-form.tsx",
+      "language": "typescript",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/initialize/setup-guide.tsx",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/knowledge-filter.tsx",
+      "language": "typescript",
+      "sizeLines": 290,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/login-help.tsx",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/markdown-editor.tsx",
+      "language": "typescript",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/markdown-renderer.tsx",
+      "language": "typescript",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/mastery-panel.tsx",
+      "language": "typescript",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/mastery-status-badge.tsx",
+      "language": "typescript",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice-record-form.tsx",
+      "language": "typescript",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice-result-card.tsx",
+      "language": "typescript",
+      "sizeLines": 93,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice-result-picker.tsx",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/difficulty-picker.tsx",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/generate-button.tsx",
+      "language": "typescript",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/error-detail/question-tags.tsx": [
+      "src/components/error-detail/edit-controls.tsx",
+      "src/components/error-detail/types.ts",
+      "src/components/error-detail/use-editable-field.ts",
+      "src/components/retag-item-button.tsx",
+      "src/components/tag-input.tsx",
+      "src/components/ui/badge.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/tags/knowledge-tags.ts"
+    ],
+    "src/components/error-detail/toggle-image.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/error-detail/types.ts": [],
+    "src/components/error-detail/use-editable-field.ts": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/error-detail/wrong-answer-card.tsx": [
+      "src/components/error-detail/edit-controls.tsx",
+      "src/components/error-detail/toggle-image.tsx",
+      "src/components/error-detail/types.ts",
+      "src/components/error-detail/use-editable-field.ts",
+      "src/components/markdown-editor.tsx",
+      "src/components/markdown-renderer.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/question/mistake-status.ts"
+    ],
+    "src/components/error-list/error-item-card.tsx": [
+      "src/components/difficulty-stars.tsx",
+      "src/components/error-list/question-summary.tsx",
+      "src/components/mastery-status-badge.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/tags/item-tags.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/eula/eula-consent-dialog.tsx": [
+      "src/components/eula/eula-consent.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/eula/eula-consent.tsx": [
+      "src/components/eula/eula-summary.tsx",
+      "src/components/ui/checkbox.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/eula/eula-summary.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/exam/exam-create-drawer.tsx": [
+      "src/components/exam/exam-create-form.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/exam/exam-figure-scale-bar.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/figure-scale.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/exam/exam-question-card.tsx": [
+      "src/components/error-detail/figure-scale-editor.tsx",
+      "src/components/exam/exam-question-regenerate.tsx",
+      "src/components/exam/exam-question-score-input.tsx",
+      "src/components/markdown-renderer.tsx",
+      "src/components/mastery-panel.tsx",
+      "src/components/practice-result-picker.tsx",
+      "src/components/question-figure.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/figure-scale.ts",
+      "src/lib/question/question-similarity.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/exam/exam-question-score-input.tsx": [
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/exam/exam-score.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/exam/exam-score-bar.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/exam/exam-score.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/exam/exam-status-badge.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/import-batch/import-batch-card.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/date-time.ts",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/initialize/initialize-form.tsx": [
+      "src/components/eula/eula-consent.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/default-admin.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/initialize/setup-guide.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/constants/project.ts"
+    ],
+    "src/components/knowledge-filter.tsx": [
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/tags/knowledge-tags.ts"
+    ],
+    "src/components/login-help.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/constants/project.ts",
+      "src/lib/default-admin.ts"
+    ],
+    "src/components/markdown-editor.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/utils.ts"
+    ],
+    "src/components/markdown-renderer.tsx": [
+      "src/lib/markdown-math.ts"
+    ],
+    "src/components/mastery-panel.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/practice-record-form.tsx",
+      "src/components/question-figure.tsx",
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/lib/feedback.ts",
+      "src/lib/mastery-status.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/mastery-status-badge.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/mastery-status.ts"
+    ],
+    "src/components/practice-record-form.tsx": [
+      "src/components/practice-result-picker.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/practice-result-card.tsx": [
+      "src/components/practice-result-picker.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/practice-result-picker.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/practice/difficulty-picker.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-practice-session.ts"
+    ],
+    "src/components/practice/generate-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ]
+  }
+}

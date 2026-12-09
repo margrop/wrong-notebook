@@ -1,0 +1,14 @@
+[
+ {
+  "filePath": ".env.example",
+  "tourOrder": 14
+ },
+ {
+  "filePath": "AGENTS.md",
+  "tourOrder": 14
+ },
+ {
+  "filePath": "CONTRIBUTING.md",
+  "tourOrder": 14
+ }
+]

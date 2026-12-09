@@ -1,0 +1,422 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/contexts/ThemeContext.tsx",
+      "type": "file",
+      "name": "ThemeContext.tsx",
+      "filePath": "src/contexts/ThemeContext.tsx",
+      "summary": "主题偏好的 Context：用 useSyncExternalStore 同步 localStorage 与系统深色模式，登录时与用户档案对齐并 PATCH 回服务端，打印前后临时强制浅色。",
+      "tags": ["context", "主题切换", "偏好设置", "state-management"],
+      "complexity": "moderate",
+      "languageNotes": "以 localStorage + 自定义事件 + matchMedia 构成外部 store，配合 beforeprint/afterprint 保证打印输出为浅色。"
+    },
+    {
+      "id": "function:src/contexts/ThemeContext.tsx:ThemeProvider",
+      "type": "function",
+      "name": "ThemeProvider",
+      "filePath": "src/contexts/ThemeContext.tsx",
+      "lineRange": [67, 124],
+      "summary": "订阅偏好与系统深色信号，resolveTheme 计算实际主题并切换 documentElement 的 dark class；登录后拉取 /api/user 同步偏好，setPreference 乐观写入并 PATCH。",
+      "tags": ["provider", "主题切换", "同步", "偏好设置"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/contexts/ThemeContext.tsx:useTheme",
+      "type": "function",
+      "name": "useTheme",
+      "filePath": "src/contexts/ThemeContext.tsx",
+      "lineRange": [126, 128],
+      "summary": "读取 ThemeContext 的 hook，返回当前偏好、解析后的主题与 setPreference。",
+      "tags": ["hook", "context", "主题切换"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai-config-validation.ts",
+      "type": "file",
+      "name": "ai-config-validation.ts",
+      "filePath": "src/lib/ai-config-validation.ts",
+      "summary": "AI 配置的前端校验：检查时区有效性、OpenAI 实例的 name/key/baseUrl/model 必填项与 Azure 端点、部署名、密钥完整性，返回首个错误信息。",
+      "tags": ["utility", "validation", "ai-配置"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-config-validation.ts:validateAiConfig",
+      "type": "function",
+      "name": "validateAiConfig",
+      "filePath": "src/lib/ai-config-validation.ts",
+      "lineRange": [6, 24],
+      "summary": "按提供商类型（openai 实例列表 / azure）逐项校验 AppConfig 字段，错误文案取自 translations，通过返回 null。",
+      "tags": ["validation", "ai-配置", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai-consent.ts",
+      "type": "file",
+      "name": "ai-consent.ts",
+      "filePath": "src/lib/ai-consent.ts",
+      "summary": "AI 数据出境同意机制：维护同意请求订阅器（由 AiConsentDialog 监听），判断 API 错误是否要求先取得同意，并提供隐私政策链接与提供商显示名。",
+      "tags": ["utility", "privacy", "ai-配置", "consent"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-consent.ts:subscribeAiConsentRequest",
+      "type": "function",
+      "name": "subscribeAiConsentRequest",
+      "filePath": "src/lib/ai-consent.ts",
+      "lineRange": [17, 22],
+      "summary": "注册 AI 同意请求监听器并返回取消订阅函数，供对话框组件挂载时使用。",
+      "tags": ["event-handler", "consent", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-consent.ts:requestAiConsent",
+      "type": "function",
+      "name": "requestAiConsent",
+      "filePath": "src/lib/ai-consent.ts",
+      "lineRange": [25, 27],
+      "summary": "以给定原因广播 AI 同意请求，触发已挂载的同意对话框。",
+      "tags": ["event-handler", "consent", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-consent.ts:isAiConsentRequired",
+      "type": "function",
+      "name": "isAiConsentRequired",
+      "filePath": "src/lib/ai-consent.ts",
+      "lineRange": [30, 32],
+      "summary": "判断 API 错误响应体是否带有需要用户先同意数据出境的标记。",
+      "tags": ["validation", "consent", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-consent.ts:privacyPolicyUrl",
+      "type": "function",
+      "name": "privacyPolicyUrl",
+      "filePath": "src/lib/ai-consent.ts",
+      "lineRange": [35, 37],
+      "summary": "按界面语言返回官网隐私政策页面地址（中文或英文）。",
+      "tags": ["utility", "privacy", "i18n"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai-consent.ts:aiProviderDisplayName",
+      "type": "function",
+      "name": "aiProviderDisplayName",
+      "filePath": "src/lib/ai-consent.ts",
+      "lineRange": [50, 57],
+      "summary": "将提供商 id 映射为面向用户的显示名称，国产渠道名取自 vendor-presets。",
+      "tags": ["utility", "ai-配置", "i18n"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/android-app.ts",
+      "type": "file",
+      "name": "android-app.ts",
+      "filePath": "src/lib/android-app.ts",
+      "summary": "安卓 App 宿主桥接检测：暴露 window 上注入的 AndroidAppBridge 接口，供前端判断是否运行在安卓 WebView 内（单机版/客户端版）。",
+      "tags": ["utility", "android", "bridge", "平台检测"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/android-app.ts:getAndroidAppBridge",
+      "type": "function",
+      "name": "getAndroidAppBridge",
+      "filePath": "src/lib/android-app.ts",
+      "lineRange": [18, 21],
+      "summary": "读取并校验 window.AndroidAppBridge，存在则返回桥接对象否则 null。",
+      "tags": ["utility", "android", "bridge"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/answer-match.ts",
+      "type": "file",
+      "name": "answer-match.ts",
+      "filePath": "src/lib/answer-match.ts",
+      "summary": "练习答案判对工具：将答案做全角转半角、去 LaTeX 包裹与前缀等归一化，选择题按字母集合排序比较，用于本地快速判分。",
+      "tags": ["utility", "练习", "答案比对", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/answer-match.ts:normalizeAnswer",
+      "type": "function",
+      "name": "normalizeAnswer",
+      "filePath": "src/lib/answer-match.ts",
+      "lineRange": [11, 23],
+      "summary": "归一化答案文本：全角转半角、删除公式定界符与 \\text 包裹、去尾部标点与空白、去「答案」前缀并转小写。",
+      "tags": ["utility", "文本归一化", "答案比对"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/answer-match.ts:matchAnswer",
+      "type": "function",
+      "name": "matchAnswer",
+      "filePath": "src/lib/answer-match.ts",
+      "lineRange": [28, 43],
+      "summary": "比较用户答案与标准答案：解答题直接比归一化结果；题干匹配问答特征时从答案中提取字母选项并按集合比较。",
+      "tags": ["utility", "答案比对", "练习"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/api-client.ts",
+      "type": "file",
+      "name": "api-client.ts",
+      "filePath": "src/lib/api-client.ts",
+      "summary": "前端统一 API 客户端：封装 fetch（超时、X-Request-Id 幂等、JSON 解析、ApiError 抛出），网络中断时按请求 id 轮询 /api/recover 恢复响应，并联动 AI 限额提示与同意弹窗。",
+      "tags": ["service", "api-client", "网络请求", "retry"],
+      "complexity": "complex",
+      "languageNotes": "POST 请求携带 X-Request-Id，断网后通过 recoverResponse 轮询恢复接口幂等重放，避免重复提交。"
+    },
+    {
+      "id": "class:src/lib/api-client.ts:ApiError",
+      "type": "class",
+      "name": "ApiError",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [19, 24],
+      "summary": "携带 HTTP status 与已解析响应体 data 的错误类，供 getApiErrorMessage 等统一取错。",
+      "tags": ["error-handling", "data-model", "api-client"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/api-client.ts:notifyAiDailyLimit",
+      "type": "function",
+      "name": "notifyAiDailyLimit",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [30, 40],
+      "summary": "识别 AI 限额错误码，每天每码仅用 localStorage 去重后弹一次 toast.warning 提示。",
+      "tags": ["event-handler", "ai-限额", "toast"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/api-client.ts:createRequestId",
+      "type": "function",
+      "name": "createRequestId",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [48, 52],
+      "summary": "用 crypto.getRandomValues 生成 16 进制随机请求 id，作为幂等键。",
+      "tags": ["utility", "api-client", "幂等"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/api-client.ts:isNetworkError",
+      "type": "function",
+      "name": "isNetworkError",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [55, 57],
+      "summary": "判断异常是否为 fetch 网络层错误（TypeError 等），决定是否进入恢复轮询。",
+      "tags": ["utility", "error-handling", "网络请求"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/api-client.ts:recoverResponse",
+      "type": "function",
+      "name": "recoverResponse",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [65, 86],
+      "summary": "在截止时间前轮询 /api/recover?requestId= 取回断网期间已执行的服务端响应，命中限额/同意错误则提示并继续重试。",
+      "tags": ["retry", "幂等", "api-client", "网络恢复"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/api-client.ts:request",
+      "type": "function",
+      "name": "request",
+      "filePath": "src/lib/api-client.ts",
+      "lineRange": [88, 158],
+      "summary": "核心请求函数：拼接查询参数、AbortController 超时、POST 带幂等头；非 2xx 抛 ApiError 并处理 AI 限额与同意错误，网络错误转 recoverResponse。",
+      "tags": ["api-client", "网络请求", "error-handling", "service"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/app-navigation.ts",
+      "type": "file",
+      "name": "app-navigation.ts",
+      "filePath": "src/lib/app-navigation.ts",
+      "summary": "应用导航常量与工具：定义桌面 NAV_ITEMS、移动端 MOBILE_NAV_ITEMS（含可配置第四项）、无壳布局的 BARE_PATHS 正则及激活项匹配。",
+      "tags": ["常量定义", "导航", "utility", "移动端"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/app-navigation.ts:getMobileNavItems",
+      "type": "function",
+      "name": "getMobileNavItems",
+      "filePath": "src/lib/app-navigation.ts",
+      "lineRange": [36, 39],
+      "summary": "按第四导航项配置返回移动端底部导航条目数组。",
+      "tags": ["utility", "导航", "移动端"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/app-navigation.ts:isBarePath",
+      "type": "function",
+      "name": "isBarePath",
+      "filePath": "src/lib/app-navigation.ts",
+      "lineRange": [51, 53],
+      "summary": "用 BARE_PATHS 正则判断路径是否应脱离应用外壳（无导航）渲染。",
+      "tags": ["utility", "导航", "路由"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/app-navigation.ts:findActiveNavKey",
+      "type": "function",
+      "name": "findActiveNavKey",
+      "filePath": "src/lib/app-navigation.ts",
+      "lineRange": [56, 59],
+      "summary": "按 pathname 匹配 NAV_ITEMS 找到当前激活的导航项 key。",
+      "tags": ["utility", "导航", "路由"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/background-task-store.ts",
+      "type": "file",
+      "name": "background-task-store.ts",
+      "filePath": "src/lib/background-task-store.ts",
+      "summary": "后台任务的前端存储：轮询 /api/tasks 缓存任务列表并通知订阅者，有运行中任务时保持轮询，页面隐藏时暂停、恢复可见时立即刷新。",
+      "tags": ["state-management", "后台任务", "轮询", "singleton"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/background-task-store.ts:createBackgroundTaskStore",
+      "type": "function",
+      "name": "createBackgroundTaskStore",
+      "filePath": "src/lib/background-task-store.ts",
+      "lineRange": [28, 93],
+      "summary": "闭包实现 getTasks/subscribe 外部 store：in-flight 去重的 poll、按有无运行中任务动态 setInterval 调速、visibilitychange 联动，导出为模块级单例 backgroundTaskStore。",
+      "tags": ["factory", "后台任务", "轮询", "state-management"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/browser-support.ts",
+      "type": "file",
+      "name": "browser-support.ts",
+      "filePath": "src/lib/browser-support.ts",
+      "summary": "浏览器内核检测：从 userAgent 解析 Chromium 版本并与最低支持版本比较，识别安卓 WebView，供过期浏览器提示组件使用。",
+      "tags": ["utility", "平台检测", "browser", "兼容性"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/browser-support.ts:detectOutdatedEngine",
+      "type": "function",
+      "name": "detectOutdatedEngine",
+      "filePath": "src/lib/browser-support.ts",
+      "lineRange": [19, 26],
+      "summary": "正则提取 Chrome 主版本号，低于 MIN_CHROMIUM_VERSION 且非 Android WebView 时返回过时内核标识。",
+      "tags": ["utility", "browser", "兼容性"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/download-file.ts",
+      "type": "file",
+      "name": "download-file.ts",
+      "filePath": "src/lib/download-file.ts",
+      "summary": "文件下载工具：Blob 优先走安卓桥接保存，否则创建临时 object URL 触发 a[download] 下载；downloadFile 支持 fetch URL 并解析 Content-Disposition 文件名。",
+      "tags": ["utility", "下载", "文件导出", "android"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/download-file.ts:downloadBlobFile",
+      "type": "function",
+      "name": "downloadBlobFile",
+      "filePath": "src/lib/download-file.ts",
+      "lineRange": [14, 37],
+      "summary": "存在安卓桥接时调用其保存能力，否则 object URL + 隐藏锚点点击下载并及时 revokeObjectURL。",
+      "tags": ["utility", "下载", "文件导出"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/download-file.ts:downloadFile",
+      "type": "function",
+      "name": "downloadFile",
+      "filePath": "src/lib/download-file.ts",
+      "lineRange": [40, 49],
+      "summary": "fetch 目标 URL：失败时读取 JSON 错误信息 toast 提示，成功则取 blob 与 Content-Disposition 文件名交给 downloadBlobFile。",
+      "tags": ["utility", "下载", "网络请求"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "file:src/lib/error-message.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "file:src/lib/theme.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "function:src/contexts/ThemeContext.tsx:ThemeProvider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "function:src/contexts/ThemeContext.tsx:useTheme", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "function:src/contexts/ThemeContext.tsx:ThemeProvider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/contexts/ThemeContext.tsx", "target": "function:src/contexts/ThemeContext.tsx:useTheme", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/contexts/ThemeContext.tsx:ThemeProvider", "target": "function:src/lib/theme.ts:isThemePreference", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/contexts/ThemeContext.tsx:ThemeProvider", "target": "function:src/lib/theme.ts:resolveTheme", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/ai-config-validation.ts", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/ai-config-validation.ts", "target": "file:src/lib/translations.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/ai-config-validation.ts", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/ai-config-validation.ts", "target": "function:src/lib/ai-config-validation.ts:validateAiConfig", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-config-validation.ts", "target": "function:src/lib/ai-config-validation.ts:validateAiConfig", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/ai-config-validation.ts:validateAiConfig", "target": "function:src/lib/date-time.ts:isValidTimeZone", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/ai-consent.ts", "target": "file:src/lib/ai/vendor-presets.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:subscribeAiConsentRequest", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:requestAiConsent", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:isAiConsentRequired", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:privacyPolicyUrl", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:aiProviderDisplayName", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:subscribeAiConsentRequest", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:requestAiConsent", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:isAiConsentRequired", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:privacyPolicyUrl", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/ai-consent.ts", "target": "function:src/lib/ai-consent.ts:aiProviderDisplayName", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/android-app.ts", "target": "function:src/lib/android-app.ts:getAndroidAppBridge", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/android-app.ts", "target": "function:src/lib/android-app.ts:getAndroidAppBridge", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/answer-match.ts", "target": "function:src/lib/answer-match.ts:normalizeAnswer", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/answer-match.ts", "target": "function:src/lib/answer-match.ts:matchAnswer", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/answer-match.ts", "target": "function:src/lib/answer-match.ts:normalizeAnswer", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/answer-match.ts", "target": "function:src/lib/answer-match.ts:matchAnswer", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/answer-match.ts:matchAnswer", "target": "function:src/lib/answer-match.ts:normalizeAnswer", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/api-client.ts", "target": "file:src/lib/ai-consent.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/api-client.ts", "target": "file:src/lib/ai-limit-message.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/api-client.ts", "target": "file:src/lib/feedback.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/api-client.ts", "target": "class:src/lib/api-client.ts:ApiError", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:notifyAiDailyLimit", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:createRequestId", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:isNetworkError", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:recoverResponse", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:request", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/api-client.ts", "target": "class:src/lib/api-client.ts:ApiError", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:createRequestId", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:isNetworkError", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/api-client.ts", "target": "function:src/lib/api-client.ts:recoverResponse", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/api-client.ts:recoverResponse", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/api-client.ts:createRequestId", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/api-client.ts:isNetworkError", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/api-client.ts:notifyAiDailyLimit", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/ai-consent.ts:isAiConsentRequired", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:request", "target": "function:src/lib/ai-consent.ts:requestAiConsent", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:recoverResponse", "target": "function:src/lib/ai-consent.ts:isAiConsentRequired", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:recoverResponse", "target": "function:src/lib/ai-consent.ts:requestAiConsent", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/api-client.ts:notifyAiDailyLimit", "target": "function:src/lib/ai-limit-message.ts:isAiLimitCode", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/app-navigation.ts", "target": "file:src/lib/mobile-nav.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/app-navigation.ts", "target": "file:src/lib/translations.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:getMobileNavItems", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:isBarePath", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:findActiveNavKey", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:getMobileNavItems", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:isBarePath", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/app-navigation.ts", "target": "function:src/lib/app-navigation.ts:findActiveNavKey", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/background-task-store.ts", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/background-task-store.ts", "target": "file:src/lib/background-tasks.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/background-task-store.ts", "target": "function:src/lib/background-task-store.ts:createBackgroundTaskStore", "type": "contains", "direction": "forward", "weight": 1.0},
+
+    {"source": "file:src/lib/browser-support.ts", "target": "function:src/lib/browser-support.ts:detectOutdatedEngine", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/browser-support.ts", "target": "function:src/lib/browser-support.ts:detectOutdatedEngine", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/download-file.ts", "target": "function:src/lib/download-file.ts:downloadBlobFile", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/download-file.ts", "target": "function:src/lib/download-file.ts:downloadFile", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/download-file.ts", "target": "function:src/lib/download-file.ts:downloadBlobFile", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/download-file.ts", "target": "function:src/lib/download-file.ts:downloadFile", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/download-file.ts:downloadFile", "target": "function:src/lib/download-file.ts:downloadBlobFile", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

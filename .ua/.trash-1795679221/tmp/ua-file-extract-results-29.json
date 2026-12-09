@@ -1,0 +1,1230 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 6,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/components/error-list/question-summary.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 35,
+      "functions": [
+        {
+          "name": "renderMath",
+          "startLine": 16,
+          "endLine": 22,
+          "params": [
+            "tex"
+          ]
+        },
+        {
+          "name": "QuestionSummary",
+          "startLine": 25,
+          "endLine": 40,
+          "params": [
+            "{ text, maxLength, className = \"\" }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "QuestionSummary",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "renderMath",
+          "callee": "katex.renderToString",
+          "lineNumber": 18
+        },
+        {
+          "caller": "renderMath",
+          "callee": "cleanMarkdown",
+          "lineNumber": 20
+        },
+        {
+          "caller": "QuestionSummary",
+          "callee": "useMemo",
+          "lineNumber": 26
+        },
+        {
+          "caller": "QuestionSummary",
+          "callee": "buildQuestionSummary",
+          "lineNumber": 26
+        },
+        {
+          "caller": "QuestionSummary",
+          "callee": "parts.map",
+          "lineNumber": 30
+        },
+        {
+          "caller": "QuestionSummary",
+          "callee": "renderMath",
+          "lineNumber": 32
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/latex-check.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 73,
+      "functions": [
+        {
+          "name": "clip",
+          "startLine": 19,
+          "endLine": 21,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "findLatexIssues",
+          "startLine": 24,
+          "endLine": 55,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "findLatexIssuesByField",
+          "startLine": 62,
+          "endLine": 69,
+          "params": [
+            "fields"
+          ]
+        },
+        {
+          "name": "countLatexIssues",
+          "startLine": 72,
+          "endLine": 74,
+          "params": [
+            "byField"
+          ]
+        },
+        {
+          "name": "isAcceptableLatexFix",
+          "startLine": 79,
+          "endLine": 84,
+          "params": [
+            "original",
+            "fixed"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "findLatexIssues",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "LATEX_FIELDS",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "findLatexIssuesByField",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "countLatexIssues",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "isAcceptableLatexFix",
+          "line": 79,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "clip",
+          "callee": "text.slice",
+          "lineNumber": 20
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "content?.trim",
+          "lineNumber": 25
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "extractMathSegments",
+          "lineNumber": 26
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "katex.renderToString",
+          "lineNumber": 31
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "error.message.replace",
+          "lineNumber": 33
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "String",
+          "lineNumber": 33
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "issues.push",
+          "lineNumber": 34
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "clip",
+          "lineNumber": 34
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "masked.replace",
+          "lineNumber": 39
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "text.replace(/\\\\\\$/g, '').match",
+          "lineNumber": 40
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "text.replace",
+          "lineNumber": 40
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "issues.push",
+          "lineNumber": 42
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "text.match",
+          "lineNumber": 44
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "issues.push",
+          "lineNumber": 46
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "strayDelimiter.join",
+          "lineNumber": 46
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "[...new Set(text.match(/\\\\[a-zA-Z]{2,}/g) || [])]\n        .filter",
+          "lineNumber": 49
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "text.match",
+          "lineNumber": 49
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "command.startsWith",
+          "lineNumber": 50
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "N_COMMANDS.has",
+          "lineNumber": 50
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "command.slice",
+          "lineNumber": 50
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "issues.push",
+          "lineNumber": 52
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "clip",
+          "lineNumber": 52
+        },
+        {
+          "caller": "findLatexIssues",
+          "callee": "bareCommands.join",
+          "lineNumber": 52
+        },
+        {
+          "caller": "findLatexIssuesByField",
+          "callee": "findLatexIssues",
+          "lineNumber": 65
+        },
+        {
+          "caller": "countLatexIssues",
+          "callee": "Object.values(byField).reduce",
+          "lineNumber": 73
+        },
+        {
+          "caller": "countLatexIssues",
+          "callee": "Object.values",
+          "lineNumber": 73
+        },
+        {
+          "caller": "isAcceptableLatexFix",
+          "callee": "fixed.trim",
+          "lineNumber": 80
+        },
+        {
+          "caller": "isAcceptableLatexFix",
+          "callee": "Math.max",
+          "lineNumber": 81
+        },
+        {
+          "caller": "isAcceptableLatexFix",
+          "callee": "findLatexIssues",
+          "lineNumber": 83
+        },
+        {
+          "caller": "isAcceptableLatexFix",
+          "callee": "findLatexIssues",
+          "lineNumber": 83
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/markdown-math.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 117,
+      "nonEmptyLines": 103,
+      "functions": [
+        {
+          "name": "PLACEHOLDER",
+          "startLine": 13,
+          "endLine": 13,
+          "params": [
+            "index"
+          ]
+        },
+        {
+          "name": "hasChoiceOptions",
+          "startLine": 20,
+          "endLine": 25,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "separateChoiceOptions",
+          "startLine": 31,
+          "endLine": 54,
+          "params": [
+            "text",
+            "lineBreak"
+          ]
+        },
+        {
+          "name": "normalizeMathSegment",
+          "startLine": 57,
+          "endLine": 65,
+          "params": [
+            "segment"
+          ]
+        },
+        {
+          "name": "normalizeText",
+          "startLine": 68,
+          "endLine": 83,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "extractMathSegments",
+          "startLine": 95,
+          "endLine": 104,
+          "params": [
+            "content"
+          ]
+        },
+        {
+          "name": "restoreMathSegments",
+          "startLine": 107,
+          "endLine": 109,
+          "params": [
+            "masked",
+            "segments"
+          ]
+        },
+        {
+          "name": "prepareMarkdownMath",
+          "startLine": 114,
+          "endLine": 117,
+          "params": [
+            "content"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "hasChoiceOptions",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "separateChoiceOptions",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "extractMathSegments",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "restoreMathSegments",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "prepareMarkdownMath",
+          "line": 114,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "hasChoiceOptions",
+          "callee": "Array.from",
+          "lineNumber": 22
+        },
+        {
+          "caller": "hasChoiceOptions",
+          "callee": "text.matchAll",
+          "lineNumber": 22
+        },
+        {
+          "caller": "hasChoiceOptions",
+          "callee": "letters.has",
+          "lineNumber": 24
+        },
+        {
+          "caller": "hasChoiceOptions",
+          "callee": "letters.has",
+          "lineNumber": 24
+        },
+        {
+          "caller": "hasChoiceOptions",
+          "callee": "letters.has",
+          "lineNumber": 24
+        },
+        {
+          "caller": "separateChoiceOptions",
+          "callee": "hasChoiceOptions",
+          "lineNumber": 32
+        },
+        {
+          "caller": "separateChoiceOptions",
+          "callee": "text\n        // 题干与 A. / A．/ (A) / （A）在同一行时，在 A 选项前插入换行\n        .replace(\n            /([^\\n\\s])[ \\t]*((?:A\\s*[.．:：]|[(（]A[)）]))(?=[\\s\\S]*(?:[\\s)）:：]B\\s*[.．、:：]|[(（]B[)）]))/g,\n            `$1${lineBreak}$2`,\n        )\n        // 题干与 A、在同一行（前有双空格或右括号/冒号/问号）时，在 A、前插入换行\n        .replace",
+          "lineNumber": 34
+        },
+        {
+          "caller": "separateChoiceOptions",
+          "callee": "text\n        // 题干与 A. / A．/ (A) / （A）在同一行时，在 A 选项前插入换行\n        .replace",
+          "lineNumber": 34
+        },
+        {
+          "caller": "separateChoiceOptions",
+          "callee": "result.replace",
+          "lineNumber": 48
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.startsWith",
+          "lineNumber": 59
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.slice",
+          "lineNumber": 60
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.startsWith",
+          "lineNumber": 61
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.slice(2, -2).trim",
+          "lineNumber": 62
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.slice",
+          "lineNumber": 62
+        },
+        {
+          "caller": "normalizeMathSegment",
+          "callee": "math.replace",
+          "lineNumber": 64
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "text.replace",
+          "lineNumber": 69
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([.!?;])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 编号 (1)、①② 后的换行转为分段\n        .replace(/(\\d+\\))\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([①-⑳])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 去掉编号行前的缩进，避免被当作代码块\n        .replace(/\\n\\s+([①-⑳])/g, '\\n$1')\n        .replace(/\\n\\s+(\\d+\\))/g, '\\n$1')\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([.!?;])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 编号 (1)、①② 后的换行转为分段\n        .replace(/(\\d+\\))\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([①-⑳])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 去掉编号行前的缩进，避免被当作代码块\n        .replace(/\\n\\s+([①-⑳])/g, '\\n$1')\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([.!?;])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 编号 (1)、①② 后的换行转为分段\n        .replace(/(\\d+\\))\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([①-⑳])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 去掉编号行前的缩进，避免被当作代码块\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([.!?;])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 编号 (1)、①② 后的换行转为分段\n        .replace(/(\\d+\\))\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace(/([.!?;])\\s*\\n(?!\\n)/g, '$1\\n\\n')\n        // 编号 (1)、①② 后的换行转为分段\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace(/([。！？；])\\n(?!\\n)/g, '$1\\n\\n')\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace(/\\n\\n/g, '\\n\\n###PRESERVE_BREAK###\\n\\n')\n        // 句末标点后的单个换行转为分段\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions(withNewlines, '\\n\\n')\n        // 保留已有的空行\n        .replace",
+          "lineNumber": 70
+        },
+        {
+          "caller": "normalizeText",
+          "callee": "separateChoiceOptions",
+          "lineNumber": 70
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "(content ?? '').replace",
+          "lineNumber": 97
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "normalizeMathSegment",
+          "lineNumber": 98
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "source.startsWith",
+          "lineNumber": 99
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "segments.push",
+          "lineNumber": 100
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "source.slice",
+          "lineNumber": 100
+        },
+        {
+          "caller": "extractMathSegments",
+          "callee": "PLACEHOLDER",
+          "lineNumber": 101
+        },
+        {
+          "caller": "restoreMathSegments",
+          "callee": "masked.replace",
+          "lineNumber": 108
+        },
+        {
+          "caller": "restoreMathSegments",
+          "callee": "Number",
+          "lineNumber": 108
+        },
+        {
+          "caller": "prepareMarkdownMath",
+          "callee": "extractMathSegments",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepareMarkdownMath",
+          "callee": "restoreMathSegments",
+          "lineNumber": 116
+        },
+        {
+          "caller": "prepareMarkdownMath",
+          "callee": "normalizeText",
+          "lineNumber": 116
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/markdown-utils.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 60,
+      "functions": [
+        {
+          "name": "cleanMarkdown",
+          "startLine": 9,
+          "endLine": 65,
+          "params": [
+            "content"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "cleanMarkdown",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "cleanMarkdown",
+          "callee": "content.replace",
+          "lineNumber": 16
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "remark().use(stripMarkdown).processSync",
+          "lineNumber": 19
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "remark().use",
+          "lineNumber": 19
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "remark",
+          "lineNumber": 19
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "String",
+          "lineNumber": 20
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace(/\\\\angle/g, '∠')\n            .replace(/\\\\because/g, '∵')\n            .replace(/\\\\therefore/g, '∴')\n            // Explicitly remove math delimiters ($)\n            .replace(/\\$/g, '')\n            // Cleanup remaining backslashes\n            .replace(/\\\\/g, '')\n            .trim",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace(/\\\\angle/g, '∠')\n            .replace(/\\\\because/g, '∵')\n            .replace(/\\\\therefore/g, '∴')\n            // Explicitly remove math delimiters ($)\n            .replace(/\\$/g, '')\n            // Cleanup remaining backslashes\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace(/\\\\angle/g, '∠')\n            .replace(/\\\\because/g, '∵')\n            .replace(/\\\\therefore/g, '∴')\n            // Explicitly remove math delimiters ($)\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace(/\\\\angle/g, '∠')\n            .replace(/\\\\because/g, '∵')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace(/\\\\angle/g, '∠')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace(/\\\\triangle/g, '△')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace(/\\\\circ/g, '°')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace(/\\\\infty/g, '∞')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace(/\\\\pm/g, '±')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace(/\\\\approx/g, '≈')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace(/\\\\neq/g, '≠')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace(/\\\\cdot/g, '·')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace(/\\\\div/g, '÷')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace(/\\\\times/g, '×')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace(/\\\\geq?(?![a-zA-Z])/g, '≥')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace(/\\\\leq?(?![a-zA-Z])/g, '≤')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace(/_\\{([^{}]+)\\}/g, '_$1')\n            // Symbols map\n            // \\leq、\\geq 要在 \\le、\\ge 之前替换；符号命令后不能紧跟字母，避免误替换更长的命令\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace(/\\^\\{([^{}]+)\\}/g, '^$1')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace(/\\\\sqrt\\s*\\{([^{}]+)\\}/g, '√$1')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace(/\\\\frac\\s*\\{([^{}]+)\\}\\s*\\{([^{}]+)\\}/g, '$1/$2')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace(/\\\\(?:text|mbox)\\{(.*?)\\}/g, '$1')\n            // Math structures (Simple recursive patterns are not supported in JS regex, so we handle basic cases)\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace(/\\\\end\\{.*?\\}/g, '')\n            // 保留 \\text{} 中的文字（如单位「cm」），只去掉命令本身\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace(/\\\\begin\\{.*?\\}/g, '')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace(/\\\\right/g, '')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace(/\\\\left/g, '')\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "text\n            // Layout commands\n            .replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "cleanMarkdown",
+          "callee": "frontendLogger.error",
+          "lineNumber": 61
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/print/choice-options.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 114,
+      "nonEmptyLines": 99,
+      "functions": [
+        {
+          "name": "leadingMarker",
+          "startLine": 31,
+          "endLine": 33,
+          "params": [
+            "letter"
+          ]
+        },
+        {
+          "name": "innerMarker",
+          "startLine": 36,
+          "endLine": 38,
+          "params": [
+            "letter"
+          ]
+        },
+        {
+          "name": "splitOptionLine",
+          "startLine": 41,
+          "endLine": 56,
+          "params": [
+            "line",
+            "from"
+          ]
+        },
+        {
+          "name": "displayWidth",
+          "startLine": 59,
+          "endLine": 64,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "chooseColumns",
+          "startLine": 66,
+          "endLine": 73,
+          "params": [
+            "options"
+          ]
+        },
+        {
+          "name": "splitChoiceOptions",
+          "startLine": 78,
+          "endLine": 114,
+          "params": [
+            "content"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "splitChoiceOptions",
+          "line": 78,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.match",
+          "lineNumber": 46
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "leadingMarker",
+          "lineNumber": 46
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.slice",
+          "lineNumber": 47
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.match",
+          "lineNumber": 48
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "innerMarker",
+          "lineNumber": 48
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "options.push",
+          "lineNumber": 50
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "label.trim",
+          "lineNumber": 50
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.slice(0, end).trim",
+          "lineNumber": 50
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.slice",
+          "lineNumber": 50
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.slice(end).trimStart",
+          "lineNumber": 53
+        },
+        {
+          "caller": "splitOptionLine",
+          "callee": "rest.slice",
+          "lineNumber": 53
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "text.replace(/\\$+/g, '').replace(/\\\\[a-zA-Z]+/g, '').replace",
+          "lineNumber": 60
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "text.replace(/\\$+/g, '').replace",
+          "lineNumber": 60
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "text.replace",
+          "lineNumber": 60
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "char.codePointAt",
+          "lineNumber": 62
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "options.some",
+          "lineNumber": 68
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "/!\\[|\\|/.test",
+          "lineNumber": 68
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "Math.max",
+          "lineNumber": 69
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "options.map",
+          "lineNumber": 69
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "displayWidth",
+          "lineNumber": 69
+        },
+        {
+          "caller": "chooseColumns",
+          "callee": "displayWidth",
+          "lineNumber": 69
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "extractMathSegments",
+          "lineNumber": 80
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "content.replace",
+          "lineNumber": 80
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "separateChoiceOptions(masked, '\\n').split",
+          "lineNumber": 82
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "separateChoiceOptions",
+          "lineNumber": 82
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.findIndex",
+          "lineNumber": 84
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "leadingMarker('A').test",
+          "lineNumber": 84
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "leadingMarker",
+          "lineNumber": 84
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "line.trim",
+          "lineNumber": 84
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines[i].trim",
+          "lineNumber": 91
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "leadingMarker(LETTERS[next]).test",
+          "lineNumber": 93
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "leadingMarker",
+          "lineNumber": 93
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "splitOptionLine",
+          "lineNumber": 94
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "options.push",
+          "lineNumber": 95
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice(end).join('\\n').trim",
+          "lineNumber": 102
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice(end).join",
+          "lineNumber": 102
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice",
+          "lineNumber": 102
+        },
+        {
+          "caller": "restore",
+          "callee": "restoreMathSegments",
+          "lineNumber": 106
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "options.map",
+          "lineNumber": 107
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "restore",
+          "lineNumber": 107
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "restore",
+          "lineNumber": 109
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice(0, start).join('\\n').trim",
+          "lineNumber": 109
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice(0, start).join",
+          "lineNumber": 109
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "lines.slice",
+          "lineNumber": 109
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "restore",
+          "lineNumber": 111
+        },
+        {
+          "caller": "splitChoiceOptions",
+          "callee": "chooseColumns",
+          "lineNumber": 112
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question/question-summary.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 69,
+      "nonEmptyLines": 62,
+      "functions": [
+        {
+          "name": "mathWeight",
+          "startLine": 16,
+          "endLine": 18,
+          "params": [
+            "tex"
+          ]
+        },
+        {
+          "name": "buildQuestionSummary",
+          "startLine": 23,
+          "endLine": 69,
+          "params": [
+            "questionText",
+            "maxLength"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "buildQuestionSummary",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "mathWeight",
+          "callee": "Math.max",
+          "lineNumber": 17
+        },
+        {
+          "caller": "mathWeight",
+          "callee": "Math.ceil",
+          "lineNumber": 17
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "extractMathSegments",
+          "lineNumber": 24
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "masked.trim().split",
+          "lineNumber": 26
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "masked.trim",
+          "lineNumber": 26
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "cleanMarkdown",
+          "lineNumber": 27
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "cleaned.split",
+          "lineNumber": 28
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "parts.push",
+          "lineNumber": 40
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "text.substring",
+          "lineNumber": 40
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "parts.push",
+          "lineNumber": 43
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "segments[Number(pieces[i])]?.tex.trim",
+          "lineNumber": 47
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "Number",
+          "lineNumber": 47
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "mathWeight",
+          "lineNumber": 49
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "parts.push",
+          "lineNumber": 53
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "last.value.trimEnd",
+          "lineNumber": 63
+        },
+        {
+          "caller": "buildQuestionSummary",
+          "callee": "parts.push",
+          "lineNumber": 65
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    }
+  ]
+}

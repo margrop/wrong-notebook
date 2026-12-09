@@ -1,0 +1,765 @@
+[
+ {
+  "path": "src/lib/error-codes.ts",
+  "lines": 53,
+  "ne": 45,
+  "fns": [],
+  "classes": [],
+  "exports": [
+   "ErrorCode"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 1,
+   "functionCount": 0,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/figure-image.ts",
+  "lines": 17,
+  "ne": 14,
+  "fns": [
+   "sanitizeFigureImage[12-17](raw,maxLength)"
+  ],
+  "classes": [],
+  "exports": [
+   "MAX_FIGURE_IMAGE_LENGTH",
+   "sanitizeFigureImage"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 2,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/figure-svg.ts",
+  "lines": 108,
+  "ne": 95,
+  "fns": [
+   "repairDuplicateSvgAttributes[30-54](svg)",
+   "sanitizeFigureSvg[59-103](raw,maxLength)",
+   "figureSvgToDataUri[106-108](svg)"
+  ],
+  "classes": [],
+  "exports": [
+   "MAX_FIGURE_SVG_LENGTH",
+   "repairDuplicateSvgAttributes",
+   "sanitizeFigureSvg",
+   "figureSvgToDataUri"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 4,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/grade-calculator.ts",
+  "lines": 68,
+  "ne": 57,
+  "fns": [
+   "calculateGrade[3-68](educationStage,enrollmentYear,currentDate,language,timeZone)"
+  ],
+  "classes": [],
+  "exports": [
+   "calculateGrade"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/grade-options.ts",
+  "lines": 26,
+  "ne": 22,
+  "fns": [
+   "gradesForStage[15-19](educationStage)",
+   "parseGradeSemester[22-26](value)"
+  ],
+  "classes": [],
+  "exports": [
+   "GRADE_NAMES",
+   "GRADE_SEMESTERS",
+   "STAGE_GRADE_RANGES",
+   "gradesForStage",
+   "parseGradeSemester"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 5,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/hooks/use-svg-narration.ts",
+  "lines": 212,
+  "ne": 187,
+  "fns": [
+   "useSpeechSupport[24-58](language)",
+   "useSvgNarration[66-212]({ segments, language, errorItemId, holdAnimation })"
+  ],
+  "classes": [],
+  "exports": [
+   "NARRATION_RATES",
+   "resetSpeechUnlockForTest",
+   "segmentIndexAt",
+   "unlockSpeech",
+   "useSvgNarration"
+  ],
+  "m": {
+   "importCount": 5,
+   "exportCount": 5,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/import/draft-to-parsed.ts",
+  "lines": 69,
+  "ne": 63,
+  "fns": [
+   "composeQuestionText[15-19](item)",
+   "normalizeSubjectName[22-25](notebookName)",
+   "nonEmpty[36-38](value)",
+   "draftItemToParsed[46-69](item,options)"
+  ],
+  "classes": [],
+  "exports": [
+   "draftItemToParsed"
+  ],
+  "m": {
+   "importCount": 4,
+   "exportCount": 1,
+   "functionCount": 4,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/import/import-question-grade.ts",
+  "lines": 58,
+  "ne": 53,
+  "fns": [
+   "quotaFailure[27-39](limited)",
+   "prepareImportGrade[42-58](user,input,duplicate)"
+  ],
+  "classes": [],
+  "exports": [
+   "prepareImportGrade"
+  ],
+  "m": {
+   "importCount": 7,
+   "exportCount": 1,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/mcp/server.ts",
+  "lines": 288,
+  "ne": 270,
+  "fns": [
+   "jsonResult[32-34](value)",
+   "toolError[36-38](message)",
+   "createMcpServer[48-288](user)"
+  ],
+  "classes": [],
+  "exports": [
+   "createMcpServer"
+  ],
+  "m": {
+   "importCount": 7,
+   "exportCount": 1,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/notebook-resolver.ts",
+  "lines": 48,
+  "ne": 45,
+  "fns": [
+   "resolveNotebookForSubject[10-48](userId,subjectName,client)"
+  ],
+  "classes": [],
+  "exports": [
+   "resolveNotebookForSubject"
+  ],
+  "m": {
+   "importCount": 3,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/notebook-scope.ts",
+  "lines": 77,
+  "ne": 64,
+  "fns": [
+   "isNotebookStage[42-44](value)",
+   "isNotebookSubject[46-48](value)",
+   "isValidNotebookScope[51-53](stage,subject)",
+   "isGradeInStage[56-58](gradeName,stage)",
+   "stageFromEducationStage[61-63](educationStage)",
+   "resolveNotebookScope[71-77](notebook)"
+  ],
+  "classes": [],
+  "exports": [
+   "NOTEBOOK_STAGES",
+   "DEFAULT_NOTEBOOK_STAGE",
+   "NOTEBOOK_SUBJECTS",
+   "STAGE_SUBJECTS",
+   "SUBJECT_DISPLAY_NAMES",
+   "isNotebookStage",
+   "isNotebookSubject",
+   "isValidNotebookScope",
+   "isGradeInStage",
+   "stageFromEducationStage",
+   "resolveNotebookScope"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 11,
+   "functionCount": 6,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/paper-level.ts",
+  "lines": 59,
+  "ne": 54,
+  "fns": [
+   "getClient[9-11](client)",
+   "getDefaultPaperLevelGroupId[16-29](userId,difficultyStars,client)",
+   "ensureDefaultPaperGroups[34-59](userId,client)"
+  ],
+  "classes": [],
+  "exports": [
+   "getDefaultPaperLevelGroupId",
+   "ensureDefaultPaperGroups"
+  ],
+  "m": {
+   "importCount": 2,
+   "exportCount": 2,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question-bank/import.ts",
+  "lines": 163,
+  "ne": 151,
+  "fns": [
+   "bankQuestionGradeSemester[20-25](question)",
+   "composeBankQuestionText[28-40](question)",
+   "importQuestionBank[58-163](options)"
+  ],
+  "classes": [],
+  "exports": [
+   "bankQuestionGradeSemester",
+   "composeBankQuestionText",
+   "importQuestionBank"
+  ],
+  "m": {
+   "importCount": 6,
+   "exportCount": 3,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question-bank/selection.ts",
+  "lines": 176,
+  "ne": 158,
+  "fns": [
+   "normalizeTag[48-50](name)",
+   "knowledgeScore[53-65](questionPoints,errorTags)",
+   "parsePoints[67-74](raw)",
+   "toSubjectName[76-80](subjectKey)",
+   "selectBankQuestion[87-176](input)"
+  ],
+  "classes": [],
+  "exports": [
+   "selectBankQuestion"
+  ],
+  "m": {
+   "importCount": 5,
+   "exportCount": 1,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/mistake-status.ts",
+  "lines": 36,
+  "ne": 31,
+  "fns": [
+   "normalizeMistakeStatus[3-8](status)",
+   "normalizeMistakeStatusForSave[10-18](status,wrongAnswerText)",
+   "getMistakeStatusLabel[20-36](status,language)"
+  ],
+  "classes": [],
+  "exports": [
+   "normalizeMistakeStatus",
+   "normalizeMistakeStatusForSave",
+   "getMistakeStatusLabel"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 3,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-analysis.ts",
+  "lines": 197,
+  "ne": 179,
+  "fns": [
+   "parseImageDataUrl[42-48](imageBase64,mimeType)",
+   "analyzeQuestionForUser[51-120](input)",
+   "mapAnalysisError[129-135](message)",
+   "analyzeQuestionTextForUser[150-189](input)",
+   "splitQuestionsForUser[192-197](userId,input,link)"
+  ],
+  "classes": [],
+  "exports": [
+   "parseImageDataUrl",
+   "analyzeQuestionForUser",
+   "mapAnalysisError",
+   "analyzeQuestionTextForUser",
+   "splitQuestionsForUser"
+  ],
+  "m": {
+   "importCount": 13,
+   "exportCount": 5,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-deduplication.ts",
+  "lines": 130,
+  "ne": 120,
+  "fns": [
+   "loadDuplicateCandidates[33-57](client,userId)",
+   "findDuplicateInCandidates[60-77](content,candidateSet)",
+   "findDuplicateQuestion[80-87](client,userId,content)",
+   "recordDuplicateQuestion[90-124](client,userId,duplicate,content)",
+   "runQuestionImportTransaction[127-130](operation)"
+  ],
+  "classes": [],
+  "exports": [
+   "loadDuplicateCandidates",
+   "findDuplicateInCandidates",
+   "findDuplicateQuestion",
+   "recordDuplicateQuestion",
+   "runQuestionImportTransaction"
+  ],
+  "m": {
+   "importCount": 3,
+   "exportCount": 5,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-grade.ts",
+  "lines": 58,
+  "ne": 51,
+  "fns": [
+   "parseRecognizedGrade[17-21](value)",
+   "getFixedQuestionGrade[24-29](profile,timeZone)",
+   "getQuestionGradeContext[32-37](profile,timeZone)",
+   "resolveQuestionGrade[40-49](profile,input,timeZone)",
+   "needsQuestionGradeRecognition[52-58](profile,input)"
+  ],
+  "classes": [],
+  "exports": [
+   "GRADE_RECOGNITION_MODES",
+   "parseRecognizedGrade",
+   "getFixedQuestionGrade",
+   "getQuestionGradeContext",
+   "resolveQuestionGrade",
+   "needsQuestionGradeRecognition"
+  ],
+  "m": {
+   "importCount": 4,
+   "exportCount": 6,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-save-failure.ts",
+  "lines": 91,
+  "ne": 84,
+  "fns": [
+   "classifyQuestionSaveError[46-91](error,stage)"
+  ],
+  "classes": [],
+  "exports": [
+   "classifyQuestionSaveError"
+  ],
+  "m": {
+   "importCount": 3,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-save-hooks.ts",
+  "lines": 51,
+  "ne": 45,
+  "fns": [
+   "registerQuestionSaveHook[40-46](hook)",
+   "clearQuestionSaveHooksForTest[49-51]()"
+  ],
+  "classes": [],
+  "exports": [
+   "QUESTION_SAVE_HOOKS",
+   "registerQuestionSaveHook",
+   "clearQuestionSaveHooksForTest"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 3,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-save.ts",
+  "lines": 300,
+  "ne": 276,
+  "fns": [
+   "failure[93-95](error,stage)",
+   "saveQuestion[101-113](user,body,options)",
+   "saveQuestionInner[115-300](user,body,options,setStage)"
+  ],
+  "classes": [],
+  "exports": [
+   "importSchema",
+   "saveQuestion"
+  ],
+  "m": {
+   "importCount": 20,
+   "exportCount": 2,
+   "functionCount": 3,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/question-type.ts",
+  "lines": 128,
+  "ne": 121,
+  "fns": [
+   "normalizeQuestionType[123-128](value)"
+  ],
+  "classes": [],
+  "exports": [
+   "QUESTION_TYPES",
+   "NO_QUESTION_TYPE",
+   "QUESTION_TYPE_NAMES_ZH",
+   "QUESTION_TYPE_NAMES_EN",
+   "normalizeQuestionType"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 5,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/reanswer-error.ts",
+  "lines": 21,
+  "ne": 18,
+  "fns": [
+   "getReanswerErrorMessage[12-21](error,t)"
+  ],
+  "classes": [],
+  "exports": [
+   "getReanswerErrorMessage"
+  ],
+  "m": {
+   "importCount": 2,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/question/reanswer-request.ts",
+  "lines": 44,
+  "ne": 39,
+  "fns": [
+   "buildReanswerRequestBody[10-44]({\n    questionText,\n    language,\n    subject,\n    imagePreview,\n    gradeSemester,\n    subjectId,\n})"
+  ],
+  "classes": [],
+  "exports": [
+   "buildReanswerRequestBody"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/seq-no/seq-no.ts",
+  "lines": 30,
+  "ne": 26,
+  "fns": [
+   "allocateSeqNo[8-15](tx,userId)",
+   "resolveImportedSeqNo[21-30](tx,userId,seqNo)"
+  ],
+  "classes": [],
+  "exports": [
+   "formatSeqNo",
+   "parseSeqNoQuery",
+   "questionNoLabel",
+   "allocateSeqNo",
+   "resolveImportedSeqNo"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 5,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/svg-animation.ts",
+  "lines": 224,
+  "ne": 199,
+  "fns": [
+   "sanitizeSvgAnimation[19-24](raw)",
+   "decodeXmlText[43-49](text)",
+   "parseNarration[55-89](raw)",
+   "getEmbeddedNarration[92-98](svg)",
+   "embedNarration[103-109](svg,narration)",
+   "readAttribute[113-116](tag,name)",
+   "parseClockValue[119-128](value)",
+   "getSvgAnimationDuration[134-147](svg)",
+   "isHiddenValue[154-160](attribute,value)",
+   "getAppearTime[166-179](element,root)",
+   "extractSubtitleNarration[185-204](root)",
+   "getSvgAspectRatio[207-214](svg)",
+   "buildSvgAnimationDocument[219-224](svg)"
+  ],
+  "classes": [],
+  "exports": [
+   "MAX_SVG_ANIMATION_LENGTH",
+   "sanitizeSvgAnimation",
+   "MAX_NARRATION_SEGMENTS",
+   "MAX_NARRATION_TEXT_LENGTH",
+   "decodeXmlText",
+   "parseNarration",
+   "getEmbeddedNarration",
+   "embedNarration",
+   "parseClockValue",
+   "getSvgAnimationDuration",
+   "extractSubtitleNarration",
+   "getSvgAspectRatio",
+   "buildSvgAnimationDocument"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 13,
+   "functionCount": 13,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/svg-narration/browser-speech.ts",
+  "lines": 46,
+  "ne": 39,
+  "fns": [
+   "getSynth[10-14]()",
+   "findVoice[16-23](voices,language)",
+   "unlockSpeech[29-36]()",
+   "resetSpeechUnlockForTest[39-41]()",
+   "isSpeechUnlocked[44-46]()"
+  ],
+  "classes": [],
+  "exports": [
+   "getSynth",
+   "findVoice",
+   "unlockSpeech",
+   "resetSpeechUnlockForTest",
+   "isSpeechUnlocked"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 5,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/svg-narration/playback.ts",
+  "lines": 213,
+  "ne": 199,
+  "fns": [
+   "createSvgNarrationPlayback[37-213](deps)"
+  ],
+  "classes": [],
+  "exports": [
+   "createSvgNarrationPlayback"
+  ],
+  "m": {
+   "importCount": 4,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/svg-narration/timing.ts",
+  "lines": 59,
+  "ne": 48,
+  "fns": [
+   "readStorage[12-18](key)",
+   "writeStorage[20-26](key,value)",
+   "maxSpeakingMs[31-33](text,rate)",
+   "segmentIndexAt[36-40](segments,time)",
+   "nextRate[56-59](current)"
+  ],
+  "classes": [],
+  "exports": [
+   "NARRATION_RATES",
+   "readStorage",
+   "writeStorage",
+   "ENABLED_KEY",
+   "RATE_KEY",
+   "maxSpeakingMs",
+   "segmentIndexAt",
+   "HOLD_LEAD_S",
+   "START_TIMEOUT_MS",
+   "AUDIO_START_TIMEOUT_MS",
+   "LOADING_HOLD_DELAY_MS",
+   "nextRate"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 12,
+   "functionCount": 5,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/tags/knowledge-tags.ts",
+  "lines": 88,
+  "ne": 76,
+  "fns": [
+   "calculateGradeNumber[17-64](educationStage,enrollmentYear,timeZone)",
+   "inferSubjectFromName[71-88](subjectName)"
+  ],
+  "classes": [],
+  "exports": [
+   "calculateGradeNumber",
+   "inferSubjectFromName"
+  ],
+  "m": {
+   "importCount": 2,
+   "exportCount": 2,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/tags/retag.ts",
+  "lines": 310,
+  "ne": 284,
+  "fns": [
+   "suggestTagsForText[73-117](input)",
+   "suggestTagsForItem[122-190](errorItemId,userId)",
+   "previewRetagErrorItem[195-198](errorItemId,userId)",
+   "retagErrorItem[204-229](errorItemId,userId)",
+   "jobKey[243-243](userId,subjectId)",
+   "getRetagJob[245-247](userId,subjectId)",
+   "startRetagJob[255-310](userId,subjectId,taskHandle)"
+  ],
+  "classes": [],
+  "exports": [
+   "suggestTagsForText",
+   "previewRetagErrorItem",
+   "retagErrorItem",
+   "getRetagJob",
+   "startRetagJob"
+  ],
+  "m": {
+   "importCount": 12,
+   "exportCount": 5,
+   "functionCount": 7,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/tags/tag-hierarchy.ts",
+  "lines": 26,
+  "ne": 23,
+  "fns": [
+   "sortTagsByParent[7-26](tags)"
+  ],
+  "classes": [],
+  "exports": [
+   "sortTagsByParent"
+  ],
+  "m": {
+   "importCount": 0,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/tags/tag-recognition.ts",
+  "lines": 90,
+  "ne": 72,
+  "fns": [
+   "findParentTagIdForGrade[5-90](gradeSemester,subjectKey,client,tagSet)"
+  ],
+  "classes": [],
+  "exports": [
+   "findParentTagIdForGrade"
+  ],
+  "m": {
+   "importCount": 1,
+   "exportCount": 1,
+   "functionCount": 1,
+   "classCount": 0
+  }
+ },
+ {
+  "path": "src/lib/tags/tag-resolver.ts",
+  "lines": 91,
+  "ne": 81,
+  "fns": [
+   "inferTagScope[19-26](subject)",
+   "resolveOrCreateTags[40-91](client,input)"
+  ],
+  "classes": [],
+  "exports": [
+   "inferTagScope",
+   "resolveOrCreateTags"
+  ],
+  "m": {
+   "importCount": 3,
+   "exportCount": 2,
+   "functionCount": 2,
+   "classCount": 0
+  }
+ }
+]

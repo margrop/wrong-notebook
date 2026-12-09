@@ -1,0 +1,1706 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 31,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 31,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 31,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/app/api/error-items/clear/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 19,
+      "exports": [
+        {
+          "name": "DELETE",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/export-questions/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 113,
+      "nonEmptyLines": 103,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/list/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 72,
+      "functions": [
+        {
+          "name": "findPrintItems",
+          "startLine": 54,
+          "endLine": 78,
+          "params": [
+            "args"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GET",
+          "line": 14,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "findPrintItems",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 55
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "rows.slice(start, start + PRINT_IMAGE_BATCH_SIZE).map",
+          "lineNumber": 62
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "rows.slice",
+          "lineNumber": 62
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "Promise.all",
+          "lineNumber": 64
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 65
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 66
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "inlineIds.add",
+          "lineNumber": 71
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "externalUrls.set",
+          "lineNumber": 72
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "rows.map",
+          "lineNumber": 74
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "inlineIds.has",
+          "lineNumber": 76
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "printImageUrl",
+          "lineNumber": 76
+        },
+        {
+          "caller": "findPrintItems",
+          "callee": "externalUrls.get",
+          "lineNumber": 76
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 42,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/short/[shortId]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 41,
+      "nonEmptyLines": 35,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/similarity/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 37,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/eula/status/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 11,
+      "nonEmptyLines": 9,
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 68,
+      "nonEmptyLines": 60,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 23,
+          "endLine": 65,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 68,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "regenerateSchema.safeParse",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "validationError",
+          "lineNumber": 32
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 37
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handlePost",
+          "callee": "regenerateExamQuestion",
+          "lineNumber": 54
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 55
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 57
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "conflict",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 60
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/exams/[id]/results/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 48,
+      "nonEmptyLines": 42,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 24,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/exams/[id]/retry/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 56,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/exams/[id]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 225,
+      "nonEmptyLines": 201,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "PATCH",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "PUT",
+          "line": 201,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 207,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 4,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/exams/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 249,
+      "nonEmptyLines": 232,
+      "functions": [
+        {
+          "name": "createExam",
+          "startLine": 91,
+          "endLine": 249,
+          "params": [
+            "req",
+            "{ user }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GET",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 79,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createExam",
+          "callee": "createSchema.safeParse",
+          "lineNumber": 93
+        },
+        {
+          "caller": "createExam",
+          "callee": "req.json",
+          "lineNumber": 93
+        },
+        {
+          "caller": "createExam",
+          "callee": "validationError",
+          "lineNumber": 95
+        },
+        {
+          "caller": "createExam",
+          "callee": "getExamSourceProvider",
+          "lineNumber": 100
+        },
+        {
+          "caller": "createExam",
+          "callee": "validationError",
+          "lineNumber": 102
+        },
+        {
+          "caller": "createExam",
+          "callee": "prisma.subject.findMany",
+          "lineNumber": 106
+        },
+        {
+          "caller": "createExam",
+          "callee": "badRequest",
+          "lineNumber": 111
+        },
+        {
+          "caller": "createExam",
+          "callee": "prisma.paperGroup.count",
+          "lineNumber": 116
+        },
+        {
+          "caller": "createExam",
+          "callee": "validationError",
+          "lineNumber": 120
+        },
+        {
+          "caller": "createExam",
+          "callee": "provider.select",
+          "lineNumber": 125
+        },
+        {
+          "caller": "createExam",
+          "callee": "notebooks.map",
+          "lineNumber": 126
+        },
+        {
+          "caller": "createExam",
+          "callee": "badRequest",
+          "lineNumber": 139
+        },
+        {
+          "caller": "createExam",
+          "callee": "notebooks.map((notebook) => notebook.name).join",
+          "lineNumber": 143
+        },
+        {
+          "caller": "createExam",
+          "callee": "notebooks.map",
+          "lineNumber": 143
+        },
+        {
+          "caller": "createExam",
+          "callee": "formatDateTime",
+          "lineNumber": 143
+        },
+        {
+          "caller": "createExam",
+          "callee": "getAppTimeZone",
+          "lineNumber": 143
+        },
+        {
+          "caller": "buildPaperArgs",
+          "callee": "JSON.stringify",
+          "lineNumber": 152
+        },
+        {
+          "caller": "buildPaperArgs",
+          "callee": "notebooks.map",
+          "lineNumber": 152
+        },
+        {
+          "caller": "buildPaperArgs",
+          "callee": "JSON.stringify",
+          "lineNumber": 153
+        },
+        {
+          "caller": "createExam",
+          "callee": "splitParallelSources",
+          "lineNumber": 161
+        },
+        {
+          "caller": "createExam",
+          "callee": "validationError",
+          "lineNumber": 168
+        },
+        {
+          "caller": "createExam",
+          "callee": "consumeAiQuota",
+          "lineNumber": 171
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 173
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 174
+        },
+        {
+          "caller": "createExam",
+          "callee": "papers.push",
+          "lineNumber": 177
+        },
+        {
+          "caller": "createExam",
+          "callee": "consumeAiQuota",
+          "lineNumber": 178
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 183
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 184
+        },
+        {
+          "caller": "createExam",
+          "callee": "papers.push",
+          "lineNumber": 187
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 191
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 192
+        },
+        {
+          "caller": "createExam",
+          "callee": "papers.push",
+          "lineNumber": 195
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 197
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 198
+        },
+        {
+          "caller": "createExam",
+          "callee": "papers.push",
+          "lineNumber": 201
+        },
+        {
+          "caller": "createExam",
+          "callee": "NextResponse.json",
+          "lineNumber": 215
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 219
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 220
+        },
+        {
+          "caller": "createExam",
+          "callee": "NextResponse.json",
+          "lineNumber": 223
+        },
+        {
+          "caller": "createExam",
+          "callee": "validationError",
+          "lineNumber": 233
+        },
+        {
+          "caller": "createExam",
+          "callee": "consumeAiQuota",
+          "lineNumber": 235
+        },
+        {
+          "caller": "createExam",
+          "callee": "createExamPaperFromSources",
+          "lineNumber": 238
+        },
+        {
+          "caller": "createExam",
+          "callee": "buildPaperArgs",
+          "lineNumber": 238
+        },
+        {
+          "caller": "createExam",
+          "callee": "NextResponse.json",
+          "lineNumber": 239
+        },
+        {
+          "caller": "createExam",
+          "callee": "logger.error",
+          "lineNumber": 246
+        },
+        {
+          "caller": "createExam",
+          "callee": "internalError",
+          "lineNumber": 247
+        }
+      ],
+      "metrics": {
+        "importCount": 12,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/export/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 193,
+      "nonEmptyLines": 173,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 15,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/geogebra-analyze/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 61,
+      "nonEmptyLines": 51,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 18,
+          "endLine": 58,
+          "params": [
+            "req",
+            "{ user }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 61,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "geogebraAnalyzeBodySchema.safeParse",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 22
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 32
+        },
+        {
+          "caller": "handlePost",
+          "callee": "trackBackgroundTask",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 34
+        },
+        {
+          "caller": "handlePost",
+          "callee": "aiService.analyzeForGeogebra",
+          "lineNumber": 35
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 38
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 42
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "errorMsg.startsWith",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/health/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 19,
+      "functions": [
+        {
+          "name": "GET",
+          "startLine": 7,
+          "endLine": 21,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "GET",
+          "callee": "prisma.$queryRaw",
+          "lineNumber": 9
+        },
+        {
+          "caller": "GET",
+          "callee": "NextResponse.json",
+          "lineNumber": 10
+        },
+        {
+          "caller": "GET",
+          "callee": "getAppVersion",
+          "lineNumber": 12
+        },
+        {
+          "caller": "GET",
+          "callee": "NextResponse.json",
+          "lineNumber": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/confirm-all/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 9,
+      "nonEmptyLines": 8,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/fix-text/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 23,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 11,
+          "endLine": 20,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 15
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 17
+        },
+        {
+          "caller": "handlePost",
+          "callee": "fixImportBatchText",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/read/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 11,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/retry/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 11,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 34,
+      "nonEmptyLines": 30,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "PATCH",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 31,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 3,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/[id]/start/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 19,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 10,
+          "endLine": 19,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 14
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 16
+        },
+        {
+          "caller": "handlePost",
+          "callee": "startImportBatch",
+          "lineNumber": 18
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-batches/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 22,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 12,
+          "endLine": 22,
+          "params": [
+            "req",
+            "{ user }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 24,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 15
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 17
+        },
+        {
+          "caller": "handlePost",
+          "callee": "createImportBatch",
+          "lineNumber": 19
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/[id]/confirm/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 20,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 11,
+          "endLine": 20,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 15
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 17
+        },
+        {
+          "caller": "handlePost",
+          "callee": "confirmImportTask",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/[id]/figure/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 90,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 26,
+          "endLine": 87,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 90,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "figureCropSchema.safeParse",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 34
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getImportTaskFigureSource",
+          "lineNumber": 36
+        },
+        {
+          "caller": "handlePost",
+          "callee": "source.imageData.match",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handlePost",
+          "callee": "parsedBody.data.imageBase64?.match",
+          "lineNumber": 41
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 43
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 50
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "serializeWrite",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 68
+        },
+        {
+          "caller": "handlePost",
+          "callee": "ai.generateFigureSvg",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handlePost",
+          "callee": "updateImportTaskFigure",
+          "lineNumber": 70
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 76
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 79
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "createErrorResponse",
+          "lineNumber": 82
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 85
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 85
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/[id]/read/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 11,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/[id]/retry/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 12,
+      "nonEmptyLines": 11,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/[id]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 25,
+      "nonEmptyLines": 22,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import-tasks/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 32,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 21,
+          "endLine": 33,
+          "params": [
+            "req",
+            "{ user }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GET",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 35,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "Date.now",
+          "lineNumber": 24
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 28
+        },
+        {
+          "caller": "handlePost",
+          "callee": "createImportTask",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Date.now",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 32
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/import/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 102,
+      "nonEmptyLines": 90,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 12,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/initialize/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 87,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "recordInstallConsent",
+          "startLine": 27,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "POST",
+          "startLine": 40,
+          "endLine": 87,
+          "params": [
+            "req"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 40,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "recordInstallConsent",
+          "callee": "acceptEula",
+          "lineNumber": 29
+        },
+        {
+          "caller": "recordInstallConsent",
+          "callee": "logger.error",
+          "lineNumber": 31
+        },
+        {
+          "caller": "recordInstallConsent",
+          "callee": "recordEvent",
+          "lineNumber": 33
+        },
+        {
+          "caller": "POST",
+          "callee": "getClientIp",
+          "lineNumber": 42
+        },
+        {
+          "caller": "POST",
+          "callee": "registerIpLimiter.retryAfter",
+          "lineNumber": 43
+        },
+        {
+          "caller": "POST",
+          "callee": "tooManyRequests",
+          "lineNumber": 44
+        },
+        {
+          "caller": "POST",
+          "callee": "req.json",
+          "lineNumber": 48
+        },
+        {
+          "caller": "POST",
+          "callee": "badRequest",
+          "lineNumber": 50
+        },
+        {
+          "caller": "POST",
+          "callee": "initializeSchema.safeParse",
+          "lineNumber": 52
+        },
+        {
+          "caller": "POST",
+          "callee": "validationError",
+          "lineNumber": 53
+        },
+        {
+          "caller": "POST",
+          "callee": "isInitialized",
+          "lineNumber": 57
+        },
+        {
+          "caller": "POST",
+          "callee": "conflict",
+          "lineNumber": 57
+        },
+        {
+          "caller": "POST",
+          "callee": "prisma.user.findUnique",
+          "lineNumber": 59
+        },
+        {
+          "caller": "POST",
+          "callee": "createErrorResponse",
+          "lineNumber": 60
+        },
+        {
+          "caller": "POST",
+          "callee": "claimSetupToken",
+          "lineNumber": 63
+        },
+        {
+          "caller": "POST",
+          "callee": "registerIpLimiter.hit",
+          "lineNumber": 65
+        },
+        {
+          "caller": "POST",
+          "callee": "logger.warn",
+          "lineNumber": 66
+        },
+        {
+          "caller": "POST",
+          "callee": "forbidden",
+          "lineNumber": 67
+        },
+        {
+          "caller": "POST",
+          "callee": "prisma.user.create",
+          "lineNumber": 71
+        },
+        {
+          "caller": "POST",
+          "callee": "hash",
+          "lineNumber": 72
+        },
+        {
+          "caller": "POST",
+          "callee": "claim.consume",
+          "lineNumber": 75
+        },
+        {
+          "caller": "POST",
+          "callee": "logger.info",
+          "lineNumber": 76
+        },
+        {
+          "caller": "POST",
+          "callee": "recordInstallConsent",
+          "lineNumber": 77
+        },
+        {
+          "caller": "POST",
+          "callee": "NextResponse.json",
+          "lineNumber": 78
+        },
+        {
+          "caller": "POST",
+          "callee": "claim.release",
+          "lineNumber": 80
+        },
+        {
+          "caller": "POST",
+          "callee": "logger.error",
+          "lineNumber": 84
+        },
+        {
+          "caller": "POST",
+          "callee": "internalError",
+          "lineNumber": 85
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/logs/frontend/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 74,
+      "nonEmptyLines": 64,
+      "exports": [
+        {
+          "name": "runtime",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

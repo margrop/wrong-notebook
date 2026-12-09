@@ -1,0 +1,236 @@
+Found 91 batch files (40 logical batches, 25 multi-part):
+  batch-1-part-1.json: 14 nodes, 49 edges
+  batch-1-part-2.json: 18 nodes, 90 edges
+  batch-1-part-3.json: 24 nodes, 117 edges
+  batch-1-part-4.json: 19 nodes, 69 edges
+  batch-1-part-5.json: 30 nodes, 83 edges
+  batch-2-part-1.json: 22 nodes, 59 edges
+  batch-2-part-2.json: 23 nodes, 66 edges
+  batch-2-part-3.json: 27 nodes, 62 edges
+  batch-2-part-4.json: 28 nodes, 98 edges
+  batch-2-part-5.json: 16 nodes, 77 edges
+  batch-2-part-6.json: 20 nodes, 41 edges
+  batch-3-part-1.json: 15 nodes, 40 edges
+  batch-3-part-2.json: 19 nodes, 77 edges
+  batch-3-part-3.json: 29 nodes, 104 edges
+  batch-3-part-4.json: 14 nodes, 61 edges
+  batch-3-part-5.json: 32 nodes, 66 edges
+  batch-3-part-6.json: 14 nodes, 49 edges
+  batch-4-part-1.json: 17 nodes, 97 edges
+  batch-4-part-2.json: 20 nodes, 120 edges
+  batch-4-part-3.json: 13 nodes, 102 edges
+  batch-5-part-1.json: 13 nodes, 99 edges
+  batch-5-part-2.json: 17 nodes, 90 edges
+  batch-5-part-3.json: 13 nodes, 83 edges
+  batch-6-part-1.json: 22 nodes, 100 edges
+  batch-6-part-2.json: 15 nodes, 89 edges
+  batch-6-part-3.json: 16 nodes, 102 edges
+  batch-6-part-4.json: 13 nodes, 52 edges
+  batch-7-part-1.json: 33 nodes, 117 edges
+  batch-7-part-2.json: 47 nodes, 94 edges
+  batch-8-part-1.json: 41 nodes, 92 edges
+  batch-8-part-2.json: 22 nodes, 75 edges
+  batch-8-part-3.json: 47 nodes, 118 edges
+  batch-8-part-4.json: 29 nodes, 75 edges
+  batch-9-part-1.json: 20 nodes, 113 edges
+  batch-9-part-2.json: 21 nodes, 117 edges
+  batch-9-part-3.json: 20 nodes, 113 edges
+  batch-10-part-1.json: 22 nodes, 78 edges
+  batch-10-part-2.json: 20 nodes, 118 edges
+  batch-10-part-3.json: 22 nodes, 100 edges
+  batch-11-part-1.json: 21 nodes, 124 edges
+  batch-11-part-2.json: 22 nodes, 77 edges
+  batch-11-part-3.json: 34 nodes, 75 edges
+  batch-12-part-1.json: 20 nodes, 147 edges
+  batch-12-part-2.json: 21 nodes, 130 edges
+  batch-12-part-3.json: 23 nodes, 72 edges
+  batch-12-part-4.json: 10 nodes, 57 edges
+  batch-13-part-1.json: 30 nodes, 125 edges
+  batch-13-part-2.json: 30 nodes, 104 edges
+  batch-14-part-1.json: 22 nodes, 88 edges
+  batch-14-part-2.json: 19 nodes, 85 edges
+  batch-14-part-3.json: 19 nodes, 85 edges
+  batch-15-part-1.json: 44 nodes, 85 edges
+  batch-15-part-2.json: 55 nodes, 102 edges
+  batch-16-part-1.json: 45 nodes, 111 edges
+  batch-16-part-2.json: 49 nodes, 95 edges
+  batch-17-part-1.json: 38 nodes, 58 edges
+  batch-17-part-2.json: 62 nodes, 155 edges
+  batch-18-part-1.json: 18 nodes, 128 edges
+  batch-18-part-2.json: 19 nodes, 113 edges
+  batch-18-part-3.json: 16 nodes, 83 edges
+  batch-19-part-1.json: 26 nodes, 125 edges
+  batch-19-part-2.json: 23 nodes, 96 edges
+  batch-20-part-1.json: 22 nodes, 202 edges
+  batch-20-part-2.json: 20 nodes, 75 edges
+  batch-20-part-3.json: 14 nodes, 58 edges
+  batch-21-part-1.json: 34 nodes, 77 edges
+  batch-21-part-2.json: 28 nodes, 130 edges
+  batch-22-part-1.json: 48 nodes, 112 edges
+  batch-22-part-2.json: 55 nodes, 106 edges
+  batch-23-part-1.json: 38 nodes, 97 edges
+  batch-23-part-2.json: 39 nodes, 91 edges
+  batch-23-part-3.json: 36 nodes, 51 edges
+  batch-24-part-1.json: 43 nodes, 113 edges
+  batch-24-part-2.json: 65 nodes, 121 edges
+  batch-25-part-1.json: 46 nodes, 86 edges
+  batch-25-part-2.json: 51 nodes, 98 edges
+  batch-26.json: 35 nodes, 115 edges
+  batch-27.json: 11 nodes, 16 edges
+  batch-28.json: 11 nodes, 21 edges
+  batch-29.json: 21 nodes, 42 edges
+  batch-30.json: 29 nodes, 37 edges
+  batch-31.json: 5 nodes, 6 edges
+  batch-32.json: 18 nodes, 29 edges
+  batch-33.json: 11 nodes, 18 edges
+  batch-34.json: 5 nodes, 15 edges
+  batch-35.json: 13 nodes, 43 edges
+  batch-36.json: 5 nodes, 12 edges
+  batch-37.json: 37 nodes, 24 edges
+  batch-38.json: 38 nodes, 34 edges
+  batch-39.json: 60 nodes, 63 edges
+  batch-40.json: 21 nodes, 26 edges
+
+Input: 2392 nodes, 7590 edges
+
+Fixed (1 corrections):
+     1 ¡Á tested_by edges dropped (orphan endpoint or test\u2194test / prod\u2194prod pair)
+
+Could not fix (130 issues ¡ª needs agent review):
+  - Edge class:src/lib/ai/anthropic-provider.ts:AnthropicProvider ¡ú function:src/lib/utils.ts:trimTrailingSlashes (calls): dropped, missing target 'function:src/lib/utils.ts:trimTrailingSlashes'
+  - Edge class:src/lib/ai/base-provider.ts:BaseAIProvider ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge function:src/lib/ai/index.ts:getAIService ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge function:src/lib/ai/index.ts:createProviderService ¡ú function:src/lib/config/index.ts:getActiveOpenAIConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getActiveOpenAIConfig'
+  - Edge function:src/lib/ai/question-split.ts:parseTextSplit ¡ú function:src/lib/question-split/text.ts:stripQuestionNumber (calls): dropped, missing target 'function:src/lib/question-split/text.ts:stripQuestionNumber'
+  - Edge function:src/lib/ai/question-split.ts:parseImageSplit ¡ú function:src/lib/question-split/text.ts:stripDottedQuestionNumber (calls): dropped, missing target 'function:src/lib/question-split/text.ts:stripDottedQuestionNumber'
+  - Edge function:src/lib/ai/response-parser.ts:parseQuestionResponse ¡ú function:src/lib/question-split/text.ts:stripDottedQuestionNumber (calls): dropped, missing target 'function:src/lib/question-split/text.ts:stripDottedQuestionNumber'
+  - Edge function:src/lib/backup/import-writer/error-items.ts:importErrorItems ¡ú function:src/lib/short-id/short-id.ts:isShortId (calls): dropped, missing target 'function:src/lib/short-id/short-id.ts:isShortId'
+  - Edge function:src/lib/backup/import-writer/index.ts:scheduleImportMasteryEvaluation ¡ú function:src/lib/mastery.ts:scheduleMasteryEvaluation (calls): dropped, missing target 'function:src/lib/mastery.ts:scheduleMasteryEvaluation'
+  - Edge function:src/lib/import/import-question-grade.ts:prepareImportGrade ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge function:src/lib/question/question-analysis.ts:analyzeQuestionForUser ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge function:src/lib/question/question-analysis.ts:analyzeQuestionTextForUser ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge function:src/lib/question/question-save.ts:saveQuestionInner ¡ú function:src/lib/mastery.ts:scheduleMasteryEvaluation (calls): dropped, missing target 'function:src/lib/mastery.ts:scheduleMasteryEvaluation'
+  - Edge function:src/lib/tags/retag.ts:suggestTagsForText ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge function:scripts/seed-cnm-tags.ts:main ¡ú function:src/lib/tags/seed/index.ts:importCnmTopics (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:importCnmTopics'
+  - Edge function:scripts/seed-cnm-tags.ts:main ¡ú function:src/lib/tags/seed/index.ts:getCnmStatus (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:getCnmStatus'
+  - Edge function:src/app/api/admin/cnm-tags/route.ts:handlePost ¡ú function:src/lib/tags/seed/index.ts:importCnmTopics (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:importCnmTopics'
+  - Edge function:src/app/api/admin/cnm-tags/route.ts:handlePost ¡ú function:src/lib/tags/seed/index.ts:getCnmStatus (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:getCnmStatus'
+  - Edge file:src/app/api/admin/dashboard/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/admin/debug-logs/export/route.ts ¡ú function:src/lib/debug-log.ts:getDebugLogEntries (calls): dropped, missing target 'function:src/lib/debug-log.ts:getDebugLogEntries'
+  - Edge file:src/app/api/admin/debug-logs/export/route.ts ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge file:src/app/api/admin/eula/accept/route.ts ¡ú function:src/lib/eula/server.ts:isEulaPending (calls): dropped, missing target 'function:src/lib/eula/server.ts:isEulaPending'
+  - Edge file:src/app/api/admin/migrate-tags/route.ts ¡ú function:src/lib/tags/seed/index.ts:seedMath (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:seedMath'
+  - Edge file:src/app/api/admin/migrate-tags/route.ts ¡ú function:src/lib/tags/seed/index.ts:seedStandardSubject (calls): dropped, missing target 'function:src/lib/tags/seed/index.ts:seedStandardSubject'
+  - Edge file:src/app/api/admin/telemetry/route.ts ¡ú function:src/lib/config/index.ts:updateAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:updateAppConfig'
+  - Edge file:src/app/api/admin/users/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/analytics/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/analytics/route.ts ¡ú function:src/lib/mastery.ts:getMasteryThreshold (calls): dropped, missing target 'function:src/lib/mastery.ts:getMasteryThreshold'
+  - Edge file:src/app/api/analytics/route.ts ¡ú function:src/lib/stats/stats-range.ts:parseStatsRange (calls): dropped, missing target 'function:src/lib/stats/stats-range.ts:parseStatsRange'
+  - Edge function:src/app/api/error-items/list/route.ts:findPrintItems ¡ú function:src/lib/error-list/error-list-select.ts:printImageUrl (calls): dropped, missing target 'function:src/lib/error-list/error-list-select.ts:printImageUrl'
+  - Edge file:src/app/api/error-items/export-questions/route.ts ¡ú function:src/lib/question-format/index.ts:serializeQuestions (calls): dropped, missing target 'function:src/lib/question-format/index.ts:serializeQuestions'
+  - Edge file:src/app/api/error-items/export-questions/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/error-items/route.ts ¡ú function:src/lib/question/question-save-response.ts:saveQuestionResultToResponse (calls): dropped, missing target 'function:src/lib/question/question-save-response.ts:saveQuestionResultToResponse'
+  - Edge file:src/app/api/error-items/route.ts ¡ú function:src/lib/question/question-save-response.ts:questionSaveErrorResponse (calls): dropped, missing target 'function:src/lib/question/question-save-response.ts:questionSaveErrorResponse'
+  - Edge file:src/app/api/error-items/short/[shortId]/route.ts ¡ú function:src/lib/short-id/short-id.ts:isShortId (calls): dropped, missing target 'function:src/lib/short-id/short-id.ts:isShortId'
+  - Edge file:src/app/api/error-items/short/[shortId]/route.ts ¡ú function:src/lib/seq-no/seq-no.ts:parseSeqNoQuery (calls): dropped, missing target 'function:src/lib/seq-no/seq-no.ts:parseSeqNoQuery'
+  - Edge file:src/app/api/exams/[id]/results/route.ts ¡ú function:src/lib/mastery.ts:scheduleMasteryEvaluation (calls): dropped, missing target 'function:src/lib/mastery.ts:scheduleMasteryEvaluation'
+  - Edge file:src/app/api/exams/[id]/route.ts ¡ú function:src/lib/exam/exam.ts:isPaperGenerating (calls): dropped, missing target 'function:src/lib/exam/exam.ts:isPaperGenerating'
+  - Edge function:src/app/api/exams/route.ts:createExam ¡ú function:src/lib/exam/exam-sources.ts:getExamSourceProvider (calls): dropped, missing target 'function:src/lib/exam/exam-sources.ts:getExamSourceProvider'
+  - Edge function:src/app/api/exams/route.ts:createExam ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/import-batches/[id]/route.ts ¡ú function:src/lib/import/import-batches.ts:getImportBatch (calls): dropped, missing target 'function:src/lib/import/import-batches.ts:getImportBatch'
+  - Edge function:src/app/api/initialize/route.ts:POST ¡ú function:src/lib/initialization.ts:isInitialized (calls): dropped, missing target 'function:src/lib/initialization.ts:isInitialized'
+  - Edge file:src/app/api/notebooks/[id]/retag/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/notebooks/[id]/retag/route.ts ¡ú function:src/lib/api-errors.ts:taskAlreadyRunning (calls): dropped, missing target 'function:src/lib/api-errors.ts:taskAlreadyRunning'
+  - Edge file:src/app/api/notebooks/[id]/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/notebooks/[id]/route.ts ¡ú function:src/lib/api-errors.ts:forbidden (calls): dropped, missing target 'function:src/lib/api-errors.ts:forbidden'
+  - Edge file:src/app/api/notebooks/[id]/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/notebooks/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/notebooks/route.ts ¡ú function:src/lib/api-errors.ts:conflict (calls): dropped, missing target 'function:src/lib/api-errors.ts:conflict'
+  - Edge file:src/app/api/openclaw/batch-upload/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/paper-groups/[id]/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/paper-groups/[id]/route.ts ¡ú function:src/lib/api-errors.ts:validationError (calls): dropped, missing target 'function:src/lib/api-errors.ts:validationError'
+  - Edge file:src/app/api/paper-groups/[id]/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/paper-groups/route.ts ¡ú function:src/lib/api-errors.ts:validationError (calls): dropped, missing target 'function:src/lib/api-errors.ts:validationError'
+  - Edge file:src/app/api/practice/generate/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/practice/generate/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/practice/generate/route.ts ¡ú function:src/lib/api-errors.ts:taskAlreadyRunning (calls): dropped, missing target 'function:src/lib/api-errors.ts:taskAlreadyRunning'
+  - Edge file:src/app/api/practice/generate/route.ts ¡ú function:src/lib/last-practice.ts:serializeLastPractice (calls): dropped, missing target 'function:src/lib/last-practice.ts:serializeLastPractice'
+  - Edge file:src/app/api/practice/grade/route.ts ¡ú function:src/lib/api-errors.ts:validationError (calls): dropped, missing target 'function:src/lib/api-errors.ts:validationError'
+  - Edge file:src/app/api/practice/grade/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/practice/record/[id]/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/practice/record/[id]/route.ts ¡ú function:src/lib/mastery.ts:scheduleMasteryEvaluation (calls): dropped, missing target 'function:src/lib/mastery.ts:scheduleMasteryEvaluation'
+  - Edge file:src/app/api/practice/record/route.ts ¡ú function:src/lib/api-errors.ts:validationError (calls): dropped, missing target 'function:src/lib/api-errors.ts:validationError'
+  - Edge file:src/app/api/practice/record/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/practice/record/route.ts ¡ú function:src/lib/mastery-status.ts:masteryLevelOf (calls): dropped, missing target 'function:src/lib/mastery-status.ts:masteryLevelOf'
+  - Edge file:src/app/api/practice/record/route.ts ¡ú function:src/lib/mastery.ts:scheduleMasteryEvaluation (calls): dropped, missing target 'function:src/lib/mastery.ts:scheduleMasteryEvaluation'
+  - Edge file:src/app/api/question-banks/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/question-banks/route.ts ¡ú function:src/lib/api-errors.ts:conflict (calls): dropped, missing target 'function:src/lib/api-errors.ts:conflict'
+  - Edge file:src/app/api/reanswer/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/reanswer/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/register/route.ts ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge file:src/app/api/register/route.ts ¡ú function:src/lib/api-errors.ts:validationError (calls): dropped, missing target 'function:src/lib/api-errors.ts:validationError'
+  - Edge file:src/app/api/register/status/route.ts ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge file:src/app/api/register/status/route.ts ¡ú function:src/lib/initialization.ts:isInitialized (calls): dropped, missing target 'function:src/lib/initialization.ts:isInitialized'
+  - Edge file:src/app/api/requests/[id]/route.ts ¡ú function:src/lib/api-errors.ts:notFound (calls): dropped, missing target 'function:src/lib/api-errors.ts:notFound'
+  - Edge file:src/app/api/review/due/route.ts ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge file:src/app/api/review/due/route.ts ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge file:src/app/api/review/due/route.ts ¡ú function:src/lib/mastery.ts:getMasteryThreshold (calls): dropped, missing target 'function:src/lib/mastery.ts:getMasteryThreshold'
+  - Edge file:src/app/api/setup/route.ts ¡ú function:src/lib/config/index.ts:updateAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:updateAppConfig'
+  - Edge function:src/app/api/user/route.ts:handlePatch ¡ú function:src/lib/default-admin.ts:isDefaultAdminPassword (calls): dropped, missing target 'function:src/lib/default-admin.ts:isDefaultAdminPassword'
+  - Edge file:src/lib/app-version.ts ¡ú file:package.json (imports): dropped, missing target 'file:package.json'
+  - Edge function:src/lib/api-handler.ts:wrapWithAuth ¡ú function:src/lib/eula/server.ts:isEulaPending (calls): dropped, missing target 'function:src/lib/eula/server.ts:isEulaPending'
+  - Edge function:src/lib/error-list/error-list-query.ts:parseErrorListQueryParams ¡ú function:src/lib/short-id/short-id.ts:isShortId (calls): dropped, missing target 'function:src/lib/short-id/short-id.ts:isShortId'
+  - Edge function:src/lib/eula/server.ts:acceptEula ¡ú function:src/lib/config/index.ts:updateAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:updateAppConfig'
+  - Edge function:src/app/layout.tsx:RootLayout ¡ú function:src/lib/config/index.ts:getAppTimeZone (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppTimeZone'
+  - Edge function:src/app/layout.tsx:RootLayout ¡ú function:src/lib/config/index.ts:getQuestionNumbering (calls): dropped, missing target 'function:src/lib/config/index.ts:getQuestionNumbering'
+  - Edge function:src/components/settings/debug-log-settings.tsx:DebugLogSettings ¡ú function:src/lib/debug-log.ts:getDebugLogEntries (calls): dropped, missing target 'function:src/lib/debug-log.ts:getDebugLogEntries'
+  - Edge function:src/lib/error-list/error-list-filters.ts:parseErrorListSearchParams ¡ú function:src/lib/mastery-status.ts:isMasteryStatus (calls): dropped, missing target 'function:src/lib/mastery-status.ts:isMasteryStatus'
+  - Edge function:src/lib/telemetry/outbox.ts:isAiConfigured ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge function:src/lib/telemetry/state.ts:resolveTelemetryState ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge function:src/app/api/settings/route.ts:handlePost ¡ú function:src/lib/api-errors.ts:badRequest (calls): dropped, missing target 'function:src/lib/api-errors.ts:badRequest'
+  - Edge function:src/app/api/settings/route.ts:handlePost ¡ú function:src/lib/config/index.ts:getAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:getAppConfig'
+  - Edge function:src/app/api/settings/route.ts:handlePost ¡ú function:src/lib/config/index.ts:updateAppConfig (calls): dropped, missing target 'function:src/lib/config/index.ts:updateAppConfig'
+  - Edge function:src/components/settings/prompt-editor.tsx:PromptEditor ¡ú function:src/lib/feedback.ts:toast (calls): dropped, missing target 'function:src/lib/feedback.ts:toast'
+  - Edge function:src/components/settings/user-preference-switch.tsx:UserPreferenceSwitch ¡ú function:src/lib/api-client.ts:apiClient (calls): dropped, missing target 'function:src/lib/api-client.ts:apiClient'
+  - Edge function:src/components/settings/user-preference-switch.tsx:UserPreferenceSwitch ¡ú function:src/lib/frontend-logger.ts:frontendLogger (calls): dropped, missing target 'function:src/lib/frontend-logger.ts:frontendLogger'
+  - Edge function:src/components/stats/stats-filter-bar.tsx:StatsFilterBar ¡ú function:src/lib/api-client.ts:apiClient (calls): dropped, missing target 'function:src/lib/api-client.ts:apiClient'
+  - Edge function:src/components/tag-input.tsx:TagInput ¡ú function:src/lib/api-client.ts:apiClient (calls): dropped, missing target 'function:src/lib/api-client.ts:apiClient'
+  - Edge function:src/components/tag-input.tsx:TagInput ¡ú function:src/lib/frontend-logger.ts:frontendLogger (calls): dropped, missing target 'function:src/lib/frontend-logger.ts:frontendLogger'
+  - Edge function:src/components/ui/model-selector.tsx:ModelSelector ¡ú function:src/lib/api-client.ts:apiClient (calls): dropped, missing target 'function:src/lib/api-client.ts:apiClient'
+  - Edge function:src/app/import-batches/[id]/page.tsx:ImportBatchPage ¡ú function:src/lib/import/import-batch-client.ts:startImportBatch (calls): dropped, missing target 'function:src/lib/import/import-batch-client.ts:startImportBatch'
+  - Edge function:src/app/import-batches/[id]/page.tsx:ImportBatchPage ¡ú function:src/lib/import/import-batch-client.ts:confirmAllImportBatch (calls): dropped, missing target 'function:src/lib/import/import-batch-client.ts:confirmAllImportBatch'
+  - Edge function:src/app/import-batches/[id]/page.tsx:ImportBatchPage ¡ú function:src/lib/question-split/draft.ts:readyItems (calls): dropped, missing target 'function:src/lib/question-split/draft.ts:readyItems'
+  - Edge function:src/app/import-tasks/[id]/page.tsx:ImportTaskPage ¡ú function:src/lib/import/import-task-client.ts:confirmImportTask (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:confirmImportTask'
+  - Edge function:src/components/batch-import-panel.tsx:BatchImportPanel ¡ú function:src/lib/import/import-task-client.ts:fetchImportTask (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:fetchImportTask'
+  - Edge function:src/components/pinyin-toolbar.tsx:PinyinToolbar ¡ú function:src/lib/pinyin-tone.ts:convertToneNumbers (calls): dropped, missing target 'function:src/lib/pinyin-tone.ts:convertToneNumbers'
+  - Edge function:src/lib/hooks/use-batch-continuation.ts:useBatchContinuation ¡ú function:src/lib/question-split/draft-ops.ts:removeItem (calls): dropped, missing target 'function:src/lib/question-split/draft-ops.ts:removeItem'
+  - Edge function:src/lib/hooks/use-image-import-flow.ts:useImageImportFlow ¡ú function:src/lib/import/question-import-flow.ts:buildStageList (calls): dropped, missing target 'function:src/lib/import/question-import-flow.ts:buildStageList'
+  - Edge function:src/lib/hooks/use-image-import-flow.ts:useImageImportFlow ¡ú function:src/lib/import/batch-crop.ts:stackQuestionImages (calls): dropped, missing target 'function:src/lib/import/batch-crop.ts:stackQuestionImages'
+  - Edge function:src/lib/hooks/use-import-batch.ts:useImportBatch ¡ú function:src/lib/import/import-batch-client.ts:fetchImportBatch (calls): dropped, missing target 'function:src/lib/import/import-batch-client.ts:fetchImportBatch'
+  - Edge function:src/lib/hooks/use-import-batch.ts:useImportBatch ¡ú function:src/lib/import/import-batch-client.ts:saveImportBatchDraft (calls): dropped, missing target 'function:src/lib/import/import-batch-client.ts:saveImportBatchDraft'
+  - Edge function:src/lib/hooks/use-import-batch.ts:useImportBatch ¡ú function:src/lib/import/import-batch-client.ts:conflictBatch (calls): dropped, missing target 'function:src/lib/import/import-batch-client.ts:conflictBatch'
+  - Edge function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions ¡ú function:src/lib/import/import-task-client.ts:markImportTaskRead (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:markImportTaskRead'
+  - Edge function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions ¡ú function:src/lib/import/import-task-client.ts:retryImportTask (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:retryImportTask'
+  - Edge function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions ¡ú function:src/lib/import/import-task-client.ts:discardImportTask (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:discardImportTask'
+  - Edge function:src/lib/hooks/use-import-tasks.ts:useImportTaskList ¡ú function:src/lib/import/import-task-client.ts:fetchImportTasks (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:fetchImportTasks'
+  - Edge function:src/lib/hooks/use-import-tasks.ts:useImportTask ¡ú function:src/lib/import/import-task-client.ts:fetchImportTask (calls): dropped, missing target 'function:src/lib/import/import-task-client.ts:fetchImportTask'
+  - Edge function:src/lib/hooks/use-question-import.ts:useQuestionImport ¡ú function:src/lib/import/question-import.ts:fetchConfirmBeforeImport (calls): dropped, missing target 'function:src/lib/import/question-import.ts:fetchConfirmBeforeImport'
+  - Edge function:src/lib/hooks/use-question-import.ts:useQuestionImport ¡ú function:src/lib/api-client.ts:apiClient (calls): dropped, missing target 'function:src/lib/api-client.ts:apiClient'
+  - Edge file:scripts/seed-chinese-primary.ts ¡ú function:src/lib/logger.ts:createLogger (calls): dropped, missing target 'function:src/lib/logger.ts:createLogger'
+  - Edge file:scripts/seed-university-grades.ts ¡ú function:src/lib/logger.ts:createLogger (calls): dropped, missing target 'function:src/lib/logger.ts:createLogger'
+  - Edge service:Dockerfile ¡ú file:prisma/schema.prisma (deploys): dropped, missing target 'file:prisma/schema.prisma'
+  - Edge pipeline:.github/workflows/ci.yml ¡ú file:tests/publication/test_public_history.py (triggers): dropped, missing target 'file:tests/publication/test_public_history.py'
+  - Edge pipeline:.github/workflows/ci.yml ¡ú file:tests/packaging/test-windows-signatures.ps1 (triggers): dropped, missing target 'file:tests/packaging/test-windows-signatures.ps1'
+  - Edge pipeline:.github/workflows/ci.yml ¡ú config:vitest.config.mts (depends_on): dropped, missing target 'config:vitest.config.mts'
+  - Edge pipeline:.github/workflows/ci.yml ¡ú config:playwright.config.ts (depends_on): dropped, missing target 'config:playwright.config.ts'
+  - Edge file:scripts/ci.sh ¡ú file:tests/publication/test_public_history.py (depends_on): dropped, missing target 'file:tests/publication/test_public_history.py'
+  - Edge file:scripts/run-e2e.mjs ¡ú file:e2e/support/mock-ai.mjs (depends_on): dropped, missing target 'file:e2e/support/mock-ai.mjs'
+  - Edge file:playwright.config.ts ¡ú file:e2e/support/local-origin.ts (depends_on): dropped, missing target 'file:e2e/support/local-origin.ts'
+  - Edge file:vitest.config.mts ¡ú file:src/__tests__/setup.ts (depends_on): dropped, missing target 'file:src/__tests__/setup.ts'
+
+Output: 2392 nodes, 7459 edges
+
+Imports edge recovery:
+  Recovered 1 `imports` edges from importMap (863 entries scanned)
+
+Written to D:\MBA\OutsourcingProject\winin\project\wrong-notebook\.ua\intermediate\assembled-graph.json (2905 KB)

@@ -1,0 +1,558 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/index.ts",
+      "summary": "PDF 解析子模块的 barrel 入口，集中再导出 parsePdf、布局重建（layout）与 pdf.js 加载（load-pdfjs）等能力，供文件解析器注册表引用。",
+      "tags": ["barrel", "entry-point", "pdf", "再导出"],
+      "complexity": "simple",
+      "languageNotes": "纯 re-export barrel 文件，不含自身逻辑。"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/layout.ts",
+      "type": "file",
+      "name": "layout.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "summary": "从 pdf.js 文本项重建行布局：按坐标聚合行、检测双栏页面、剔除重复页眉页脚，输出按阅读顺序排列的行列表与纯文本。",
+      "tags": ["pdf", "布局分析", "文本重建", "utility"],
+      "complexity": "complex",
+      "languageNotes": "CJK 字符相邻拼接与双栏右栏排序是该模块的关键启发式规则。"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:normalizePdfText",
+      "type": "function",
+      "name": "normalizePdfText",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [41, 50],
+      "summary": "归一化 PDF 提取文本：展开 ff/fi/fl 等连字字符并替换不间断空格等特殊空白。",
+      "tags": ["pdf", "文本规范化", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:reconstructLines",
+      "type": "function",
+      "name": "reconstructLines",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [93, 119],
+      "summary": "行重建主入口：聚合文本项为行、检测双栏、剔除页眉页脚，并按页/列阅读顺序排序返回行列表。",
+      "tags": ["pdf", "布局分析", "文本重建"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:groupIntoLines",
+      "type": "function",
+      "name": "groupIntoLines",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [122, 167],
+      "summary": "按页将文本项依 y 坐标聚成行，处理行内 x 排序与 CJK 相邻文本的无缝拼接。",
+      "tags": ["pdf", "文本重建", "行聚合"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:detectColumns",
+      "type": "function",
+      "name": "detectColumns",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [176, 203],
+      "summary": "依据左右半页文本分布判断某页是否为双栏，并返回分栏宽度与高度几何信息。",
+      "tags": ["pdf", "布局分析", "双栏检测"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:collectHeaderGroups",
+      "type": "function",
+      "name": "collectHeaderGroups",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [209, 236],
+      "summary": "收集在多页顶部或底部反复出现的候选页眉页脚行分组，供 reconstructLines 剔除。",
+      "tags": ["pdf", "页眉页脚", "启发式"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/layout.ts:linesToText",
+      "type": "function",
+      "name": "linesToText",
+      "filePath": "src/lib/import/file-parsers/pdf/layout.ts",
+      "lineRange": [239, 241],
+      "summary": "将重建后的行列表拼接为纯文本字符串。",
+      "tags": ["pdf", "utility", "文本转换"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts",
+      "type": "file",
+      "name": "load-pdfjs.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/load-pdfjs.ts",
+      "summary": "浏览器端惰性加载 pdf.js：动态 import pdfjs-dist、配置 worker 地址并缓存加载 Promise。",
+      "tags": ["pdf", "懒加载", "动态导入", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "通过 import.meta.url 解析 worker 资源路径，避免打包器静态依赖 pdf.js。"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:getPdfjsDefaultParams",
+      "type": "function",
+      "name": "getPdfjsDefaultParams",
+      "filePath": "src/lib/import/file-parsers/pdf/load-pdfjs.ts",
+      "lineRange": [33, 39],
+      "summary": "返回 pdf.js getDocument 的默认参数（如禁用标准字体数据下载）。",
+      "tags": ["pdf", "配置", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:loadPdfjsBrowser",
+      "type": "function",
+      "name": "loadPdfjsBrowser",
+      "filePath": "src/lib/import/file-parsers/pdf/load-pdfjs.ts",
+      "lineRange": [45, 57],
+      "summary": "动态导入 pdfjs-dist 并设置 GlobalWorkerOptions.workerSrc，用模块级 Promise 缓存防止重复加载。",
+      "tags": ["pdf", "懒加载", "动态导入"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/parse.ts",
+      "type": "file",
+      "name": "parse.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/parse.ts",
+      "summary": "PDF 题目文件解析主流程：逐页抽取文本与图形、重建行布局、按题号切分、经交换格式解析为结构化题目，并计算每题的页面区域。",
+      "tags": ["pdf", "解析器", "entry-point", "导入"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/parse.ts:toStructuredInput",
+      "type": "function",
+      "name": "toStructuredInput",
+      "filePath": "src/lib/import/file-parsers/pdf/parse.ts",
+      "lineRange": [51, 63],
+      "summary": "将切分出的单题文本组装为交换格式解析器可消费的结构化输入对象。",
+      "tags": ["pdf", "数据转换", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/parse.ts:resolveOpsCodes",
+      "type": "function",
+      "name": "resolveOpsCodes",
+      "filePath": "src/lib/import/file-parsers/pdf/parse.ts",
+      "lineRange": [66, 83],
+      "summary": "从 pdf.js OPS 常量表解析图形抽取所需的操作码集合，兼容不同版本的编码差异。",
+      "tags": ["pdf", "兼容性", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf",
+      "type": "function",
+      "name": "parsePdf",
+      "filePath": "src/lib/import/file-parsers/pdf/parse.ts",
+      "lineRange": [90, 214],
+      "summary": "解析 PDF 缓冲区：加载 pdf.js、逐页提取文本项与图形、重建行并按题号切分题目、调用 parseQuestionFile 得到结构化题目，最后对齐计算题目区域并返回含警告与错误的结果。",
+      "tags": ["pdf", "解析器", "entry-point", "编排"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/regions.ts",
+      "type": "file",
+      "name": "regions.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "summary": "根据行布局与分栏几何计算每道题在 PDF 页面上的矩形区域（跨页、双栏、图形并入、页眉页脚避让），供题目截图裁剪使用。",
+      "tags": ["pdf", "区域计算", "几何", "布局分析"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:detectColumnSplits",
+      "type": "function",
+      "name": "detectColumnSplits",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [77, 104],
+      "summary": "按页检测双栏分界线：根据左右半页行分布密度判断并返回各页的分栏几何。",
+      "tags": ["pdf", "双栏检测", "布局分析"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:headerFooterZones",
+      "type": "function",
+      "name": "headerFooterZones",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [107, 117],
+      "summary": "计算各页页眉与页脚禁区高度，避免题目区域覆盖页眉页脚。",
+      "tags": ["pdf", "页眉页脚", "布局分析"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:computeQuestionRegions",
+      "type": "function",
+      "name": "computeQuestionRegions",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [143, 242],
+      "summary": "计算某道题起止行覆盖的页面矩形段：按列分组、并入相交图形、避让页眉页脚，最终合并为题目区域列表。",
+      "tags": ["pdf", "区域计算", "几何", "核心算法"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:mergeSegments",
+      "type": "function",
+      "name": "mergeSegments",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [245, 257],
+      "summary": "将重叠的矩形段两两合并为最小覆盖矩形。",
+      "tags": ["pdf", "几何", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:extendStartUpward",
+      "type": "function",
+      "name": "extendStartUpward",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [275, 291],
+      "summary": "将题目起始行向上扩展到同列紧邻的前一内容之后，避免漏掉题号上方的图形或文字。",
+      "tags": ["pdf", "区域计算", "启发式"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/regions.ts:computeAllQuestionRegions",
+      "type": "function",
+      "name": "computeAllQuestionRegions",
+      "filePath": "src/lib/import/file-parsers/pdf/regions.ts",
+      "lineRange": [296, 313],
+      "summary": "批量入口：检测分栏与页眉页脚禁区后，为每题行范围计算完整页面区域。",
+      "tags": ["pdf", "区域计算", "编排"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/pdf/render-pages.ts",
+      "type": "file",
+      "name": "render-pages.ts",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "summary": "将 PDF 页面渲染为 JPEG dataURL（扫描版 PDF 导入流程），含页码范围解析、按长边与字节上限逐级降质缩放。",
+      "tags": ["pdf", "渲染", "扫描导入", "图像处理"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:parsePageRanges",
+      "type": "function",
+      "name": "parsePageRanges",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [31, 64],
+      "summary": "解析 \"1-3,5\" 形式的页码范围输入（兼容中文逗号顿号），返回去重排序的页码列表。",
+      "tags": ["pdf", "输入解析", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfRenderScale",
+      "type": "function",
+      "name": "computePdfRenderScale",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [74, 84],
+      "summary": "依据长边上限与像素总量限制计算 PDF 页面渲染缩放比例。",
+      "tags": ["pdf", "缩放", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfOutputSize",
+      "type": "function",
+      "name": "computePdfOutputSize",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [87, 98],
+      "summary": "按渲染缩放比例计算页面输出图像的宽高尺寸。",
+      "tags": ["pdf", "缩放", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:canvasToJpegDataUrl",
+      "type": "function",
+      "name": "canvasToJpegDataUrl",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [132, 149],
+      "summary": "将 canvas 内容经 toBlob 编码为 JPEG dataURL（Promise.withResolvers 封装 FileReader）。",
+      "tags": ["pdf", "图像编码", "canvas"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:renderPageJpeg",
+      "type": "function",
+      "name": "renderPageJpeg",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [165, 195],
+      "summary": "渲染单页为 JPEG dataURL：先按限制计算尺寸，超出字节上限时逐步降低缩放与质量重试。",
+      "tags": ["pdf", "渲染", "降级策略"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/pdf/render-pages.ts:renderPdfPages",
+      "type": "function",
+      "name": "renderPdfPages",
+      "filePath": "src/lib/import/file-parsers/pdf/render-pages.ts",
+      "lineRange": [202, 247],
+      "summary": "遍历选中页面逐页渲染为 JPEG，汇报渲染进度并在完成后清理 pdf.js 文档资源。",
+      "tags": ["pdf", "渲染", "编排", "进度回调"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/table-template.ts",
+      "type": "file",
+      "name": "table-template.ts",
+      "filePath": "src/lib/import/file-parsers/table-template.ts",
+      "summary": "定义题库表格模板的列结构与示例行（导入/导出共用单一来源），并提供 XLSX 与 CSV 模板文件生成函数。",
+      "tags": ["模板", "表格", "导入导出", "单一来源"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table-template.ts:buildXlsxTemplate",
+      "type": "function",
+      "name": "buildXlsxTemplate",
+      "filePath": "src/lib/import/file-parsers/table-template.ts",
+      "lineRange": [68, 78],
+      "summary": "用模板列与示例行动态导入 exceljs 生成下载用的 XLSX 模板 Blob。",
+      "tags": ["模板", "xlsx", "动态导入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table-template.ts:buildCsvTemplate",
+      "type": "function",
+      "name": "buildCsvTemplate",
+      "filePath": "src/lib/import/file-parsers/table-template.ts",
+      "lineRange": [84, 100],
+      "summary": "生成带 UTF-8 BOM 与转义处理的 CSV 模板文本。",
+      "tags": ["模板", "csv", "转义"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/table.ts",
+      "type": "file",
+      "name": "table.ts",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "summary": "表格数据（CSV/XLSX 行）到结构化题目的通用解析器：列名归一化与智能列映射、难度星级解析、选项列提取，逐行组装题干后交给交换格式解析并汇总错误警告。",
+      "tags": ["表格解析", "导入", "列映射", "解析器"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:normalizeColumnName",
+      "type": "function",
+      "name": "normalizeColumnName",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [36, 48],
+      "summary": "归一化表头列名：去空白、转小写、全角字符转半角，提升列匹配容错性。",
+      "tags": ["表格解析", "文本规范化", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:buildColumnMapping",
+      "type": "function",
+      "name": "buildColumnMapping",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [137, 167],
+      "summary": "根据表头行识别各列对应的题目字段（题干、选项 A-F、答案、解析、难度等），生成列映射。",
+      "tags": ["表格解析", "列映射", "启发式"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:cellToString",
+      "type": "function",
+      "name": "cellToString",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [170, 182],
+      "summary": "将单元格原始值统一转为字符串（整数、小数、Date 转 ISO 等）。",
+      "tags": ["表格解析", "数据转换", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:parseDifficultyStars",
+      "type": "function",
+      "name": "parseDifficultyStars",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [185, 223],
+      "summary": "解析难度列：支持纯数字、★☆ 星号计数及中文难度描述的多种写法。",
+      "tags": ["表格解析", "难度", "容错解析"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:extractFieldValue",
+      "type": "function",
+      "name": "extractFieldValue",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [229, 241],
+      "summary": "按列映射从数据行中提取指定字段的文本值。",
+      "tags": ["表格解析", "utility", "字段提取"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:extractOptions",
+      "type": "function",
+      "name": "extractOptions",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [244, 258],
+      "summary": "提取 A-F 选项列内容并拼装为带标签的选项文本行。",
+      "tags": ["表格解析", "选择题", "字段提取"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/table.ts:parseTableRows",
+      "type": "function",
+      "name": "parseTableRows",
+      "filePath": "src/lib/import/file-parsers/table.ts",
+      "lineRange": [273, 421],
+      "summary": "表格行主解析入口：构建列映射并校验必备列、逐行组装原始题目文本（题干+选项+答案+解析），经 parseQuestionFile 规范化后汇总题目、错误与警告。",
+      "tags": ["表格解析", "导入", "核心算法", "编排"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/import/file-parsers/xlsx.ts",
+      "type": "file",
+      "name": "xlsx.ts",
+      "filePath": "src/lib/import/file-parsers/xlsx.ts",
+      "summary": "XLSX 文件解析器：动态导入 exceljs 读取各工作表，识别表头行后逐 sheet 调用通用表格解析器得到题目列表。",
+      "tags": ["xlsx", "解析器", "导入", "动态导入"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/import/file-parsers/xlsx.ts:parseXlsxFile",
+      "type": "function",
+      "name": "parseXlsxFile",
+      "filePath": "src/lib/import/file-parsers/xlsx.ts",
+      "lineRange": [20, 66],
+      "summary": "读取 XLSX 工作簿：跳过空表与无表头表，把每个 sheet 的行数据交给 parseTableRows 并合并题目、错误与警告。",
+      "tags": ["xlsx", "解析器", "工作表"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/import/file-read.ts",
+      "type": "file",
+      "name": "file-read.ts",
+      "filePath": "src/lib/import/file-read.ts",
+      "summary": "导入文件的类型识别与文本解码：按扩展名/MIME 判定文件类型定义，文本解码支持 UTF-8/UTF-16 BOM 并在失败时回退 GB18030。",
+      "tags": ["文件读取", "编码检测", "导入", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "针对国内常见 GB18030 编码文本做了 UTF-8 fatal 解码失败后的回退处理。"
+    },
+    {
+      "id": "function:src/lib/import/file-read.ts:acceptedExtensions",
+      "type": "function",
+      "name": "acceptedExtensions",
+      "filePath": "src/lib/import/file-read.ts",
+      "lineRange": [27, 29],
+      "summary": "返回某文件类型定义的可接受扩展名列表。",
+      "tags": ["文件读取", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-read.ts:detectImportFileType",
+      "type": "function",
+      "name": "detectImportFileType",
+      "filePath": "src/lib/import/file-read.ts",
+      "lineRange": [96, 108],
+      "summary": "按文件名扩展名与 MIME 类型匹配识别导入文件类型（pdf/docx/xlsx/csv/json 等）。",
+      "tags": ["文件读取", "类型检测", "导入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/import/file-read.ts:decodeTextFile",
+      "type": "function",
+      "name": "decodeTextFile",
+      "filePath": "src/lib/import/file-read.ts",
+      "lineRange": [142, 163],
+      "summary": "解码文本文件字节：优先识别 UTF-8/UTF-16LE/UTF-16BE BOM，无 BOM 时 UTF-8 严格解码失败则回退 GB18030，并统一换行符、去除 BOM。",
+      "tags": ["文本解码", "编码检测", "容错"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/lib/import/file-parsers/pdf/index.ts", "target": "file:src/lib/import/file-parsers/pdf/parse.ts", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:src/lib/import/file-parsers/pdf/index.ts", "target": "file:src/lib/import/file-parsers/pdf/layout.ts", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:src/lib/import/file-parsers/pdf/index.ts", "target": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "type": "depends_on", "direction": "forward", "weight": 0.6},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:normalizePdfText", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:reconstructLines", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:groupIntoLines", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:detectColumns", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:collectHeaderGroups", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:linesToText", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:normalizePdfText", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:reconstructLines", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/layout.ts", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:linesToText", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "target": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:getPdfjsDefaultParams", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "target": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:loadPdfjsBrowser", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "target": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:getPdfjsDefaultParams", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "target": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:loadPdfjsBrowser", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "function:src/lib/import/file-parsers/pdf/parse.ts:toStructuredInput", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "function:src/lib/import/file-parsers/pdf/parse.ts:resolveOpsCodes", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/import/file-parsers/pdf/graphics.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/import/file-parsers/pdf/layout.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/import/file-parsers/pdf/load-pdfjs.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/import/file-parsers/pdf/regions.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/question-format/parse.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/question-format/types.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/pdf/parse.ts", "target": "file:src/lib/question-split/text.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/import/file-parsers/pdf/load-pdfjs.ts:loadPdfjsBrowser", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:reconstructLines", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/import/file-parsers/pdf/layout.ts:linesToText", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:computeAllQuestionRegions", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/question-format/parse.ts:parseQuestionFile", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/question-format/parse.ts:withoutExchangeFormatWarnings", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/question-split/text.ts:splitQuestionText", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/lib/import/file-parsers/pdf/parse.ts:parsePdf", "target": "function:src/lib/import/file-parsers/pdf/graphics.ts:extractGraphicsFromOperatorList", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:detectColumnSplits", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:headerFooterZones", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:computeQuestionRegions", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:mergeSegments", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:extendStartUpward", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:computeAllQuestionRegions", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:detectColumnSplits", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:headerFooterZones", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:computeQuestionRegions", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:extendStartUpward", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "function:src/lib/import/file-parsers/pdf/regions.ts:computeAllQuestionRegions", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/regions.ts", "target": "file:src/lib/import/file-parsers/pdf/layout.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:parsePageRanges", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfRenderScale", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfOutputSize", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:canvasToJpegDataUrl", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:renderPageJpeg", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:renderPdfPages", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:parsePageRanges", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfRenderScale", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:computePdfOutputSize", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "function:src/lib/import/file-parsers/pdf/render-pages.ts:renderPdfPages", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/pdf/render-pages.ts", "target": "file:src/lib/image-pipeline.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/lib/import/file-parsers/table-template.ts", "target": "function:src/lib/import/file-parsers/table-template.ts:buildXlsxTemplate", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table-template.ts", "target": "function:src/lib/import/file-parsers/table-template.ts:buildCsvTemplate", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table-template.ts", "target": "function:src/lib/import/file-parsers/table-template.ts:buildXlsxTemplate", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/table-template.ts", "target": "function:src/lib/import/file-parsers/table-template.ts:buildCsvTemplate", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:normalizeColumnName", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:buildColumnMapping", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:cellToString", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:parseDifficultyStars", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:extractFieldValue", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:extractOptions", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:parseTableRows", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:cellToString", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "function:src/lib/import/file-parsers/table.ts:parseTableRows", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "file:src/lib/question-format/parse.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "file:src/lib/question-format/schema.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/table.ts", "target": "file:src/lib/question-format/types.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/lib/import/file-parsers/table.ts:parseTableRows", "target": "function:src/lib/question-format/parse.ts:parseQuestionFile", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-parsers/xlsx.ts", "target": "function:src/lib/import/file-parsers/xlsx.ts:parseXlsxFile", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-parsers/xlsx.ts", "target": "function:src/lib/import/file-parsers/xlsx.ts:parseXlsxFile", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-parsers/xlsx.ts", "target": "file:src/lib/import/file-parsers/table.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/lib/import/file-parsers/xlsx.ts", "target": "file:src/lib/question-format/types.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/lib/import/file-parsers/xlsx.ts:parseXlsxFile", "target": "function:src/lib/import/file-parsers/table.ts:parseTableRows", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:acceptedExtensions", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:detectImportFileType", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:decodeTextFile", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:acceptedExtensions", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:detectImportFileType", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/lib/import/file-read.ts", "target": "function:src/lib/import/file-read.ts:decodeTextFile", "type": "exports", "direction": "forward", "weight": 0.8}
+  ]
+}

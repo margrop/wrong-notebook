@@ -1,0 +1,1109 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/components/error-list/error-list-content.tsx",
+   "type": "file",
+   "name": "error-list-content.tsx",
+   "filePath": "src/components/error-list/error-list-content.tsx",
+   "summary": "错题列表核心内容组件：管理筛选（知识点/年级/掌握度/时间/题型/试卷）、分页拉取、搜索（支持短码定位跳转）、多选批量删除与移动，并把筛选状态同步到 URL。",
+   "tags": [
+    "component",
+    "错题列表",
+    "筛选",
+    "分页",
+    "状态管理"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "type": "function",
+   "name": "ErrorListContent",
+   "filePath": "src/components/error-list/error-list-content.tsx",
+   "lineRange": [
+    45,
+    263
+   ],
+   "summary": "错题列表内容组件：集中管理筛选状态与 URL 同步、分页数据拉取、短码搜索定位以及多选批量删除/移动逻辑。",
+   "tags": [
+    "component",
+    "状态管理",
+    "筛选",
+    "分页"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/components/error-list/export-questions-dialog.tsx",
+   "type": "file",
+   "name": "export-questions-dialog.tsx",
+   "filePath": "src/components/error-list/export-questions-dialog.tsx",
+   "summary": "导出题目对话框：支持 JSON/XLSX/DOCX/PDF 四种格式导出选中题目，可配置包含答案与图片，格式偏好持久化到 localStorage。",
+   "tags": [
+    "component",
+    "dialog",
+    "导出",
+    "文档生成"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "type": "function",
+   "name": "ExportQuestionsDialog",
+   "filePath": "src/components/error-list/export-questions-dialog.tsx",
+   "lineRange": [
+    72,
+    236
+   ],
+   "summary": "导出对话框组件：按格式分支调用 buildQuestionsXlsx/buildQuestionsDocx 或后端 PDF/JSON 接口，处理答案/图片选项与偏好持久化。",
+   "tags": [
+    "component",
+    "dialog",
+    "导出"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:src/components/error-list/filter-menu.tsx",
+   "type": "file",
+   "name": "filter-menu.tsx",
+   "filePath": "src/components/error-list/filter-menu.tsx",
+   "summary": "错题列表筛选下拉菜单：提供掌握度状态与时间范围两组单选筛选项。",
+   "tags": [
+    "component",
+    "筛选",
+    "dropdown-menu",
+    "错题列表"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/error-list/filter-menu.tsx:FilterMenu",
+   "type": "function",
+   "name": "FilterMenu",
+   "filePath": "src/components/error-list/filter-menu.tsx",
+   "lineRange": [
+    24,
+    66
+   ],
+   "summary": "筛选菜单组件：渲染掌握度与时间范围的下拉单选菜单并回调变更。",
+   "tags": [
+    "component",
+    "筛选",
+    "dropdown-menu"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "type": "file",
+   "name": "move-to-notebook-dialog.tsx",
+   "filePath": "src/components/error-list/move-to-notebook-dialog.tsx",
+   "summary": "移动到错题本对话框：选择目标错题本后批量移动选中的错题，成功后回调刷新列表。",
+   "tags": [
+    "component",
+    "dialog",
+    "批量操作",
+    "错题本"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/error-list/move-to-notebook-dialog.tsx:MoveToNotebookDialog",
+   "type": "function",
+   "name": "MoveToNotebookDialog",
+   "filePath": "src/components/error-list/move-to-notebook-dialog.tsx",
+   "lineRange": [
+    21,
+    70
+   ],
+   "summary": "移动对话框组件：通过 NotebookSelector 选择目标错题本，批量 POST 移动选中错题并回调刷新。",
+   "tags": [
+    "component",
+    "dialog",
+    "批量操作"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/error-list/paper-level-filter.tsx",
+   "type": "file",
+   "name": "paper-level-filter.tsx",
+   "filePath": "src/components/error-list/paper-level-filter.tsx",
+   "summary": "试卷层级筛选器：读取当前错题本的试卷分组数据，按试卷来源提供多选筛选按钮。",
+   "tags": [
+    "component",
+    "筛选",
+    "试卷",
+    "错题列表"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/components/error-list/paper-level-filter.tsx:PaperLevelFilter",
+   "type": "function",
+   "name": "PaperLevelFilter",
+   "filePath": "src/components/error-list/paper-level-filter.tsx",
+   "lineRange": [
+    13,
+    43
+   ],
+   "summary": "试卷筛选组件：基于 usePaperGroups 数据渲染试卷分组多选按钮。",
+   "tags": [
+    "component",
+    "筛选",
+    "试卷"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/error-list/question-type-filter.tsx",
+   "type": "file",
+   "name": "question-type-filter.tsx",
+   "filePath": "src/components/error-list/question-type-filter.tsx",
+   "summary": "题型筛选器：按 QUESTION_TYPES（选择/填空/解答等）构成的多选筛选按钮组。",
+   "tags": [
+    "component",
+    "筛选",
+    "题型",
+    "错题列表"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/components/error-list/question-type-filter.tsx:QuestionTypeFilter",
+   "type": "function",
+   "name": "QuestionTypeFilter",
+   "filePath": "src/components/error-list/question-type-filter.tsx",
+   "lineRange": [
+    14,
+    46
+   ],
+   "summary": "题型筛选组件：按 QUESTION_TYPES 渲染多选按钮并回调增删题型值。",
+   "tags": [
+    "component",
+    "筛选",
+    "题型"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "type": "file",
+   "name": "eula-upgrade-dialog.tsx",
+   "filePath": "src/components/eula/eula-upgrade-dialog.tsx",
+   "summary": "EULA 升级对话框：当用户协议版本更新时展示变更摘要并要求重新接受，不接受可退出登录。",
+   "tags": [
+    "component",
+    "dialog",
+    "eula",
+    "合规"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/eula/eula-upgrade-dialog.tsx:EulaUpgradeDialog",
+   "type": "function",
+   "name": "EulaUpgradeDialog",
+   "filePath": "src/components/eula/eula-upgrade-dialog.tsx",
+   "lineRange": [
+    19,
+    64
+   ],
+   "summary": "EULA 升级对话框组件：展示新旧版本与变更列表，提交接受或调用 signOut 退出。",
+   "tags": [
+    "component",
+    "dialog",
+    "eula"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/exam/exam-question-regenerate.tsx",
+   "type": "file",
+   "name": "exam-question-regenerate.tsx",
+   "filePath": "src/components/exam/exam-question-regenerate.tsx",
+   "summary": "试卷题目重新生成组件：调用 AI 为指定题目重新生成变式题，通过 useRunningTask 轮询后台任务状态，完成后回调刷新。",
+   "tags": [
+    "component",
+    "exam",
+    "ai",
+    "变式题"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/exam/exam-question-regenerate.tsx:ExamQuestionRegenerate",
+   "type": "function",
+   "name": "ExamQuestionRegenerate",
+   "filePath": "src/components/exam/exam-question-regenerate.tsx",
+   "lineRange": [
+    28,
+    92
+   ],
+   "summary": "变式题重新生成组件：确认后调用 AI 重新生成接口，用 useRunningTask 跟踪任务完成并回调 onDone。",
+   "tags": [
+    "component",
+    "ai",
+    "exam"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/file-import/file-import-pick-view.tsx",
+   "type": "file",
+   "name": "file-import-pick-view.tsx",
+   "filePath": "src/components/file-import/file-import-pick-view.tsx",
+   "summary": "文件导入第一步视图：展示支持的文件格式，提供 CSV/XLSX 模板下载，选择文件后透传给导入面板下一步。",
+   "tags": [
+    "component",
+    "导入",
+    "模板下载",
+    "文件"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "type": "function",
+   "name": "FileImportPickView",
+   "filePath": "src/components/file-import/file-import-pick-view.tsx",
+   "lineRange": [
+    19,
+    63
+   ],
+   "summary": "文件选择视图组件：展示支持格式说明与模板下载（buildCsvTemplate/buildXlsxTemplate），文件选择委托 ImportFileButton。",
+   "tags": [
+    "component",
+    "导入",
+    "模板"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/fix-latex-button.tsx",
+   "type": "file",
+   "name": "fix-latex-button.tsx",
+   "filePath": "src/components/fix-latex-button.tsx",
+   "summary": "修复 LaTeX 按钮：检测题目各字段的 LaTeX 问题数量，调用后端 AI 修复接口，按字段提示修复结果并触发详情重载。",
+   "tags": [
+    "component",
+    "latex",
+    "ai",
+    "修复"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/fix-latex-button.tsx:FixLatexButton",
+   "type": "function",
+   "name": "FixLatexButton",
+   "filePath": "src/components/fix-latex-button.tsx",
+   "lineRange": [
+    36,
+    109
+   ],
+   "summary": "LaTeX 修复按钮组件：countLatexIssues 统计问题、调用修复接口按字段展示结果，任务完成时触发 onReload。",
+   "tags": [
+    "component",
+    "latex",
+    "ai"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/error-list-selection-bar.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/error-list/error-item-card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/error-list/filter-menu.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/error-list/paper-level-filter.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/error-list/question-type-filter.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/knowledge-filter.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/ui/badge.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/ui/empty-state.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/ui/input.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/components/ui/pagination.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/constants/pagination.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/error-list/error-list-filters.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/mastery-status.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/short-id/short-id-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/lib/short-id/short-id-format.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/error-list-content.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/components/ui/checkbox.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/components/ui/dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/components/ui/segmented-control.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/download-file.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/question-format/to-docx.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/question-format/to-xlsx.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/export-questions-dialog.tsx",
+   "target": "file:src/lib/question-format/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "function:src/components/error-list/filter-menu.tsx:FilterMenu",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "function:src/components/error-list/filter-menu.tsx:FilterMenu",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "file:src/components/ui/dropdown-menu.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/filter-menu.tsx",
+   "target": "file:src/lib/error-list/error-list-filters.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "function:src/components/error-list/move-to-notebook-dialog.tsx:MoveToNotebookDialog",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "function:src/components/error-list/move-to-notebook-dialog.tsx:MoveToNotebookDialog",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/components/notebook-selector.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/components/ui/dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/move-to-notebook-dialog.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "function:src/components/error-list/paper-level-filter.tsx:PaperLevelFilter",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "function:src/components/error-list/paper-level-filter.tsx:PaperLevelFilter",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "file:src/lib/hooks/use-paper-groups.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/question-type-filter.tsx",
+   "target": "function:src/components/error-list/question-type-filter.tsx:QuestionTypeFilter",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/error-list/question-type-filter.tsx",
+   "target": "function:src/components/error-list/question-type-filter.tsx:QuestionTypeFilter",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/error-list/question-type-filter.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/question-type-filter.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/error-list/question-type-filter.tsx",
+   "target": "file:src/lib/question/question-type.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "function:src/components/eula/eula-upgrade-dialog.tsx:EulaUpgradeDialog",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "function:src/components/eula/eula-upgrade-dialog.tsx:EulaUpgradeDialog",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/components/eula/eula-summary.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/lib/eula/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "function:src/components/exam/exam-question-regenerate.tsx:ExamQuestionRegenerate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "function:src/components/exam/exam-question-regenerate.tsx:ExamQuestionRegenerate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/components/import-file-button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/download-file.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/import/file-parsers/table-template.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/file-import/file-import-pick-view.tsx",
+   "target": "file:src/lib/import/file-read.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "function:src/components/fix-latex-button.tsx:FixLatexButton",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "function:src/components/fix-latex-button.tsx:FixLatexButton",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/latex-check.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "target": "function:src/lib/error-list/error-list-filters.ts:buildErrorListParams",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "target": "function:src/lib/short-id/short-id-client.ts:locateByShortId",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-list/error-list-content.tsx:ErrorListContent",
+   "target": "function:src/lib/short-id/short-id-format.ts:isShortId",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "target": "function:src/lib/question-format/to-xlsx.ts:buildQuestionsXlsx",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "target": "function:src/lib/question-format/to-docx.ts:buildQuestionsDocx",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/error-list/export-questions-dialog.tsx:ExportQuestionsDialog",
+   "target": "function:src/lib/download-file.ts:downloadBlobFile",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "target": "function:src/lib/import/file-parsers/table-template.ts:buildCsvTemplate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "target": "function:src/lib/import/file-parsers/table-template.ts:buildXlsxTemplate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/file-import/file-import-pick-view.tsx:FileImportPickView",
+   "target": "function:src/lib/download-file.ts:downloadBlobFile",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/fix-latex-button.tsx:FixLatexButton",
+   "target": "function:src/lib/latex-check.ts:countLatexIssues",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/fix-latex-button.tsx:FixLatexButton",
+   "target": "function:src/lib/latex-check.ts:findLatexIssuesByField",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/exam/exam-question-regenerate.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:src/components/fix-latex-button.tsx",
+   "target": "file:src/lib/hooks/use-running-task.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:src/components/error-list/paper-level-filter.tsx",
+   "target": "file:src/lib/hooks/use-paper-groups.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  }
+ ]
+}

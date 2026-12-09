@@ -1,0 +1,17 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {"path": ".github/workflows/build-docker.yml", "language": "yaml", "sizeLines": 130, "fileCategory": "infra"},
+    {"path": ".github/workflows/ci.yml", "language": "yaml", "sizeLines": 393, "fileCategory": "infra"},
+    {"path": ".github/workflows/codeql.yml", "language": "yaml", "sizeLines": 43, "fileCategory": "infra"},
+    {"path": ".github/workflows/packages.yml", "language": "yaml", "sizeLines": 628, "fileCategory": "infra"},
+    {"path": ".github/workflows/release.yml", "language": "yaml", "sizeLines": 62, "fileCategory": "infra"}
+  ],
+  "batchImportData": {
+    ".github/workflows/build-docker.yml": [],
+    ".github/workflows/ci.yml": [],
+    ".github/workflows/codeql.yml": [],
+    ".github/workflows/packages.yml": [],
+    ".github/workflows/release.yml": []
+  }
+}

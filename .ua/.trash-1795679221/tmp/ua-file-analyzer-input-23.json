@@ -1,0 +1,262 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/lib/hooks/use-text-import-flow.ts",
+      "language": "typescript",
+      "sizeLines": 156,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/i18n/en.ts",
+      "language": "typescript",
+      "sizeLines": 2294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/i18n/overrides.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/i18n/zh.ts",
+      "language": "typescript",
+      "sizeLines": 2293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/image-crop.ts",
+      "language": "typescript",
+      "sizeLines": 213,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/image-pipeline.ts",
+      "language": "typescript",
+      "sizeLines": 316,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/image-utils.ts",
+      "language": "typescript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/batch-crop.ts",
+      "language": "typescript",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/import-batch-client.ts",
+      "language": "typescript",
+      "sizeLines": 139,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/import-batch-types.ts",
+      "language": "typescript",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/import-task-client.ts",
+      "language": "typescript",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/import-task-format.ts",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/import-task-types.ts",
+      "language": "typescript",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/question-import-flow.ts",
+      "language": "typescript",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/question-import.ts",
+      "language": "typescript",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/import/structured-batches.ts",
+      "language": "typescript",
+      "sizeLines": 183,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/pinyin-tone.ts",
+      "language": "typescript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question-split/draft-ops.ts",
+      "language": "typescript",
+      "sizeLines": 201,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question-split/draft.ts",
+      "language": "typescript",
+      "sizeLines": 166,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question-split/text-fix.ts",
+      "language": "typescript",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question-split/text.ts",
+      "language": "typescript",
+      "sizeLines": 934,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/question/analysis-error.ts",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/translations.ts",
+      "language": "typescript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/ui-preferences.ts",
+      "language": "typescript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "language": "typescript",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/lib/hooks/use-text-import-flow.ts": [
+      "src/components/ui/progress-feedback.tsx",
+      "src/lib/ai/index.ts",
+      "src/lib/api-client.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/import/import-batch-client.ts",
+      "src/lib/import/question-import-flow.ts",
+      "src/lib/import/question-import.ts",
+      "src/lib/import/structured-batches.ts",
+      "src/lib/question-split/text.ts",
+      "src/lib/question/analysis-error.ts",
+      "src/lib/translations.ts"
+    ],
+    "src/lib/i18n/en.ts": [
+      "src/lib/ai-limit-message.ts"
+    ],
+    "src/lib/i18n/overrides.ts": [
+      "src/lib/translations.ts"
+    ],
+    "src/lib/i18n/zh.ts": [
+      "src/lib/ai-limit-message.ts"
+    ],
+    "src/lib/image-crop.ts": [],
+    "src/lib/image-pipeline.ts": [
+      "src/lib/image-crop.ts",
+      "src/lib/import/import-task-types.ts"
+    ],
+    "src/lib/image-utils.ts": [
+      "src/lib/frontend-logger.ts",
+      "src/lib/image-pipeline.ts"
+    ],
+    "src/lib/import/batch-crop.ts": [
+      "src/lib/image-pipeline.ts",
+      "src/lib/question-split/draft.ts"
+    ],
+    "src/lib/import/import-batch-client.ts": [
+      "src/lib/api-client.ts",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/import/import-task-client.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/question-split/draft-ops.ts",
+      "src/lib/question-split/draft.ts"
+    ],
+    "src/lib/import/import-batch-types.ts": [
+      "src/lib/import/import-task-types.ts",
+      "src/lib/question-split/draft.ts"
+    ],
+    "src/lib/import/import-task-client.ts": [
+      "src/lib/api-client.ts",
+      "src/lib/import/import-task-types.ts"
+    ],
+    "src/lib/import/import-task-format.ts": [
+      "src/lib/import/import-task-types.ts"
+    ],
+    "src/lib/import/import-task-types.ts": [
+      "src/lib/ai/index.ts",
+      "src/lib/import/import-batch-types.ts"
+    ],
+    "src/lib/import/question-import-flow.ts": [
+      "src/components/ui/progress-feedback.tsx",
+      "src/lib/ai/index.ts",
+      "src/lib/image-crop.ts",
+      "src/lib/image-pipeline.ts",
+      "src/lib/import/import-batch-client.ts",
+      "src/lib/import/import-task-client.ts",
+      "src/lib/import/import-task-types.ts",
+      "src/lib/question/mistake-status.ts",
+      "src/lib/translations.ts"
+    ],
+    "src/lib/import/question-import.ts": [
+      "src/lib/ai/index.ts",
+      "src/lib/api-client.ts",
+      "src/lib/image-utils.ts",
+      "src/lib/question/parsed-question-payload.ts",
+      "src/types/api.ts"
+    ],
+    "src/lib/import/structured-batches.ts": [
+      "src/lib/import/import-batch-client.ts",
+      "src/lib/import/import-batch-types.ts",
+      "src/lib/question-split/text.ts"
+    ],
+    "src/lib/pinyin-tone.ts": [],
+    "src/lib/question-split/draft-ops.ts": [
+      "src/lib/question-split/draft.ts",
+      "src/lib/question-split/text.ts"
+    ],
+    "src/lib/question-split/draft.ts": [
+      "src/lib/question-split/text.ts",
+      "src/lib/question/question-type.ts"
+    ],
+    "src/lib/question-split/text-fix.ts": [],
+    "src/lib/question-split/text.ts": [],
+    "src/lib/question/analysis-error.ts": [
+      "src/lib/error-message.ts",
+      "src/lib/translations.ts"
+    ],
+    "src/lib/translations.ts": [
+      "src/lib/i18n/en.ts",
+      "src/lib/i18n/overrides.ts",
+      "src/lib/i18n/zh.ts"
+    ],
+    "src/lib/ui-preferences.ts": [],
+    "src/lib/utils.ts": []
+  }
+}

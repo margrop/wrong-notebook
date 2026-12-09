@@ -1,0 +1,649 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 13,
+  "filesSkipped": [
+    "src/app/fonts/LICENSE-geist.txt",
+    "src/app/globals.css",
+    "vitest.config.mts"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 13,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 12,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/test-openclaw.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 230,
+      "nonEmptyLines": 196,
+      "functions": [
+        {
+          "name": "startMockOpenclaw",
+          "startLine": 39,
+          "endLine": 46,
+          "params": []
+        },
+        {
+          "name": "stopMockOpenclaw",
+          "startLine": 48,
+          "endLine": 55,
+          "params": []
+        },
+        {
+          "name": "httpRequest",
+          "startLine": 57,
+          "endLine": 79,
+          "params": [
+            "options",
+            "postData"
+          ]
+        },
+        {
+          "name": "getAuthRequestBody",
+          "startLine": 81,
+          "endLine": 87,
+          "params": []
+        },
+        {
+          "name": "getAuthRequestBodyWithImages",
+          "startLine": 89,
+          "endLine": 95,
+          "params": [
+            "images"
+          ]
+        },
+        {
+          "name": "runTests",
+          "startLine": 97,
+          "endLine": 226,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "startMockOpenclaw",
+          "callee": "mockOpenclawServer.listen",
+          "lineNumber": 41
+        },
+        {
+          "caller": "startMockOpenclaw",
+          "callee": "console.log",
+          "lineNumber": 42
+        },
+        {
+          "caller": "startMockOpenclaw",
+          "callee": "resolve",
+          "lineNumber": 43
+        },
+        {
+          "caller": "stopMockOpenclaw",
+          "callee": "mockOpenclawServer.close",
+          "lineNumber": 50
+        },
+        {
+          "caller": "stopMockOpenclaw",
+          "callee": "console.log",
+          "lineNumber": 51
+        },
+        {
+          "caller": "stopMockOpenclaw",
+          "callee": "resolve",
+          "lineNumber": 52
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "http.request",
+          "lineNumber": 60
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "res.on",
+          "lineNumber": 68
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "res.on",
+          "lineNumber": 69
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "resolve",
+          "lineNumber": 70
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "req.on",
+          "lineNumber": 73
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "req.write",
+          "lineNumber": 75
+        },
+        {
+          "caller": "httpRequest",
+          "callee": "req.end",
+          "lineNumber": 77
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 98
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 99
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 100
+        },
+        {
+          "caller": "runTests",
+          "callee": "startMockOpenclaw",
+          "lineNumber": 102
+        },
+        {
+          "caller": "test",
+          "callee": "httpRequest",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test",
+          "callee": "JSON.stringify",
+          "lineNumber": 113
+        },
+        {
+          "caller": "test",
+          "callee": "console.log",
+          "lineNumber": 119
+        },
+        {
+          "caller": "test",
+          "callee": "console.log",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test",
+          "callee": "console.log",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test",
+          "callee": "result.body.substring",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test",
+          "callee": "console.log",
+          "lineNumber": 127
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 132
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 135
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 141
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 148
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 154
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 160
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 167
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 173
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 179
+        },
+        {
+          "caller": "runTests",
+          "callee": "Array(21).fill",
+          "lineNumber": 184
+        },
+        {
+          "caller": "runTests",
+          "callee": "Array",
+          "lineNumber": 184
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 188
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 194
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 198
+        },
+        {
+          "caller": "runTests",
+          "callee": "test",
+          "lineNumber": 207
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 219
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 220
+        },
+        {
+          "caller": "runTests",
+          "callee": "console.log",
+          "lineNumber": 221
+        },
+        {
+          "caller": "runTests",
+          "callee": "stopMockOpenclaw",
+          "lineNumber": 223
+        },
+        {
+          "caller": "runTests",
+          "callee": "process.exit",
+          "lineNumber": 225
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/fonts/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 7,
+      "nonEmptyLines": 4,
+      "sections": [
+        {
+          "heading": "Bundled Geist fonts",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "src/app/manifest.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 23,
+      "functions": [
+        {
+          "name": "manifest",
+          "startLine": 3,
+          "endLine": 24,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "manifest",
+          "line": 3,
+          "isDefault": true
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/tags/page.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 6,
+      "nonEmptyLines": 5,
+      "functions": [
+        {
+          "name": "TagsPage",
+          "startLine": 4,
+          "endLine": 6,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "TagsPage",
+          "line": 4,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "TagsPage",
+          "callee": "redirect",
+          "lineNumber": 5
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/instrumentation.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 25,
+      "nonEmptyLines": 20,
+      "functions": [
+        {
+          "name": "register",
+          "startLine": 2,
+          "endLine": 25,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "register",
+          "line": 2,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "register",
+          "callee": "import",
+          "lineNumber": 4
+        },
+        {
+          "caller": "register",
+          "callee": "setupGlobalProxy",
+          "lineNumber": 5
+        },
+        {
+          "caller": "register",
+          "callee": "import",
+          "lineNumber": 9
+        },
+        {
+          "caller": "register",
+          "callee": "startCheckinScheduler",
+          "lineNumber": 10
+        },
+        {
+          "caller": "register",
+          "callee": "import",
+          "lineNumber": 13
+        },
+        {
+          "caller": "register",
+          "callee": "startTelemetryScheduler",
+          "lineNumber": 14
+        },
+        {
+          "caller": "register",
+          "callee": "import",
+          "lineNumber": 17
+        },
+        {
+          "caller": "register",
+          "callee": "startImportCleanupScheduler",
+          "lineNumber": 18
+        },
+        {
+          "caller": "register",
+          "callee": "import",
+          "lineNumber": 21
+        },
+        {
+          "caller": "register",
+          "callee": "announceSetupLink",
+          "lineNumber": 22
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/teaching-rules/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "exports": [
+        {
+          "name": "GENERIC_TEACHING_RULE_ID",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "TEACHING_RULES",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "resolveTeachingRule",
+          "line": 2,
+          "isDefault": false
+        },
+        {
+          "name": "TeachingRuleContext",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "TeachingRuleDefinition",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "TeachingRuleResolution",
+          "line": 3,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/biology.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 79,
+      "nonEmptyLines": 77,
+      "exports": [
+        {
+          "name": "BIOLOGY_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "BIOLOGY_CURRICULUM",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/chemistry.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 62,
+      "nonEmptyLines": 60,
+      "exports": [
+        {
+          "name": "CHEMISTRY_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "CHEMISTRY_CURRICULUM",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/english.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 97,
+      "nonEmptyLines": 95,
+      "exports": [
+        {
+          "name": "ENGLISH_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "ENGLISH_CURRICULUM",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/physics.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 87,
+      "nonEmptyLines": 85,
+      "exports": [
+        {
+          "name": "PHYSICS_GRADE_ORDER",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "PHYSICS_CURRICULUM",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/types/ai-account-extension.d.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 8,
+      "nonEmptyLines": 8,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/types/global-agent.d.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 4,
+      "nonEmptyLines": 4,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/types/next-auth.d.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 23,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1061 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/settings/ai-consent-setting.tsx",
+      "type": "file",
+      "name": "ai-consent-setting.tsx",
+      "filePath": "src/components/settings/ai-consent-setting.tsx",
+      "summary": "AI 服务使用授权（隐私同意）设置，控制是否允许向第三方 AI 提供商发送数据。",
+      "tags": [
+        "component",
+        "设置",
+        "隐私",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/ai-consent-setting.tsx:AiConsentSetting",
+      "type": "function",
+      "name": "AiConsentSetting",
+      "filePath": "src/components/settings/ai-consent-setting.tsx",
+      "lineRange": [
+        17,
+        75
+      ],
+      "summary": "加载并保存 AI 使用授权偏好，跳转到隐私政策链接。",
+      "tags": [
+        "component",
+        "设置",
+        "隐私",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/android-app-setting.tsx",
+      "type": "file",
+      "name": "android-app-setting.tsx",
+      "filePath": "src/components/settings/android-app-setting.tsx",
+      "summary": "通过安卓 WebView 桥接对象显示原生 App 的连接状态与信息。",
+      "tags": [
+        "component",
+        "设置",
+        "android",
+        "bridge"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/settings/android-app-setting.tsx:AndroidAppSetting",
+      "type": "function",
+      "name": "AndroidAppSetting",
+      "filePath": "src/components/settings/android-app-setting.tsx",
+      "lineRange": [
+        13,
+        37
+      ],
+      "summary": "读取安卓桥接信息展示原生 App 状态，Web 环境下隐藏。",
+      "tags": [
+        "component",
+        "设置",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "type": "file",
+      "name": "cnm-tag-import-settings.tsx",
+      "filePath": "src/components/settings/cnm-tag-import-settings.tsx",
+      "summary": "管理员导入人教版课标知识点（cn-math-taxonomy）topics JSON，导入后创建错题本时可选用该标签体系。",
+      "tags": [
+        "component",
+        "设置",
+        "知识点",
+        "管理员",
+        "导入"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/cnm-tag-import-settings.tsx:CnmTagImportSettings",
+      "type": "function",
+      "name": "CnmTagImportSettings",
+      "filePath": "src/components/settings/cnm-tag-import-settings.tsx",
+      "lineRange": [
+        18,
+        109
+      ],
+      "summary": "加载 cnm 标签体系导入状态，选择 topics JSON 文件后带长超时提交管理员导入接口。",
+      "tags": [
+        "component",
+        "设置",
+        "知识点",
+        "导入"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/danger-zone-settings.tsx",
+      "type": "file",
+      "name": "danger-zone-settings.tsx",
+      "filePath": "src/components/settings/danger-zone-settings.tsx",
+      "summary": "危险操作区：清空练习记录与错题；管理员可迁移系统标签、重置系统。",
+      "tags": [
+        "component",
+        "设置",
+        "危险操作",
+        "管理员"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/danger-zone-settings.tsx:ActionCard",
+      "type": "function",
+      "name": "ActionCard",
+      "filePath": "src/components/settings/danger-zone-settings.tsx",
+      "lineRange": [
+        33,
+        52
+      ],
+      "summary": "危险操作卡片：按 info/danger/critical 三种色调渲染标题、说明与操作按钮。",
+      "tags": [
+        "component",
+        "卡片",
+        "样式变体"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/settings/danger-zone-settings.tsx:DangerZoneSettings",
+      "type": "function",
+      "name": "DangerZoneSettings",
+      "filePath": "src/components/settings/danger-zone-settings.tsx",
+      "lineRange": [
+        55,
+        154
+      ],
+      "summary": "危险操作区：清空练习记录/错题、管理员迁移标签与初始化系统，均带二次确认。",
+      "tags": [
+        "component",
+        "设置",
+        "危险操作",
+        "管理员"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/data-backup-settings.tsx",
+      "type": "file",
+      "name": "data-backup-settings.tsx",
+      "filePath": "src/components/settings/data-backup-settings.tsx",
+      "summary": "数据备份分区：导出 JSON 备份下载、导入备份文件还原数据并展示逐项统计。",
+      "tags": [
+        "component",
+        "设置",
+        "备份",
+        "导入导出"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/settings/data-backup-settings.tsx:formatImportResult",
+      "type": "function",
+      "name": "formatImportResult",
+      "filePath": "src/components/settings/data-backup-settings.tsx",
+      "lineRange": [
+        26,
+        36
+      ],
+      "summary": "把导入统计数字拼装成人类可读的结果文案。",
+      "tags": [
+        "utility",
+        "格式化",
+        "备份"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/settings/data-backup-settings.tsx:DataBackupSettings",
+      "type": "function",
+      "name": "DataBackupSettings",
+      "filePath": "src/components/settings/data-backup-settings.tsx",
+      "lineRange": [
+        39,
+        238
+      ],
+      "summary": "备份分区：管理员导出全量数据下载，选择文件导入还原并展示逐项统计与超限校验。",
+      "tags": [
+        "component",
+        "设置",
+        "备份",
+        "导入导出"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/settings/debug-log-settings.tsx",
+      "type": "file",
+      "name": "debug-log-settings.tsx",
+      "filePath": "src/components/settings/debug-log-settings.tsx",
+      "summary": "调试日志分区：开关调试模式、查看/下载/清空前端调试日志，时间按用户时区展示。",
+      "tags": [
+        "component",
+        "设置",
+        "调试",
+        "日志"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "type": "function",
+      "name": "DebugLogSettings",
+      "filePath": "src/components/settings/debug-log-settings.tsx",
+      "lineRange": [
+        22,
+        126
+      ],
+      "summary": "调试日志分区：切换调试模式、列出/下载/清空调试条目，时间按用户时区格式化。",
+      "tags": [
+        "component",
+        "设置",
+        "调试",
+        "日志"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/delete-account-settings.tsx",
+      "type": "file",
+      "name": "delete-account-settings.tsx",
+      "filePath": "src/components/settings/delete-account-settings.tsx",
+      "summary": "删除账户设置：密码确认对话框后调用接口注销账户并登出。",
+      "tags": [
+        "component",
+        "设置",
+        "账户删除",
+        "安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/delete-account-settings.tsx:DeleteAccountSettings",
+      "type": "function",
+      "name": "DeleteAccountSettings",
+      "filePath": "src/components/settings/delete-account-settings.tsx",
+      "lineRange": [
+        21,
+        103
+      ],
+      "summary": "删除账户分区：密码确认对话框提交注销请求，成功后跳转登出。",
+      "tags": [
+        "component",
+        "设置",
+        "账户删除",
+        "安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "type": "file",
+      "name": "mobile-nav-preference-setting.tsx",
+      "filePath": "src/components/settings/mobile-nav-preference-setting.tsx",
+      "summary": "移动端底部导航第四项的偏好设置，选择后写入 MobileNavContext。",
+      "tags": [
+        "component",
+        "设置",
+        "移动端",
+        "导航"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/settings/mobile-nav-preference-setting.tsx:MobileNavPreferenceSetting",
+      "type": "function",
+      "name": "MobileNavPreferenceSetting",
+      "filePath": "src/components/settings/mobile-nav-preference-setting.tsx",
+      "lineRange": [
+        13,
+        53
+      ],
+      "summary": "下拉选择移动端底部导航第四项并持久化到 MobileNavContext。",
+      "tags": [
+        "component",
+        "设置",
+        "移动端",
+        "导航"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/settings/paper-group-settings.tsx",
+      "type": "file",
+      "name": "paper-group-settings.tsx",
+      "filePath": "src/components/settings/paper-group-settings.tsx",
+      "summary": "卷别分组管理：分组的增删改查与停用启用，基于 usePaperGroups 缓存刷新。",
+      "tags": [
+        "component",
+        "设置",
+        "试卷",
+        "分组",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/paper-group-settings.tsx:PaperGroupSettings",
+      "type": "function",
+      "name": "PaperGroupSettings",
+      "filePath": "src/components/settings/paper-group-settings.tsx",
+      "lineRange": [
+        16,
+        187
+      ],
+      "summary": "卷别分组管理界面：新建、重命名、删除与停用启用分组，操作后刷新缓存。",
+      "tags": [
+        "component",
+        "设置",
+        "试卷",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/settings/question-grade-setting.tsx",
+      "type": "file",
+      "name": "question-grade-setting.tsx",
+      "filePath": "src/components/settings/question-grade-setting.tsx",
+      "summary": "题目年级偏好设置：选择年级识别模式（固定/自动）与固定年级学期，按账户保存。",
+      "tags": [
+        "component",
+        "设置",
+        "年级",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/settings/question-grade-setting.tsx:QuestionGradeSetting",
+      "type": "function",
+      "name": "QuestionGradeSetting",
+      "filePath": "src/components/settings/question-grade-setting.tsx",
+      "lineRange": [
+        21,
+        104
+      ],
+      "summary": "加载/保存账户级年级识别模式与固定年级学期，含请求竞态版本控制。",
+      "tags": [
+        "component",
+        "设置",
+        "年级",
+        "ai"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/lib/ai-consent.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "function:src/components/settings/ai-consent-setting.tsx:AiConsentSetting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/ai-consent-setting.tsx",
+      "target": "function:src/components/settings/ai-consent-setting.tsx:AiConsentSetting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/android-app-setting.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/android-app-setting.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/android-app-setting.tsx",
+      "target": "file:src/lib/android-app.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/android-app-setting.tsx",
+      "target": "function:src/components/settings/android-app-setting.tsx:AndroidAppSetting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/android-app-setting.tsx",
+      "target": "function:src/components/settings/android-app-setting.tsx:AndroidAppSetting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "file:src/lib/tags/seed/cnm-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "function:src/components/settings/cnm-tag-import-settings.tsx:CnmTagImportSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/cnm-tag-import-settings.tsx",
+      "target": "function:src/components/settings/cnm-tag-import-settings.tsx:CnmTagImportSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "function:src/components/settings/danger-zone-settings.tsx:ActionCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "function:src/components/settings/danger-zone-settings.tsx:DangerZoneSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/danger-zone-settings.tsx",
+      "target": "function:src/components/settings/danger-zone-settings.tsx:DangerZoneSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/backup/limits.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/download-file.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/hooks/use-running-task.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "file:src/lib/translations.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "function:src/components/settings/data-backup-settings.tsx:formatImportResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "function:src/components/settings/data-backup-settings.tsx:DataBackupSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/data-backup-settings.tsx",
+      "target": "function:src/components/settings/data-backup-settings.tsx:DataBackupSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/components/ui/switch.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/debug-log.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/download-file.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/debug-log-settings.tsx",
+      "target": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/components/ui/dialog.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/components/ui/password-input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "function:src/components/settings/delete-account-settings.tsx:DeleteAccountSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/delete-account-settings.tsx",
+      "target": "function:src/components/settings/delete-account-settings.tsx:DeleteAccountSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/contexts/MobileNavContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "file:src/lib/mobile-nav.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "function:src/components/settings/mobile-nav-preference-setting.tsx:MobileNavPreferenceSetting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/mobile-nav-preference-setting.tsx",
+      "target": "function:src/components/settings/mobile-nav-preference-setting.tsx:MobileNavPreferenceSetting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/lib/feedback.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "function:src/components/settings/paper-group-settings.tsx:PaperGroupSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/paper-group-settings.tsx",
+      "target": "function:src/components/settings/paper-group-settings.tsx:PaperGroupSettings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/components/grade-semester-select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/components/ui/label.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/lib/frontend-logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "file:src/types/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "function:src/components/settings/question-grade-setting.tsx:QuestionGradeSetting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/settings/question-grade-setting.tsx",
+      "target": "function:src/components/settings/question-grade-setting.tsx:QuestionGradeSetting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings/data-backup-settings.tsx:DataBackupSettings",
+      "target": "function:src/lib/hooks/use-running-task.ts:useRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings/paper-group-settings.tsx:PaperGroupSettings",
+      "target": "function:src/lib/hooks/use-paper-groups.ts:usePaperGroups",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings/mobile-nav-preference-setting.tsx:MobileNavPreferenceSetting",
+      "target": "function:src/contexts/MobileNavContext.tsx:useMobileNav",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "target": "function:src/lib/debug-log.ts:getDebugLogEntries",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/settings/debug-log-settings.tsx:DebugLogSettings",
+      "target": "function:src/lib/debug-log.ts:clearDebugLogs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

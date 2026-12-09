@@ -1,0 +1,6869 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/lib/hooks/use-text-import-flow.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 156,
+      "nonEmptyLines": 145,
+      "functions": [
+        {
+          "name": "useTextImportFlow",
+          "startLine": 43,
+          "endLine": 156,
+          "params": [
+            "deps"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "useTextImportFlow",
+          "line": 43,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useRouter",
+          "lineNumber": 45
+        },
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useState",
+          "lineNumber": 46
+        },
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useState",
+          "lineNumber": 47
+        },
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useState",
+          "lineNumber": 48
+        },
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useState",
+          "lineNumber": 49
+        },
+        {
+          "caller": "useTextImportFlow",
+          "callee": "useState",
+          "lineNumber": 50
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "deps.setAnalysisStep",
+          "lineNumber": 57
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "saveParsedQuestion",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "setLastImported",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "setCurrentImage",
+          "lineNumber": 60
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "frontendLogger.info",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "setCurrentImage",
+          "lineNumber": 64
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "setParsedData",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handleTextParsed",
+          "callee": "setStep",
+          "lineNumber": 66
+        },
+        {
+          "caller": "submitText",
+          "callee": "deps.clearSaveError",
+          "lineNumber": 71
+        },
+        {
+          "caller": "submitText",
+          "callee": "Date.now",
+          "lineNumber": 72
+        },
+        {
+          "caller": "submitText",
+          "callee": "frontendLogger.info",
+          "lineNumber": 73
+        },
+        {
+          "caller": "submitText",
+          "callee": "deps.setAnalysisStep",
+          "lineNumber": 75
+        },
+        {
+          "caller": "submitText",
+          "callee": "await apiClient.post",
+          "lineNumber": 76
+        },
+        {
+          "caller": "submitText",
+          "callee": "buildTextReanswerBody",
+          "lineNumber": 77
+        },
+        {
+          "caller": "submitText",
+          "callee": "deps.setAnalysisStep",
+          "lineNumber": 80
+        },
+        {
+          "caller": "submitText",
+          "callee": "handleTextParsed",
+          "lineNumber": 81
+        },
+        {
+          "caller": "submitText",
+          "callee": "parseReanswerResponse",
+          "lineNumber": 81
+        },
+        {
+          "caller": "submitText",
+          "callee": "frontendLogger.info",
+          "lineNumber": 82
+        },
+        {
+          "caller": "submitText",
+          "callee": "Date.now",
+          "lineNumber": 82
+        },
+        {
+          "caller": "submitText",
+          "callee": "frontendLogger.error",
+          "lineNumber": 84
+        },
+        {
+          "caller": "submitText",
+          "callee": "Date.now",
+          "lineNumber": 84
+        },
+        {
+          "caller": "submitText",
+          "callee": "getErrorMessage",
+          "lineNumber": 84
+        },
+        {
+          "caller": "submitText",
+          "callee": "toast.error",
+          "lineNumber": 85
+        },
+        {
+          "caller": "submitText",
+          "callee": "getAnalysisErrorMessage",
+          "lineNumber": 85
+        },
+        {
+          "caller": "submitText",
+          "callee": "deps.setAnalysisStep",
+          "lineNumber": 87
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "deps.clearSaveError",
+          "lineNumber": 96
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "setCreatingBatch",
+          "lineNumber": 97
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "splitQuestionText",
+          "lineNumber": 100
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "needsAutoSplit",
+          "lineNumber": 101
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "frontendLogger.info",
+          "lineNumber": 102
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "splitLongTextToStructuredItems",
+          "lineNumber": 105
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "frontendLogger.error",
+          "lineNumber": 107
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "getErrorMessage",
+          "lineNumber": 107
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "toast.error",
+          "lineNumber": 108
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "getErrorMessage",
+          "lineNumber": 108
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "createStructuredImportBatches",
+          "lineNumber": 111
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "frontendLogger.info",
+          "lineNumber": 116
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "toast.success",
+          "lineNumber": 118
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "t.app.autoSplitHint.replace('{count}', String(batches.length)).replace",
+          "lineNumber": 118
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "t.app.autoSplitHint.replace",
+          "lineNumber": 118
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "String",
+          "lineNumber": 118
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "String",
+          "lineNumber": 118
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "router.push",
+          "lineNumber": 119
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "toast.error",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "t.app.autoSplitFailed.replace('{index}', String(failure.index + 1)).replace",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "t.app.autoSplitFailed.replace",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "String",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "getErrorMessage",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "createImportBatch",
+          "lineNumber": 127
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "buildTextBatchParams",
+          "lineNumber": 127
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "frontendLogger.info",
+          "lineNumber": 131
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "router.push",
+          "lineNumber": 132
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "frontendLogger.error",
+          "lineNumber": 134
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "getErrorMessage",
+          "lineNumber": 134
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "toast.error",
+          "lineNumber": 135
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "getAnalysisErrorMessage",
+          "lineNumber": 135
+        },
+        {
+          "caller": "createTextBatch",
+          "callee": "setCreatingBatch",
+          "lineNumber": 137
+        },
+        {
+          "caller": "cancelReview",
+          "callee": "setStep",
+          "lineNumber": 142
+        },
+        {
+          "caller": "cancelReview",
+          "callee": "deps.clearSaveError",
+          "lineNumber": 143
+        },
+        {
+          "caller": "dismissImported",
+          "callee": "setLastImported",
+          "lineNumber": 146
+        }
+      ],
+      "metrics": {
+        "importCount": 13,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/i18n/en.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 2294,
+      "nonEmptyLines": 2291,
+      "exports": [
+        {
+          "name": "en",
+          "line": 4,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/i18n/overrides.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "TRANSLATION_OVERRIDES",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/i18n/zh.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 2293,
+      "nonEmptyLines": 2290,
+      "exports": [
+        {
+          "name": "zh",
+          "line": 4,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/image-crop.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 213,
+      "nonEmptyLines": 201,
+      "functions": [
+        {
+          "name": "rotatedFrameSize",
+          "startLine": 29,
+          "endLine": 32,
+          "params": [
+            "width",
+            "height",
+            "rotation"
+          ]
+        },
+        {
+          "name": "rotatedCropGeometry",
+          "startLine": 48,
+          "endLine": 77,
+          "params": [
+            "sourceWidth",
+            "sourceHeight",
+            "region"
+          ]
+        },
+        {
+          "name": "applyEraseStrokesToFrame",
+          "startLine": 80,
+          "endLine": 115,
+          "params": [
+            "context",
+            "strokes",
+            "frame",
+            "region",
+            "output"
+          ]
+        },
+        {
+          "name": "drawRotatedCrop",
+          "startLine": 118,
+          "endLine": 156,
+          "params": [
+            "context",
+            "source",
+            "geometry",
+            "width",
+            "height",
+            "erase"
+          ]
+        },
+        {
+          "name": "toSafeImageSrc",
+          "startLine": 160,
+          "endLine": 162,
+          "params": [
+            "src"
+          ]
+        },
+        {
+          "name": "blobFromDataUrl",
+          "startLine": 165,
+          "endLine": 176,
+          "params": [
+            "dataUrl"
+          ]
+        },
+        {
+          "name": "regionFromPoints",
+          "startLine": 178,
+          "endLine": 185,
+          "params": [
+            "ax",
+            "ay",
+            "bx",
+            "by"
+          ]
+        },
+        {
+          "name": "applyEraseStrokes",
+          "startLine": 188,
+          "endLine": 196,
+          "params": [
+            "context",
+            "strokes",
+            "source",
+            "regionPixels",
+            "output"
+          ]
+        },
+        {
+          "name": "cropImageRegions",
+          "startLine": 198,
+          "endLine": 213,
+          "params": [
+            "image",
+            "regions"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "IMAGE_ROTATIONS",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "rotatedFrameSize",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "rotatedCropGeometry",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "applyEraseStrokesToFrame",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "drawRotatedCrop",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "toSafeImageSrc",
+          "line": 160,
+          "isDefault": false
+        },
+        {
+          "name": "blobFromDataUrl",
+          "line": 165,
+          "isDefault": false
+        },
+        {
+          "name": "regionFromPoints",
+          "line": 178,
+          "isDefault": false
+        },
+        {
+          "name": "applyEraseStrokes",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "cropImageRegions",
+          "line": 198,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "(IMAGE_ROTATIONS as readonly number[]).includes",
+          "lineNumber": 49
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "rotatedFrameSize",
+          "lineNumber": 52
+        },
+        {
+          "caller": "clamp",
+          "callee": "Math.min",
+          "lineNumber": 53
+        },
+        {
+          "caller": "clamp",
+          "callee": "Math.max",
+          "lineNumber": 53
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.round",
+          "lineNumber": 54
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "clamp",
+          "lineNumber": 54
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.round",
+          "lineNumber": 55
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "clamp",
+          "lineNumber": 55
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.max",
+          "lineNumber": 56
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.min",
+          "lineNumber": 56
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.round",
+          "lineNumber": 56
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "clamp",
+          "lineNumber": 56
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.max",
+          "lineNumber": 57
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.min",
+          "lineNumber": 57
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "Math.round",
+          "lineNumber": 57
+        },
+        {
+          "caller": "rotatedCropGeometry",
+          "callee": "clamp",
+          "lineNumber": 57
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.save",
+          "lineNumber": 90
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "stroke.points.map",
+          "lineNumber": 97
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "Math.max",
+          "lineNumber": 101
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.beginPath",
+          "lineNumber": 103
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.arc",
+          "lineNumber": 104
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.fill",
+          "lineNumber": 105
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.beginPath",
+          "lineNumber": 108
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.moveTo",
+          "lineNumber": 109
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "points.slice",
+          "lineNumber": 110
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.lineTo",
+          "lineNumber": 110
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.stroke",
+          "lineNumber": 112
+        },
+        {
+          "caller": "applyEraseStrokesToFrame",
+          "callee": "context.restore",
+          "lineNumber": 114
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.fillRect",
+          "lineNumber": 127
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.save",
+          "lineNumber": 130
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.translate",
+          "lineNumber": 133
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.rotate",
+          "lineNumber": 134
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.translate",
+          "lineNumber": 137
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.rotate",
+          "lineNumber": 138
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.translate",
+          "lineNumber": 141
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.rotate",
+          "lineNumber": 142
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.drawImage",
+          "lineNumber": 149
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "context.restore",
+          "lineNumber": 151
+        },
+        {
+          "caller": "drawRotatedCrop",
+          "callee": "applyEraseStrokesToFrame",
+          "lineNumber": 152
+        },
+        {
+          "caller": "toSafeImageSrc",
+          "callee": "/^(blob:|data:image\\/)/i.test",
+          "lineNumber": 161
+        },
+        {
+          "caller": "blobFromDataUrl",
+          "callee": "dataUrl.match",
+          "lineNumber": 166
+        },
+        {
+          "caller": "blobFromDataUrl",
+          "callee": "atob",
+          "lineNumber": 169
+        },
+        {
+          "caller": "blobFromDataUrl",
+          "callee": "binary.charCodeAt",
+          "lineNumber": 171
+        },
+        {
+          "caller": "clamp",
+          "callee": "Math.min",
+          "lineNumber": 179
+        },
+        {
+          "caller": "clamp",
+          "callee": "Math.max",
+          "lineNumber": 179
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "clamp",
+          "lineNumber": 180
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "Math.min",
+          "lineNumber": 180
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "clamp",
+          "lineNumber": 181
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "Math.min",
+          "lineNumber": 181
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "clamp",
+          "lineNumber": 182
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "Math.max",
+          "lineNumber": 182
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "clamp",
+          "lineNumber": 183
+        },
+        {
+          "caller": "regionFromPoints",
+          "callee": "Math.max",
+          "lineNumber": 183
+        },
+        {
+          "caller": "applyEraseStrokes",
+          "callee": "applyEraseStrokesToFrame",
+          "lineNumber": 195
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "Promise.all",
+          "lineNumber": 200
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "regions.map",
+          "lineNumber": 200
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "rotatedCropGeometry",
+          "lineNumber": 201
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "document.createElement",
+          "lineNumber": 202
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "canvas.getContext",
+          "lineNumber": 205
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "reject",
+          "lineNumber": 207
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "drawRotatedCrop",
+          "lineNumber": 210
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "canvas.toBlob",
+          "lineNumber": 211
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "resolve",
+          "lineNumber": 211
+        },
+        {
+          "caller": "cropImageRegions",
+          "callee": "reject",
+          "lineNumber": 211
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 10,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/image-pipeline.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 316,
+      "nonEmptyLines": 286,
+      "functions": [
+        {
+          "name": "sniffImageFormat",
+          "startLine": 68,
+          "endLine": 84,
+          "params": [
+            "bytes"
+          ]
+        },
+        {
+          "name": "computeOutputSize",
+          "startLine": 87,
+          "endLine": 98,
+          "params": [
+            "width",
+            "height",
+            "limits"
+          ]
+        },
+        {
+          "name": "loadImageElement",
+          "startLine": 126,
+          "endLine": 135,
+          "params": [
+            "blob"
+          ]
+        },
+        {
+          "name": "decodeNative",
+          "startLine": 138,
+          "endLine": 149,
+          "params": [
+            "blob"
+          ]
+        },
+        {
+          "name": "sourceSize",
+          "startLine": 151,
+          "endLine": 155,
+          "params": [
+            "source"
+          ]
+        },
+        {
+          "name": "convertHeic",
+          "startLine": 158,
+          "endLine": 161,
+          "params": [
+            "blob"
+          ]
+        },
+        {
+          "name": "createCanvas",
+          "startLine": 163,
+          "endLine": 168,
+          "params": [
+            "width",
+            "height"
+          ]
+        },
+        {
+          "name": "canvasToBlob",
+          "startLine": 170,
+          "endLine": 174,
+          "params": [
+            "canvas",
+            "quality",
+            "type"
+          ]
+        },
+        {
+          "name": "encodeImage",
+          "startLine": 177,
+          "endLine": 181,
+          "params": [
+            "canvas",
+            "quality"
+          ]
+        },
+        {
+          "name": "blobToDataUrl",
+          "startLine": 183,
+          "endLine": 190,
+          "params": [
+            "blob"
+          ]
+        },
+        {
+          "name": "drawRegion",
+          "startLine": 193,
+          "endLine": 205,
+          "params": [
+            "source",
+            "geometry",
+            "width",
+            "height",
+            "erase"
+          ]
+        },
+        {
+          "name": "prepareImage",
+          "startLine": 208,
+          "endLine": 258,
+          "params": [
+            "file",
+            "onConverting"
+          ]
+        },
+        {
+          "name": "renderRegion",
+          "startLine": 263,
+          "endLine": 291,
+          "params": [
+            "prepared",
+            "region",
+            "limits"
+          ]
+        },
+        {
+          "name": "describeImage",
+          "startLine": 294,
+          "endLine": 306,
+          "params": [
+            "prepared",
+            "rendered"
+          ]
+        },
+        {
+          "name": "processImageBlob",
+          "startLine": 309,
+          "endLine": 316,
+          "params": [
+            "file",
+            "limits"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "ImageDecodeError",
+          "startLine": 54,
+          "endLine": 59,
+          "methods": [
+            "constructor"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DEFAULT_IMAGE_LIMITS",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "PREVIEW_LONG_EDGE",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "ImageDecodeError",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "sniffImageFormat",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "computeOutputSize",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "prepareImage",
+          "line": 208,
+          "isDefault": false
+        },
+        {
+          "name": "renderRegion",
+          "line": 263,
+          "isDefault": false
+        },
+        {
+          "name": "describeImage",
+          "line": 294,
+          "isDefault": false
+        },
+        {
+          "name": "processImageBlob",
+          "line": 309,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 56
+        },
+        {
+          "caller": "ascii",
+          "callee": "String.fromCharCode",
+          "lineNumber": 69
+        },
+        {
+          "caller": "ascii",
+          "callee": "bytes.subarray",
+          "lineNumber": 69
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 71
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 72
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 72
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 73
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 73
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 74
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 75
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "Math.min",
+          "lineNumber": 76
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 77
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "brands.push",
+          "lineNumber": 78
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "ascii",
+          "lineNumber": 78
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "brands.some",
+          "lineNumber": 79
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "HEVC_BRANDS.has",
+          "lineNumber": 79
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "brands.some",
+          "lineNumber": 80
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "AVIF_BRANDS.has",
+          "lineNumber": 80
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "brands.some",
+          "lineNumber": 81
+        },
+        {
+          "caller": "sniffImageFormat",
+          "callee": "GENERIC_HEIF_BRANDS.has",
+          "lineNumber": 81
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.min",
+          "lineNumber": 88
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.max",
+          "lineNumber": 90
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.sqrt",
+          "lineNumber": 91
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.max",
+          "lineNumber": 91
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.max",
+          "lineNumber": 94
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.floor",
+          "lineNumber": 94
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.max",
+          "lineNumber": 95
+        },
+        {
+          "caller": "computeOutputSize",
+          "callee": "Math.floor",
+          "lineNumber": 95
+        },
+        {
+          "caller": "loadImageElement",
+          "callee": "URL.createObjectURL",
+          "lineNumber": 127
+        },
+        {
+          "caller": "loadImageElement",
+          "callee": "new Promise<HTMLImageElement>((resolve, reject) => {\n        image.onload = () => resolve(image);\n        image.onerror = () => reject(new Error(\"IMAGE_ELEMENT_DECODE_FAILED\"));\n        image.src = url;\n    }).finally",
+          "lineNumber": 130
+        },
+        {
+          "caller": "loadImageElement",
+          "callee": "resolve",
+          "lineNumber": 131
+        },
+        {
+          "caller": "loadImageElement",
+          "callee": "reject",
+          "lineNumber": 132
+        },
+        {
+          "caller": "loadImageElement",
+          "callee": "URL.revokeObjectURL",
+          "lineNumber": 134
+        },
+        {
+          "caller": "decodeNative",
+          "callee": "createImageBitmap",
+          "lineNumber": 141
+        },
+        {
+          "caller": "decodeNative",
+          "callee": "loadImageElement",
+          "lineNumber": 146
+        },
+        {
+          "caller": "convertHeic",
+          "callee": "import",
+          "lineNumber": 159
+        },
+        {
+          "caller": "convertHeic",
+          "callee": "heicTo",
+          "lineNumber": 160
+        },
+        {
+          "caller": "createCanvas",
+          "callee": "document.createElement",
+          "lineNumber": 164
+        },
+        {
+          "caller": "canvasToBlob",
+          "callee": "Promise.withResolvers",
+          "lineNumber": 171
+        },
+        {
+          "caller": "canvasToBlob",
+          "callee": "canvas.toBlob",
+          "lineNumber": 172
+        },
+        {
+          "caller": "canvasToBlob",
+          "callee": "resolve",
+          "lineNumber": 172
+        },
+        {
+          "caller": "canvasToBlob",
+          "callee": "reject",
+          "lineNumber": 172
+        },
+        {
+          "caller": "encodeImage",
+          "callee": "canvasToBlob",
+          "lineNumber": 178
+        },
+        {
+          "caller": "encodeImage",
+          "callee": "canvasToBlob",
+          "lineNumber": 180
+        },
+        {
+          "caller": "blobToDataUrl",
+          "callee": "resolve",
+          "lineNumber": 186
+        },
+        {
+          "caller": "blobToDataUrl",
+          "callee": "reject",
+          "lineNumber": 187
+        },
+        {
+          "caller": "blobToDataUrl",
+          "callee": "reader.readAsDataURL",
+          "lineNumber": 188
+        },
+        {
+          "caller": "drawRegion",
+          "callee": "createCanvas",
+          "lineNumber": 200
+        },
+        {
+          "caller": "drawRegion",
+          "callee": "canvas.getContext",
+          "lineNumber": 201
+        },
+        {
+          "caller": "drawRegion",
+          "callee": "drawRotatedCrop",
+          "lineNumber": 203
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "performance.now",
+          "lineNumber": 209
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "file.arrayBuffer",
+          "lineNumber": 210
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "performance.now",
+          "lineNumber": 211
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "sniffImageFormat",
+          "lineNumber": 212
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "Math.min",
+          "lineNumber": 212
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "performance.now",
+          "lineNumber": 215
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "decodeNative",
+          "lineNumber": 220
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "onConverting",
+          "lineNumber": 225
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "decodeNative",
+          "lineNumber": 227
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "convertHeic",
+          "lineNumber": 227
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "sourceSize",
+          "lineNumber": 233
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "computeOutputSize",
+          "lineNumber": 237
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "rotatedCropGeometry",
+          "lineNumber": 238
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "canvasToBlob",
+          "lineNumber": 239
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "drawRegion",
+          "lineNumber": 239
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "URL.createObjectURL",
+          "lineNumber": 240
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "performance.now",
+          "lineNumber": 241
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "Math.round",
+          "lineNumber": 252
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "Math.round",
+          "lineNumber": 252
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "URL.revokeObjectURL",
+          "lineNumber": 254
+        },
+        {
+          "caller": "prepareImage",
+          "callee": "source.close",
+          "lineNumber": 255
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "performance.now",
+          "lineNumber": 264
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "rotatedCropGeometry",
+          "lineNumber": 265
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "computeOutputSize",
+          "lineNumber": 266
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "drawRegion",
+          "lineNumber": 267
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "performance.now",
+          "lineNumber": 268
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "performance.now",
+          "lineNumber": 270
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "encodeImage",
+          "lineNumber": 272
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.round",
+          "lineNumber": 275
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.max",
+          "lineNumber": 277
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.floor",
+          "lineNumber": 277
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.max",
+          "lineNumber": 277
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.floor",
+          "lineNumber": 277
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "drawRegion",
+          "lineNumber": 278
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "encodeImage",
+          "lineNumber": 280
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "blobToDataUrl",
+          "lineNumber": 282
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.round",
+          "lineNumber": 289
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "Math.round",
+          "lineNumber": 289
+        },
+        {
+          "caller": "renderRegion",
+          "callee": "performance.now",
+          "lineNumber": 289
+        },
+        {
+          "caller": "processImageBlob",
+          "callee": "prepareImage",
+          "lineNumber": 310
+        },
+        {
+          "caller": "processImageBlob",
+          "callee": "renderRegion",
+          "lineNumber": 312
+        },
+        {
+          "caller": "processImageBlob",
+          "callee": "prepared.dispose",
+          "lineNumber": 314
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 9,
+        "functionCount": 15,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "src/lib/image-utils.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 17,
+      "nonEmptyLines": 16,
+      "functions": [
+        {
+          "name": "processImageFile",
+          "startLine": 9,
+          "endLine": 17,
+          "params": [
+            "file"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "processImageFile",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "processImageFile",
+          "callee": "processImageBlob",
+          "lineNumber": 10
+        },
+        {
+          "caller": "processImageFile",
+          "callee": "frontendLogger.info",
+          "lineNumber": 11
+        },
+        {
+          "caller": "processImageFile",
+          "callee": "describeImage",
+          "lineNumber": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/batch-crop.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 160,
+      "nonEmptyLines": 150,
+      "functions": [
+        {
+          "name": "padRegion",
+          "startLine": 26,
+          "endLine": 32,
+          "params": [
+            "region",
+            "padding"
+          ]
+        },
+        {
+          "name": "loadImage",
+          "startLine": 35,
+          "endLine": 42,
+          "params": [
+            "dataUrl"
+          ]
+        },
+        {
+          "name": "stackLayout",
+          "startLine": 61,
+          "endLine": 71,
+          "params": [
+            "sizes",
+            "gap",
+            "scaleToWidth"
+          ]
+        },
+        {
+          "name": "renderStack",
+          "startLine": 74,
+          "endLine": 94,
+          "params": [
+            "pieces",
+            "scaleToWidth"
+          ]
+        },
+        {
+          "name": "renderQuestionImage",
+          "startLine": 97,
+          "endLine": 109,
+          "params": [
+            "page",
+            "regions"
+          ]
+        },
+        {
+          "name": "renderQuestionImageFromPages",
+          "startLine": 115,
+          "endLine": 134,
+          "params": [
+            "pages",
+            "regions"
+          ]
+        },
+        {
+          "name": "stackQuestionImages",
+          "startLine": 137,
+          "endLine": 140,
+          "params": [
+            "dataUrls"
+          ]
+        },
+        {
+          "name": "renderContinuationPage",
+          "startLine": 146,
+          "endLine": 160,
+          "params": [
+            "previous",
+            "regions",
+            "next"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "REGION_PADDING",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "padRegion",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "loadImage",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "stackLayout",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "renderQuestionImage",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "renderQuestionImageFromPages",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "stackQuestionImages",
+          "line": 137,
+          "isDefault": false
+        },
+        {
+          "name": "renderContinuationPage",
+          "line": 146,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "padRegion",
+          "callee": "Math.max",
+          "lineNumber": 27
+        },
+        {
+          "caller": "padRegion",
+          "callee": "Math.max",
+          "lineNumber": 28
+        },
+        {
+          "caller": "padRegion",
+          "callee": "Math.min",
+          "lineNumber": 29
+        },
+        {
+          "caller": "padRegion",
+          "callee": "Math.min",
+          "lineNumber": 30
+        },
+        {
+          "caller": "loadImage",
+          "callee": "image.decode",
+          "lineNumber": 39
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "Math.max",
+          "lineNumber": 62
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "sizes.map",
+          "lineNumber": 62
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "sizes.map",
+          "lineNumber": 64
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "Math.round",
+          "lineNumber": 66
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "Math.round",
+          "lineNumber": 66
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "Math.max",
+          "lineNumber": 70
+        },
+        {
+          "caller": "stackLayout",
+          "callee": "rects.map",
+          "lineNumber": 70
+        },
+        {
+          "caller": "renderStack",
+          "callee": "stackLayout",
+          "lineNumber": 75
+        },
+        {
+          "caller": "renderStack",
+          "callee": "pieces.map",
+          "lineNumber": 75
+        },
+        {
+          "caller": "renderStack",
+          "callee": "document.createElement",
+          "lineNumber": 76
+        },
+        {
+          "caller": "renderStack",
+          "callee": "canvas.getContext",
+          "lineNumber": 79
+        },
+        {
+          "caller": "renderStack",
+          "callee": "context.fillRect",
+          "lineNumber": 82
+        },
+        {
+          "caller": "renderStack",
+          "callee": "pieces.forEach",
+          "lineNumber": 83
+        },
+        {
+          "caller": "renderStack",
+          "callee": "context.drawImage",
+          "lineNumber": 85
+        },
+        {
+          "caller": "renderStack",
+          "callee": "createImageBitmap",
+          "lineNumber": 87
+        },
+        {
+          "caller": "renderStack",
+          "callee": "renderRegion",
+          "lineNumber": 89
+        },
+        {
+          "caller": "renderStack",
+          "callee": "bitmap.close",
+          "lineNumber": 92
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "regions.map",
+          "lineNumber": 100
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "padRegion",
+          "lineNumber": 100
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "renderRegion",
+          "lineNumber": 101
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "renderStack",
+          "lineNumber": 102
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "padded.map",
+          "lineNumber": 102
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.round",
+          "lineNumber": 104
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.round",
+          "lineNumber": 105
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.max",
+          "lineNumber": 106
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.round",
+          "lineNumber": 106
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.max",
+          "lineNumber": 107
+        },
+        {
+          "caller": "renderQuestionImage",
+          "callee": "Math.round",
+          "lineNumber": 107
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "pages.get",
+          "lineNumber": 118
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "padRegion",
+          "lineNumber": 120
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "pieces.push",
+          "lineNumber": 121
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.round",
+          "lineNumber": 123
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.round",
+          "lineNumber": 124
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.max",
+          "lineNumber": 125
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.round",
+          "lineNumber": 125
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.max",
+          "lineNumber": 126
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "Math.round",
+          "lineNumber": 126
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "pages.get",
+          "lineNumber": 130
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "renderRegion",
+          "lineNumber": 131
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "padRegion",
+          "lineNumber": 131
+        },
+        {
+          "caller": "renderQuestionImageFromPages",
+          "callee": "renderStack",
+          "lineNumber": 133
+        },
+        {
+          "caller": "stackQuestionImages",
+          "callee": "Promise.all",
+          "lineNumber": 138
+        },
+        {
+          "caller": "stackQuestionImages",
+          "callee": "dataUrls.map",
+          "lineNumber": 138
+        },
+        {
+          "caller": "stackQuestionImages",
+          "callee": "renderStack",
+          "lineNumber": 139
+        },
+        {
+          "caller": "stackQuestionImages",
+          "callee": "images.map",
+          "lineNumber": 139
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "regions.map((region) => padRegion(region)).map",
+          "lineNumber": 150
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "regions.map",
+          "lineNumber": 150
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "padRegion",
+          "lineNumber": 150
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.round",
+          "lineNumber": 152
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.round",
+          "lineNumber": 153
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.max",
+          "lineNumber": 154
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.round",
+          "lineNumber": 154
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.max",
+          "lineNumber": 155
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "Math.round",
+          "lineNumber": 155
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "pieces.push",
+          "lineNumber": 158
+        },
+        {
+          "caller": "renderContinuationPage",
+          "callee": "renderStack",
+          "lineNumber": 159
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 8,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/import-batch-client.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 139,
+      "nonEmptyLines": 122,
+      "functions": [
+        {
+          "name": "isRetryable",
+          "startLine": 37,
+          "endLine": 40,
+          "params": [
+            "error"
+          ]
+        },
+        {
+          "name": "withRetry",
+          "startLine": 43,
+          "endLine": 55,
+          "params": [
+            "run"
+          ]
+        },
+        {
+          "name": "createImportBatch",
+          "startLine": 57,
+          "endLine": 69,
+          "params": [
+            "input",
+            "clientRequestId"
+          ]
+        },
+        {
+          "name": "fetchImportBatch",
+          "startLine": 71,
+          "endLine": 75,
+          "params": [
+            "id",
+            "options"
+          ]
+        },
+        {
+          "name": "saveImportBatchDraft",
+          "startLine": 77,
+          "endLine": 80,
+          "params": [
+            "id",
+            "version",
+            "draft"
+          ]
+        },
+        {
+          "name": "startImportBatch",
+          "startLine": 88,
+          "endLine": 93,
+          "params": [
+            "id",
+            "version",
+            "images",
+            "analysis"
+          ]
+        },
+        {
+          "name": "retryImportBatch",
+          "startLine": 95,
+          "endLine": 99,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "confirmAllImportBatch",
+          "startLine": 101,
+          "endLine": 105,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "discardImportBatch",
+          "startLine": 107,
+          "endLine": 110,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "markImportBatchRead",
+          "startLine": 112,
+          "endLine": 115,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "conflictBatch",
+          "startLine": 118,
+          "endLine": 121,
+          "params": [
+            "error"
+          ]
+        },
+        {
+          "name": "fixImportBatchText",
+          "startLine": 133,
+          "endLine": 139,
+          "params": [
+            "id",
+            "items",
+            "requestId"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "createImportBatch",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "fetchImportBatch",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "saveImportBatchDraft",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "startImportBatch",
+          "line": 88,
+          "isDefault": false
+        },
+        {
+          "name": "retryImportBatch",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "confirmAllImportBatch",
+          "line": 101,
+          "isDefault": false
+        },
+        {
+          "name": "discardImportBatch",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "markImportBatchRead",
+          "line": 112,
+          "isDefault": false
+        },
+        {
+          "name": "conflictBatch",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "fixImportBatchText",
+          "line": 133,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "withRetry",
+          "callee": "run",
+          "lineNumber": 47
+        },
+        {
+          "caller": "withRetry",
+          "callee": "isRetryable",
+          "lineNumber": 50
+        },
+        {
+          "caller": "withRetry",
+          "callee": "setTimeout",
+          "lineNumber": 51
+        },
+        {
+          "caller": "createImportBatch",
+          "callee": "newClientRequestId",
+          "lineNumber": 57
+        },
+        {
+          "caller": "createImportBatch",
+          "callee": "withRetry",
+          "lineNumber": 58
+        },
+        {
+          "caller": "createImportBatch",
+          "callee": "apiClient.post",
+          "lineNumber": 58
+        },
+        {
+          "caller": "createImportBatch",
+          "callee": "input.items?.map",
+          "lineNumber": 64
+        },
+        {
+          "caller": "createImportBatch",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 67
+        },
+        {
+          "caller": "fetchImportBatch",
+          "callee": "await apiClient.get",
+          "lineNumber": 73
+        },
+        {
+          "caller": "fetchImportBatch",
+          "callee": "encodeURIComponent",
+          "lineNumber": 73
+        },
+        {
+          "caller": "saveImportBatchDraft",
+          "callee": "await apiClient.patch",
+          "lineNumber": 78
+        },
+        {
+          "caller": "saveImportBatchDraft",
+          "callee": "encodeURIComponent",
+          "lineNumber": 78
+        },
+        {
+          "caller": "startImportBatch",
+          "callee": "withRetry",
+          "lineNumber": 89
+        },
+        {
+          "caller": "startImportBatch",
+          "callee": "apiClient.post",
+          "lineNumber": 89
+        },
+        {
+          "caller": "startImportBatch",
+          "callee": "encodeURIComponent",
+          "lineNumber": 90
+        },
+        {
+          "caller": "startImportBatch",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 91
+        },
+        {
+          "caller": "retryImportBatch",
+          "callee": "await apiClient.post",
+          "lineNumber": 96
+        },
+        {
+          "caller": "retryImportBatch",
+          "callee": "encodeURIComponent",
+          "lineNumber": 96
+        },
+        {
+          "caller": "retryImportBatch",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 97
+        },
+        {
+          "caller": "confirmAllImportBatch",
+          "callee": "await apiClient.post",
+          "lineNumber": 102
+        },
+        {
+          "caller": "confirmAllImportBatch",
+          "callee": "encodeURIComponent",
+          "lineNumber": 102
+        },
+        {
+          "caller": "confirmAllImportBatch",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 103
+        },
+        {
+          "caller": "discardImportBatch",
+          "callee": "apiClient.delete",
+          "lineNumber": 108
+        },
+        {
+          "caller": "discardImportBatch",
+          "callee": "encodeURIComponent",
+          "lineNumber": 108
+        },
+        {
+          "caller": "discardImportBatch",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 109
+        },
+        {
+          "caller": "markImportBatchRead",
+          "callee": "apiClient.post",
+          "lineNumber": 113
+        },
+        {
+          "caller": "markImportBatchRead",
+          "callee": "encodeURIComponent",
+          "lineNumber": 113
+        },
+        {
+          "caller": "markImportBatchRead",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 114
+        },
+        {
+          "caller": "fixImportBatchText",
+          "callee": "apiClient.post",
+          "lineNumber": 134
+        },
+        {
+          "caller": "fixImportBatchText",
+          "callee": "encodeURIComponent",
+          "lineNumber": 135
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 10,
+        "functionCount": 12,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/import-batch-types.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 71,
+      "nonEmptyLines": 65,
+      "functions": [
+        {
+          "name": "batchPhase",
+          "startLine": 66,
+          "endLine": 71,
+          "params": [
+            "status",
+            "counts"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_START_IMAGES_LENGTH",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "batchPhase",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/import-task-client.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 131,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "notifyImportTasksChanged",
+          "startLine": 12,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "newClientRequestId",
+          "startLine": 17,
+          "endLine": 21,
+          "params": []
+        },
+        {
+          "name": "isRetryableUploadError",
+          "startLine": 41,
+          "endLine": 45,
+          "params": [
+            "error"
+          ]
+        },
+        {
+          "name": "createImportTask",
+          "startLine": 48,
+          "endLine": 68,
+          "params": [
+            "input",
+            "clientRequestId"
+          ]
+        },
+        {
+          "name": "fetchImportTask",
+          "startLine": 71,
+          "endLine": 75,
+          "params": [
+            "id",
+            "options"
+          ]
+        },
+        {
+          "name": "fetchImportTasks",
+          "startLine": 77,
+          "endLine": 79,
+          "params": []
+        },
+        {
+          "name": "confirmImportTask",
+          "startLine": 88,
+          "endLine": 92,
+          "params": [
+            "id",
+            "payload"
+          ]
+        },
+        {
+          "name": "retryImportTask",
+          "startLine": 94,
+          "endLine": 98,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "markImportTaskRead",
+          "startLine": 100,
+          "endLine": 103,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "discardImportTask",
+          "startLine": 105,
+          "endLine": 108,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "onReturnToForeground",
+          "startLine": 114,
+          "endLine": 131,
+          "params": [
+            "refresh"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "IMPORT_TASKS_CHANGED_EVENT",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "notifyImportTasksChanged",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "newClientRequestId",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "createImportTask",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "fetchImportTask",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "fetchImportTasks",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "confirmImportTask",
+          "line": 88,
+          "isDefault": false
+        },
+        {
+          "name": "retryImportTask",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "markImportTaskRead",
+          "line": 100,
+          "isDefault": false
+        },
+        {
+          "name": "discardImportTask",
+          "line": 105,
+          "isDefault": false
+        },
+        {
+          "name": "onReturnToForeground",
+          "line": 114,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "notifyImportTasksChanged",
+          "callee": "window.dispatchEvent",
+          "lineNumber": 13
+        },
+        {
+          "caller": "newClientRequestId",
+          "callee": "crypto.getRandomValues",
+          "lineNumber": 19
+        },
+        {
+          "caller": "newClientRequestId",
+          "callee": "Array.from(bytes, (byte) => byte.toString(16).padStart(2, \"0\")).join",
+          "lineNumber": 20
+        },
+        {
+          "caller": "newClientRequestId",
+          "callee": "Array.from",
+          "lineNumber": 20
+        },
+        {
+          "caller": "newClientRequestId",
+          "callee": "byte.toString(16).padStart",
+          "lineNumber": 20
+        },
+        {
+          "caller": "newClientRequestId",
+          "callee": "byte.toString",
+          "lineNumber": 20
+        },
+        {
+          "caller": "createImportTask",
+          "callee": "newClientRequestId",
+          "lineNumber": 48
+        },
+        {
+          "caller": "createImportTask",
+          "callee": "await apiClient.post",
+          "lineNumber": 52
+        },
+        {
+          "caller": "createImportTask",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 59
+        },
+        {
+          "caller": "createImportTask",
+          "callee": "isRetryableUploadError",
+          "lineNumber": 63
+        },
+        {
+          "caller": "createImportTask",
+          "callee": "setTimeout",
+          "lineNumber": 64
+        },
+        {
+          "caller": "fetchImportTask",
+          "callee": "await apiClient.get",
+          "lineNumber": 73
+        },
+        {
+          "caller": "fetchImportTask",
+          "callee": "encodeURIComponent",
+          "lineNumber": 73
+        },
+        {
+          "caller": "fetchImportTasks",
+          "callee": "apiClient.get",
+          "lineNumber": 78
+        },
+        {
+          "caller": "confirmImportTask",
+          "callee": "await apiClient.post",
+          "lineNumber": 89
+        },
+        {
+          "caller": "confirmImportTask",
+          "callee": "encodeURIComponent",
+          "lineNumber": 89
+        },
+        {
+          "caller": "confirmImportTask",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 90
+        },
+        {
+          "caller": "retryImportTask",
+          "callee": "await apiClient.post",
+          "lineNumber": 95
+        },
+        {
+          "caller": "retryImportTask",
+          "callee": "encodeURIComponent",
+          "lineNumber": 95
+        },
+        {
+          "caller": "retryImportTask",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 96
+        },
+        {
+          "caller": "markImportTaskRead",
+          "callee": "apiClient.post",
+          "lineNumber": 101
+        },
+        {
+          "caller": "markImportTaskRead",
+          "callee": "encodeURIComponent",
+          "lineNumber": 101
+        },
+        {
+          "caller": "markImportTaskRead",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 102
+        },
+        {
+          "caller": "discardImportTask",
+          "callee": "apiClient.delete",
+          "lineNumber": 106
+        },
+        {
+          "caller": "discardImportTask",
+          "callee": "encodeURIComponent",
+          "lineNumber": 106
+        },
+        {
+          "caller": "discardImportTask",
+          "callee": "notifyImportTasksChanged",
+          "lineNumber": 107
+        },
+        {
+          "caller": "onVisibility",
+          "callee": "refresh",
+          "lineNumber": 116
+        },
+        {
+          "caller": "onPageShow",
+          "callee": "refresh",
+          "lineNumber": 119
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "document.addEventListener",
+          "lineNumber": 121
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.addEventListener",
+          "lineNumber": 122
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.addEventListener",
+          "lineNumber": 123
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.addEventListener",
+          "lineNumber": 124
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "document.removeEventListener",
+          "lineNumber": 126
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.removeEventListener",
+          "lineNumber": 127
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.removeEventListener",
+          "lineNumber": 128
+        },
+        {
+          "caller": "onReturnToForeground",
+          "callee": "window.removeEventListener",
+          "lineNumber": 129
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 11,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/import-task-format.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 25,
+      "functions": [
+        {
+          "name": "formatDuration",
+          "startLine": 7,
+          "endLine": 14,
+          "params": [
+            "ms"
+          ]
+        },
+        {
+          "name": "listTimingStages",
+          "startLine": 17,
+          "endLine": 28,
+          "params": [
+            "timings"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "formatDuration",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "listTimingStages",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "formatDuration",
+          "callee": "Number.isFinite",
+          "lineNumber": 8
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "Math.round",
+          "lineNumber": 9
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "seconds.toFixed",
+          "lineNumber": 11
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "Math.round",
+          "lineNumber": 12
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "Math.floor",
+          "lineNumber": 13
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "String(whole % 60).padStart",
+          "lineNumber": 13
+        },
+        {
+          "caller": "formatDuration",
+          "callee": "String",
+          "lineNumber": 13
+        },
+        {
+          "caller": "listTimingStages",
+          "callee": "stages.push",
+          "lineNumber": 21
+        },
+        {
+          "caller": "listTimingStages",
+          "callee": "stages.push",
+          "lineNumber": 25
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/import-task-types.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 89,
+      "nonEmptyLines": 79,
+      "exports": [
+        {
+          "name": "IMPORT_TASK_STATUSES",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "ACTIVE_IMPORT_TASK_STATUSES",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "FINISHED_IMPORT_TASK_STATUSES",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "CLIENT_TIMING_KEYS",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "SERVER_TIMING_KEYS",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "SAVED_IMPORT_TASK_RETENTION_DAYS",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "IMPORT_TASK_INTERRUPTED_ERROR",
+          "line": 89,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 7,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/question-import-flow.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 184,
+      "nonEmptyLines": 167,
+      "functions": [
+        {
+          "name": "resolveTargetSubjectId",
+          "startLine": 53,
+          "endLine": 55,
+          "params": [
+            "ctx"
+          ]
+        },
+        {
+          "name": "buildStageList",
+          "startLine": 58,
+          "endLine": 64,
+          "params": [
+            "timings",
+            "t"
+          ]
+        },
+        {
+          "name": "renderRegions",
+          "startLine": 67,
+          "endLine": 74,
+          "params": [
+            "prepared",
+            "regions"
+          ]
+        },
+        {
+          "name": "toStackedBatchImage",
+          "startLine": 84,
+          "endLine": 95,
+          "params": [
+            "list",
+            "rendered"
+          ]
+        },
+        {
+          "name": "buildCreateTaskParams",
+          "startLine": 98,
+          "endLine": 111,
+          "params": [
+            "image",
+            "ctx"
+          ]
+        },
+        {
+          "name": "buildTextBatchParams",
+          "startLine": 123,
+          "endLine": 133,
+          "params": [
+            "params",
+            "ctx"
+          ]
+        },
+        {
+          "name": "buildImageBatchParams",
+          "startLine": 136,
+          "endLine": 149,
+          "params": [
+            "image",
+            "ctx"
+          ]
+        },
+        {
+          "name": "buildTextReanswerBody",
+          "startLine": 158,
+          "endLine": 166,
+          "params": [
+            "{ questionText, language, textNotebook }"
+          ]
+        },
+        {
+          "name": "parseReanswerResponse",
+          "startLine": 169,
+          "endLine": 184,
+          "params": [
+            "result",
+            "questionText"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_QUESTION_PARTS",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "resolveTargetSubjectId",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "buildStageList",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "renderRegions",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "toStackedBatchImage",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "buildCreateTaskParams",
+          "line": 98,
+          "isDefault": false
+        },
+        {
+          "name": "buildTextBatchParams",
+          "line": 123,
+          "isDefault": false
+        },
+        {
+          "name": "buildImageBatchParams",
+          "line": 136,
+          "isDefault": false
+        },
+        {
+          "name": "buildTextReanswerBody",
+          "line": 158,
+          "isDefault": false
+        },
+        {
+          "name": "parseReanswerResponse",
+          "line": 169,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "renderRegions",
+          "callee": "renderRegion",
+          "lineNumber": 70
+        },
+        {
+          "caller": "renderRegions",
+          "callee": "images.push",
+          "lineNumber": 71
+        },
+        {
+          "caller": "renderRegions",
+          "callee": "describeImage",
+          "lineNumber": 71
+        },
+        {
+          "caller": "sum",
+          "callee": "list.reduce",
+          "lineNumber": 85
+        },
+        {
+          "caller": "toStackedBatchImage",
+          "callee": "list.reduce",
+          "lineNumber": 90
+        },
+        {
+          "caller": "toStackedBatchImage",
+          "callee": "sum",
+          "lineNumber": 93
+        },
+        {
+          "caller": "toStackedBatchImage",
+          "callee": "sum",
+          "lineNumber": 93
+        },
+        {
+          "caller": "toStackedBatchImage",
+          "callee": "sum",
+          "lineNumber": 93
+        },
+        {
+          "caller": "toStackedBatchImage",
+          "callee": "sum",
+          "lineNumber": 93
+        },
+        {
+          "caller": "buildCreateTaskParams",
+          "callee": "resolveTargetSubjectId",
+          "lineNumber": 106
+        },
+        {
+          "caller": "buildCreateTaskParams",
+          "callee": "ctx.source?.trim",
+          "lineNumber": 109
+        },
+        {
+          "caller": "buildTextBatchParams",
+          "callee": "resolveTargetSubjectId",
+          "lineNumber": 131
+        },
+        {
+          "caller": "buildImageBatchParams",
+          "callee": "resolveTargetSubjectId",
+          "lineNumber": 146
+        },
+        {
+          "caller": "buildImageBatchParams",
+          "callee": "ctx.source?.trim",
+          "lineNumber": 147
+        },
+        {
+          "caller": "parseReanswerResponse",
+          "callee": "normalizeMistakeStatus",
+          "lineNumber": 177
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 10,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/question-import.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 74,
+      "functions": [
+        {
+          "name": "fetchConfirmBeforeImport",
+          "startLine": 27,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "analyzeQuestionImage",
+          "startLine": 37,
+          "endLine": 50,
+          "params": [
+            "imageBase64",
+            "options"
+          ]
+        },
+        {
+          "name": "saveParsedQuestion",
+          "startLine": 55,
+          "endLine": 68,
+          "params": [
+            "parsed",
+            "options"
+          ]
+        },
+        {
+          "name": "importQuestionImage",
+          "startLine": 71,
+          "endLine": 80,
+          "params": [
+            "file",
+            "options"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetchConfirmBeforeImport",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "analyzeQuestionImage",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "saveParsedQuestion",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "importQuestionImage",
+          "line": 71,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "fetchConfirmBeforeImport",
+          "callee": "await apiClient.get",
+          "lineNumber": 29
+        },
+        {
+          "caller": "analyzeQuestionImage",
+          "callee": "await apiClient.post",
+          "lineNumber": 41
+        },
+        {
+          "caller": "saveParsedQuestion",
+          "callee": "await apiClient.post",
+          "lineNumber": 59
+        },
+        {
+          "caller": "saveParsedQuestion",
+          "callee": "parsedQuestionToSavePayload",
+          "lineNumber": 59
+        },
+        {
+          "caller": "importQuestionImage",
+          "callee": "processImageFile",
+          "lineNumber": 75
+        },
+        {
+          "caller": "importQuestionImage",
+          "callee": "options.onStage",
+          "lineNumber": 76
+        },
+        {
+          "caller": "importQuestionImage",
+          "callee": "analyzeQuestionImage",
+          "lineNumber": 77
+        },
+        {
+          "caller": "importQuestionImage",
+          "callee": "options.onStage",
+          "lineNumber": 78
+        },
+        {
+          "caller": "importQuestionImage",
+          "callee": "saveParsedQuestion",
+          "lineNumber": 79
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/import/structured-batches.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 183,
+      "nonEmptyLines": 171,
+      "functions": [
+        {
+          "name": "randomPrefix",
+          "startLine": 58,
+          "endLine": 60,
+          "params": []
+        },
+        {
+          "name": "chunkStructuredItems",
+          "startLine": 70,
+          "endLine": 90,
+          "params": [
+            "items",
+            "size",
+            "maxImageLength"
+          ]
+        },
+        {
+          "name": "normalizeItem",
+          "startLine": 93,
+          "endLine": 108,
+          "params": [
+            "item"
+          ]
+        },
+        {
+          "name": "createStructuredImportBatches",
+          "startLine": 115,
+          "endLine": 147,
+          "params": [
+            "items",
+            "options"
+          ]
+        },
+        {
+          "name": "needsAutoSplit",
+          "startLine": 150,
+          "endLine": 152,
+          "params": [
+            "result"
+          ]
+        },
+        {
+          "name": "splitLongTextToStructuredItems",
+          "startLine": 159,
+          "endLine": 183,
+          "params": [
+            "text",
+            "options"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_STRUCTURED_ITEMS_TOTAL",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_BATCH_IMAGE_LENGTH",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "chunkStructuredItems",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "createStructuredImportBatches",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "needsAutoSplit",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "splitLongTextToStructuredItems",
+          "line": 159,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "randomPrefix",
+          "callee": "Math.random().toString(36).slice",
+          "lineNumber": 59
+        },
+        {
+          "caller": "randomPrefix",
+          "callee": "Math.random().toString",
+          "lineNumber": 59
+        },
+        {
+          "caller": "randomPrefix",
+          "callee": "Math.random",
+          "lineNumber": 59
+        },
+        {
+          "caller": "chunkStructuredItems",
+          "callee": "chunks.push",
+          "lineNumber": 81
+        },
+        {
+          "caller": "chunkStructuredItems",
+          "callee": "current.push",
+          "lineNumber": 85
+        },
+        {
+          "caller": "chunkStructuredItems",
+          "callee": "chunks.push",
+          "lineNumber": 88
+        },
+        {
+          "caller": "trimmed",
+          "callee": "value?.trim",
+          "lineNumber": 94
+        },
+        {
+          "caller": "trimmed",
+          "callee": "value.trim().slice",
+          "lineNumber": 94
+        },
+        {
+          "caller": "trimmed",
+          "callee": "value.trim",
+          "lineNumber": 94
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "trimmed",
+          "lineNumber": 97
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.section?.trim",
+          "lineNumber": 98
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.section.trim().slice",
+          "lineNumber": 98
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.section.trim",
+          "lineNumber": 98
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.label?.trim",
+          "lineNumber": 99
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.label.trim().slice",
+          "lineNumber": 99
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.label.trim",
+          "lineNumber": 99
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "trimmed",
+          "lineNumber": 100
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "trimmed",
+          "lineNumber": 101
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.knowledgePoints.slice",
+          "lineNumber": 102
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "trimmed",
+          "lineNumber": 104
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.questionType?.trim",
+          "lineNumber": 105
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.questionType.trim().slice",
+          "lineNumber": 105
+        },
+        {
+          "caller": "normalizeItem",
+          "callee": "item.questionType.trim",
+          "lineNumber": 105
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "randomPrefix",
+          "lineNumber": 121
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "chunkStructuredItems",
+          "lineNumber": 122
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "chunk.map",
+          "lineNumber": 130
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "createImportBatch",
+          "lineNumber": 140
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "batches.push",
+          "lineNumber": 141
+        },
+        {
+          "caller": "createStructuredImportBatches",
+          "callee": "failures.push",
+          "lineNumber": 143
+        },
+        {
+          "caller": "splitLongTextToStructuredItems",
+          "callee": "splitQuestionText",
+          "lineNumber": 164
+        },
+        {
+          "caller": "splitLongTextToStructuredItems",
+          "callee": "result.questions.map",
+          "lineNumber": 171
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/pinyin-tone.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 101,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "toneVowelIndex",
+          "startLine": 59,
+          "endLine": 69,
+          "params": [
+            "lower"
+          ]
+        },
+        {
+          "name": "applyToneNumber",
+          "startLine": 75,
+          "endLine": 91,
+          "params": [
+            "syllable"
+          ]
+        },
+        {
+          "name": "convertToneNumbers",
+          "startLine": 99,
+          "endLine": 101,
+          "params": [
+            "text"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "applyToneNumber",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "convertToneNumbers",
+          "line": 99,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "toneVowelIndex",
+          "callee": "lower.indexOf",
+          "lineNumber": 60
+        },
+        {
+          "caller": "toneVowelIndex",
+          "callee": "lower.indexOf",
+          "lineNumber": 62
+        },
+        {
+          "caller": "toneVowelIndex",
+          "callee": "lower.includes",
+          "lineNumber": 64
+        },
+        {
+          "caller": "toneVowelIndex",
+          "callee": "lower.indexOf",
+          "lineNumber": 64
+        },
+        {
+          "caller": "toneVowelIndex",
+          "callee": "'aeiouü'.includes",
+          "lineNumber": 66
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "/^([A-Za-züÜ]+)([0-5])$/.exec",
+          "lineNumber": 76
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "match[1].replace(/v/g, 'ü').replace",
+          "lineNumber": 79
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "match[1].replace",
+          "lineNumber": 79
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "PINYIN_SYLLABLES.has",
+          "lineNumber": 80
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "base.toLowerCase",
+          "lineNumber": 80
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "Number",
+          "lineNumber": 82
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "toneVowelIndex",
+          "lineNumber": 85
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "base.toLowerCase",
+          "lineNumber": 85
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "base.slice",
+          "lineNumber": 90
+        },
+        {
+          "caller": "applyToneNumber",
+          "callee": "base.slice",
+          "lineNumber": 90
+        },
+        {
+          "caller": "convertToneNumbers",
+          "callee": "text.replace",
+          "lineNumber": 100
+        },
+        {
+          "caller": "convertToneNumbers",
+          "callee": "applyToneNumber",
+          "lineNumber": 100
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question-split/draft-ops.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 201,
+      "nonEmptyLines": 183,
+      "functions": [
+        {
+          "name": "updateItems",
+          "startLine": 9,
+          "endLine": 11,
+          "params": [
+            "draft",
+            "items"
+          ]
+        },
+        {
+          "name": "indexOf",
+          "startLine": 13,
+          "endLine": 15,
+          "params": [
+            "draft",
+            "key"
+          ]
+        },
+        {
+          "name": "setSelected",
+          "startLine": 17,
+          "endLine": 19,
+          "params": [
+            "draft",
+            "key",
+            "selected"
+          ]
+        },
+        {
+          "name": "setAllSelected",
+          "startLine": 21,
+          "endLine": 23,
+          "params": [
+            "draft",
+            "selected",
+            "canSelect"
+          ]
+        },
+        {
+          "name": "updateItem",
+          "startLine": 25,
+          "endLine": 47,
+          "params": [
+            "draft",
+            "key",
+            "patch"
+          ]
+        },
+        {
+          "name": "removeItem",
+          "startLine": 50,
+          "endLine": 52,
+          "params": [
+            "draft",
+            "key"
+          ]
+        },
+        {
+          "name": "moveItem",
+          "startLine": 55,
+          "endLine": 62,
+          "params": [
+            "draft",
+            "key",
+            "offset"
+          ]
+        },
+        {
+          "name": "joinField",
+          "startLine": 65,
+          "endLine": 68,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": "mergeWithPrevious",
+          "startLine": 71,
+          "endLine": 95,
+          "params": [
+            "draft",
+            "key"
+          ]
+        },
+        {
+          "name": "splitItemAt",
+          "startLine": 101,
+          "endLine": 128,
+          "params": [
+            "draft",
+            "key",
+            "offset"
+          ]
+        },
+        {
+          "name": "duplicateItem",
+          "startLine": 131,
+          "endLine": 139,
+          "params": [
+            "draft",
+            "key"
+          ]
+        },
+        {
+          "name": "restoreIgnored",
+          "startLine": 142,
+          "endLine": 150,
+          "params": [
+            "draft",
+            "index"
+          ]
+        },
+        {
+          "name": "addImageItem",
+          "startLine": 153,
+          "endLine": 160,
+          "params": [
+            "draft",
+            "region"
+          ]
+        },
+        {
+          "name": "applyTextFixes",
+          "startLine": 168,
+          "endLine": 178,
+          "params": [
+            "draft",
+            "fixes"
+          ]
+        },
+        {
+          "name": "pendingTextFixes",
+          "startLine": 181,
+          "endLine": 183,
+          "params": [
+            "draft"
+          ]
+        },
+        {
+          "name": "acceptTextFixes",
+          "startLine": 186,
+          "endLine": 196,
+          "params": [
+            "draft",
+            "keys"
+          ]
+        },
+        {
+          "name": "rejectTextFix",
+          "startLine": 199,
+          "endLine": 201,
+          "params": [
+            "draft",
+            "key"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "setSelected",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "setAllSelected",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "updateItem",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "removeItem",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "moveItem",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "mergeWithPrevious",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "splitItemAt",
+          "line": 101,
+          "isDefault": false
+        },
+        {
+          "name": "duplicateItem",
+          "line": 131,
+          "isDefault": false
+        },
+        {
+          "name": "restoreIgnored",
+          "line": 142,
+          "isDefault": false
+        },
+        {
+          "name": "addImageItem",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "applyTextFixes",
+          "line": 168,
+          "isDefault": false
+        },
+        {
+          "name": "pendingTextFixes",
+          "line": 181,
+          "isDefault": false
+        },
+        {
+          "name": "acceptTextFixes",
+          "line": 186,
+          "isDefault": false
+        },
+        {
+          "name": "rejectTextFix",
+          "line": 199,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "indexOf",
+          "callee": "draft.items.findIndex",
+          "lineNumber": 14
+        },
+        {
+          "caller": "setSelected",
+          "callee": "updateItems",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setSelected",
+          "callee": "draft.items.map",
+          "lineNumber": 18
+        },
+        {
+          "caller": "setAllSelected",
+          "callee": "updateItems",
+          "lineNumber": 22
+        },
+        {
+          "caller": "setAllSelected",
+          "callee": "draft.items.map",
+          "lineNumber": 22
+        },
+        {
+          "caller": "setAllSelected",
+          "callee": "canSelect",
+          "lineNumber": 22
+        },
+        {
+          "caller": "updateItem",
+          "callee": "updateItems",
+          "lineNumber": 26
+        },
+        {
+          "caller": "updateItem",
+          "callee": "draft.items.map",
+          "lineNumber": 26
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.text.slice",
+          "lineNumber": 30
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.answer?.slice",
+          "lineNumber": 34
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.analysis?.slice",
+          "lineNumber": 35
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.knowledgePoints.slice(0, MAX_ITEM_KNOWLEDGE_POINTS).map",
+          "lineNumber": 36
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.knowledgePoints.slice",
+          "lineNumber": 36
+        },
+        {
+          "caller": "updateItem",
+          "callee": "point.slice",
+          "lineNumber": 36
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.wrongAnswer?.slice",
+          "lineNumber": 39
+        },
+        {
+          "caller": "updateItem",
+          "callee": "patch.regions.slice",
+          "lineNumber": 41
+        },
+        {
+          "caller": "updateItem",
+          "callee": "item.flags.filter",
+          "lineNumber": 43
+        },
+        {
+          "caller": "removeItem",
+          "callee": "updateItems",
+          "lineNumber": 51
+        },
+        {
+          "caller": "removeItem",
+          "callee": "draft.items.filter",
+          "lineNumber": 51
+        },
+        {
+          "caller": "moveItem",
+          "callee": "indexOf",
+          "lineNumber": 56
+        },
+        {
+          "caller": "moveItem",
+          "callee": "updateItems",
+          "lineNumber": 61
+        },
+        {
+          "caller": "joinField",
+          "callee": "[a, b].filter((value) => value?.trim()).join(\"\\n\").trim",
+          "lineNumber": 66
+        },
+        {
+          "caller": "joinField",
+          "callee": "[a, b].filter((value) => value?.trim()).join",
+          "lineNumber": 66
+        },
+        {
+          "caller": "joinField",
+          "callee": "[a, b].filter",
+          "lineNumber": 66
+        },
+        {
+          "caller": "joinField",
+          "callee": "value?.trim",
+          "lineNumber": 66
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "indexOf",
+          "lineNumber": 72
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[previous.text, current.text].filter((text) => text.trim()).join(\"\\n\").slice",
+          "lineNumber": 78
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[previous.text, current.text].filter((text) => text.trim()).join",
+          "lineNumber": 78
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[previous.text, current.text].filter",
+          "lineNumber": 78
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "text.trim",
+          "lineNumber": 78
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[...previous.regions, ...current.regions].slice",
+          "lineNumber": 81
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[...new Set([...previous.flags, ...current.flags])].filter",
+          "lineNumber": 83
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField(previous.answer, current.answer)?.slice",
+          "lineNumber": 84
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField",
+          "lineNumber": 84
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField(previous.analysis, current.analysis)?.slice",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField",
+          "lineNumber": 85
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "[...new Set([...(previous.knowledgePoints ?? []), ...(current.knowledgePoints ?? [])])].slice",
+          "lineNumber": 86
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField(previous.wrongAnswer, current.wrongAnswer)?.slice",
+          "lineNumber": 89
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "joinField",
+          "lineNumber": 89
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "items.splice",
+          "lineNumber": 93
+        },
+        {
+          "caller": "mergeWithPrevious",
+          "callee": "updateItems",
+          "lineNumber": 94
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "indexOf",
+          "lineNumber": 102
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "item.text.slice(0, offset).replace",
+          "lineNumber": 105
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "item.text.slice",
+          "lineNumber": 105
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "item.text.slice(offset).replace",
+          "lineNumber": 106
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "item.text.slice",
+          "lineNumber": 106
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "newItemKey",
+          "lineNumber": 110
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "draft.items.map",
+          "lineNumber": 110
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "items.splice",
+          "lineNumber": 126
+        },
+        {
+          "caller": "splitItemAt",
+          "callee": "updateItems",
+          "lineNumber": 127
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "indexOf",
+          "lineNumber": 132
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "newItemKey",
+          "lineNumber": 135
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "draft.items.map",
+          "lineNumber": 135
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "item.regions.map",
+          "lineNumber": 135
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "items.splice",
+          "lineNumber": 137
+        },
+        {
+          "caller": "duplicateItem",
+          "callee": "updateItems",
+          "lineNumber": 138
+        },
+        {
+          "caller": "restoreIgnored",
+          "callee": "newItemKey",
+          "lineNumber": 146
+        },
+        {
+          "caller": "restoreIgnored",
+          "callee": "draft.items.map",
+          "lineNumber": 146
+        },
+        {
+          "caller": "restoreIgnored",
+          "callee": "draft.ignored.filter",
+          "lineNumber": 149
+        },
+        {
+          "caller": "addImageItem",
+          "callee": "newItemKey",
+          "lineNumber": 156
+        },
+        {
+          "caller": "addImageItem",
+          "callee": "draft.items.map",
+          "lineNumber": 156
+        },
+        {
+          "caller": "applyTextFixes",
+          "callee": "fixes.map",
+          "lineNumber": 169
+        },
+        {
+          "caller": "applyTextFixes",
+          "callee": "draft.items.map",
+          "lineNumber": 171
+        },
+        {
+          "caller": "applyTextFixes",
+          "callee": "byKey.get",
+          "lineNumber": 172
+        },
+        {
+          "caller": "applyTextFixes",
+          "callee": "updateItems",
+          "lineNumber": 177
+        },
+        {
+          "caller": "pendingTextFixes",
+          "callee": "draft.items.filter",
+          "lineNumber": 182
+        },
+        {
+          "caller": "acceptTextFixes",
+          "callee": "draft.items.map",
+          "lineNumber": 189
+        },
+        {
+          "caller": "acceptTextFixes",
+          "callee": "targets.has",
+          "lineNumber": 190
+        },
+        {
+          "caller": "acceptTextFixes",
+          "callee": "updateItems",
+          "lineNumber": 195
+        },
+        {
+          "caller": "rejectTextFix",
+          "callee": "updateItems",
+          "lineNumber": 200
+        },
+        {
+          "caller": "rejectTextFix",
+          "callee": "draft.items.map",
+          "lineNumber": 200
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 14,
+        "functionCount": 17,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question-split/draft.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 166,
+      "nonEmptyLines": 150,
+      "functions": [
+        {
+          "name": "newItemKey",
+          "startLine": 102,
+          "endLine": 108,
+          "params": [
+            "existing"
+          ]
+        },
+        {
+          "name": "draftFromTextSplit",
+          "startLine": 111,
+          "endLine": 136,
+          "params": [
+            "questions",
+            "ignored",
+            "overflow"
+          ]
+        },
+        {
+          "name": "applyDraftSource",
+          "startLine": 139,
+          "endLine": 146,
+          "params": [
+            "draft",
+            "source"
+          ]
+        },
+        {
+          "name": "isItemReady",
+          "startLine": 149,
+          "endLine": 151,
+          "params": [
+            "item",
+            "source"
+          ]
+        },
+        {
+          "name": "readyItems",
+          "startLine": 154,
+          "endLine": 156,
+          "params": [
+            "draft",
+            "source"
+          ]
+        },
+        {
+          "name": "boundingRegion",
+          "startLine": 159,
+          "endLine": 166,
+          "params": [
+            "regions"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_DRAFT_TEXT_LENGTH",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_ITEM_REGIONS",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "MIN_REGION_SIZE",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "draftRegionSchema",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "DRAFT_ITEM_FLAGS",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_ITEM_KNOWLEDGE_POINTS",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_KNOWLEDGE_POINT_LENGTH",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_DRAFT_IMAGE_LENGTH",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "draftImageSchema",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "draftTextFixSchema",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "draftItemSchema",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "DRAFT_WARNINGS",
+          "line": 85,
+          "isDefault": false
+        },
+        {
+          "name": "batchDraftSchema",
+          "line": 88,
+          "isDefault": false
+        },
+        {
+          "name": "newItemKey",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "draftFromTextSplit",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "applyDraftSource",
+          "line": 139,
+          "isDefault": false
+        },
+        {
+          "name": "isItemReady",
+          "line": 149,
+          "isDefault": false
+        },
+        {
+          "name": "readyItems",
+          "line": 154,
+          "isDefault": false
+        },
+        {
+          "name": "boundingRegion",
+          "line": 159,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "newItemKey",
+          "callee": "Math.random().toString(36).slice",
+          "lineNumber": 105
+        },
+        {
+          "caller": "newItemKey",
+          "callee": "Math.random().toString",
+          "lineNumber": 105
+        },
+        {
+          "caller": "newItemKey",
+          "callee": "Math.random",
+          "lineNumber": 105
+        },
+        {
+          "caller": "newItemKey",
+          "callee": "used.has",
+          "lineNumber": 106
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "questions.slice(0, MAX_SPLIT_QUESTIONS).map",
+          "lineNumber": 113
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "questions.slice",
+          "lineNumber": 113
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "newItemKey",
+          "lineNumber": 114
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "keys.push",
+          "lineNumber": 115
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.label?.slice",
+          "lineNumber": 118
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.text.slice",
+          "lineNumber": 119
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.material?.slice",
+          "lineNumber": 120
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.section?.slice",
+          "lineNumber": 121
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.text.trim",
+          "lineNumber": 122
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "question.knowledgePoints?.slice",
+          "lineNumber": 128
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "normalizeQuestionType",
+          "lineNumber": 130
+        },
+        {
+          "caller": "draftFromTextSplit",
+          "callee": "ignored.slice",
+          "lineNumber": 135
+        },
+        {
+          "caller": "applyDraftSource",
+          "callee": "source?.trim",
+          "lineNumber": 140
+        },
+        {
+          "caller": "applyDraftSource",
+          "callee": "draft.items.map",
+          "lineNumber": 144
+        },
+        {
+          "caller": "applyDraftSource",
+          "callee": "item.source?.trim",
+          "lineNumber": 144
+        },
+        {
+          "caller": "isItemReady",
+          "callee": "item.text.trim",
+          "lineNumber": 150
+        },
+        {
+          "caller": "readyItems",
+          "callee": "draft.items.filter",
+          "lineNumber": 155
+        },
+        {
+          "caller": "readyItems",
+          "callee": "isItemReady",
+          "lineNumber": 155
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "Math.min",
+          "lineNumber": 161
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "regions.map",
+          "lineNumber": 161
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "Math.min",
+          "lineNumber": 162
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "regions.map",
+          "lineNumber": 162
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "Math.max",
+          "lineNumber": 163
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "regions.map",
+          "lineNumber": 163
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "Math.max",
+          "lineNumber": 164
+        },
+        {
+          "caller": "boundingRegion",
+          "callee": "regions.map",
+          "lineNumber": 164
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 19,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question-split/text-fix.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 114,
+      "nonEmptyLines": 104,
+      "functions": [
+        {
+          "name": "toHalfWidth",
+          "startLine": 18,
+          "endLine": 20,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "extractNumbers",
+          "startLine": 23,
+          "endLine": 25,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "checkTextFix",
+          "startLine": 36,
+          "endLine": 47,
+          "params": [
+            "original",
+            "fixed"
+          ]
+        },
+        {
+          "name": "push",
+          "startLine": 57,
+          "endLine": 62,
+          "params": [
+            "segments",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "name": "diffText",
+          "startLine": 65,
+          "endLine": 114,
+          "params": [
+            "before",
+            "after"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_TEXT_FIX_ITEMS",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "TEXT_FIX_CHUNK_SIZE",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "extractNumbers",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "checkTextFix",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "diffText",
+          "line": 65,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "toHalfWidth",
+          "callee": "text.replace",
+          "lineNumber": 19
+        },
+        {
+          "caller": "toHalfWidth",
+          "callee": "String.fromCharCode",
+          "lineNumber": 19
+        },
+        {
+          "caller": "toHalfWidth",
+          "callee": "char.charCodeAt",
+          "lineNumber": 19
+        },
+        {
+          "caller": "extractNumbers",
+          "callee": "toHalfWidth(text).match",
+          "lineNumber": 24
+        },
+        {
+          "caller": "extractNumbers",
+          "callee": "toHalfWidth",
+          "lineNumber": 24
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "fixed.trim",
+          "lineNumber": 37
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "Math.max",
+          "lineNumber": 38
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "Math.ceil",
+          "lineNumber": 38
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "extractNumbers",
+          "lineNumber": 40
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "available.set",
+          "lineNumber": 40
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "available.get",
+          "lineNumber": 40
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "extractNumbers",
+          "lineNumber": 41
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "available.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "checkTextFix",
+          "callee": "available.set",
+          "lineNumber": 44
+        },
+        {
+          "caller": "push",
+          "callee": "segments.push",
+          "lineNumber": 61
+        },
+        {
+          "caller": "diffText",
+          "callee": "Array.from",
+          "lineNumber": 66
+        },
+        {
+          "caller": "diffText",
+          "callee": "Array.from",
+          "lineNumber": 67
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 77
+        },
+        {
+          "caller": "diffText",
+          "callee": "a.slice(0, start).join",
+          "lineNumber": 77
+        },
+        {
+          "caller": "diffText",
+          "callee": "a.slice",
+          "lineNumber": 77
+        },
+        {
+          "caller": "diffText",
+          "callee": "a.slice",
+          "lineNumber": 78
+        },
+        {
+          "caller": "diffText",
+          "callee": "b.slice",
+          "lineNumber": 79
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 83
+        },
+        {
+          "caller": "diffText",
+          "callee": "midA.join",
+          "lineNumber": 83
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 84
+        },
+        {
+          "caller": "diffText",
+          "callee": "midB.join",
+          "lineNumber": 84
+        },
+        {
+          "caller": "diffText",
+          "callee": "Math.max",
+          "lineNumber": 93
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 100
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 104
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 106
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 109
+        },
+        {
+          "caller": "diffText",
+          "callee": "midA.slice(i).join",
+          "lineNumber": 109
+        },
+        {
+          "caller": "diffText",
+          "callee": "midA.slice",
+          "lineNumber": 109
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 110
+        },
+        {
+          "caller": "diffText",
+          "callee": "midB.slice(j).join",
+          "lineNumber": 110
+        },
+        {
+          "caller": "diffText",
+          "callee": "midB.slice",
+          "lineNumber": 110
+        },
+        {
+          "caller": "diffText",
+          "callee": "push",
+          "lineNumber": 112
+        },
+        {
+          "caller": "diffText",
+          "callee": "a.slice(endA).join",
+          "lineNumber": 112
+        },
+        {
+          "caller": "diffText",
+          "callee": "a.slice",
+          "lineNumber": 112
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question-split/text.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 934,
+      "nonEmptyLines": 875,
+      "functions": [
+        {
+          "name": "chineseToNumber",
+          "startLine": 99,
+          "endLine": 107,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "matchQuestionNumber",
+          "startLine": 128,
+          "endLine": 140,
+          "params": [
+            "line"
+          ]
+        },
+        {
+          "name": "stripQuestionNumber",
+          "startLine": 143,
+          "endLine": 149,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "stripDottedQuestionNumber",
+          "startLine": 152,
+          "endLine": 158,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "normalizeLines",
+          "startLine": 161,
+          "endLine": 163,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "compactLines",
+          "startLine": 166,
+          "endLine": 174,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "joinLines",
+          "startLine": 177,
+          "endLine": 185,
+          "params": [
+            "lines"
+          ]
+        },
+        {
+          "name": "isMaterial",
+          "startLine": 206,
+          "endLine": 211,
+          "params": [
+            "paragraph"
+          ]
+        },
+        {
+          "name": "paragraphs",
+          "startLine": 214,
+          "endLine": 226,
+          "params": [
+            "lines"
+          ]
+        },
+        {
+          "name": "isShortSectionHeading",
+          "startLine": 237,
+          "endLine": 257,
+          "params": [
+            "line",
+            "followingLines"
+          ]
+        },
+        {
+          "name": "isGroupHeadingLine",
+          "startLine": 263,
+          "endLine": 270,
+          "params": [
+            "line"
+          ]
+        },
+        {
+          "name": "longestChain",
+          "startLine": 277,
+          "endLine": 297,
+          "params": [
+            "candidates",
+            "sectionLines"
+          ]
+        },
+        {
+          "name": "isSectionLine",
+          "startLine": 299,
+          "endLine": 304,
+          "params": [
+            "line",
+            "match",
+            "chainFamily"
+          ]
+        },
+        {
+          "name": "collectSegments",
+          "startLine": 310,
+          "endLine": 347,
+          "params": [
+            "chain",
+            "allCandidates",
+            "lines",
+            "matches",
+            "sectionLines"
+          ]
+        },
+        {
+          "name": "findHeadingBefore",
+          "startLine": 350,
+          "endLine": 366,
+          "params": [
+            "lineIndex",
+            "lines",
+            "matches",
+            "family",
+            "sectionLines"
+          ]
+        },
+        {
+          "name": "findHeadingBetween",
+          "startLine": 369,
+          "endLine": 384,
+          "params": [
+            "afterLine",
+            "beforeLine",
+            "lines",
+            "matches",
+            "family",
+            "sectionLines"
+          ]
+        },
+        {
+          "name": "fillAnswersFromSegmentedTail",
+          "startLine": 390,
+          "endLine": 451,
+          "params": [
+            "ignoredTail",
+            "segments",
+            "questions"
+          ]
+        },
+        {
+          "name": "materialRange",
+          "startLine": 454,
+          "endLine": 460,
+          "params": [
+            "material"
+          ]
+        },
+        {
+          "name": "splitQuestionText",
+          "startLine": 463,
+          "endLine": 671,
+          "params": [
+            "raw",
+            "options"
+          ]
+        },
+        {
+          "name": "parseDifficulty",
+          "startLine": 687,
+          "endLine": 701,
+          "params": [
+            "raw"
+          ]
+        },
+        {
+          "name": "parseKnowledgePoints",
+          "startLine": 704,
+          "endLine": 706,
+          "params": [
+            "raw"
+          ]
+        },
+        {
+          "name": "extractMarkedFields",
+          "startLine": 721,
+          "endLine": 764,
+          "params": [
+            "lines"
+          ]
+        },
+        {
+          "name": "parseAnswerRangeLine",
+          "startLine": 775,
+          "endLine": 789,
+          "params": [
+            "line"
+          ]
+        },
+        {
+          "name": "parseMultiEntryLine",
+          "startLine": 796,
+          "endLine": 825,
+          "params": [
+            "line"
+          ]
+        },
+        {
+          "name": "parseAnswerLine",
+          "startLine": 831,
+          "endLine": 843,
+          "params": [
+            "line"
+          ]
+        },
+        {
+          "name": "parseAnswerEntryContent",
+          "startLine": 846,
+          "endLine": 855,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "fillAnswersFromTail",
+          "startLine": 861,
+          "endLine": 899,
+          "params": [
+            "ignoredTail",
+            "questions"
+          ]
+        },
+        {
+          "name": "looksLikeSubQuestions",
+          "startLine": 907,
+          "endLine": 918,
+          "params": [
+            "lines",
+            "firstLine",
+            "family",
+            "matches"
+          ]
+        },
+        {
+          "name": "composeQuestionInput",
+          "startLine": 924,
+          "endLine": 934,
+          "params": [
+            "question"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_SPLIT_TEXT_LENGTH",
+          "line": 76,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_SPLIT_QUESTIONS",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_CLIENT_SPLIT_TEXT_LENGTH",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_CLIENT_SPLIT_QUESTIONS",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "matchQuestionNumber",
+          "line": 128,
+          "isDefault": false
+        },
+        {
+          "name": "stripQuestionNumber",
+          "line": 143,
+          "isDefault": false
+        },
+        {
+          "name": "stripDottedQuestionNumber",
+          "line": 152,
+          "isDefault": false
+        },
+        {
+          "name": "normalizeLines",
+          "line": 161,
+          "isDefault": false
+        },
+        {
+          "name": "compactLines",
+          "line": 166,
+          "isDefault": false
+        },
+        {
+          "name": "joinLines",
+          "line": 177,
+          "isDefault": false
+        },
+        {
+          "name": "splitQuestionText",
+          "line": 463,
+          "isDefault": false
+        },
+        {
+          "name": "composeQuestionInput",
+          "line": 924,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "chineseToNumber",
+          "callee": "/^\\d+$/.test",
+          "lineNumber": 100
+        },
+        {
+          "caller": "chineseToNumber",
+          "callee": "Number",
+          "lineNumber": 100
+        },
+        {
+          "caller": "chineseToNumber",
+          "callee": "text.indexOf",
+          "lineNumber": 102
+        },
+        {
+          "caller": "chineseToNumber",
+          "callee": "CHINESE_DIGITS.indexOf",
+          "lineNumber": 103
+        },
+        {
+          "caller": "chineseToNumber",
+          "callee": "CHINESE_DIGITS.indexOf",
+          "lineNumber": 104
+        },
+        {
+          "caller": "chineseToNumber",
+          "callee": "CHINESE_DIGITS.indexOf",
+          "lineNumber": 105
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "line.replace",
+          "lineNumber": 129
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "trimmed.match",
+          "lineNumber": 130
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "trimmed.slice",
+          "lineNumber": 131
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "rest.match",
+          "lineNumber": 133
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "chineseToNumber",
+          "lineNumber": 135
+        },
+        {
+          "caller": "matchQuestionNumber",
+          "callee": "Number.isFinite",
+          "lineNumber": 136
+        },
+        {
+          "caller": "stripQuestionNumber",
+          "callee": "text.split",
+          "lineNumber": 144
+        },
+        {
+          "caller": "stripQuestionNumber",
+          "callee": "lines[0]?.replace",
+          "lineNumber": 145
+        },
+        {
+          "caller": "stripQuestionNumber",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 146
+        },
+        {
+          "caller": "stripQuestionNumber",
+          "callee": "first.slice",
+          "lineNumber": 147
+        },
+        {
+          "caller": "stripQuestionNumber",
+          "callee": "lines.join",
+          "lineNumber": 148
+        },
+        {
+          "caller": "stripDottedQuestionNumber",
+          "callee": "text.split",
+          "lineNumber": 153
+        },
+        {
+          "caller": "stripDottedQuestionNumber",
+          "callee": "lines[0]?.replace",
+          "lineNumber": 154
+        },
+        {
+          "caller": "stripDottedQuestionNumber",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 155
+        },
+        {
+          "caller": "stripDottedQuestionNumber",
+          "callee": "first.slice",
+          "lineNumber": 156
+        },
+        {
+          "caller": "stripDottedQuestionNumber",
+          "callee": "lines.join",
+          "lineNumber": 157
+        },
+        {
+          "caller": "normalizeLines",
+          "callee": "text.replace(/\\r\\n?/g, '\\n').split('\\n').map",
+          "lineNumber": 162
+        },
+        {
+          "caller": "normalizeLines",
+          "callee": "text.replace(/\\r\\n?/g, '\\n').split",
+          "lineNumber": 162
+        },
+        {
+          "caller": "normalizeLines",
+          "callee": "text.replace",
+          "lineNumber": 162
+        },
+        {
+          "caller": "normalizeLines",
+          "callee": "line.replace(LEADING_SPACE, '').replace",
+          "lineNumber": 162
+        },
+        {
+          "caller": "normalizeLines",
+          "callee": "line.replace",
+          "lineNumber": 162
+        },
+        {
+          "caller": "compactLines",
+          "callee": "normalizeLines",
+          "lineNumber": 168
+        },
+        {
+          "caller": "compactLines",
+          "callee": "result.push",
+          "lineNumber": 170
+        },
+        {
+          "caller": "compactLines",
+          "callee": "result.pop",
+          "lineNumber": 172
+        },
+        {
+          "caller": "joinLines",
+          "callee": "result.push",
+          "lineNumber": 181
+        },
+        {
+          "caller": "joinLines",
+          "callee": "result.pop",
+          "lineNumber": 183
+        },
+        {
+          "caller": "joinLines",
+          "callee": "result.join",
+          "lineNumber": 184
+        },
+        {
+          "caller": "isMaterial",
+          "callee": "NOISE_PATTERN.test",
+          "lineNumber": 207
+        },
+        {
+          "caller": "isMaterial",
+          "callee": "MATERIAL_PATTERN.test",
+          "lineNumber": 208
+        },
+        {
+          "caller": "isMaterial",
+          "callee": "/[。！？.!?；;]/.test",
+          "lineNumber": 210
+        },
+        {
+          "caller": "paragraphs",
+          "callee": "current.push",
+          "lineNumber": 218
+        },
+        {
+          "caller": "paragraphs",
+          "callee": "result.push",
+          "lineNumber": 220
+        },
+        {
+          "caller": "paragraphs",
+          "callee": "current.join",
+          "lineNumber": 220
+        },
+        {
+          "caller": "paragraphs",
+          "callee": "result.push",
+          "lineNumber": 224
+        },
+        {
+          "caller": "paragraphs",
+          "callee": "current.join",
+          "lineNumber": 224
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "line.trim",
+          "lineNumber": 238
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "/[。！？!?,，、；;:：.．()（）【】\\[\\]{}]$/.test",
+          "lineNumber": 241
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "/\\d/.test",
+          "lineNumber": 243
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "/[。！？!?；;，,]/.test",
+          "lineNumber": 245
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "/(篇|章|节|部分|组)$/.test",
+          "lineNumber": 247
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "/^(Part|Section)\\s+[A-Z0-9]+$/i.test",
+          "lineNumber": 247
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "followingLines.some",
+          "lineNumber": 251
+        },
+        {
+          "caller": "isShortSectionHeading",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 252
+        },
+        {
+          "caller": "isGroupHeadingLine",
+          "callee": "line.trim",
+          "lineNumber": 264
+        },
+        {
+          "caller": "isGroupHeadingLine",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 267
+        },
+        {
+          "caller": "isGroupHeadingLine",
+          "callee": "CHAPTER_HEADING.test",
+          "lineNumber": 268
+        },
+        {
+          "caller": "isGroupHeadingLine",
+          "callee": "VOLUME_HEADING.test",
+          "lineNumber": 268
+        },
+        {
+          "caller": "isGroupHeadingLine",
+          "callee": "isShortSectionHeading",
+          "lineNumber": 269
+        },
+        {
+          "caller": "longestChain",
+          "callee": "[...sectionLines].some",
+          "lineNumber": 286
+        },
+        {
+          "caller": "longestChain",
+          "callee": "chain.push",
+          "lineNumber": 292
+        },
+        {
+          "caller": "isSectionLine",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 300
+        },
+        {
+          "caller": "isSectionLine",
+          "callee": "SECTION_PATTERN.test",
+          "lineNumber": 300
+        },
+        {
+          "caller": "isSectionLine",
+          "callee": "SECTION_KEYWORD.test",
+          "lineNumber": 303
+        },
+        {
+          "caller": "isSectionLine",
+          "callee": "line.slice",
+          "lineNumber": 303
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "segmentStarts.push",
+          "lineNumber": 322
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "findHeadingBefore",
+          "lineNumber": 326
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "chain.slice",
+          "lineNumber": 334
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "findHeadingBefore",
+          "lineNumber": 336
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "findHeadingBetween",
+          "lineNumber": 337
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "lastSegment.chain.push",
+          "lineNumber": 341
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "segments.push",
+          "lineNumber": 344
+        },
+        {
+          "caller": "collectSegments",
+          "callee": "segments.filter",
+          "lineNumber": 346
+        },
+        {
+          "caller": "findHeadingBefore",
+          "callee": "sectionLines.has",
+          "lineNumber": 359
+        },
+        {
+          "caller": "findHeadingBefore",
+          "callee": "isSectionLine",
+          "lineNumber": 359
+        },
+        {
+          "caller": "findHeadingBefore",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 359
+        },
+        {
+          "caller": "findHeadingBefore",
+          "callee": "isShortSectionHeading",
+          "lineNumber": 359
+        },
+        {
+          "caller": "findHeadingBetween",
+          "callee": "sectionLines.has",
+          "lineNumber": 379
+        },
+        {
+          "caller": "findHeadingBetween",
+          "callee": "isSectionLine",
+          "lineNumber": 379
+        },
+        {
+          "caller": "findHeadingBetween",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 379
+        },
+        {
+          "caller": "findHeadingBetween",
+          "callee": "isShortSectionHeading",
+          "lineNumber": 379
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "segments.map",
+          "lineNumber": 398
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "questions.slice",
+          "lineNumber": 399
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "paragraph.split",
+          "lineNumber": 406
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "line.trim",
+          "lineNumber": 410
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 412
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "segments.findIndex",
+          "lineNumber": 416
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "trimmed.includes",
+          "lineNumber": 416
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "parseAnswerLine",
+          "lineNumber": 421
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 423
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "targetQuestions.find",
+          "lineNumber": 430
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 432
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "parseAnswerEntryContent",
+          "lineNumber": 437
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.includes",
+          "lineNumber": 443
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 444
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "remaining.push",
+          "lineNumber": 447
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "remaining.push",
+          "lineNumber": 448
+        },
+        {
+          "caller": "fillAnswersFromSegmentedTail",
+          "callee": "unmatchedLines.join",
+          "lineNumber": 448
+        },
+        {
+          "caller": "materialRange",
+          "callee": "material.match",
+          "lineNumber": 455
+        },
+        {
+          "caller": "materialRange",
+          "callee": "Number",
+          "lineNumber": 457
+        },
+        {
+          "caller": "materialRange",
+          "callee": "Number",
+          "lineNumber": 458
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Math.min",
+          "lineNumber": 466
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Math.max",
+          "lineNumber": 466
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Math.min",
+          "lineNumber": 469
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Math.max",
+          "lineNumber": 469
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "normalizeLines",
+          "lineNumber": 471
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "raw.slice",
+          "lineNumber": 471
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.map",
+          "lineNumber": 472
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 472
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "ANSWER_HEADING.test",
+          "lineNumber": 477
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "(match.family === 'cn' ? chinese : arabic).push",
+          "lineNumber": 488
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 492
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "SECTION_PATTERN.test",
+          "lineNumber": 492
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isShortSectionHeading",
+          "lineNumber": 492
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 492
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "sectionCandidates.add",
+          "lineNumber": 492
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "longestChain",
+          "lineNumber": 496
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "longestChain",
+          "lineNumber": 498
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "collectSegments",
+          "lineNumber": 503
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "segments.flatMap",
+          "lineNumber": 505
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "joinLines",
+          "lineNumber": 507
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 507
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "paragraphs",
+          "lineNumber": 508
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 508
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "(() => {\n        const match = matchQuestionNumber(lines[chain[0]?.line ?? 0] ?? '');\n        return match ? match.label : null;\n    })",
+          "lineNumber": 510
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "matchQuestionNumber",
+          "lineNumber": 511
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "single",
+          "lineNumber": 519
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "extractMarkedFields",
+          "lineNumber": 521
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "whole.split",
+          "lineNumber": 521
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "single",
+          "lineNumber": 522
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Object.keys",
+          "lineNumber": 523
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "stripQuestionNumber",
+          "lineNumber": 524
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "fillAnswersFromTail",
+          "lineNumber": 528
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "looksLikeSubQuestions",
+          "lineNumber": 536
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "single",
+          "lineNumber": 537
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "extractMarkedFields",
+          "lineNumber": 539
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "whole.split",
+          "lineNumber": 539
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "Object.keys",
+          "lineNumber": 540
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "stripQuestionNumber",
+          "lineNumber": 541
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "chain.map",
+          "lineNumber": 546
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "paragraphs",
+          "lineNumber": 556
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "isMaterial",
+          "lineNumber": 557
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "pendingMaterials.push",
+          "lineNumber": 557
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "materialRange",
+          "lineNumber": 557
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "ignored.push",
+          "lineNumber": 558
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "questions.some",
+          "lineNumber": 559
+        },
+        {
+          "caller": "takeInterlude",
+          "callee": "ignored.push",
+          "lineNumber": 560
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isSectionLine",
+          "lineNumber": 568
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 568
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isShortSectionHeading",
+          "lineNumber": 568
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 568
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "takeInterlude",
+          "lineNumber": 569
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "preamble.splice",
+          "lineNumber": 569
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "preamble.push",
+          "lineNumber": 573
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "takeInterlude",
+          "lineNumber": 576
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "segmentForPosition",
+          "lineNumber": 594
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "materialsForSection.filter",
+          "lineNumber": 604
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "chainLines.has",
+          "lineNumber": 611
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isSectionLine",
+          "lineNumber": 611
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "isGroupHeadingLine",
+          "lineNumber": 611
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 617
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "paragraphs",
+          "lineNumber": 619
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "MATERIAL_PATTERN.test",
+          "lineNumber": 621
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "bodyParagraphs[bodyParagraphs.length - 1].slice",
+          "lineNumber": 621
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "trailing.unshift",
+          "lineNumber": 622
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "bodyParagraphs.pop",
+          "lineNumber": 622
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "bodyParagraphs.join",
+          "lineNumber": 624
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "joinLines",
+          "lineNumber": 624
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "materialsForSection.filter",
+          "lineNumber": 626
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "extractMarkedFields",
+          "lineNumber": 627
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "stripQuestionNumber(text).split",
+          "lineNumber": 627
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "stripQuestionNumber",
+          "lineNumber": 627
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "questions.push",
+          "lineNumber": 628
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "applicable.map((material) => material.text).join",
+          "lineNumber": 631
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "applicable.map",
+          "lineNumber": 631
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "pendingMaterials.push",
+          "lineNumber": 636
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "materialRange",
+          "lineNumber": 636
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "takeInterlude",
+          "lineNumber": 640
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "lines.slice",
+          "lineNumber": 640
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "segments.map((segment) => segment.sectionHeading).filter",
+          "lineNumber": 646
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "segments.map",
+          "lineNumber": 646
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "ignoredTail.join",
+          "lineNumber": 647
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "sectionHeadings.some",
+          "lineNumber": 648
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "tailText.includes",
+          "lineNumber": 648
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "fillAnswersFromSegmentedTail",
+          "lineNumber": 651
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "fillAnswersFromTail",
+          "lineNumber": 657
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "questions.slice",
+          "lineNumber": 661
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "questions.slice",
+          "lineNumber": 663
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "overflow.map",
+          "lineNumber": 664
+        },
+        {
+          "caller": "splitQuestionText",
+          "callee": "composeQuestionInput",
+          "lineNumber": 664
+        },
+        {
+          "caller": "parseDifficulty",
+          "callee": "raw.trim",
+          "lineNumber": 688
+        },
+        {
+          "caller": "parseDifficulty",
+          "callee": "text.match",
+          "lineNumber": 690
+        },
+        {
+          "caller": "parseDifficulty",
+          "callee": "Number",
+          "lineNumber": 692
+        },
+        {
+          "caller": "parseDifficulty",
+          "callee": "/^[★☆]{1,5}$/.test",
+          "lineNumber": 695
+        },
+        {
+          "caller": "parseDifficulty",
+          "callee": "text.match",
+          "lineNumber": 696
+        },
+        {
+          "caller": "parseKnowledgePoints",
+          "callee": "raw.split(/[、，,；;]/).map((point) => point.trim()).filter",
+          "lineNumber": 705
+        },
+        {
+          "caller": "parseKnowledgePoints",
+          "callee": "raw.split(/[、，,；;]/).map",
+          "lineNumber": 705
+        },
+        {
+          "caller": "parseKnowledgePoints",
+          "callee": "raw.split",
+          "lineNumber": 705
+        },
+        {
+          "caller": "parseKnowledgePoints",
+          "callee": "point.trim",
+          "lineNumber": 705
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "Object.keys",
+          "lineNumber": 729
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "line.match",
+          "lineNumber": 730
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "match[1].trim",
+          "lineNumber": 734
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected[key].push",
+          "lineNumber": 735
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "line.trim",
+          "lineNumber": 739
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected[currentKey].push",
+          "lineNumber": 741
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "line.trim",
+          "lineNumber": 741
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "body.push",
+          "lineNumber": 743
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.answer.join('\\n').trim",
+          "lineNumber": 749
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.answer.join",
+          "lineNumber": 749
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.analysis.join('\\n').trim",
+          "lineNumber": 751
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.analysis.join",
+          "lineNumber": 751
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.knowledge.flatMap",
+          "lineNumber": 753
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.difficulty.join(' ').trim",
+          "lineNumber": 755
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.difficulty.join",
+          "lineNumber": 755
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "parseDifficulty",
+          "lineNumber": 756
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.questionType.join(' ').trim",
+          "lineNumber": 758
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.questionType.join",
+          "lineNumber": 758
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.wrongAnswer.join('\\n').trim",
+          "lineNumber": 760
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "collected.wrongAnswer.join",
+          "lineNumber": 760
+        },
+        {
+          "caller": "extractMarkedFields",
+          "callee": "joinLines",
+          "lineNumber": 763
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "line.trim().match",
+          "lineNumber": 776
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "line.trim",
+          "lineNumber": 776
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "Number",
+          "lineNumber": 778
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "Number",
+          "lineNumber": 779
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "Number.isFinite",
+          "lineNumber": 781
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "Number.isFinite",
+          "lineNumber": 781
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "Array.from",
+          "lineNumber": 785
+        },
+        {
+          "caller": "parseAnswerRangeLine",
+          "callee": "String",
+          "lineNumber": 786
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "line.trim",
+          "lineNumber": 797
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "trimmed.matchAll",
+          "lineNumber": 801
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "/\\d/.test",
+          "lineNumber": 805
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "anchors.push",
+          "lineNumber": 806
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "Number",
+          "lineNumber": 811
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "Number",
+          "lineNumber": 811
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "trimmed.slice(start, end).trim().replace(/[；;]+$/, '').trim",
+          "lineNumber": 818
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "trimmed.slice(start, end).trim().replace",
+          "lineNumber": 818
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "trimmed.slice(start, end).trim",
+          "lineNumber": 818
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "trimmed.slice",
+          "lineNumber": 818
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "/[。！？!?]/.test",
+          "lineNumber": 821
+        },
+        {
+          "caller": "parseMultiEntryLine",
+          "callee": "fragments.push",
+          "lineNumber": 822
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "line.trim",
+          "lineNumber": 832
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "parseAnswerRangeLine",
+          "lineNumber": 834
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "parseMultiEntryLine",
+          "lineNumber": 836
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "multi.map((entry) => ({ label: entry.label ?? '', text: entry.text })).filter",
+          "lineNumber": 837
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "multi.map",
+          "lineNumber": 837
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "trimmed.match",
+          "lineNumber": 838
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "Number",
+          "lineNumber": 840
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "Number.isFinite",
+          "lineNumber": 841
+        },
+        {
+          "caller": "parseAnswerLine",
+          "callee": "match[2].trim",
+          "lineNumber": 842
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "text.match",
+          "lineNumber": 847
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "analysisMatch[1].replace(/^(?:【?\\s*(?:参考答案|答案)\\s*】?\\s*[:：])\\s*/, '').trim",
+          "lineNumber": 849
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "analysisMatch[1].replace",
+          "lineNumber": 849
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "analysisMatch[2].trim",
+          "lineNumber": 850
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "text.trim",
+          "lineNumber": 851
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "text.replace(/^(?:【?\\s*(?:参考答案|答案)\\s*】?\\s*[:：])\\s*/, '').trim",
+          "lineNumber": 853
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "text.replace",
+          "lineNumber": 853
+        },
+        {
+          "caller": "parseAnswerEntryContent",
+          "callee": "text.trim",
+          "lineNumber": 854
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "paragraph.split",
+          "lineNumber": 867
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "line.trim",
+          "lineNumber": 868
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "parseAnswerLine",
+          "lineNumber": 868
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "line.trim",
+          "lineNumber": 870
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 870
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "questions.find",
+          "lineNumber": 875
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 877
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "parseAnswerEntryContent",
+          "lineNumber": 882
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.includes",
+          "lineNumber": 888
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "line.trim",
+          "lineNumber": 888
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.includes",
+          "lineNumber": 890
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.push",
+          "lineNumber": 890
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "remaining.push",
+          "lineNumber": 895
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "remaining.push",
+          "lineNumber": 896
+        },
+        {
+          "caller": "fillAnswersFromTail",
+          "callee": "unmatchedLines.join",
+          "lineNumber": 896
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "isSectionLine",
+          "lineNumber": 911
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "NOISE_PATTERN.test",
+          "lineNumber": 914
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "RANGE_PATTERN.test",
+          "lineNumber": 914
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "/[。？！?!：:，,；;]$/.test",
+          "lineNumber": 916
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "/[：:]$/.test",
+          "lineNumber": 917
+        },
+        {
+          "caller": "looksLikeSubQuestions",
+          "callee": "SUB_QUESTION_STEM.test",
+          "lineNumber": 917
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.text.trim",
+          "lineNumber": 925
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.material?.trim",
+          "lineNumber": 926
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.answer?.trim",
+          "lineNumber": 929
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "sections.push",
+          "lineNumber": 929
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.answer.trim",
+          "lineNumber": 929
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.analysis?.trim",
+          "lineNumber": 930
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "sections.push",
+          "lineNumber": 930
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.analysis.trim",
+          "lineNumber": 930
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.wrongAnswer?.trim",
+          "lineNumber": 931
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "sections.push",
+          "lineNumber": 931
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "question.wrongAnswer.trim",
+          "lineNumber": 931
+        },
+        {
+          "caller": "composeQuestionInput",
+          "callee": "sections.join",
+          "lineNumber": 933
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 12,
+        "functionCount": 29,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/question/analysis-error.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 25,
+      "functions": [
+        {
+          "name": "getAnalysisErrorMessage",
+          "startLine": 8,
+          "endLine": 28,
+          "params": [
+            "error",
+            "t"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getAnalysisErrorMessage",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getAnalysisErrorMessage",
+          "callee": "getApiErrorMessage",
+          "lineNumber": 11
+        },
+        {
+          "caller": "getAnalysisErrorMessage",
+          "callee": "getErrorMessage",
+          "lineNumber": 19
+        },
+        {
+          "caller": "getAnalysisErrorMessage",
+          "callee": "message.includes",
+          "lineNumber": 20
+        },
+        {
+          "caller": "getAnalysisErrorMessage",
+          "callee": "message.includes",
+          "lineNumber": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/translations.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 28,
+      "functions": [
+        {
+          "name": "isPlainObject",
+          "startLine": 12,
+          "endLine": 14,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "deepMerge",
+          "startLine": 17,
+          "endLine": 26,
+          "params": [
+            "base",
+            "override"
+          ]
+        },
+        {
+          "name": "applyOverrides",
+          "startLine": 28,
+          "endLine": 30,
+          "params": [
+            "base",
+            "override"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "deepMerge",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "translations",
+          "line": 32,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isPlainObject",
+          "callee": "Array.isArray",
+          "lineNumber": 13
+        },
+        {
+          "caller": "deepMerge",
+          "callee": "isPlainObject",
+          "lineNumber": 18
+        },
+        {
+          "caller": "deepMerge",
+          "callee": "isPlainObject",
+          "lineNumber": 18
+        },
+        {
+          "caller": "deepMerge",
+          "callee": "Object.entries",
+          "lineNumber": 22
+        },
+        {
+          "caller": "deepMerge",
+          "callee": "deepMerge",
+          "lineNumber": 23
+        },
+        {
+          "caller": "applyOverrides",
+          "callee": "deepMerge",
+          "lineNumber": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 2,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ui-preferences.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 13,
+      "nonEmptyLines": 11,
+      "exports": [
+        {
+          "name": "INPUT_MODE_STORAGE_KEY",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "HOME_INPUT_MODES",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "NOTEBOOK_INPUT_MODES",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "CROP_MODE_STORAGE_KEY",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "CROP_MODES",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "cn",
+          "startLine": 4,
+          "endLine": 6,
+          "params": [
+            "...inputs"
+          ]
+        },
+        {
+          "name": "trimTrailingSlashes",
+          "startLine": 9,
+          "endLine": 13,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "normalizeHttpBaseUrl",
+          "startLine": 16,
+          "endLine": 27,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "cn",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "trimTrailingSlashes",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "normalizeHttpBaseUrl",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "cn",
+          "callee": "twMerge",
+          "lineNumber": 5
+        },
+        {
+          "caller": "cn",
+          "callee": "clsx",
+          "lineNumber": 5
+        },
+        {
+          "caller": "trimTrailingSlashes",
+          "callee": "value.slice",
+          "lineNumber": 12
+        },
+        {
+          "caller": "normalizeHttpBaseUrl",
+          "callee": "trimTrailingSlashes",
+          "lineNumber": 26
+        },
+        {
+          "caller": "normalizeHttpBaseUrl",
+          "callee": "url.toString",
+          "lineNumber": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    }
+  ]
+}

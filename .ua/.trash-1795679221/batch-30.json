@@ -1,0 +1,332 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/package/android-runtime.mjs",
+      "type": "file",
+      "name": "android-runtime.mjs",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "summary": "构建安卓单机版运行时：从 Termux 软件源下载 Node.js 及依赖包，SHA256 校验后解包 deb，用 patchelf 把动态库改名成 jniLibs 可打包的 lib*.so 并改写 SONAME，再把 Prisma 安卓引擎和服务端 server.zip、许可证、runtime.json 一并组装进 APK 资源目录。",
+      "tags": ["android", "packaging", "termux", "elf-patching", "build-system"],
+      "complexity": "complex",
+      "languageNotes": "纯 Node 内置模块实现 Debian 版本号比较、apt Packages 索引解析与 ar/deb 二进制解包，无第三方依赖。"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:compareVersionPart",
+      "type": "function",
+      "name": "compareVersionPart",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [35, 53],
+      "summary": "按数字段与非数字段交替切分并比较版本片段，数字段先比长度再按字典序比较，避免超大版本号转 Number 丢失精度。",
+      "tags": ["version-comparison", "utility", "debian"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:compareDebianVersions",
+      "type": "function",
+      "name": "compareDebianVersions",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [56, 63],
+      "summary": "比较两个 Debian 版本号（epoch:upstream-revision），依次对比 epoch、上游版本与修订号，left 较新时返回正数。",
+      "tags": ["version-comparison", "debian", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:parseTermuxPackages",
+      "type": "function",
+      "name": "parseTermuxPackages",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [65, 88],
+      "summary": "解析 Termux apt 软件源的 Packages 索引文本，支持字段续行，同一软件包存在多个版本时按 Debian 版本号保留最新的一个。",
+      "tags": ["parsing", "termux", "apt-index"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:resolveTermuxDependencies",
+      "type": "function",
+      "name": "resolveTermuxDependencies",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [91, 106],
+      "summary": "从软件源索引递归解析指定包的全部依赖（忽略版本约束与可选依赖，替代依赖取第一个候选），返回按包名排序的软件包列表。",
+      "tags": ["dependency-resolution", "termux", "recursion"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:androidLibraryName",
+      "type": "function",
+      "name": "androidLibraryName",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [109, 114],
+      "summary": "把带版本后缀的库名转换成 jniLibs 可打包的 lib*.so 文件名（如 libz.so.1 → libz1.so），无法识别的格式抛出错误。",
+      "tags": ["android", "naming-convention", "jniLibs"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:extractDebData",
+      "type": "function",
+      "name": "extractDebData",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [117, 128],
+      "summary": "解析 deb 文件（ar 归档）的二进制结构，定位并返回其中 data.tar.* 条目的文件名与内容。",
+      "tags": ["deb-parsing", "binary-format", "archive"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:fetchTermuxNode",
+      "type": "function",
+      "name": "fetchTermuxNode",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [146, 168],
+      "summary": "从 Termux 镜像（可用 TERMUX_MIRROR 覆盖）下载 nodejs 及全部依赖包，逐包做 SHA256 校验后解包到工作目录，返回 Termux 前缀目录和各软件包版本映射。",
+      "tags": ["download", "termux", "checksum-verification"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:collectLibraries",
+      "type": "function",
+      "name": "collectLibraries",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [175, 189],
+      "summary": "以 node 可执行文件为起点，用 patchelf --print-needed 广度优先遍历，收集所有需要打包的动态库，跳过安卓系统自带库，依赖缺失时报错。",
+      "tags": ["elf", "dependency-collection", "patchelf"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:installElf",
+      "type": "function",
+      "name": "installElf",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [192, 202],
+      "summary": "把 ELF 文件复制到 jniLibs 并设置可执行权限，再用 patchelf 去掉 Termux 的 RUNPATH、设置 SONAME 并把依赖项替换成改名后的库名。",
+      "tags": ["elf-patching", "patchelf", "jniLibs"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-runtime.mjs:buildAndroidRuntime",
+      "type": "function",
+      "name": "buildAndroidRuntime",
+      "filePath": "scripts/package/android-runtime.mjs",
+      "lineRange": [215, 273],
+      "summary": "组装安卓运行时目录的主入口：校验 Prisma 安卓引擎已就绪，下载并改写 Node.js 与依赖库放进 jniLibs/arm64-v8a，复制各组件许可证，把去掉其他平台引擎的服务端 bundle 压缩成 assets/server.zip，最后写入含 SHA256 与版本信息的 runtime.json。",
+      "tags": ["android", "entry-point", "packaging", "prisma"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/package/android-version.mjs",
+      "type": "file",
+      "name": "android-version.mjs",
+      "filePath": "scripts/package/android-version.mjs",
+      "summary": "把日期版本号（如 2026.10.22-3）换算成单调递增的安卓 versionCode，预览版取当天序号 1–98，正式版固定序号 99 以排在当天所有预览版之后。",
+      "tags": ["android", "version-management", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/android-version.mjs:androidVersionCode",
+      "type": "function",
+      "name": "androidVersionCode",
+      "filePath": "scripts/package/android-version.mjs",
+      "lineRange": [7, 16],
+      "summary": "解析 v?YYYY.M.D(-n) 形式的日期版本号，按 年×10^6 + 月×10^4 + 日×100 + 序号 计算安卓 versionCode（正式版序号 99，兼容 git describe 后缀），格式非法或预览序号超出 1–98 时抛错。",
+      "tags": ["android", "version-conversion", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/build.mjs",
+      "type": "file",
+      "name": "build.mjs",
+      "filePath": "scripts/package/build.mjs",
+      "summary": "全平台安装包构建的命令行入口：以子命令方式组装通用服务端包 dist/bundle，并据此产出 npm 包、Electron 桌面安装包、飞牛OS fpk、群晖 SPK、威联通 QPKG 和安卓 APK（单机版/客户端版 × 手机/平板）。",
+      "tags": ["entry-point", "build-system", "packaging", "cli", "deployment"],
+      "complexity": "complex",
+      "languageNotes": "带顶层 await 的 ESM 脚本；版本号依次取 --version、PACKAGE_VERSION 环境变量、package.json；Prisma 引擎与构建机平台绑定，因此平台相关的包需在各自目标平台（CI）上构建，群晖/威联通为 noarch Docker 套件不受此限制。"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:parseFlags",
+      "type": "function",
+      "name": "parseFlags",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [40, 49],
+      "summary": "解析命令行参数：提取 --version/--arch/--flavor/--mode/--image 具名选项与 --skip-build 开关，其余参数收进 _ 数组透传给 electron-builder 等工具。",
+      "tags": ["cli", "argument-parsing", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [63, 74],
+      "summary": "用 spawnSync 同步执行外部命令并校验退出码，Windows 下对非绝对路径命令启用 shell，默认注入 NEXT_TELEMETRY_DISABLED=1 关闭遥测。",
+      "tags": ["process-execution", "cross-platform", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildSeedDatabase",
+      "type": "function",
+      "name": "buildSeedDatabase",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [95, 108],
+      "summary": "构建预置数据库 seed.db：用 tsc 编译系统标签与种子 TypeScript 脚本，再依次执行 prisma migrate deploy、管理员种子脚本和系统标签重建，产物与 Docker 镜像内的预置库一致。",
+      "tags": ["database", "seed", "prisma", "migration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:collectRuntimeDependencies",
+      "type": "function",
+      "name": "collectRuntimeDependencies",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [111, 138],
+      "summary": "从 standalone 输出追踪到的 node_modules 收集运行时依赖：保留 package.json 已声明的包和未被其他依赖覆盖的包（如 google-auth-library），排除 @img/* 平台二进制，版本固定为构建时安装的版本，供 npm 包声明 dependencies。",
+      "tags": ["dependency-collection", "npm-package", "node-modules"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:pruneBundle",
+      "type": "function",
+      "name": "pruneBundle",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [146, 169],
+      "summary": "精简 bundle 中的 Prisma 相关文件：查询引擎只保留本平台一份（.prisma/client 内），删除 Edge/WASM/React Native 运行时与多余的适配器包，以缩小桌面版和飞牛OS 安装包体积，并校验保留的引擎确实存在。",
+      "tags": ["prisma", "size-optimization", "cleanup"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildBundle",
+      "type": "function",
+      "name": "buildBundle",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [181, 238],
+      "summary": "组装通用服务端包 dist/bundle：生成 Prisma Client 与预置数据库、构建 Next.js（可 --skip-build 跳过），复制 standalone 输出并白名单过滤顶层项，补齐静态资源、public、prisma 迁移、种子脚本，叠加 Prisma CLI 与引擎后精简，放入 launcher.js 与 LICENSE 并重写 package.json。",
+      "tags": ["build-pipeline", "nextjs", "prisma", "bundle"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildNpm",
+      "type": "function",
+      "name": "buildNpm",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [246, 279],
+      "summary": "基于 dist/bundle 生成 npm 包：复制运行时文件与 packaging/npm 的 bin 脚本，去掉 Prisma schema 的 binaryTargets 配置（npm 安装时按用户平台生成引擎），写入含运行时依赖、postinstall 与元信息的 package.json，最后 npm pack 出 tgz。",
+      "tags": ["npm-package", "packaging", "distribution"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildDesktop",
+      "type": "function",
+      "name": "buildDesktop",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [281, 293],
+      "summary": "打包桌面安装包：复制 packaging/desktop Electron 工程并内置 server bundle 与图标，npm install 后调用 electron-builder（透传额外参数、注入版本号）产出 Windows/macOS/Linux 安装包，并校验产物内容。",
+      "tags": ["electron", "desktop", "packaging"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:verifyDesktopOutput",
+      "type": "function",
+      "name": "verifyDesktopOutput",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [296, 321],
+      "summary": "检查桌面安装包产物：递归查找 resources 下的 server 解包目录，确认 launcher.js、server.js、BUILD_ID、Prisma Client、seed.db 与种子脚本等关键文件确实进入安装包，防止 electron-builder 过滤规则导致漏打。",
+      "tags": ["validation", "electron", "quality-assurance"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildFnos",
+      "type": "function",
+      "name": "buildFnos",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [323, 357],
+      "summary": "打包飞牛OS fpk：按 x86/arm 架构组装打包目录、改写 manifest 的版本与平台字段，递归删除 fnpack 不接受的符号链接；未安装 fnpack 时仅保留 dist/fnos 目录，供在飞牛OS 或 Linux 上手动构建。",
+      "tags": ["fnos", "nas", "packaging"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:bundledImage",
+      "type": "function",
+      "name": "bundledImage",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [387, 398],
+      "summary": "处理 NAS 套件内置的 Docker 镜像归档：校验 --image 为 gzip 文件且 --arch 取 x86_64/arm64，返回群晖/威联通各自的架构标识映射；未传 --image 时返回 null，改为构建安装时在线拉取镜像的 noarch 套件。",
+      "tags": ["docker", "nas", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:verifySpk",
+      "type": "function",
+      "name": "verifySpk",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [412, 424],
+      "summary": "校验群晖 SPK 包格式：外层必须是未压缩的 tar（检查 ustar 魔数，gzip 会被套件中心拒绝），列出归档条目确认必需项齐全，并检查未混入 macOS 的 ._ 元数据文件。",
+      "tags": ["validation", "synology", "tar"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildSynology",
+      "type": "function",
+      "name": "buildSynology",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [432, 468],
+      "summary": "打包群晖 SPK（Docker 套件）：生成替换镜像标签的 compose 项目，可选内置镜像归档并在 conf/resource 写入 preload-image 配置，计算 package.tgz 的 MD5 后写入 INFO（含架构），最后用 tar 打出未压缩 SPK 并校验格式。",
+      "tags": ["synology", "nas", "docker", "packaging"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildQnap",
+      "type": "function",
+      "name": "buildQnap",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [474, 517],
+      "summary": "打包威联通 QPKG：组装 QDK 目录并写入镜像标签与截短到 10 字符的版本号，可选把镜像归档放进架构目录，调用 qbuild 出包后校验包名、尾部标记与体积，确认镜像确实进入安装包；未安装 qbuild 时仅保留 dist/qnap 目录。",
+      "tags": ["qnap", "nas", "docker", "packaging"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/package/build.mjs:buildAndroid",
+      "type": "function",
+      "name": "buildAndroid",
+      "filePath": "scripts/package/build.mjs",
+      "lineRange": [527, 570],
+      "summary": "打包安卓 APK：校验 Android SDK 环境与 --mode/--flavor 取值，单机版先调用 buildAndroidRuntime 组装内置运行时，用 androidVersionCode 换算 versionCode，再经 Gradle 一次性构建 standalone/client × phone/tablet 全部变体并把产物复制改名到 dist。",
+      "tags": ["android", "gradle", "apk", "packaging"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:compareVersionPart", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:compareDebianVersions", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:parseTermuxPackages", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:resolveTermuxDependencies", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:androidLibraryName", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:extractDebData", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:fetchTermuxNode", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:collectLibraries", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:installElf", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:buildAndroidRuntime", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:compareDebianVersions", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:parseTermuxPackages", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:resolveTermuxDependencies", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:androidLibraryName", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:extractDebData", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-runtime.mjs", "target": "function:scripts/package/android-runtime.mjs:buildAndroidRuntime", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/android-version.mjs", "target": "function:scripts/package/android-version.mjs:androidVersionCode", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/android-version.mjs", "target": "function:scripts/package/android-version.mjs:androidVersionCode", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:parseFlags", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:run", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildSeedDatabase", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:collectRuntimeDependencies", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:pruneBundle", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildBundle", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildNpm", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildDesktop", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:verifyDesktopOutput", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildFnos", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:bundledImage", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:verifySpk", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildSynology", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildQnap", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "function:scripts/package/build.mjs:buildAndroid", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:scripts/package/build.mjs", "target": "file:scripts/package/android-runtime.mjs", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:scripts/package/build.mjs", "target": "file:scripts/package/android-version.mjs", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "function:scripts/package/build.mjs:buildAndroid", "target": "function:scripts/package/android-runtime.mjs:buildAndroidRuntime", "type": "calls", "direction": "forward", "weight": 0.8 },
+    { "source": "function:scripts/package/build.mjs:buildAndroid", "target": "function:scripts/package/android-version.mjs:androidVersionCode", "type": "calls", "direction": "forward", "weight": 0.8 }
+  ]
+}

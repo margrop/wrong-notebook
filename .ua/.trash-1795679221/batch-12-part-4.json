@@ -1,0 +1,549 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/error-detail/image-viewer.tsx",
+      "type": "file",
+      "name": "image-viewer.tsx",
+      "filePath": "src/components/error-detail/image-viewer.tsx",
+      "summary": "图片查看器：全屏遮罩展示原题图片，点击关闭按钮或遮罩退出。",
+      "tags": [
+        "组件",
+        "图片查看",
+        "模态"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/error-detail/image-viewer.tsx:ImageViewer",
+      "type": "function",
+      "name": "ImageViewer",
+      "filePath": "src/components/error-detail/image-viewer.tsx",
+      "lineRange": [
+        11,
+        36
+      ],
+      "summary": "命名导出组件：fixed 遮罩 + 居中大图 + 关闭按钮。",
+      "tags": [
+        "模态组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/error-detail/markdown-field-card.tsx",
+      "type": "file",
+      "name": "markdown-field-card.tsx",
+      "filePath": "src/components/error-detail/markdown-field-card.tsx",
+      "summary": "可编辑 Markdown 字段卡片：封装 useEditableField，在 MarkdownRenderer 只读视图与 MarkdownEditor 编辑态间切换的通用卡片。",
+      "tags": [
+        "组件",
+        "内容编辑",
+        "markdown",
+        "复用"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/error-detail/markdown-field-card.tsx:MarkdownFieldCard",
+      "type": "function",
+      "name": "MarkdownFieldCard",
+      "filePath": "src/components/error-detail/markdown-field-card.tsx",
+      "lineRange": [
+        32,
+        58
+      ],
+      "summary": "命名导出组件：编辑态显示编辑器与保存/取消，只读态渲染 Markdown 并附编辑按钮。",
+      "tags": [
+        "编辑组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/error-detail/notes-card.tsx",
+      "type": "file",
+      "name": "notes-card.tsx",
+      "filePath": "src/components/error-detail/notes-card.tsx",
+      "summary": "错题笔记卡片：textarea 编辑笔记内容，保存时 PATCH /api/error-items/[id] 并回调 onUpdate，复用可编辑字段 hook。",
+      "tags": [
+        "组件",
+        "内容编辑",
+        "笔记"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/error-detail/notes-card.tsx:NotesCard",
+      "type": "function",
+      "name": "NotesCard",
+      "filePath": "src/components/error-detail/notes-card.tsx",
+      "lineRange": [
+        17,
+        44
+      ],
+      "summary": "命名导出组件：useEditableField 管理草稿，保存成功同步本地 item。",
+      "tags": [
+        "编辑组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/error-detail/question-card.tsx",
+      "type": "file",
+      "name": "question-card.tsx",
+      "filePath": "src/components/error-detail/question-card.tsx",
+      "summary": "错题题干卡片：组合图片显隐切换、配图缩放、标签、拼音工具栏与重新生成配图/替换图片等控件，支持题干 Markdown 编辑。",
+      "tags": [
+        "组件",
+        "错题详情",
+        "内容编辑",
+        "组合控件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/error-detail/question-card.tsx:QuestionCard",
+      "type": "function",
+      "name": "QuestionCard",
+      "filePath": "src/components/error-detail/question-card.tsx",
+      "lineRange": [
+        32,
+        99
+      ],
+      "summary": "命名导出组件：useEditableField 编辑题干，保存经 saveFields 走 PUT，图片放大触发 ImageViewer。",
+      "tags": [
+        "编辑组件",
+        "组合布局"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/error-detail/question-metadata.tsx",
+      "type": "file",
+      "name": "question-metadata.tsx",
+      "filePath": "src/components/error-detail/question-metadata.tsx",
+      "summary": "错题元信息卡片：编辑题目来源、题型、年级学期、所属错题本与试卷分组等字段，变更即 PUT 保存并刷新分组缓存。",
+      "tags": [
+        "组件",
+        "元数据",
+        "表单",
+        "客户端组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/error-detail/question-metadata.tsx:QuestionMetadata",
+      "type": "function",
+      "name": "QuestionMetadata",
+      "filePath": "src/components/error-detail/question-metadata.tsx",
+      "lineRange": [
+        31,
+        109
+      ],
+      "summary": "命名导出组件：各字段独立编辑状态，update 统一提交 /api/error-items/[id] 并回调 onChanged。",
+      "tags": [
+        "表单组件"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/error-detail/image-viewer.tsx",
+      "target": "function:src/components/error-detail/image-viewer.tsx:ImageViewer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/image-viewer.tsx",
+      "target": "function:src/components/error-detail/image-viewer.tsx:ImageViewer",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "function:src/components/error-detail/markdown-field-card.tsx:MarkdownFieldCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "function:src/components/error-detail/markdown-field-card.tsx:MarkdownFieldCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "function:src/components/error-detail/notes-card.tsx:NotesCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "function:src/components/error-detail/notes-card.tsx:NotesCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "function:src/components/error-detail/question-card.tsx:QuestionCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "function:src/components/error-detail/question-card.tsx:QuestionCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "function:src/components/error-detail/question-metadata.tsx:QuestionMetadata",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "function:src/components/error-detail/question-metadata.tsx:QuestionMetadata",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/image-viewer.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/error-detail/edit-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/markdown-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/error-detail/edit-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/error-detail/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/ui/textarea.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/crop-from-original-image-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/edit-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/figure-scale-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/question-metadata.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/question-tags.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/toggle-image.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/markdown-editor.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/markdown-renderer.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/pinyin-toolbar.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/regenerate-figure-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/replace-question-image-button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/ui/card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/error-detail/edit-controls.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/error-detail/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/grade-semester-select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/notebook-selector.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/paper-group-select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/ui/input.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/ui/select.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/lib/api-client.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/components/error-detail/question-card.tsx:QuestionCard",
+      "target": "function:src/components/error-detail/figure-scale-editor.tsx:FigureScaleEditor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/lib/hooks/use-paper-groups.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/components/error-detail/markdown-field-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/components/error-detail/notes-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/components/error-detail/question-card.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/components/error-detail/question-metadata.tsx",
+      "target": "file:src/components/error-detail/use-editable-field.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

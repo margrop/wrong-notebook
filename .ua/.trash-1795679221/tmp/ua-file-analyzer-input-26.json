@@ -1,0 +1,106 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/app/api/minimax-code/route.ts",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/hooks/use-minimax-code-account.ts",
+      "language": "typescript",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/api.ts",
+      "language": "typescript",
+      "sizeLines": 253,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/auth.ts",
+      "language": "typescript",
+      "sizeLines": 130,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/checkin.ts",
+      "language": "typescript",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/constants.ts",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/status.ts",
+      "language": "typescript",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/lib/minimax-code/store.ts",
+      "language": "typescript",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/app/api/minimax-code/route.ts": [
+      "src/lib/api-errors.ts",
+      "src/lib/api-handler.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/minimax-code/status.ts"
+    ],
+    "src/lib/hooks/use-minimax-code-account.ts": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/minimax-code/status.ts",
+      "src/lib/minimax-code/store.ts"
+    ],
+    "src/lib/minimax-code/api.ts": [
+      "src/lib/minimax-code/constants.ts"
+    ],
+    "src/lib/minimax-code/auth.ts": [
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/api.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/minimax-code/store.ts"
+    ],
+    "src/lib/minimax-code/checkin.ts": [
+      "src/lib/config/index.ts",
+      "src/lib/date-time.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/api.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/minimax-code/store.ts"
+    ],
+    "src/lib/minimax-code/constants.ts": [],
+    "src/lib/minimax-code/status.ts": [
+      "src/lib/config/index.ts",
+      "src/lib/logger.ts",
+      "src/lib/minimax-code/api.ts",
+      "src/lib/minimax-code/auth.ts",
+      "src/lib/minimax-code/checkin.ts",
+      "src/lib/minimax-code/constants.ts",
+      "src/lib/minimax-code/store.ts"
+    ],
+    "src/lib/minimax-code/store.ts": [
+      "src/lib/minimax-code/api.ts",
+      "src/lib/minimax-code/constants.ts"
+    ]
+  }
+}

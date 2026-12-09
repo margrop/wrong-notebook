@@ -1,0 +1,50 @@
+[
+ {
+  "filePath": "src/lib/ai/prompts/mastery.ts",
+  "tourOrder": 10
+ },
+ {
+  "filePath": "src/lib/mastery-status.ts",
+  "tourOrder": 10
+ },
+ {
+  "filePath": "src/lib/mastery.ts",
+  "tourOrder": 10
+ },
+ {
+  "filePath": "src/app/exams/[id]/print/page.tsx",
+  "tourOrder": 11
+ },
+ {
+  "filePath": "src/lib/exam/exam.ts",
+  "tourOrder": 11
+ },
+ {
+  "filePath": "docker-compose.yml",
+  "tourOrder": 12
+ },
+ {
+  "filePath": "docker-entrypoint.sh",
+  "tourOrder": 12
+ },
+ {
+  "filePath": "Dockerfile",
+  "tourOrder": 12
+ },
+ {
+  "filePath": ".github/workflows/ci.yml",
+  "tourOrder": 13
+ },
+ {
+  "filePath": ".github/workflows/packages.yml",
+  "tourOrder": 13
+ },
+ {
+  "filePath": "package.json",
+  "tourOrder": 13
+ },
+ {
+  "filePath": "packaging/runtime/launcher.js",
+  "tourOrder": 13
+ }
+]

@@ -25,6 +25,8 @@ export function aiAccountExtensionPath(value = process.env.AI_ACCOUNT_EXTENSION)
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // 允许从局域网 IP 访问 dev 专用资源（如 /__nextjs_font 字体），由 allowedDevOrigins 按主机名匹配，不带协议和端口
+  allowedDevOrigins: ['192.168.5.6'],
   turbopack: {
     resolveAlias: {
       '@wrong-notebook/ai-account': aiAccountExtensionPath(),

@@ -1,0 +1,140 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/build-image.sh",
+      "type": "file",
+      "name": "build-image.sh",
+      "filePath": "scripts/build-image.sh",
+      "summary": "构建生产 Docker 镜像：以完整提交号作为镜像 tag，向 Dockerfile 注入 APP_REVISION、NODE_IMAGE、APP_VERSION（取自最近的 v 开头标签）及 HTTP(S)_PROXY / NO_PROXY 等构建参数，代理变量仅在已设置时传入以免覆盖镜像内默认值。",
+      "tags": ["build-system", "containerization", "deployment", "script"],
+      "complexity": "simple",
+      "languageNotes": "使用 Bash 间接展开 ${!name} 遍历代理环境变量，配合 set -euo pipefail 保证任一步失败即中止。"
+    },
+    {
+      "id": "file:scripts/changelog.sh",
+      "type": "file",
+      "name": "changelog.sh",
+      "filePath": "scripts/changelog.sh",
+      "summary": "重新生成 CHANGELOG.md：按正式版标签（v年.月.日）逐节汇总改动，内容通过调用 scripts/release-notes.sh 与 GitHub Release 说明保持一致；预览版不单独列出。支持传入尚未创建的下一个正式版标签，在发版前把 HEAD 作为该版本写入。",
+      "tags": ["changelog", "release", "documentation", "build-system", "script"],
+      "complexity": "moderate",
+      "languageNotes": "首个正式版之前的历史继承自上游仓库，只写一句说明；用 git tag --sort=creatordate 与 grep -v -- - 区分正式版和预览版标签。"
+    },
+    {
+      "id": "function:scripts/changelog.sh:section",
+      "type": "function",
+      "name": "section",
+      "filePath": "scripts/changelog.sh",
+      "lineRange": [24, 34],
+      "summary": "输出单个版本的更新日志小节：生成指向 GitHub Release 的标题行（含版本号与日期），首个正式版只写一句历史说明，其余版本委托 scripts/release-notes.sh 生成正文。",
+      "tags": ["utility", "changelog", "formatting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/ci.sh",
+      "type": "file",
+      "name": "ci.sh",
+      "filePath": "scripts/ci.sh",
+      "summary": "完整 CI 流水线脚本：校验 Node.js 22+，依次执行依赖安装、Prisma 生成、lint、全部 Vitest 测试、部署脚本的 Python unittest、公开历史检查（check-public-history.py），并对入口脚本、打包启动器与 docker-entrypoint.sh 做语法检查，最后运行生产构建。",
+      "tags": ["ci-cd", "build-system", "test", "validation", "script"],
+      "complexity": "simple",
+      "languageNotes": "使用 bash -n / sh -n / node --check 对不参与单测的脚本做纯语法校验，确保安装包与镜像入口文件可解析。"
+    },
+    {
+      "id": "file:scripts/release-notes.sh",
+      "type": "file",
+      "name": "release-notes.sh",
+      "filePath": "scripts/release-notes.sh",
+      "summary": "生成 GitHub Release 说明：确定从上一个版本标签到指定标签的提交范围（预览版对比上一个任意标签，正式版对比上一个正式版），按 conventional commit 前缀归类为新功能 / 修复 / 其他变更，无内容时回退列出维护提交，并附上版本对比链接。",
+      "tags": ["release", "changelog", "ci-cd", "utility", "script"],
+      "complexity": "moderate",
+      "languageNotes": "标签尚未创建时可用第二个参数指定对应提交（发版前更新 CHANGELOG.md 的场景）；grep -iE 配合 sed 剥离 feat(scope): 前缀。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/changelog.sh",
+      "target": "function:scripts/changelog.sh:section",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/changelog.sh",
+      "target": "file:scripts/release-notes.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/changelog.sh",
+      "target": "document:CHANGELOG.md",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:scripts/build-image.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:scripts/check-public-history.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:docker-entrypoint.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:packaging/npm/bin/wrong-notebook.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:packaging/desktop/main.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:scripts/package/build.mjs",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/ci.sh",
+      "target": "file:tests/publication/test_public_history.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/build-image.sh",
+      "target": "service:Dockerfile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

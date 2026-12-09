@@ -1,0 +1,766 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [
+    ".gitattributes",
+    ".githooks/pre-push",
+    ".github/CODEOWNERS",
+    ".mailmap",
+    ".nvmrc",
+    "config/.gitkeep",
+    "packaging/fnos/app/ui/config",
+    "packaging/fnos/cmd/config_callback",
+    "packaging/fnos/cmd/config_init",
+    "packaging/fnos/cmd/install_callback",
+    "packaging/fnos/cmd/install_init",
+    "packaging/fnos/cmd/main",
+    "packaging/fnos/cmd/uninstall_callback",
+    "packaging/fnos/cmd/uninstall_init",
+    "packaging/fnos/cmd/upgrade_callback"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 5
+    }
+  },
+  "results": [
+    {
+      "path": ".claude/settings.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 5,
+      "nonEmptyLines": 5,
+      "sections": [
+        {
+          "heading": "enabledPlugins",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 17,
+      "nonEmptyLines": 12,
+      "sections": [
+        {
+          "heading": "改动内容 / What changed",
+          "level": 2,
+          "line": 1
+        },
+        {
+          "heading": "测试 / Testing",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "检查清单 / Checklist",
+          "level": 2,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 61,
+      "nonEmptyLines": 58,
+      "sections": [
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "updates",
+          "level": 1,
+          "line": 4
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "eslint.config.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 24,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "https-server.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 101,
+      "nonEmptyLines": 86,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "next.config.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 38,
+      "functions": [
+        {
+          "name": "aiAccountExtensionPath",
+          "startLine": 20,
+          "endLine": 24,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "securityHeaders",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "aiAccountExtensionPath",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "aiAccountExtensionPath",
+          "callee": "value?.trim",
+          "lineNumber": 21
+        },
+        {
+          "caller": "aiAccountExtensionPath",
+          "callee": "path.startsWith",
+          "lineNumber": 23
+        },
+        {
+          "caller": "aiAccountExtensionPath",
+          "callee": "path.startsWith",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/desktop/main.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 192,
+      "nonEmptyLines": 177,
+      "functions": [
+        {
+          "name": "findFreePort",
+          "startLine": 29,
+          "endLine": 39,
+          "params": [
+            "port"
+          ]
+        },
+        {
+          "name": "waitForHealthy",
+          "startLine": 41,
+          "endLine": 54,
+          "params": [
+            "url",
+            "timeoutMs"
+          ]
+        },
+        {
+          "name": "startServer",
+          "startLine": 56,
+          "endLine": 92,
+          "params": []
+        },
+        {
+          "name": "nodeExecutable",
+          "startLine": 95,
+          "endLine": 100,
+          "params": []
+        },
+        {
+          "name": "startUrl",
+          "startLine": 106,
+          "endLine": 114,
+          "params": []
+        },
+        {
+          "name": "stopServer",
+          "startLine": 116,
+          "endLine": 118,
+          "params": []
+        },
+        {
+          "name": "createWindow",
+          "startLine": 126,
+          "endLine": 153,
+          "params": []
+        },
+        {
+          "name": "boot",
+          "startLine": 155,
+          "endLine": 169,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "findFreePort",
+          "callee": "net.createServer",
+          "lineNumber": 31
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "probe.unref",
+          "lineNumber": 32
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "probe.once",
+          "lineNumber": 33
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "reject",
+          "lineNumber": 34
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "resolve",
+          "lineNumber": 35
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "findFreePort",
+          "lineNumber": 35
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "probe.listen",
+          "lineNumber": 37
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "probe.close",
+          "lineNumber": 37
+        },
+        {
+          "caller": "findFreePort",
+          "callee": "resolve",
+          "lineNumber": 37
+        },
+        {
+          "caller": "waitForHealthy",
+          "callee": "Date.now",
+          "lineNumber": 42
+        },
+        {
+          "caller": "waitForHealthy",
+          "callee": "Date.now",
+          "lineNumber": 43
+        },
+        {
+          "caller": "waitForHealthy",
+          "callee": "fetch",
+          "lineNumber": 46
+        },
+        {
+          "caller": "waitForHealthy",
+          "callee": "setTimeout",
+          "lineNumber": 51
+        },
+        {
+          "caller": "startServer",
+          "callee": "path.join",
+          "lineNumber": 57
+        },
+        {
+          "caller": "startServer",
+          "callee": "app.getPath",
+          "lineNumber": 57
+        },
+        {
+          "caller": "startServer",
+          "callee": "path.join",
+          "lineNumber": 58
+        },
+        {
+          "caller": "startServer",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 59
+        },
+        {
+          "caller": "startServer",
+          "callee": "path.join",
+          "lineNumber": 60
+        },
+        {
+          "caller": "startServer",
+          "callee": "fs.createWriteStream",
+          "lineNumber": 61
+        },
+        {
+          "caller": "startServer",
+          "callee": "log.write",
+          "lineNumber": 62
+        },
+        {
+          "caller": "startServer",
+          "callee": "new Date().toISOString",
+          "lineNumber": 62
+        },
+        {
+          "caller": "startServer",
+          "callee": "app.getVersion",
+          "lineNumber": 62
+        },
+        {
+          "caller": "startServer",
+          "callee": "findFreePort",
+          "lineNumber": 64
+        },
+        {
+          "caller": "startServer",
+          "callee": "spawn",
+          "lineNumber": 66
+        },
+        {
+          "caller": "startServer",
+          "callee": "nodeExecutable",
+          "lineNumber": 66
+        },
+        {
+          "caller": "startServer",
+          "callee": "path.join",
+          "lineNumber": 67
+        },
+        {
+          "caller": "startServer",
+          "callee": "String",
+          "lineNumber": 68
+        },
+        {
+          "caller": "startServer",
+          "callee": "server.stdout.pipe",
+          "lineNumber": 77
+        },
+        {
+          "caller": "startServer",
+          "callee": "server.stderr.pipe",
+          "lineNumber": 78
+        },
+        {
+          "caller": "startServer",
+          "callee": "server.on",
+          "lineNumber": 79
+        },
+        {
+          "caller": "startServer",
+          "callee": "log.write",
+          "lineNumber": 80
+        },
+        {
+          "caller": "startServer",
+          "callee": "dialog.showErrorBox",
+          "lineNumber": 82
+        },
+        {
+          "caller": "startServer",
+          "callee": "app.quit",
+          "lineNumber": 83
+        },
+        {
+          "caller": "startServer",
+          "callee": "waitForHealthy",
+          "lineNumber": 88
+        },
+        {
+          "caller": "nodeExecutable",
+          "callee": "path.basename",
+          "lineNumber": 97
+        },
+        {
+          "caller": "nodeExecutable",
+          "callee": "path.join",
+          "lineNumber": 98
+        },
+        {
+          "caller": "nodeExecutable",
+          "callee": "path.dirname",
+          "lineNumber": 98
+        },
+        {
+          "caller": "nodeExecutable",
+          "callee": "fs.existsSync",
+          "lineNumber": 99
+        },
+        {
+          "caller": "startUrl",
+          "callee": "fs.readFileSync(path.join(dataDir, 'config', 'setup-token'), 'utf8').trim",
+          "lineNumber": 109
+        },
+        {
+          "caller": "startUrl",
+          "callee": "fs.readFileSync",
+          "lineNumber": 109
+        },
+        {
+          "caller": "startUrl",
+          "callee": "path.join",
+          "lineNumber": 109
+        },
+        {
+          "caller": "startUrl",
+          "callee": "/^[\\w-]{16,128}$/.test",
+          "lineNumber": 113
+        },
+        {
+          "caller": "stopServer",
+          "callee": "server.kill",
+          "lineNumber": 117
+        },
+        {
+          "caller": "createWindow",
+          "callee": "path.join",
+          "lineNumber": 133
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.once",
+          "lineNumber": 138
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.show",
+          "lineNumber": 138
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.on",
+          "lineNumber": 139
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.webContents.setWindowOpenHandler",
+          "lineNumber": 141
+        },
+        {
+          "caller": "createWindow",
+          "callee": "url.startsWith",
+          "lineNumber": 142
+        },
+        {
+          "caller": "createWindow",
+          "callee": "shell.openExternal",
+          "lineNumber": 143
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.webContents.on",
+          "lineNumber": 146
+        },
+        {
+          "caller": "createWindow",
+          "callee": "url.startsWith",
+          "lineNumber": 147
+        },
+        {
+          "caller": "createWindow",
+          "callee": "url.startsWith",
+          "lineNumber": 147
+        },
+        {
+          "caller": "createWindow",
+          "callee": "event.preventDefault",
+          "lineNumber": 148
+        },
+        {
+          "caller": "createWindow",
+          "callee": "shell.openExternal",
+          "lineNumber": 149
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.loadURL",
+          "lineNumber": 151
+        },
+        {
+          "caller": "createWindow",
+          "callee": "win.loadURL",
+          "lineNumber": 152
+        },
+        {
+          "caller": "createWindow",
+          "callee": "encodeURIComponent",
+          "lineNumber": 152
+        },
+        {
+          "caller": "boot",
+          "callee": "Menu.setApplicationMenu",
+          "lineNumber": 157
+        },
+        {
+          "caller": "boot",
+          "callee": "createWindow",
+          "lineNumber": 158
+        },
+        {
+          "caller": "boot",
+          "callee": "startServer",
+          "lineNumber": 160
+        },
+        {
+          "caller": "boot",
+          "callee": "dialog.showErrorBox",
+          "lineNumber": 162
+        },
+        {
+          "caller": "boot",
+          "callee": "String",
+          "lineNumber": 162
+        },
+        {
+          "caller": "boot",
+          "callee": "stopServer",
+          "lineNumber": 164
+        },
+        {
+          "caller": "boot",
+          "callee": "app.quit",
+          "lineNumber": 165
+        },
+        {
+          "caller": "boot",
+          "callee": "win.loadURL",
+          "lineNumber": 168
+        },
+        {
+          "caller": "boot",
+          "callee": "startUrl",
+          "lineNumber": 168
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/desktop/package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 103,
+      "nonEmptyLines": 103,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "productName",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "main",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "author",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "license",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "homepage",
+          "level": 1,
+          "line": 12
+        },
+        {
+          "heading": "private",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "type",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "devDependencies",
+          "level": 1,
+          "line": 15
+        },
+        {
+          "heading": "build",
+          "level": 1,
+          "line": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 12
+      }
+    },
+    {
+      "path": "packaging/docker/docker-container.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 132,
+      "nonEmptyLines": 120,
+      "functions": [
+        {
+          "name": "wn_docker_bin",
+          "startLine": 13,
+          "endLine": 31,
+          "params": []
+        },
+        {
+          "name": "wn_docker",
+          "startLine": 33,
+          "endLine": 39,
+          "params": []
+        },
+        {
+          "name": "wn_ensure_dirs",
+          "startLine": 41,
+          "endLine": 43,
+          "params": []
+        },
+        {
+          "name": "wn_generate_secret",
+          "startLine": 45,
+          "endLine": 55,
+          "params": []
+        },
+        {
+          "name": "wn_has_image",
+          "startLine": 57,
+          "endLine": 59,
+          "params": []
+        },
+        {
+          "name": "wn_ensure_image",
+          "startLine": 63,
+          "endLine": 74,
+          "params": []
+        },
+        {
+          "name": "wn_prune_old_images",
+          "startLine": 77,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "wn_wait_health",
+          "startLine": 86,
+          "endLine": 101,
+          "params": []
+        },
+        {
+          "name": "wn_start_container",
+          "startLine": 103,
+          "endLine": 120,
+          "params": []
+        },
+        {
+          "name": "wn_stop_container",
+          "startLine": 122,
+          "endLine": 127,
+          "params": []
+        },
+        {
+          "name": "wn_status_container",
+          "startLine": 129,
+          "endLine": 132,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packaging/fnos/app/initial-admin.mjs",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 42,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

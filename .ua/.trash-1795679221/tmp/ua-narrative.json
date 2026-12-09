@@ -1,0 +1,17 @@
+{
+  "name": "wrong-notebook",
+  "description": "基于 AI 的智能错题管理系统：拍照或输入题目后，由 AI 识别、解答、打知识点标签并评定难度，支持错题本管理、举一反三练习、组卷打印和掌握程度跟踪。注意：本项目源文件超过 100 个，建议将分析范围限定到某个子目录以加快分析速度。",
+  "frameworks": [
+    "Next.js",
+    "React",
+    "Tailwind CSS",
+    "Radix UI",
+    "Prisma",
+    "NextAuth",
+    "Vitest",
+    "Playwright",
+    "Docker",
+    "Docker Compose",
+    "GitHub Actions"
+  ]
+}

@@ -1,0 +1,1082 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/openai-responses-provider.ts",
+      "type": "file",
+      "name": "openai-responses-provider.ts",
+      "filePath": "src/lib/ai/openai-responses-provider.ts",
+      "summary": "OpenAI Responses API 提供商：基于 responses.create 接口实现 complete 传输，单独归类图片不支持错误以便上层降级。",
+      "tags": [
+        "ai-provider",
+        "openai",
+        "responses-api",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "type": "class",
+      "name": "OpenAIResponsesProvider",
+      "filePath": "src/lib/ai/openai-responses-provider.ts",
+      "lineRange": [
+        15,
+        79
+      ],
+      "summary": "OpenAI Responses API 提供商类：基于 responses.create 实现 complete 传输（instructions + input 消息、max_output_tokens、不存储会话），并把图片不支持错误单独归类供上层降级。",
+      "tags": [
+        "ai-provider",
+        "openai",
+        "responses-api"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompt-requests.ts",
+      "type": "file",
+      "name": "prompt-requests.ts",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "summary": "提示词请求构建器：把识别、举一反三、重答、判题、掌握度、标签建议、配图、GeoGebra、LaTeX/SVG/文本修复、分题等各类 AI 任务组装为统一的 PromptRequest，处理参考数据白名单注入与输入安全过滤。",
+      "tags": [
+        "ai",
+        "prompt-engineering",
+        "factory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:referenceOptions",
+      "type": "function",
+      "name": "referenceOptions",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        36,
+        56
+      ],
+      "summary": "从输入选项中提取可注入提示词引用的字段白名单（年级、学科、知识点等），避免任意数据直接进入提示词。",
+      "tags": [
+        "utility",
+        "prompt",
+        "sanitization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateAnalyzeRequest",
+      "type": "function",
+      "name": "generateAnalyzeRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        68,
+        78
+      ],
+      "summary": "构建题目图片识别的 PromptRequest：拼装识别提示词并注入年级、学科、候选标签与参考文本等引用数据。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateSimilarQuestionRequest",
+      "type": "function",
+      "name": "generateSimilarQuestionRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        80,
+        86
+      ],
+      "summary": "构建举一反三（变式题生成）的 PromptRequest，难度限定为 easy/medium/hard/harder。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "practice"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateReanswerRequest",
+      "type": "function",
+      "name": "generateReanswerRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        88,
+        93
+      ],
+      "summary": "构建重新解答题目的 PromptRequest，可注入按学科解析的教学规则。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "reanswer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateGradeRecognitionRequest",
+      "type": "function",
+      "name": "generateGradeRecognitionRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        95,
+        97
+      ],
+      "summary": "构建从题目文本识别年级学期的 PromptRequest。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "grade"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateGradingRequest",
+      "type": "function",
+      "name": "generateGradingRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        99,
+        104
+      ],
+      "summary": "构建答案判题的 PromptRequest：注入题目、参考答案、解析与用户作答。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "grading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateMasteryRequest",
+      "type": "function",
+      "name": "generateMasteryRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        106,
+        120
+      ],
+      "summary": "构建掌握程度评估的 PromptRequest：注入评估时间、规范错因状态并截断练习历史。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "mastery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateTagSuggestRequest",
+      "type": "function",
+      "name": "generateTagSuggestRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        122,
+        129
+      ],
+      "summary": "构建知识点标签建议的 PromptRequest：注入题目信息、候选标签池与年级学科。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "tags"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateFigureRequest",
+      "type": "function",
+      "name": "generateFigureRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        138,
+        140
+      ],
+      "summary": "构建 SVG 配图绘制的 PromptRequest（题目文本与画布尺寸）。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "figure"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateFigureFixRequest",
+      "type": "function",
+      "name": "generateFigureFixRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        142,
+        144
+      ],
+      "summary": "构建配图 XML 错误修复的 PromptRequest，附具体错误信息。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "svg",
+        "repair"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateFigureReviewRequest",
+      "type": "function",
+      "name": "generateFigureReviewRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        147,
+        151
+      ],
+      "summary": "构建配图一致性审查的 PromptRequest：对比原图与重绘 SVG 输出差异或修正。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "figure",
+        "review"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateGeogebraRequest",
+      "type": "function",
+      "name": "generateGeogebraRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        153,
+        155
+      ],
+      "summary": "构建 GeoGebra 动态配图生成的 PromptRequest，可携带上次生成错误用于重试修正。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "geogebra"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateLatexFixRequest",
+      "type": "function",
+      "name": "generateLatexFixRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        157,
+        163
+      ],
+      "summary": "构建 LaTeX 公式修复的 PromptRequest：仅注入白名单内的待修复字段。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "latex"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateSvgAnimationRequest",
+      "type": "function",
+      "name": "generateSvgAnimationRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        165,
+        167
+      ],
+      "summary": "构建 SVG 解题动画生成的 PromptRequest。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "svg",
+        "animation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "type": "function",
+      "name": "generateSvgNarrationRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        169,
+        171
+      ],
+      "summary": "构建 SVG 动画旁白/字幕生成的 PromptRequest：注入动画时长与已内嵌的旁白。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "narration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateQuestionSplitRequest",
+      "type": "function",
+      "name": "generateQuestionSplitRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        174,
+        194
+      ],
+      "summary": "构建批量题目切分的 PromptRequest：支持文本行、多页图片或节选文本三种输入形态。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "question-split"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompt-requests.ts:generateTextFixRequest",
+      "type": "function",
+      "name": "generateTextFixRequest",
+      "filePath": "src/lib/ai/prompt-requests.ts",
+      "lineRange": [
+        197,
+        203
+      ],
+      "summary": "构建题目文本批量修正的 PromptRequest。",
+      "tags": [
+        "prompt-builder",
+        "ai",
+        "text-fix"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/analyze.ts",
+      "type": "file",
+      "name": "analyze.ts",
+      "filePath": "src/lib/ai/prompts/analyze.ts",
+      "summary": "题目识别提示词模板：定义默认识别模板与生成逻辑，按年级组装各学科知识点候选列表，并拼接语言指令、输出契约、草稿过滤、年级识别与配图框规则。",
+      "tags": [
+        "ai",
+        "prompt-template",
+        "analysis",
+        "knowledge-tags"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/analyze.ts:generateAnalyzePrompt",
+      "type": "function",
+      "name": "generateAnalyzePrompt",
+      "filePath": "src/lib/ai/prompts/analyze.ts",
+      "lineRange": [
+        157,
+        348
+      ],
+      "summary": "生成题目识别系统提示词：按年级组装数学/物理/化学/生物/英语/语文等学科的知识点候选列表，拼接语言指令、输出契约、草稿过滤、中文转写、年级识别与配图框规则，支持自定义模板覆盖。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "analysis",
+        "knowledge-tags"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/figure.ts",
+      "type": "file",
+      "name": "figure.ts",
+      "filePath": "src/lib/ai/prompts/figure.ts",
+      "summary": "配图相关提示词：SVG 配图绘制、XML 错误修复与配图一致性审查三个提示词生成函数，附带准确性规则与默认绘制模板。",
+      "tags": [
+        "ai",
+        "prompt-template",
+        "figure",
+        "svg"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/figure.ts:generateFigurePrompt",
+      "type": "function",
+      "name": "generateFigurePrompt",
+      "filePath": "src/lib/ai/prompts/figure.ts",
+      "lineRange": [
+        68,
+        73
+      ],
+      "summary": "生成 SVG 配图绘制提示词：注入题目文本与画布尺寸指令到默认模板。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "figure"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/figure.ts:generateFigureFixPrompt",
+      "type": "function",
+      "name": "generateFigureFixPrompt",
+      "filePath": "src/lib/ai/prompts/figure.ts",
+      "lineRange": [
+        78,
+        89
+      ],
+      "summary": "生成配图 XML 错误修复提示词：附待修复 SVG 与具体错误位置信息。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "svg",
+        "repair"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/figure.ts:generateFigureReviewPrompt",
+      "type": "function",
+      "name": "generateFigureReviewPrompt",
+      "filePath": "src/lib/ai/prompts/figure.ts",
+      "lineRange": [
+        94,
+        122
+      ],
+      "summary": "生成配图审查提示词：要求对比原图与重绘 SVG，输出差异说明或修正后的 SVG。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "figure",
+        "review"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/geogebra.ts",
+      "type": "file",
+      "name": "geogebra.ts",
+      "filePath": "src/lib/ai/prompts/geogebra.ts",
+      "summary": "GeoGebra 动态配图提示词：约束 AI 仅使用白名单绘图命令与 API 方法生成交互式几何/函数配图，支持携带上次错误重试。",
+      "tags": [
+        "ai",
+        "prompt-template",
+        "geogebra"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/geogebra.ts:generateGeogebraPrompt",
+      "type": "function",
+      "name": "generateGeogebraPrompt",
+      "filePath": "src/lib/ai/prompts/geogebra.ts",
+      "lineRange": [
+        113,
+        125
+      ],
+      "summary": "生成 GeoGebra 配图提示词：注入题目、答案、解析与上次错误，约束仅使用白名单命令集。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "geogebra"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/grading.ts",
+      "type": "file",
+      "name": "grading.ts",
+      "filePath": "src/lib/ai/prompts/grading.ts",
+      "summary": "答案判题提示词：按题目文本、参考答案、解析与用户作答生成判题模板，并按界面语言指定 reason 字段的输出语言。",
+      "tags": [
+        "ai",
+        "prompt-template",
+        "grading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/grading.ts:generateGradingPrompt",
+      "type": "function",
+      "name": "generateGradingPrompt",
+      "filePath": "src/lib/ai/prompts/grading.ts",
+      "lineRange": [
+        44,
+        60
+      ],
+      "summary": "生成答案判题提示词：注入题目文本、参考答案、解析与用户作答，按界面语言指定 reason 字段输出语言。",
+      "tags": [
+        "prompt-template",
+        "ai",
+        "grading"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/ai/base-provider.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/ai/completion.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/ai/question-split.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/ai/truncation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/ai/vendor-presets.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/latex-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/prompts/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/question-split.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/teaching-rules/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/text-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/grade-options.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "file:src/lib/svg-animation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/analyze.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/analyze.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/geogebra.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/geogebra.ts",
+      "target": "file:src/lib/geogebra-commands.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/grading.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/openai-responses-provider.ts",
+      "target": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:referenceOptions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateAnalyzeRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateAnalyzeRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSimilarQuestionRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSimilarQuestionRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateReanswerRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateReanswerRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradeRecognitionRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradeRecognitionRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradingRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGradingRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateMasteryRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateMasteryRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTagSuggestRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTagSuggestRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureFixRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureFixRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureReviewRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateFigureReviewRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGeogebraRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateGeogebraRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateLatexFixRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateLatexFixRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgAnimationRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgAnimationRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateQuestionSplitRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateQuestionSplitRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTextFixRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompt-requests.ts:generateTextFixRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/analyze.ts",
+      "target": "function:src/lib/ai/prompts/analyze.ts:generateAnalyzePrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/analyze.ts",
+      "target": "function:src/lib/ai/prompts/analyze.ts:generateAnalyzePrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigurePrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigurePrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureFixPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureFixPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureReviewPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/figure.ts",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureReviewPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/geogebra.ts",
+      "target": "function:src/lib/ai/prompts/geogebra.ts:generateGeogebraPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/geogebra.ts",
+      "target": "function:src/lib/ai/prompts/geogebra.ts:generateGeogebraPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/grading.ts",
+      "target": "function:src/lib/ai/prompts/grading.ts:generateGradingPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/grading.ts",
+      "target": "function:src/lib/ai/prompts/grading.ts:generateGradingPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "class:src/lib/ai/base-provider.ts:BaseAIProvider",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "function:src/lib/ai/truncation.ts:withModelOutputLimit",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "function:src/lib/ai/completion.ts:compactUsage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "function:src/lib/ai/completion.ts:readRequestId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "function:src/lib/utils.ts:normalizeHttpBaseUrl",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:src/lib/ai/openai-responses-provider.ts:OpenAIResponsesProvider",
+      "target": "function:src/lib/ai/question-split.ts:isImageUnsupportedError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateAnalyzeRequest",
+      "target": "function:src/lib/ai/prompts/analyze.ts:generateAnalyzePrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateFigureRequest",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigurePrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateFigureFixRequest",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureFixPrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateFigureReviewRequest",
+      "target": "function:src/lib/ai/prompts/figure.ts:generateFigureReviewPrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateGeogebraRequest",
+      "target": "function:src/lib/ai/prompts/geogebra.ts:generateGeogebraPrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateGradingRequest",
+      "target": "function:src/lib/ai/prompts/grading.ts:generateGradingPrompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateQuestionSplitRequest",
+      "target": "function:src/lib/ai/question-split.ts:splitImagePages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "target": "function:src/lib/svg-animation.ts:getSvgAnimationDuration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompt-requests.ts:generateSvgNarrationRequest",
+      "target": "function:src/lib/svg-animation.ts:embedNarration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompt-requests.ts",
+      "target": "function:src/lib/ai/prompts/shared.ts:createPromptRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

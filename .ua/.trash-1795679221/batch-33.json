@@ -1,0 +1,240 @@
+{
+  "nodes": [
+    {
+      "id": "service:Dockerfile",
+      "type": "service",
+      "name": "Dockerfile",
+      "filePath": "Dockerfile",
+      "summary": "多阶段 Docker 构建，产出基于 Next.js standalone 输出的最小化生产镜像：依次经过依赖安装（deps）、种子数据库预构建（db-builder）、镜像内 CI 测试（ci）、生产构建（builder）与最终运行阶段（runner），内置 Prisma 迁移、/api/health 健康检查和 HTTPS 支持，由 docker-entrypoint.sh 完成数据库初始化。",
+      "tags": ["containerization", "infrastructure", "deployment", "multi-stage-build", "prisma"],
+      "complexity": "moderate",
+      "languageNotes": "多阶段构建配合 BuildKit 缓存挂载（--mount=type=cache 用于 /root/.npm 和 .next/cache），把依赖与种子数据库层和源码变更解耦以便缓存复用；db-builder 与 ci 两个阶段都从 deps 派生，可被 BuildKit 并行构建；runner 阶段以非 root 用户 nextjs 运行并用 su-exec 降权。"
+    },
+    {
+      "id": "service:Dockerfile:deps",
+      "type": "service",
+      "name": "deps",
+      "filePath": "Dockerfile",
+      "lineRange": [5, 18],
+      "summary": "依赖安装阶段：在 node:24-alpine 基础上安装 libc6-compat、python3、openssl 等系统包，仅复制 package 锁文件与 prisma/schema.prisma 后执行 npm ci 并生成 Prisma Client，锁文件或 schema 不变时整层可缓存。",
+      "tags": ["containerization", "build-stage", "依赖安装", "prisma"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile:db-builder",
+      "type": "service",
+      "name": "db-builder",
+      "filePath": "Dockerfile",
+      "lineRange": [19, 31],
+      "summary": "种子数据库预构建阶段：复制 Prisma 迁移、标签数据与种子脚本，用 tsc 把 rebuild-system-tags 等脚本编译到 dist-scripts，随后执行 prisma migrate deploy、prisma db seed 和系统标签重建，使纯代码变更可复用缓存的数据库层。",
+      "tags": ["containerization", "build-stage", "database", "seed-data"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile:ci",
+      "type": "service",
+      "name": "ci",
+      "filePath": "Dockerfile",
+      "lineRange": [32, 41],
+      "summary": "镜像内 CI 阶段：复制全部源码后运行完整 Vitest 测试套件（TEST_TIMEOUT_MS 构建参数可为 QEMU 跨架构构建调大超时），并对 docker-entrypoint.sh、scripts/ci.sh 与 scripts/build-image.sh 做 shell 语法检查，保证与生产构建使用相同的 Node 版本和原生依赖。",
+      "tags": ["containerization", "build-stage", "ci-cd", "test"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile:builder",
+      "type": "service",
+      "name": "builder",
+      "filePath": "Dockerfile",
+      "lineRange": [42, 59],
+      "summary": "生产构建阶段：测试通过后执行 npm run build 生成 Next.js standalone 产物，并清理 standalone 目录中被文件追踪带入的源码与重复的 Prisma 副本；支持通过 AI_ACCOUNT_EXTENSION 构建参数在构建时替换 AI 账户扩展实现（Fork 扩展点）。",
+      "tags": ["containerization", "build-stage", "next-js", "build-system"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile:runner",
+      "type": "service",
+      "name": "runner",
+      "filePath": "Dockerfile",
+      "lineRange": [60, 121],
+      "summary": "生产运行阶段：以 nextjs 用户复制 standalone 产物、Prisma 引擎、预置种子数据库、dist-scripts、静态资源、config 目录及入口脚本，设置 PRESERVE_EXISTING_DATA、DATABASE_URL=file:/app/data/dev.db、WN_PLATFORM=docker 等运行时环境变量，暴露 3000 端口并定义 /api/health 健康检查，由 docker-entrypoint.sh 处理数据库初始化后启动 node server.js。",
+      "tags": ["containerization", "production-runtime", "deployment", "health-check"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "service:docker-compose.yml",
+      "type": "service",
+      "name": "docker-compose.yml",
+      "filePath": "docker-compose.yml",
+      "summary": "默认 HTTP 部署的 Docker Compose 编排：从 ghcr.io/margrop/wrong-notebook:latest 官方镜像启动单服务应用，映射 3000 端口，将 SQLite 数据库与配置文件持久化到宿主机 ./data 和 ./config 目录，并提示按需设置 NEXTAUTH_URL 与 NEXTAUTH_SECRET。",
+      "tags": ["orchestration", "infrastructure", "deployment", "docker-compose"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:docker-compose.yml:wrong-notebook",
+      "type": "service",
+      "name": "wrong-notebook",
+      "filePath": "docker-compose.yml",
+      "lineRange": [4, 17],
+      "summary": "wrong-notebook 应用服务定义：使用 ghcr 官方镜像，restart: always 自动重启，发布 3000:3000 端口，注入 NEXTAUTH_SECRET 环境变量，挂载 ./data（SQLite 数据库）与 ./config（应用配置）两个数据卷。",
+      "tags": ["orchestration", "service", "containerization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:docker-compose.https.yml",
+      "type": "service",
+      "name": "docker-compose.https.yml",
+      "filePath": "docker-compose.https.yml",
+      "summary": "内置 HTTPS 的 Compose 部署变体（无需额外反向代理容器）：通过 HTTPS_ENABLED 与 CERT_DOMAIN 环境变量启用容器内 HTTPS，映射 80 和 443 端口，支持自动生成证书，或将自定义/Let's Encrypt 证书放入 ./certs 目录挂载使用。",
+      "tags": ["orchestration", "infrastructure", "https", "security", "deployment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:docker-compose.https.yml:wrong-notebook",
+      "type": "service",
+      "name": "wrong-notebook",
+      "filePath": "docker-compose.https.yml",
+      "lineRange": [22, 47],
+      "summary": "HTTPS 变体的 wrong-notebook 服务定义：设置 NEXTAUTH_URL、AUTH_TRUST_HOST、HTTPS_ENABLED、CERT_DOMAIN 等环境变量，发布 80:3000（HTTP 可选）与 443:443（HTTPS）端口，挂载 data、config 与 certs 三个数据卷。",
+      "tags": ["orchestration", "service", "https", "security"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.dockerignore",
+      "type": "config",
+      "name": ".dockerignore",
+      "filePath": ".dockerignore",
+      "summary": "Docker 构建上下文排除清单：剔除 node_modules、.next 等构建产物、本地数据库文件、含密钥的配置文件（config/app-config.json 等）、版本控制与开发工具目录及大部分文档；同时用否定模式精确保留镜像内测试与运行所需的 packaging/runtime、packaging/synology、e2e/support、doc/schemas 和 EULA 文档。",
+      "tags": ["configuration", "containerization", "build-system", "security"],
+      "complexity": "simple",
+      "languageNotes": "使用目录通配符加 ! 否定模式的组合实现白名单式保留（如 packaging/* 后接 !packaging/runtime），既缩小构建上下文又保证镜像内单元测试与文档一致性校验所需文件可用。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:deps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:db-builder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:ci",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:builder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:runner",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:docker-compose.yml",
+      "target": "service:docker-compose.yml:wrong-notebook",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "service:docker-compose.https.yml",
+      "target": "service:docker-compose.https.yml:wrong-notebook",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "config:.dockerignore",
+      "target": "service:Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:docker-compose.yml",
+      "target": "service:Dockerfile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:docker-compose.https.yml",
+      "target": "service:Dockerfile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:docker-compose.https.yml",
+      "target": "service:docker-compose.yml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:docker-entrypoint.sh",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:https-server.js",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:prisma/schema.prisma",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:scripts/rebuild-system-tags.ts",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:scripts/seed-chinese-primary.ts",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:scripts/seed-university-grades.ts",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:scripts/seed-admin.js",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

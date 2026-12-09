@@ -1,0 +1,622 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/import-batch/region-thumbnail.tsx",
+      "type": "file",
+      "name": "region-thumbnail.tsx",
+      "filePath": "src/components/import-batch/region-thumbnail.tsx",
+      "summary": "区域缩略图：按草稿项选区的包围盒从整页图裁剪出小图，用于列表中的题目配图预览。",
+      "tags": [
+        "组件",
+        "缩略图",
+        "图片裁剪"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "type": "function",
+      "name": "RegionThumbnail",
+      "filePath": "src/components/import-batch/region-thumbnail.tsx",
+      "lineRange": [
+        16,
+        40
+      ],
+      "summary": "区域缩略图组件：按选区包围盒用背景图裁剪显示题目裁片小图。",
+      "tags": [
+        "缩略图",
+        "图片裁剪",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-batch/text-fix-panel.tsx",
+      "type": "file",
+      "name": "text-fix-panel.tsx",
+      "filePath": "src/components/import-batch/text-fix-panel.tsx",
+      "summary": "文本修正确认面板：以 diff 形式展示 AI 对题号与文本的修正建议，供用户逐项接受或拒绝。",
+      "tags": [
+        "组件",
+        "文本修正",
+        "diff视图"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-batch/text-fix-panel.tsx:TextFixPanel",
+      "type": "function",
+      "name": "TextFixPanel",
+      "filePath": "src/components/import-batch/text-fix-panel.tsx",
+      "lineRange": [
+        17,
+        54
+      ],
+      "summary": "文本修正面板组件：以 diff 高亮展示修正建议，支持接受或拒绝。",
+      "tags": [
+        "文本修正",
+        "diff视图",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "type": "file",
+      "name": "text-fix-toolbar.tsx",
+      "filePath": "src/components/import-batch/text-fix-toolbar.tsx",
+      "summary": "文本修正工具条：显示待修正题目的数量，提供发起批量修正与全部接受入口。",
+      "tags": [
+        "组件",
+        "文本修正",
+        "工具条"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/text-fix-toolbar.tsx:TextFixToolbar",
+      "type": "function",
+      "name": "TextFixToolbar",
+      "filePath": "src/components/import-batch/text-fix-toolbar.tsx",
+      "lineRange": [
+        18,
+        36
+      ],
+      "summary": "文本修正工具条组件：显示待修正数量并提供批量修正与全部接受按钮。",
+      "tags": [
+        "文本修正",
+        "工具条",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-result-banner.tsx",
+      "type": "file",
+      "name": "import-result-banner.tsx",
+      "filePath": "src/components/import-result-banner.tsx",
+      "summary": "导入结果横幅：题目入库完成后提示新增题目数量与题目编号范围，可一键跳转查看。",
+      "tags": [
+        "组件",
+        "导入任务",
+        "结果提示"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-result-banner.tsx:ImportResultBanner",
+      "type": "function",
+      "name": "ImportResultBanner",
+      "filePath": "src/components/import-result-banner.tsx",
+      "lineRange": [
+        16,
+        39
+      ],
+      "summary": "导入结果横幅组件：提示成功入库的题目数量与编号并支持跳转查看。",
+      "tags": [
+        "结果提示",
+        "导入任务",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/import-tasks/import-task-card.tsx",
+      "type": "file",
+      "name": "import-task-card.tsx",
+      "filePath": "src/components/import-tasks/import-task-card.tsx",
+      "summary": "导入任务卡片：展示单个导入任务的状态、进度、各阶段耗时明细与错误分类，提供审核、查看、重试与丢弃操作。",
+      "tags": [
+        "组件",
+        "导入任务",
+        "进度展示"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "function",
+      "name": "ImportTaskCard",
+      "filePath": "src/components/import-tasks/import-task-card.tsx",
+      "lineRange": [
+        38,
+        114
+      ],
+      "summary": "导入任务卡片组件：展示任务状态、进度、耗时阶段与错误分类，提供审核/查看/重试/丢弃回调。",
+      "tags": [
+        "导入任务",
+        "进度展示",
+        "组件"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/import-tasks/pending-import-task.tsx",
+      "type": "file",
+      "name": "pending-import-task.tsx",
+      "filePath": "src/components/import-tasks/pending-import-task.tsx",
+      "summary": "待处理导入任务提示条：当存在进行中的后台导入任务时在页面顶部显示其进度，复用导入任务卡片渲染并提供刷新与忽略入口。",
+      "tags": [
+        "组件",
+        "导入任务",
+        "全局提示"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "type": "function",
+      "name": "PendingImportTask",
+      "filePath": "src/components/import-tasks/pending-import-task.tsx",
+      "lineRange": [
+        19,
+        48
+      ],
+      "summary": "待处理任务提示条组件：定时刷新进行中的后台导入任务并复用卡片渲染，支持忽略。",
+      "tags": [
+        "导入任务",
+        "全局提示",
+        "组件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/pinyin-toolbar.tsx",
+      "type": "file",
+      "name": "pinyin-toolbar.tsx",
+      "filePath": "src/components/pinyin-toolbar.tsx",
+      "summary": "拼音输入工具条：向题干编辑框按光标位置插入带调元音，并可将数字声调自动转换为带调字母，语文科目下默认展开。",
+      "tags": [
+        "组件",
+        "拼音输入",
+        "编辑辅助"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "type": "function",
+      "name": "PinyinToolbar",
+      "filePath": "src/components/pinyin-toolbar.tsx",
+      "lineRange": [
+        33,
+        95
+      ],
+      "summary": "拼音工具条组件：按光标位置向题干 textarea 插入带调元音，并将数字声调串转换为带调字母。",
+      "tags": [
+        "拼音输入",
+        "编辑辅助",
+        "组件"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/components/import-batch/region-thumbnail.tsx",
+      "target": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/region-thumbnail.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-thumbnail.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "function:src/components/import-batch/text-fix-panel.tsx:TextFixPanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "file:src/lib/question-split/text-fix.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "target": "function:src/components/import-batch/text-fix-toolbar.tsx:TextFixToolbar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "function:src/components/import-result-banner.tsx:ImportResultBanner",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "file:src/lib/import/question-import.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/components/ui/badge.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/components/ui/progress.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/contexts/QuestionNumberingContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/contexts/TimeZoneContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/lib/ai/error-classification.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/lib/import/import-task-format.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/lib/import/import-task-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/components/import-tasks/import-task-card.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/components/ui/button.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/lib/hooks/use-import-task-actions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/lib/hooks/use-now.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "file:src/lib/import/import-task-types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "file:src/contexts/LanguageContext.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "file:src/lib/pinyin-tone.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "file:src/lib/tags/knowledge-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "file:src/lib/utils.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/components/import-batch/region-thumbnail.tsx",
+      "target": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-panel.tsx",
+      "target": "function:src/components/import-batch/text-fix-panel.tsx:TextFixPanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-batch/text-fix-toolbar.tsx",
+      "target": "function:src/components/import-batch/text-fix-toolbar.tsx:TextFixToolbar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-result-banner.tsx",
+      "target": "function:src/components/import-result-banner.tsx:ImportResultBanner",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-tasks/import-task-card.tsx",
+      "target": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/import-tasks/pending-import-task.tsx",
+      "target": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/components/pinyin-toolbar.tsx",
+      "target": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/region-thumbnail.tsx:RegionThumbnail",
+      "target": "function:src/lib/question-split/draft.ts:boundingRegion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-batch/text-fix-panel.tsx:TextFixPanel",
+      "target": "function:src/lib/question-split/text-fix.ts:diffText",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "target": "function:src/lib/import/import-task-format.ts:formatDuration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "target": "function:src/lib/import/import-task-format.ts:listTimingStages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "target": "function:src/lib/ai/error-classification.ts:parseErrorCode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "target": "function:src/components/import-tasks/import-task-card.tsx:ImportTaskCard",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "target": "function:src/lib/hooks/use-import-task-actions.ts:useImportTaskActions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/import-tasks/pending-import-task.tsx:PendingImportTask",
+      "target": "function:src/lib/hooks/use-now.ts:useNow",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "target": "function:src/lib/pinyin-tone.ts:convertToneNumbers",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/components/pinyin-toolbar.tsx:PinyinToolbar",
+      "target": "function:src/lib/tags/knowledge-tags.ts:inferSubjectFromName",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

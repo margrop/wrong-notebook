@@ -1,0 +1,1664 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 8,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 8,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/app/api/minimax-code/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 34,
+      "nonEmptyLines": 30,
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 3,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/hooks/use-minimax-code-account.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 120,
+      "nonEmptyLines": 110,
+      "functions": [
+        {
+          "name": "useMiniMaxCodeAccount",
+          "startLine": 17,
+          "endLine": 120,
+          "params": [
+            "site"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "useMiniMaxCodeAccount",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useLanguage",
+          "lineNumber": 18
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useState",
+          "lineNumber": 21
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useState",
+          "lineNumber": 22
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useState",
+          "lineNumber": 23
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useState",
+          "lineNumber": 24
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useRef",
+          "lineNumber": 25
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useCallback",
+          "lineNumber": 27
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "setLoading",
+          "lineNumber": 28
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "await apiClient.get",
+          "lineNumber": 30
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "setStatus",
+          "lineNumber": 31
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "setPending",
+          "lineNumber": 32
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "frontendLogger.error",
+          "lineNumber": 34
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "setLoading",
+          "lineNumber": 36
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useEffect",
+          "lineNumber": 40
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "refresh",
+          "lineNumber": 42
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "useEffect",
+          "lineNumber": 46
+        },
+        {
+          "caller": "poll",
+          "callee": "await apiClient.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "poll",
+          "callee": "setTimeout",
+          "lineNumber": 54
+        },
+        {
+          "caller": "poll",
+          "callee": "setPending",
+          "lineNumber": 57
+        },
+        {
+          "caller": "poll",
+          "callee": "toast.success",
+          "lineNumber": 58
+        },
+        {
+          "caller": "poll",
+          "callee": "toast.error",
+          "lineNumber": 59
+        },
+        {
+          "caller": "poll",
+          "callee": "toast.error",
+          "lineNumber": 60
+        },
+        {
+          "caller": "poll",
+          "callee": "refresh",
+          "lineNumber": 61
+        },
+        {
+          "caller": "poll",
+          "callee": "setPending",
+          "lineNumber": 64
+        },
+        {
+          "caller": "poll",
+          "callee": "toast.error",
+          "lineNumber": 65
+        },
+        {
+          "caller": "poll",
+          "callee": "getErrorMessage",
+          "lineNumber": 65
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "setTimeout",
+          "lineNumber": 68
+        },
+        {
+          "caller": "useMiniMaxCodeAccount",
+          "callee": "clearTimeout",
+          "lineNumber": 71
+        },
+        {
+          "caller": "login",
+          "callee": "setBusy",
+          "lineNumber": 76
+        },
+        {
+          "caller": "login",
+          "callee": "await apiClient.post",
+          "lineNumber": 78
+        },
+        {
+          "caller": "login",
+          "callee": "setPending",
+          "lineNumber": 79
+        },
+        {
+          "caller": "login",
+          "callee": "window.open",
+          "lineNumber": 81
+        },
+        {
+          "caller": "login",
+          "callee": "toast.error",
+          "lineNumber": 83
+        },
+        {
+          "caller": "login",
+          "callee": "getErrorMessage",
+          "lineNumber": 83
+        },
+        {
+          "caller": "login",
+          "callee": "setBusy",
+          "lineNumber": 85
+        },
+        {
+          "caller": "logout",
+          "callee": "setBusy",
+          "lineNumber": 90
+        },
+        {
+          "caller": "logout",
+          "callee": "apiClient.delete",
+          "lineNumber": 92
+        },
+        {
+          "caller": "logout",
+          "callee": "setPending",
+          "lineNumber": 93
+        },
+        {
+          "caller": "logout",
+          "callee": "refresh",
+          "lineNumber": 94
+        },
+        {
+          "caller": "logout",
+          "callee": "toast.error",
+          "lineNumber": 96
+        },
+        {
+          "caller": "logout",
+          "callee": "getErrorMessage",
+          "lineNumber": 96
+        },
+        {
+          "caller": "logout",
+          "callee": "setBusy",
+          "lineNumber": 98
+        },
+        {
+          "caller": "checkin",
+          "callee": "setBusy",
+          "lineNumber": 103
+        },
+        {
+          "caller": "checkin",
+          "callee": "await apiClient.post",
+          "lineNumber": 105
+        },
+        {
+          "caller": "checkin",
+          "callee": "toast.error",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkin",
+          "callee": "(texts?.checkinFailed || 'Check-in failed: {error}').replace",
+          "lineNumber": 107
+        },
+        {
+          "caller": "checkin",
+          "callee": "toast.success",
+          "lineNumber": 109
+        },
+        {
+          "caller": "checkin",
+          "callee": "refresh",
+          "lineNumber": 111
+        },
+        {
+          "caller": "checkin",
+          "callee": "toast.error",
+          "lineNumber": 113
+        },
+        {
+          "caller": "checkin",
+          "callee": "getErrorMessage",
+          "lineNumber": 113
+        },
+        {
+          "caller": "checkin",
+          "callee": "setBusy",
+          "lineNumber": 115
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/api.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 253,
+      "nonEmptyLines": 227,
+      "functions": [
+        {
+          "name": "base64Url",
+          "startLine": 83,
+          "endLine": 85,
+          "params": [
+            "buf"
+          ]
+        },
+        {
+          "name": "request",
+          "startLine": 87,
+          "endLine": 89,
+          "params": [
+            "url",
+            "init"
+          ]
+        },
+        {
+          "name": "readJson",
+          "startLine": 91,
+          "endLine": 98,
+          "params": [
+            "res"
+          ]
+        },
+        {
+          "name": "postForm",
+          "startLine": 100,
+          "endLine": 107,
+          "params": [
+            "url",
+            "fields"
+          ]
+        },
+        {
+          "name": "expiresAtFrom",
+          "startLine": 109,
+          "endLine": 112,
+          "params": [
+            "expiresIn"
+          ]
+        },
+        {
+          "name": "callAgentApi",
+          "startLine": 115,
+          "endLine": 127,
+          "params": [
+            "site",
+            "token",
+            "path",
+            "init"
+          ]
+        },
+        {
+          "name": "startDeviceLogin",
+          "startLine": 130,
+          "endLine": 152,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "pollDeviceLogin",
+          "startLine": 155,
+          "endLine": 172,
+          "params": [
+            "site",
+            "login"
+          ]
+        },
+        {
+          "name": "refreshTokens",
+          "startLine": 175,
+          "endLine": 187,
+          "params": [
+            "site",
+            "refreshToken"
+          ]
+        },
+        {
+          "name": "fetchProfile",
+          "startLine": 189,
+          "endLine": 194,
+          "params": [
+            "site",
+            "token"
+          ]
+        },
+        {
+          "name": "fetchCredits",
+          "startLine": 196,
+          "endLine": 215,
+          "params": [
+            "site",
+            "token"
+          ]
+        },
+        {
+          "name": "fetchCheckinStatus",
+          "startLine": 226,
+          "endLine": 239,
+          "params": [
+            "site",
+            "token"
+          ]
+        },
+        {
+          "name": "claimCheckin",
+          "startLine": 242,
+          "endLine": 253,
+          "params": [
+            "site",
+            "token",
+            "today"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "MiniMaxCodeAuthError",
+          "startLine": 30,
+          "endLine": 35,
+          "methods": [
+            "constructor"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "MINIMAX_CODE_ACCOUNT_BASE",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_AGENT_BASE",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_LLM_BASE_URL",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "MiniMaxCodeAuthError",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "startDeviceLogin",
+          "line": 130,
+          "isDefault": false
+        },
+        {
+          "name": "pollDeviceLogin",
+          "line": 155,
+          "isDefault": false
+        },
+        {
+          "name": "refreshTokens",
+          "line": 175,
+          "isDefault": false
+        },
+        {
+          "name": "fetchProfile",
+          "line": 189,
+          "isDefault": false
+        },
+        {
+          "name": "fetchCredits",
+          "line": 196,
+          "isDefault": false
+        },
+        {
+          "name": "fetchCheckinStatus",
+          "line": 226,
+          "isDefault": false
+        },
+        {
+          "name": "claimCheckin",
+          "line": 242,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 32
+        },
+        {
+          "caller": "base64Url",
+          "callee": "buf.toString('base64').replace(/=/g, '').replace(/\\+/g, '-').replace",
+          "lineNumber": 84
+        },
+        {
+          "caller": "base64Url",
+          "callee": "buf.toString('base64').replace(/=/g, '').replace",
+          "lineNumber": 84
+        },
+        {
+          "caller": "base64Url",
+          "callee": "buf.toString('base64').replace",
+          "lineNumber": 84
+        },
+        {
+          "caller": "base64Url",
+          "callee": "buf.toString",
+          "lineNumber": 84
+        },
+        {
+          "caller": "request",
+          "callee": "fetch",
+          "lineNumber": 88
+        },
+        {
+          "caller": "request",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 88
+        },
+        {
+          "caller": "readJson",
+          "callee": "res.text().catch",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readJson",
+          "callee": "res.text",
+          "lineNumber": 92
+        },
+        {
+          "caller": "readJson",
+          "callee": "JSON.parse",
+          "lineNumber": 94
+        },
+        {
+          "caller": "postForm",
+          "callee": "request",
+          "lineNumber": 101
+        },
+        {
+          "caller": "postForm",
+          "callee": "new URLSearchParams(fields).toString",
+          "lineNumber": 104
+        },
+        {
+          "caller": "postForm",
+          "callee": "await readJson",
+          "lineNumber": 106
+        },
+        {
+          "caller": "expiresAtFrom",
+          "callee": "Number",
+          "lineNumber": 110
+        },
+        {
+          "caller": "expiresAtFrom",
+          "callee": "Number",
+          "lineNumber": 110
+        },
+        {
+          "caller": "expiresAtFrom",
+          "callee": "new Date(Date.now() + seconds * 1000).toISOString",
+          "lineNumber": 111
+        },
+        {
+          "caller": "expiresAtFrom",
+          "callee": "Date.now",
+          "lineNumber": 111
+        },
+        {
+          "caller": "callAgentApi",
+          "callee": "request",
+          "lineNumber": 116
+        },
+        {
+          "caller": "callAgentApi",
+          "callee": "await readJson",
+          "lineNumber": 122
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "base64Url",
+          "lineNumber": 131
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "crypto.randomBytes",
+          "lineNumber": 131
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "base64Url",
+          "lineNumber": 132
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "crypto.createHash('sha256').update(verifier).digest",
+          "lineNumber": 132
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "crypto.createHash('sha256').update",
+          "lineNumber": 132
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "crypto.createHash",
+          "lineNumber": 132
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "await postForm",
+          "lineNumber": 133
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "String",
+          "lineNumber": 142
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "url.startsWith",
+          "lineNumber": 143
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "String",
+          "lineNumber": 146
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "String",
+          "lineNumber": 147
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "expiresAtFrom",
+          "lineNumber": 149
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "Math.max",
+          "lineNumber": 149
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "Number",
+          "lineNumber": 149
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "Math.max",
+          "lineNumber": 150
+        },
+        {
+          "caller": "startDeviceLogin",
+          "callee": "Number",
+          "lineNumber": 150
+        },
+        {
+          "caller": "pollDeviceLogin",
+          "callee": "await postForm",
+          "lineNumber": 156
+        },
+        {
+          "caller": "pollDeviceLogin",
+          "callee": "String",
+          "lineNumber": 168
+        },
+        {
+          "caller": "pollDeviceLogin",
+          "callee": "String",
+          "lineNumber": 169
+        },
+        {
+          "caller": "pollDeviceLogin",
+          "callee": "expiresAtFrom",
+          "lineNumber": 170
+        },
+        {
+          "caller": "refreshTokens",
+          "callee": "await postForm",
+          "lineNumber": 176
+        },
+        {
+          "caller": "refreshTokens",
+          "callee": "String",
+          "lineNumber": 183
+        },
+        {
+          "caller": "refreshTokens",
+          "callee": "String",
+          "lineNumber": 184
+        },
+        {
+          "caller": "refreshTokens",
+          "callee": "expiresAtFrom",
+          "lineNumber": 185
+        },
+        {
+          "caller": "fetchProfile",
+          "callee": "await callAgentApi",
+          "lineNumber": 190
+        },
+        {
+          "caller": "fetchProfile",
+          "callee": "String",
+          "lineNumber": 193
+        },
+        {
+          "caller": "fetchCredits",
+          "callee": "await callAgentApi",
+          "lineNumber": 197
+        },
+        {
+          "caller": "round",
+          "callee": "Math.round",
+          "lineNumber": 208
+        },
+        {
+          "caller": "round",
+          "callee": "Number",
+          "lineNumber": 208
+        },
+        {
+          "caller": "fetchCredits",
+          "callee": "round",
+          "lineNumber": 210
+        },
+        {
+          "caller": "fetchCredits",
+          "callee": "round",
+          "lineNumber": 211
+        },
+        {
+          "caller": "fetchCredits",
+          "callee": "round",
+          "lineNumber": 212
+        },
+        {
+          "caller": "fetchCheckinStatus",
+          "callee": "await callAgentApi",
+          "lineNumber": 227
+        },
+        {
+          "caller": "fetchCheckinStatus",
+          "callee": "(data.data?.days || []).find",
+          "lineNumber": 230
+        },
+        {
+          "caller": "claimCheckin",
+          "callee": "await callAgentApi",
+          "lineNumber": 243
+        },
+        {
+          "caller": "claimCheckin",
+          "callee": "Number",
+          "lineNumber": 250
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 11,
+        "functionCount": 13,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/auth.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 130,
+      "nonEmptyLines": 118,
+      "functions": [
+        {
+          "name": "startLogin",
+          "startLine": 33,
+          "endLine": 37,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "pollLogin",
+          "startLine": 39,
+          "endLine": 75,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "logout",
+          "startLine": 77,
+          "endLine": 80,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "refreshAccount",
+          "startLine": 82,
+          "endLine": 99,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "getAccessToken",
+          "startLine": 102,
+          "endLine": 117,
+          "params": [
+            "site",
+            "options"
+          ]
+        },
+        {
+          "name": "withAccessToken",
+          "startLine": 120,
+          "endLine": 130,
+          "params": [
+            "site",
+            "fn"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "startLogin",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "pollLogin",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "logout",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "getAccessToken",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "withAccessToken",
+          "line": 120,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "startLogin",
+          "callee": "startDeviceLogin",
+          "lineNumber": 34
+        },
+        {
+          "caller": "startLogin",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 35
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 40
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "Date.parse",
+          "lineNumber": 42
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "Date.now",
+          "lineNumber": 42
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 43
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "pollDeviceLogin",
+          "lineNumber": 49
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 53
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "fetchProfile(site, tokens.accessToken).catch",
+          "lineNumber": 61
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "fetchProfile",
+          "lineNumber": 61
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "logger.warn",
+          "lineNumber": 62
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "String",
+          "lineNumber": 62
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "new Date().toISOString",
+          "lineNumber": 70
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 72
+        },
+        {
+          "caller": "pollLogin",
+          "callee": "logger.info",
+          "lineNumber": 73
+        },
+        {
+          "caller": "logout",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 78
+        },
+        {
+          "caller": "logout",
+          "callee": "logger.info",
+          "lineNumber": 79
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 83
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "refreshTokens",
+          "lineNumber": 86
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 88
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "logger.info",
+          "lineNumber": 89
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 93
+        },
+        {
+          "caller": "refreshAccount",
+          "callee": "logger.warn",
+          "lineNumber": 94
+        },
+        {
+          "caller": "getAccessToken",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 103
+        },
+        {
+          "caller": "getAccessToken",
+          "callee": "Date.parse",
+          "lineNumber": 106
+        },
+        {
+          "caller": "getAccessToken",
+          "callee": "Date.now",
+          "lineNumber": 106
+        },
+        {
+          "caller": "getAccessToken",
+          "callee": "refreshAccount(site).finally",
+          "lineNumber": 111
+        },
+        {
+          "caller": "getAccessToken",
+          "callee": "refreshAccount",
+          "lineNumber": 111
+        },
+        {
+          "caller": "withAccessToken",
+          "callee": "getAccessToken",
+          "lineNumber": 121
+        },
+        {
+          "caller": "withAccessToken",
+          "callee": "fn",
+          "lineNumber": 123
+        },
+        {
+          "caller": "withAccessToken",
+          "callee": "error.message.startsWith",
+          "lineNumber": 126
+        },
+        {
+          "caller": "withAccessToken",
+          "callee": "fn",
+          "lineNumber": 128
+        },
+        {
+          "caller": "withAccessToken",
+          "callee": "getAccessToken",
+          "lineNumber": 128
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 5,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/checkin.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 82,
+      "nonEmptyLines": 74,
+      "functions": [
+        {
+          "name": "checkinDate",
+          "startLine": 24,
+          "endLine": 26,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "shouldAutoCheckin",
+          "startLine": 29,
+          "endLine": 33,
+          "params": [
+            "state",
+            "autoCheckin",
+            "now"
+          ]
+        },
+        {
+          "name": "runCheckin",
+          "startLine": 36,
+          "endLine": 61,
+          "params": [
+            "trigger",
+            "site"
+          ]
+        },
+        {
+          "name": "autoCheckinIfDue",
+          "startLine": 63,
+          "endLine": 68,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "startCheckinScheduler",
+          "startLine": 71,
+          "endLine": 82,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "CHECKIN_TIME_ZONE",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "checkinDate",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "shouldAutoCheckin",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "runCheckin",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "autoCheckinIfDue",
+          "line": 63,
+          "isDefault": false
+        },
+        {
+          "name": "startCheckinScheduler",
+          "line": 71,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "checkinDate",
+          "callee": "formatDateTime",
+          "lineNumber": 25
+        },
+        {
+          "caller": "shouldAutoCheckin",
+          "callee": "checkinDate",
+          "lineNumber": 32
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "withAccessToken",
+          "lineNumber": 40
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "fetchCheckinStatus",
+          "lineNumber": 41
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "claimCheckin",
+          "lineNumber": 45
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "checkinDate",
+          "lineNumber": 47
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "now.toISOString",
+          "lineNumber": 47
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "logger.info",
+          "lineNumber": 48
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "String",
+          "lineNumber": 50
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "checkinDate",
+          "lineNumber": 51
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "now.toISOString",
+          "lineNumber": 51
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "logger.warn",
+          "lineNumber": 52
+        },
+        {
+          "caller": "runCheckin",
+          "callee": "updateMiniMaxCodeState",
+          "lineNumber": 55
+        },
+        {
+          "caller": "autoCheckinIfDue",
+          "callee": "getAppConfig",
+          "lineNumber": 64
+        },
+        {
+          "caller": "autoCheckinIfDue",
+          "callee": "shouldAutoCheckin",
+          "lineNumber": 66
+        },
+        {
+          "caller": "autoCheckinIfDue",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 66
+        },
+        {
+          "caller": "autoCheckinIfDue",
+          "callee": "runCheckin",
+          "lineNumber": 67
+        },
+        {
+          "caller": "tick",
+          "callee": "autoCheckinIfDue(site).catch",
+          "lineNumber": 75
+        },
+        {
+          "caller": "tick",
+          "callee": "autoCheckinIfDue",
+          "lineNumber": 75
+        },
+        {
+          "caller": "tick",
+          "callee": "logger.error",
+          "lineNumber": 75
+        },
+        {
+          "caller": "startCheckinScheduler",
+          "callee": "setTimeout(tick, FIRST_CHECK_DELAY_MS).unref",
+          "lineNumber": 78
+        },
+        {
+          "caller": "startCheckinScheduler",
+          "callee": "setTimeout",
+          "lineNumber": 78
+        },
+        {
+          "caller": "startCheckinScheduler",
+          "callee": "setInterval",
+          "lineNumber": 79
+        },
+        {
+          "caller": "startCheckinScheduler",
+          "callee": "globalScheduler.__minimaxCodeCheckinTimer.unref",
+          "lineNumber": 80
+        },
+        {
+          "caller": "startCheckinScheduler",
+          "callee": "logger.info",
+          "lineNumber": 81
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 6,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/constants.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 69,
+      "nonEmptyLines": 60,
+      "functions": [
+        {
+          "name": "isMiniMaxCodeSite",
+          "startLine": 40,
+          "endLine": 42,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "resolveMiniMaxCodeSite",
+          "startLine": 45,
+          "endLine": 47,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MINIMAX_CODE_SITES",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_SITE_IDS",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "isMiniMaxCodeSite",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "resolveMiniMaxCodeSite",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_HEADERS",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_MINIMAX_CODE_MODEL",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_MODELS",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_MINIMAX_CODE_GLOBAL_MODEL",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "MINIMAX_CODE_GLOBAL_MODELS",
+          "line": 62,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isMiniMaxCodeSite",
+          "callee": "Object.prototype.hasOwnProperty.call",
+          "lineNumber": 41
+        },
+        {
+          "caller": "resolveMiniMaxCodeSite",
+          "callee": "isMiniMaxCodeSite",
+          "lineNumber": 46
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 9,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/status.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 74,
+      "nonEmptyLines": 68,
+      "functions": [
+        {
+          "name": "isAuthError",
+          "startLine": 33,
+          "endLine": 35,
+          "params": [
+            "error"
+          ]
+        },
+        {
+          "name": "getMiniMaxCodeStatus",
+          "startLine": 37,
+          "endLine": 74,
+          "params": [
+            "site"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getMiniMaxCodeStatus",
+          "line": 37,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isAuthError",
+          "callee": "error.message.startsWith",
+          "lineNumber": 34
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 38
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "Date.parse",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "Date.now",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "getAppConfig",
+          "lineNumber": 42
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "checkinDate",
+          "lineNumber": 46
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "withAccessToken",
+          "lineNumber": 55
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "Promise.all",
+          "lineNumber": 55
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "fetchCredits(site, token).catch",
+          "lineNumber": 56
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "fetchCredits",
+          "lineNumber": 56
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "isAuthError",
+          "lineNumber": 57
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "logger.warn",
+          "lineNumber": 59
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "String",
+          "lineNumber": 59
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "fetchCheckinStatus(site, token).catch",
+          "lineNumber": 62
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "fetchCheckinStatus",
+          "lineNumber": 62
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "isAuthError",
+          "lineNumber": 63
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "logger.warn",
+          "lineNumber": 64
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "String",
+          "lineNumber": 64
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "isAuthError",
+          "lineNumber": 70
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "logger.warn",
+          "lineNumber": 71
+        },
+        {
+          "caller": "getMiniMaxCodeStatus",
+          "callee": "String",
+          "lineNumber": 71
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/minimax-code/store.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 70,
+      "functions": [
+        {
+          "name": "stateFilePath",
+          "startLine": 50,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "readStore",
+          "startLine": 54,
+          "endLine": 64,
+          "params": []
+        },
+        {
+          "name": "readMiniMaxCodeState",
+          "startLine": 66,
+          "endLine": 68,
+          "params": [
+            "site"
+          ]
+        },
+        {
+          "name": "updateMiniMaxCodeState",
+          "startLine": 71,
+          "endLine": 80,
+          "params": [
+            "update",
+            "site"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "readMiniMaxCodeState",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "updateMiniMaxCodeState",
+          "line": 71,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "stateFilePath",
+          "callee": "path.join",
+          "lineNumber": 51
+        },
+        {
+          "caller": "stateFilePath",
+          "callee": "path.join",
+          "lineNumber": 51
+        },
+        {
+          "caller": "stateFilePath",
+          "callee": "process.cwd",
+          "lineNumber": 51
+        },
+        {
+          "caller": "readStore",
+          "callee": "JSON.parse",
+          "lineNumber": 56
+        },
+        {
+          "caller": "readStore",
+          "callee": "fs.readFileSync",
+          "lineNumber": 56
+        },
+        {
+          "caller": "readStore",
+          "callee": "stateFilePath",
+          "lineNumber": 56
+        },
+        {
+          "caller": "readStore",
+          "callee": "['account', 'pendingLogin', 'lastCheckin'].some",
+          "lineNumber": 59
+        },
+        {
+          "caller": "readMiniMaxCodeState",
+          "callee": "readStore",
+          "lineNumber": 67
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "update",
+          "lineNumber": 72
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "readMiniMaxCodeState",
+          "lineNumber": 72
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "readStore",
+          "lineNumber": 73
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "stateFilePath",
+          "lineNumber": 74
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 75
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "path.dirname",
+          "lineNumber": 75
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 77
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "JSON.stringify",
+          "lineNumber": 77
+        },
+        {
+          "caller": "updateMiniMaxCodeState",
+          "callee": "fs.renameSync",
+          "lineNumber": 78
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    }
+  ]
+}

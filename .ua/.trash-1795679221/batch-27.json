@@ -1,0 +1,224 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/seed-additional-subjects.ts",
+      "type": "file",
+      "name": "seed-additional-subjects.ts",
+      "filePath": "scripts/seed-additional-subjects.ts",
+      "summary": "额外学科（语文、历史、地理、政治）标签导入脚本：先清空各学科已有系统标签，再按课程数据仅创建年级根节点，以支持自定义标签的年级选择。通过 npx tsx 直接运行。",
+      "tags": ["种子脚本", "数据导入", "入口点", "知识点标签"],
+      "complexity": "moderate",
+      "languageNotes": "脚本采用「先 deleteMany 再重建」的全量替换方式，与 seed-chinese-primary 的增量补齐策略相反；使用 console.log 而非项目 logger 约定。"
+    },
+    {
+      "id": "function:scripts/seed-additional-subjects.ts:seedSubject",
+      "type": "function",
+      "name": "seedSubject",
+      "filePath": "scripts/seed-additional-subjects.ts",
+      "lineRange": [16, 45],
+      "summary": "为单个学科导入年级结构：删除该学科 isSystem 系统标签后，遍历课程数据的年级键逐一创建根节点，并按预定义顺序设置 order。",
+      "tags": ["种子逻辑", "数据清理", "prisma"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-additional-subjects.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-additional-subjects.ts",
+      "lineRange": [47, 56],
+      "summary": "脚本主流程：依次为语文、历史、地理、政治四个学科调用 seedSubject，完成年级节点结构导入。",
+      "tags": ["入口点", "种子脚本", "顺序执行"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/seed-chinese-primary.ts",
+      "type": "file",
+      "name": "seed-chinese-primary.ts",
+      "filePath": "scripts/seed-chinese-primary.ts",
+      "summary": "语文系统标签增量同步入口脚本：调用 seedChineseTags 补齐小学到高中语文标签而不删除已有数据，结果经 logger 记录、错误经 getErrorMessage 取文本，供 Docker 与安装包以编译产物运行。",
+      "tags": ["种子脚本", "入口点", "数据导入", "部署"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-chinese-primary.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-chinese-primary.ts",
+      "lineRange": [13, 21],
+      "summary": "创建 PrismaClient 并调用 seedChineseTags 同步语文系统标签，成功后用 logger 记录创建/更新统计，finally 中断开数据库连接。",
+      "tags": ["入口点", "种子脚本", "prisma"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/chinese.ts",
+      "type": "file",
+      "name": "chinese.ts",
+      "filePath": "src/lib/tags/data/chinese.ts",
+      "summary": "语文学科知识点标签的静态数据定义：导出 CHINESE_GRADE_ORDER（一年级至高三的排序映射）与 CHINESE_CURRICULUM（各年级「章节 → 知识点」列表树），供 AI 自动归类与种子脚本使用。",
+      "tags": ["数据定义", "静态数据", "知识点标签", "语文学科"],
+      "complexity": "moderate",
+      "languageNotes": "纯常量数据模块，无导入依赖；curriculum 中每个年级条目含 chapter 与 tags 两级结构，覆盖小学、初中、高中全学段。"
+    },
+    {
+      "id": "file:src/lib/tags/data/geography.ts",
+      "type": "file",
+      "name": "geography.ts",
+      "filePath": "src/lib/tags/data/geography.ts",
+      "summary": "地理学科标签静态数据：导出年级排序 GEOGRAPHY_GRADE_ORDER 与课程框架 GEOGRAPHY_CURRICULUM，仅含年级结构，供额外学科种子脚本创建年级根节点。",
+      "tags": ["数据定义", "静态数据", "知识点标签", "地理学科"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/history.ts",
+      "type": "file",
+      "name": "history.ts",
+      "filePath": "src/lib/tags/data/history.ts",
+      "summary": "历史学科标签静态数据：导出年级排序 HISTORY_GRADE_ORDER 与课程框架 HISTORY_CURRICULUM，仅含年级结构，供额外学科种子脚本创建年级根节点。",
+      "tags": ["数据定义", "静态数据", "知识点标签", "历史学科"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/data/politics.ts",
+      "type": "file",
+      "name": "politics.ts",
+      "filePath": "src/lib/tags/data/politics.ts",
+      "summary": "政治学科标签静态数据：导出年级排序 POLITICS_GRADE_ORDER 与课程框架 POLITICS_CURRICULUM，仅含年级结构，供额外学科种子脚本创建年级根节点。",
+      "tags": ["数据定义", "静态数据", "知识点标签", "政治学科"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/tags/seed/seed-chinese-tags.ts",
+      "type": "file",
+      "name": "seed-chinese-tags.ts",
+      "filePath": "src/lib/tags/seed/seed-chinese-tags.ts",
+      "summary": "语文系统标签的增量种子逻辑：在事务中按 CHINESE_CURRICULUM 课程数据逐层确保「年级 → 章节 → 知识点」三级节点存在，复用已有节点 ID 并仅修正排序，保留题目关联与其他标签体系。",
+      "tags": ["种子逻辑", "数据导入", "prisma", "事务", "幂等"],
+      "complexity": "moderate",
+      "languageNotes": "因安装包构建用 tsc 单独编译（不走 @/ 路径别名），本文件只用相对路径导入依赖；节点以 (parentId, name) 的 JSON 键做幂等索引，旧数据重复节点沿用最早一条不删除。"
+    },
+    {
+      "id": "function:src/lib/tags/seed/seed-chinese-tags.ts:seedChineseTags",
+      "type": "function",
+      "name": "seedChineseTags",
+      "filePath": "src/lib/tags/seed/seed-chinese-tags.ts",
+      "lineRange": [6, 54],
+      "summary": "在 120 秒超时事务内查询既有语文系统默认体系标签并建立路径索引，经内部 ensureTag 对课程三级结构逐一创建或更新排序，返回 created/updated 统计。",
+      "tags": ["种子逻辑", "事务", "prisma", "幂等"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "file:src/lib/tags/data/chinese.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "file:src/lib/tags/data/geography.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "file:src/lib/tags/data/history.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "file:src/lib/tags/data/politics.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "file:src/lib/tags/seed/seed-chinese-tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/tags/seed/seed-chinese-tags.ts",
+      "target": "file:src/lib/tags/data/chinese.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "function:scripts/seed-additional-subjects.ts:seedSubject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/seed-additional-subjects.ts",
+      "target": "function:scripts/seed-additional-subjects.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "function:scripts/seed-chinese-primary.ts:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/seed-chinese-tags.ts",
+      "target": "function:src/lib/tags/seed/seed-chinese-tags.ts:seedChineseTags",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib/tags/seed/seed-chinese-tags.ts",
+      "target": "function:src/lib/tags/seed/seed-chinese-tags.ts:seedChineseTags",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/seed-chinese-primary.ts:main",
+      "target": "function:src/lib/tags/seed/seed-chinese-tags.ts:seedChineseTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "function:src/lib/logger.ts:createLogger",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/seed-chinese-primary.ts",
+      "target": "function:src/lib/error-message.ts:getErrorMessage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

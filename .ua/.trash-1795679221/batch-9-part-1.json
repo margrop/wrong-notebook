@@ -1,0 +1,1104 @@
+{
+ "nodes": [
+  {
+   "id": "file:src/app/banks/page.tsx",
+   "type": "file",
+   "name": "page.tsx",
+   "filePath": "src/app/banks/page.tsx",
+   "summary": "题库管理页面：加载已导入题库与错题本列表，组合共享题库选择器、本地导入面板与题库详情组件，构成完整的题库管理界面。",
+   "tags": [
+    "page",
+    "题库",
+    "client-component",
+    "数据加载"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/app/banks/page.tsx:BanksPage",
+   "type": "function",
+   "name": "BanksPage",
+   "filePath": "src/app/banks/page.tsx",
+   "lineRange": [
+    26,
+    129
+   ],
+   "summary": "题库页面主组件：加载题库列表与错题本数据，管理选中题库及详情滚动定位。",
+   "tags": [
+    "page-component",
+    "题库",
+    "数据加载"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/app/error.tsx",
+   "type": "file",
+   "name": "error.tsx",
+   "filePath": "src/app/error.tsx",
+   "summary": "Next.js App Router 路由级错误边界页面：将错误上报到前端日志与遥测系统，并提供重试和返回首页入口。",
+   "tags": [
+    "error-boundary",
+    "错误处理",
+    "telemetry"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/app/error.tsx:ErrorPage",
+   "type": "function",
+   "name": "ErrorPage",
+   "filePath": "src/app/error.tsx",
+   "lineRange": [
+    17,
+    41
+   ],
+   "summary": "路由错误边界组件：在 useEffect 中把错误上报给 frontendLogger 与 trackError，渲染 reset 重试按钮。",
+   "tags": [
+    "error-boundary",
+    "telemetry"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/app/global-error.tsx",
+   "type": "file",
+   "name": "global-error.tsx",
+   "filePath": "src/app/global-error.tsx",
+   "summary": "根级全局错误边界：当根布局崩溃时替换整个页面，上报遥测错误并提供刷新重试按钮。",
+   "tags": [
+    "error-boundary",
+    "错误处理",
+    "telemetry"
+   ],
+   "complexity": "simple",
+   "languageNotes": "global-error 必须自带 <html>/<body> 标签，因为它会替换整个根布局。"
+  },
+  {
+   "id": "function:src/app/global-error.tsx:GlobalError",
+   "type": "function",
+   "name": "GlobalError",
+   "filePath": "src/app/global-error.tsx",
+   "lineRange": [
+    15,
+    39
+   ],
+   "summary": "全局错误边界组件：以独立最小 UI 上报 trackError，并通过 window.location.reload 恢复。",
+   "tags": [
+    "error-boundary",
+    "telemetry"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/app/layout.tsx",
+   "type": "file",
+   "name": "layout.tsx",
+   "filePath": "src/app/layout.tsx",
+   "summary": "应用根布局：注入全局样式、主题初始化脚本与时区/题号配置，用 Providers 包裹子页面，并导出 metadata 与 viewport。",
+   "tags": [
+    "layout",
+    "entry-point",
+    "server-component",
+    "主题"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "异步 Server Component：在服务端读取 getAppTimeZone/getQuestionNumbering 后经 Context Provider 下发到客户端。"
+  },
+  {
+   "id": "function:src/app/layout.tsx:RootLayout",
+   "type": "function",
+   "name": "RootLayout",
+   "filePath": "src/app/layout.tsx",
+   "lineRange": [
+    50,
+    72
+   ],
+   "summary": "根布局组件：服务端读取时区与题号配置，渲染主题脚本与 Providers 包裹 children。",
+   "tags": [
+    "layout",
+    "server-component"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/app/notebooks/[id]/page.tsx",
+   "type": "file",
+   "name": "page.tsx",
+   "filePath": "src/app/notebooks/[id]/page.tsx",
+   "summary": "错题本详情页：加载错题本信息与错题统计，支持重命名、删除（含确认与非空校验提示），并内嵌错题列表组件。",
+   "tags": [
+    "page",
+    "错题本",
+    "crud",
+    "client-component"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/app/notebooks/[id]/page.tsx:NotebookDetailPage",
+   "type": "function",
+   "name": "NotebookDetailPage",
+   "filePath": "src/app/notebooks/[id]/page.tsx",
+   "lineRange": [
+    24,
+    143
+   ],
+   "summary": "错题本详情页组件：加载错题本、处理重命名与删除（删除前校验错题数量），驱动 ErrorList 刷新。",
+   "tags": [
+    "page-component",
+    "错题本",
+    "crud"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/app/notebooks/page.tsx",
+   "type": "file",
+   "name": "page.tsx",
+   "filePath": "src/app/notebooks/page.tsx",
+   "summary": "错题本列表页：展示全部错题本卡片，支持新建错题本对话框与短码定位入口，点击卡片进入详情。",
+   "tags": [
+    "page",
+    "错题本",
+    "列表",
+    "client-component"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/app/notebooks/page.tsx:NotebooksPage",
+   "type": "function",
+   "name": "NotebooksPage",
+   "filePath": "src/app/notebooks/page.tsx",
+   "lineRange": [
+    23,
+    119
+   ],
+   "summary": "错题本列表页组件：加载错题本集合，处理创建提交与卡片点击跳转。",
+   "tags": [
+    "page-component",
+    "错题本",
+    "列表"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/admin/admin-view-as-banner.tsx",
+   "type": "file",
+   "name": "admin-view-as-banner.tsx",
+   "filePath": "src/components/admin/admin-view-as-banner.tsx",
+   "summary": "管理员“以用户身份查看”横幅：查询当前模拟登录目标并提供退出操作，退出后刷新页面恢复管理员身份。",
+   "tags": [
+    "component",
+    "admin",
+    "banner",
+    "身份切换"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:src/components/admin/admin-view-as-banner.tsx:AdminViewAsBanner",
+   "type": "function",
+   "name": "AdminViewAsBanner",
+   "filePath": "src/components/admin/admin-view-as-banner.tsx",
+   "lineRange": [
+    17,
+    53
+   ],
+   "summary": "模拟身份横幅组件：GET /api/admin/view-as 获取模拟目标，DELETE 退出并 window.location.reload。",
+   "tags": [
+    "component",
+    "admin",
+    "身份切换"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:src/components/ai-consent-dialog.tsx",
+   "type": "file",
+   "name": "ai-consent-dialog.tsx",
+   "filePath": "src/components/ai-consent-dialog.tsx",
+   "summary": "AI 数据使用同意对话框：在首次 AI 调用前或用户未同意时弹出，说明当前 AI 提供商将处理的数据，支持同意（写入同意时间）或拒绝（本次会话内不再提示）。",
+   "tags": [
+    "component",
+    "dialog",
+    "隐私合规",
+    "ai"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "type": "function",
+   "name": "AiConsentDialog",
+   "filePath": "src/components/ai-consent-dialog.tsx",
+   "lineRange": [
+    41,
+    137
+   ],
+   "summary": "AI 同意对话框组件：订阅全局同意请求事件，结合用户资料与设置展示提供商与隐私说明，提交同意或记录会话内拒绝。",
+   "tags": [
+    "component",
+    "dialog",
+    "隐私合规"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/app-shell.tsx",
+   "type": "file",
+   "name": "app-shell.tsx",
+   "filePath": "src/components/app-shell.tsx",
+   "summary": "应用外壳组件：渲染 PC 顶部导航与移动端底部导航，集成设置、主题切换、遥测提示、EULA 门禁与初始化重定向，包裹所有页面内容。",
+   "tags": [
+    "component",
+    "layout",
+    "导航",
+    "shell"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/app-shell.tsx:AppShell",
+   "type": "function",
+   "name": "AppShell",
+   "filePath": "src/components/app-shell.tsx",
+   "lineRange": [
+    24,
+    144
+   ],
+   "summary": "应用外壳组件：按路径渲染导航高亮与 bare 路径判断，集成 useSetupRedirect/usePageTelemetry/useEulaGate 等门禁 hook。",
+   "tags": [
+    "component",
+    "导航",
+    "shell"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:src/components/background-tasks-button.tsx",
+   "type": "file",
+   "name": "background-tasks-button.tsx",
+   "filePath": "src/components/background-tasks-button.tsx",
+   "summary": "后台任务按钮与任务列表对话框：订阅后台任务存储，展示运行中/失败任务、进度与耗时，支持一键清理已完成任务。",
+   "tags": [
+    "component",
+    "dialog",
+    "后台任务",
+    "状态订阅"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:src/components/background-tasks-button.tsx:BackgroundTasksButton",
+   "type": "function",
+   "name": "BackgroundTasksButton",
+   "filePath": "src/components/background-tasks-button.tsx",
+   "lineRange": [
+    29,
+    149
+   ],
+   "summary": "后台任务入口组件：订阅 backgroundTaskStore 快照并定时刷新耗时，展示任务明细对话框并支持清理已完成任务。",
+   "tags": [
+    "component",
+    "后台任务",
+    "状态订阅"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "function:src/app/banks/page.tsx:BanksPage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "function:src/app/banks/page.tsx:BanksPage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/components/banks/bank-detail.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/components/banks/bank-import-panel.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/components/banks/shared-bank-picker.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/components/ui/empty-state.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/components/ui/page-header.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/lib/page-title.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/lib/question-bank/types.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/banks/page.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "function:src/app/error.tsx:ErrorPage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "function:src/app/error.tsx:ErrorPage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/error.tsx",
+   "target": "file:src/lib/telemetry/client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/global-error.tsx",
+   "target": "function:src/app/global-error.tsx:GlobalError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/global-error.tsx",
+   "target": "function:src/app/global-error.tsx:GlobalError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/global-error.tsx",
+   "target": "file:src/lib/telemetry/client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "function:src/app/layout.tsx:RootLayout",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "function:src/app/layout.tsx:RootLayout",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "file:src/app/globals.css",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "file:src/components/providers.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "file:src/lib/config/index.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/layout.tsx",
+   "target": "file:src/lib/theme.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "function:src/app/notebooks/[id]/page.tsx:NotebookDetailPage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "function:src/app/notebooks/[id]/page.tsx:NotebookDetailPage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/error-list.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/notebook-scope-label.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/rename-notebook-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/retag-notebook-button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/ui/page-header.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/components/ui/page-loading.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/lib/page-title.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/[id]/page.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "function:src/app/notebooks/page.tsx:NotebooksPage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "function:src/app/notebooks/page.tsx:NotebooksPage",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/create-notebook-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/notebook-card.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/short-id-locator.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/ui/empty-state.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/ui/page-header.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/components/ui/page-loading.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/lib/error-message.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/lib/page-title.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/app/notebooks/page.tsx",
+   "target": "file:src/types/api.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "function:src/components/admin/admin-view-as-banner.tsx:AdminViewAsBanner",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "function:src/components/admin/admin-view-as-banner.tsx:AdminViewAsBanner",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/admin/admin-view-as-banner.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/components/ui/dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/lib/ai-consent.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/lib/app-navigation.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/lib/feedback.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/ai-consent-dialog.tsx",
+   "target": "file:src/lib/frontend-logger.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "function:src/components/app-shell.tsx:AppShell",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "function:src/components/app-shell.tsx:AppShell",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/admin/admin-view-as-banner.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/eula/eula-upgrade-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/import-tasks/import-tasks-indicator.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/settings-dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/telemetry-notice-banner.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/theme-toggle.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/contexts/MobileNavContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/app-navigation.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-eula-gate.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-page-telemetry.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-setup-redirect.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/utils.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "function:src/components/background-tasks-button.tsx:BackgroundTasksButton",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "function:src/components/background-tasks-button.tsx:BackgroundTasksButton",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/components/ui/button.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/components/ui/dialog.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/contexts/LanguageContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/contexts/TimeZoneContext.tsx",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/lib/api-client.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/lib/background-task-store.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/lib/background-tasks.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:src/components/background-tasks-button.tsx",
+   "target": "file:src/lib/date-time.ts",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "function:src/app/layout.tsx:RootLayout",
+   "target": "function:src/lib/config/index.ts:getAppTimeZone",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/app/layout.tsx:RootLayout",
+   "target": "function:src/lib/config/index.ts:getQuestionNumbering",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "target": "function:src/lib/ai-consent.ts:subscribeAiConsentRequest",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "target": "function:src/lib/ai-consent.ts:aiProviderDisplayName",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "target": "function:src/lib/ai-consent.ts:privacyPolicyUrl",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/ai-consent-dialog.tsx:AiConsentDialog",
+   "target": "function:src/lib/app-navigation.ts:isBarePath",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/app-shell.tsx:AppShell",
+   "target": "function:src/lib/app-navigation.ts:isBarePath",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:src/components/app-shell.tsx:AppShell",
+   "target": "function:src/lib/app-navigation.ts:getMobileNavItems",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-eula-gate.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-page-telemetry.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:src/components/app-shell.tsx",
+   "target": "file:src/lib/hooks/use-setup-redirect.ts",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "filePath": "src/lib/ai/response-parser.ts",
+  "tourOrder": 7
+ },
+ {
+  "filePath": "src/lib/ai/truncation.ts",
+  "tourOrder": 7
+ },
+ {
+  "filePath": "src/app/api/import-tasks/route.ts",
+  "tourOrder": 8
+ },
+ {
+  "filePath": "src/lib/image-pipeline.ts",
+  "tourOrder": 8
+ },
+ {
+  "filePath": "src/lib/question/question-save-hooks.ts",
+  "tourOrder": 8
+ },
+ {
+  "filePath": "src/lib/question/question-save.ts",
+  "tourOrder": 8
+ },
+ {
+  "filePath": "src/app/api/import-batches/route.ts",
+  "tourOrder": 9
+ },
+ {
+  "filePath": "src/lib/import/import-batches.ts",
+  "tourOrder": 9
+ },
+ {
+  "filePath": "src/lib/question-split/draft.ts",
+  "tourOrder": 9
+ },
+ {
+  "filePath": "src/lib/question-split/text.ts",
+  "tourOrder": 9
+ },
+ {
+  "filePath": "src/app/api/practice/generate/route.ts",
+  "tourOrder": 10
+ },
+ {
+  "filePath": "src/app/practice/page.tsx",
+  "tourOrder": 10
+ }
+]

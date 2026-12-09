@@ -1,0 +1,4812 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 28,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 28,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 28,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/lib/recoverable-response.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 109,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "prune",
+          "startLine": 40,
+          "endLine": 52,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "parseRequestId",
+          "startLine": 55,
+          "endLine": 58,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "readBody",
+          "startLine": 60,
+          "endLine": 66,
+          "params": [
+            "response"
+          ]
+        },
+        {
+          "name": "withRecoverableResponse",
+          "startLine": 71,
+          "endLine": 96,
+          "params": [
+            "handler"
+          ]
+        },
+        {
+          "name": "getStoredResponse",
+          "startLine": 99,
+          "endLine": 104,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "resetRecoverableResponsesForTest",
+          "startLine": 107,
+          "endLine": 109,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "REQUEST_ID_HEADER",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "RESPONSE_TTL_MS",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "parseRequestId",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "withRecoverableResponse",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "getStoredResponse",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "resetRecoverableResponsesForTest",
+          "line": 107,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "prune",
+          "callee": "entries.delete",
+          "lineNumber": 45
+        },
+        {
+          "caller": "prune",
+          "callee": "entries.keys",
+          "lineNumber": 48
+        },
+        {
+          "caller": "prune",
+          "callee": "entries.delete",
+          "lineNumber": 50
+        },
+        {
+          "caller": "parseRequestId",
+          "callee": "value?.trim().toLowerCase",
+          "lineNumber": 56
+        },
+        {
+          "caller": "parseRequestId",
+          "callee": "value?.trim",
+          "lineNumber": 56
+        },
+        {
+          "caller": "parseRequestId",
+          "callee": "REQUEST_ID_PATTERN.test",
+          "lineNumber": 57
+        },
+        {
+          "caller": "readBody",
+          "callee": "response.text",
+          "lineNumber": 61
+        },
+        {
+          "caller": "readBody",
+          "callee": "(response.headers.get('content-type') ?? '').includes",
+          "lineNumber": 64
+        },
+        {
+          "caller": "readBody",
+          "callee": "response.headers.get",
+          "lineNumber": 64
+        },
+        {
+          "caller": "readBody",
+          "callee": "JSON.parse",
+          "lineNumber": 64
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "parseRequestId",
+          "lineNumber": 73
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "req.headers.get",
+          "lineNumber": 73
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "handler",
+          "lineNumber": 74
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "Date.now",
+          "lineNumber": 76
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "prune",
+          "lineNumber": 77
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "entries.set",
+          "lineNumber": 79
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "handler",
+          "lineNumber": 81
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "readBody",
+          "lineNumber": 83
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "response.clone",
+          "lineNumber": 83
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "Date.now",
+          "lineNumber": 85
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "entries.delete",
+          "lineNumber": 87
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "logger.warn",
+          "lineNumber": 88
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "String",
+          "lineNumber": 88
+        },
+        {
+          "caller": "withRecoverableResponse",
+          "callee": "entries.delete",
+          "lineNumber": 92
+        },
+        {
+          "caller": "getStoredResponse",
+          "callee": "prune",
+          "lineNumber": 100
+        },
+        {
+          "caller": "getStoredResponse",
+          "callee": "Date.now",
+          "lineNumber": 100
+        },
+        {
+          "caller": "getStoredResponse",
+          "callee": "entries.get",
+          "lineNumber": 101
+        },
+        {
+          "caller": "resetRecoverableResponsesForTest",
+          "callee": "entries.clear",
+          "lineNumber": 108
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/request-body.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "readJsonBody",
+          "startLine": 12,
+          "endLine": 27,
+          "params": [
+            "req",
+            "maxBytes"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "RequestBodyTooLargeError",
+          "startLine": 4,
+          "endLine": 9,
+          "methods": [
+            "constructor"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "RequestBodyTooLargeError",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "readJsonBody",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 6
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "Number",
+          "lineNumber": 13
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "req.headers.get",
+          "lineNumber": 13
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "Number.isFinite",
+          "lineNumber": 14
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "req.arrayBuffer",
+          "lineNumber": 18
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "JSON.parse",
+          "lineNumber": 23
+        },
+        {
+          "caller": "readJsonBody",
+          "callee": "new TextDecoder().decode",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "src/lib/schemas/admin.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 6,
+      "nonEmptyLines": 5,
+      "exports": [
+        {
+          "name": "adminUserUpdateSchema",
+          "line": 4,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/ai.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 91,
+      "nonEmptyLines": 78,
+      "functions": [
+        {
+          "name": "imagePayloadSize",
+          "startLine": 15,
+          "endLine": 19,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "validateImagePayload",
+          "startLine": 21,
+          "endLine": 40,
+          "params": [
+            "value",
+            "ctx"
+          ]
+        },
+        {
+          "name": "optionalText",
+          "startLine": 43,
+          "endLine": 43,
+          "params": [
+            "max"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "MAX_AI_REQUEST_BODY_BYTES",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_AI_IMAGE_BASE64_LENGTH",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_AI_IMAGE_DECODED_BYTES",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "analyzeBodySchema",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "reanswerBodySchema",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "geogebraAnalyzeBodySchema",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "aiTestBodySchema",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "aiModelsBodySchema",
+          "line": 87,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "imagePayloadSize",
+          "callee": "BASE64_PAYLOAD.test",
+          "lineNumber": 16
+        },
+        {
+          "caller": "imagePayloadSize",
+          "callee": "value.endsWith",
+          "lineNumber": 17
+        },
+        {
+          "caller": "imagePayloadSize",
+          "callee": "value.endsWith",
+          "lineNumber": 17
+        },
+        {
+          "caller": "imagePayloadSize",
+          "callee": "Math.max",
+          "lineNumber": 18
+        },
+        {
+          "caller": "imagePayloadSize",
+          "callee": "Math.floor",
+          "lineNumber": 18
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "image.match",
+          "lineNumber": 28
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "(dataUrl?.[1] ?? value.mimeType ?? 'image/jpeg').toLowerCase",
+          "lineNumber": 29
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "ALLOWED_IMAGE_MIME_TYPES.has",
+          "lineNumber": 30
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "ctx.addIssue",
+          "lineNumber": 31
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "image.slice",
+          "lineNumber": 35
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "imagePayloadSize",
+          "lineNumber": 36
+        },
+        {
+          "caller": "validateImagePayload",
+          "callee": "ctx.addIssue",
+          "lineNumber": 38
+        },
+        {
+          "caller": "optionalText",
+          "callee": "z.string().max(max).nullish().transform",
+          "lineNumber": 43
+        },
+        {
+          "caller": "optionalText",
+          "callee": "z.string().max(max).nullish",
+          "lineNumber": 43
+        },
+        {
+          "caller": "optionalText",
+          "callee": "z.string().max",
+          "lineNumber": 43
+        },
+        {
+          "caller": "optionalText",
+          "callee": "z.string",
+          "lineNumber": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/error-items.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 74,
+      "nonEmptyLines": 65,
+      "exports": [
+        {
+          "name": "updateErrorItemSchema",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "updateNotesSchema",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "batchDeleteSchema",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "batchMoveSchema",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "geogebraAnalyzeSchema",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "reanswerSchema",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "retagSchema",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "svgAnimationSchema",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "paginationQuerySchema",
+          "line": 71,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 9,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/logs.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 31,
+      "nonEmptyLines": 26,
+      "functions": [
+        {
+          "name": "parseFrontendLogEntry",
+          "startLine": 28,
+          "endLine": 31,
+          "params": [
+            "entry"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "frontendLogsSchema",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "parseFrontendLogEntry",
+          "line": 28,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseFrontendLogEntry",
+          "callee": "frontendLogEntrySchema.safeParse",
+          "lineNumber": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/notebooks.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 19,
+      "nonEmptyLines": 17,
+      "exports": [
+        {
+          "name": "createNotebookSchema",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "updateNotebookSchema",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/practice.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 25,
+      "nonEmptyLines": 21,
+      "exports": [
+        {
+          "name": "generatePracticeSchema",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "generatePracticeQuerySchema",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "reviewDueQuerySchema",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/schemas/tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 15,
+      "nonEmptyLines": 13,
+      "exports": [
+        {
+          "name": "createTagSchema",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "deleteTagQuerySchema",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/setup-token.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 83,
+      "nonEmptyLines": 75,
+      "functions": [
+        {
+          "name": "tokenFilePath",
+          "startLine": 12,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "readTokenFile",
+          "startLine": 16,
+          "endLine": 24,
+          "params": []
+        },
+        {
+          "name": "ensureSetupToken",
+          "startLine": 27,
+          "endLine": 43,
+          "params": []
+        },
+        {
+          "name": "removeSetupToken",
+          "startLine": 45,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "verifySetupToken",
+          "startLine": 50,
+          "endLine": 56,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "claimSetupToken",
+          "startLine": 69,
+          "endLine": 83,
+          "params": [
+            "input"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ensureSetupToken",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "removeSetupToken",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "verifySetupToken",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "claimSetupToken",
+          "line": 69,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "tokenFilePath",
+          "callee": "path.join",
+          "lineNumber": 13
+        },
+        {
+          "caller": "tokenFilePath",
+          "callee": "path.join",
+          "lineNumber": 13
+        },
+        {
+          "caller": "tokenFilePath",
+          "callee": "process.cwd",
+          "lineNumber": 13
+        },
+        {
+          "caller": "readTokenFile",
+          "callee": "fs.readFileSync(tokenFilePath(), \"utf8\").trim",
+          "lineNumber": 18
+        },
+        {
+          "caller": "readTokenFile",
+          "callee": "fs.readFileSync",
+          "lineNumber": 18
+        },
+        {
+          "caller": "readTokenFile",
+          "callee": "tokenFilePath",
+          "lineNumber": 18
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "readTokenFile",
+          "lineNumber": 28
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "randomBytes(24).toString",
+          "lineNumber": 30
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "randomBytes",
+          "lineNumber": 30
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "tokenFilePath",
+          "lineNumber": 31
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 32
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "path.dirname",
+          "lineNumber": 32
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 35
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "readTokenFile",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ensureSetupToken",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 40
+        },
+        {
+          "caller": "removeSetupToken",
+          "callee": "fs.rmSync",
+          "lineNumber": 46
+        },
+        {
+          "caller": "removeSetupToken",
+          "callee": "tokenFilePath",
+          "lineNumber": 46
+        },
+        {
+          "caller": "verifySetupToken",
+          "callee": "readTokenFile",
+          "lineNumber": 52
+        },
+        {
+          "caller": "digest",
+          "callee": "createHash(\"sha256\").update(value).digest",
+          "lineNumber": 54
+        },
+        {
+          "caller": "digest",
+          "callee": "createHash(\"sha256\").update",
+          "lineNumber": 54
+        },
+        {
+          "caller": "digest",
+          "callee": "createHash",
+          "lineNumber": 54
+        },
+        {
+          "caller": "verifySetupToken",
+          "callee": "timingSafeEqual",
+          "lineNumber": 55
+        },
+        {
+          "caller": "verifySetupToken",
+          "callee": "digest",
+          "lineNumber": 55
+        },
+        {
+          "caller": "verifySetupToken",
+          "callee": "digest",
+          "lineNumber": 55
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "verifySetupToken",
+          "lineNumber": 70
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "tokenFilePath",
+          "lineNumber": 71
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "randomBytes(6).toString",
+          "lineNumber": 72
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "randomBytes",
+          "lineNumber": 72
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "fs.renameSync",
+          "lineNumber": 74
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "fs.rmSync",
+          "lineNumber": 80
+        },
+        {
+          "caller": "claimSetupToken",
+          "callee": "fs.renameSync",
+          "lineNumber": 81
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/short-id/short-id.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 34,
+      "functions": [
+        {
+          "name": "generateShortId",
+          "startLine": 11,
+          "endLine": 22,
+          "params": []
+        },
+        {
+          "name": "generateUniqueShortId",
+          "startLine": 31,
+          "endLine": 40,
+          "params": [
+            "client"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "BASE58_ALPHABET",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "SHORT_ID_LENGTH",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "isShortId",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "generateShortId",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "generateUniqueShortId",
+          "line": 31,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "generateShortId",
+          "callee": "randomBytes",
+          "lineNumber": 14
+        },
+        {
+          "caller": "generateUniqueShortId",
+          "callee": "generateShortId",
+          "lineNumber": 33
+        },
+        {
+          "caller": "generateUniqueShortId",
+          "callee": "client.errorItem.findUnique",
+          "lineNumber": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 5,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/stats/stats-filter.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 33,
+      "functions": [
+        {
+          "name": "resolveStatsSubjectId",
+          "startLine": 10,
+          "endLine": 20,
+          "params": [
+            "userId",
+            "subjectIdParam"
+          ]
+        },
+        {
+          "name": "practiceSubjectWhere",
+          "startLine": 26,
+          "endLine": 36,
+          "params": [
+            "subjectId",
+            "subjectName"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "EXCLUDE_DUPLICATE_IMPORT",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "resolveStatsSubjectId",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "practiceSubjectWhere",
+          "line": 26,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "resolveStatsSubjectId",
+          "callee": "prisma.subject.findFirst",
+          "lineNumber": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/stats/stats-range.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 153,
+      "nonEmptyLines": 139,
+      "functions": [
+        {
+          "name": "getRangeStart",
+          "startLine": 34,
+          "endLine": 45,
+          "params": [
+            "range",
+            "now",
+            "timeZone"
+          ]
+        },
+        {
+          "name": "getStatsGranularity",
+          "startLine": 48,
+          "endLine": 50,
+          "params": [
+            "range"
+          ]
+        },
+        {
+          "name": "buildStatsBuckets",
+          "startLine": 58,
+          "endLine": 122,
+          "params": [
+            "range",
+            "start",
+            "earliest",
+            "now",
+            "timeZone"
+          ]
+        },
+        {
+          "name": "resolveStatsRange",
+          "startLine": 131,
+          "endLine": 141,
+          "params": [
+            "range",
+            "earliest",
+            "now",
+            "timeZone"
+          ]
+        },
+        {
+          "name": "findBucketIndex",
+          "startLine": 146,
+          "endLine": 153,
+          "params": [
+            "buckets",
+            "date"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "StatsRange",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "parseStatsRange",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "getRangeStart",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "getStatsGranularity",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "buildStatsBuckets",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "resolveStatsRange",
+          "line": 131,
+          "isDefault": false
+        },
+        {
+          "name": "findBucketIndex",
+          "line": 146,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getRangeStart",
+          "callee": "getDayRange",
+          "lineNumber": 37
+        },
+        {
+          "caller": "getRangeStart",
+          "callee": "getDayRange",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getRangeStart",
+          "callee": "getMonthStart",
+          "lineNumber": 41
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getStatsGranularity",
+          "lineNumber": 65
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getDayRange",
+          "lineNumber": 70
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getDayRange",
+          "lineNumber": 73
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "todayStart.getTime",
+          "lineNumber": 74
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "startDayZoned.getTime",
+          "lineNumber": 74
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "Math.round",
+          "lineNumber": 75
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getDayRange",
+          "lineNumber": 78
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "buckets.push",
+          "lineNumber": 79
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 80
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 90
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 92
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 96
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 100
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "Number",
+          "lineNumber": 101
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 101
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "Number",
+          "lineNumber": 102
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 102
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "Number",
+          "lineNumber": 103
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 103
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "Number",
+          "lineNumber": 104
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 104
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 110
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "getMonthStart",
+          "lineNumber": 111
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "buckets.push",
+          "lineNumber": 112
+        },
+        {
+          "caller": "buildStatsBuckets",
+          "callee": "formatDateTime",
+          "lineNumber": 113
+        },
+        {
+          "caller": "resolveStatsRange",
+          "callee": "getRangeStart",
+          "lineNumber": 137
+        },
+        {
+          "caller": "resolveStatsRange",
+          "callee": "getStatsGranularity",
+          "lineNumber": 138
+        },
+        {
+          "caller": "resolveStatsRange",
+          "callee": "buildStatsBuckets",
+          "lineNumber": 139
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 7,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/stats/stats-streak.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "parseDayKey",
+          "startLine": 18,
+          "endLine": 21,
+          "params": [
+            "dayKey"
+          ]
+        },
+        {
+          "name": "formatDayKey",
+          "startLine": 24,
+          "endLine": 30,
+          "params": [
+            "ms"
+          ]
+        },
+        {
+          "name": "computeCurrentStreak",
+          "startLine": 33,
+          "endLine": 45,
+          "params": [
+            "activeDays",
+            "today"
+          ]
+        },
+        {
+          "name": "computeLongestStreak",
+          "startLine": 48,
+          "endLine": 63,
+          "params": [
+            "activeDays"
+          ]
+        },
+        {
+          "name": "computeStreaks",
+          "startLine": 66,
+          "endLine": 72,
+          "params": [
+            "activeDays",
+            "today"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "computeCurrentStreak",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "computeLongestStreak",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "computeStreaks",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseDayKey",
+          "callee": "dayKey.split('-').map",
+          "lineNumber": 19
+        },
+        {
+          "caller": "parseDayKey",
+          "callee": "dayKey.split",
+          "lineNumber": 19
+        },
+        {
+          "caller": "parseDayKey",
+          "callee": "Date.UTC",
+          "lineNumber": 20
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "date.getUTCFullYear",
+          "lineNumber": 26
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "String(date.getUTCMonth() + 1).padStart",
+          "lineNumber": 27
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "String",
+          "lineNumber": 27
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "date.getUTCMonth",
+          "lineNumber": 27
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "String(date.getUTCDate()).padStart",
+          "lineNumber": 28
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "String",
+          "lineNumber": 28
+        },
+        {
+          "caller": "formatDayKey",
+          "callee": "date.getUTCDate",
+          "lineNumber": 28
+        },
+        {
+          "caller": "computeCurrentStreak",
+          "callee": "parseDayKey",
+          "lineNumber": 34
+        },
+        {
+          "caller": "computeCurrentStreak",
+          "callee": "activeDays.has",
+          "lineNumber": 36
+        },
+        {
+          "caller": "computeCurrentStreak",
+          "callee": "activeDays.has",
+          "lineNumber": 40
+        },
+        {
+          "caller": "computeCurrentStreak",
+          "callee": "formatDayKey",
+          "lineNumber": 40
+        },
+        {
+          "caller": "computeLongestStreak",
+          "callee": "[...activeDays].sort",
+          "lineNumber": 50
+        },
+        {
+          "caller": "computeLongestStreak",
+          "callee": "parseDayKey",
+          "lineNumber": 54
+        },
+        {
+          "caller": "computeLongestStreak",
+          "callee": "parseDayKey",
+          "lineNumber": 54
+        },
+        {
+          "caller": "computeLongestStreak",
+          "callee": "Math.max",
+          "lineNumber": 58
+        },
+        {
+          "caller": "computeLongestStreak",
+          "callee": "Math.max",
+          "lineNumber": 62
+        },
+        {
+          "caller": "computeStreaks",
+          "callee": "computeCurrentStreak",
+          "lineNumber": 68
+        },
+        {
+          "caller": "computeStreaks",
+          "callee": "computeLongestStreak",
+          "lineNumber": 69
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/seed/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 15,
+      "nonEmptyLines": 15,
+      "exports": [
+        {
+          "name": "seedMath",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "seedStandardSubject",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "SectionedCurriculum",
+          "line": 2,
+          "isDefault": false
+        },
+        {
+          "name": "ChapterCurriculum",
+          "line": 2,
+          "isDefault": false
+        },
+        {
+          "name": "seedChineseTags",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "seedUniversityGrades",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "CNM_TAG_SET",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "CNM_REPO_URL",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "CNM_TOPICS_URL",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "CNM_MAX_FILE_BYTES",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "cnmTopicsSchema",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "cnmGradeNodeName",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "importCnmTopics",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "getCnmStatus",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "CnmTopic",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "CnmImportResult",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "CnmStatus",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 17,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/weak-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 121,
+      "nonEmptyLines": 110,
+      "functions": [
+        {
+          "name": "isAttemptedResult",
+          "startLine": 45,
+          "endLine": 47,
+          "params": [
+            "result"
+          ]
+        },
+        {
+          "name": "groupKey",
+          "startLine": 49,
+          "endLine": 51,
+          "params": [
+            "subjectId",
+            "tagSet",
+            "tagName"
+          ]
+        },
+        {
+          "name": "buildWeakTags",
+          "startLine": 58,
+          "endLine": 121,
+          "params": [
+            "items",
+            "options",
+            "limit"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "buildWeakTags",
+          "line": 58,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "groupKey",
+          "callee": "JSON.stringify",
+          "lineNumber": 50
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "masteryStatusOf",
+          "lineNumber": 67
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "isAttemptedResult",
+          "lineNumber": 72
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "groupKey",
+          "lineNumber": 78
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "grouped.get",
+          "lineNumber": 79
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "grouped.set",
+          "lineNumber": 86
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "grouped.values",
+          "lineNumber": 102
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "list.push",
+          "lineNumber": 107
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "list.sort",
+          "lineNumber": 110
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "a.tag.localeCompare",
+          "lineNumber": 114
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "list.slice(0, limit).map",
+          "lineNumber": 117
+        },
+        {
+          "caller": "buildWeakTags",
+          "callee": "list.slice",
+          "lineNumber": 117
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/admin.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 78,
+      "functions": [
+        {
+          "name": "isPrivateHost",
+          "startLine": 13,
+          "endLine": 22,
+          "params": [
+            "hostname"
+          ]
+        },
+        {
+          "name": "isValidTelemetryEndpoint",
+          "startLine": 25,
+          "endLine": 36,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "getTelemetryAdminStatus",
+          "startLine": 38,
+          "endLine": 63,
+          "params": []
+        },
+        {
+          "name": "getTelemetryAdminResponse",
+          "startLine": 66,
+          "endLine": 84,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "isValidTelemetryEndpoint",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "getTelemetryAdminStatus",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "getTelemetryAdminResponse",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isPrivateHost",
+          "callee": "hostname.replace(/^\\[|\\]$/g, \"\").toLowerCase",
+          "lineNumber": 14
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "hostname.replace",
+          "lineNumber": 14
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "host.endsWith",
+          "lineNumber": 15
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "host.endsWith",
+          "lineNumber": 15
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "host.match",
+          "lineNumber": 16
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "Number",
+          "lineNumber": 18
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "Number",
+          "lineNumber": 18
+        },
+        {
+          "caller": "isPrivateHost",
+          "callee": "/^f[cd][0-9a-f]{2}:/.test",
+          "lineNumber": 21
+        },
+        {
+          "caller": "isValidTelemetryEndpoint",
+          "callee": "isPrivateHost",
+          "lineNumber": 35
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "getAppConfig",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "getTelemetryState",
+          "lineNumber": 40
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "Promise.all",
+          "lineNumber": 43
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "prisma.telemetryEvent.count",
+          "lineNumber": 44
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "prisma.telemetryError.count",
+          "lineNumber": 45
+        },
+        {
+          "caller": "getTelemetryAdminStatus",
+          "callee": "getOutboxRuntime",
+          "lineNumber": 61
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "Promise.all",
+          "lineNumber": 67
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "getTelemetryAdminStatus",
+          "lineNumber": 68
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "prisma.telemetryEvent.findMany",
+          "lineNumber": 69
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "prisma.telemetryError.findMany",
+          "lineNumber": 70
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "events.map",
+          "lineNumber": 74
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "event.createdAt.toISOString",
+          "lineNumber": 76
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "event.forwardedAt?.toISOString",
+          "lineNumber": 76
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "errors.map",
+          "lineNumber": 78
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "error.createdAt.toISOString",
+          "lineNumber": 81
+        },
+        {
+          "caller": "getTelemetryAdminResponse",
+          "callee": "error.forwardedAt?.toISOString",
+          "lineNumber": 81
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 3,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/events.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 58,
+      "nonEmptyLines": 51,
+      "functions": [
+        {
+          "name": "currentProvider",
+          "startLine": 14,
+          "endLine": 20,
+          "params": []
+        },
+        {
+          "name": "trackAnalyze",
+          "startLine": 23,
+          "endLine": 36,
+          "params": [
+            "run"
+          ]
+        },
+        {
+          "name": "trackOutcome",
+          "startLine": 39,
+          "endLine": 48,
+          "params": [
+            "run",
+            "record"
+          ]
+        },
+        {
+          "name": "trackReanswer",
+          "startLine": 50,
+          "endLine": 53,
+          "params": [
+            "run"
+          ]
+        },
+        {
+          "name": "trackPracticeGrading",
+          "startLine": 56,
+          "endLine": 58,
+          "params": [
+            "run"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "trackAnalyze",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "trackReanswer",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "trackPracticeGrading",
+          "line": 56,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "currentProvider",
+          "callee": "getAppConfig",
+          "lineNumber": 16
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "currentProvider",
+          "lineNumber": 24
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "recordEvent",
+          "lineNumber": 25
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "Date.now",
+          "lineNumber": 26
+        },
+        {
+          "caller": "finish",
+          "callee": "recordEvent",
+          "lineNumber": 27
+        },
+        {
+          "caller": "finish",
+          "callee": "durationBucket",
+          "lineNumber": 27
+        },
+        {
+          "caller": "finish",
+          "callee": "Date.now",
+          "lineNumber": 27
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "run",
+          "lineNumber": 29
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "finish",
+          "lineNumber": 30
+        },
+        {
+          "caller": "trackAnalyze",
+          "callee": "finish",
+          "lineNumber": 33
+        },
+        {
+          "caller": "trackOutcome",
+          "callee": "run",
+          "lineNumber": 41
+        },
+        {
+          "caller": "trackOutcome",
+          "callee": "record",
+          "lineNumber": 42
+        },
+        {
+          "caller": "trackOutcome",
+          "callee": "record",
+          "lineNumber": 45
+        },
+        {
+          "caller": "trackReanswer",
+          "callee": "currentProvider",
+          "lineNumber": 51
+        },
+        {
+          "caller": "trackReanswer",
+          "callee": "trackOutcome",
+          "lineNumber": 52
+        },
+        {
+          "caller": "trackReanswer",
+          "callee": "recordEvent",
+          "lineNumber": 52
+        },
+        {
+          "caller": "trackPracticeGrading",
+          "callee": "trackOutcome",
+          "lineNumber": 57
+        },
+        {
+          "caller": "trackPracticeGrading",
+          "callee": "recordEvent",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 3,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/ingest-contract.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 75,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "utcDay",
+          "startLine": 20,
+          "endLine": 20,
+          "params": [
+            "date"
+          ]
+        },
+        {
+          "name": "shiftDay",
+          "startLine": 21,
+          "endLine": 23,
+          "params": [
+            "day",
+            "amount"
+          ]
+        },
+        {
+          "name": "daySchema",
+          "startLine": 25,
+          "endLine": 32,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "itemSchema",
+          "startLine": 41,
+          "endLine": 56,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "validateItems",
+          "startLine": 63,
+          "endLine": 71,
+          "params": [
+            "items",
+            "now"
+          ]
+        },
+        {
+          "name": "canonicalPayload",
+          "startLine": 73,
+          "endLine": 75,
+          "params": [
+            "payload"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TELEMETRY_SCHEMA_VERSION",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_BATCH_BYTES",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_BATCH_ITEMS",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "NAME_PATTERN",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "TOKEN_PATTERN",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "VERSION_PATTERN",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "utcDay",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "shiftDay",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "envelopeSchema",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "itemSchema",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "validateItems",
+          "line": 63,
+          "isDefault": false
+        },
+        {
+          "name": "canonicalPayload",
+          "line": 73,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "utcDay",
+          "callee": "date.toISOString().slice",
+          "lineNumber": 20
+        },
+        {
+          "caller": "utcDay",
+          "callee": "date.toISOString",
+          "lineNumber": 20
+        },
+        {
+          "caller": "shiftDay",
+          "callee": "utcDay",
+          "lineNumber": 22
+        },
+        {
+          "caller": "shiftDay",
+          "callee": "Date.parse",
+          "lineNumber": 22
+        },
+        {
+          "caller": "daySchema",
+          "callee": "utcDay",
+          "lineNumber": 26
+        },
+        {
+          "caller": "daySchema",
+          "callee": "z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine",
+          "lineNumber": 27
+        },
+        {
+          "caller": "daySchema",
+          "callee": "z.string().regex",
+          "lineNumber": 27
+        },
+        {
+          "caller": "daySchema",
+          "callee": "z.string",
+          "lineNumber": 27
+        },
+        {
+          "caller": "daySchema",
+          "callee": "Number.isFinite",
+          "lineNumber": 29
+        },
+        {
+          "caller": "daySchema",
+          "callee": "date.getTime",
+          "lineNumber": 29
+        },
+        {
+          "caller": "daySchema",
+          "callee": "utcDay",
+          "lineNumber": 29
+        },
+        {
+          "caller": "daySchema",
+          "callee": "shiftDay",
+          "lineNumber": 30
+        },
+        {
+          "caller": "daySchema",
+          "callee": "shiftDay",
+          "lineNumber": 30
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.discriminatedUnion",
+          "lineNumber": 42
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.strictObject",
+          "lineNumber": 43
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.literal",
+          "lineNumber": 44
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "daySchema",
+          "lineNumber": 44
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "payloadSchema.optional",
+          "lineNumber": 45
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.strictObject",
+          "lineNumber": 47
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.literal",
+          "lineNumber": 48
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "daySchema",
+          "lineNumber": 48
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.enum",
+          "lineNumber": 49
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string().regex",
+          "lineNumber": 51
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string",
+          "lineNumber": 51
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string().regex",
+          "lineNumber": 52
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string",
+          "lineNumber": 52
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string().regex",
+          "lineNumber": 53
+        },
+        {
+          "caller": "itemSchema",
+          "callee": "z.string",
+          "lineNumber": 53
+        },
+        {
+          "caller": "validateItems",
+          "callee": "itemSchema",
+          "lineNumber": 64
+        },
+        {
+          "caller": "validateItems",
+          "callee": "validator.safeParse",
+          "lineNumber": 67
+        },
+        {
+          "caller": "validateItems",
+          "callee": "accepted.push",
+          "lineNumber": 68
+        },
+        {
+          "caller": "canonicalPayload",
+          "callee": "JSON.stringify",
+          "lineNumber": 74
+        },
+        {
+          "caller": "canonicalPayload",
+          "callee": "Object.fromEntries",
+          "lineNumber": 74
+        },
+        {
+          "caller": "canonicalPayload",
+          "callee": "Object.entries(payload ?? {}).sort",
+          "lineNumber": 74
+        },
+        {
+          "caller": "canonicalPayload",
+          "callee": "Object.entries",
+          "lineNumber": 74
+        },
+        {
+          "caller": "canonicalPayload",
+          "callee": "left.localeCompare",
+          "lineNumber": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 12,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/outbox.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 233,
+      "nonEmptyLines": 211,
+      "functions": [
+        {
+          "name": "initialRuntime",
+          "startLine": 39,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "resetOutboxRuntime",
+          "startLine": 45,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "getOutboxRuntime",
+          "startLine": 49,
+          "endLine": 51,
+          "params": []
+        },
+        {
+          "name": "telemetryPlatform",
+          "startLine": 54,
+          "endLine": 57,
+          "params": []
+        },
+        {
+          "name": "isAiConfigured",
+          "startLine": 60,
+          "endLine": 77,
+          "params": []
+        },
+        {
+          "name": "ensureInstanceAlive",
+          "startLine": 80,
+          "endLine": 87,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "loadBatch",
+          "startLine": 99,
+          "endLine": 126,
+          "params": [
+            "now"
+          ]
+        },
+        {
+          "name": "markSent",
+          "startLine": 129,
+          "endLine": 137,
+          "params": [
+            "records",
+            "now"
+          ]
+        },
+        {
+          "name": "parseRetryAfter",
+          "startLine": 139,
+          "endLine": 142,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "applyControl",
+          "startLine": 145,
+          "endLine": 154,
+          "params": [
+            "body",
+            "now"
+          ]
+        },
+        {
+          "name": "flushOutbox",
+          "startLine": 164,
+          "endLine": 233,
+          "params": [
+            "options"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DEFAULT_FLUSH_INTERVAL_MS",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "resetOutboxRuntime",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "getOutboxRuntime",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "telemetryPlatform",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "flushOutbox",
+          "line": 164,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "resetOutboxRuntime",
+          "callee": "Object.assign",
+          "lineNumber": 46
+        },
+        {
+          "caller": "resetOutboxRuntime",
+          "callee": "initialRuntime",
+          "lineNumber": 46
+        },
+        {
+          "caller": "telemetryPlatform",
+          "callee": "process.env.WN_PLATFORM?.trim().toLowerCase",
+          "lineNumber": 55
+        },
+        {
+          "caller": "telemetryPlatform",
+          "callee": "process.env.WN_PLATFORM?.trim",
+          "lineNumber": 55
+        },
+        {
+          "caller": "telemetryPlatform",
+          "callee": "(TELEMETRY_PLATFORMS as readonly string[]).includes",
+          "lineNumber": 56
+        },
+        {
+          "caller": "isAiConfigured",
+          "callee": "getAppConfig",
+          "lineNumber": 61
+        },
+        {
+          "caller": "isAiConfigured",
+          "callee": "config.openai?.instances?.some",
+          "lineNumber": 64
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "utcDay",
+          "lineNumber": 81
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "getAppConfig",
+          "lineNumber": 82
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "utcDay",
+          "lineNumber": 83
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "utcDay",
+          "lineNumber": 83
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "prisma.telemetryEvent.count",
+          "lineNumber": 84
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "recordEvent",
+          "lineNumber": 86
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "telemetryPlatform",
+          "lineNumber": 86
+        },
+        {
+          "caller": "ensureInstanceAlive",
+          "callee": "isAiConfigured",
+          "lineNumber": 86
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "now.getTime",
+          "lineNumber": 100
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "Promise.all",
+          "lineNumber": 101
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "prisma.telemetryEvent.findMany",
+          "lineNumber": 102
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "prisma.telemetryError.findMany",
+          "lineNumber": 103
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "[\n        ...events.map((event) => {\n            let payload: unknown = null;\n            try {\n                payload = event.payload ? JSON.parse(event.payload) : null;\n            } catch {\n                payload = null;\n            }\n            const item: Record<string, unknown> = { t: \"event\", day: utcDay(event.createdAt), name: event.name };\n            if (payload && typeof payload === \"object\" && Object.keys(payload).length > 0) item.payload = payload;\n            return { id: event.id, kind: \"event\" as const, local: event.local, version: event.version, createdAt: event.createdAt, item };\n        }),\n        ...errors.map((error) => ({\n            id: error.id, kind: \"error\" as const, local: error.local, version: error.version, createdAt: error.createdAt,\n            // 只外发类别与指纹；message、stack、path、UA 永不外发\n            item: { t: \"error\", day: utcDay(error.createdAt), kind: error.kind, scope: error.scope, name: error.name, fingerprint: error.fingerprint },\n        })),\n    ].sort",
+          "lineNumber": 105
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "events.map",
+          "lineNumber": 106
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "JSON.parse",
+          "lineNumber": 109
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "utcDay",
+          "lineNumber": 113
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "Object.keys",
+          "lineNumber": 114
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "errors.map",
+          "lineNumber": 117
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "utcDay",
+          "lineNumber": 120
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "a.createdAt.getTime",
+          "lineNumber": 122
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "b.createdAt.getTime",
+          "lineNumber": 122
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "records.filter((record) => record.version === version).slice",
+          "lineNumber": 125
+        },
+        {
+          "caller": "loadBatch",
+          "callee": "records.filter",
+          "lineNumber": 125
+        },
+        {
+          "caller": "ids",
+          "callee": "records.filter((r) => r.kind === kind && r.local === local).map",
+          "lineNumber": 130
+        },
+        {
+          "caller": "ids",
+          "callee": "records.filter",
+          "lineNumber": 130
+        },
+        {
+          "caller": "markSent",
+          "callee": "prisma.$transaction",
+          "lineNumber": 131
+        },
+        {
+          "caller": "markSent",
+          "callee": "prisma.telemetryEvent.updateMany",
+          "lineNumber": 132
+        },
+        {
+          "caller": "markSent",
+          "callee": "ids",
+          "lineNumber": 132
+        },
+        {
+          "caller": "markSent",
+          "callee": "prisma.telemetryEvent.deleteMany",
+          "lineNumber": 133
+        },
+        {
+          "caller": "markSent",
+          "callee": "ids",
+          "lineNumber": 133
+        },
+        {
+          "caller": "markSent",
+          "callee": "prisma.telemetryError.updateMany",
+          "lineNumber": 134
+        },
+        {
+          "caller": "markSent",
+          "callee": "ids",
+          "lineNumber": 134
+        },
+        {
+          "caller": "markSent",
+          "callee": "prisma.telemetryError.deleteMany",
+          "lineNumber": 135
+        },
+        {
+          "caller": "markSent",
+          "callee": "ids",
+          "lineNumber": 135
+        },
+        {
+          "caller": "parseRetryAfter",
+          "callee": "Number",
+          "lineNumber": 140
+        },
+        {
+          "caller": "parseRetryAfter",
+          "callee": "Number.isFinite",
+          "lineNumber": 141
+        },
+        {
+          "caller": "applyControl",
+          "callee": "Math.max",
+          "lineNumber": 149
+        },
+        {
+          "caller": "applyControl",
+          "callee": "Number.isFinite",
+          "lineNumber": 151
+        },
+        {
+          "caller": "applyControl",
+          "callee": "Math.max",
+          "lineNumber": 152
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "getTelemetryState",
+          "lineNumber": 167
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.getTime",
+          "lineNumber": 170
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "getAppConfig",
+          "lineNumber": 174
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.getTime",
+          "lineNumber": 175
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "new Date(lastFlushAt).getTime",
+          "lineNumber": 175
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "prisma.telemetryEvent.count",
+          "lineNumber": 177
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "prisma.telemetryError.count",
+          "lineNumber": 177
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "ensureInstanceAlive",
+          "lineNumber": 180
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "loadBatch",
+          "lineNumber": 181
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "doFetch",
+          "lineNumber": 186
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "getAppVersion",
+          "lineNumber": 188
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "JSON.stringify",
+          "lineNumber": 189
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "records.map",
+          "lineNumber": 193
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 195
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.getTime",
+          "lineNumber": 198
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.toISOString",
+          "lineNumber": 199
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "logger.warn",
+          "lineNumber": 200
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.toISOString",
+          "lineNumber": 207
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "logger.warn",
+          "lineNumber": 208
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "parseRetryAfter",
+          "lineNumber": 212
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "response.headers.get",
+          "lineNumber": 212
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.getTime",
+          "lineNumber": 213
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.toISOString",
+          "lineNumber": 214
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "logger.warn",
+          "lineNumber": 215
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "response.json().catch",
+          "lineNumber": 219
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "response.json",
+          "lineNumber": 219
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "markSent",
+          "lineNumber": 220
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "updateAppConfig",
+          "lineNumber": 221
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.toISOString",
+          "lineNumber": 221
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "applyControl",
+          "lineNumber": 222
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.getTime",
+          "lineNumber": 222
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "now.toISOString",
+          "lineNumber": 223
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "logger.info",
+          "lineNumber": 225
+        },
+        {
+          "caller": "flushOutbox",
+          "callee": "logger.warn",
+          "lineNumber": 228
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 5,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/sanitize.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 119,
+      "nonEmptyLines": 107,
+      "functions": [
+        {
+          "name": "maskIdSegment",
+          "startLine": 11,
+          "endLine": 17,
+          "params": [
+            "segment"
+          ]
+        },
+        {
+          "name": "normalizePath",
+          "startLine": 20,
+          "endLine": 30,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "stripUrlQuery",
+          "startLine": 33,
+          "endLine": 35,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "sanitizeMessage",
+          "startLine": 38,
+          "endLine": 44,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "framePath",
+          "startLine": 47,
+          "endLine": 49,
+          "params": [
+            "frame"
+          ]
+        },
+        {
+          "name": "sanitizeStack",
+          "startLine": 52,
+          "endLine": 59,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "stripDeploymentRoot",
+          "startLine": 68,
+          "endLine": 75,
+          "params": [
+            "frame"
+          ]
+        },
+        {
+          "name": "normalizedTopFrame",
+          "startLine": 78,
+          "endLine": 86,
+          "params": [
+            "stack"
+          ]
+        },
+        {
+          "name": "normalizedMessageToken",
+          "startLine": 89,
+          "endLine": 95,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "summarizeUserAgent",
+          "startLine": 98,
+          "endLine": 119,
+          "params": [
+            "input"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "normalizePath",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "sanitizeMessage",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "sanitizeStack",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "normalizedTopFrame",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "normalizedMessageToken",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "summarizeUserAgent",
+          "line": 98,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "maskIdSegment",
+          "callee": "/^\\d{3,}$/.test",
+          "lineNumber": 12
+        },
+        {
+          "caller": "maskIdSegment",
+          "callee": "/^[0-9a-f]{8,}$/i.test",
+          "lineNumber": 13
+        },
+        {
+          "caller": "maskIdSegment",
+          "callee": "/\\d/.test",
+          "lineNumber": 13
+        },
+        {
+          "caller": "maskIdSegment",
+          "callee": "/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test",
+          "lineNumber": 14
+        },
+        {
+          "caller": "maskIdSegment",
+          "callee": "/^c[a-z0-9]{20,}$/.test",
+          "lineNumber": 15
+        },
+        {
+          "caller": "normalizePath",
+          "callee": "pathname.split(\"/\").map((segment) => (segment ? maskIdSegment(segment) : segment)).join",
+          "lineNumber": 28
+        },
+        {
+          "caller": "normalizePath",
+          "callee": "pathname.split(\"/\").map",
+          "lineNumber": 28
+        },
+        {
+          "caller": "normalizePath",
+          "callee": "pathname.split",
+          "lineNumber": 28
+        },
+        {
+          "caller": "normalizePath",
+          "callee": "maskIdSegment",
+          "lineNumber": 28
+        },
+        {
+          "caller": "normalizePath",
+          "callee": "normalized.slice",
+          "lineNumber": 29
+        },
+        {
+          "caller": "stripUrlQuery",
+          "callee": "text.replace",
+          "lineNumber": 34
+        },
+        {
+          "caller": "sanitizeMessage",
+          "callee": "stripUrlQuery(input)\n        .replace(/[^\\s@<>()\"']+@[^\\s@<>()\"']+\\.[A-Za-z]{2,}/g, \"<email>\")\n        .replace(/\\d{6,}/g, \"<num>\")\n        .slice",
+          "lineNumber": 40
+        },
+        {
+          "caller": "sanitizeMessage",
+          "callee": "stripUrlQuery(input)\n        .replace(/[^\\s@<>()\"']+@[^\\s@<>()\"']+\\.[A-Za-z]{2,}/g, \"<email>\")\n        .replace",
+          "lineNumber": 40
+        },
+        {
+          "caller": "sanitizeMessage",
+          "callee": "stripUrlQuery(input)\n        .replace",
+          "lineNumber": 40
+        },
+        {
+          "caller": "sanitizeMessage",
+          "callee": "stripUrlQuery",
+          "lineNumber": 40
+        },
+        {
+          "caller": "framePath",
+          "callee": "frame.replace(/\\b(?:https?|webpack(?:-internal)?|file):\\/\\/\\/?[^/\\s)]*/g, \"\").replace",
+          "lineNumber": 48
+        },
+        {
+          "caller": "framePath",
+          "callee": "frame.replace",
+          "lineNumber": 48
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "input.split(\"\\n\")\n        .map((line) => line.trim())\n        .filter((line) => line.startsWith(\"at \") || /^[^\\s@]*@\\S+:\\d+:\\d+$/.test(line))\n        .map",
+          "lineNumber": 54
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "input.split(\"\\n\")\n        .map((line) => line.trim())\n        .filter",
+          "lineNumber": 54
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "input.split(\"\\n\")\n        .map",
+          "lineNumber": 54
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "input.split",
+          "lineNumber": 54
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "line.trim",
+          "lineNumber": 55
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "line.startsWith",
+          "lineNumber": 56
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "/^[^\\s@]*@\\S+:\\d+:\\d+$/.test",
+          "lineNumber": 56
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "frames.join(\"\\n\").slice",
+          "lineNumber": 58
+        },
+        {
+          "caller": "sanitizeStack",
+          "callee": "frames.join",
+          "lineNumber": 58
+        },
+        {
+          "caller": "stripDeploymentRoot",
+          "callee": "frame.replace",
+          "lineNumber": 69
+        },
+        {
+          "caller": "stripDeploymentRoot",
+          "callee": "path.indexOf",
+          "lineNumber": 71
+        },
+        {
+          "caller": "stripDeploymentRoot",
+          "callee": "path.slice",
+          "lineNumber": 72
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "stripDeploymentRoot",
+          "lineNumber": 79
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "sanitizeStack(stack)?.split",
+          "lineNumber": 79
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "sanitizeStack",
+          "lineNumber": 79
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "top\n        .replace(/:\\d+(:\\d+)?\\)?$/, \"\")\n        .replace(/\\)$/, \"\")\n        // 构建产物文件名中的哈希：page-3f2a9c1b.js、chunks/1234-abcd1234ef.js、Turbopack 的 _1csx8ckltgali._.js\n        .replace(/([./_-])[a-z0-9]{6,}(?=[._-])/gi, \"$1#\")\n        .replace",
+          "lineNumber": 80
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "top\n        .replace(/:\\d+(:\\d+)?\\)?$/, \"\")\n        .replace(/\\)$/, \"\")\n        // 构建产物文件名中的哈希：page-3f2a9c1b.js、chunks/1234-abcd1234ef.js、Turbopack 的 _1csx8ckltgali._.js\n        .replace",
+          "lineNumber": 80
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "top\n        .replace(/:\\d+(:\\d+)?\\)?$/, \"\")\n        .replace",
+          "lineNumber": 80
+        },
+        {
+          "caller": "normalizedTopFrame",
+          "callee": "top\n        .replace",
+          "lineNumber": 80
+        },
+        {
+          "caller": "normalizedMessageToken",
+          "callee": "(sanitizeMessage(input) ?? \"\")\n        .replace(/\\b[a-z0-9]{16,}\\b/gi, \":id\")\n        .replace(/\\s+/g, \" \")\n        .trim()\n        .slice",
+          "lineNumber": 90
+        },
+        {
+          "caller": "normalizedMessageToken",
+          "callee": "(sanitizeMessage(input) ?? \"\")\n        .replace(/\\b[a-z0-9]{16,}\\b/gi, \":id\")\n        .replace(/\\s+/g, \" \")\n        .trim",
+          "lineNumber": 90
+        },
+        {
+          "caller": "normalizedMessageToken",
+          "callee": "(sanitizeMessage(input) ?? \"\")\n        .replace(/\\b[a-z0-9]{16,}\\b/gi, \":id\")\n        .replace",
+          "lineNumber": 90
+        },
+        {
+          "caller": "normalizedMessageToken",
+          "callee": "(sanitizeMessage(input) ?? \"\")\n        .replace",
+          "lineNumber": 90
+        },
+        {
+          "caller": "normalizedMessageToken",
+          "callee": "sanitizeMessage",
+          "lineNumber": 90
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "/Android/i.test",
+          "lineNumber": 101
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "/iPhone|iPad|iPod/i.test",
+          "lineNumber": 102
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "/Windows/i.test",
+          "lineNumber": 103
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "/Mac OS X|Macintosh/i.test",
+          "lineNumber": 104
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "/Linux/i.test",
+          "lineNumber": 105
+        },
+        {
+          "caller": "summarizeUserAgent",
+          "callee": "ua.match",
+          "lineNumber": 115
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 10,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/scheduler.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 30,
+      "functions": [
+        {
+          "name": "startTelemetryScheduler",
+          "startLine": 18,
+          "endLine": 35,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "startTelemetryScheduler",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "purge",
+          "callee": "purgeTelemetry().then((count) => {\n            if (count > 0) logger.info({ count }, \"Purged expired telemetry records\");\n        }).catch",
+          "lineNumber": 22
+        },
+        {
+          "caller": "purge",
+          "callee": "purgeTelemetry().then",
+          "lineNumber": 22
+        },
+        {
+          "caller": "purge",
+          "callee": "purgeTelemetry",
+          "lineNumber": 22
+        },
+        {
+          "caller": "purge",
+          "callee": "logger.info",
+          "lineNumber": 23
+        },
+        {
+          "caller": "flush",
+          "callee": "flushOutbox().catch",
+          "lineNumber": 27
+        },
+        {
+          "caller": "flush",
+          "callee": "flushOutbox",
+          "lineNumber": 27
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "purge",
+          "lineNumber": 29
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setInterval(purge, PURGE_INTERVAL_MS).unref",
+          "lineNumber": 30
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setInterval",
+          "lineNumber": 30
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setTimeout(() => {\n        flush();\n        setInterval(flush, FLUSH_CHECK_INTERVAL_MS).unref();\n    }, FIRST_FLUSH_DELAY_MS).unref",
+          "lineNumber": 31
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setTimeout",
+          "lineNumber": 31
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "flush",
+          "lineNumber": 32
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setInterval(flush, FLUSH_CHECK_INTERVAL_MS).unref",
+          "lineNumber": 33
+        },
+        {
+          "caller": "startTelemetryScheduler",
+          "callee": "setInterval",
+          "lineNumber": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/server.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 179,
+      "nonEmptyLines": 164,
+      "functions": [
+        {
+          "name": "writeMode",
+          "startLine": 22,
+          "endLine": 24,
+          "params": [
+            "state"
+          ]
+        },
+        {
+          "name": "recordEvent",
+          "startLine": 30,
+          "endLine": 48,
+          "params": [
+            "name",
+            "payload",
+            "state"
+          ]
+        },
+        {
+          "name": "errorFingerprint",
+          "startLine": 65,
+          "endLine": 76,
+          "params": [
+            "input"
+          ]
+        },
+        {
+          "name": "isDuplicate",
+          "startLine": 83,
+          "endLine": 93,
+          "params": [
+            "fingerprint",
+            "now"
+          ]
+        },
+        {
+          "name": "resetErrorDedupe",
+          "startLine": 96,
+          "endLine": 98,
+          "params": []
+        },
+        {
+          "name": "writeTelemetryError",
+          "startLine": 104,
+          "endLine": 127,
+          "params": [
+            "input",
+            "state"
+          ]
+        },
+        {
+          "name": "reportServerError",
+          "startLine": 130,
+          "endLine": 144,
+          "params": [
+            "scope",
+            "error"
+          ]
+        },
+        {
+          "name": "purgeTelemetry",
+          "startLine": 150,
+          "endLine": 170,
+          "params": [
+            "now",
+            "state"
+          ]
+        },
+        {
+          "name": "clearTelemetry",
+          "startLine": 173,
+          "endLine": 179,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DEFAULT_TELEMETRY_ENDPOINT",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "getTelemetryState",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "OUTBOX_MAX_AGE_DAYS",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "writeMode",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "recordEvent",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "errorFingerprint",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "resetErrorDedupe",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "writeTelemetryError",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "reportServerError",
+          "line": 130,
+          "isDefault": false
+        },
+        {
+          "name": "purgeTelemetry",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "clearTelemetry",
+          "line": 173,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "recordEvent",
+          "callee": "writeMode",
+          "lineNumber": 33
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "getTelemetryState",
+          "lineNumber": 33
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "parseEventPayload",
+          "lineNumber": 35
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "logger.warn",
+          "lineNumber": 37
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "prisma.telemetryEvent.create",
+          "lineNumber": 40
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "JSON.stringify",
+          "lineNumber": 41
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "getAppVersion",
+          "lineNumber": 41
+        },
+        {
+          "caller": "recordEvent",
+          "callee": "logger.warn",
+          "lineNumber": 45
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "createHash(\"sha256\")\n        .update([\n            input.kind,\n            input.scope,\n            input.name,\n            normalizedTopFrame(input.stack),\n            normalizedMessageToken(input.message),\n        ].join(\"\\n\"))\n        .digest(\"hex\")\n        .slice",
+          "lineNumber": 66
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "createHash(\"sha256\")\n        .update([\n            input.kind,\n            input.scope,\n            input.name,\n            normalizedTopFrame(input.stack),\n            normalizedMessageToken(input.message),\n        ].join(\"\\n\"))\n        .digest",
+          "lineNumber": 66
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "createHash(\"sha256\")\n        .update",
+          "lineNumber": 66
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "createHash",
+          "lineNumber": 66
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "[\n            input.kind,\n            input.scope,\n            input.name,\n            normalizedTopFrame(input.stack),\n            normalizedMessageToken(input.message),\n        ].join",
+          "lineNumber": 67
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "normalizedTopFrame",
+          "lineNumber": 71
+        },
+        {
+          "caller": "errorFingerprint",
+          "callee": "normalizedMessageToken",
+          "lineNumber": 72
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.get",
+          "lineNumber": 84
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.delete",
+          "lineNumber": 86
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.keys().next",
+          "lineNumber": 88
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.keys",
+          "lineNumber": 88
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.delete",
+          "lineNumber": 89
+        },
+        {
+          "caller": "isDuplicate",
+          "callee": "recentFingerprints.set",
+          "lineNumber": 91
+        },
+        {
+          "caller": "resetErrorDedupe",
+          "callee": "recentFingerprints.clear",
+          "lineNumber": 97
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "getTelemetryState",
+          "lineNumber": 104
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "writeMode",
+          "lineNumber": 105
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "normalizeErrorName",
+          "lineNumber": 107
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "errorFingerprint",
+          "lineNumber": 108
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "isDuplicate",
+          "lineNumber": 109
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "Date.now",
+          "lineNumber": 109
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "prisma.telemetryError.create",
+          "lineNumber": 110
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "getAppVersion",
+          "lineNumber": 116
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "sanitizeMessage",
+          "lineNumber": 119
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "sanitizeStack",
+          "lineNumber": 120
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "normalizePath",
+          "lineNumber": 121
+        },
+        {
+          "caller": "writeTelemetryError",
+          "callee": "summarizeUserAgent",
+          "lineNumber": 122
+        },
+        {
+          "caller": "reportServerError",
+          "callee": "writeTelemetryError",
+          "lineNumber": 133
+        },
+        {
+          "caller": "reportServerError",
+          "callee": "logger.warn",
+          "lineNumber": 142
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "getTelemetryState",
+          "lineNumber": 150
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "now.getTime",
+          "lineNumber": 151
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "now.getTime",
+          "lineNumber": 152
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "prisma.$transaction",
+          "lineNumber": 161
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "prisma.telemetryEvent.deleteMany",
+          "lineNumber": 162
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "prisma.telemetryError.deleteMany",
+          "lineNumber": 163
+        },
+        {
+          "caller": "purgeTelemetry",
+          "callee": "logger.warn",
+          "lineNumber": 167
+        },
+        {
+          "caller": "clearTelemetry",
+          "callee": "prisma.$transaction",
+          "lineNumber": 174
+        },
+        {
+          "caller": "clearTelemetry",
+          "callee": "prisma.telemetryEvent.deleteMany",
+          "lineNumber": 175
+        },
+        {
+          "caller": "clearTelemetry",
+          "callee": "prisma.telemetryError.deleteMany",
+          "lineNumber": 176
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 11,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/state.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 58,
+      "functions": [
+        {
+          "name": "isTelemetryDisabledByEnv",
+          "startLine": 30,
+          "endLine": 32,
+          "params": []
+        },
+        {
+          "name": "resolveTelemetryState",
+          "startLine": 35,
+          "endLine": 60,
+          "params": [
+            "config",
+            "lockedByEnv"
+          ]
+        },
+        {
+          "name": "getTelemetryState",
+          "startLine": 62,
+          "endLine": 64,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DEFAULT_TELEMETRY_ENDPOINT",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "isTelemetryDisabledByEnv",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "resolveTelemetryState",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "getTelemetryState",
+          "line": 62,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isTelemetryDisabledByEnv",
+          "callee": "process.env.TELEMETRY_DISABLED?.trim().toLowerCase",
+          "lineNumber": 31
+        },
+        {
+          "caller": "isTelemetryDisabledByEnv",
+          "callee": "process.env.TELEMETRY_DISABLED?.trim",
+          "lineNumber": 31
+        },
+        {
+          "caller": "resolveTelemetryState",
+          "callee": "isTelemetryDisabledByEnv",
+          "lineNumber": 35
+        },
+        {
+          "caller": "resolveTelemetryState",
+          "callee": "telemetry.endpoint?.trim",
+          "lineNumber": 39
+        },
+        {
+          "caller": "getTelemetryState",
+          "callee": "resolveTelemetryState",
+          "lineNumber": 63
+        },
+        {
+          "caller": "getTelemetryState",
+          "callee": "getAppConfig",
+          "lineNumber": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 4,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/types.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 43,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/request.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "speechErrorResponse",
+          "startLine": 21,
+          "endLine": 28,
+          "params": [
+            "error",
+            "user"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "speechTextSchema",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "speechLanguageSchema",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "speechTextsSchema",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "speechErrorResponse",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "speechErrorResponse",
+          "callee": "badRequest",
+          "lineNumber": 23
+        },
+        {
+          "caller": "speechErrorResponse",
+          "callee": "getErrorDetail",
+          "lineNumber": 25
+        },
+        {
+          "caller": "speechErrorResponse",
+          "callee": "logger.error",
+          "lineNumber": 26
+        },
+        {
+          "caller": "speechErrorResponse",
+          "callee": "createErrorResponse",
+          "lineNumber": 27
+        },
+        {
+          "caller": "speechErrorResponse",
+          "callee": "isAdmin",
+          "lineNumber": 27
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 4,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/speech-cache.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 227,
+      "nonEmptyLines": 203,
+      "functions": [
+        {
+          "name": "cacheDir",
+          "startLine": 46,
+          "endLine": 48,
+          "params": []
+        },
+        {
+          "name": "audioPath",
+          "startLine": 50,
+          "endLine": 52,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "metaPath",
+          "startLine": 54,
+          "endLine": 56,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "getTtsMode",
+          "startLine": 59,
+          "endLine": 62,
+          "params": []
+        },
+        {
+          "name": "currentSettings",
+          "startLine": 64,
+          "endLine": 69,
+          "params": []
+        },
+        {
+          "name": "speechId",
+          "startLine": 71,
+          "endLine": 74,
+          "params": [
+            "{ provider, model, voice, language, text }"
+          ]
+        },
+        {
+          "name": "pruneCache",
+          "startLine": 77,
+          "endLine": 91,
+          "params": []
+        },
+        {
+          "name": "writeSpeech",
+          "startLine": 94,
+          "endLine": 100,
+          "params": [
+            "id",
+            "source",
+            "audio"
+          ]
+        },
+        {
+          "name": "speechVersion",
+          "startLine": 103,
+          "endLine": 106,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "getCachedSpeech",
+          "startLine": 109,
+          "endLine": 115,
+          "params": [
+            "text",
+            "language"
+          ]
+        },
+        {
+          "name": "synthesizeSpeech",
+          "startLine": 128,
+          "endLine": 149,
+          "params": [
+            "text",
+            "language",
+            "{ regenerate = false }"
+          ]
+        },
+        {
+          "name": "readSpeech",
+          "startLine": 152,
+          "endLine": 159,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "exportSpeeches",
+          "startLine": 169,
+          "endLine": 198,
+          "params": [
+            "animations"
+          ]
+        },
+        {
+          "name": "parseSpeechSource",
+          "startLine": 200,
+          "endLine": 208,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "importSpeeches",
+          "startLine": 211,
+          "endLine": 227,
+          "params": [
+            "entries"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getTtsMode",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "speechId",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "getCachedSpeech",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "synthesizeSpeech",
+          "line": 128,
+          "isDefault": false
+        },
+        {
+          "name": "readSpeech",
+          "line": 152,
+          "isDefault": false
+        },
+        {
+          "name": "exportSpeeches",
+          "line": 169,
+          "isDefault": false
+        },
+        {
+          "name": "importSpeeches",
+          "line": 211,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "cacheDir",
+          "callee": "path.join",
+          "lineNumber": 47
+        },
+        {
+          "caller": "cacheDir",
+          "callee": "path.join",
+          "lineNumber": 47
+        },
+        {
+          "caller": "cacheDir",
+          "callee": "process.cwd",
+          "lineNumber": 47
+        },
+        {
+          "caller": "audioPath",
+          "callee": "path.join",
+          "lineNumber": 51
+        },
+        {
+          "caller": "audioPath",
+          "callee": "cacheDir",
+          "lineNumber": 51
+        },
+        {
+          "caller": "metaPath",
+          "callee": "path.join",
+          "lineNumber": 55
+        },
+        {
+          "caller": "metaPath",
+          "callee": "cacheDir",
+          "lineNumber": 55
+        },
+        {
+          "caller": "getTtsMode",
+          "callee": "getAppConfig",
+          "lineNumber": 60
+        },
+        {
+          "caller": "getTtsMode",
+          "callee": "isCloudTtsProvider",
+          "lineNumber": 61
+        },
+        {
+          "caller": "currentSettings",
+          "callee": "getAppConfig",
+          "lineNumber": 65
+        },
+        {
+          "caller": "currentSettings",
+          "callee": "isCloudTtsProvider",
+          "lineNumber": 67
+        },
+        {
+          "caller": "currentSettings",
+          "callee": "resolveTtsSettings",
+          "lineNumber": 68
+        },
+        {
+          "caller": "currentSettings",
+          "callee": "getTtsChannelConfig",
+          "lineNumber": 68
+        },
+        {
+          "caller": "speechId",
+          "callee": "usesStyleInstruction",
+          "lineNumber": 72
+        },
+        {
+          "caller": "speechId",
+          "callee": "crypto.createHash('sha256').update(JSON.stringify(key)).digest",
+          "lineNumber": 73
+        },
+        {
+          "caller": "speechId",
+          "callee": "crypto.createHash('sha256').update",
+          "lineNumber": 73
+        },
+        {
+          "caller": "speechId",
+          "callee": "crypto.createHash",
+          "lineNumber": 73
+        },
+        {
+          "caller": "speechId",
+          "callee": "JSON.stringify",
+          "lineNumber": 73
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "cacheDir",
+          "lineNumber": 78
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "(await fs.readdir(dir)).filter",
+          "lineNumber": 79
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "fs.readdir",
+          "lineNumber": 79
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "name.endsWith",
+          "lineNumber": 79
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "Promise.all",
+          "lineNumber": 80
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "names.map",
+          "lineNumber": 80
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "fs.stat(path.join(dir, name)).catch",
+          "lineNumber": 81
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "fs.stat",
+          "lineNumber": 81
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "path.join",
+          "lineNumber": 81
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "name.slice",
+          "lineNumber": 82
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "files.reduce",
+          "lineNumber": 84
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "files.sort",
+          "lineNumber": 85
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "fs.rm",
+          "lineNumber": 87
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "audioPath",
+          "lineNumber": 87
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "fs.rm",
+          "lineNumber": 88
+        },
+        {
+          "caller": "pruneCache",
+          "callee": "metaPath",
+          "lineNumber": 88
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "fs.mkdir",
+          "lineNumber": 95
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "cacheDir",
+          "lineNumber": 95
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "audioPath",
+          "lineNumber": 96
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "fs.writeFile",
+          "lineNumber": 97
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "metaPath",
+          "lineNumber": 97
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "JSON.stringify",
+          "lineNumber": 97
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "fs.writeFile",
+          "lineNumber": 98
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "fs.rename",
+          "lineNumber": 99
+        },
+        {
+          "caller": "writeSpeech",
+          "callee": "audioPath",
+          "lineNumber": 99
+        },
+        {
+          "caller": "speechVersion",
+          "callee": "fs.stat(audioPath(id)).catch",
+          "lineNumber": 104
+        },
+        {
+          "caller": "speechVersion",
+          "callee": "fs.stat",
+          "lineNumber": 104
+        },
+        {
+          "caller": "speechVersion",
+          "callee": "audioPath",
+          "lineNumber": 104
+        },
+        {
+          "caller": "speechVersion",
+          "callee": "Math.floor",
+          "lineNumber": 105
+        },
+        {
+          "caller": "getCachedSpeech",
+          "callee": "currentSettings",
+          "lineNumber": 110
+        },
+        {
+          "caller": "getCachedSpeech",
+          "callee": "speechId",
+          "lineNumber": 112
+        },
+        {
+          "caller": "getCachedSpeech",
+          "callee": "speechVersion",
+          "lineNumber": 113
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "currentSettings",
+          "lineNumber": 129
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "speechId",
+          "lineNumber": 132
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "pending.get",
+          "lineNumber": 133
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "speechVersion",
+          "lineNumber": 136
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "(async () => {\n        const started = Date.now();\n        const audio = normalizeLoudness(await synthesizeWithProvider(text, language, settings));\n        await writeSpeech(id, source, encodeMp3(audio));\n        logger.info({ provider: settings.provider, model: settings.model, chars: text.length, regenerate, ms: Date.now() - started }, 'Speech synthesized');\n        pruneCache().catch((error) => logger.warn({ error }, 'Failed to prune TTS cache'));\n        return { id, version: (await speechVersion(id)) ?? Date.now() };\n    })().finally",
+          "lineNumber": 139
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "(async () => {\n        const started = Date.now();\n        const audio = normalizeLoudness(await synthesizeWithProvider(text, language, settings));\n        await writeSpeech(id, source, encodeMp3(audio));\n        logger.info({ provider: settings.provider, model: settings.model, chars: text.length, regenerate, ms: Date.now() - started }, 'Speech synthesized');\n        pruneCache().catch((error) => logger.warn({ error }, 'Failed to prune TTS cache'));\n        return { id, version: (await speechVersion(id)) ?? Date.now() };\n    })",
+          "lineNumber": 139
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "Date.now",
+          "lineNumber": 140
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "normalizeLoudness",
+          "lineNumber": 141
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "synthesizeWithProvider",
+          "lineNumber": 141
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "writeSpeech",
+          "lineNumber": 142
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "encodeMp3",
+          "lineNumber": 142
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "logger.info",
+          "lineNumber": 143
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "Date.now",
+          "lineNumber": 143
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "pruneCache().catch",
+          "lineNumber": 144
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "pruneCache",
+          "lineNumber": 144
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "logger.warn",
+          "lineNumber": 144
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "speechVersion",
+          "lineNumber": 145
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "Date.now",
+          "lineNumber": 145
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "pending.delete",
+          "lineNumber": 146
+        },
+        {
+          "caller": "synthesizeSpeech",
+          "callee": "pending.set",
+          "lineNumber": 147
+        },
+        {
+          "caller": "readSpeech",
+          "callee": "SPEECH_ID_PATTERN.test",
+          "lineNumber": 153
+        },
+        {
+          "caller": "readSpeech",
+          "callee": "fs.readFile",
+          "lineNumber": 155
+        },
+        {
+          "caller": "readSpeech",
+          "callee": "audioPath",
+          "lineNumber": 155
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "getEmbeddedNarration(svg)?.forEach",
+          "lineNumber": 174
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "getEmbeddedNarration",
+          "lineNumber": 174
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "texts[language].add",
+          "lineNumber": 174
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "decoded[language].push",
+          "lineNumber": 175
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "decodeXmlText",
+          "lineNumber": 175
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "(await fs.readdir(cacheDir())).filter",
+          "lineNumber": 179
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "fs.readdir",
+          "lineNumber": 179
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "cacheDir",
+          "lineNumber": 179
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "name.endsWith",
+          "lineNumber": 179
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "name.slice",
+          "lineNumber": 185
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "parseSpeechSource",
+          "lineNumber": 187
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "JSON.parse",
+          "lineNumber": 187
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "fs.readFile",
+          "lineNumber": 187
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "metaPath",
+          "lineNumber": 187
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "speechId",
+          "lineNumber": 188
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "texts[source.language].has",
+          "lineNumber": 189
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "decoded[source.language].some",
+          "lineNumber": 189
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "svg.includes",
+          "lineNumber": 189
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "fs.readFile",
+          "lineNumber": 191
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "audioPath",
+          "lineNumber": 191
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "result.push",
+          "lineNumber": 192
+        },
+        {
+          "caller": "exportSpeeches",
+          "callee": "audio.toString",
+          "lineNumber": 192
+        },
+        {
+          "caller": "parseSpeechSource",
+          "callee": "isCloudTtsProvider",
+          "lineNumber": 203
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "Array.isArray",
+          "lineNumber": 212
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "parseSpeechSource",
+          "lineNumber": 215
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "Buffer.from",
+          "lineNumber": 218
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "looksLikeMp3",
+          "lineNumber": 219
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "speechId",
+          "lineNumber": 220
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "speechVersion",
+          "lineNumber": 221
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "writeSpeech",
+          "lineNumber": 222
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "pruneCache().catch",
+          "lineNumber": 225
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "pruneCache",
+          "lineNumber": 225
+        },
+        {
+          "caller": "importSpeeches",
+          "callee": "logger.warn",
+          "lineNumber": 225
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 7,
+        "functionCount": 15,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/proxy.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 105,
+      "nonEmptyLines": 92,
+      "functions": [
+        {
+          "name": "isPublicPath",
+          "startLine": 12,
+          "endLine": 14,
+          "params": [
+            "path"
+          ]
+        },
+        {
+          "name": "proxy",
+          "startLine": 16,
+          "endLine": 90,
+          "params": [
+            "req"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "proxy",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "config",
+          "line": 92,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isPublicPath",
+          "callee": "PUBLIC_PATHS.some",
+          "lineNumber": 13
+        },
+        {
+          "caller": "isPublicPath",
+          "callee": "path.startsWith",
+          "lineNumber": 13
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.debug",
+          "lineNumber": 18
+        },
+        {
+          "caller": "proxy",
+          "callee": "isPublicPath",
+          "lineNumber": 19
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.next",
+          "lineNumber": 19
+        },
+        {
+          "caller": "proxy",
+          "callee": "getToken",
+          "lineNumber": 22
+        },
+        {
+          "caller": "proxy",
+          "callee": "prisma.user.findUnique",
+          "lineNumber": 31
+        },
+        {
+          "caller": "proxy",
+          "callee": "[\"/login\", \"/register\", \"/initialize\"].some",
+          "lineNumber": 36
+        },
+        {
+          "caller": "proxy",
+          "callee": "req.nextUrl.pathname.startsWith",
+          "lineNumber": 36
+        },
+        {
+          "caller": "proxy",
+          "callee": "req.nextUrl.pathname.startsWith",
+          "lineNumber": 37
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.debug",
+          "lineNumber": 39
+        },
+        {
+          "caller": "proxy",
+          "callee": "req.cookies.getAll().map",
+          "lineNumber": 44
+        },
+        {
+          "caller": "proxy",
+          "callee": "req.cookies.getAll",
+          "lineNumber": 44
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.debug",
+          "lineNumber": 49
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.redirect",
+          "lineNumber": 50
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.debug",
+          "lineNumber": 61
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.redirect",
+          "lineNumber": 62
+        },
+        {
+          "caller": "proxy",
+          "callee": "encodeURIComponent",
+          "lineNumber": 63
+        },
+        {
+          "caller": "proxy",
+          "callee": "req.nextUrl.pathname.startsWith",
+          "lineNumber": 68
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.info",
+          "lineNumber": 70
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.redirect",
+          "lineNumber": 71
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.warn",
+          "lineNumber": 76
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.redirect",
+          "lineNumber": 77
+        },
+        {
+          "caller": "proxy",
+          "callee": "logger.error",
+          "lineNumber": 81
+        },
+        {
+          "caller": "proxy",
+          "callee": "[\"/login\", \"/register\", \"/initialize\"].some",
+          "lineNumber": 83
+        },
+        {
+          "caller": "proxy",
+          "callee": "path.startsWith",
+          "lineNumber": 83
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.next",
+          "lineNumber": 84
+        },
+        {
+          "caller": "proxy",
+          "callee": "NextResponse.redirect",
+          "lineNumber": 86
+        },
+        {
+          "caller": "proxy",
+          "callee": "encodeURIComponent",
+          "lineNumber": 87
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    }
+  ]
+}

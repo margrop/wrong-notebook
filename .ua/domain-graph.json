@@ -1,0 +1,1447 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "wrong-notebook",
+    "languages": ["typescript", "javascript", "python", "sql", "css", "html"],
+    "frameworks": ["Next.js 16 (App Router)", "React 19", "Prisma 5 (SQLite)", "NextAuth v4", "Tailwind CSS 4", "Radix UI", "Vitest", "Playwright"],
+    "description": "错题本 Web 应用:上传题目图片、文字或文件(PDF/Word/CSV),由多提供商 AI 识别、分题、解析并打知识点标签;支持错题本管理、判重入库、举一反三练习、掌握度评估、随机组卷、打印排版、题目导出、学习统计与全量数据备份。",
+    "analyzedAt": "2026-11-29T00:00:00.000Z",
+    "gitCommitHash": "34793204"
+  },
+  "nodes": [
+    {
+      "id": "domain:error-import",
+      "type": "domain",
+      "name": "错题导入与识别",
+      "summary": "承接照片、文字、文件(PDF/Word/CSV)与外部渠道的错题录入:分题、AI 识别、草稿校对到入库。核心实体为 ImportBatch 与 ImportTask,支持幂等提交、干跑校验与服务中断恢复。",
+      "tags": ["导入", "识别", "批次"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["ImportBatch", "ImportTask", "分题草稿 draft", "clientRequestId 幂等键"],
+        "businessRules": [
+          "同一 clientRequestId 重复提交返回同一任务或批次",
+          "review 模式先人工校对再入库,auto 模式识别后直接入库",
+          "识别结果保存为草稿,离开页面或服务重启后可取回,不重复调用 AI",
+          "runnerId 与 heartbeatAt 用于判断多实例部署下的任务中断",
+          "干跑(dry-run)校验不得产生写库副作用"
+        ],
+        "crossDomainInteractions": [
+          "入库经题目保存管道写入错题本并关联知识点标签",
+          "识别、分题、判重消耗 AI 服务额度(kind=analyze)",
+          "Openclaw 外部渠道经 API Key 复用同一导入管道"
+        ]
+      }
+    },
+    {
+      "id": "domain:notebook-tags",
+      "type": "domain",
+      "name": "错题本与知识点标签",
+      "summary": "管理按学段×学科建立的错题本、卷别分组与错题条目的增删改查筛选;维护多层级知识点标签体系(多 tagSet 并存、系统内置与用户自定义),承担入库判重与统一保存管道。",
+      "tags": ["错题本", "知识点", "标签"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["Subject 错题本", "ErrorItem 错题", "KnowledgeTag 知识点标签", "PaperGroup 卷别分组", "tagSet 标签体系"],
+        "businessRules": [
+          "错题本按学段与学科创建,年级节点按名称正则归入学段",
+          "同一用户同父节点同体系下标签名唯一",
+          "大学学段无内置知识点,标签由 AI 生成后挂在年级节点下",
+          "识别候选池须并入错题本已有用户标签,保证标签收敛",
+          "相似度严格大于用户阈值(默认 90%)判为重复题",
+          "错题流水号 seqNo 从 1000 起且不回收,shortId 创建后不变"
+        ],
+        "crossDomainInteractions": [
+          "为导入流程提供入库目标与标签解析",
+          "练习、组卷、统计都按错题与标签筛选",
+          "AI 服务承担打标签、重打标签与内容增强"
+        ]
+      }
+    },
+    {
+      "id": "domain:ai-services",
+      "type": "domain",
+      "name": "AI 服务与配额",
+      "summary": "多 AI 提供商(OpenAI/Azure/Gemini/Anthropic 及国产模型)统一封装:按用户配置、每日额度原子检查、用量与 token 记账、错误归类,以及错题内容增强(配图、动画、重答、TTS)。",
+      "tags": ["AI", "配额", "多提供商"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["AiUsage", "AiDailyUsage", "AiCompletion", "ExternalAccount", "AI 实例配置"],
+        "businessRules": [
+          "取 AI 服务一律 getAIService({ userId, kind }),用量记入该用户名下",
+          "每日额度按应用时区原子递增预占(AiDailyUsage)",
+          "未同意 AI 数据授权(aiDataConsentAt 为空)时 AI 功能不可用",
+          "不写死 max_tokens,按模型输出上限自适应并自动降级",
+          "后台掌握概率评估单独记为 kind=mastery"
+        ],
+        "crossDomainInteractions": [
+          "导入识别、练习判题、组卷生成、打标签都经此域调用模型",
+          "用户级 AI 配置与外部账号由平台域管理",
+          "MiniMax 编码计划等外部额度渠道经平台域集成"
+        ]
+      }
+    },
+    {
+      "id": "domain:practice-mastery",
+      "type": "domain",
+      "name": "练习与掌握度评估",
+      "summary": "围绕举一反三:变式题生成(AI 或真题库选题)、作答与 AI 判题、练习记录保存、掌握概率后台评估、复习计划与学习统计。",
+      "tags": ["练习", "掌握度", "举一反三"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["PracticeRecord", "PracticeQuestion", "ReviewSchedule", "masteryProbability", "lastPractice 缓存"],
+        "businessRules": [
+          "练习记录保存本次作答快照,避免重复导入覆盖原题",
+          "重新生成变式新增 PracticeQuestion,作答记录引用生成题",
+          "掌握概率 0~1,达到用户阈值(默认 50%)视为已掌握",
+          "掌握评估优先 AI,失败回退规则(masterySource ai|rule)",
+          "试卷题可多次录入结果,每次一条 PracticeRecord"
+        ],
+        "crossDomainInteractions": [
+          "变式生成与判题消耗 AI 额度(kind=practice/grade/mastery)",
+          "按知识点选题依赖标签域,薄弱点统计反哺标签",
+          "掌握度是组卷筛选(unmastered/mastered)的输入",
+          "MCP 工具可外部记录作答、生成变式与判题"
+        ]
+      }
+    },
+    {
+      "id": "domain:exam-print-export",
+      "type": "domain",
+      "name": "组卷打印与导出",
+      "summary": "随机错题试卷生成(举一反三新题或原题直出)、判分录入、试卷打印排版(题型分组、分值、留白、配图比例位置)与题目导出为 Word/Excel。",
+      "tags": ["试卷", "打印", "导出"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["ExamPaper", "ExamQuestion", "score 分值", "answerSpacePx 留白", "figureScale/figureAlign"],
+        "businessRules": [
+          "试卷状态机 generating → ready/partial/failed,失败题可重试或单题重新生成",
+          "来源题目短 ID 快照保留,原题删除后试卷仍可读",
+          "按题型分大题默认关闭,兼容旧试卷",
+          "每题分值最多一位小数(0~1000),留白 0~600px,配图比例 10~200%"
+        ],
+        "crossDomainInteractions": [
+          "组卷按掌握度与难度从错题域筛题",
+          "generate 模式复用练习域的变式生成",
+          "打印与导出依赖统一题目格式化(question-format)"
+        ]
+      }
+    },
+    {
+      "id": "domain:platform-ops",
+      "type": "domain",
+      "name": "账户数据与平台运维",
+      "summary": "用户认证与账户管理、系统初始化与 EULA 合规、全量数据备份恢复、匿名遥测与日志监控、MCP/Openclaw 外部集成,以及全站共享真题库管理。",
+      "tags": ["账户", "备份", "遥测", "运维"],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": ["User", "ExternalAccount", "TelemetryEvent", "TelemetryError", "QuestionBank/BankQuestion", "备份文件"],
+        "businessRules": [
+          "密码 bcrypt 哈希存储,用户可禁用(isActive)",
+          "备份格式版本 BACKUP_VERSION=15,新增字段版本号 +1 且旧文件导入须有默认值",
+          "多标签体系数据按 tagSet 分组导出导入,避免混淆",
+          "遥测只含布尔与枚举值,不含用户或实例标识;错误详情仅本地保存永不外发",
+          "生产环境 PRESERVE_EXISTING_DATA=true 只执行兼容迁移"
+        ],
+        "crossDomainInteractions": [
+          "为所有域提供认证会话与用户上下文",
+          "备份覆盖错题、标签、试卷、练习记录等核心数据",
+          "MCP 工具面向练习与导入域开放外部操作",
+          "共享真题库为练习域提供选题来源"
+        ]
+      }
+    }
+,
+    {
+      "id": "flow:single-image-import",
+      "type": "flow",
+      "name": "单图识别导入",
+      "summary": "上传单张错题图片,服务端 AI 识别生成草稿,按用户设置人工校对后入库或直接入库。",
+      "tags": ["导入", "图片", "识别"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/import-tasks", "entryType": "http" }
+    },
+    {
+      "id": "flow:batch-import",
+      "type": "flow",
+      "name": "多题批量导入",
+      "summary": "一段多题文字或一张多题照片先分题出草稿,用户确认后为每题创建识别任务,支持整批入库与修文。",
+      "tags": ["批量导入", "分题", "草稿"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/import-batches", "entryType": "http" }
+    },
+    {
+      "id": "flow:file-import",
+      "type": "flow",
+      "name": "文件导入(PDF/Word/CSV)",
+      "summary": "解析 PDF/Word/CSV/Excel 文件为结构化题目,转成导入批次入库;扫描版 PDF 走图片识别流。",
+      "tags": ["文件导入", "PDF", "Word", "CSV"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/import-batches(文件上传页)", "entryType": "http" }
+    },
+    {
+      "id": "flow:openclaw-upload",
+      "type": "flow",
+      "name": "外部渠道批量上传",
+      "summary": "Openclaw 等外部客户端经 API Key 批量上传题目图片,复用识别任务管道并轮询结果。",
+      "tags": ["Openclaw", "API Key", "外部集成"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/openclaw/batch-upload", "entryType": "http" }
+    },
+    {
+      "id": "flow:notebook-lifecycle",
+      "type": "flow",
+      "name": "错题本管理",
+      "summary": "按学段×学科创建与维护错题本,错题本决定标签体系(tagSet)与年级知识点树。",
+      "tags": ["错题本", "学段", "学科"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/notebooks", "entryType": "http" }
+    },
+    {
+      "id": "flow:error-item-maintenance",
+      "type": "flow",
+      "name": "错题浏览与维护",
+      "summary": "错题列表筛选、详情短链访问、笔记与元数据编辑、批量移动删除,以及卷别分组管理。",
+      "tags": ["错题", "列表", "批量操作"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "GET /api/error-items/list", "entryType": "http" }
+    },
+    {
+      "id": "flow:question-save-dedup",
+      "type": "flow",
+      "name": "题目入库与判重",
+      "summary": "错题入库统一管道:相似度判重、流水号与短 ID 分配、标签关联,重复题并入原题做错记录。",
+      "tags": ["入库", "判重", "保存管道"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "src/lib/question/question-save.ts(内部管道,导入流程调用)", "entryType": "manual" }
+    },
+    {
+      "id": "flow:knowledge-tagging",
+      "type": "flow",
+      "name": "知识点打标与重打",
+      "summary": "AI 按候选池建议知识点,支持单题 retag 与整本重打标签;标签树支持层级筛选与统计。",
+      "tags": ["知识点", "标签识别", "重打标签"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/tags/suggestions", "entryType": "http" }
+    },
+    {
+      "id": "flow:ai-completion",
+      "type": "flow",
+      "name": "多提供商 AI 补全",
+      "summary": "所有业务经 getAIService 取 AI 服务,BaseAIProvider 统一业务方法,各提供商只负责传输差异。",
+      "tags": ["AI", "提供商", "补全"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "getAIService({ userId, kind })(内部统一入口)", "entryType": "manual" }
+    },
+    {
+      "id": "flow:ai-quota",
+      "type": "flow",
+      "name": "额度检查与用量记账",
+      "summary": "AI 数据授权门、每日额度原子预占、按用户记录用量与补全 token 明细。",
+      "tags": ["配额", "用量", "授权"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "consumeAiQuota(内部统一入口)", "entryType": "manual" }
+    },
+    {
+      "id": "flow:ai-instance-config",
+      "type": "flow",
+      "name": "AI 配置与连接测试",
+      "summary": "管理各提供商多实例配置,测试连通性,列出可用模型与填写说明。",
+      "tags": ["配置", "实例", "测试"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/ai/test", "entryType": "http" }
+    },
+    {
+      "id": "flow:content-enhancement",
+      "type": "flow",
+      "name": "错题内容 AI 增强",
+      "summary": "针对单题触发配图重绘/裁剪、SVG 动画讲解、GeoGebra 演示、LaTeX 修复、重新作答与朗读语音,各自独立额度 kind。",
+      "tags": ["配图", "动画", "GeoGebra", "重答", "TTS"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/error-items/[id]/figure 等", "entryType": "http" }
+    }
+,
+    {
+      "id": "flow:variant-practice",
+      "type": "flow",
+      "name": "举一反三练习",
+      "summary": "从原错题生成变式题(AI 生成或真题库选题),用户作答后 AI 判题,记录与生成题历史分别保存。",
+      "tags": ["练习", "变式", "判题"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/practice/generate", "entryType": "http" }
+    },
+    {
+      "id": "flow:mastery-evaluation",
+      "type": "flow",
+      "name": "掌握概率评估",
+      "summary": "依据举一反三历史用 AI 或规则推测每题掌握概率,驱动掌握等级与组卷筛选。",
+      "tags": ["掌握度", "后台评估"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "判题后后台自动触发(kind=mastery)", "entryType": "event" }
+    },
+    {
+      "id": "flow:review-schedule",
+      "type": "flow",
+      "name": "复习计划",
+      "summary": "按复习计划生成到期复习列表,复习后标记完成与正误。",
+      "tags": ["复习", "计划"],
+      "complexity": "simple",
+      "domainMeta": { "entryPoint": "GET /api/review/due", "entryType": "http" }
+    },
+    {
+      "id": "flow:learning-stats",
+      "type": "flow",
+      "name": "学习统计",
+      "summary": "学习活动与连续打卡、练习统计、重复错误与薄弱知识点统计,支撑统计页与复习导航。",
+      "tags": ["统计", "活动", "薄弱点"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "GET /api/stats/activity", "entryType": "http" }
+    },
+    {
+      "id": "flow:exam-generation",
+      "type": "flow",
+      "name": "随机错题组卷",
+      "summary": "按掌握度、难度、错题本与标签筛选错题,生成举一反三新题或原题直出,并行出题并更新试卷状态。",
+      "tags": ["组卷", "试卷"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/exams", "entryType": "http" }
+    },
+    {
+      "id": "flow:exam-results",
+      "type": "flow",
+      "name": "试卷结果录入",
+      "summary": "试卷逐题判分录入,同一题可多次录入,支持单题重新生成。",
+      "tags": ["判分", "录入"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/exams/[id]/results", "entryType": "http" }
+    },
+    {
+      "id": "flow:exam-print",
+      "type": "flow",
+      "name": "试卷打印排版",
+      "summary": "打印预览生成、按题型分大题、每题分值与作答留白、配图比例与位置设置,输出适合打印的试卷。",
+      "tags": ["打印", "排版"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "试卷打印预览页(手动触发)", "entryType": "manual" }
+    },
+    {
+      "id": "flow:question-export",
+      "type": "flow",
+      "name": "题目导出",
+      "summary": "将选中错题按统一题目格式导出为 Word/Excel 文档,保留配图与公式。",
+      "tags": ["导出", "Word", "Excel"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/error-items/export-questions", "entryType": "http" }
+    },
+    {
+      "id": "flow:auth-accounts",
+      "type": "flow",
+      "name": "认证与账户",
+      "summary": "首次初始化、用户名密码登录会话、注册开关、管理员用户管理与代入查看(view-as)、EULA 合规门。",
+      "tags": ["认证", "账户", "管理员"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "POST /api/auth/callback/credentials", "entryType": "http" }
+    },
+    {
+      "id": "flow:data-backup",
+      "type": "flow",
+      "name": "数据备份与恢复",
+      "summary": "全量导出错题、标签、试卷、练习记录等核心数据为版本化备份文件,导入时按版本兼容校验并按 tagSet 分组还原。",
+      "tags": ["备份", "导入导出", "迁移"],
+      "complexity": "complex",
+      "domainMeta": { "entryPoint": "GET /api/export", "entryType": "http" }
+    },
+    {
+      "id": "flow:telemetry-monitor",
+      "type": "flow",
+      "name": "遥测与监控",
+      "summary": "匿名遥测事件与错误回报:本地记录、外发队列、后台查看与日志导出、健康与版本探针。",
+      "tags": ["遥测", "日志", "监控"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/telemetry", "entryType": "http" }
+    },
+    {
+      "id": "flow:external-integration",
+      "type": "flow",
+      "name": "外部集成(MCP 与编码计划)",
+      "summary": "经 MCP 协议向外部 AI 客户端开放记录作答、生成变式、判题等工具;集成 MiniMax 编码计划额度。",
+      "tags": ["MCP", "外部集成"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/mcp", "entryType": "http" }
+    },
+    {
+      "id": "flow:question-bank",
+      "type": "flow",
+      "name": "共享真题库",
+      "summary": "全站共享的真题库(独立于错题本):导入题库包形成结构化副本,练习按知识点名称匹配选题。",
+      "tags": ["真题库", "题库"],
+      "complexity": "moderate",
+      "domainMeta": { "entryPoint": "POST /api/question-banks", "entryType": "http" }
+    }
+,
+    {
+      "id": "step:single-image-import:upload-create",
+      "type": "step",
+      "name": "上传建任务",
+      "summary": "压缩图片为 data URL,clientRequestId 幂等去重,创建 ImportTask 并置为 analyzing 状态。",
+      "tags": ["上传", "幂等"],
+      "complexity": "moderate",
+      "filePath": "src/lib/import/import-tasks.ts"
+    },
+    {
+      "id": "step:single-image-import:ai-analyze",
+      "type": "step",
+      "name": "AI 识别解析",
+      "summary": "调用识别管道提取题干、答案、解析、题型与配图,结果保存为草稿 JSON,记录各阶段耗时。",
+      "tags": ["AI", "识别"],
+      "complexity": "complex",
+      "filePath": "src/lib/import/question-import-flow.ts"
+    },
+    {
+      "id": "step:single-image-import:review-draft",
+      "type": "step",
+      "name": "人工校对草稿",
+      "summary": "review 模式进入校对页编辑识别结果,可请求配图重绘或裁剪原图。",
+      "tags": ["校对", "草稿"],
+      "complexity": "moderate",
+      "filePath": "src/lib/hooks/use-import-task-actions.ts"
+    },
+    {
+      "id": "step:single-image-import:confirm-save",
+      "type": "step",
+      "name": "确认入库",
+      "summary": "confirm 后经保存管道创建 ErrorItem、关联标签,清空任务中的临时图片数据。",
+      "tags": ["入库"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/import-tasks/[id]/confirm/route.ts"
+    },
+    {
+      "id": "step:single-image-import:retry-recover",
+      "type": "step",
+      "name": "失败重试与中断恢复",
+      "summary": "按 runnerId 与心跳判断服务重启导致的中断,重试只补跑失败阶段,不重复调用 AI。",
+      "tags": ["重试", "恢复"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/import-tasks/[id]/retry/route.ts"
+    },
+    {
+      "id": "step:batch-import:submit",
+      "type": "step",
+      "name": "提交原文或整页图",
+      "summary": "source 为 text 或 image,幂等键去重后创建 ImportBatch,状态 splitting。",
+      "tags": ["批次", "幂等"],
+      "complexity": "moderate",
+      "filePath": "src/lib/import/import-batches.ts"
+    },
+    {
+      "id": "step:batch-import:split",
+      "type": "step",
+      "name": "分题切分",
+      "summary": "本地规则优先、不足时 AI 分题;缺口限制为 2 题,避免 OCR 错号并入前一题。",
+      "tags": ["分题", "AI"],
+      "complexity": "complex",
+      "filePath": "src/lib/ai/question-split.ts"
+    },
+    {
+      "id": "step:batch-import:draft-edit",
+      "type": "step",
+      "name": "草稿确认与修文",
+      "summary": "fix-text 修正题目文字,version 字段做乐观锁,避免多处编辑互相覆盖。",
+      "tags": ["草稿", "校对"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/import-batches/[id]/fix-text/route.ts"
+    },
+    {
+      "id": "step:batch-import:start",
+      "type": "step",
+      "name": "开始逐题建任务",
+      "summary": "start 按「导入前人工确认」决定 review 或 auto 模式,为草稿中每题创建一个 ImportTask。",
+      "tags": ["任务"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/import-batches/[id]/start/route.ts"
+    },
+    {
+      "id": "step:batch-import:confirm-all",
+      "type": "step",
+      "name": "整批识别入库",
+      "summary": "confirm-all 支持干跑预检(校验标签引用无副作用);重复题并入原题做错记录并标记 duplicate。",
+      "tags": ["入库", "干跑"],
+      "complexity": "complex",
+      "filePath": "src/app/api/import-batches/[id]/confirm-all/route.ts"
+    },
+    {
+      "id": "step:file-import:read",
+      "type": "step",
+      "name": "文件读取与格式识别",
+      "summary": "解析 PDF/Word/CSV/XLSX 文件,提取文本、表格与内嵌图片。",
+      "tags": ["解析"],
+      "complexity": "moderate",
+      "filePath": "src/lib/import/file-read.ts"
+    },
+    {
+      "id": "step:file-import:structured",
+      "type": "step",
+      "name": "结构化切分批次",
+      "summary": "Word 题库按分组标题与题号重启切分多段;CSV/XLSX 断言按内容匹配,不依赖入库顺序。",
+      "tags": ["切分", "结构化"],
+      "complexity": "complex",
+      "filePath": "src/lib/import/structured-batches.ts"
+    },
+    {
+      "id": "step:file-import:scanned",
+      "type": "step",
+      "name": "扫描版走识别流",
+      "summary": "扫描版 PDF 页面渲染为图片后交给 AI 识别,与照片导入共用管道。",
+      "tags": ["OCR", "PDF"],
+      "complexity": "complex",
+      "filePath": "src/lib/import/scanned-pdf-flow.ts"
+    },
+    {
+      "id": "step:file-import:to-items",
+      "type": "step",
+      "name": "转错题入库",
+      "summary": "结构化题目转 ErrorItem 写入,生成文件导入摘要供用户核对。",
+      "tags": ["入库"],
+      "complexity": "moderate",
+      "filePath": "src/lib/import/structured-to-items.ts"
+    },
+    {
+      "id": "step:openclaw-upload:auth",
+      "type": "step",
+      "name": "API Key 鉴权",
+      "summary": "校验外部渠道 API Key,绑定到对应用户。",
+      "tags": ["鉴权"],
+      "complexity": "simple",
+      "filePath": "src/app/api/openclaw/batch-upload/route.ts"
+    },
+    {
+      "id": "step:openclaw-upload:create",
+      "type": "step",
+      "name": "批量创建识别任务",
+      "summary": "逐图创建导入任务并异步执行 AI 识别。",
+      "tags": ["任务", "批量"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/openclaw/batch-upload/route.ts"
+    },
+    {
+      "id": "step:openclaw-upload:poll",
+      "type": "step",
+      "name": "轮询任务结果",
+      "summary": "外部客户端经任务列表接口取回识别结果或失败原因。",
+      "tags": ["查询"],
+      "complexity": "simple",
+      "filePath": "src/app/api/tasks/route.ts"
+    }
+,
+    {
+      "id": "step:notebook-lifecycle:create",
+      "type": "step",
+      "name": "创建错题本",
+      "summary": "选择学段、学科与 tagSet 标签体系;同一用户下错题本名称唯一。",
+      "tags": ["创建"],
+      "complexity": "simple",
+      "filePath": "src/app/api/notebooks/route.ts"
+    },
+    {
+      "id": "step:notebook-lifecycle:grade-tree",
+      "type": "step",
+      "name": "年级知识点树初始化",
+      "summary": "内置学科按年级种子标签;大学学段只建大一~大四年级根节点,知识点由 AI 在错题本内生成后挂入。",
+      "tags": ["标签", "种子"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/seed/university-grades.ts"
+    },
+    {
+      "id": "step:notebook-lifecycle:scope",
+      "type": "step",
+      "name": "学段年级规则",
+      "summary": "NOTEBOOK_STAGES 与 STAGE_SUBJECTS 定义学段学科,年级节点按名称正则归入学段。",
+      "tags": ["规则"],
+      "complexity": "moderate",
+      "filePath": "src/lib/notebook-scope.ts"
+    },
+    {
+      "id": "step:notebook-lifecycle:update-delete",
+      "type": "step",
+      "name": "改名删除与整本重打",
+      "summary": "错题本改名、删除(级联错题)与整本 retag 重打标签。",
+      "tags": ["维护"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/notebooks/[id]/route.ts"
+    },
+    {
+      "id": "step:error-item-maintenance:list",
+      "type": "step",
+      "name": "列表筛选查询",
+      "summary": "按错题本、知识点标签、卷别分组、掌握度与时间范围组合筛选,分页返回。",
+      "tags": ["查询", "筛选"],
+      "complexity": "moderate",
+      "filePath": "src/lib/error-list/error-list-query.ts"
+    },
+    {
+      "id": "step:error-item-maintenance:detail",
+      "type": "step",
+      "name": "详情与短链访问",
+      "summary": "seqNo 流水号(#1000 起)与 base58 shortId 对外展示,短链直达详情。",
+      "tags": ["短链", "详情"],
+      "complexity": "simple",
+      "filePath": "src/lib/short-id/short-id.ts"
+    },
+    {
+      "id": "step:error-item-maintenance:edit",
+      "type": "step",
+      "name": "编辑笔记与元数据",
+      "summary": "编辑用户笔记、来源、错误类型,调整配图比例位置与打印留白。",
+      "tags": ["编辑"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/error-items/[id]/notes/route.ts"
+    },
+    {
+      "id": "step:error-item-maintenance:batch",
+      "type": "step",
+      "name": "批量移动删除清空",
+      "summary": "batch-move 更换错题本或卷别分组,batch-delete 与 clear 批量清理。",
+      "tags": ["批量"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/error-items/batch-move/route.ts"
+    },
+    {
+      "id": "step:error-item-maintenance:groups",
+      "type": "step",
+      "name": "卷别分组管理",
+      "summary": "PaperGroup 支持系统预留 A/B 卷与自定义分组;停用后不出现在下拉但历史数据保留。",
+      "tags": ["分组"],
+      "complexity": "simple",
+      "filePath": "src/app/api/paper-groups/route.ts"
+    },
+    {
+      "id": "step:question-save-dedup:similarity",
+      "type": "step",
+      "name": "相似度判重",
+      "summary": "新题与已有错题做相似度比较,严格大于用户阈值(默认 90%)判为重复。",
+      "tags": ["判重"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question/question-similarity.ts"
+    },
+    {
+      "id": "step:question-save-dedup:identity",
+      "type": "step",
+      "name": "分配流水号短 ID",
+      "summary": "errorItemSeq 原子 +1 分配流水号(从 1000 起,删除不回收),生成 6 位 base58 shortId。",
+      "tags": ["标识"],
+      "complexity": "simple",
+      "filePath": "src/lib/short-id/short-id.ts"
+    },
+    {
+      "id": "step:question-save-dedup:create",
+      "type": "step",
+      "name": "建错题关联标签",
+      "summary": "写入 ErrorItem 全字段,标签引用按名称解析后多对多关联;干跑模式只校验不落库。",
+      "tags": ["入库", "标签"],
+      "complexity": "complex",
+      "filePath": "src/lib/question/question-save.ts"
+    },
+    {
+      "id": "step:question-save-dedup:duplicate",
+      "type": "step",
+      "name": "重复题合并记录",
+      "summary": "重复题不新建错题,把本次做错记入原题的练习记录(source=duplicate_import)。",
+      "tags": ["判重", "合并"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question/question-deduplication.ts"
+    },
+    {
+      "id": "step:knowledge-tagging:pool",
+      "type": "step",
+      "name": "组装候选标签池",
+      "summary": "并入系统标签、用户自定义标签与该错题本已有标签;跳过无子节点的空壳年级节点。",
+      "tags": ["候选池"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/tag-recognition.ts"
+    },
+    {
+      "id": "step:knowledge-tagging:suggest",
+      "type": "step",
+      "name": "AI 标签建议",
+      "summary": "模型在候选池中匹配已有标签或生成新标签名,保证标签逐步收敛。",
+      "tags": ["AI", "建议"],
+      "complexity": "complex",
+      "filePath": "src/lib/ai/tag-service.ts"
+    },
+    {
+      "id": "step:knowledge-tagging:resolve",
+      "type": "step",
+      "name": "解析挂接标签",
+      "summary": "名称不存在时创建用户自定义标签并挂到对应年级节点下。",
+      "tags": ["标签", "解析"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/tag-resolver.ts"
+    },
+    {
+      "id": "step:knowledge-tagging:retag",
+      "type": "step",
+      "name": "单题与整本重打标签",
+      "summary": "retag 对单题或整本错题本重新识别知识点,消耗 retag 额度。",
+      "tags": ["重打标签"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/retag.ts"
+    },
+    {
+      "id": "step:knowledge-tagging:tree",
+      "type": "step",
+      "name": "标签树筛选统计",
+      "summary": "知识点层级树筛选错题,标签使用统计支撑薄弱点分析。",
+      "tags": ["层级", "统计"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/tag-hierarchy.ts"
+    }
+,
+    {
+      "id": "step:ai-completion:config",
+      "type": "step",
+      "name": "取用户 AI 配置",
+      "summary": "经 AI 账户接口读取按用户的实例配置与 activeInstanceId,额度判断也在此完成。",
+      "tags": ["配置", "账户"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/account.ts"
+    },
+    {
+      "id": "step:ai-completion:route",
+      "type": "step",
+      "name": "提供商路由",
+      "summary": "OpenAI/Azure/Gemini/Anthropic 各自 Provider;MiniMax、智谱、DeepSeek 等国产模型复用 OpenAIProvider 加厂商预设。",
+      "tags": ["路由", "预设"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/vendor-presets.ts"
+    },
+    {
+      "id": "step:ai-completion:limit",
+      "type": "step",
+      "name": "输出上限自适应",
+      "summary": "withModelOutputLimit 按模型最大输出请求(未知模型默认 256K),超限自动降级;推理模型思考也计入输出。",
+      "tags": ["截断", "上限"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/truncation.ts"
+    },
+    {
+      "id": "step:ai-completion:parse",
+      "type": "step",
+      "name": "响应解析",
+      "summary": "统一解析各提供商回答:JSON 修复、LaTeX 校验、按任务提取字段。",
+      "tags": ["解析"],
+      "complexity": "complex",
+      "filePath": "src/lib/ai/response-parser.ts"
+    },
+    {
+      "id": "step:ai-completion:errors",
+      "type": "step",
+      "name": "错误归类",
+      "summary": "把提供商错误归类为可重试、额度、配置等类别,供上层重试与用户提示。",
+      "tags": ["错误"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/error-classification.ts"
+    },
+    {
+      "id": "step:ai-quota:consent",
+      "type": "step",
+      "name": "数据授权检查",
+      "summary": "aiDataConsentAt 为空表示尚未同意向第三方 AI 发送数据,所有 AI 功能不可用。",
+      "tags": ["合规", "授权"],
+      "complexity": "simple",
+      "filePath": "src/app/api/user/ai-consent/route.ts"
+    },
+    {
+      "id": "step:ai-quota:daily",
+      "type": "step",
+      "name": "每日额度原子预占",
+      "summary": "AiDailyUsage 按用户按应用时区日历日原子递增,超限拒绝并返回额度提示。",
+      "tags": ["额度", "原子"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/daily-limit.ts"
+    },
+    {
+      "id": "step:ai-quota:usage",
+      "type": "step",
+      "name": "用量记录",
+      "summary": "AiUsage 按 kind(analyze/practice/grade/figure 等)记录用户发起的操作;后台掌握评估单独记 mastery。",
+      "tags": ["记账"],
+      "complexity": "simple",
+      "filePath": "src/lib/ai/usage.ts"
+    },
+    {
+      "id": "step:ai-quota:completion-log",
+      "type": "step",
+      "name": "补全明细记录",
+      "summary": "AiCompletion 记录每次补全的提供商、模型、输入输出 token、耗时与状态;一次用户操作可能对应多次补全。",
+      "tags": ["明细", "token"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "step:ai-instance-config:instances",
+      "type": "step",
+      "name": "多实例配置管理",
+      "summary": "instances 列表管理多个 AI 实例(地址、密钥、模型),activeInstanceId 指定当前生效实例。",
+      "tags": ["实例"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/openai-instances.ts"
+    },
+    {
+      "id": "step:ai-instance-config:test",
+      "type": "step",
+      "name": "连接测试",
+      "summary": "发送最小请求验证密钥与地址可用性,返回可读的错误原因。",
+      "tags": ["测试"],
+      "complexity": "simple",
+      "filePath": "src/lib/ai/connection-test.ts"
+    },
+    {
+      "id": "step:ai-instance-config:models",
+      "type": "step",
+      "name": "模型列表与文档",
+      "summary": "ai/models 返回可选模型,provider-docs 提供各提供商配置填写说明。",
+      "tags": ["模型", "文档"],
+      "complexity": "simple",
+      "filePath": "src/lib/ai/provider-docs.ts"
+    },
+    {
+      "id": "step:content-enhancement:figure",
+      "type": "step",
+      "name": "配图重绘与裁剪",
+      "summary": "AI 用 SVG 重绘题目配图,或从原图裁剪(化学结构式等复杂图形);figureSource 决定显示来源。",
+      "tags": ["配图"],
+      "complexity": "complex",
+      "filePath": "src/lib/ai/figure-image.ts"
+    },
+    {
+      "id": "step:content-enhancement:validate",
+      "type": "step",
+      "name": "配图校验净化",
+      "summary": "校验 SVG 结构合法性并净化脚本内容,防 XSS 后才入库。",
+      "tags": ["安全", "校验"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/figure-validate.ts"
+    },
+    {
+      "id": "step:content-enhancement:animation",
+      "type": "step",
+      "name": "SVG 动画讲解",
+      "summary": "生成中英双语 SVG 动画讲解与旁白时序,用户可按偏好开关。",
+      "tags": ["动画"],
+      "complexity": "complex",
+      "filePath": "src/app/api/error-items/[id]/svg-animation/route.ts"
+    },
+    {
+      "id": "step:content-enhancement:geogebra",
+      "type": "step",
+      "name": "GeoGebra 动态演示",
+      "summary": "生成 GeoGebra 命令串用于交互几何演示,enableGeogebra 控制显示。",
+      "tags": ["演示"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/error-items/[id]/geogebra/route.ts"
+    },
+    {
+      "id": "step:content-enhancement:latex",
+      "type": "step",
+      "name": "LaTeX 修复",
+      "summary": "检测题干与解析中的公式格式错误并调用 AI 修复。",
+      "tags": ["公式"],
+      "complexity": "moderate",
+      "filePath": "src/lib/ai/latex-fix.ts"
+    },
+    {
+      "id": "step:content-enhancement:reanswer-tts",
+      "type": "step",
+      "name": "重答与语音朗读",
+      "summary": "reanswer 重新生成答案与解析;TTS 为讲解生成朗读语音,带缓存与响度处理。",
+      "tags": ["重答", "TTS"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question/reanswer-request.ts"
+    }
+,
+    {
+      "id": "step:variant-practice:generate",
+      "type": "step",
+      "name": "生成变式题",
+      "summary": "AI 按原题知识点生成同型新题,或从共享真题库按知识点名称匹配选题(source ai|bank|bankVariant)。",
+      "tags": ["生成", "变式"],
+      "complexity": "complex",
+      "filePath": "src/lib/ai/generated-question.ts"
+    },
+    {
+      "id": "step:variant-practice:session",
+      "type": "step",
+      "name": "作答会话",
+      "summary": "前端练习会话管理题目流转、作答状态与再次进入时的 lastPractice 缓存回显。",
+      "tags": ["会话"],
+      "complexity": "moderate",
+      "filePath": "src/lib/hooks/use-practice-session.ts"
+    },
+    {
+      "id": "step:variant-practice:grade",
+      "type": "step",
+      "name": "AI 判题",
+      "summary": "判定 correct/wrong/not_attempted,提取学生错解与错因分析。",
+      "tags": ["判题"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/practice/grade/route.ts"
+    },
+    {
+      "id": "step:variant-practice:record",
+      "type": "step",
+      "name": "保存练习记录",
+      "summary": "PracticeRecord 含本次作答快照与变式配图,避免重复导入时覆盖原题。",
+      "tags": ["记录"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/practice/record/route.ts"
+    },
+    {
+      "id": "step:variant-practice:history",
+      "type": "step",
+      "name": "生成题历史",
+      "summary": "每次成功生成新增 PracticeQuestion;重新生成不覆盖,作答记录引用生成题,题目删除后记录仍保留。",
+      "tags": ["历史"],
+      "complexity": "simple",
+      "filePath": "src/app/api/practice/questions/route.ts"
+    },
+    {
+      "id": "step:mastery-evaluation:trigger",
+      "type": "step",
+      "name": "触发后台评估",
+      "summary": "判题记录保存后自动发起后台掌握概率评估,不阻塞用户操作。",
+      "tags": ["后台", "触发"],
+      "complexity": "moderate",
+      "filePath": "src/lib/mastery.ts"
+    },
+    {
+      "id": "step:mastery-evaluation:estimate",
+      "type": "step",
+      "name": "概率推测",
+      "summary": "依据举一反三历史推测 0~1 掌握概率并给出理由;AI 优先,失败回退规则(masterySource ai|rule)。",
+      "tags": ["AI", "规则"],
+      "complexity": "complex",
+      "filePath": "src/lib/mastery.ts"
+    },
+    {
+      "id": "step:mastery-evaluation:level",
+      "type": "step",
+      "name": "等级与阈值",
+      "summary": "masteryProbability 达到用户 masteryThreshold(默认 50%)视为已掌握,更新 masteryLevel 与评估时间。",
+      "tags": ["阈值", "等级"],
+      "complexity": "simple",
+      "filePath": "src/lib/mastery-status.ts"
+    },
+    {
+      "id": "step:review-schedule:due",
+      "type": "step",
+      "name": "到期复习计算",
+      "summary": "按 ReviewSchedule.scheduledFor 查询未完成到期项,形成复习列表。",
+      "tags": ["查询"],
+      "complexity": "simple",
+      "filePath": "src/app/api/review/due/route.ts"
+    },
+    {
+      "id": "step:review-schedule:complete",
+      "type": "step",
+      "name": "完成复习标记",
+      "summary": "复习后写入 completedAt 与 isCorrect 结果。",
+      "tags": ["复习"],
+      "complexity": "simple"
+    },
+    {
+      "id": "step:review-schedule:link",
+      "type": "step",
+      "name": "与掌握度联动",
+      "summary": "复习与练习结果共同作为掌握概率评估的历史依据。",
+      "tags": ["掌握度"],
+      "complexity": "moderate",
+      "filePath": "src/lib/mastery.ts"
+    },
+    {
+      "id": "step:learning-stats:activity",
+      "type": "step",
+      "name": "活动与连续打卡",
+      "summary": "按时间范围聚合学习活动,计算连续学习天数(streak)。",
+      "tags": ["活动"],
+      "complexity": "moderate",
+      "filePath": "src/lib/stats/stats-streak.ts"
+    },
+    {
+      "id": "step:learning-stats:practice",
+      "type": "step",
+      "name": "练习统计",
+      "summary": "按学科、难度与时间聚合练习正确率,支持清空练习统计。",
+      "tags": ["练习"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/stats/practice/route.ts"
+    },
+    {
+      "id": "step:learning-stats:repeated",
+      "type": "step",
+      "name": "重复错误统计",
+      "summary": "识别多次做错仍不掌握的错题,提示重点复习。",
+      "tags": ["错题"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/stats/repeated-mistakes/route.ts"
+    },
+    {
+      "id": "step:learning-stats:weak",
+      "type": "step",
+      "name": "薄弱知识点",
+      "summary": "按标签维度统计错误率,给出薄弱知识点排名。",
+      "tags": ["标签", "薄弱点"],
+      "complexity": "moderate",
+      "filePath": "src/lib/tags/weak-tags.ts"
+    }
+,
+    {
+      "id": "step:exam-generation:select",
+      "type": "step",
+      "name": "按条件筛题",
+      "summary": "scope(unmastered/mastered/all)、难度、错题本 subjectIds 与标签 tagNames 过滤后随机选题。",
+      "tags": ["筛选"],
+      "complexity": "complex",
+      "filePath": "src/lib/exam/exam.ts"
+    },
+    {
+      "id": "step:exam-generation:create",
+      "type": "step",
+      "name": "创建试卷",
+      "summary": "记录 requestedCount、mode(generate 举一反三|original 原题直出)与 groupByType,状态 generating。",
+      "tags": ["创建"],
+      "complexity": "simple",
+      "filePath": "src/app/api/exams/route.ts"
+    },
+    {
+      "id": "step:exam-generation:parallel",
+      "type": "step",
+      "name": "并行出题",
+      "summary": "generate 模式逐题调用 AI 生成变式(含配图);original 模式快照原题文本与裁剪配图。",
+      "tags": ["并行", "AI"],
+      "complexity": "complex",
+      "filePath": "src/lib/exam/exam-parallel.ts"
+    },
+    {
+      "id": "step:exam-generation:status",
+      "type": "step",
+      "name": "状态更新与重试",
+      "summary": "全部成功 ready、部分成功 partial、全部失败 failed;失败题可整卷重试或单题重新生成。",
+      "tags": ["状态机", "重试"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/exams/[id]/retry/route.ts"
+    },
+    {
+      "id": "step:exam-results:record",
+      "type": "step",
+      "name": "逐题判分录入",
+      "summary": "每题写一条 PracticeRecord(examQuestionId 关联),同题可多次录入,试卷记录 resultsRecordedAt。",
+      "tags": ["录入"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/exams/[id]/results/route.ts"
+    },
+    {
+      "id": "step:exam-results:regenerate",
+      "type": "step",
+      "name": "单题重新生成",
+      "summary": "对不满意的题目单独重新生成变式,来源短 ID 快照保留。",
+      "tags": ["生成"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts"
+    },
+    {
+      "id": "step:exam-results:mastery-link",
+      "type": "step",
+      "name": "回流掌握度",
+      "summary": "试卷判分记录作为练习历史参与后台掌握概率评估。",
+      "tags": ["掌握度"],
+      "complexity": "moderate",
+      "filePath": "src/lib/mastery.ts"
+    },
+    {
+      "id": "step:exam-print:preview",
+      "type": "step",
+      "name": "打印预览",
+      "summary": "汇总试卷题目与打印选项(选择项样式、留白档位)生成预览页。",
+      "tags": ["预览"],
+      "complexity": "moderate",
+      "filePath": "src/lib/print/print-preview.ts"
+    },
+    {
+      "id": "step:exam-print:sections",
+      "type": "step",
+      "name": "题型分大题",
+      "summary": "groupByType 开启时按题型分大题显示与打印;来源编号按题目编号设置显示。",
+      "tags": ["分组"],
+      "complexity": "moderate",
+      "filePath": "src/lib/exam/exam-sections.ts"
+    },
+    {
+      "id": "step:exam-print:score-space",
+      "type": "step",
+      "name": "分值与留白",
+      "summary": "每题分值(最多一位小数,0~1000)与题下留白(手动 0~600px 或全局档位)。",
+      "tags": ["排版"],
+      "complexity": "moderate",
+      "filePath": "src/lib/exam/exam-answer-space.ts"
+    },
+    {
+      "id": "step:exam-print:figures",
+      "type": "step",
+      "name": "配图比例位置",
+      "summary": "figureScale(10~200%)与 figureAlign(left/center/right)控制打印配图,图片按打印分辨率处理。",
+      "tags": ["配图"],
+      "complexity": "moderate",
+      "filePath": "src/lib/print/print-images.ts"
+    },
+    {
+      "id": "step:question-export:format",
+      "type": "step",
+      "name": "统一题目格式",
+      "summary": "ErrorItem 序列化为 question-format 统一 schema(题干、选项、答案、解析、配图)。",
+      "tags": ["格式"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question-format/from-error-item.ts"
+    },
+    {
+      "id": "step:question-export:docx",
+      "type": "step",
+      "name": "生成 Word",
+      "summary": "转 docx 文档,内嵌公式与图片供打印或二次编辑。",
+      "tags": ["Word"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question-format/to-docx.ts"
+    },
+    {
+      "id": "step:question-export:xlsx",
+      "type": "step",
+      "name": "生成 Excel",
+      "summary": "转 xlsx 表格,便于题目清单管理与筛选。",
+      "tags": ["Excel"],
+      "complexity": "simple",
+      "filePath": "src/lib/question-format/to-xlsx.ts"
+    }
+,
+    {
+      "id": "step:auth-accounts:setup",
+      "type": "step",
+      "name": "首次初始化",
+      "summary": "setup 创建管理员账号,initialize 完成数据初始化;注册开关由配置控制。",
+      "tags": ["初始化"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/setup/route.ts"
+    },
+    {
+      "id": "step:auth-accounts:login",
+      "type": "step",
+      "name": "登录会话",
+      "summary": "NextAuth credentials 用户名密码登录,bcrypt 哈希存储,会话贯穿所有 API 鉴权(withUser/withAdmin)。",
+      "tags": ["登录", "会话"],
+      "complexity": "moderate",
+      "filePath": "src/lib/auth.ts"
+    },
+    {
+      "id": "step:auth-accounts:register",
+      "type": "step",
+      "name": "注册与状态查询",
+      "summary": "register 按配置开放注册,register/status 供前端查询是否可注册。",
+      "tags": ["注册"],
+      "complexity": "simple",
+      "filePath": "src/app/api/register/route.ts"
+    },
+    {
+      "id": "step:auth-accounts:admin",
+      "type": "step",
+      "name": "用户管理与代入",
+      "summary": "管理员启用禁用用户、调整角色、查看用量详情;view-as 代入用户视角排查问题。",
+      "tags": ["管理"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/admin/users/route.ts"
+    },
+    {
+      "id": "step:auth-accounts:eula",
+      "type": "step",
+      "name": "EULA 合规门",
+      "summary": "未接受最终用户许可协议时拦截功能使用,管理员可代接受。",
+      "tags": ["合规"],
+      "complexity": "moderate",
+      "filePath": "src/lib/eula/server.ts"
+    },
+    {
+      "id": "step:data-backup:export",
+      "type": "step",
+      "name": "全量导出",
+      "summary": "按 BACKUP_VERSION(当前 15)单一来源序列化错题、标签、试卷、练习记录、偏好设置等核心数据。",
+      "tags": ["导出"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/export/route.ts"
+    },
+    {
+      "id": "step:data-backup:parse",
+      "type": "step",
+      "name": "导入解析校验",
+      "summary": "parseBackupFile 顶层校验版本与结构,超限文件按 limits 拒绝。",
+      "tags": ["校验"],
+      "complexity": "moderate",
+      "filePath": "src/lib/backup/import-parser.ts"
+    },
+    {
+      "id": "step:data-backup:restore",
+      "type": "step",
+      "name": "兼容恢复写入",
+      "summary": "旧版文件缺失的新字段取默认值或跳过;多标签体系数据按 tagSet 分组还原避免混淆。",
+      "tags": ["恢复", "兼容"],
+      "complexity": "complex",
+      "filePath": "src/app/api/import/route.ts"
+    },
+    {
+      "id": "step:data-backup:migrate",
+      "type": "step",
+      "name": "数据库迁移兼容",
+      "summary": "schema 变更走正式迁移并提交;生产环境 PRESERVE_EXISTING_DATA=true 只执行兼容已有数据的迁移。",
+      "tags": ["迁移"],
+      "complexity": "moderate",
+      "filePath": "prisma/schema.prisma"
+    },
+    {
+      "id": "step:telemetry-monitor:collect",
+      "type": "step",
+      "name": "匿名事件采集",
+      "summary": "事件名走白名单 schema,payload 只含布尔与枚举值,不含用户或实例标识。",
+      "tags": ["脱敏"],
+      "complexity": "moderate",
+      "filePath": "src/lib/telemetry/sanitize.ts"
+    },
+    {
+      "id": "step:telemetry-monitor:errors",
+      "type": "step",
+      "name": "错误回报",
+      "summary": "client/boundary/server 三类错误按 16 位指纹聚合;message 与 stack 仅本地记录开启时保存,永不外发。",
+      "tags": ["错误"],
+      "complexity": "moderate",
+      "filePath": "src/lib/telemetry/server.ts"
+    },
+    {
+      "id": "step:telemetry-monitor:outbox",
+      "type": "step",
+      "name": "外发队列",
+      "summary": "local=false 的记录只为外发而存,调度器转发成功后删除。",
+      "tags": ["队列"],
+      "complexity": "moderate",
+      "filePath": "src/lib/telemetry/outbox.ts"
+    },
+    {
+      "id": "step:telemetry-monitor:admin",
+      "type": "step",
+      "name": "后台查看导出",
+      "summary": "管理端查看遥测统计与调试日志,支持日志导出与系统重置。",
+      "tags": ["后台"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/admin/debug-logs/route.ts"
+    },
+    {
+      "id": "step:telemetry-monitor:health",
+      "type": "step",
+      "name": "健康与前端日志",
+      "summary": "health/version 探针供部署监控,前端日志经 logs/frontend 上报后端统一记录。",
+      "tags": ["探针"],
+      "complexity": "simple",
+      "filePath": "src/app/api/health/route.ts"
+    },
+    {
+      "id": "step:external-integration:auth",
+      "type": "step",
+      "name": "MCP 鉴权",
+      "summary": "API Key 校验外部 AI 客户端身份,绑定操作用户。",
+      "tags": ["鉴权"],
+      "complexity": "simple",
+      "filePath": "src/lib/mcp/auth.ts"
+    },
+    {
+      "id": "step:external-integration:tools",
+      "type": "step",
+      "name": "MCP 工具集",
+      "summary": "暴露记录作答、生成变式、判题等工具,外部客户端可驱动练习闭环。",
+      "tags": ["工具", "MCP"],
+      "complexity": "moderate",
+      "filePath": "src/lib/mcp/service.ts"
+    },
+    {
+      "id": "step:external-integration:minimax",
+      "type": "step",
+      "name": "MiniMax 编码计划",
+      "summary": "登录、签到与查询 MiniMax 编码计划额度,凭据存 ExternalAccount 由扩展加密。",
+      "tags": ["配额", "外部账号"],
+      "complexity": "moderate",
+      "filePath": "src/app/api/minimax-code/login/route.ts"
+    },
+    {
+      "id": "step:question-bank:import",
+      "type": "step",
+      "name": "题库包导入",
+      "summary": "解析共享题库包或本地题库文件入库为结构化副本,记录格式版本与题目数。",
+      "tags": ["导入"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question-bank/import.ts"
+    },
+    {
+      "id": "step:question-bank:manage",
+      "type": "step",
+      "name": "题库题目维护",
+      "summary": "题库 CRUD 与单题编辑,格式校验保证学段、年级与知识点字段完整。",
+      "tags": ["维护"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question-bank/format.ts"
+    },
+    {
+      "id": "step:question-bank:selection",
+      "type": "step",
+      "name": "按知识点选题",
+      "summary": "BankQuestion.knowledgePoints(名称 JSON)与错题标签按名称匹配,供练习变式选题。",
+      "tags": ["选题"],
+      "complexity": "moderate",
+      "filePath": "src/lib/question-bank/selection.ts"
+    }
+  ],
+  "edges": [
+    { "source": "domain:error-import", "target": "flow:single-image-import", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:error-import", "target": "flow:batch-import", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:error-import", "target": "flow:file-import", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:error-import", "target": "flow:openclaw-upload", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:notebook-tags", "target": "flow:notebook-lifecycle", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:notebook-tags", "target": "flow:error-item-maintenance", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:notebook-tags", "target": "flow:question-save-dedup", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:notebook-tags", "target": "flow:knowledge-tagging", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:ai-services", "target": "flow:ai-completion", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:ai-services", "target": "flow:ai-quota", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:ai-services", "target": "flow:ai-instance-config", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:ai-services", "target": "flow:content-enhancement", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:practice-mastery", "target": "flow:variant-practice", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:practice-mastery", "target": "flow:mastery-evaluation", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:practice-mastery", "target": "flow:review-schedule", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:practice-mastery", "target": "flow:learning-stats", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:exam-print-export", "target": "flow:exam-generation", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:exam-print-export", "target": "flow:exam-results", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:exam-print-export", "target": "flow:exam-print", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:exam-print-export", "target": "flow:question-export", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:platform-ops", "target": "flow:auth-accounts", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:platform-ops", "target": "flow:data-backup", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:platform-ops", "target": "flow:telemetry-monitor", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:platform-ops", "target": "flow:external-integration", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:platform-ops", "target": "flow:question-bank", "type": "contains_flow", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:single-image-import", "target": "step:single-image-import:upload-create", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:single-image-import", "target": "step:single-image-import:ai-analyze", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:single-image-import", "target": "step:single-image-import:review-draft", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:single-image-import", "target": "step:single-image-import:confirm-save", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:single-image-import", "target": "step:single-image-import:retry-recover", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:batch-import", "target": "step:batch-import:submit", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:batch-import", "target": "step:batch-import:split", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:batch-import", "target": "step:batch-import:draft-edit", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:batch-import", "target": "step:batch-import:start", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:batch-import", "target": "step:batch-import:confirm-all", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:file-import", "target": "step:file-import:read", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:file-import", "target": "step:file-import:structured", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:file-import", "target": "step:file-import:scanned", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:file-import", "target": "step:file-import:to-items", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:openclaw-upload", "target": "step:openclaw-upload:auth", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:openclaw-upload", "target": "step:openclaw-upload:create", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:openclaw-upload", "target": "step:openclaw-upload:poll", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:notebook-lifecycle", "target": "step:notebook-lifecycle:create", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:notebook-lifecycle", "target": "step:notebook-lifecycle:grade-tree", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:notebook-lifecycle", "target": "step:notebook-lifecycle:scope", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:notebook-lifecycle", "target": "step:notebook-lifecycle:update-delete", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:error-item-maintenance", "target": "step:error-item-maintenance:list", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:error-item-maintenance", "target": "step:error-item-maintenance:detail", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:error-item-maintenance", "target": "step:error-item-maintenance:edit", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:error-item-maintenance", "target": "step:error-item-maintenance:batch", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:error-item-maintenance", "target": "step:error-item-maintenance:groups", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:question-save-dedup", "target": "step:question-save-dedup:similarity", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:question-save-dedup", "target": "step:question-save-dedup:identity", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:question-save-dedup", "target": "step:question-save-dedup:create", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:question-save-dedup", "target": "step:question-save-dedup:duplicate", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:knowledge-tagging", "target": "step:knowledge-tagging:pool", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:knowledge-tagging", "target": "step:knowledge-tagging:suggest", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:knowledge-tagging", "target": "step:knowledge-tagging:resolve", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:knowledge-tagging", "target": "step:knowledge-tagging:retag", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:knowledge-tagging", "target": "step:knowledge-tagging:tree", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:ai-completion", "target": "step:ai-completion:config", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:ai-completion", "target": "step:ai-completion:route", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:ai-completion", "target": "step:ai-completion:limit", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:ai-completion", "target": "step:ai-completion:parse", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:ai-completion", "target": "step:ai-completion:errors", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:ai-quota", "target": "step:ai-quota:consent", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:ai-quota", "target": "step:ai-quota:daily", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:ai-quota", "target": "step:ai-quota:usage", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:ai-quota", "target": "step:ai-quota:completion-log", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:ai-instance-config", "target": "step:ai-instance-config:instances", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:ai-instance-config", "target": "step:ai-instance-config:test", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:ai-instance-config", "target": "step:ai-instance-config:models", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:figure", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:validate", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:animation", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:geogebra", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:latex", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:content-enhancement", "target": "step:content-enhancement:reanswer-tts", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:variant-practice", "target": "step:variant-practice:generate", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:variant-practice", "target": "step:variant-practice:session", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:variant-practice", "target": "step:variant-practice:grade", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:variant-practice", "target": "step:variant-practice:record", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:variant-practice", "target": "step:variant-practice:history", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:mastery-evaluation", "target": "step:mastery-evaluation:trigger", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:mastery-evaluation", "target": "step:mastery-evaluation:estimate", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:mastery-evaluation", "target": "step:mastery-evaluation:level", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:review-schedule", "target": "step:review-schedule:due", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:review-schedule", "target": "step:review-schedule:complete", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:review-schedule", "target": "step:review-schedule:link", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:learning-stats", "target": "step:learning-stats:activity", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:learning-stats", "target": "step:learning-stats:practice", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:learning-stats", "target": "step:learning-stats:repeated", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:learning-stats", "target": "step:learning-stats:weak", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:exam-generation", "target": "step:exam-generation:select", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:exam-generation", "target": "step:exam-generation:create", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:exam-generation", "target": "step:exam-generation:parallel", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:exam-generation", "target": "step:exam-generation:status", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:exam-results", "target": "step:exam-results:record", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:exam-results", "target": "step:exam-results:regenerate", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:exam-results", "target": "step:exam-results:mastery-link", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:exam-print", "target": "step:exam-print:preview", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:exam-print", "target": "step:exam-print:sections", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:exam-print", "target": "step:exam-print:score-space", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:exam-print", "target": "step:exam-print:figures", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:question-export", "target": "step:question-export:format", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:question-export", "target": "step:question-export:docx", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:question-export", "target": "step:question-export:xlsx", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:auth-accounts", "target": "step:auth-accounts:setup", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:auth-accounts", "target": "step:auth-accounts:login", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:auth-accounts", "target": "step:auth-accounts:register", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:auth-accounts", "target": "step:auth-accounts:admin", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:auth-accounts", "target": "step:auth-accounts:eula", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:data-backup", "target": "step:data-backup:export", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:data-backup", "target": "step:data-backup:parse", "type": "flow_step", "direction": "forward", "weight": 0.5 },
+    { "source": "flow:data-backup", "target": "step:data-backup:restore", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:data-backup", "target": "step:data-backup:migrate", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:telemetry-monitor", "target": "step:telemetry-monitor:collect", "type": "flow_step", "direction": "forward", "weight": 0.2 },
+    { "source": "flow:telemetry-monitor", "target": "step:telemetry-monitor:errors", "type": "flow_step", "direction": "forward", "weight": 0.4 },
+    { "source": "flow:telemetry-monitor", "target": "step:telemetry-monitor:outbox", "type": "flow_step", "direction": "forward", "weight": 0.6 },
+    { "source": "flow:telemetry-monitor", "target": "step:telemetry-monitor:admin", "type": "flow_step", "direction": "forward", "weight": 0.8 },
+    { "source": "flow:telemetry-monitor", "target": "step:telemetry-monitor:health", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:external-integration", "target": "step:external-integration:auth", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:external-integration", "target": "step:external-integration:tools", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:external-integration", "target": "step:external-integration:minimax", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "flow:question-bank", "target": "step:question-bank:import", "type": "flow_step", "direction": "forward", "weight": 0.3 },
+    { "source": "flow:question-bank", "target": "step:question-bank:manage", "type": "flow_step", "direction": "forward", "weight": 0.7 },
+    { "source": "flow:question-bank", "target": "step:question-bank:selection", "type": "flow_step", "direction": "forward", "weight": 1.0 },
+    { "source": "domain:error-import", "target": "domain:notebook-tags", "type": "cross_domain", "direction": "forward", "description": "批次与单题入库经题目保存管道写入错题并关联知识点标签", "weight": 0.6 },
+    { "source": "domain:error-import", "target": "domain:ai-services", "type": "cross_domain", "direction": "forward", "description": "识别、分题与配图提取消耗 AI 额度(kind=analyze)", "weight": 0.6 },
+    { "source": "domain:error-import", "target": "domain:practice-mastery", "type": "cross_domain", "direction": "forward", "description": "重复题并入原题做错记录(source=duplicate_import)", "weight": 0.6 },
+    { "source": "domain:notebook-tags", "target": "domain:ai-services", "type": "cross_domain", "direction": "forward", "description": "打标签、重打标签、重新作答与内容增强均经 AI 服务并记账用户额度", "weight": 0.6 },
+    { "source": "domain:practice-mastery", "target": "domain:ai-services", "type": "cross_domain", "direction": "forward", "description": "变式生成、AI 判题与后台掌握评估(kind=practice/grade/mastery)", "weight": 0.6 },
+    { "source": "domain:practice-mastery", "target": "domain:notebook-tags", "type": "cross_domain", "direction": "forward", "description": "变式题按知识点从真题库选题,薄弱点统计按标签计算", "weight": 0.6 },
+    { "source": "domain:exam-print-export", "target": "domain:practice-mastery", "type": "cross_domain", "direction": "forward", "description": "组卷按掌握度筛题,试卷判分与练习共用 PracticeRecord 并回流掌握度", "weight": 0.6 },
+    { "source": "domain:exam-print-export", "target": "domain:notebook-tags", "type": "cross_domain", "direction": "forward", "description": "按错题本与标签筛题组卷,打印导出读取错题内容与配图", "weight": 0.6 },
+    { "source": "domain:exam-print-export", "target": "domain:ai-services", "type": "cross_domain", "direction": "forward", "description": "generate 模式组卷逐题调用 AI 生成变式(kind=exam)", "weight": 0.6 },
+    { "source": "domain:platform-ops", "target": "domain:practice-mastery", "type": "cross_domain", "direction": "forward", "description": "MCP 工具对外记录作答、生成变式与判题;共享真题库提供选题来源", "weight": 0.6 },
+    { "source": "domain:platform-ops", "target": "domain:notebook-tags", "type": "cross_domain", "direction": "forward", "description": "备份导出导入覆盖错题、标签与试卷,标签体系迁移由后台管理", "weight": 0.6 },
+    { "source": "domain:platform-ops", "target": "domain:ai-services", "type": "cross_domain", "direction": "forward", "description": "用户级 AI 实例配置、外部账号与 MiniMax 编码计划额度", "weight": 0.6 },
+    { "source": "domain:platform-ops", "target": "domain:error-import", "type": "cross_domain", "direction": "forward", "description": "Openclaw 外部渠道经 API Key 批量上传走识别管道", "weight": 0.6 }
+  ],
+  "layers": [],
+  "tour": []
+}
+

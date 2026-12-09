@@ -1,0 +1,288 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/seed-cnm-tags.ts",
+      "type": "file",
+      "name": "seed-cnm-tags.ts",
+      "filePath": "scripts/seed-cnm-tags.ts",
+      "summary": "命令行种子脚本：读取 cn-math-taxonomy 的 topics.json 并校验后，增量导入 tagSet 为 cnm 的人教版课标知识点标签体系，与管理后台的上传导入入口共用同一套逻辑。",
+      "tags": ["种子脚本", "命令行", "标签导入"],
+      "complexity": "simple",
+      "languageNotes": "脚本自行实例化 PrismaClient 并在 finally 中断开连接，适合 npx tsx 直接运行，可重复执行。"
+    },
+    {
+      "id": "function:scripts/seed-cnm-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-cnm-tags.ts",
+      "lineRange": [23, 38],
+      "summary": "脚本主流程：定位 topics.json 文件（支持命令行参数指定路径），用 cnmTopicsSchema 校验内容，调用 importCnmTopics 增量导入后打印新建/跳过/忽略统计与当前课标知识点总数。",
+      "tags": ["入口函数", "数据导入", "校验"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/admin/cnm-tags/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/cnm-tags/route.ts",
+      "summary": "人教版课标知识点管理接口：GET 查询 cnm 标签体系已导入的知识点数量，POST 接收管理员上传的 topics.json 内容并增量写入 cnm 标签体系。",
+      "tags": ["api-handler", "管理端", "标签导入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/admin/cnm-tags/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/admin/cnm-tags/route.ts",
+      "lineRange": [19, 36],
+      "summary": "校验请求体大小上限（CNM_MAX_FILE_BYTES）与 topics.json 格式，调用 importCnmTopics 增量导入课标知识点，返回导入结果和最新的 cnm 标签状态。",
+      "tags": ["api-handler", "校验", "数据导入"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/admin/dashboard/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/dashboard/route.ts",
+      "summary": "管理后台仪表盘统计接口：汇总全站用户数、错题数、练习记录数与错题本数，并输出每用户明细、按学科合并的错题分布以及按掌握状态分组的错题计数。",
+      "tags": ["api-handler", "管理端", "统计分析", "dashboard"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/admin/debug-logs/export/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/debug-logs/export/route.ts",
+      "summary": "调试日志导出接口：把内存中的调试日志条目与运行环境（Node 版本、平台、内存、运行时长）及脱敏后的应用配置打包成带格式版本号的报告，供管理员发送给作者排查问题。",
+      "tags": ["api-handler", "管理端", "调试日志", "导出"],
+      "complexity": "moderate",
+      "languageNotes": "数据库连接串只保留协议部分（describeDatabase），避免导出文件泄露路径或账号。"
+    },
+    {
+      "id": "file:src/app/api/admin/debug-logs/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/debug-logs/route.ts",
+      "summary": "调试日志管理接口：GET 查询调试模式状态与日志条目，POST 按时长开启或关闭调试模式，DELETE 清空全部调试日志。",
+      "tags": ["api-handler", "管理端", "调试日志"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/admin/debug-logs/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/admin/debug-logs/route.ts",
+      "lineRange": [21, 31],
+      "summary": "解析开关调试模式的请求体（toggleSchema 校验），调用 setDebugMode 按时长启用或关闭调试日志，并返回最新的调试日志状态。",
+      "tags": ["api-handler", "调试日志", "开关控制"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/admin/eula/accept/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/eula/accept/route.ts",
+      "summary": "管理员同意最终用户许可协议（EULA）的接口：校验请求中的版本号等于当前 EULA_VERSION 后记录实例级同意状态，防止旧页面误同意新协议；通过 allowEulaPending 选项在协议待重新同意时仍可访问。",
+      "tags": ["api-handler", "管理端", "eula", "合规"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/admin/migrate-tags/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/migrate-tags/route.ts",
+      "summary": "系统知识点标签迁移接口：在单个事务中先备份错题与系统标签的关联，再删除并重建数学、物理、英语等九科标准学科标签及大学年级根节点，最后按「名称+学科」恢复关联；找不到的系统标签降级为绑定到执行管理员的自定义标签（按错题年级挂到对应父节点）。",
+      "tags": ["api-handler", "管理端", "数据迁移", "标签体系", "事务"],
+      "complexity": "moderate",
+      "languageNotes": "使用 120 秒超时的 Prisma 事务保证标签重建与关联恢复的原子性；恢复关联用 connect 而非 set，保留用户自定义标签。"
+    },
+    {
+      "id": "file:src/app/api/admin/system-reset/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/system-reset/route.ts",
+      "summary": "恢复出厂设置接口：在事务中删除全部练习记录、智能练习题、试卷、卷别分组、导入任务、AI 用量、错题、错题本、学科与自定义知识点（保留共享真题库和系统标签），并删除除当前管理员外的用户后通知 AI 账户提供方。",
+      "tags": ["api-handler", "管理端", "系统重置", "危险操作"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/admin/system-reset/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/admin/system-reset/route.ts",
+      "lineRange": [11, 57],
+      "summary": "执行重置事务：按依赖顺序清空练习、试卷、导入任务、AI 用量、错题、学科和业务标签等数据表，查询并删除非当前管理员的用户，随后调用 notifyAiAccountUsersDeleted 同步外部 AI 账户状态。",
+      "tags": ["系统重置", "事务", "数据清理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/admin/telemetry/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/telemetry/route.ts",
+      "summary": "遥测设置管理接口：GET 返回遥测开关、协议状态、待发数量与最近记录（?view=notice 时仅返回横幅所需状态），POST 修改记录/错误/外发开关、上报地址与保留天数，DELETE 立即清空全部遥测记录（含待发）。",
+      "tags": ["api-handler", "管理端", "telemetry", "配置管理"],
+      "complexity": "moderate",
+      "languageNotes": "未同意 EULA 时禁止开启外发（409 EULA_REQUIRED）；环境变量锁定遥测配置时拒绝任何修改（409 TELEMETRY_LOCKED）。"
+    },
+    {
+      "id": "file:src/app/api/admin/users/[id]/detail/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/users/[id]/detail/route.ts",
+      "summary": "管理员查看单个用户详情的接口：返回用户基本信息（角色、激活状态、学段、掌握阈值）、错题本列表及各本错题数、错题与练习记录总数，以及按掌握状态分组的错题分布。",
+      "tags": ["api-handler", "管理端", "用户详情", "统计分析"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/admin/users/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/admin/users/[id]/route.ts",
+      "summary": "管理员管理单个用户的接口：PATCH 更新用户启用状态，DELETE 删除用户并同步通知 AI 账户提供方；两个操作都禁止对管理员本人和内置超级管理员（admin@localhost）执行。",
+      "tags": ["api-handler", "管理端", "用户管理"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/admin/users/[id]/route.ts:handlePatch",
+      "type": "function",
+      "name": "handlePatch",
+      "filePath": "src/app/api/admin/users/[id]/route.ts",
+      "lineRange": [14, 50],
+      "summary": "用 adminUserUpdateSchema 校验更新请求体，拒绝对管理员自身账号和内置超级管理员（admin@localhost）的停用操作，然后更新目标用户的 isActive 状态并返回更新结果。",
+      "tags": ["api-handler", "用户管理", "校验"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/admin/users/[id]/route.ts:handleDelete",
+      "type": "function",
+      "name": "handleDelete",
+      "filePath": "src/app/api/admin/users/[id]/route.ts",
+      "lineRange": [52, 84],
+      "summary": "禁止删除管理员自身或内置超级管理员，删除目标用户后调用 notifyAiAccountUsersDeleted 通知 AI 账户提供方该用户已被删除。",
+      "tags": ["api-handler", "用户管理", "删除"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source": "file:scripts/seed-cnm-tags.ts", "target": "function:scripts/seed-cnm-tags.ts:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "function:src/app/api/admin/cnm-tags/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "function:src/app/api/admin/debug-logs/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "function:src/app/api/admin/system-reset/route.ts:handlePost", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "function:src/app/api/admin/users/[id]/route.ts:handlePatch", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "function:src/app/api/admin/users/[id]/route.ts:handleDelete", "type": "contains", "direction": "forward", "weight": 1.0},
+
+    {"source": "file:scripts/seed-cnm-tags.ts", "target": "file:src/lib/tags/seed/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/cnm-tags/route.ts", "target": "file:src/lib/tags/seed/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/config/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/mastery.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "file:src/lib/app-version.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "file:src/lib/config/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "file:src/lib/debug-log.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "file:src/lib/debug-log.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "file:src/lib/eula/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "file:src/lib/eula/server.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/tags/data/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/tags/seed/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/tags/seed/university-grades.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "file:src/lib/tags/tag-recognition.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "file:src/lib/ai/account-provider.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/system-reset/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/config/index.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/telemetry/admin.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/telemetry/server.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "file:src/lib/telemetry/state.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/mastery-status.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/mastery.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/ai/account-provider.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/api-errors.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/api-handler.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/prisma.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/app/api/admin/users/[id]/route.ts", "target": "file:src/lib/schemas/admin.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "function:scripts/seed-cnm-tags.ts:main", "target": "function:src/lib/tags/seed/index.ts:importCnmTopics", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:scripts/seed-cnm-tags.ts:main", "target": "function:src/lib/tags/seed/index.ts:getCnmStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/admin/cnm-tags/route.ts:handlePost", "target": "function:src/lib/tags/seed/index.ts:importCnmTopics", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/admin/cnm-tags/route.ts:handlePost", "target": "function:src/lib/tags/seed/index.ts:getCnmStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "function:src/lib/mastery.ts:countByMasteryStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "function:src/lib/config/index.ts:getAppTimeZone", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "function:src/lib/date-time.ts:getDayRange", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/dashboard/route.ts", "target": "function:src/lib/date-time.ts:formatDateTime", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "function:src/lib/debug-log.ts:getDebugLogEntries", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "function:src/lib/debug-log.ts:getDebugLogStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "function:src/lib/debug-log.ts:sanitizeForDebug", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "function:src/lib/app-version.ts:getAppVersion", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/debug-logs/export/route.ts", "target": "function:src/lib/config/index.ts:getAppConfig", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/admin/debug-logs/route.ts:handlePost", "target": "function:src/lib/debug-log.ts:setDebugMode", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/app/api/admin/debug-logs/route.ts:handlePost", "target": "function:src/lib/debug-log.ts:getDebugLogStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/debug-logs/route.ts", "target": "function:src/lib/debug-log.ts:clearDebugLogs", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "function:src/lib/eula/server.ts:acceptEula", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "function:src/lib/eula/server.ts:getEulaStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/eula/accept/route.ts", "target": "function:src/lib/eula/server.ts:isEulaPending", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "function:src/lib/tags/seed/index.ts:seedMath", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "function:src/lib/tags/seed/index.ts:seedStandardSubject", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "function:src/lib/tags/seed/university-grades.ts:seedUniversityGrades", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/migrate-tags/route.ts", "target": "function:src/lib/tags/tag-recognition.ts:findParentTagIdForGrade", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/admin/system-reset/route.ts:handlePost", "target": "function:src/lib/ai/account-provider.ts:notifyAiAccountUsersDeleted", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/admin.ts:getTelemetryAdminResponse", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/admin.ts:getTelemetryAdminStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/admin.ts:isValidTelemetryEndpoint", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/server.ts:purgeTelemetry", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/server.ts:clearTelemetry", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/telemetry/state.ts:getTelemetryState", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/telemetry/route.ts", "target": "function:src/lib/config/index.ts:updateAppConfig", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "function:src/lib/mastery.ts:countByMasteryStatus", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/admin/users/[id]/detail/route.ts", "target": "function:src/lib/mastery-status.ts:masteryStatusOf", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "function:src/app/api/admin/users/[id]/route.ts:handleDelete", "target": "function:src/lib/ai/account-provider.ts:notifyAiAccountUsersDeleted", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

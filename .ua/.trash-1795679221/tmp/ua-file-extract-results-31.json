@@ -1,0 +1,199 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/seed-math-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 99,
+      "nonEmptyLines": 85,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 90,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.deleteMany",
+          "lineNumber": 18
+        },
+        {
+          "caller": "main",
+          "callee": "Object.entries",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 60
+        },
+        {
+          "caller": "main",
+          "callee": "prisma.knowledgeTag.create",
+          "lineNumber": 74
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 89
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/math-gaosi.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 125,
+      "nonEmptyLines": 121,
+      "functions": [
+        {
+          "name": "withGaosiExtension",
+          "startLine": 107,
+          "endLine": 125,
+          "params": [
+            "curriculum"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GAOSI_CHAPTER_NAME",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "MATH_GAOSI_EXTENSION",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "withGaosiExtension",
+          "line": 107,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "withGaosiExtension",
+          "callee": "Object.entries",
+          "lineNumber": 109
+        },
+        {
+          "caller": "withGaosiExtension",
+          "callee": "chapters.flatMap",
+          "lineNumber": 111
+        },
+        {
+          "caller": "withGaosiExtension",
+          "callee": "chapter.sections.flatMap",
+          "lineNumber": 111
+        },
+        {
+          "caller": "fresh",
+          "callee": "tags.filter",
+          "lineNumber": 112
+        },
+        {
+          "caller": "fresh",
+          "callee": "schoolTags.has",
+          "lineNumber": 112
+        },
+        {
+          "caller": "withGaosiExtension",
+          "callee": "fresh",
+          "lineNumber": 118
+        },
+        {
+          "caller": "withGaosiExtension",
+          "callee": "fresh",
+          "lineNumber": 119
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tags/data/math.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 597,
+      "nonEmptyLines": 594,
+      "exports": [
+        {
+          "name": "MATH_GRADE_ORDER",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "MATH_CURRICULUM",
+          "line": 597,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

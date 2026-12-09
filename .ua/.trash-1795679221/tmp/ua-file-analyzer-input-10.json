@@ -1,0 +1,451 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/geogebra-demo.tsx",
+      "language": "typescript",
+      "sizeLines": 300,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/icons/github-icon.tsx",
+      "language": "typescript",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-file-button.tsx",
+      "language": "typescript",
+      "sizeLines": 70,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-tasks/import-tasks-indicator.tsx",
+      "language": "typescript",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/import-tasks/review-figure-tools.tsx",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/notebook-card.tsx",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/notebook-scope-label.tsx",
+      "language": "typescript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/outdated-browser-notice.tsx",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/practice/practice-history.tsx",
+      "language": "typescript",
+      "sizeLines": 207,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/providers.tsx",
+      "language": "typescript",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/question-similarity-dialog.tsx",
+      "language": "typescript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/regenerate-answer-button.tsx",
+      "language": "typescript",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/regenerate-figure-button.tsx",
+      "language": "typescript",
+      "sizeLines": 148,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/rename-notebook-dialog.tsx",
+      "language": "typescript",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/replace-question-image-button.tsx",
+      "language": "typescript",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/retag-item-button.tsx",
+      "language": "typescript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/retag-notebook-button.tsx",
+      "language": "typescript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/service-worker-register.tsx",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings-dialog.tsx",
+      "language": "typescript",
+      "sizeLines": 229,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/about-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/ai-consent-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/android-app-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/cnm-tag-import-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/danger-zone-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 154,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/data-backup-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/debug-log-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/delete-account-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/mobile-nav-preference-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/paper-group-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 187,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/question-grade-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/geogebra-demo.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/geogebra-commands.ts"
+    ],
+    "src/components/icons/github-icon.tsx": [],
+    "src/components/import-file-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/import/file-read.ts"
+    ],
+    "src/components/import-tasks/import-tasks-indicator.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/hooks/use-import-tasks.ts",
+      "src/lib/utils.ts"
+    ],
+    "src/components/import-tasks/review-figure-tools.tsx": [
+      "src/components/regenerate-figure-button.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/notebook-card.tsx": [
+      "src/components/notebook-scope-label.tsx",
+      "src/lib/notebook-scope.ts"
+    ],
+    "src/components/notebook-scope-label.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/notebook-scope.ts"
+    ],
+    "src/components/outdated-browser-notice.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/browser-support.ts",
+      "src/lib/hooks/use-is-client.ts"
+    ],
+    "src/components/practice/practice-history.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/empty-state.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/providers.tsx": [
+      "src/components/ai-consent-dialog.tsx",
+      "src/components/app-shell.tsx",
+      "src/components/background-tasks-button.tsx",
+      "src/components/outdated-browser-notice.tsx",
+      "src/components/service-worker-register.tsx",
+      "src/components/ui/feedback-host.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/MobileNavContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/ThemeContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/frontend-logger.ts",
+      "src/lib/seq-no/seq-no-format.ts"
+    ],
+    "src/components/question-similarity-dialog.tsx": [
+      "src/components/markdown-renderer.tsx",
+      "src/components/settings/duplicate-threshold-setting.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/regenerate-answer-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-running-task.ts"
+    ],
+    "src/components/regenerate-figure-button.tsx": [
+      "src/components/image-cropper.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-running-task.ts",
+      "src/lib/image-crop.ts",
+      "src/lib/image-pipeline.ts"
+    ],
+    "src/components/rename-notebook-dialog.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/replace-question-image-button.tsx": [
+      "src/components/image-cropper.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/image-crop.ts",
+      "src/lib/image-pipeline.ts"
+    ],
+    "src/components/retag-item-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-running-task.ts"
+    ],
+    "src/components/retag-notebook-button.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/hooks/use-running-task.ts"
+    ],
+    "src/components/service-worker-register.tsx": [
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/settings-dialog.tsx": [
+      "src/components/admin/user-management.tsx",
+      "src/components/settings/about-settings.tsx",
+      "src/components/settings/account-settings.tsx",
+      "src/components/settings/ai-consent-setting.tsx",
+      "src/components/settings/ai-provider-settings.tsx",
+      "src/components/settings/cnm-tag-import-settings.tsx",
+      "src/components/settings/danger-zone-settings.tsx",
+      "src/components/settings/data-backup-settings.tsx",
+      "src/components/settings/debug-log-settings.tsx",
+      "src/components/settings/delete-account-settings.tsx",
+      "src/components/settings/general-settings.tsx",
+      "src/components/settings/paper-group-settings.tsx",
+      "src/components/settings/prompt-settings.tsx",
+      "src/components/settings/telemetry/telemetry-settings.tsx",
+      "src/components/settings/tts-settings.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/tabs.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/QuestionNumberingContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/ai-config-validation.ts",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/seq-no/seq-no-format.ts",
+      "src/lib/telemetry/client.ts",
+      "src/lib/telemetry/schema.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/about-settings.tsx": [
+      "src/components/icons/github-icon.tsx",
+      "src/components/settings/android-app-setting.tsx",
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/constants/project.ts"
+    ],
+    "src/components/settings/ai-consent-setting.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai-consent.ts",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/settings/android-app-setting.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/android-app.ts"
+    ],
+    "src/components/settings/cnm-tag-import-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/tags/seed/cnm-tags.ts"
+    ],
+    "src/components/settings/danger-zone-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/settings/data-backup-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/backup/limits.ts",
+      "src/lib/download-file.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-running-task.ts",
+      "src/lib/translations.ts"
+    ],
+    "src/components/settings/debug-log-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/TimeZoneContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/date-time.ts",
+      "src/lib/debug-log.ts",
+      "src/lib/download-file.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/settings/delete-account-settings.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts"
+    ],
+    "src/components/settings/mobile-nav-preference-setting.tsx": [
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/contexts/MobileNavContext.tsx",
+      "src/lib/error-message.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/mobile-nav.ts"
+    ],
+    "src/components/settings/paper-group-settings.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/card.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/hooks/use-paper-groups.ts"
+    ],
+    "src/components/settings/question-grade-setting.tsx": [
+      "src/components/grade-semester-select.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/error-message.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/question/question-grade.ts",
+      "src/types/api.ts"
+    ]
+  }
+}

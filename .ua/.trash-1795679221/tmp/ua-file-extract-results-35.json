@@ -1,0 +1,1620 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 13,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 13,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 13
+    }
+  },
+  "results": [
+    {
+      "path": ".env.example",
+      "language": "config",
+      "fileCategory": "config",
+      "totalLines": 168,
+      "nonEmptyLines": 142,
+      "definitions": [
+        {
+          "name": "DATABASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "name": "NEXTAUTH_SECRET",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "AUTH_TRUST_HOST",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 19,
+          "endLine": 19
+        },
+        {
+          "name": "AI_PROVIDER",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 41,
+          "endLine": 41
+        },
+        {
+          "name": "MINIMAX_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 45,
+          "endLine": 45
+        },
+        {
+          "name": "MINIMAX_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 46,
+          "endLine": 46
+        },
+        {
+          "name": "MINIMAX_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 47,
+          "endLine": 47
+        },
+        {
+          "name": "GLM_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 49,
+          "endLine": 49
+        },
+        {
+          "name": "GLM_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 50,
+          "endLine": 50
+        },
+        {
+          "name": "GLM_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 51,
+          "endLine": 51
+        },
+        {
+          "name": "DEEPSEEK_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 53,
+          "endLine": 53
+        },
+        {
+          "name": "DEEPSEEK_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 54,
+          "endLine": 54
+        },
+        {
+          "name": "DEEPSEEK_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 55,
+          "endLine": 55
+        },
+        {
+          "name": "KIMI_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 57,
+          "endLine": 57
+        },
+        {
+          "name": "KIMI_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 58,
+          "endLine": 58
+        },
+        {
+          "name": "KIMI_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 59,
+          "endLine": 59
+        },
+        {
+          "name": "QWEN_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 61,
+          "endLine": 61
+        },
+        {
+          "name": "QWEN_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 62,
+          "endLine": 62
+        },
+        {
+          "name": "QWEN_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 63,
+          "endLine": 63
+        },
+        {
+          "name": "STEPFUN_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 65,
+          "endLine": 65
+        },
+        {
+          "name": "STEPFUN_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 66,
+          "endLine": 66
+        },
+        {
+          "name": "STEPFUN_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 67,
+          "endLine": 67
+        },
+        {
+          "name": "VOLCENGINE_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 69,
+          "endLine": 69
+        },
+        {
+          "name": "VOLCENGINE_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 70,
+          "endLine": 70
+        },
+        {
+          "name": "VOLCENGINE_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 71,
+          "endLine": 71
+        },
+        {
+          "name": "VOLCENGINE_AGENT_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 73,
+          "endLine": 73
+        },
+        {
+          "name": "VOLCENGINE_AGENT_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 74,
+          "endLine": 74
+        },
+        {
+          "name": "VOLCENGINE_AGENT_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 75,
+          "endLine": 75
+        },
+        {
+          "name": "VOLCENGINE_CODING_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 77,
+          "endLine": 77
+        },
+        {
+          "name": "VOLCENGINE_CODING_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 78,
+          "endLine": 78
+        },
+        {
+          "name": "VOLCENGINE_CODING_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 79,
+          "endLine": 79
+        },
+        {
+          "name": "VOLCENGINE_FREE_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 81,
+          "endLine": 81
+        },
+        {
+          "name": "VOLCENGINE_FREE_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 82,
+          "endLine": 82
+        },
+        {
+          "name": "VOLCENGINE_FREE_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 83,
+          "endLine": 83
+        },
+        {
+          "name": "SILICONFLOW_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 85,
+          "endLine": 85
+        },
+        {
+          "name": "SILICONFLOW_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 86,
+          "endLine": 86
+        },
+        {
+          "name": "SILICONFLOW_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 87,
+          "endLine": 87
+        },
+        {
+          "name": "SILICONFLOW_GLOBAL_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 89,
+          "endLine": 89
+        },
+        {
+          "name": "SILICONFLOW_GLOBAL_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 90,
+          "endLine": 90
+        },
+        {
+          "name": "SILICONFLOW_GLOBAL_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 91,
+          "endLine": 91
+        },
+        {
+          "name": "OLLAMA_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 93,
+          "endLine": 93
+        },
+        {
+          "name": "OLLAMA_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 94,
+          "endLine": 94
+        },
+        {
+          "name": "OLLAMA_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 95,
+          "endLine": 95
+        },
+        {
+          "name": "MINIMAX_CODE_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 98,
+          "endLine": 98
+        },
+        {
+          "name": "MINIMAX_CODE_AUTO_CHECKIN",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 99,
+          "endLine": 99
+        },
+        {
+          "name": "MINIMAX_CODE_GLOBAL_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 103,
+          "endLine": 103
+        },
+        {
+          "name": "MINIMAX_CODE_GLOBAL_AUTO_CHECKIN",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 104,
+          "endLine": 104
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 107,
+          "endLine": 107
+        },
+        {
+          "name": "ANTHROPIC_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 108,
+          "endLine": 108
+        },
+        {
+          "name": "ANTHROPIC_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 109,
+          "endLine": 109
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 112,
+          "endLine": 112
+        },
+        {
+          "name": "OPENAI_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 113,
+          "endLine": 113
+        },
+        {
+          "name": "OPENAI_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 114,
+          "endLine": 114
+        },
+        {
+          "name": "OPENAI_RESPONSES_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 117,
+          "endLine": 117
+        },
+        {
+          "name": "OPENAI_RESPONSES_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 118,
+          "endLine": 118
+        },
+        {
+          "name": "OPENAI_RESPONSES_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 119,
+          "endLine": 119
+        },
+        {
+          "name": "GOOGLE_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 122,
+          "endLine": 122
+        },
+        {
+          "name": "GEMINI_BASE_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 123,
+          "endLine": 123
+        },
+        {
+          "name": "GEMINI_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 124,
+          "endLine": 124
+        },
+        {
+          "name": "LOG_LEVEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 129,
+          "endLine": 129
+        },
+        {
+          "name": "DEBUG_DB",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 133,
+          "endLine": 133
+        },
+        {
+          "name": "OPENCLAW_API_URL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 137,
+          "endLine": 137
+        },
+        {
+          "name": "OPENCLAW_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 138,
+          "endLine": 138
+        },
+        {
+          "name": "OPENCLAW_TIMEOUT",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 139,
+          "endLine": 139
+        },
+        {
+          "name": "OPENCLAW_AUTH_MODE",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 143,
+          "endLine": 143
+        },
+        {
+          "name": "OPENCLAW_INTEGRATION_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 148,
+          "endLine": 148
+        },
+        {
+          "name": "MCP_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 153,
+          "endLine": 153
+        },
+        {
+          "name": "MCP_USER_EMAIL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 155,
+          "endLine": 155
+        },
+        {
+          "name": "TELEMETRY_DISABLED",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 164,
+          "endLine": 164
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 69
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 131,
+      "nonEmptyLines": 101,
+      "sections": [
+        {
+          "heading": "AGENTS.md",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "项目概览",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "目录结构",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "常用命令",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "语言",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "代码规范",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "安全",
+          "level": 2,
+          "line": 73
+        },
+        {
+          "heading": "数据库",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "测试",
+          "level": 2,
+          "line": 84
+        },
+        {
+          "heading": "导入导出同步",
+          "level": 2,
+          "line": 90
+        },
+        {
+          "heading": "Git 与提交",
+          "level": 2,
+          "line": 108
+        },
+        {
+          "heading": "文档同步",
+          "level": 2,
+          "line": 123
+        },
+        {
+          "heading": "临时文件",
+          "level": 2,
+          "line": 129
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 476,
+      "nonEmptyLines": 405,
+      "sections": [
+        {
+          "heading": "更新日志",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "[2026.11.19](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.19) - 2026-11-19",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 8
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 19
+        },
+        {
+          "heading": "[2026.11.15](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.15) - 2026-11-15",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 27
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 47
+        },
+        {
+          "heading": "[2026.11.11](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.11) - 2026-11-11",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "[2026.11.10](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.10) - 2026-11-10",
+          "level": 2,
+          "line": 83
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 85
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "[2026.11.9](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.9) - 2026-11-09",
+          "level": 2,
+          "line": 101
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 103
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 113
+        },
+        {
+          "heading": "[2026.11.6](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.6) - 2026-11-06",
+          "level": 2,
+          "line": 125
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 127
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 144
+        },
+        {
+          "heading": "[2026.11.4](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.4) - 2026-11-04",
+          "level": 2,
+          "line": 152
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 154
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 200
+        },
+        {
+          "heading": "[2026.11.3](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.3) - 2026-11-03",
+          "level": 2,
+          "line": 238
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 240
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 254
+        },
+        {
+          "heading": "[2026.11.2](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.2) - 2026-11-02",
+          "level": 2,
+          "line": 270
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 272
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 279
+        },
+        {
+          "heading": "[2026.11.1](https://github.com/margrop/wrong-notebook/releases/tag/v2026.11.1) - 2026-11-01",
+          "level": 2,
+          "line": 293
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 295
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 314
+        },
+        {
+          "heading": "[2026.10.31](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.31) - 2026-10-31",
+          "level": 2,
+          "line": 340
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 342
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 349
+        },
+        {
+          "heading": "[2026.10.30](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.30) - 2026-10-30",
+          "level": 2,
+          "line": 354
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 356
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 376
+        },
+        {
+          "heading": "[2026.10.26](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.26) - 2026-10-26",
+          "level": 2,
+          "line": 389
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 391
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 399
+        },
+        {
+          "heading": "[2026.10.25](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.25) - 2026-10-25",
+          "level": 2,
+          "line": 404
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 406
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 415
+        },
+        {
+          "heading": "[2026.10.23](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.23) - 2026-10-23",
+          "level": 2,
+          "line": 427
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 429
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 436
+        },
+        {
+          "heading": "[2026.10.22](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.22) - 2026-10-22",
+          "level": 2,
+          "line": 449
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 451
+        },
+        {
+          "heading": "🛠 修复",
+          "level": 3,
+          "line": 461
+        },
+        {
+          "heading": "[2026.10.21](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.21) - 2026-10-21",
+          "level": 2,
+          "line": 466
+        },
+        {
+          "heading": "✨ 新功能",
+          "level": 3,
+          "line": 468
+        },
+        {
+          "heading": "[2026.10.20](https://github.com/margrop/wrong-notebook/releases/tag/v2026.10.20) - 2026-10-20",
+          "level": 2,
+          "line": 473
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 52
+      }
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 30,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "行为准则",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "我们的承诺",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "期望的行为",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "不可接受的行为",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "执行",
+          "level": 2,
+          "line": 24
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 55,
+      "nonEmptyLines": 40,
+      "sections": [
+        {
+          "heading": "贡献指南",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "反馈问题与建议",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "开发环境",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "提交代码",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "依赖与安全检查",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "许可",
+          "level": 2,
+          "line": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "README.en.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 690,
+      "nonEmptyLines": 482,
+      "sections": [
+        {
+          "heading": "Smart Wrong Notebook (智能错题本)",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "🌟 Highlights",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "⭐ Star History",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "🖼️ Screenshots",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "✨ Features",
+          "level": 2,
+          "line": 141
+        },
+        {
+          "heading": "Input and recognition",
+          "level": 3,
+          "line": 143
+        },
+        {
+          "heading": "Question content",
+          "level": 3,
+          "line": 155
+        },
+        {
+          "heading": "Explanations and demos",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "Review and practice",
+          "level": 3,
+          "line": 172
+        },
+        {
+          "heading": "Management and statistics",
+          "level": 3,
+          "line": 181
+        },
+        {
+          "heading": "🚀 Quick Start",
+          "level": 2,
+          "line": 198
+        },
+        {
+          "heading": "Option 1: Installers (Windows / macOS / Linux / fnOS / Synology / QNAP / Android / npm)",
+          "level": 3,
+          "line": 202
+        },
+        {
+          "heading": "Option 2: Docker image (recommended for servers and NAS)",
+          "level": 3,
+          "line": 237
+        },
+        {
+          "heading": "Unraid (Docker UI, without docker-compose.yml)",
+          "level": 4,
+          "line": 283
+        },
+        {
+          "heading": "Synology DSM (Container Manager)",
+          "level": 4,
+          "line": 304
+        },
+        {
+          "heading": "QNAP QTS (Container Station)",
+          "level": 4,
+          "line": 318
+        },
+        {
+          "heading": "Option 3: Run from source",
+          "level": 3,
+          "line": 336
+        },
+        {
+          "heading": "Option 4: Build the image from source",
+          "level": 3,
+          "line": 358
+        },
+        {
+          "heading": "⚙️ AI and voice configuration",
+          "level": 2,
+          "line": 375
+        },
+        {
+          "heading": "Supported AI providers",
+          "level": 3,
+          "line": 397
+        },
+        {
+          "heading": "MiniMax Code OAuth",
+          "level": 4,
+          "line": 428
+        },
+        {
+          "heading": "MiniMax Code OAuth (international)",
+          "level": 4,
+          "line": 440
+        },
+        {
+          "heading": "SiliconFlow",
+          "level": 4,
+          "line": 450
+        },
+        {
+          "heading": "Volcengine (free trial)",
+          "level": 4,
+          "line": 460
+        },
+        {
+          "heading": "🔊 Cloud voice narration",
+          "level": 3,
+          "line": 464
+        },
+        {
+          "heading": "Model requirements",
+          "level": 3,
+          "line": 484
+        },
+        {
+          "heading": "🔧 Environment variables",
+          "level": 2,
+          "line": 497
+        },
+        {
+          "heading": "📚 More",
+          "level": 2,
+          "line": 594
+        },
+        {
+          "heading": "PWA (add to home screen)",
+          "level": 3,
+          "line": 596
+        },
+        {
+          "heading": "Screen capture (HTTPS required)",
+          "level": 3,
+          "line": 605
+        },
+        {
+          "heading": "Tech stack",
+          "level": 3,
+          "line": 609
+        },
+        {
+          "heading": "Development and testing",
+          "level": 3,
+          "line": 619
+        },
+        {
+          "heading": "Utility scripts",
+          "level": 3,
+          "line": 637
+        },
+        {
+          "heading": "Documentation",
+          "level": 3,
+          "line": 647
+        },
+        {
+          "heading": "💬 Community and contributing",
+          "level": 2,
+          "line": 664
+        },
+        {
+          "heading": "☕ Support the project",
+          "level": 2,
+          "line": 674
+        },
+        {
+          "heading": "📄 License",
+          "level": 2,
+          "line": 684
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 37
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 688,
+      "nonEmptyLines": 481,
+      "sections": [
+        {
+          "heading": "Smart Wrong Notebook (智能错题本)",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "🌟 亮点",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "⭐ Star 增长趋势",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "🖼️ 功能预览",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "✨ 主要功能",
+          "level": 2,
+          "line": 141
+        },
+        {
+          "heading": "录入与识别",
+          "level": 3,
+          "line": 143
+        },
+        {
+          "heading": "题目内容",
+          "level": 3,
+          "line": 155
+        },
+        {
+          "heading": "讲解与演示",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "复习与练习",
+          "level": 3,
+          "line": 172
+        },
+        {
+          "heading": "管理与统计",
+          "level": 3,
+          "line": 181
+        },
+        {
+          "heading": "🚀 快速开始",
+          "level": 2,
+          "line": 198
+        },
+        {
+          "heading": "方式一：安装包（Windows / macOS / Linux / 飞牛OS / 群晖 / 威联通 / 安卓 / npm）",
+          "level": 3,
+          "line": 202
+        },
+        {
+          "heading": "方式二：Docker 镜像部署（推荐用于服务器 / NAS）",
+          "level": 3,
+          "line": 235
+        },
+        {
+          "heading": "Unraid（Docker 界面，不使用 docker-compose.yml）",
+          "level": 4,
+          "line": 281
+        },
+        {
+          "heading": "群晖 DSM（Container Manager）",
+          "level": 4,
+          "line": 302
+        },
+        {
+          "heading": "威联通 QTS（Container Station）",
+          "level": 4,
+          "line": 316
+        },
+        {
+          "heading": "方式三：本地源码运行",
+          "level": 3,
+          "line": 334
+        },
+        {
+          "heading": "方式四：从源码构建镜像",
+          "level": 3,
+          "line": 356
+        },
+        {
+          "heading": "⚙️ AI 与语音配置",
+          "level": 2,
+          "line": 373
+        },
+        {
+          "heading": "支持的 AI 提供商",
+          "level": 3,
+          "line": 395
+        },
+        {
+          "heading": "MiniMax Code OAuth",
+          "level": 4,
+          "line": 426
+        },
+        {
+          "heading": "MiniMax Code OAuth（国际站）",
+          "level": 4,
+          "line": 438
+        },
+        {
+          "heading": "硅基流动",
+          "level": 4,
+          "line": 448
+        },
+        {
+          "heading": "火山引擎（免费试用）",
+          "level": 4,
+          "line": 458
+        },
+        {
+          "heading": "🔊 云端语音讲解",
+          "level": 3,
+          "line": 462
+        },
+        {
+          "heading": "模型要求",
+          "level": 3,
+          "line": 482
+        },
+        {
+          "heading": "🔧 环境变量",
+          "level": 2,
+          "line": 495
+        },
+        {
+          "heading": "📚 更多",
+          "level": 2,
+          "line": 592
+        },
+        {
+          "heading": "PWA（添加到主屏幕）",
+          "level": 3,
+          "line": 594
+        },
+        {
+          "heading": "屏幕截图（需要 HTTPS）",
+          "level": 3,
+          "line": 603
+        },
+        {
+          "heading": "技术栈",
+          "level": 3,
+          "line": 607
+        },
+        {
+          "heading": "开发与测试",
+          "level": 3,
+          "line": 617
+        },
+        {
+          "heading": "实用脚本",
+          "level": 3,
+          "line": 635
+        },
+        {
+          "heading": "文档",
+          "level": 3,
+          "line": 645
+        },
+        {
+          "heading": "💬 交流与贡献",
+          "level": 2,
+          "line": 662
+        },
+        {
+          "heading": "☕ 支持项目",
+          "level": 2,
+          "line": 672
+        },
+        {
+          "heading": "📄 许可证",
+          "level": 2,
+          "line": 682
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 37
+      }
+    },
+    {
+      "path": "SECURITY.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 30,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "安全策略",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "支持的版本",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "报告漏洞",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "自动检查",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "部署建议",
+          "level": 2,
+          "line": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "SUPPORT.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 28,
+      "nonEmptyLines": 15,
+      "sections": [
+        {
+          "heading": "获取帮助 / Getting Help",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "先查文档 / Documentation",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "提问与反馈 / Questions and bug reports",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "用户交流群 / Community chat",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "安全问题 / Security",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "参与贡献 / Contributing",
+          "level": 2,
+          "line": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "components.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 22,
+      "nonEmptyLines": 22,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "style",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "rsc",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "tsx",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "tailwind",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "iconLibrary",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "aliases",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "registries",
+          "level": 1,
+          "line": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "docker-entrypoint.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 163,
+      "nonEmptyLines": 141,
+      "functions": [
+        {
+          "name": "own",
+          "startLine": 34,
+          "endLine": 38,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 100,
+      "nonEmptyLines": 100,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "private",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "license",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "scripts",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 21
+        },
+        {
+          "heading": "devDependencies",
+          "level": 1,
+          "line": 69
+        },
+        {
+          "heading": "prisma",
+          "level": 1,
+          "line": 93
+        },
+        {
+          "heading": "overrides",
+          "level": 1,
+          "line": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 9
+      }
+    },
+    {
+      "path": "tsconfig.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 34,
+      "nonEmptyLines": 34,
+      "sections": [
+        {
+          "heading": "compilerOptions",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "include",
+          "level": 1,
+          "line": 25
+        },
+        {
+          "heading": "exclude",
+          "level": 1,
+          "line": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    }
+  ]
+}

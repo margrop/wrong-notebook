@@ -1,0 +1,412 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/import-batch/import-batch-card.tsx",
+      "type": "file",
+      "name": "import-batch-card.tsx",
+      "filePath": "src/components/import-batch/import-batch-card.tsx",
+      "summary": "导入批次卡片：按批次阶段（拆分中/处理中/草稿/需关注/失败/完成）显示对应图标与状态徽章，展示题目计数与时间并提供编辑跳转。",
+      "tags": ["组件", "批量导入", "卡片", "数据展示"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/import-batch/import-batch-card.tsx:ImportBatchCard",
+      "type": "function",
+      "name": "ImportBatchCard",
+      "filePath": "src/components/import-batch/import-batch-card.tsx",
+      "lineRange": [27, 65],
+      "summary": "渲染单个 ImportBatchSummary 的 Card 组件：PHASE_ICON 映射阶段到图标，用 batchPhase 推导阶段并按时区格式化创建时间。",
+      "tags": ["react-component", "批量导入", "状态徽章"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/initialize/initialize-form.tsx",
+      "type": "file",
+      "name": "initialize-form.tsx",
+      "filePath": "src/components/initialize/initialize-form.tsx",
+      "summary": "系统初始化表单：凭一次性令牌链接创建首个管理员账号（默认邮箱/密码可改），勾选 EULA 同意后提交并自动 signIn 登录进入安装向导。",
+      "tags": ["组件", "初始化", "认证", "表单"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/initialize/initialize-form.tsx:InitializeForm",
+      "type": "function",
+      "name": "InitializeForm",
+      "filePath": "src/components/initialize/initialize-form.tsx",
+      "lineRange": [22, 112],
+      "summary": "提交 POST /api/initialize 创建管理员，成功后调用 next-auth signIn 并 router 跳转；他人已初始化时经 onAlreadyInitialized 提示登录，失败记录前端日志。",
+      "tags": ["react-component", "表单提交", "初始化", "认证"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/initialize/setup-guide.tsx",
+      "type": "file",
+      "name": "setup-guide.tsx",
+      "filePath": "src/components/initialize/setup-guide.tsx",
+      "summary": "安装后的设置指引提示组件：列出 GitHub 仓库与文档链接等后续步骤，在初始化和登录页面复用。",
+      "tags": ["组件", "初始化", "引导", "文案展示"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/initialize/setup-guide.tsx:SetupGuide",
+      "type": "function",
+      "name": "SetupGuide",
+      "filePath": "src/components/initialize/setup-guide.tsx",
+      "lineRange": [8, 32],
+      "summary": "无 props 展示组件：用 PROJECT_REPO_URL 拼接仓库与 wiki 链接渲染步骤列表，文案取自语言包。",
+      "tags": ["react-component", "纯展示", "引导"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/knowledge-filter.tsx",
+      "type": "file",
+      "name": "knowledge-filter.tsx",
+      "filePath": "src/components/knowledge-filter.tsx",
+      "summary": "知识点级联筛选器：按年级学期 → 章节 → 知识点三级下拉过滤错题列表，从 API 拉取标签树并维护 GRADE_TO_SEMESTERS 年级学期映射，支持各 tagSet 体系。",
+      "tags": ["组件", "知识点标签", "筛选", "级联选择"],
+      "complexity": "complex",
+      "languageNotes": "年级编号到学期 key 的映射兼容小学不分上下册、初高中与大学多种命名粒度。"
+    },
+    {
+      "id": "function:src/components/knowledge-filter.tsx:KnowledgeFilter",
+      "type": "function",
+      "name": "KnowledgeFilter",
+      "filePath": "src/components/knowledge-filter.tsx",
+      "lineRange": [60, 290],
+      "summary": "维护三级标签树状态：按 tagSet/学科经 apiClient 拉取 TagTreeNode，逐级联动 Select 选择并在变化时回调 onFilterChange，学科名缺失时用 inferSubjectFromName 推断。",
+      "tags": ["react-component", "数据获取", "级联筛选", "状态管理"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/login-help.tsx",
+      "type": "file",
+      "name": "login-help.tsx",
+      "filePath": "src/components/login-help.tsx",
+      "summary": "登录页底部帮助组件：按是否开放注册显示注册入口或联系管理员提示，并提供不泄露密码状态的首次使用指引与 FAQ 链接。",
+      "tags": ["组件", "登录", "帮助", "文案展示"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/login-help.tsx:LoginHelp",
+      "type": "function",
+      "name": "LoginHelp",
+      "filePath": "src/components/login-help.tsx",
+      "lineRange": [18, 56],
+      "summary": "渲染注册说明（allowRegistration 为 null 时隐藏）、默认管理员邮箱拆分展示与按语言切换的 wiki FAQ 链接。",
+      "tags": ["react-component", "登录页", "条件渲染"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/markdown-editor.tsx",
+      "type": "file",
+      "name": "markdown-editor.tsx",
+      "filePath": "src/components/markdown-editor.tsx",
+      "summary": "Markdown 编辑控件：文本域编辑区配 MarkdownRenderer 实时预览，透传 textarea props 并支持外部 textareaRef 引用。",
+      "tags": ["组件", "markdown", "编辑器", "预览"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/markdown-editor.tsx:MarkdownEditor",
+      "type": "function",
+      "name": "MarkdownEditor",
+      "filePath": "src/components/markdown-editor.tsx",
+      "lineRange": [24, 74],
+      "summary": "受控编辑+预览组件：onChange 驱动 Textarea，下方以相同内容渲染 MarkdownRenderer 预览面板。",
+      "tags": ["react-component", "受控组件", "markdown"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/markdown-renderer.tsx",
+      "type": "file",
+      "name": "markdown-renderer.tsx",
+      "filePath": "src/components/markdown-renderer.tsx",
+      "summary": "全局 Markdown 渲染器：基于 react-markdown + remark-gfm/math + rehype-katex 渲染题干与解析，先经 prepareMarkdownMath 保护公式片段，并将下划线作答横线与普通分隔线区分处理。",
+      "tags": ["组件", "markdown", "公式渲染", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/markdown-renderer.tsx:MarkdownRenderer",
+      "type": "function",
+      "name": "MarkdownRenderer",
+      "filePath": "src/components/markdown-renderer.tsx",
+      "lineRange": [19, 77],
+      "summary": "对 content 调用 prepareMarkdownMath 后渲染 ReactMarkdown，自定义 hr 与段落组件以还原作答横线，输出横向可滚动的 markdown-content 容器。",
+      "tags": ["react-component", "公式渲染", "自定义渲染器"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/markdown-renderer.tsx:isWritingLine",
+      "type": "function",
+      "name": "isWritingLine",
+      "filePath": "src/components/markdown-renderer.tsx",
+      "lineRange": [10, 12],
+      "summary": "判断纯下划线行（题目中的作答横线）的正则工具函数。",
+      "tags": ["utility", "正则", "markdown"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/mastery-panel.tsx",
+      "type": "file",
+      "name": "mastery-panel.tsx",
+      "filePath": "src/components/mastery-panel.tsx",
+      "summary": "掌握程度面板：拉取并轮询错题的练习历史（4 秒间隔、最多 20 次以等待后台掌握概率评估），展示历次结果与解析、展开变式题详情，支持手动补录与删除练习记录并回调整体掌握状态。",
+      "tags": ["组件", "掌握度", "练习记录", "数据获取"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/components/mastery-panel.tsx:MasteryPanel",
+      "type": "function",
+      "name": "MasteryPanel",
+      "filePath": "src/components/mastery-panel.tsx",
+      "lineRange": [36, 216],
+      "summary": "管理练习历史列表与轮询定时器：用 RESULT_BADGE_CLASS 渲染对/错/未作答徽章，isMastered 判断汇总状态，删除记录经 confirmDialog 确认。",
+      "tags": ["react-component", "轮询", "掌握度", "状态管理"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/mastery-status-badge.tsx",
+      "type": "file",
+      "name": "mastery-status-badge.tsx",
+      "filePath": "src/components/mastery-status-badge.tsx",
+      "summary": "掌握状态徽章：将 MasteryStatus（已掌握/未掌握/未练习）映射为带边框配色的 Badge 文案，供错题列表与详情页复用。",
+      "tags": ["组件", "掌握度", "徽章", "数据展示"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/mastery-status-badge.tsx:MasteryStatusBadge",
+      "type": "function",
+      "name": "MasteryStatusBadge",
+      "filePath": "src/components/mastery-status-badge.tsx",
+      "lineRange": [24, 36],
+      "summary": "按 status 从 MASTERY_STATUS_BORDER 取边框类名，用语言包文案渲染小尺寸 Badge。",
+      "tags": ["react-component", "徽章", "纯展示"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/practice-record-form.tsx",
+      "type": "file",
+      "name": "practice-record-form.tsx",
+      "filePath": "src/components/practice-record-form.tsx",
+      "summary": "手动补录练习记录表单：选择练习结果、填写日期与得分后提交 POST 记录，成功后回调 onSaved 刷新掌握面板。",
+      "tags": ["组件", "练习记录", "表单", "掌握度"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/practice-record-form.tsx:PracticeRecordForm",
+      "type": "function",
+      "name": "PracticeRecordForm",
+      "filePath": "src/components/practice-record-form.tsx",
+      "lineRange": [21, 73],
+      "summary": "受控表单：用 answeredDateToISOString 按错题本时区换算日期，PracticeResultPicker 选结果，apiClient 提交并处理错误。",
+      "tags": ["react-component", "表单提交", "时区"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/practice-result-card.tsx",
+      "type": "file",
+      "name": "practice-result-card.tsx",
+      "filePath": "src/components/practice-result-card.tsx",
+      "summary": "练习结果卡片：展示变式题题目、难度与 AI 建议答案，供用户判定对错并经 PracticeResultPicker 选择结果后保存练习记录。",
+      "tags": ["组件", "练习", "卡片", "结果判定"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/practice-result-card.tsx:PracticeResultCard",
+      "type": "function",
+      "name": "PracticeResultCard",
+      "filePath": "src/components/practice-result-card.tsx",
+      "lineRange": [28, 93],
+      "summary": "渲染题目/建议内容并提供结果选择区，提交 POST /api/practice-records 记录结果与难度，失败记录 frontendLogger。",
+      "tags": ["react-component", "表单提交", "练习记录"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/practice-result-picker.tsx",
+      "type": "file",
+      "name": "practice-result-picker.tsx",
+      "filePath": "src/components/practice-result-picker.tsx",
+      "summary": "练习结果选择器：对/错/未作答三按钮组，支持禁用与尺寸变化，被练习表单与结果卡片复用。",
+      "tags": ["组件", "表单控件", "练习", "复用"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/practice-result-picker.tsx:PracticeResultPicker",
+      "type": "function",
+      "name": "PracticeResultPicker",
+      "filePath": "src/components/practice-result-picker.tsx",
+      "lineRange": [21, 43],
+      "summary": "按 value 高亮选中按钮的三态选择器，onChange 回传 PracticeResult 字面量。",
+      "tags": ["react-component", "受控组件", "按钮组"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/practice/difficulty-picker.tsx",
+      "type": "file",
+      "name": "difficulty-picker.tsx",
+      "filePath": "src/components/practice/difficulty-picker.tsx",
+      "summary": "练习难度选择组件：DifficultyPicker 按钮组用于首次生成变式题前选难度，DifficultySelect 下拉版本用于生成后重新生成时调整。",
+      "tags": ["组件", "练习", "难度", "表单控件"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/practice/difficulty-picker.tsx:DifficultyPicker",
+      "type": "function",
+      "name": "DifficultyPicker",
+      "filePath": "src/components/practice/difficulty-picker.tsx",
+      "lineRange": [19, 51],
+      "summary": "easy/medium/hard/harder 四色按钮组，按 LEVEL_COLORS 高亮当前难度并回调 onChange。",
+      "tags": ["react-component", "按钮组", "难度选择"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/practice/difficulty-picker.tsx:DifficultySelect",
+      "type": "function",
+      "name": "DifficultySelect",
+      "filePath": "src/components/practice/difficulty-picker.tsx",
+      "lineRange": [54, 69],
+      "summary": "紧凑的下拉难度选择器，复用 PracticeDifficulty 标签映射，disabled 时禁止修改。",
+      "tags": ["react-component", "下拉选择", "难度选择"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/practice/generate-button.tsx",
+      "type": "file",
+      "name": "generate-button.tsx",
+      "filePath": "src/components/practice/generate-button.tsx",
+      "summary": "举一反三生成按钮：loading 时显示加载态，regenerate 标志切换「生成变式题」与「重新生成」文案。",
+      "tags": ["组件", "练习", "按钮", "ai-生成"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/practice/generate-button.tsx:GenerateButton",
+      "type": "function",
+      "name": "GenerateButton",
+      "filePath": "src/components/practice/generate-button.tsx",
+      "lineRange": [15, 32],
+      "summary": "封装 Button 的生成动作组件：按 regenerate 选择文案，loading 时禁用并显示 Loader2 图标。",
+      "tags": ["react-component", "按钮", "加载态"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "function:src/components/import-batch/import-batch-card.tsx:ImportBatchCard", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "function:src/components/import-batch/import-batch-card.tsx:ImportBatchCard", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "function:src/components/initialize/initialize-form.tsx:InitializeForm", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "function:src/components/initialize/initialize-form.tsx:InitializeForm", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/initialize/setup-guide.tsx", "target": "function:src/components/initialize/setup-guide.tsx:SetupGuide", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/initialize/setup-guide.tsx", "target": "function:src/components/initialize/setup-guide.tsx:SetupGuide", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "function:src/components/knowledge-filter.tsx:KnowledgeFilter", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "function:src/components/knowledge-filter.tsx:KnowledgeFilter", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/login-help.tsx", "target": "function:src/components/login-help.tsx:LoginHelp", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/login-help.tsx", "target": "function:src/components/login-help.tsx:LoginHelp", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/markdown-editor.tsx", "target": "function:src/components/markdown-editor.tsx:MarkdownEditor", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/markdown-editor.tsx", "target": "function:src/components/markdown-editor.tsx:MarkdownEditor", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/markdown-renderer.tsx", "target": "function:src/components/markdown-renderer.tsx:MarkdownRenderer", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/markdown-renderer.tsx", "target": "function:src/components/markdown-renderer.tsx:MarkdownRenderer", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/markdown-renderer.tsx", "target": "function:src/components/markdown-renderer.tsx:isWritingLine", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "function:src/components/mastery-panel.tsx:MasteryPanel", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "function:src/components/mastery-panel.tsx:MasteryPanel", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/mastery-status-badge.tsx", "target": "function:src/components/mastery-status-badge.tsx:MasteryStatusBadge", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/mastery-status-badge.tsx", "target": "function:src/components/mastery-status-badge.tsx:MasteryStatusBadge", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "function:src/components/practice-record-form.tsx:PracticeRecordForm", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "function:src/components/practice-record-form.tsx:PracticeRecordForm", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "function:src/components/practice-result-card.tsx:PracticeResultCard", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "function:src/components/practice-result-card.tsx:PracticeResultCard", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice-result-picker.tsx", "target": "function:src/components/practice-result-picker.tsx:PracticeResultPicker", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice-result-picker.tsx", "target": "function:src/components/practice-result-picker.tsx:PracticeResultPicker", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "function:src/components/practice/difficulty-picker.tsx:DifficultyPicker", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "function:src/components/practice/difficulty-picker.tsx:DifficultyPicker", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "function:src/components/practice/difficulty-picker.tsx:DifficultySelect", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "function:src/components/practice/difficulty-picker.tsx:DifficultySelect", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/practice/generate-button.tsx", "target": "function:src/components/practice/generate-button.tsx:GenerateButton", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/practice/generate-button.tsx", "target": "function:src/components/practice/generate-button.tsx:GenerateButton", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/components/ui/badge.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/contexts/TimeZoneContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/lib/import/import-batch-types.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/import-batch/import-batch-card.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/components/eula/eula-consent.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/components/ui/input.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/lib/default-admin.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/initialize-form.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/initialize/setup-guide.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/initialize/setup-guide.tsx", "target": "file:src/lib/constants/project.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/components/ui/select.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/contexts/TimeZoneContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/knowledge-filter.tsx", "target": "file:src/lib/tags/knowledge-tags.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/login-help.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/login-help.tsx", "target": "file:src/lib/constants/project.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/login-help.tsx", "target": "file:src/lib/default-admin.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/markdown-editor.tsx", "target": "file:src/components/markdown-renderer.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/markdown-editor.tsx", "target": "file:src/components/ui/textarea.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/markdown-editor.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/markdown-editor.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/markdown-renderer.tsx", "target": "file:src/lib/markdown-math.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/markdown-renderer.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/practice-record-form.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/question-figure.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/ui/badge.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/components/ui/card.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/contexts/TimeZoneContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/lib/feedback.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/lib/mastery-status.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-panel.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/mastery-status-badge.tsx", "target": "file:src/components/ui/badge.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-status-badge.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/mastery-status-badge.tsx", "target": "file:src/lib/mastery-status.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/components/practice-result-picker.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/components/ui/input.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/contexts/TimeZoneContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/lib/date-time.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-record-form.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/components/practice-result-picker.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/components/ui/card.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/lib/api-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/lib/frontend-logger.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-card.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/practice-result-picker.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice-result-picker.tsx", "target": "file:src/types/api.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice/difficulty-picker.tsx", "target": "file:src/lib/hooks/use-practice-session.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/practice/generate-button.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/practice/generate-button.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "function:src/components/initialize/initialize-form.tsx:InitializeForm", "target": "function:src/components/eula/eula-consent.tsx:EulaConsent", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/markdown-editor.tsx:MarkdownEditor", "target": "function:src/components/markdown-renderer.tsx:MarkdownRenderer", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/mastery-panel.tsx:MasteryPanel", "target": "function:src/components/practice-record-form.tsx:PracticeRecordForm", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/mastery-panel.tsx:MasteryPanel", "target": "function:src/components/markdown-renderer.tsx:MarkdownRenderer", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/practice-record-form.tsx:PracticeRecordForm", "target": "function:src/components/practice-result-picker.tsx:PracticeResultPicker", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/practice-result-card.tsx:PracticeResultCard", "target": "function:src/components/practice-result-picker.tsx:PracticeResultPicker", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

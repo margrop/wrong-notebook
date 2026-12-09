@@ -1,0 +1,836 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/ai/prompts/similar.ts",
+      "type": "file",
+      "name": "similar.ts",
+      "filePath": "src/lib/ai/prompts/similar.ts",
+      "summary": "举一反三（变式题生成）提示词模板与生成函数：基于原题和知识点按指定难度生成新题，包含原题配图处理指令与生成题专用规则，支持自定义模板。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "similar-question",
+        "practice"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/similar.ts:generateSimilarFigureInstruction",
+      "type": "function",
+      "name": "generateSimilarFigureInstruction",
+      "filePath": "src/lib/ai/prompts/similar.ts",
+      "lineRange": [
+        73,
+        83
+      ],
+      "summary": "按原题是否带 SVG 配图生成图形指令：有配图时要求新题图形与原图一致，无配图时禁止输出 figure_svg。",
+      "tags": [
+        "prompt-generation",
+        "figure"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "type": "function",
+      "name": "generateSimilarQuestionPrompt",
+      "filePath": "src/lib/ai/prompts/similar.ts",
+      "lineRange": [
+        93,
+        129
+      ],
+      "summary": "按语言、原题、知识点、难度与年级学期生成变式题提示词；自定义模板时附加输出协议、LaTeX 规则、难度指令与生成题规则。",
+      "tags": [
+        "prompt-generation",
+        "similar-question",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/svg-animation.ts",
+      "type": "file",
+      "name": "svg-animation.ts",
+      "filePath": "src/lib/ai/prompts/svg-animation.ts",
+      "summary": "SVG 动画讲解提示词：包含「为题目生成分步讲解 SVG 动画」与「为已有动画生成逐段旁白」两个任务的模板与生成函数，规定字幕行宽、动画语言与旁白规则。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "svg-animation",
+        "narration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgAnimationPrompt",
+      "type": "function",
+      "name": "generateSvgAnimationPrompt",
+      "filePath": "src/lib/ai/prompts/svg-animation.ts",
+      "lineRange": [
+        60,
+        80
+      ],
+      "summary": "按题目文本、答案、解析、配图 SVG 与语言生成动画讲解提示词，按语言规定字幕行宽并要求动画图形与题目配图一致。",
+      "tags": [
+        "prompt-generation",
+        "svg-animation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "type": "function",
+      "name": "generateSvgNarrationPrompt",
+      "filePath": "src/lib/ai/prompts/svg-animation.ts",
+      "lineRange": [
+        121,
+        138
+      ],
+      "summary": "为已有 SVG 动画生成旁白文本的提示词：先清除动画内嵌旧旁白，按动画实际时长附加总时长提示。",
+      "tags": [
+        "prompt-generation",
+        "narration",
+        "svg-animation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/tag-suggest.ts",
+      "type": "file",
+      "name": "tag-suggest.ts",
+      "filePath": "src/lib/ai/prompts/tag-suggest.ts",
+      "summary": "知识点重新标注提示词模板与生成函数：让 AI 依据题目、解答与学生作答从候选清单选出知识点，并评定难度星级与题型；按是否有课程库切换「库内选择」或「自由命名」规则。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "tag-suggestion",
+        "knowledge-points"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/tag-suggest.ts:generateTagSuggestPrompt",
+      "type": "function",
+      "name": "generateTagSuggestPrompt",
+      "filePath": "src/lib/ai/prompts/tag-suggest.ts",
+      "lineRange": [
+        65,
+        95
+      ],
+      "summary": "按题目内容、学生年级显示名与候选标签生成知识点推荐提示词，allowCustom 时使用自由命名规则并把已有标签作为优先复用清单。",
+      "tags": [
+        "prompt-generation",
+        "tag-suggestion"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/ai/prompts/text-fix.ts",
+      "type": "file",
+      "name": "text-fix.ts",
+      "filePath": "src/lib/ai/prompts/text-fix.ts",
+      "summary": "文字修正提示词模板：整理 OCR 或拍照转写的题目文字，删去草稿、竖式演算与识别错误，逐题输出干净文本及不确定内容。",
+      "tags": [
+        "prompt-templates",
+        "ai",
+        "text-correction",
+        "ocr"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/prompts/text-fix.ts:generateTextFixPrompt",
+      "type": "function",
+      "name": "generateTextFixPrompt",
+      "filePath": "src/lib/ai/prompts/text-fix.ts",
+      "lineRange": [
+        33,
+        36
+      ],
+      "summary": "生成文字修正提示词，按示例文字附加中文转写规则。",
+      "tags": [
+        "prompt-generation",
+        "text-correction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/question-split.ts",
+      "type": "file",
+      "name": "question-split.ts",
+      "filePath": "src/lib/ai/question-split.ts",
+      "summary": "AI 分题的输入、统一输出结构与回复校验，四个提供商共用。模型输出视为不可信：文字分题只接受行号范围并由服务端按原文拼回题目文字，图片分题按 0~1000 归一化坐标校验区域，JSON 截断时只保留完整题目。",
+      "tags": [
+        "ai",
+        "question-splitting",
+        "validation",
+        "parsing",
+        "security"
+      ],
+      "complexity": "complex",
+      "languageNotes": "纵深防御设计：模型只能输出行号与归一化坐标，题目文字始终由服务端从原文拼回，杜绝模型改写、遗漏或编造内容。"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:splitImagePages",
+      "type": "function",
+      "name": "splitImagePages",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        35,
+        40
+      ],
+      "summary": "将输入页面按页码排序并截取到最大页数限制，供图片分题校验区域有效性。",
+      "tags": [
+        "question-splitting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:salvageQuestions",
+      "type": "function",
+      "name": "salvageQuestions",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        87,
+        121
+      ],
+      "summary": "从被截断的 JSON 中逐个打捞完整的题目对象：按括号配平扫描，只保留可解析的题目，尾部残缺项丢弃。",
+      "tags": [
+        "question-splitting",
+        "fault-tolerance",
+        "parsing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:readJson",
+      "type": "function",
+      "name": "readJson",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        124,
+        141
+      ],
+      "summary": "剥离思考标签后从回复文本中提取并解析 JSON，支持代码块包裹与首尾大括号定位，整体解析失败时尝试打捞截断内容。",
+      "tags": [
+        "json-parsing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:normalizeSplitRegion",
+      "type": "function",
+      "name": "normalizeSplitRegion",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        151,
+        167
+      ],
+      "summary": "校验并归一化图片题目区域：0~1000 归一化坐标裁剪到图片内，过小、无效页码或非法数值的区域返回 null 丢弃。",
+      "tags": [
+        "question-splitting",
+        "validation",
+        "coordinates"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:parseTextSplit",
+      "type": "function",
+      "name": "parseTextSplit",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        175,
+        223
+      ],
+      "summary": "解析文字分题结果：按行号范围从原文行拼回题目文字，越界、倒序、与其他题重叠的范围丢弃，未归入任何题的非空行汇总为「未计入题目的内容」。",
+      "tags": [
+        "question-splitting",
+        "parsing",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:parseImageSplit",
+      "type": "function",
+      "name": "parseImageSplit",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        225,
+        270
+      ],
+      "summary": "解析图片分题结果：校验题目文本、label、答案与解析长度，归一化区域坐标并生成 partial/unclear/hasFigure 等标记，无可用区域的题标记为未定位。",
+      "tags": [
+        "question-splitting",
+        "parsing",
+        "image"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:parseQuestionSplit",
+      "type": "function",
+      "name": "parseQuestionSplit",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        276,
+        288
+      ],
+      "summary": "分题回复解析入口：读取 JSON 后按输入类型分派到文字或图片解析流程，超出数量上限的题目截断并追加警告。",
+      "tags": [
+        "question-splitting",
+        "parsing",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/question-split.ts:isImageUnsupportedError",
+      "type": "function",
+      "name": "isImageUnsupportedError",
+      "filePath": "src/lib/ai/question-split.ts",
+      "lineRange": [
+        291,
+        295
+      ],
+      "summary": "判断错误信息是否表明模型不支持图片/多模态输入，匹配中英文关键词组合（image/vision/图片/多模态 + not support/不支持等）。",
+      "tags": [
+        "error-detection",
+        "multimodal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/ai/response-parser.ts",
+      "type": "file",
+      "name": "response-parser.ts",
+      "filePath": "src/lib/ai/response-parser.ts",
+      "summary": "统一的 AI 回答解析工具：收敛原先 OpenAI/Azure/Gemini/Anthropic 各自实现的 extractTag 与 parseResponse，规定 analysis 标签截断时读到文本末尾、必需标签缺失抛错、知识点按逗号或换行切分等一致行为。",
+      "tags": [
+        "ai",
+        "parsing",
+        "response-parser",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/response-parser.ts:extractTag",
+      "type": "function",
+      "name": "extractTag",
+      "filePath": "src/lib/ai/response-parser.ts",
+      "lineRange": [
+        28,
+        54
+      ],
+      "summary": "按 XML 标签名从回复中提取内容：analysis 标签缺少闭合（输出被截断）时读取到文本末尾，其余标签缺少闭合时返回 null。",
+      "tags": [
+        "parsing",
+        "xml-tags",
+        "fault-tolerance"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/ai/response-parser.ts:splitKnowledgePoints",
+      "type": "function",
+      "name": "splitKnowledgePoints",
+      "filePath": "src/lib/ai/response-parser.ts",
+      "lineRange": [
+        56,
+        58
+      ],
+      "summary": "按中英文逗号或换行切分知识点字符串并去除空项。",
+      "tags": [
+        "parsing",
+        "utility",
+        "knowledge-points"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "type": "function",
+      "name": "parseQuestionResponse",
+      "filePath": "src/lib/ai/response-parser.ts",
+      "lineRange": [
+        60,
+        122
+      ],
+      "summary": "把 AI 解题回复解析为 ParsedQuestion：提取各 XML 标签，规范化错题状态、年级学期、难度星级、题型与图形，必需标签缺失时抛错，最后经 Zod schema 校验。",
+      "tags": [
+        "parsing",
+        "ai-response",
+        "validation"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/ai/prompts/similar.ts",
+      "target": "function:src/lib/ai/prompts/similar.ts:generateSimilarFigureInstruction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/similar.ts",
+      "target": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/similar.ts",
+      "target": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateFieldLanguageInstruction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateGradeInstruction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/similar.ts:generateSimilarQuestionPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateOutputContract",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgAnimationPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgAnimationPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgAnimationPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "target": "function:src/lib/svg-animation.ts:embedNarration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/svg-animation.ts:generateSvgNarrationPrompt",
+      "target": "function:src/lib/svg-animation.ts:getSvgAnimationDuration",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/tag-suggest.ts",
+      "target": "function:src/lib/ai/prompts/tag-suggest.ts:generateTagSuggestPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/tag-suggest.ts",
+      "target": "function:src/lib/ai/prompts/tag-suggest.ts:generateTagSuggestPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/tag-suggest.ts:generateTagSuggestPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:replaceVariables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/tag-suggest.ts:generateTagSuggestPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:gradeSemesterToDisplayName",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/text-fix.ts",
+      "target": "function:src/lib/ai/prompts/text-fix.ts:generateTextFixPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/prompts/text-fix.ts",
+      "target": "function:src/lib/ai/prompts/text-fix.ts:generateTextFixPrompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/prompts/text-fix.ts:generateTextFixPrompt",
+      "target": "function:src/lib/ai/prompts/shared.ts:generateChineseTranscriptionRules",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:splitImagePages",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:splitImagePages",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:salvageQuestions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:readJson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:normalizeSplitRegion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:normalizeSplitRegion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:parseTextSplit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:parseImageSplit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:parseQuestionSplit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:parseQuestionSplit",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:isImageUnsupportedError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "function:src/lib/ai/question-split.ts:isImageUnsupportedError",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/question-split.ts:readJson",
+      "target": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/question-split.ts:parseTextSplit",
+      "target": "function:src/lib/question-split/text.ts:stripQuestionNumber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/question-split.ts:parseTextSplit",
+      "target": "function:src/lib/question-split/text.ts:joinLines",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/question-split.ts:parseImageSplit",
+      "target": "function:src/lib/question-split/text.ts:stripDottedQuestionNumber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:extractTag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:extractTag",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:splitKnowledgePoints",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:splitKnowledgePoints",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:extractTag",
+      "target": "function:src/lib/ai/schema.ts:stripThinkingTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/question-split/text.ts:stripDottedQuestionNumber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/question/mistake-status.ts:normalizeMistakeStatusForSave",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/question/question-grade.ts:parseRecognizedGrade",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/ai/schema.ts:parseDifficultyStars",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/ai/schema.ts:parseQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/ai/schema.ts:parseFigure",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/ai/response-parser.ts:parseQuestionResponse",
+      "target": "function:src/lib/ai/schema.ts:safeParseParsedQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/ai/prompts/similar.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/svg-animation.ts",
+      "target": "file:src/lib/svg-animation.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/tag-suggest.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/prompts/text-fix.ts",
+      "target": "file:src/lib/ai/prompts/shared.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "file:src/lib/question-split/draft.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/question-split.ts",
+      "target": "file:src/lib/question-split/text.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/ai/schema.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/ai/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/question-split/text.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/question/mistake-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/ai/response-parser.ts",
+      "target": "file:src/lib/question/question-grade.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

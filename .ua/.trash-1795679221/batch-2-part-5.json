@@ -1,0 +1,798 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/lib/backup/import-writer/exams.ts",
+      "type": "file",
+      "name": "exams.ts",
+      "filePath": "src/lib/backup/import-writer/exams.ts",
+      "summary": "导入步骤：复习计划与试卷（含题目）。按原 ID 去重建映射，试卷题目逐一清洗图形并规范化缩放、对齐、答题留白、分数与题型后写入。",
+      "tags": [
+        "backup",
+        "import",
+        "exam-paper",
+        "review-schedule",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/exams.ts:importReviewSchedules",
+      "type": "function",
+      "name": "importReviewSchedules",
+      "filePath": "src/lib/backup/import-writer/exams.ts",
+      "lineRange": [
+        15,
+        40
+      ],
+      "summary": "导入复习计划：跳过错题未映射或同错题已存在计划的记录，创建后累计统计。",
+      "tags": [
+        "import",
+        "review-schedule"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "type": "function",
+      "name": "importExamPapers",
+      "filePath": "src/lib/backup/import-writer/exams.ts",
+      "lineRange": [
+        43,
+        113
+      ],
+      "summary": "导入试卷及其题目：按原 ID 去重并登记映射，映射学科 ID 与汇总试卷状态，题目清洗图形 SVG/图片、规范化缩放对齐、答题留白、分数与题型后逐条写入并记录归属。",
+      "tags": [
+        "import",
+        "exam-paper",
+        "database-write",
+        "normalization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/lib/backup/import-writer/index.ts",
+      "summary": "备份导入的写库侧入口：在事务内按 import-parser 规范化后的数据完成全部写入与 ID 映射；本文件只负责创建导入上下文并按固定顺序编排各实体步骤函数，返回统计与待评估掌握 ID。",
+      "tags": [
+        "backup",
+        "import",
+        "entry-point",
+        "orchestration",
+        "transaction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "type": "function",
+      "name": "importBackupData",
+      "filePath": "src/lib/backup/import-writer/index.ts",
+      "lineRange": [
+        21,
+        48
+      ],
+      "summary": "编排入口：创建导入上下文后按「偏好→学科→标签→真题库→卷别分组→错题→练习生成题→复习计划→试卷→练习记录→阈值同步→扩展」顺序调用各写入步骤，返回统计与掌握 ID 集合。",
+      "tags": [
+        "import",
+        "orchestration",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/index.ts:scheduleImportMasteryEvaluation",
+      "type": "function",
+      "name": "scheduleImportMasteryEvaluation",
+      "filePath": "src/lib/backup/import-writer/index.ts",
+      "lineRange": [
+        51,
+        53
+      ],
+      "summary": "事务提交后按需批量调度掌握概率重新评估任务。",
+      "tags": [
+        "import",
+        "mastery-assessment",
+        "scheduling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/misc.ts",
+      "type": "file",
+      "name": "misc.ts",
+      "filePath": "src/lib/backup/import-writer/misc.ts",
+      "summary": "导入步骤：fork 扩展数据。调用 backup-extensions 注册机制导入已注册 key 的扩展数据，未注册 key 或版本过新时安全跳过，扩展抛错则回滚整个事务。",
+      "tags": [
+        "backup",
+        "import",
+        "extensions",
+        "fork"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/misc.ts:importRegisteredExtensions",
+      "type": "function",
+      "name": "importRegisteredExtensions",
+      "filePath": "src/lib/backup/import-writer/misc.ts",
+      "lineRange": [
+        8,
+        19
+      ],
+      "summary": "把事务、用户与各类 ID 映射传给扩展导入机制，写入备份中的 extensions 数据并把各扩展导入数量记入统计。",
+      "tags": [
+        "import",
+        "extensions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "type": "file",
+      "name": "practice-questions.ts",
+      "filePath": "src/lib/backup/import-writer/practice-questions.ts",
+      "summary": "导入步骤：智能练习生成题。写入 AI 或题库来源（ai/bank/bankVariant）的独立生成题，校验难度与来源枚举，并建立旧 ID→新 ID 映射供练习记录引用。",
+      "tags": [
+        "backup",
+        "import",
+        "practice-question",
+        "database"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/practice-questions.ts:importPracticeQuestions",
+      "type": "function",
+      "name": "importPracticeQuestions",
+      "filePath": "src/lib/backup/import-writer/practice-questions.ts",
+      "lineRange": [
+        10,
+        37
+      ],
+      "summary": "逐条导入练习生成题：按错题映射解析归属用户，跳过关联错题缺失的记录，校验难度与来源枚举后写入并登记 ID 与归属映射。",
+      "tags": [
+        "import",
+        "practice-question"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/practice.ts",
+      "type": "file",
+      "name": "practice.ts",
+      "filePath": "src/lib/backup/import-writer/practice.ts",
+      "summary": "导入步骤：练习记录与掌握阈值同步。写入错题、试卷题、生成题三种来源的练习记录并清洗图形快照，导入后按偏好同步用户掌握阈值并重算掌握等级。",
+      "tags": [
+        "backup",
+        "import",
+        "practice-record",
+        "mastery",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/practice.ts:importPracticeRecords",
+      "type": "function",
+      "name": "importPracticeRecords",
+      "filePath": "src/lib/backup/import-writer/practice.ts",
+      "lineRange": [
+        9,
+        46
+      ],
+      "summary": "导入练习记录：按三类 ID 映射解析关联实体与归属用户，关联缺失时跳过，清洗图形快照，写入后收集需重新评估掌握概率的错题 ID。",
+      "tags": [
+        "import",
+        "practice-record"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/practice.ts:syncMasteryThreshold",
+      "type": "function",
+      "name": "syncMasteryThreshold",
+      "filePath": "src/lib/backup/import-writer/practice.ts",
+      "lineRange": [
+        49,
+        54
+      ],
+      "summary": "按导入的偏好设置同步用户掌握阈值，并触发掌握等级重算。",
+      "tags": [
+        "import",
+        "mastery-threshold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/lib/backup/import-writer/subjects.ts",
+      "type": "file",
+      "name": "subjects.ts",
+      "filePath": "src/lib/backup/import-writer/subjects.ts",
+      "summary": "导入步骤：偏好设置还原与学科（错题本）映射。偏好仅在导出文件属于当前账户时还原；学科经学段/学科合法性解析后按名称去重创建并建立 ID 映射。",
+      "tags": [
+        "backup",
+        "import",
+        "preferences",
+        "subjects",
+        "database"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/subjects.ts:importPreferences",
+      "type": "function",
+      "name": "importPreferences",
+      "filePath": "src/lib/backup/import-writer/subjects.ts",
+      "lineRange": [
+        8,
+        14
+      ],
+      "summary": "导出文件属于当前账户时把规范化后的偏好写回用户记录，并标记统计。",
+      "tags": [
+        "import",
+        "preferences"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib/backup/import-writer/subjects.ts:importSubjects",
+      "type": "function",
+      "name": "importSubjects",
+      "filePath": "src/lib/backup/import-writer/subjects.ts",
+      "lineRange": [
+        17,
+        42
+      ],
+      "summary": "导入学科（错题本）：用 resolveNotebookScope 校验学段学科合法性，按名称查重后创建，建立旧 ID→新 ID 映射并累计统计。",
+      "tags": [
+        "import",
+        "subjects",
+        "id-mapping"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importReviewSchedules",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importReviewSchedules",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/exam/exam.ts:summarizePaperStatus",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/backup/import-parser.ts:mapSubjectIds",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/figure-image.ts:sanitizeFigureImage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/figure-scale.ts:normalizeFigureScale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/figure-scale.ts:normalizeFigureAlign",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/exam/exam-answer-space.ts:normalizeCustomAnswerSpacePx",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/exam/exam-score.ts:normalizeExamScore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "function:src/lib/backup/import-writer/index.ts:scheduleImportMasteryEvaluation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "function:src/lib/backup/import-writer/index.ts:scheduleImportMasteryEvaluation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/types.ts:createImportContext",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importPreferences",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importSubjects",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importSystemTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/tags.ts:importCustomTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/tags.ts:preloadErrorItemTags",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/error-items.ts:importPaperGroups",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/error-items.ts:importErrorItems",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/banks.ts:importQuestionBanks",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/practice-questions.ts:importPracticeQuestions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importReviewSchedules",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/exams.ts:importExamPapers",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/practice.ts:importPracticeRecords",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/practice.ts:syncMasteryThreshold",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:importBackupData",
+      "target": "function:src/lib/backup/import-writer/misc.ts:importRegisteredExtensions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/index.ts:scheduleImportMasteryEvaluation",
+      "target": "function:src/lib/mastery.ts:scheduleMasteryEvaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/misc.ts",
+      "target": "function:src/lib/backup/import-writer/misc.ts:importRegisteredExtensions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/misc.ts",
+      "target": "function:src/lib/backup/import-writer/misc.ts:importRegisteredExtensions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/misc.ts:importRegisteredExtensions",
+      "target": "function:src/lib/backup-extensions.ts:importExtensions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "target": "function:src/lib/backup/import-writer/practice-questions.ts:importPracticeQuestions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "target": "function:src/lib/backup/import-writer/practice-questions.ts:importPracticeQuestions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "function:src/lib/backup/import-writer/practice.ts:importPracticeRecords",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "function:src/lib/backup/import-writer/practice.ts:importPracticeRecords",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "function:src/lib/backup/import-writer/practice.ts:syncMasteryThreshold",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "function:src/lib/backup/import-writer/practice.ts:syncMasteryThreshold",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/practice.ts:importPracticeRecords",
+      "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/practice.ts:syncMasteryThreshold",
+      "target": "function:src/lib/mastery.ts:syncMasteryLevels",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importPreferences",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importPreferences",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importSubjects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "function:src/lib/backup/import-writer/subjects.ts:importSubjects",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/lib/backup/import-writer/subjects.ts:importSubjects",
+      "target": "function:src/lib/notebook-scope.ts:resolveNotebookScope",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/backup/import-parser.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/exam/exam-answer-space.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/exam/exam-score.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/figure-image.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/figure-svg.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/exams.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/banks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/error-items.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/exams.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/misc.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/practice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/subjects.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/tags.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/index.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/misc.ts",
+      "target": "file:src/lib/backup-extensions.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/misc.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice-questions.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "file:src/lib/figure-svg.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/practice.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "file:src/lib/backup/import-writer/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib/backup/import-writer/subjects.ts",
+      "target": "file:src/lib/notebook-scope.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

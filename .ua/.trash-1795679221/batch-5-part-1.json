@@ -1,0 +1,891 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/error-items/clear/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/clear/route.ts",
+      "summary": "提供 DELETE /api/error-items/clear 接口，经 withUser 鉴权后一次性删除当前用户的全部错题数据（prisma.errorItem.deleteMany）。",
+      "tags": [
+        "api-handler",
+        "错题管理",
+        "数据删除",
+        "route"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/error-items/export-questions/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/export-questions/route.ts",
+      "summary": "提供 POST /api/error-items/export-questions 接口，把最多 2000 道选中错题按传入顺序映射为题目交换格式（question-format）并作为 JSON 附件下载，题干为空被跳过的数量通过 X-Export-Skipped 响应头返回。",
+      "tags": [
+        "api-handler",
+        "数据导出",
+        "question-format",
+        "错题管理"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "导出文件严格符合 src/lib/question-format 定义的交换格式，附带 fromErrorItem 映射与 includeImages 可选图片内嵌。"
+    },
+    {
+      "id": "file:src/app/api/error-items/list/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/list/route.ts",
+      "summary": "提供 GET /api/error-items/list 接口，按解析后的筛选条件分页查询当前用户错题并逐条计算掌握状态；print 视图走 findPrintItems，把内嵌 base64 原图替换为懒加载图片接口链接。",
+      "tags": [
+        "api-handler",
+        "错题列表",
+        "pagination",
+        "print-view"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/error-items/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/route.ts",
+      "summary": "错题保存入口 POST /api/error-items：用 importSchema 校验请求体（记录脱敏调试日志）后委托 saveQuestion 落库，并把保存结果或错误统一转换为 API 响应。",
+      "tags": [
+        "api-handler",
+        "错题保存",
+        "validation",
+        "route"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/short/[shortId]/route.ts",
+      "summary": "提供 GET /api/error-items/short/:shortId 接口，按 6 位短 ID 或流水号定位当前用户的题目：纯数字写法先按流水号查、再按短 ID 查，仅返回 id、subjectId、shortId。",
+      "tags": [
+        "api-handler",
+        "short-id",
+        "错题定位",
+        "route"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/error-items/similarity/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/error-items/similarity/route.ts",
+      "summary": "提供 POST /api/error-items/similarity 接口，比较当前用户两道错题的文本相似度，复用与自动导入一致的相似度定义判定是否重复，不写入练习记录。",
+      "tags": [
+        "api-handler",
+        "相似度比较",
+        "查重",
+        "错题管理"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/eula/status/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/eula/status/route.ts",
+      "summary": "提供 GET /api/eula/status 接口，返回最终用户许可协议（EULA）的接受状态，声明 dynamic 强制服务端渲染。",
+      "tags": [
+        "api-handler",
+        "eula",
+        "状态查询",
+        "route"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "summary": "提供 POST /api/exams/:id/questions/:questionId/regenerate 接口，单独重新生成试卷中的一道题：未录入结果时可重生成题目与解答，录入后只能重生成解答；按目标防重复后台任务、消耗 AI 额度，并用可恢复响应包装以支持断线取回。",
+      "tags": [
+        "api-handler",
+        "试卷",
+        "ai-generation",
+        "background-task"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/exams/[id]/results/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/exams/[id]/results/route.ts",
+      "summary": "提供 POST /api/exams/:id/results 接口，录入一次试卷作答结果（每题 correct/wrong/not_attempted，同一题可多次录入），写入原题的举一反三练习记录并调度掌握概率重新评估。",
+      "tags": [
+        "api-handler",
+        "试卷",
+        "结果录入",
+        "mastery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/exams/[id]/retry/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/exams/[id]/retry/route.ts",
+      "summary": "提供 POST /api/exams/:id/retry 接口，重新生成试卷中失败或未完成的题目：原题直出模式直接返回；先按目标预留后台任务，再检查 AI 额度，额度不足时取消任务，避免试卷卡在「生成中」状态。",
+      "tags": [
+        "api-handler",
+        "试卷",
+        "retry",
+        "background-task"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/exams/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/exams/[id]/route.ts",
+      "summary": "试卷单资源 CRUD 路由：GET 返回试卷详情（含每题来源编号、历次结果，服务重启后自动续上中断的后台生成）；PATCH/PUT 保存配图比例/对齐/来源、题下留白、单题或整卷分值与按题型分大题开关；DELETE 删除试卷。",
+      "tags": [
+        "api-handler",
+        "试卷",
+        "crud",
+        "print-settings"
+      ],
+      "complexity": "complex",
+      "languageNotes": "PATCH 用三个互斥的 zod schema（groupByType / score / figure）按请求体字段分派更新分支，均先校验试卷归属。"
+    },
+    {
+      "id": "function:src/app/api/error-items/list/route.ts:findPrintItems",
+      "type": "function",
+      "name": "findPrintItems",
+      "filePath": "src/app/api/error-items/list/route.ts",
+      "lineRange": [
+        54,
+        78
+      ],
+      "summary": "打印视图查询：每批 500 条在 SQL 内按 data: 前缀判断原图是否为内嵌 base64（避免 Prisma 拆分带否定条件的查询触发 SQLite 参数上限），内嵌图替换为懒加载图片接口链接，外部链接原样返回。",
+      "tags": [
+        "query-optimization",
+        "print-view",
+        "sqlite",
+        "错题列表"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "lineRange": [
+        23,
+        65
+      ],
+      "summary": "处理单题重新生成请求：zod 校验模式与语言，按 exam-question:<id>:regenerate 目标预留后台任务防重复，消耗 AI 额度后委托 regenerateExamQuestion，并把 EXAM_QUESTION_NOT_FOUND / HAS_RESULTS / ORIGINAL_MODE 等业务错误码映射为 404/409/400。",
+      "tags": [
+        "api-handler",
+        "试卷",
+        "ai-generation",
+        "错误映射"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "function:src/app/api/error-items/list/route.ts:findPrintItems",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/error-items/clear/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/clear/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/clear/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/clear/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/config/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/date-time.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/error-message.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/question-format/from-error-item.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "file:src/lib/question-format/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/error-list/error-list-query.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/error-list/error-list-select.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "file:src/lib/question/question-save-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "file:src/lib/question/question-save.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/seq-no/seq-no.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "file:src/lib/short-id/short-id.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "file:src/lib/question/question-similarity.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/eula/status/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/eula/status/route.ts",
+      "target": "file:src/lib/eula/server.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/exam/exam-answer-space.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/exam/exam-score.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/exam/exam.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/figure-scale.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "file:src/lib/question/question-type.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/app/api/error-items/list/route.ts:findPrintItems",
+      "target": "function:src/lib/error-list/error-list-select.ts:printImageUrl",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "function:src/lib/error-list/error-list-query.ts:parseErrorListQueryParams",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "function:src/lib/error-list/error-list-query.ts:buildErrorListWhere",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/list/route.ts",
+      "target": "function:src/lib/mastery-status.ts:masteryStatusOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "function:src/lib/question-format/from-error-item.ts:fromErrorItem",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "function:src/lib/question-format/index.ts:serializeQuestions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "function:src/lib/date-time.ts:formatDateTime",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/export-questions/route.ts",
+      "target": "function:src/lib/config/index.ts:getAppTimeZone",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "function:src/lib/question/question-save.ts:saveQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "function:src/lib/question/question-save-response.ts:saveQuestionResultToResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/route.ts",
+      "target": "function:src/lib/question/question-save-response.ts:questionSaveErrorResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "function:src/lib/question/question-similarity.ts:calculateQuestionSimilarity",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/similarity/route.ts",
+      "target": "function:src/lib/question/question-similarity.ts:duplicateQuestionSimilarity",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "function:src/lib/short-id/short-id.ts:isShortId",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/error-items/short/[shortId]/route.ts",
+      "target": "function:src/lib/seq-no/seq-no.ts:parseSeqNoQuery",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/eula/status/route.ts",
+      "target": "function:src/lib/eula/server.ts:getEulaStatus",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "target": "function:src/lib/exam/exam.ts:regenerateExamQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/app/api/exams/[id]/questions/[questionId]/regenerate/route.ts:handlePost",
+      "target": "function:src/lib/background-tasks.ts:findRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "function:src/lib/exam/exam.ts:recordExamResults",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/results/route.ts",
+      "target": "function:src/lib/mastery.ts:scheduleMasteryEvaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "function:src/lib/exam/exam.ts:generateExamPaper",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/retry/route.ts",
+      "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/exam/exam.ts:generateExamPaper",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/exam/exam.ts:isPaperGenerating",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/figure-scale.ts:normalizeFigureScale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/exam/exam-answer-space.ts:normalizeCustomAnswerSpacePx",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/exam/exam-score.ts:normalizeExamScore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/exams/[id]/route.ts",
+      "target": "function:src/lib/question/question-type.ts:normalizeQuestionType",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

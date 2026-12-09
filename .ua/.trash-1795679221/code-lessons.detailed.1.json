@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26T07:36:08Z",
+  "files": {
+    "README.md": {
+      "overview": "项目中文主文档，既是产品介绍页也是部署手册：说明产品定位（AI 识别、解答、打知识点标签并评定难度的错题管理系统）、功能亮点（SVG 动画讲解、举一反三、掌握概率、组卷打印、共享真题库）、四种快速开始方式（安装包、Docker、源码、自建镜像）、近 20 家 AI 提供商与云端 TTS 的配置、完整环境变量索引，以及技术栈与开发测试命令。它是导览第 1 步的起点，后续每个 tour step 涉及的入口文件、数据模型、AI 服务层与部署脚本都能在这里找到对应的功能条目和配置入口。",
+      "sections": [
+        {
+          "title": "标题、徽章与产品定位",
+          "lineRange": [1, 19],
+          "explanation": "开头用一组 shields 徽章集中呈现下载量、npm 发布、Star/Fork、支持平台（桌面、Android、Docker、npm、飞牛OS、群晖、威联通、Web）与 CI/CodeQL 状态，一眼看出这是一个多平台发行的自托管产品。第 15 行一句话定位概括了核心链路：拍照或输入题目 → AI 识别、解答、打知识点标签、评定难度 → 错题本管理、举一反三练习、组卷打印和掌握程度跟踪。第 17 行给出下载页、在线演示（共享 demo 账号）、项目介绍页与 Wiki 四个入口，并提醒演示站数据对所有访客可见。",
+          "tourOrder": 1
+        },
+        {
+          "title": "功能亮点与 fork 来源",
+          "lineRange": [21, 46],
+          "explanation": "亮点部分列出五大卖点：AI 识题与讲解、SVG 动画加语音讲解（附浏览器本地语音与云端 TTS 的费用/效果对比表）、免费账号方案（MiniMax Code OAuth 网页登录 + 每日自动签到、硅基流动免费文字模型、火山引擎免费额度）、完整复习闭环与共享真题库、多平台安装。第 36 行说明本仓库 fork 自 wttwins/wrong-notebook 并新增了下文大部分功能——这也是 AGENTS.md 中「公开主线/私有分支」工作流约定的由来。",
+          "tourOrder": 1
+        },
+        {
+          "title": "功能预览截图",
+          "lineRange": [48, 139],
+          "explanation": "用真实数据截图加可折叠 details 分组展示各功能模块：错题管理列表（卡片按需加载、支持 ?mastery= 和 ?tag= 地址参数预设筛选）、录入与偏好（题库文件导入支持 JSON/Word/Excel/CSV/PDF，扫描版 PDF 可转图片由 AI 分题）、题目详情、SVG 动画讲解、复习反馈与 AI 掌握概率、组卷打印（留白档位与选择题选项自动横排）、知识点库（多标签体系切换）与学习统计（错因分布、难度分布、薄弱知识点排行、GitHub 风格学习日历热力图、反复错题目榜）。这一节是了解产品功能广度最直观的入口，几乎每个截图都对应 src/app 下的一个页面。",
+          "tourOrder": 1
+        },
+        {
+          "title": "主要功能清单",
+          "lineRange": [141, 196],
+          "explanation": "按「录入与识别 / 题目内容 / 讲解与演示 / 复习与练习 / 管理与统计」五组罗列功能细节，是功能到代码的索引：多种录入方式与 HEIC 解码压缩限制（对应 src/lib/image-pipeline.ts）、多题录入与本地分题（对应 src/lib/question-split/text.ts）、识别任务持久化与保留期清理（对应 ImportTask 表与 instrumentation.ts 的清理调度）、判重阈值与双编号体系、LaTeX/KaTeX 公式、配图 SVG 重绘或裁剪原图切换、举一反三与判题、掌握概率三态、艾宾浩斯今日复习、A/B 卷组卷、备份导入导出（gzip JSON）、一次性初始化链接、AI 数据授权、多用户管理后台、匿名遥测与调试日志、Openclaw 批量上传与 MCP 服务。",
+          "tourOrder": 1
+        },
+        {
+          "title": "快速开始：四种部署方式",
+          "lineRange": [198, 371],
+          "explanation": "按上手难度排列四种方式：方式一是各平台安装包（含 macOS 未签名应用被拦截时的 xattr/codesign 处理命令）与 npm 全局安装；方式二是 Docker 镜像部署（ghcr.io 双架构镜像、data/config 双目录挂载、未设 NEXTAUTH_SECRET 时容器自动生成并持久化、升级与回退注意事项），并附 Unraid、群晖 Container Manager、威联通 Container Station 的图形化教程；方式三是本地源码运行（Node.js 22+、prisma migrate dev + db seed + rebuild-system-tags 三步初始化）；方式四是从源码构建镜像（构建中会在镜像内跑全部测试）。第 200 行强调全新安装没有默认账号，需通过启动日志中的一次性初始化链接创建管理员。这一节是导览第 12、13 步（容器化部署与安装包）的用户视角对照。",
+          "tourOrder": 1
+        },
+        {
+          "title": "AI 与语音配置",
+          "lineRange": [373, 493],
+          "explanation": "说明 AI 配置在网页管理端完成、写入 config/app-config.json 且优先于 .env；介绍「测试连接」、提示词自定义（保留 {{变量}}，应用会补齐输出协议）与「渠道分工」（图片识别与文本分析分渠道 + 备用渠道在主渠道额度耗尽时自动接手）。提供商表格覆盖 MiniMax（含 Code OAuth 国内/国际站免费方案）、硅基流动、智谱 GLM、DeepSeek、Kimi、千问、阶跃星辰、火山引擎各套餐、Ollama、Anthropic、Azure、OpenAI（Chat Completions 与 Responses）与 Gemini 的默认 Base URL 和模型。云端 TTS 表列出各服务商语音模型与默认音色。末尾的模型要求表尤其重要：多模态图片输入、SVG 代码能力、较长单次输出（对应 truncation.ts 按模型最大输出请求的策略）、严格输出格式与数学推理能力决定了各功能是否可用。",
+          "tourOrder": 1
+        },
+        {
+          "title": "环境变量索引",
+          "lineRange": [495, 590],
+          "explanation": "主表列出最常用变量：NEXTAUTH_SECRET/NEXTAUTH_URL、DATABASE_URL、AI_PROVIDER、TTS_MODE、ALLOW_REGISTRATION、AI_DAILY_LIMIT（每人每日 AI 次数）、AI_CONCURRENCY_LIMIT（同模型并发上限）与 FIGURE_REVIEW。折叠的完整列表按基础配置、AI 配置、Openclaw 集成、MCP 服务分组，每项给出默认值，并反复标注优先级规则——网页设置中保存的值优先于环境变量。第 588 行提醒新增环境变量必须同步 .env.example，与 AGENTS.md 的安全约定一致。",
+          "tourOrder": 1
+        },
+        {
+          "title": "技术栈、开发测试与文档",
+          "lineRange": [592, 688],
+          "explanation": "收尾部分是开发者入口：PWA 添加到主屏幕与 Service Worker 边界（数据不做离线缓存）、屏幕截图依赖 HTTPS 的说明、技术栈清单（Next.js 16 App Router + React 19 + TypeScript + Prisma 5/SQLite + Tailwind CSS 4 + Radix UI + KaTeX + NextAuth v4 + Vitest/Playwright）、开发与测试命令（lint 零警告、隔离式 E2E 启动器设计）、scripts/ 实用脚本（重置密码、恢复管理员角色、重建系统知识点、导入人教版课标知识点、检查数据库）、专项文档表，以及许可证说明（MIT，另含 heic-to 组件的 LGPL 第三方声明）。对应导览第 13、14 步。",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "src/app/layout.tsx": {
+      "overview": "Next.js App Router 根布局，为全站所有页面提供 <html>/<body> 外壳。它负责加载全局样式与本地 Geist 字体、声明 force-dynamic 渲染策略、定义 viewport 与 PWA metadata、在首屏绘制前注入主题初始化脚本避免深色模式闪白，并通过 Providers 组件把服务端读取的应用时区与题目编号配置下发给客户端组件树。对应导览第 2 步「应用入口与运行时」链路的第一个文件。",
+      "sections": [
+        {
+          "title": "导入、渲染策略与本地字体",
+          "lineRange": [1, 22],
+          "explanation": "导入全局样式 globals.css、Providers 组件，以及从服务端配置读取应用时区（getAppTimeZone）与题目编号显示方式（getQuestionNumbering）的函数。第 8 行 `export const dynamic = 'force-dynamic'` 关闭根布局的静态优化——因为时区和编号配置要在每次请求时从数据库/配置文件读取最新值，不能被构建期缓存。两个 localFont 实例把 woff2 可变字体注册为 CSS 变量 --font-geist-sans 与 --font-geist-mono，display: 'swap' 保证字体加载期间文字不被隐藏。",
+          "tourOrder": 2
+        },
+        {
+          "title": "viewport 与 metadata",
+          "lineRange": [24, 48],
+          "explanation": "viewport 锁定 initialScale=1、maximumScale=1 并禁用用户缩放，配合 themeColor 靛蓝色提供接近原生 App 的移动端体验。第 32-33 行的注释解释了一个容易踩坑的设计决策：浏览器标题不放进 metadata，而是在 <head> 中写静态 <title>——因为 Next 流式输出的 metadata 会覆盖各页面通过 usePageTitle 在客户端动态设置的标题。其余是 PWA 相关声明：appleWebApp（可添加到主屏幕）、关闭电话号码自动识别、应用图标与 apple-touch-icon。",
+          "tourOrder": 2
+        },
+        {
+          "title": "RootLayout 根布局组件",
+          "lineRange": [50, 72],
+          "explanation": "唯一导出的组件：<html> 上的 suppressHydrationWarning 是必要的，因为主题脚本会在水合前修改 class 属性，不抑制会产生水合不匹配警告。<head> 中用 dangerouslySetInnerHTML 内联 THEME_INIT_SCRIPT，在首屏绘制前同步按 localStorage 缓存的主题偏好设置 dark 类，避免深色模式下先闪现浅色页面。<body> 挂上字体变量与 antialiased；Providers 接收服务端读取的 timeZone 与 questionNumbering 两个配置并包裹 children，把服务端值注入客户端上下文，所有页面在其内渲染。",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/app/page.tsx": {
+      "overview": "首页即错题录入主入口，是扇出 23 的客户端组件、全项目依赖最广的页面之一。它在拍照、文字、文件导入与直接录入四种输入模式间切换，把上传、裁剪、多段拼接、AI 识别、人工校对到保存的完整工作流委托给 useQuestionImport hook，页面自身只做状态编排与面板渲染。对应导览第 2 步，其下游衔接第 8 步的识别任务接口（/api/import-tasks）与保存事务（question-save.ts）。",
+      "sections": [
+        {
+          "title": "导入与直接录入类型",
+          "lineRange": [1, 43],
+          "explanation": "首行 \"use client\" 声明客户端组件。导入分组遵循 AGENTS.md 约定：React/Next → 第三方图标（lucide-react）→ @/components 各输入面板 → @/lib 工具与 hooks → types。DirectEntry 接口定义「不经 AI 直接录入」的提交字段：题干、答案、解析、学生错误解答、错因分析、做错状态、知识点数组、目标错题本与可选的年级学期、卷别分组，与 DirectTextEditor 表单的提交结构一一对应。",
+          "tourOrder": 2
+        },
+        {
+          "title": "页面状态与导入流程 hook",
+          "lineRange": [45, 77],
+          "explanation": "HomeContent 通过 useLanguage 取翻译 t、usePageTitle 设置浏览器标题、useSearchParams 读取 ?notebook= 参数以支持从其他页面跳转时预选错题本。inputMode 用 useStoredChoice 持久化到 localStorage，记住用户上次选择的录入方式；photoSource 保存拍照时填写的错题来源（随任务入库）。核心是第 61-67 行的 useQuestionImport：它封装了裁剪、批量图片、多段拼接、文字批次、识别、校对与保存的全部状态机，页面只传参并消费返回的 flow 对象。useEffect 并行拉取错题本列表（供自动选择与 Hero 统计）和今日待复习数量（/api/review/due?pageSize=1 只取 total）。",
+          "tourOrder": 2
+        },
+        {
+          "title": "直接录入提交与模式定义",
+          "lineRange": [79, 97],
+          "explanation": "handleDirectSave 先把分析步骤标记为 'saving'（让 ProgressFeedback 显示保存进度），再调用 flow.saveQuestion 复用与 AI 识别结果保存相同的事务链路——空字符串统一转 null、mistakeStatus 缺省为 \"unknown\"、originalImageUrl 传空串表示无原图，完成后复位为 'idle'。inputModes 数组定义四个模式（image/text/file/direct）的图标与翻译文案，取不到翻译时回退英文，供 SegmentedControl 渲染切换器。",
+          "tourOrder": 2
+        },
+        {
+          "title": "上传步骤面板渲染",
+          "lineRange": [99, 165],
+          "explanation": "flow.step === \"upload\" 时渲染主界面：顶部 ProgressFeedback 展示当前 AI 阶段与完成度，QuestionSaveError 展示保存失败原因与处理建议（可关闭）。HomeHero 统计卡片后，按优先级条件渲染各输入面板：batchImages 存在时显示多图批量导入面板；image 模式显示多段暂存条 QuestionPartsBar（一道题分拍几张纸时拼接）与 UploadZone（单图/多图选择、拖拽、粘贴，含来源输入）；text 模式显示 TextInputZone（提交 AI 解析、创建多题批次、切换文件导入）；file 模式显示 FileImportPanel；否则显示直接录入的 DirectTextEditor。第 103 行容器宽度随是否处于校对步骤在 max-w-4xl/max-w-6xl 间切换。",
+          "tourOrder": 2
+        },
+        {
+          "title": "裁剪器与校对编辑器",
+          "lineRange": [167, 193],
+          "explanation": "ImageCropper 在 flow.croppingImage 存在时渲染，支持框选多道题（allowMulti 仅在没有已暂存分段时开启）、自动分题（onAutoSplit 交给支持图片输入的模型识别每道题及位置）与「下一段在另一张」暂存（分段数达到 MAX_QUESTION_PARTS 上限后禁用添加）。flow.step === \"review\" 且 parsedData 存在时进入 CorrectionEditor 人工校对——这是「导入前人工确认」偏好（User.confirmBeforeImport）的落地点，用户核对修改后保存才走 question-save 事务入库。",
+          "tourOrder": 2
+        },
+        {
+          "title": "Suspense 包裹的默认导出",
+          "lineRange": [195, 201],
+          "explanation": "默认导出的 Home 用 Suspense 包裹 HomeContent，fallback 显示 PageLoading 骨架屏。这是 Next.js App Router 的硬性要求：客户端组件中使用 useSearchParams 必须处于 Suspense 边界内，否则生产构建会报错，且能让首屏在搜索参数解析前先渲染加载态。",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/instrumentation.ts": {
+      "overview": "Next.js 服务端启动钩子：register() 在 Node.js 运行时启动时执行一次。它承担两类职责——安装全局 HTTP 代理让 AI 调用可走 HTTP_PROXY/HTTPS_PROXY；以及在非构建阶段启动三个后台调度器（MiniMax Code 每日签到、遥测过期记录清理、识别任务与批次保留期清理），并在全新安装尚无管理员时把一次性初始化链接打印到启动日志。对应导览第 2 步「应用入口与运行时」的服务端启动部分。",
+      "sections": [
+        {
+          "title": "启动入口与全局代理",
+          "lineRange": [1, 6],
+          "explanation": "register 是 Next.js 约定的 instrumentation 钩子，服务端启动时执行一次。第 3 行判断 NEXT_RUNTIME === 'nodejs'，确保只在 Node 运行时执行（edge 运行时跳过）。所有依赖都用 await import() 动态导入，保持本模块顶层零副作用、按需加载。setupGlobalProxy() 把 HTTP_PROXY/HTTPS_PROXY 环境变量安装到全局请求层，之后对 OpenAI、MiniMax 等 AI 提供商的调用自动走代理——这对国内网络环境访问海外模型是必需的。",
+          "tourOrder": 2
+        },
+        {
+          "title": "定时任务与初始化链接",
+          "lineRange": [7, 25],
+          "explanation": "第 8 行检查 NEXT_PHASE：生产构建阶段（phase-production-build，即 Docker 镜像 builder 阶段的 next build）不启动任何定时任务，避免构建进程挂起后台循环。正常启动时依次拉起三个调度器：MiniMax Code 每日签到（自动领取免费积分）、遥测过期记录清理（与外发开关无关，始终运行）、识别任务与批次按保留期清理（已保存任务保留 7 天，不依赖用户打开页面）。最后 announceSetupLink() 检查实例是否还没有管理员，全新安装时把只能使用一次的初始化链接打印到启动日志，对应 README「全新安装没有默认账号」的设计。",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/proxy.ts": {
+      "overview": "Next.js 16 的页面级鉴权拦截器（原 middleware 更名为 proxy，运行在 Node.js 运行时），保护除 API 与静态资源外的全部页面路由。核心设计是不只相信 JWT：解析 token 后再查一次数据库确认账号仍启用，防止被停用用户的旧会话继续访问；同时处理登录页反向跳转、默认密码强制改密跳转、管理员页面角色校验，并在异常时按「失败即拒绝」兜底。它与导览第 4 步 api-handler.ts 的 API 鉴权互补，共同构成完整认证边界。",
+      "sections": [
+        {
+          "title": "导入与公开路径白名单",
+          "lineRange": [1, 14],
+          "explanation": "导入 next-auth/jwt 的 getToken 以及第 4 步基础设施中的 createLogger 与 prisma 单例。PUBLIC_PATHS 目前只有 /eula：使用协议（EULA）必须在全新安装的 /initialize 流程未登录时也能打开。isPublicPath 做前缀匹配（精确等于或以「前缀/」开头），命中直接 NextResponse.next() 放行，不进入任何鉴权逻辑。",
+          "tourOrder": 2
+        },
+        {
+          "title": "登录态解析：不只信 JWT",
+          "lineRange": [16, 45],
+          "explanation": "getToken 显式指定 cookieName 为 next-auth.session-token，与 auth.ts 中强制统一 cookie 名的配置呼应，避免代理环境下 HTTP/HTTPS 双 cookie 名不一致导致取不到会话。第 28-33 行是安全关键点：JWT 签发后管理员停用账号，旧 token 在过期前仍然有效，所以必须按 token.id 查数据库取 isActive 与 role 的当前值；isAuth 要求「token 有 id + 用户存在 + 未被停用」三者同时成立。第 39-45 行的 debug 日志记录路径、鉴权状态与全部 cookie 名，便于排查登录问题。",
+          "tourOrder": 2
+        },
+        {
+          "title": "页面跳转规则",
+          "lineRange": [47, 78],
+          "explanation": "按顺序执行四条规则：一、/login、/register、/initialize 这类认证页面，已登录用户重定向回首页，未登录放行（返回 null 即继续）；二、未登录访问受保护页面重定向到 /login，并把原路径加查询串编码为 callbackUrl，登录后跳回；三、token.mustChangePassword 为真（管理员仍在用默认密码，由 auth.ts 登录时判定）且不在 /setup 时，强制跳转安装向导改密码；四、/admin 路径下非 admin 角色重定向回首页并记录警告日志。",
+          "tourOrder": 2
+        },
+        {
+          "title": "失败即拒绝的异常兜底",
+          "lineRange": [79, 90],
+          "explanation": "解析 token 或查询数据库出现任何异常时，按未登录处理而不是放行——第 80 行注释解释了原因：「失败即放行」会绕过强制改密和管理员页面的拦截，构成安全漏洞。异常分支仍放行 /login、/register、/initialize 三个页面（否则故障时连登录都进不去），其余一律重定向登录页并携带 callbackUrl。",
+          "tourOrder": 2
+        },
+        {
+          "title": "matcher 拦截范围",
+          "lineRange": [92, 105],
+          "explanation": "config.matcher 用负向前瞻正则排除不需要页面鉴权的路径：api（API 路由由 withUser/withAdmin 自行鉴权）、_next/static 与 _next/image（静态资源）、favicon.ico、icons/ 与 manifest.webmanifest（登录页也要能加载 PWA 图标与清单）、sw.js 与 offline.html（Service Worker 与离线页未登录时也要能注册）。其余全部页面路径都会进入 proxy 函数检查。",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "prisma/schema.prisma": {
+      "overview": "全站数据模型的单一来源：SQLite 数据源加 20 个 Prisma 模型，同时是备份格式（BACKUP_VERSION）与导入导出路由的依据。领域骨架由四张核心表构成——User（所有业务数据的归属根与个性化偏好）、Subject（错题本）、ErrorItem（错题核心表）、KnowledgeTag（邻接表知识点树）；外围环绕真题库、复习练习、试卷、AI 用量、导入管线与遥测等表。对应导览第 3 步，后续每个业务步骤都会回到这些表。",
+      "sections": [
+        {
+          "title": "生成器与 SQLite 数据源",
+          "lineRange": [1, 12],
+          "explanation": "generator client 声明 prisma-client-js，binaryTargets 除 native 外额外加入 linux-musl-openssl-3.0.x——因为 Docker 多阶段构建的最终运行镜像基于 Alpine（musl libc），缺少该目标会导致容器内 Prisma 引擎无法加载；native 覆盖本地 Windows/macOS/Linux 开发。datasource 使用 SQLite，连接串来自 DATABASE_URL 环境变量（源码开发默认 file:./dev.db，Docker 默认 file:/app/data/dev.db）。",
+          "tourOrder": 3
+        },
+        {
+          "title": "User：业务数据归属根",
+          "lineRange": [14, 52],
+          "explanation": "除登录凭据（email 唯一 + bcrypt 密码哈希）、role 与 isActive 外，User 上集中了全部个性化偏好：学段与入学年份、年级识别模式（fixed 固定 / ai 按题识别）与固定年级学期、导入前是否人工确认（confirmBeforeImport）、判重相似度阈值（默认 90%）与掌握阈值（默认 50%）、GeoGebra 与 SVG 动画开关、主题偏好、手机底栏第 4 入口、AI 数据授权时间（aiDataConsentAt 为空则 AI 功能不可用），以及 errorItemSeq——已分配的最大错题流水号，新错题取 +1（首题 #1000），删除不回收。第 40-51 行的 12 个关系字段挂接全部下游表，用户删除时数据级联清理。",
+          "tourOrder": 3
+        },
+        {
+          "title": "QuestionBank 与 BankQuestion：共享真题库",
+          "lineRange": [54, 98],
+          "explanation": "真题库是全站共享、独立于错题本的结构化题库副本：QuestionBank 记录库名（应用层校验全站唯一）、学段、学科、年级范围（JSON 数组）、来源与许可、题目计数；BankQuestion 保存单题完整结构——题干、公共材料、选项 JSON、答案、解析、知识点名称 JSON 与配图 SVG。知识点只存名称、按名称与错题标签匹配选题，因为题库全站共享，不能挂接任何用户的标签树，也不与 User 建外键。两个 @@index 分别加速「库 + 学段 + 学科」与「库 + 年级」的筛选查询，删库时题目级联删除。",
+          "tourOrder": 3
+        },
+        {
+          "title": "KnowledgeTag：邻接表知识点树",
+          "lineRange": [100, 135],
+          "explanation": "用自引用外键 parentId 实现无限层级树（典型的邻接表模式），父节点删除时 SetNull 让子节点上提而非级联销毁；order 保持教材顺序，code 存「1.2.1」式层级编码。isSystem 区分系统预设与用户自建标签，自建标签绑定 userId 并随用户删除级联清理；tagSet 字段支持多标签体系并存（default 内置体系、cnm 人教版课标等），错题本创建时选定体系。@@unique([subject, name, userId, parentId, tagSet]) 五元联合唯一约束保证同一归属、同一父节点、同一体系下标签名不重复；另有 parentId/subject/tagSet 三个索引加速树查询与按学科、体系的筛选。",
+          "tourOrder": 3
+        },
+        {
+          "title": "Subject 错题本与 PaperGroup 卷别分组",
+          "lineRange": [137, 170],
+          "explanation": "Subject 即产品中的「错题本」：stage（学段）与 subjectKey（学科）仅创建时设置、之后不可修改，因为它们决定了 AI 识别时的候选知识点范围；tagSet 锁定标签体系；@@unique([name, userId]) 保证同一用户的错题本不重名。PaperGroup 是可自定义的卷别分组（A卷/B卷/单元测试/期中/期末…）：key 为系统预留的 'a'/'b'/'other'，自定义分组 key 为 null；isActive 停用后不再出现在下拉里但历史错题的关联保留（ErrorItem.paperLevel 外键 SetNull）；两个唯一约束分别防止 key 与显示名重复，@@index([userId, order]) 支持按自定义顺序列出。",
+          "tourOrder": 3
+        },
+        {
+          "title": "ErrorItem：错题核心表",
+          "lineRange": [172, 239],
+          "explanation": "每道错题的完整档案：双编号体系（shortId 6 位 base58 短 ID 全局唯一 + seqNo 用户内流水号，创建后都不变）、原图 data URL 与 OCR 文本、AI 识别结果（题干、答案、解析、学生错误解答、错因分析与 mistakeStatus）、中英双语 SVG 动画讲解（svgAnimation/svgAnimationEn）、配图体系（hasFigure、figureSvg AI 重绘、figureImage 裁剪原图 PNG data URI、figureSource 来源切换、figureScale/figureAlign 显示控制）、打印留白 answerSpacePx、lastPractice 缓存最近一次举一反三 JSON，以及掌握度四元组（masteryProbability 0~1、masteryReason、masterySource ai|rule、masteryEvaluatedAt）。knowledgePoints 字段标注 DEPRECATED 仅为迁移兼容保留，已被与 KnowledgeTag 的多对多 tags 取代；tags、reviewSchedules、practiceRecords、examQuestions、importTasks 等关系挂接全部下游。索引注释点明 SQLite 不会自动给外键建索引，因此显式 @@index([userId, createdAt]) 覆盖列表与统计主查询，@@unique([userId, seqNo]) 保证流水号不重复。",
+          "tourOrder": 3
+        },
+        {
+          "title": "复习与练习表",
+          "lineRange": [241, 314],
+          "explanation": "ReviewSchedule 记录艾宾浩斯复习计划的每次排期（scheduledFor 到期时间、completedAt、isCorrect）。PracticeRecord 是统一的作答记录表：source 区分四种来源（practice 举一反三 / manual 手动录入 / exam 试卷 / duplicate_import 重复导入记做错），可同时关联原题 errorItemId（级联删除）、试卷题 examQuestionId 与生成题 practiceQuestionId（后两者 SetNull——目标删除后作答历史仍保留），wrongAnswerText 保存本次作答快照避免覆盖原题。PracticeQuestion 存每次成功生成的练习题目（source 区分 ai 生成 / bank 真题库选题 / bankVariant 题库变式），重新生成即新增一条，作答记录引用它，形成「生成题 : 作答 = 1 : N」的可重复作答历史。",
+          "tourOrder": 3
+        },
+        {
+          "title": "试卷表：ExamPaper 与 ExamQuestion",
+          "lineRange": [316, 367],
+          "explanation": "ExamPaper 记录组卷参数与状态机：status（generating/ready/partial/failed）、scope（unmastered/mastered/all）、difficulty、mode（generate AI 生成新题 / original 原题直出）、requestedCount、subjectIds 与 tagNames（JSON 数组）、groupByType 是否按题型分大题、resultsRecordedAt 结果回填时间。ExamQuestion 在创建时从来源错题快照题干、答案、解析、配图（SVG 与裁剪原图）、题型与分值，sourceShortId 保留来源短 ID——即使原题删除（errorItem 外键 SetNull），试卷题仍完整可溯源；practiceRecordId 标注 DEPRECATED（部署校验要求保留旧列），改用 PracticeRecord.examQuestionId 反向关联支持一题多次录入结果。这与 PracticeRecord 的快照思路一致，也是导览第 11 步的数据基础。",
+          "tourOrder": 3
+        },
+        {
+          "title": "AI 用量与外部账号",
+          "lineRange": [369, 429],
+          "explanation": "三张 AI 计量表分层：AiUsage 记录用户主动发起的操作（kind：analyze/reanswer/practice/grade/figure/animation/exam/retag 等，不含后台掌握度评估），用于用量统计；AiDailyUsage 按应用时区的当地日计数（day 存该日 UTC 起点 ISO 串），@@unique([userId, day]) 支持额度检查的原子递增，属于运行统计不进备份；AiCompletion 记录每一次模型补全的 token 用量、渠道、模型、requestId、耗时与成败（含后台 mastery 评估），一次用户操作可能对应多条补全。ExternalAccount 专为 fork 扩展设计（如 AI 账户实现保存外部凭据）：故意不与 User 建外键——用户删除后扩展仍需读取该记录去清理外部账号，secret 由扩展自行加密，不进入备份。",
+          "tourOrder": 3
+        },
+        {
+          "title": "导入管线与遥测表",
+          "lineRange": [431, 539],
+          "explanation": "ImportTask 是单题识别任务表：clientRequestId 前端幂等键配合 @@unique([userId, clientRequestId]) 防重复提交；status 状态机（analyzing/review/saving/saved/failed）；imageData 压缩图片入库后清空；result 存待校对草稿 JSON，入库失败可直接重试保存；runnerId + heartbeatAt 用于判断服务重启或多实例部署下的任务中断；readAt 支撑未读红点；batchId 关联所属批次。ImportBatch 管理多题批次：source（text/image）、splitter（local 本地规则 / ai 模型分题）、draft 分题草稿 JSON、version 乐观锁防止多处编辑互相覆盖，用户确认后逐题派发 ImportTask。TelemetryEvent 与 TelemetryError 是匿名遥测双表，同时充当本地记录与外发待发队列（forwardedAt 为 null 表示待发）；错误表的 message/stack/path/userAgent 只在本地记录开启时保存、永不外发，fingerprint 为 16 位十六进制错误指纹。",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "src/lib/api-errors.ts": {
+      "overview": "API 错误响应的单一来源（扇入 95）：确保全站 106 个 API 路由都以一致的 { message, code?, details? } JSON 结构返回错误。它导出 createErrorResponse 工厂与一组按 HTTP 语义命名的便捷函数（unauthorized、forbidden、notFound、badRequest、validationError、conflict、tooManyRequests、internalError 等），并转出口 ErrorCode 错误码枚举；internalError 还能把服务端错误顺带记入匿名遥测。是导览第 4 步「服务端横切基础设施」之一。",
+      "sections": [
+        {
+          "title": "错误码与响应结构",
+          "lineRange": [1, 20],
+          "explanation": "ErrorCode 与 ErrorCodeType 实际定义在 @/lib/error-codes，本文件在第 10-11 行 re-export，让调用方从同一处导入错误码与响应工具，保持「错误体系只有一个入口」。ApiErrorResponse 接口是全站统一的错误体：message 必填（用户可读文案）、code 可选（机器可读错误码，前端据此分支处理）、details 可选（如校验错误的字段明细）。",
+          "tourOrder": 4
+        },
+        {
+          "title": "createErrorResponse 统一工厂",
+          "lineRange": [23, 47],
+          "explanation": "所有便捷方法最终都汇聚到这个工厂：按需组装 body——code 或 details 缺省时不输出对应键，避免响应里出现 null 噪音字段；然后用 NextResponse.json 附带 HTTP 状态码返回。返回类型标注为 NextResponse<ApiErrorResponse>，泛型让路由处理器的返回值在编译期就能被类型检查。",
+          "tourOrder": 4
+        },
+        {
+          "title": "状态码便捷方法",
+          "lineRange": [49, 108],
+          "explanation": "按 HTTP 语义的薄封装：401 unauthorized、403 forbidden、404 notFound、400 badRequest 与 validationError（后者把 zod 等校验错误放进 details）、409 conflict。两个业务特化值得注意：taskAlreadyRunning（409）在 details 中附带正在运行的后台任务 id/kind/startedAt/target，前端可据 waitingTask.target 进入等待界面而不是重复发起组卷等耗时任务；tooManyRequests（429）把毫秒重试时间换算为至少 1 秒的 Retry-After 响应头，供登录限速等场景使用。",
+          "tourOrder": 4
+        },
+        {
+          "title": "500 处理与遥测上报",
+          "lineRange": [110, 130],
+          "explanation": "reportApiError 用动态 import 加载遥测模块把服务端错误记入匿名错误回报（对应 TelemetryError 表），import 失败静默吞掉——遥测绝不能影响错误响应本身；scope 要求是不含 ID 的短标识（如 api:exams）避免高基数。internalError 接收可选的 { error, scope }：传入 error 时先上报（scope 缺省 \"api\"）再返回 500。api-handler.ts 的未捕获异常兜底正是走这个入口，把真实异常对象同时交给日志与遥测。",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/lib/api-handler.ts": {
+      "overview": "API 路由鉴权包装器（扇入 96）：把「getServerSession → 查数据库用户 → 401/403 → EULA 拦截 → 未捕获异常转 500」的样板代码从 106 个路由中抽走，导出 withUser/withAdmin 两个高阶函数，向 handler 注入 { user, session } 上下文。它还实现了管理员「以某用户身份查看数据」的替身逻辑与 apiScopeFromRequest 错误定位折叠。首行 import \"server-only\" 防止被客户端组件误引。导览第 4 步的核心枢纽。",
+      "sections": [
+        {
+          "title": "模块文档与导入",
+          "lineRange": [1, 29],
+          "explanation": "文件头注释就是用法说明书：withUser/withAdmin 接收路由处理器返回新处理器（高阶函数模式）；与 withRecoverableResponse 组合时后者必须放外层——这样鉴权失败的响应不会被暂存，只有成功响应才按请求编号暂存、供断线后通过 /api/recover 取回。导入清单几乎集齐第 4 步的全部基础设施：server-only、authOptions（auth.ts）、prisma 单例、api-errors 的错误工具、EULA 检查、createLogger 与管理员替身 cookie 名。",
+          "tourOrder": 4
+        },
+        {
+          "title": "apiScopeFromRequest 定位折叠",
+          "lineRange": [31, 48],
+          "explanation": "把请求路径转换为错误上报的 scope：去掉 /api 前缀、按 \".\" 连接各段，并把长数字（3 位以上）与长随机 ID（16 位以上字母数字）折叠为 \"id\"——这样 /api/exams/abc123.../questions 这类动态路由都归到同一个 api:exams.id.questions，错误看板才能按接口聚合而不是每个 ID 一组。结果截断到 64 字符、不含查询串与用户数据，非 api 路径或解析异常统一回退 api:unhandled。",
+          "tourOrder": 4
+        },
+        {
+          "title": "resolveUser：会话解析与替身",
+          "lineRange": [50, 103],
+          "explanation": "三道防线：一、JWT 会话在账号停用或降权后可能仍存活，所以必须回查数据库——新会话优先按不可变的用户 ID 查，旧会话没有 ID 时回退按邮箱查；查不到或 isActive 为 false 一律返回 401。二、以数据库当前值重建 session.user（id/email/role），防止旧 JWT 在降权后继续携带管理员角色。三、管理员携带 ADMIN_VIEW_AS_COOKIE 时改以目标用户身份返回 user（session 仍是管理员的），实现「查看该用户数据」功能，所有改动和 AI 用量记在目标账号下；cookies() 抛错（如测试环境无请求上下文）时静默按管理员本人处理。返回类型是 { user, session } 或 { error: Response } 的联合，调用方用 \"error\" in resolved 判别。",
+          "tourOrder": 4
+        },
+        {
+          "title": "EULA 待同意拦截",
+          "lineRange": [105, 119],
+          "explanation": "使用协议升级后、管理员重新同意之前，eulaPendingFor 拦截管理类写操作：GET/HEAD 读请求直接放行，非读请求在 isEulaPending() 为真时由包装器返回 409 EULA_PENDING；读取配置失败时返回 false 不拦截（宁可放行也不因配置故障锁死后台）。AdminRouteOptions.allowEulaPending 留给「同意协议」接口本身，否则会出现无法同意协议的死锁。",
+          "tourOrder": 4
+        },
+        {
+          "title": "wrapWithAuth 核心包装器",
+          "lineRange": [121, 145],
+          "explanation": "鉴权与异常捕获的真正实现：resolveUser 失败立即短路返回其错误响应；requireAdmin 时校验 session.user.role === 'admin'（否则 403）并检查 EULA 状态；通过后把 user/session 合并进原路由上下文（保留 [id] 等动态 params）再调用 handler。try/catch 是最后一道防线——任何路由的未捕获异常都在这里记日志、经 internalError 转 500，并用 apiScopeFromRequest 生成 scope 上报遥测。req 与 ctx 均为可选参数（req 缺省用 new Request(\"http://localhost\") 兜底），兼容测试中 0 参或 1 参直接调用路由函数。",
+          "tourOrder": 4
+        },
+        {
+          "title": "withUser 与 withAdmin 导出",
+          "lineRange": [147, 169],
+          "explanation": "对外的两个 API 只是 wrapWithAuth 的参数化薄封装：withUser 即 requireAdmin=false，未登录或用户不存在返回 401；withAdmin 即 requireAdmin=true，另接受 AdminRouteOptions，非管理员返回 403、EULA 待同意时非 GET 返回 409。泛型 Context extends AnyContext 保留动态路由 params 的具体类型，handler 内 ctx.params 获得完整类型推断——这是项目约定「新路由一律用 withUser/withAdmin」的类型基础。",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/lib/auth.ts": {
+      "overview": "NextAuth v4 配置模块（首行 server-only），实现用户名密码的 credentials 登录：bcrypt 密码比对、按账号与 IP 双维度的失败限速、停用账号拒绝、JWT 会话策略，以及默认管理员密码的 mustChangePassword 强制改密标记。它导出的 authOptions 同时被 proxy.ts（页面鉴权）与 api-handler.ts（API 鉴权）消费，是全站认证规则的单一来源。对应导览第 4 步。",
+      "sections": [
+        {
+          "title": "server-only 与导入",
+          "lineRange": [1, 13],
+          "explanation": "首行 import \"server-only\" 是 AGENTS.md 的硬性约定：本模块依赖 bcryptjs、next-auth、prisma 等 Node 侧包，一旦被客户端组件误引就在构建期直接报错，而不是运行时泄漏服务端逻辑。导入清单还包括默认管理员密码工具（DEFAULT_ADMIN_PASSWORD、isDefaultAdminPassword）、登录限速器（loginAccountLimiter/loginIpLimiter）与 getClientIp——全部来自第 4 步的横切基础设施。",
+          "tourOrder": 4
+        },
+        {
+          "title": "会话策略与 cookie 配置",
+          "lineRange": [15, 39],
+          "explanation": "session 采用 JWT 策略（不依赖服务端会话表，适合 SQLite 单机部署），登录页指向自定义 /login，trustHost: true 信任代理传入的 host 头（Docker/Cloudflare Tunnel 场景，第 20 行用 @ts-expect-error 绕过滞后的类型定义）。第 27-39 行的 cookie 配置解决两个实际部署问题：强制统一 cookie 名 next-auth.session-token，避免 NextAuth 默认的 HTTP/HTTPS 双 cookie 名在反向代理后不一致（proxy.ts 的 getToken 也显式指定同一名字）；secure 标志仅在生产且 NEXTAUTH_URL 以 https 开头时开启，让未配 NEXTAUTH_URL 的局域网 HTTP 部署也能正常登录。",
+          "tourOrder": 4
+        },
+        {
+          "title": "authorize：限速与密码校验",
+          "lineRange": [40, 105],
+          "explanation": "登录校验的顺序经过精心设计：先查缺字段直接返回 null；再在 bcrypt 比对之前检查两个限速器（账号按小写化邮箱、来源按客户端 IP），任一超限即抛 TOO_MANY_ATTEMPTS——把限速放在昂贵哈希运算之前既防暴力破解又省 CPU。用户不存在与密码错误都调用 recordFailure 计数并返回 null，不区分两者以避免账号枚举；停用账号则明确抛 \"Account is disabled\"。密码通过后重置账号维度计数，返回 id/email/name/role 以及 mustChangePassword——isDefaultAdminPassword 判定管理员是否仍在用默认密码，这个标记经 JWT 传递后驱动 proxy.ts 强制跳转 /setup 改密。",
+          "tourOrder": 4
+        },
+        {
+          "title": "日志桥接与 session/jwt 回调",
+          "lineRange": [106, 161],
+          "explanation": "debug: true 打开 NextAuth 内部调试，并把其 error/warn/debug 输出桥接到项目自己的结构化 logger，保证日志格式统一。session 回调把 JWT token 中的 id、role、mustChangePassword 注入 session.user，供 api-handler 的 resolveUser 使用。jwt 回调处理两个时机：首次登录（user 参数存在）把用户字段写入 token；客户端改完密码调用 update() 时（trigger === \"update\"）回查数据库、用 bcrypt 比对 DEFAULT_ADMIN_PASSWORD 重新判定——第 142 行注释强调不信任客户端传值，以数据库中的密码为准。文件末尾在模块加载时打印 NODE_ENV、NEXTAUTH_URL、是否配置密钥等关键环境状态，便于部署排障。",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/lib/logger.ts": {
+      "overview": "自研轻量结构化日志器（扇入 126，全项目被导入最多的服务端模块）：刻意不用 pino，因其 thread-stream 与 Next.js Turbopack 打包存在兼容问题。提供 trace~fatal 六级日志，开发环境输出 ANSI 彩色多行格式、生产环境输出单行 JSON；所有级别（含被 LOG_LEVEL 过滤的）都会写入调试缓冲区供管理员导出调试日志；通过 createLogger('模块名') 创建带绑定的子 logger。不加 server-only，因为 scripts/ 下的种子与维护脚本也直接导入。导览第 4 步。",
+      "sections": [
+        {
+          "title": "设计动机与级别表",
+          "lineRange": [1, 32],
+          "explanation": "头部注释交代了自研原因：pino 的 thread-stream 在 Turbopack 下有打包问题，因此自己实现同等能力（结构化 JSON、开发彩色、LOG_LEVEL 可配、模块子 logger、调试缓冲）。第 20 行注释解释了不加 server-only 的例外：scripts/ 下的种子与维护脚本在 Docker 镜像和安装包启动时以普通 node 进程运行，需要直接导入本模块。LOG_LEVELS 沿用 pino 惯例的数值级别（trace 10 至 fatal 60），便于比较过滤。",
+          "tourOrder": 4
+        },
+        {
+          "title": "颜色常量与级别解析",
+          "lineRange": [34, 68],
+          "explanation": "COLORS 集中定义 ANSI 转义码：每个级别一种颜色（trace 灰、debug 青、info 绿、warn 黄、error 红、fatal 品红），外加模块名蓝色、暗淡色与加粗。LEVEL_LABELS 把级别渲染为等宽 5 字符标签（'INFO ' 补空格）保证输出对齐。getLogLevel 读取 LOG_LEVEL 环境变量（小写化后查表），无效或缺省时按环境回退：生产 info、开发 debug。isPrettyMode 以 NODE_ENV 是否为 production 决定彩色模式还是 JSON 模式。",
+          "tourOrder": 4
+        },
+        {
+          "title": "Logger 接口与值格式化",
+          "lineRange": [70, 111],
+          "explanation": "Logger 接口的六个级别方法统一签名 (ctx, msg?)——ctx 既可以是上下文对象也可以直接是字符串（只记消息的简写）；child 创建带附加绑定的子 logger；box/divider 是开发态装饰性输出。formatValue 决定上下文中各类型的呈现：字符串原样输出（不加引号、不截断，保证可读性）、Error 取 message、对象 JSON.stringify 缩进美化、null/undefined 显式输出字面量。",
+          "tourOrder": 4
+        },
+        {
+          "title": "formatPrettyLog 开发排版",
+          "lineRange": [113, 152],
+          "explanation": "组装开发态的多行彩色日志：主行格式为 [时:分:秒.毫秒] LEVEL (模块名): 消息，模块名从基础绑定或调用上下文中提取并用蓝色单独展示；合并后的其余上下文键值逐个换行缩进输出为 key: value。env 与 module 两个键从上下文行中剔除，因为它们已在主行呈现，避免重复噪音。",
+          "tourOrder": 4
+        },
+        {
+          "title": "createLogFunction 双模式管线",
+          "lineRange": [154, 216],
+          "explanation": "每个级别日志函数的核心工厂，执行流程四步：解析参数（字符串 ctx 视为纯消息）→ 无条件调用 recordDebugLog 写入调试缓冲区（第 171 行注释：管理员开启调试模式后不受 LOG_LEVEL 限制，debug、trace 也记录，24 小时内存留存可导出）→ 低于当前级别直接 return → 按模式分发输出。pretty 模式走 formatPrettyLog；生产模式组装 { level, time(ISO), ...基础上下文, ...调用上下文, msg } 的单行 JSON，便于日志采集系统解析。两种模式都按级别选择输出流：error/fatal 走 console.error、warn 走 console.warn、其余 console.log，保证容器 stderr/stdout 分流正确。",
+          "tourOrder": 4
+        },
+        {
+          "title": "createLoggerInstance 与装饰输出",
+          "lineRange": [218, 268],
+          "explanation": "基于 baseContext 实例化六个级别函数与 child 方法（递归合并绑定创建子 logger）。box 输出 80 字符宽的等号横幅框，用于开发时醒目展示 AI Prompt、识别结果等大段内容；第 231-233 行是隐私设计：生产环境（非 pretty 模式）直接 return 不输出内容，避免把题目、Prompt 和 AI 响应写入生产日志，但仍写入调试缓冲区，管理员开启调试模式时可导出。divider 打印分隔线，同样仅开发模式生效。",
+          "tourOrder": 4
+        },
+        {
+          "title": "默认实例与 createLogger 导出",
+          "lineRange": [270, 281],
+          "explanation": "模块级默认 logger 绑定 env（NODE_ENV）上下文；createLogger(module) 是最常用的导出，返回绑定 module 字段的子 logger。项目中 proxy.ts、auth.ts、api-handler.ts 等都以 createLogger('模块名') 开头，结构化输出中的 module 字段让日志可以按模块过滤——这是「日志后端用 @/lib/logger，不要直接 console.log」约定的落地形态。",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/lib/prisma.ts": {
+      "overview": "PrismaClient 单例模块（扇入 97），全站数据库访问的唯一入口。采用经典的 globalThis 缓存模式防止开发环境热重载反复 new PrismaClient 耗尽 SQLite 连接与文件句柄；日志详细程度由 DEBUG_DB 与 NODE_ENV 分档控制。例外地不加 server-only，因为 scripts/ 下的维护脚本也直接导入。导览第 4 步。",
+      "sections": [
+        {
+          "title": "脚本兼容与全局缓存引用",
+          "lineRange": [1, 4],
+          "explanation": "第 1 行注释说明了与 AGENTS.md 通用约定（prisma.ts 应加 server-only）的例外原因：scripts/ 下的种子与维护脚本在 Docker 镜像构建和安装包启动时以普通 node 进程运行、直接导入本模块，加了 server-only 会让它们构建失败。globalForPrisma 通过双重类型断言（as unknown as）在 global 对象上挂出一个 prisma 槽位，作为跨模块热重载存活的缓存。",
+          "tourOrder": 4
+        },
+        {
+          "title": "客户端单例与日志档位",
+          "lineRange": [6, 14],
+          "explanation": "导出的 prisma 优先复用 global 上的既有实例，否则新建 PrismaClient。log 配置分三档：DEBUG_DB=true 时输出 query/error/warn（SQL 级排障，README 环境变量表中对应「SQL 日志」开关）；开发环境默认 error/warn；生产只记 error，避免日志噪音。第 14 行仅在非生产环境把实例写回 global——生产没有热重载问题，不需要也不应该在 global 上挂引用。",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/contexts/LanguageContext.tsx": {
+      "overview": "全项目被导入最多的模块（241 次），为所有客户端组件提供 zh/en 双语上下文。语言选择持久化在 localStorage，并作为外部存储用 useSyncExternalStore 订阅——同页切换即时同步、跨标签页由 storage 事件同步；中文文案静态打进主包，英文文案用动态 import 代码分割并做模块级 Promise 缓存只加载一次；英文未就绪时回退中文避免整页闪白。对应导览第 5 步「前端全局状态与请求层」。",
+      "sections": [
+        {
+          "title": "Context 定义与常量",
+          "lineRange": [1, 16],
+          "explanation": "\"use client\" 声明客户端模块。LanguageContextType 暴露三个成员：当前 language、setLanguage 切换函数与 t（当前语言的完整文案对象，类型来自 translations.ts 的 Translations）。createContext 默认值给 undefined，配合底部 useLanguage 的运行时检查强制组件必须在 Provider 内使用。STORAGE_KEY 为 'app-language'，DEFAULT_LANGUAGE 为 'zh'——中文是默认语言，这直接决定了下文「英文按需懒加载」的策略。",
+          "tourOrder": 5
+        },
+        {
+          "title": "外部存储订阅与读取",
+          "lineRange": [18, 33],
+          "explanation": "实现 useSyncExternalStore 所需的两个纯函数：subscribeLanguage 把监听器注册进模块级 Set（本页 setLanguage 时手动逐个通知），同时监听 window 的 storage 事件（其他标签页改语言时浏览器自动派发），返回的清理函数同时注销两者；readLanguage 从 localStorage 读取并做白名单校验——只认 'zh' 和 'en'，脏数据一律回退默认语言。用 useSyncExternalStore 而非各组件自行监听，是 React 18+ 订阅浏览器存储的官方姿势，可避免并发渲染下的状态撕裂（tearing）。",
+          "tourOrder": 5
+        },
+        {
+          "title": "英文文案懒加载",
+          "lineRange": [35, 46],
+          "explanation": "中文文案在顶部静态 import 打进主包（默认语言必须同步可用）；英文文案通过动态 import('@/lib/i18n/en') 拆成独立 chunk，只在用户真正切换到英文时下载。模块级变量 enTranslationPromise 缓存加载中的 Promise 实现去重——多个组件同时触发也只发起一次网络请求；loadedEnTranslations 缓存加载结果，之后新挂载的组件可以把它作为 useState 初始值同步取用，省掉一轮 effect 等待。loadEnTranslations 单独导出，供 Provider 之外的场景（如预加载）复用。",
+          "tourOrder": 5
+        },
+        {
+          "title": "LanguageProvider 组件",
+          "lineRange": [48, 82],
+          "explanation": "核心 Provider：useSyncExternalStore 的第三个参数（getServerSnapshot）固定返回 DEFAULT_LANGUAGE，保证服务端渲染与水合阶段渲染一致的语言、不产生水合不匹配，挂载后才由浏览器端的 readLanguage 接管真实值。useState 初始值取模块缓存 loadedEnTranslations（可能已有）；useEffect 在语言切到 en 且尚未加载时触发懒加载，cancelled 标志防止组件卸载后 setState。handleSetLanguage 写 localStorage 后手动通知本页所有监听器（storage 事件只对「其他」标签页派发，本标签页不会收到，所以必须手动通知）。第 68-69 行是体验兜底：语言为 en 但英文 chunk 未到位时 t 回退中文，避免整页闪白。",
+          "tourOrder": 5
+        },
+        {
+          "title": "useLanguage hook",
+          "lineRange": [84, 90],
+          "explanation": "对外的唯一消费入口：useContext 取上下文，undefined 时直接抛错——把「忘记用 LanguageProvider 包裹」这种静默失败变成开发期的明确异常。全站组件都以 const { t, language, setLanguage } = useLanguage() 的方式取文案（t.section.key）与当前语言，这也是 AGENTS.md「界面文本放 translations、组件中用 t.section.key」约定的消费端。",
+          "tourOrder": 5
+        }
+      ]
+    }
+  }
+}

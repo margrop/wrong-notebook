@@ -1,0 +1,633 @@
+{
+  "nodes": [
+    {
+      "id": "file:playwright.config.ts",
+      "type": "file",
+      "name": "playwright.config.ts",
+      "filePath": "playwright.config.ts",
+      "summary": "Playwright E2E 测试配置：强制从 E2E_RUN_FILE 读取 scripts/run-e2e.mjs 生成的运行清单，以隔离应用的本地回环地址为 baseURL，单 worker 串行运行 chromium 项目并输出 line/json/html 三种报告。",
+      "tags": ["test", "configuration", "e2e", "playwright"],
+      "complexity": "simple",
+      "languageNotes": "配置在模块加载时校验 E2E_RUN_FILE，未通过 npm run test:e2e 启动器直接运行 playwright 会立即报错，防止误连开发环境。"
+    },
+    {
+      "id": "file:postcss.config.mjs",
+      "type": "file",
+      "name": "postcss.config.mjs",
+      "filePath": "postcss.config.mjs",
+      "summary": "PostCSS 构建配置：仅启用 @tailwindcss/postcss 插件，为 Tailwind CSS 4 提供样式编译管线。",
+      "tags": ["configuration", "build-system", "css", "tailwind"],
+      "complexity": "simple"
+    },
+    {
+      "id": "schema:prisma/schema.prisma",
+      "type": "schema",
+      "name": "schema.prisma",
+      "filePath": "prisma/schema.prisma",
+      "summary": "全站 Prisma 数据模型定义（SQLite 数据源）：涵盖用户、错题本、错题、知识点标签、真题库、练习与试卷、AI 用量与补全明细、导入任务/批次、外部账号及匿名遥测共 20 张表，是数据库结构与备份格式的单一来源。",
+      "tags": ["database", "schema-definition", "prisma", "data-model"],
+      "complexity": "complex",
+      "languageNotes": "SQLite 不会自动为外键建索引，schema 中对高频关联手工声明 @@index；枚举语义字段用 String + 注释表达，多值字段（如知识点、subjectIds）以 JSON 字符串存储；binaryTargets 同时支持 native 与 linux-musl 以覆盖 Docker 部署。"
+    },
+    {
+      "id": "file:prisma/seed.ts",
+      "type": "file",
+      "name": "seed.ts",
+      "filePath": "prisma/seed.ts",
+      "summary": "Prisma 种子脚本：全新安装不再创建固定密码的默认管理员，只检查现有管理员数量并提示通过服务启动日志中的一次性初始化链接创建账号。",
+      "tags": ["seed", "database", "script", "security"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:public/offline.html",
+      "type": "file",
+      "name": "offline.html",
+      "filePath": "public/offline.html",
+      "summary": "PWA 离线回退页：Service Worker 在服务器不可达时返回该页面，按浏览器语言自动切换中英文文案，提供重试按钮并在网络恢复（online 事件）时自动刷新。",
+      "tags": ["markup", "offline", "pwa", "fallback"],
+      "complexity": "simple",
+      "languageNotes": "内联样式支持 prefers-color-scheme 深色模式，内联脚本做 i18n 回退，保证断网时零外部依赖即可渲染。"
+    },
+    {
+      "id": "file:public/sw.js",
+      "type": "file",
+      "name": "sw.js",
+      "filePath": "public/sw.js",
+      "summary": "错题本 PWA Service Worker：页面导航始终网络优先、断网时回退到 /offline.html；/_next/static 与 /icons 静态资源缓存优先并限制 300 条上限；API 与其他请求不走缓存以保证数据实时。",
+      "tags": ["service-worker", "pwa", "caching", "offline"],
+      "complexity": "moderate",
+      "languageNotes": "手写 Service Worker（非 next-pwa 生成），activate 阶段按版本号前缀清理旧缓存，trimCache 始终保留离线页条目。"
+    },
+    {
+      "id": "file:scripts/check-api-models.js",
+      "type": "file",
+      "name": "check-api-models.js",
+      "filePath": "scripts/check-api-models.js",
+      "summary": "AI 渠道诊断脚本：拉取 OpenAI 兼容端点的 /models 列表汇总可用模型，按视觉关键词筛选候选模型后逐个发送带测试图片的真实请求，验证图片识别能力并输出支持/不支持清单与响应耗时排名。",
+      "tags": ["script", "diagnostics", "ai", "vision", "api-client"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/check-db-data.js",
+      "type": "file",
+      "name": "check-db-data.js",
+      "filePath": "scripts/check-db-data.js",
+      "summary": "数据库诊断脚本：统计错题总数并打印最近错题的图片、标签与题目摘要等关键字段，用于排查 AI 识别结果入库是否正常。",
+      "tags": ["script", "diagnostics", "database"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/check-db-users.js",
+      "type": "file",
+      "name": "check-db-users.js",
+      "filePath": "scripts/check-db-users.js",
+      "summary": "数据库诊断脚本：列出所有用户，数据库为空时创建默认管理员账号并打印凭据，用于部署环境恢复访问。",
+      "tags": ["script", "diagnostics", "database", "user-management"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/check-network.js",
+      "type": "file",
+      "name": "check-network.js",
+      "filePath": "scripts/check-network.js",
+      "summary": "网络连通性测试脚本：检查 generativelanguage.googleapis.com 的 DNS 解析与 HTTPS HEAD 请求连通性，用于排查服务器能否访问境外 AI 服务接口。",
+      "tags": ["script", "diagnostics", "network"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/check-public-history.py",
+      "type": "file",
+      "name": "check-public-history.py",
+      "filePath": "scripts/check-public-history.py",
+      "summary": "向公开仓库（GitHub）推送前的安全检查脚本：遍历待推送引用的全部提交文件路径与 blob 内容，检测私有部署路径、内网 IPv4 地址与敏感凭据模式，防止私有分支信息进入公开历史；由 pre-push 钩子和手动推送流程调用。",
+      "tags": ["script", "security", "git", "validation"],
+      "complexity": "moderate",
+      "languageNotes": "通过 git cat-file --batch-process 以常驻子进程流式读取全部历史 blob，避免逐对象启动进程的开销；对 RFC 示例地址段等白名单 IP 做豁免。"
+    },
+    {
+      "id": "file:scripts/copy-pdfjs-assets.mjs",
+      "type": "file",
+      "name": "copy-pdfjs-assets.mjs",
+      "filePath": "scripts/copy-pdfjs-assets.mjs",
+      "summary": "构建辅助脚本：把 pdfjs-dist 的 CMap 与标准字体资源复制到 public/pdfjs 目录，使试卷 PDF 预览在离线与内网环境下也能正常渲染；由 prebuild 与 E2E 构建流程调用。",
+      "tags": ["script", "build-system", "pdf", "assets"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/android-runtime.d.mts",
+      "type": "file",
+      "name": "android-runtime.d.mts",
+      "filePath": "scripts/package/android-runtime.d.mts",
+      "summary": "安卓打包运行时模块（android-runtime.mjs）的类型声明：定义 TermuxPackage 接口及 Termux 包索引解析、依赖解析、Debian 版本比较、deb 数据提取与 buildAndroidRuntime 运行时构建等函数签名。",
+      "tags": ["type-definition", "android", "packaging"],
+      "complexity": "simple",
+      "languageNotes": "ambient 声明文件（.d.mts），为无类型的 .mjs 实现提供 TypeScript 编译期检查，供 scripts/package/build.mjs 引用。"
+    },
+    {
+      "id": "file:scripts/package/android-version.d.mts",
+      "type": "file",
+      "name": "android-version.d.mts",
+      "filePath": "scripts/package/android-version.d.mts",
+      "summary": "android-version.mjs 的类型声明：androidVersionCode 将语义化版本号字符串转换为安卓 versionCode 整数。",
+      "tags": ["type-definition", "android", "packaging"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/build-android-prisma-engines.sh",
+      "type": "file",
+      "name": "build-android-prisma-engines.sh",
+      "filePath": "scripts/package/build-android-prisma-engines.sh",
+      "summary": "为安卓单机版交叉编译 Prisma 引擎的 Shell 脚本：按项目安装的 engines-version 提交号下载 prisma-engines 源码，打补丁恢复安卓目标的 Node-API 错误转换，再用 Android NDK 的 aarch64 clang 工具链编译出 libquery_engine.so（查询引擎）与 schema-engine（迁移引擎）。",
+      "tags": ["script", "build-system", "android", "prisma", "cross-compilation"],
+      "complexity": "moderate",
+      "languageNotes": "Prisma 官方不提供安卓引擎，且上游把安卓视为 React Native 目标关闭了 Node-API 错误转换，脚本用 sed 修补 error.rs 后再以 vendored-openssl 特性编译；CI 按引擎提交号缓存产物。"
+    },
+    {
+      "id": "file:scripts/package/verify-windows-signatures.ps1",
+      "type": "file",
+      "name": "verify-windows-signatures.ps1",
+      "filePath": "scripts/package/verify-windows-signatures.ps1",
+      "summary": "Windows 安装包签名校验脚本（SignPath 流程）：校验签名服务返回的安装版与免安装版两个 exe 与原始产物一一对应、产品名与版本未被篡改、Authenticode 签名及时间戳有效，全部通过后才覆盖原始发布文件；测试证书模式放宽根信任但保留未签名原件。",
+      "tags": ["script", "security", "code-signing", "windows", "packaging"],
+      "complexity": "simple",
+      "languageNotes": "TestCertificate 开关下接受自签名根证书导致的 UnknownError 状态，但拒绝无签名者证书的文件，且不覆盖发布附件，保证测试签名包不进入 Release。"
+    },
+    {
+      "id": "file:scripts/prepare-e2e.js",
+      "type": "file",
+      "name": "prepare-e2e.js",
+      "filePath": "scripts/prepare-e2e.js",
+      "summary": "E2E 数据准备脚本：在隔离测试数据库中 upsert 管理员与普通测试账号（bcrypt 哈希密码），并向应用配置写入 setupCompletedAt 标记以跳过初始化向导，由 run-e2e.mjs 在迁移后调用。",
+      "tags": ["script", "test", "e2e", "seed"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/reset-password.js",
+      "type": "file",
+      "name": "reset-password.js",
+      "filePath": "scripts/reset-password.js",
+      "summary": "运维脚本：列出数据库中的所有用户，并按命令行参数将指定邮箱账号的密码重置为新密码（bcrypt 12 轮哈希）。",
+      "tags": ["script", "operations", "user-management", "database"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/run-e2e.mjs",
+      "type": "file",
+      "name": "run-e2e.mjs",
+      "filePath": "scripts/run-e2e.mjs",
+      "summary": "E2E 测试总启动器：在系统临时目录构建完全隔离的应用副本（git ls-files 白名单复制、正式迁移、生产构建），启动 mock AI 服务与网络守卫，在随机本地端口拉起应用后运行 Playwright 测试，结束后审计数据残留、未声明外联与模型请求违规并输出报告。",
+      "tags": ["script", "test", "e2e", "ci-cd", "orchestration"],
+      "complexity": "moderate",
+      "languageNotes": "顶层 await 的 ESM 编排脚本：通过 E2E_RUN_FILE 清单把隔离环境地址传给 playwright.config.ts，子进程统一登记并在 SIGINT/结束时先 SIGTERM 后 SIGKILL 回收；CI 下复用 .next 构建缓存加速。"
+    },
+    {
+      "id": "file:scripts/seed-admin.js",
+      "type": "file",
+      "name": "seed-admin.js",
+      "filePath": "scripts/seed-admin.js",
+      "summary": "Docker 启动与安装包构建时调用的管理员维护脚本：只恢复已存在的默认管理员 admin@localhost 的管理员角色与启用状态，全新安装不创建固定密码账号，改由服务启动日志中的一次性初始化链接创建。",
+      "tags": ["script", "seed", "user-management", "docker"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/seed-biology-tags.ts",
+      "type": "file",
+      "name": "seed-biology-tags.ts",
+      "filePath": "scripts/seed-biology-tags.ts",
+      "summary": "生物学科标签种子脚本：清空现有生物系统标签后，按 BIOLOGY_CURRICULUM 课程大纲以年级→章节→知识点三级层次导入 KnowledgeTag 表并统计创建数量。",
+      "tags": ["script", "seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/seed-chemistry-tags.ts",
+      "type": "file",
+      "name": "seed-chemistry-tags.ts",
+      "filePath": "scripts/seed-chemistry-tags.ts",
+      "summary": "化学学科标签种子脚本：清空现有化学系统标签后，按 CHEMISTRY_CURRICULUM 课程大纲以年级→章节→知识点三级层次导入 KnowledgeTag 表并统计创建数量。",
+      "tags": ["script", "seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/seed-english-tags.ts",
+      "type": "file",
+      "name": "seed-english-tags.ts",
+      "filePath": "scripts/seed-english-tags.ts",
+      "summary": "英语学科标签种子脚本：清空现有英语系统标签后，按 ENGLISH_CURRICULUM 课程大纲以年级→章节→知识点三级层次导入 KnowledgeTag 表并统计创建数量。",
+      "tags": ["script", "seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/seed-physics-tags.ts",
+      "type": "file",
+      "name": "seed-physics-tags.ts",
+      "filePath": "scripts/seed-physics-tags.ts",
+      "summary": "物理学科标签种子脚本：清空现有物理系统标签后，按 PHYSICS_CURRICULUM 课程大纲以年级→章节→知识点三级层次导入 KnowledgeTag 表并统计创建数量。",
+      "tags": ["script", "seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-openclaw-integration.js",
+      "type": "file",
+      "name": "test-openclaw-integration.js",
+      "filePath": "scripts/test-openclaw-integration.js",
+      "summary": "Openclaw 集成手动测试脚本：在 8080 端口启动返回固定识别结果的 mock Openclaw 服务，并生成覆盖缺失/无效 API Key、空图片数组、数量超限、用户不存在与成功上传等场景的 bash 测试脚本，用于验证 /api/openclaw/batch-upload 接口。",
+      "tags": ["script", "test", "integration", "mock", "openclaw"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:prisma/schema.prisma:User",
+      "type": "table",
+      "name": "User",
+      "filePath": "prisma/schema.prisma",
+      "summary": "用户账号表：登录凭据与角色（admin/user）、学段年级与录入规则、AI 数据同意时间、判重阈值与掌握阈值等个性化偏好，以及错题流水号计数器，是所有业务数据的归属根节点。",
+      "tags": ["database", "data-model", "user", "authentication"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:prisma/schema.prisma:QuestionBank",
+      "type": "table",
+      "name": "QuestionBank",
+      "filePath": "prisma/schema.prisma",
+      "summary": "全站共享真题库表：共享题库包或本地题库文件的结构化副本，记录学段、学科、年级范围、来源与许可信息，独立于错题本供所有账号共用。",
+      "tags": ["database", "data-model", "question-bank"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:BankQuestion",
+      "type": "table",
+      "name": "BankQuestion",
+      "filePath": "prisma/schema.prisma",
+      "summary": "真题库单题表：保存题干、材料、选项 JSON、答案、解析、知识点名称 JSON 与 SVG 配图，按知识点名称与错题标签匹配用于智能练习选题。",
+      "tags": ["database", "data-model", "question-bank"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:KnowledgeTag",
+      "type": "table",
+      "name": "KnowledgeTag",
+      "filePath": "prisma/schema.prisma",
+      "summary": "统一知识点标签表：邻接表模式支持无限层级，区分系统预设与用户自定义（isSystem/userId），tagSet 字段允许多套标签体系在同一学科并存，与错题多对多关联。",
+      "tags": ["database", "data-model", "tags", "hierarchy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:Subject",
+      "type": "table",
+      "name": "Subject",
+      "filePath": "prisma/schema.prisma",
+      "summary": "错题本表：用户按学段（stage）、学科（subjectKey）与标签体系（tagSet）创建的错题本，同一用户下名称唯一，错题通过 subjectId 归属。",
+      "tags": ["database", "data-model", "notebook"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:PaperGroup",
+      "type": "table",
+      "name": "PaperGroup",
+      "filePath": "prisma/schema.prisma",
+      "summary": "试卷分组表：A卷/B卷/单元测试/期中期末等用户自定义或系统预留分组，可停用（不出现在下拉但保留历史数据），错题经 paperLevel 字段归组。",
+      "tags": ["database", "data-model", "organization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ErrorItem",
+      "type": "table",
+      "name": "ErrorItem",
+      "filePath": "prisma/schema.prisma",
+      "summary": "错题核心表：原图与 OCR 文本、AI 识别的题干/答案/解析/错因、知识点标签多对多、题型与难度星级、SVG 重绘配图与裁剪原图、打印留白设置、掌握概率评估及短 ID 与用户内流水号，是练习、复习、试卷与导入任务的关联中心。",
+      "tags": ["database", "data-model", "error-item", "ai-analysis"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ReviewSchedule",
+      "type": "table",
+      "name": "ReviewSchedule",
+      "filePath": "prisma/schema.prisma",
+      "summary": "复习计划表：为每道错题记录计划复习时间、实际完成时间与复习是否答对。",
+      "tags": ["database", "data-model", "review"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:PracticeRecord",
+      "type": "table",
+      "name": "PracticeRecord",
+      "filePath": "prisma/schema.prisma",
+      "summary": "练习作答记录表：保存举一反三、手动录入、试卷作答、重复导入等来源（source）的作答与结果快照，可关联原题、试卷题或智能练习生成题，题目删除后记录仍保留。",
+      "tags": ["database", "data-model", "practice", "history"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:PracticeQuestion",
+      "type": "table",
+      "name": "PracticeQuestion",
+      "filePath": "prisma/schema.prisma",
+      "summary": "智能练习题目表：一次成功生成的举一反三题目（来源为 ai、bank 或 bankVariant），重新生成则新增一条，作答记录引用该题以在题目删除后保留历史。",
+      "tags": ["database", "data-model", "practice", "ai-generation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ExamPaper",
+      "type": "table",
+      "name": "ExamPaper",
+      "filePath": "prisma/schema.prisma",
+      "summary": "错题试卷表：记录组卷范围（未掌握/已掌握/全部）、难度、生成模式（举一反三新题或原题直出）、请求题数、按题型分组开关与生成状态（generating/ready/partial/failed）。",
+      "tags": ["database", "data-model", "exam"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ExamQuestion",
+      "type": "table",
+      "name": "ExamQuestion",
+      "filePath": "prisma/schema.prisma",
+      "summary": "试卷单题表：创建时从来源错题快照题干、答案、解析、配图与题型（原题删除后仍保留短 ID 溯源），支持每题分值、打印留白与多次作答记录。",
+      "tags": ["database", "data-model", "exam", "snapshot"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:AiUsage",
+      "type": "table",
+      "name": "AiUsage",
+      "filePath": "prisma/schema.prisma",
+      "summary": "AI 调用用量表：按操作类型（analyze/practice/exam 等）记录用户主动发起的 AI 调用，用于每日额度与用量统计，不含后台自动的掌握概率评估。",
+      "tags": ["database", "data-model", "ai-usage", "quota"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:AiDailyUsage",
+      "type": "table",
+      "name": "AiDailyUsage",
+      "filePath": "prisma/schema.prisma",
+      "summary": "AI 每日额度表：按用户与应用时区的日历日原子递增已预占的调用次数供额度检查，属于运行统计数据，不进入备份。",
+      "tags": ["database", "data-model", "ai-usage", "quota"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:AiCompletion",
+      "type": "table",
+      "name": "AiCompletion",
+      "filePath": "prisma/schema.prisma",
+      "summary": "AI 补全明细表：记录每次补全（含后台掌握概率评估）的触发操作、任务、提供商与模型、输入输出 token、耗时、请求 ID 及成功/失败状态与错误码。",
+      "tags": ["database", "data-model", "ai-usage", "monitoring"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ExternalAccount",
+      "type": "table",
+      "name": "ExternalAccount",
+      "filePath": "prisma/schema.prisma",
+      "summary": "外部服务账号表：供扩展（如 AI 账户实现）保存用户在外部服务的账号对应关系与加密凭据；刻意不与 User 建外键，用户删除后扩展仍可读取该记录完成外部账号清理。",
+      "tags": ["database", "data-model", "extension", "credentials"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ImportTask",
+      "type": "table",
+      "name": "ImportTask",
+      "filePath": "prisma/schema.prisma",
+      "summary": "拍照/文字识别导入任务表：以 clientRequestId 幂等提交，服务端保存识别结果草稿与校对/入库状态，离开页面或服务重启后可取回；runnerId 与心跳字段用于多实例部署下判断执行中断。",
+      "tags": ["database", "data-model", "import", "task-queue"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "table:prisma/schema.prisma:ImportBatch",
+      "type": "table",
+      "name": "ImportBatch",
+      "filePath": "prisma/schema.prisma",
+      "summary": "多题录入批次表：一段多题文字或一张多题照片经本地规则或 AI 分题后的草稿保存处，用户确认后为每道题创建识别任务；草稿版本号防止多处编辑互相覆盖。",
+      "tags": ["database", "data-model", "import", "batch"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:TelemetryEvent",
+      "type": "table",
+      "name": "TelemetryEvent",
+      "filePath": "prisma/schema.prisma",
+      "summary": "匿名遥测事件表：同时充当本地记录与外发待发队列，事件名取自白名单、payload 只含布尔与枚举值，不含任何用户或实例标识，发出后删除。",
+      "tags": ["database", "data-model", "telemetry", "privacy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "table:prisma/schema.prisma:TelemetryError",
+      "type": "table",
+      "name": "TelemetryError",
+      "filePath": "prisma/schema.prisma",
+      "summary": "匿名错误回报表：按 16 位指纹归类客户端、错误边界与服务端错误，message/stack/path/userAgent 等详细信息仅在本地记录开启时保存且永不外发。",
+      "tags": ["database", "data-model", "telemetry", "error-tracking"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/sw.js:cacheFirst",
+      "type": "function",
+      "name": "cacheFirst",
+      "filePath": "public/sw.js",
+      "lineRange": [47, 57],
+      "summary": "缓存优先策略：命中静态缓存直接返回，未命中时网络拉取并把成功响应写回缓存，写入后裁剪超出上限的最早条目。",
+      "tags": ["service-worker", "caching", "strategy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/check-api-models.js:checkModelsAndVision",
+      "type": "function",
+      "name": "checkModelsAndVision",
+      "filePath": "scripts/check-api-models.js",
+      "lineRange": [14, 185],
+      "summary": "模型探测主流程：读取环境变量中的渠道地址与密钥，拉取 /models 汇总可用模型，按视觉关键词筛选候选模型，逐个携带测试图片（本地样例或生成的 1x1 PNG）发送真实补全请求，输出支持图片识别的模型清单及按耗时排序的结果。",
+      "tags": ["diagnostics", "ai", "vision", "api-client"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/check-db-data.js:checkData",
+      "type": "function",
+      "name": "checkData",
+      "filePath": "scripts/check-db-data.js",
+      "lineRange": [11, 37],
+      "summary": "查询错题总数并遍历最近的错题记录，打印图片、标签与题目文本摘要等关键字段用于人工核对入库结果。",
+      "tags": ["diagnostics", "database", "script"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/check-db-users.js:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/check-db-users.js",
+      "lineRange": [11, 33],
+      "summary": "列出数据库中的所有用户；若没有任何用户则创建默认管理员账号并打印登录凭据。",
+      "tags": ["diagnostics", "database", "user-management"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/check-public-history.py:inspect_data",
+      "type": "function",
+      "name": "inspect_data",
+      "filePath": "scripts/check-public-history.py",
+      "lineRange": [52, 63],
+      "summary": "检查单个 git blob 的内容：匹配敏感凭据模式即报告命中路径，并对内容中的 IPv4 地址逐个判定是否为非示例段的内网地址。",
+      "tags": ["security", "validation", "git"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/check-public-history.py:check",
+      "type": "function",
+      "name": "check",
+      "filePath": "scripts/check-public-history.py",
+      "lineRange": [66, 114],
+      "summary": "检查主流程：拒绝浅克隆仓库，先枚举待推送引用的全部文件路径匹配私有路径规则，再通过 git cat-file --batch-process 常驻进程流式读取全部 blob 内容做敏感信息扫描，最后汇总输出问题清单并以退出码反馈。",
+      "tags": ["security", "git", "validation", "entry-point"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/copy-pdfjs-assets.mjs:copyAsset",
+      "type": "function",
+      "name": "copyAsset",
+      "filePath": "scripts/copy-pdfjs-assets.mjs",
+      "lineRange": [19, 29],
+      "summary": "复制一类 pdfjs 资源目录（cmaps 或 standard_fonts）到 public/pdfjs：源缺失时跳过，目标存在时先删除再整体复制并打印文件数。",
+      "tags": ["build-system", "assets", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/prepare-e2e.js:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/prepare-e2e.js",
+      "lineRange": [36, 59],
+      "summary": "E2E 准备主流程：upsert 管理员与普通测试账号（bcrypt 哈希密码），并向隔离配置目录的 app-config.json 写入 setupCompletedAt 标记以跳过初始化向导。",
+      "tags": ["test", "e2e", "seed"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/reset-password.js:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/reset-password.js",
+      "lineRange": [6, 30],
+      "summary": "列出现有用户后，从命令行参数读取邮箱与新密码，缺参时打印用法，否则以 bcrypt（12 轮）哈希后更新该账号密码。",
+      "tags": ["operations", "user-management", "database"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-admin.js:seedAdmin",
+      "type": "function",
+      "name": "seedAdmin",
+      "filePath": "scripts/seed-admin.js",
+      "lineRange": [15, 34],
+      "summary": "检查默认管理员 admin@localhost 是否存在：存在则恢复其管理员角色、启用状态并补默认学段与入学年份，不存在则返回 skipped 交由一次性初始化链接创建；通过 module.exports 供 Docker 入口与打包脚本复用。",
+      "tags": ["seed", "user-management", "idempotent"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-admin.js:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-admin.js",
+      "lineRange": [36, 49],
+      "summary": "脚本入口：创建 PrismaClient 调用 seedAdmin，按结果打印恢复管理员或提示使用一次性初始化链接，finally 中断开数据库连接。",
+      "tags": ["seed", "entry-point", "script"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/seed-biology-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-biology-tags.ts",
+      "lineRange": [13, 73],
+      "summary": "生物标签导入主流程：删除现有生物系统标签，遍历 BIOLOGY_CURRICULUM 按年级（顺序取 BIOLOGY_GRADE_ORDER）→章节→知识点三级层次逐条创建 KnowledgeTag 并累计统计。",
+      "tags": ["seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/seed-chemistry-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-chemistry-tags.ts",
+      "lineRange": [13, 73],
+      "summary": "化学标签导入主流程：删除现有化学系统标签，遍历 CHEMISTRY_CURRICULUM 按年级（顺序取 CHEMISTRY_GRADE_ORDER）→章节→知识点三级层次逐条创建 KnowledgeTag 并累计统计。",
+      "tags": ["seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/seed-english-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-english-tags.ts",
+      "lineRange": [13, 73],
+      "summary": "英语标签导入主流程：删除现有英语系统标签，遍历 ENGLISH_CURRICULUM 按年级（顺序取 ENGLISH_GRADE_ORDER）→章节→知识点三级层次逐条创建 KnowledgeTag 并累计统计。",
+      "tags": ["seed", "tags", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/seed-physics-tags.ts:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/seed-physics-tags.ts",
+      "lineRange": [13, 73],
+      "summary": "物理标签导入主流程：删除现有物理系统标签，遍历 PHYSICS_CURRICULUM 按年级（顺序取 PHYSICS_GRADE_ORDER）→章节→知识点三级层次逐条创建 KnowledgeTag 并累计统计。",
+      "tags": ["seed", "tags", "database"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source": "file:public/sw.js", "target": "function:public/sw.js:cacheFirst", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/check-api-models.js", "target": "function:scripts/check-api-models.js:checkModelsAndVision", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/check-db-data.js", "target": "function:scripts/check-db-data.js:checkData", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/check-db-users.js", "target": "function:scripts/check-db-users.js:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/check-public-history.py", "target": "function:scripts/check-public-history.py:inspect_data", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/check-public-history.py", "target": "function:scripts/check-public-history.py:check", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/copy-pdfjs-assets.mjs", "target": "function:scripts/copy-pdfjs-assets.mjs:copyAsset", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/prepare-e2e.js", "target": "function:scripts/prepare-e2e.js:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/reset-password.js", "target": "function:scripts/reset-password.js:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-admin.js", "target": "function:scripts/seed-admin.js:seedAdmin", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-admin.js", "target": "function:scripts/seed-admin.js:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-biology-tags.ts", "target": "function:scripts/seed-biology-tags.ts:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-chemistry-tags.ts", "target": "function:scripts/seed-chemistry-tags.ts:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-english-tags.ts", "target": "function:scripts/seed-english-tags.ts:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-physics-tags.ts", "target": "function:scripts/seed-physics-tags.ts:main", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:User", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:QuestionBank", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:BankQuestion", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:KnowledgeTag", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:Subject", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:PaperGroup", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ErrorItem", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ReviewSchedule", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:PracticeRecord", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:PracticeQuestion", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ExamPaper", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ExamQuestion", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:AiUsage", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:AiDailyUsage", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:AiCompletion", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ExternalAccount", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ImportTask", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:ImportBatch", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:TelemetryEvent", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "schema:prisma/schema.prisma", "target": "table:prisma/schema.prisma:TelemetryError", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:scripts/seed-admin.js", "target": "function:scripts/seed-admin.js:seedAdmin", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:scripts/check-public-history.py", "target": "function:scripts/check-public-history.py:inspect_data", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:scripts/check-public-history.py", "target": "function:scripts/check-public-history.py:check", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:scripts/seed-biology-tags.ts", "target": "file:src/lib/tags/data/biology.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:scripts/seed-chemistry-tags.ts", "target": "file:src/lib/tags/data/chemistry.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:scripts/seed-english-tags.ts", "target": "file:src/lib/tags/data/english.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:scripts/seed-physics-tags.ts", "target": "file:src/lib/tags/data/physics.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:scripts/run-e2e.mjs", "target": "file:scripts/prepare-e2e.js", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/run-e2e.mjs", "target": "file:scripts/copy-pdfjs-assets.mjs", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/run-e2e.mjs", "target": "file:playwright.config.ts", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/run-e2e.mjs", "target": "file:e2e/support/mock-ai.mjs", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/run-e2e.mjs", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:playwright.config.ts", "target": "file:e2e/support/local-origin.ts", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:public/sw.js", "target": "file:public/offline.html", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/package/android-runtime.d.mts", "target": "file:scripts/package/android-runtime.mjs", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/package/android-version.d.mts", "target": "file:scripts/package/android-version.mjs", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:prisma/seed.ts", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/check-db-data.js", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/check-db-users.js", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/prepare-e2e.js", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/reset-password.js", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/seed-admin.js", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/seed-biology-tags.ts", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/seed-chemistry-tags.ts", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/seed-english-tags.ts", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:scripts/seed-physics-tags.ts", "target": "schema:prisma/schema.prisma", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "schema:prisma/schema.prisma", "target": "file:src/lib/prisma.ts", "type": "defines_schema", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/app/api/openclaw/batch-upload/route.ts", "target": "file:scripts/test-openclaw-integration.js", "type": "tested_by", "direction": "forward", "weight": 0.5}
+  ]
+}

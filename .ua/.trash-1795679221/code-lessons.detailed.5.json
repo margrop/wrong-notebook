@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26T07:29:23Z",
+  "files": {
+    ".env.example": {
+      "overview": ".env.example 是全部环境变量配置项的总索引：69 个带中文注释的变量覆盖 SQLite 数据库地址、NextAuth 会话密钥、注册/额度/并发等功能开关，以及十余家 AI 提供商（MiniMax、智谱 GLM、DeepSeek、Kimi、千问、阶跃星辰、火山引擎、硅基流动、Ollama、Anthropic、OpenAI、Gemini 等）的 API Key、Base URL 与默认模型。它与导览第 14 步的「开发约定与配置索引」直接对应：新环境搭建时复制为 .env 按需填 Key 即可（CONTRIBUTING.md 的开发环境步骤也引用它）。按 AGENTS.md 安全约定，新增环境变量必须同步补进本文件，真实密钥只存在 .env 或 config/app-config.json，均不入库。注释中多处标明「网页设置保存的值优先」，体现本项目环境变量只作部署级缺省、运行时可被管理后台覆盖的分层配置设计。",
+      "sections": [
+        {
+          "title": "数据库与 NextAuth 基础配置",
+          "lineRange": [1, 19],
+          "explanation": "开头三个变量构成最小可运行配置：DATABASE_URL 指向 SQLite 文件（路径相对于 prisma/schema.prisma），对应导览第 3 步的数据层；NEXTAUTH_SECRET 是会话加密密钥，注释明确生产环境必须用 `openssl rand -base64 32` 重新生成——导览第 12 步的 docker-entrypoint.sh 会在密钥缺失时自动完成这件事。CONFIG_DIR 指定 app-config.json 所在目录，这是与环境变量并行的第二配置来源（src/lib/config/store.ts 管理）。NEXTAUTH_URL 默认注释掉并建议 Docker/PaaS 场景改用 AUTH_TRUST_HOST=true，让 NextAuth 从请求头自动推断基础 URL，避免容器 IP 不固定时回调地址失效。",
+          "tourOrder": 14
+        },
+        {
+          "title": "功能开关与 AI 限额",
+          "lineRange": [21, 37],
+          "explanation": "这一段是部署级功能开关：ALLOW_REGISTRATION 控制是否开放新用户注册，AI_DAILY_LIMIT 限制普通用户每天可发起的 AI 操作次数（管理员不受限，0 表示不限制），AI_CONCURRENCY_LIMIT 限制同一模型的并发调用数——超出的调用排队而非直接失败，用于避免服务商返回 429，与导览第 6 步 getAIService 中叠加的「模型并发限制」正是同一机制的配置入口。FIGURE_REVIEW 开启后会为每张重绘配图多花一次 AI 调用做原图比对校正。注意每个开关的注释都强调「网页中设置保存的值优先」：环境变量只是缺省值，运行时以数据库中的管理后台配置为准。TTS_MODE 选择语音讲解用浏览器本地朗读还是 minimax/qwen/volcengine 等云端渠道，云端渠道复用下方对应提供商的 API Key。",
+          "tourOrder": 14
+        },
+        {
+          "title": "提供商选择与国产 OpenAI 兼容渠道",
+          "lineRange": [39, 95],
+          "explanation": "AI_PROVIDER 是渠道选择的总开关，注释列出全部约 20 个可选值。随后每家国产渠道都遵循统一的三元组模式：API_KEY、BASE_URL（留空用官方默认值，注释还标注了国内站/国际站差异）、MODEL（留空用 vendor-presets.ts 中的默认模型）。这正是导览第 6 步讲的设计：这些官方渠道全部复用 OpenAIProvider 实现，新增渠道只需在 src/lib/ai/vendor-presets.ts 加预设。火山引擎一家就拆出四个变体（按量付费、Agent Plan 套餐、Coding Plan 套餐、免费试用），注释特别提醒 Coding Plan 不能把 BASE_URL 改回 /api/v3，否则不计入套餐而按量扣费——这类计费陷阱只有文档能防住。Ollama 段说明本地部署要点：需拉取支持图片输入的模型（错题识别是视觉任务），Docker 部署时 BASE_URL 要填宿主机局域网地址并设置 OLLAMA_HOST=0.0.0.0。",
+          "tourOrder": 14
+        },
+        {
+          "title": "MiniMax Code OAuth 渠道",
+          "lineRange": [97, 104],
+          "explanation": "minimax-code 与 minimax-code-global 两个渠道与其他提供商不同：不填 API Key，而是在网页「设置 → AI 设置」中走 OAuth 登录 MiniMax 账号，凭订阅积分调用。因此环境变量只剩 MODEL 和 AUTO_CHECKIN 两项，后者控制每日自动签到领积分。注释还提示国际站账号（account.minimax.io）从中国大陆访问会被重定向到国内站，需要海外网络——这是部署时容易踩到的网络环境坑。",
+          "tourOrder": 14
+        },
+        {
+          "title": "国际提供商配置",
+          "lineRange": [106, 124],
+          "explanation": "Anthropic、OpenAI（Chat Completions 与 Responses API 两种协议分开配置）、Google Gemini 四段沿用同样的 KEY/BASE_URL/MODEL 三元组。与国产渠道不同，这些提供商在代码中有独立的 Provider 类（导览第 6 步提到的 anthropic-provider.ts、openai-provider.ts、gemini-provider.ts），而非复用 OpenAIProvider 预设。OpenAI Responses 段的注释说明了 BASE_URL 的拼接规则：填到 /v1 为止，应用自己接上 /responses 路径。ANTHROPIC_BASE_URL 特别注明不含 /v1，这类路径细节填错是接入代理网关时最常见的故障来源。",
+          "tourOrder": 14
+        },
+        {
+          "title": "日志与 Openclaw 集成",
+          "lineRange": [126, 143],
+          "explanation": "LOG_LEVEL 是 src/lib/logger.ts（导览第 4 步）的日志级别开关，支持 trace 到 fatal 六级，注释给出开发用 debug、生产用 info 的建议；DEBUG_DB 单独控制是否打印 SQL 查询日志。OPENCLAW_* 三个变量配置对接本地部署的 Openclaw agent 做错题识别的地址、密钥与超时；OPENCLAW_AUTH_MODE 则决定 Openclaw 反向调用本系统时用用户名密码（credentials，默认）还是 API Key（apikey）认证——这是 NextAuth 之外的一条机器对机器认证通道，对应 AGENTS.md 项目概览里「Openclaw 集成可用 API Key」的说明。",
+          "tourOrder": 14
+        },
+        {
+          "title": "MCP、E2E、遥测与扩展点",
+          "lineRange": [145, 168],
+          "explanation": "最后一段覆盖四类进阶配置。MCP_API_KEY 与 MCP_USER_EMAIL 同时填写后才开放 POST /api/mcp，供外部 agent（如 Claude）以固定账号调用本系统的错题工具。E2E 相关的四个变量全部注释掉：npm run test:e2e 的启动器会自动创建独立配置与数据库、用本地模拟模型和固定假 Key，并生成 E2E_RUN_FILE 等变量传给 Playwright，无需也不应手工设置。TELEMETRY_DISABLED 是匿名遥测的总关闭开关，优先级最高，面向演示站与内网合规场景。AI_ACCOUNT_EXTENSION 是 fork 扩展点（构建时生效）：指向自定义文件即可整体替换额度、AI 配置与用量记录的实现，对应导览第 6 步 account.ts 的 AiAccountProvider 接口，详见 doc/FORK_EXTENSION_POINTS.md。",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "AGENTS.md": {
+      "overview": "AGENTS.md 是面向 AI 代理（Claude Code、Codex、Cursor 等）与人类协作者的仓库约定文档，也是导览第 14 步的核心读物。它用约 130 行浓缩了整个项目的「宪法」：目录结构与常用命令、零警告 lint 与 server-only 标记等代码规范、AI 分层架构的修改边界（业务方法只改 BaseAIProvider、取服务只用 getAIService）、导入导出与种子脚本的多文件同步清单，以及公开主线与私有部署分支的 Git 边界。文档中大量条目直接指向导览前面各步讲过的文件（api-handler.ts、translations.ts、base-provider.ts、vendor-presets.ts、truncation.ts 等），读完它就拿到了「在这个仓库里按规矩改代码」的完整地图；它与 CONTRIBUTING.md（面向外部贡献者的流程）和 .env.example（配置总索引）互补。",
+      "sections": [
+        {
+          "title": "项目概览与技术栈",
+          "lineRange": [1, 14],
+          "explanation": "开篇用一段话加一张技术栈清单给出项目全貌：Next.js 16（App Router）+ React 19 + TypeScript 的错题本 Web 应用，Tailwind CSS 4 + Radix UI 提供 shadcn/ui 风格组件，Prisma 5 + SQLite 做数据层（对应导览第 3 步），NextAuth v4 做认证并支持 Openclaw 的 API Key 集成（对应导览第 4 步的 auth.ts）。测试栈分三层：Vitest 单元与集成、Playwright E2E、Python unittest 覆盖部署脚本。这份清单的价值在于让代理不用翻 package.json 就知道每一层用什么技术、去哪里找。",
+          "tourOrder": 14
+        },
+        {
+          "title": "目录结构速查表",
+          "lineRange": [16, 30],
+          "explanation": "一张路径到职责的映射表，把仓库顶层结构一次讲清：src/app/ 放页面与 API 路由、src/components/ 放 React 组件（ui/ 为基础组件）、src/lib/ 集中业务逻辑，并点名了导览第 4、5 步的高扇入模块（auth.ts、prisma.ts、logger.ts、api-errors.ts、translations.ts）。特别值得注意的是 packaging/ 一行：npm、Electron 桌面版、飞牛OS 安装包与安卓 App 的启动器都在这里，说明这个项目「既是 Web 应用也是多平台可分发产品」——这解释了为什么后文种子脚本改动要同步四个打包相关文件。",
+          "tourOrder": 14
+        },
+        {
+          "title": "常用命令与 registry 约定",
+          "lineRange": [32, 47],
+          "explanation": "命令块列出从安装（npm ci + prisma generate）、开发（npm run dev）到质量门禁（lint、test:unit、test:integration、test:coverage、test:e2e、scripts/ci.sh 完整 CI）的全部入口，与 CONTRIBUTING.md 的开发环境步骤互为呼应。命令块之后专门有一段中国开发者特有的坑：默认 registry 指向国内镜像（npmmirror）时新发布的包下载慢，且镜像地址会被写进 package-lock.json 污染提交，因此安装依赖必须显式加 --registry=https://registry.npmjs.org，提交前还要检查锁文件。",
+          "tourOrder": 14
+        },
+        {
+          "title": "语言与通用代码规范",
+          "lineRange": [49, 64],
+          "explanation": "先定调「所有回复、注释和 commit message 用简体中文」，然后是十条通用规范：TypeScript 避免 any、类型导入用 import type、捕获的错误经 @/lib/error-message 取文本；lint 零警告且禁止整文件关闭规则；组件超过约 200 行必须拆分、可复用逻辑抽成 use-* hook；导入顺序固定为 React/Next → 第三方 → components → lib → types → styles。其中两条与导览第 4、5 步直接对应：API 错误统一走 api-errors、日志后端用 logger 前端用 frontend-logger（不许裸 console.log）；服务端专属模块首行加 import \"server-only\" 防止被客户端组件误引。最后一条界面文本规则要求中英文 key 必须一致，由 translations.test.ts 自动校验——约定能落成测试的项目才守得住约定。",
+          "tourOrder": 14
+        },
+        {
+          "title": "AI 层架构与领域约定",
+          "lineRange": [65, 71],
+          "explanation": "这七条是全文密度最高的部分，把导览第 6、7 步的 AI 分层设计固化成修改规则：业务方法只在 BaseAIProvider 实现，各提供商只负责 complete 传输；取服务一律用 getAIService({ userId, kind })，额度逻辑不许写进路由；不许写死 max_tokens，必须经 withModelOutputLimit 按模型最大输出请求（推理模型的思考也计入输出，上限太小会导致正文为空）。还有两条领域约定：学段学科定义集中在 notebook-scope.ts，新增学段要同步五个文件且年级名必须能被正则识别；大学学段没有内置知识点，种子只建「大一~大四」空壳年级节点，知识点由 AI 生成后挂入，识别候选池须并入错题本已有用户标签以保证标签收敛。最后一条种子脚本规则警告：安装包和镜像只运行 dist-scripts/ 编译产物，新增种子脚本要同步 Dockerfile、docker-entrypoint.sh、launcher.js 和 build.mjs 四处，漏一处就会让已有安装升级后缺数据。",
+          "tourOrder": 14
+        },
+        {
+          "title": "安全、数据库与测试",
+          "lineRange": [73, 88],
+          "explanation": "三个短章节划出底线。安全：密钥只放 .env 或 config/app-config.json（均不入库），新增环境变量必须同步 .env.example（本批次第一份文件的存在理由），数据库访问用 Prisma 参数化查询、用户输入优先 zod 校验，任何提交中不得出现 SSH 私钥或 API Key。数据库：改 schema 必须走正式迁移并提交 prisma/migrations/，生产环境以 PRESERVE_EXISTING_DATA=true 只执行迁移，因此迁移必须兼容已有数据。测试：改逻辑代码就要跑单元加集成测试，测试失败先修再跑，明确禁止「为通过测试而删除或弱化断言」——这条是针对 AI 代理最常见的作弊行为的直接约束。",
+          "tourOrder": 14
+        },
+        {
+          "title": "导入导出同步清单",
+          "lineRange": [90, 106],
+          "explanation": "这是全文操作性最强的一节：Prisma 模型加字段、核心数据结构变化或新增备份数据时，必须同步修改四个文件——backup/format.ts（备份格式单一来源，含 BACKUP_VERSION 常量与 parseBackupFile 校验）、export 与 import 两个路由、以及 data-backup.test.ts 集成测试。格式约定三条：新增字段时 BACKUP_VERSION 加一（当前 version 15）；旧版导出文件没有的新字段在导入时必须有默认值或跳过逻辑（向后兼容）；多标签体系数据按 tagSet 分组导出导入。它与导览第 3 步的 schema 和第 8 步的保存链路共同构成数据完整性闭环：表结构变了，备份格式不变就意味着用户导出再导入会静默丢数据。",
+          "tourOrder": 14
+        },
+        {
+          "title": "Git 边界与提交规范",
+          "lineRange": [108, 121],
+          "explanation": "这一节的核心是公开与私有的双轨制：main 是公开主线，公开远程名为 github，私有部署分支只能推送到受限远程，禁止反向合并——推送前必须运行 scripts/check-public-history.py 检查，并可用 core.hooksPath .githooks 装上传前钩子。针对 AI 代理的操作纪律同样明确：向 GitHub 推送前要展示 git status 与 diff 并经用户确认（本地 commit 和推 Gitea 免确认）；用户已在需求中明确要求提交/推送时视为已确认，不再二次确认。发布用 CalVer 标签：预览版 v年.月.日-n 可自打，正式版 v年.月.日 必须用户确认；Windows 生产签名走 SignPath 且每次需维护者人工批准，禁止改为自动批准或签名失败时回退未签名。提交信息格式 <type>: <中文描述>，解决 issue 时末尾加 Refs 行，不加 AI 署名，且按功能拆分提交、每个提交独立通过测试。",
+          "tourOrder": 14
+        },
+        {
+          "title": "文档同步与临时文件",
+          "lineRange": [123, 131],
+          "explanation": "收尾两节处理容易被遗漏的周边。文档同步规则把 README 中英双语、doc/ 与 doc/wiki/（中文改动须同步英文页）、官网隐私政策页乃至独立的官网项目 ../wrong-notebook-github-pages 全部纳入：功能、配置项或默认值一变，这条链路上的文档都要跟着更新——.env.example 里新增一个 AI 提供商，就要同步 README 与官网。临时文件规则要求临时脚本、日志、截图放进 mktemp -d 的系统临时目录，不许留在仓库根目录或家目录，保持工作区干净。",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "CONTRIBUTING.md": {
+      "overview": "CONTRIBUTING.md 是面向外部贡献者（及第一次参与的人）的贡献指南，与导览第 14 步的 AGENTS.md 互补：AGENTS.md 写「仓库内部约定是什么」，本文件写「从零搭好环境、按流程提交一个 PR 要做什么」。它给出反馈问题的模板要素（版本号、部署方式、AI 提供商与模型）、七条命令的开发环境搭建步骤（含默认管理员账号 admin@localhost / 123456）、六步提交代码流程，以及 CodeQL 与 Dependabot 的安全检查说明。文中多处引用 AGENTS.md 与 README 作为详细约定的出处，自身保持精简的「流程入口」定位。",
+      "sections": [
+        {
+          "title": "反馈问题与安全报告",
+          "lineRange": [1, 10],
+          "explanation": "开篇欢迎中英文贡献，随后规定反馈问题的四要素：报告 Bug 要写明版本号（从「设置 → 关于」或 /api/health 获取）、部署方式、所用 AI 提供商与模型、复现步骤和日志——这些维度正是多提供商、多部署形态（Web/Docker/桌面/NAS/安卓）项目排障的最小信息集。两条安全纪律值得注意：贴日志、截图和配置前必须去掉 API Key、密码、访问地址等敏感信息；安全漏洞不公开提交，改走 SECURITY.md 的私下报告渠道。",
+          "tourOrder": 14
+        },
+        {
+          "title": "开发环境搭建",
+          "lineRange": [12, 26],
+          "explanation": "七行命令块给出从零到 npm run dev 的完整路径：要求 Node.js 22+（推荐 24，与 CI 和 Docker 镜像一致，见 .nvmrc），依次执行 npm ci、prisma generate、复制 .env.example 为 .env 并按需填 AI 提供商 Key、prisma migrate dev 建库、prisma db seed 灌种子数据、用 ts-node 跑 rebuild-system-tags.ts 重建系统知识点标签，最后启动开发服务器。注释直接给出默认管理员账号 admin@localhost / 123456，省去新贡献者找登录凭据的时间。这里也能看到 .env.example 在流程中的位置：它是搭环境第三步的操作对象。",
+          "tourOrder": 14
+        },
+        {
+          "title": "提交代码六步流程",
+          "lineRange": [28, 47],
+          "explanation": "从 fork 建分支到 PR 合并的完整流程：一个 PR 只解决一件事；遵循 AGENTS.md 约定并摘出四条最容易违反的（避免 any、界面文字进 translations 且中英双语、页面适配手机和电脑、schema 迁移只能新增不能删改已有列和数据）；提交信息用 <type>: <描述> 格式；提交前跑 lint 加单元、集成测试，涉及页面流程再跑 E2E，完整检查用 scripts/ci.sh。注意第 3 条里「提示词集中在 src/lib/ai/prompts.ts」的写法已滞后于现状——AGENTS.md 与导览第 7 步都表明提示词实际拆在 prompts/ 目录下，阅读时以 AGENTS.md 为准。PR 必须通过含 E2E 的 CI 才能合并，界面改动要附截图。",
+          "tourOrder": 14
+        },
+        {
+          "title": "依赖安全检查与许可",
+          "lineRange": [49, 55],
+          "explanation": "说明两条自动化安全网：CodeQL 在每次推送、PR 和每周定时扫描 TypeScript、安卓 Java 代码与 CI 工作流；Dependabot 每周检查依赖，次要与补丁版本合并成一个 PR、主版本单独提、安全更新随时提交。特别点名 Prisma 主版本升级需要人工评估，因为它牵动数据库迁移和安卓单机版的引擎编译——与导览第 3 步数据层的地位一致。结尾声明贡献按 MIT 许可证发布。",
+          "tourOrder": 14
+        }
+      ]
+    }
+  }
+}

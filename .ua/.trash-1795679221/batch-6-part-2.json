@@ -1,0 +1,858 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/app/api/paper-groups/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/paper-groups/route.ts",
+      "summary": "试卷分组列表与创建：GET 返回用户分组及题数统计，POST 经 db 写队列串行化创建分组以避免排序冲突。",
+      "tags": [
+        "api-handler",
+        "试卷分组",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/paper-groups/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/paper-groups/route.ts",
+      "lineRange": [
+        26,
+        61
+      ],
+      "summary": "校验名称后在 serializeWrite 事务中创建试卷分组并维护排序。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/practice/generate/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/generate/route.ts",
+      "summary": "举一反三生成路由：GET 读取某错题最近一次生成的练习题，POST 预留后台任务并校验 AI 额度后，从题库选题或调用 AI 生成变式题目并序列化写入练习记录。",
+      "tags": [
+        "api-handler",
+        "举一反三",
+        "ai-generation",
+        "background-task"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/app/api/practice/generate/route.ts:handleGet",
+      "type": "function",
+      "name": "handleGet",
+      "filePath": "src/app/api/practice/generate/route.ts",
+      "lineRange": [
+        25,
+        45
+      ],
+      "summary": "按 errorItemId 读取最近一次举一反三生成结果，没有时返回 { practice: null }。",
+      "tags": [
+        "route-handler",
+        "practice",
+        "cache-read"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/practice/generate/route.ts:handlePostInner",
+      "type": "function",
+      "name": "handlePostInner",
+      "filePath": "src/app/api/practice/generate/route.ts",
+      "lineRange": [
+        49,
+        225
+      ],
+      "summary": "生成举一反三核心流程：占位后台任务、扣减 AI 额度、优先题库选题、调用 AI 生成、序列化写练习记录并保存最近一次生成缓存。",
+      "tags": [
+        "route-handler",
+        "ai-generation",
+        "background-task",
+        "serialization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/api/practice/grade/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/grade/route.ts",
+      "summary": "POST /api/practice/grade：由 AI 对照服务端暂存的最近一次举一反三题目与标准答案判定学生作答，不信任客户端传入的答案，并记录练习判分遥测。",
+      "tags": [
+        "api-handler",
+        "ai-grading",
+        "practice",
+        "telemetry"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/practice/grade/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/practice/grade/route.ts",
+      "lineRange": [
+        28,
+        72
+      ],
+      "summary": "解析上次练习缓存取出标准答案，校验额度后调用 AI 判分并上报 trackPracticeGrading。",
+      "tags": [
+        "route-handler",
+        "ai-grading",
+        "ai-quota"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/practice/questions/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/questions/[id]/route.ts",
+      "summary": "单条历史练习题操作：GET 读取题干、答案与作答记录用于重复练习，DELETE 删除自己保存的练习题（作答记录由数据库级联保留）。",
+      "tags": [
+        "api-handler",
+        "practice",
+        "crud"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/practice/questions/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/questions/route.ts",
+      "summary": "GET /api/practice/questions：返回当前用户已生成的智能练习历史题目，支持按错题本、知识点、难度与作答状态筛选。",
+      "tags": [
+        "api-handler",
+        "practice",
+        "filtering",
+        "pagination"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/app/api/practice/record/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/record/[id]/route.ts",
+      "summary": "DELETE /api/practice/record/:id：删除一条举一反三作答记录（用于更正误录结果），并重新评估原题的掌握概率。",
+      "tags": [
+        "api-handler",
+        "practice",
+        "mastery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/app/api/practice/record/[id]/route.ts:handleDelete",
+      "type": "function",
+      "name": "handleDelete",
+      "filePath": "src/app/api/practice/record/[id]/route.ts",
+      "lineRange": [
+        17,
+        35
+      ],
+      "summary": "删除指定练习记录后调用 scheduleMasteryEvaluation 触发掌握度重估。",
+      "tags": [
+        "route-handler",
+        "deletion",
+        "mastery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/api/practice/record/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/practice/record/route.ts",
+      "summary": "POST /api/practice/record：录入一次练习作答，zod 校验（含 SVG 图形清洗），支持 practice/manual/review 三种来源，可补写错题题干、答案与解析，并调度掌握度评估。",
+      "tags": [
+        "api-handler",
+        "practice",
+        "validation",
+        "mastery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/practice/record/route.ts:handlePost",
+      "type": "function",
+      "name": "handlePost",
+      "filePath": "src/app/api/practice/record/route.ts",
+      "lineRange": [
+        31,
+        130
+      ],
+      "summary": "校验作答记录字段、清洗 figureSvg、按来源写入或补建错题内容，更新练习结果并触发掌握度重估。",
+      "tags": [
+        "route-handler",
+        "validation",
+        "mastery"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/app/api/question-banks/[id]/route.ts",
+      "type": "file",
+      "name": "route.ts",
+      "filePath": "src/app/api/question-banks/[id]/route.ts",
+      "summary": "题库详情与维护路由：GET 返回题库信息及按关键词、年级、知识点分页的题目列表；PATCH 重命名或修改说明；DELETE 删除题库与全部题目（仅管理员，已生成的错题不受影响）。",
+      "tags": [
+        "api-handler",
+        "question-bank",
+        "crud",
+        "admin-only"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/app/api/question-banks/[id]/route.ts:toSummary",
+      "type": "function",
+      "name": "toSummary",
+      "filePath": "src/app/api/question-banks/[id]/route.ts",
+      "lineRange": [
+        22,
+        41
+      ],
+      "summary": "把题库数据库行映射为对外摘要 DTO（含题目数等统计字段）。",
+      "tags": [
+        "utility",
+        "serialization",
+        "question-bank"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "file:src/lib/db-write-queue.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "function:src/app/api/paper-groups/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "function:src/lib/api-errors.ts:validationError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/paper-groups/route.ts",
+      "target": "function:src/lib/db-write-queue.ts:serializeWrite",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/ai/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/background-tasks.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/db-write-queue.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/last-practice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/question-bank/selection.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "file:src/lib/schemas/practice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/app/api/practice/generate/route.ts:handleGet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/app/api/practice/generate/route.ts:handlePostInner",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/last-practice.ts:parseLastPractice",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/api-errors.ts:badRequest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/background-tasks.ts:reserveBackgroundTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/background-tasks.ts:describeQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/api-errors.ts:taskAlreadyRunning",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/background-tasks.ts:findRunningTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/background-tasks.ts:runReservedTask",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/question-bank/selection.ts:selectBankQuestion",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/db-write-queue.ts:serializeWrite",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/ai/index.ts:getAIService",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/db-write-queue.ts:runSerializedTransaction",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/generate/route.ts",
+      "target": "function:src/lib/last-practice.ts:serializeLastPractice",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/ai-quota.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/ai/index.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/last-practice.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/recoverable-response.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "file:src/lib/telemetry/events.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/app/api/practice/grade/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/api-errors.ts:validationError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/last-practice.ts:parseLastPractice",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/ai-quota.ts:consumeAiQuota",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/telemetry/events.ts:trackPracticeGrading",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/ai/index.ts:getAIService",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/grade/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/questions/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/questions/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "function:src/app/api/practice/record/[id]/route.ts:handleDelete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/[id]/route.ts",
+      "target": "function:src/lib/mastery.ts:scheduleMasteryEvaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/figure-svg.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/mastery-status.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/mastery.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/app/api/practice/record/route.ts:handlePost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/api-errors.ts:validationError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/figure-svg.ts:sanitizeFigureSvg",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/api-errors.ts:notFound",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/mastery-status.ts:masteryLevelOf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/mastery.ts:scheduleMasteryEvaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/practice/record/route.ts",
+      "target": "function:src/lib/api-errors.ts:internalError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "file:src/lib/api-errors.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "file:src/lib/api-handler.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "file:src/lib/logger.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "file:src/lib/prisma.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "file:src/lib/question-bank/types.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/api/question-banks/[id]/route.ts",
+      "target": "function:src/app/api/question-banks/[id]/route.ts:toSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    }
+  ]
+}

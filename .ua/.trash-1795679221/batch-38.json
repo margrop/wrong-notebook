@@ -1,0 +1,601 @@
+{
+  "nodes": [
+    {
+      "id": "file:packaging/fnos/cmd/upgrade_init",
+      "type": "file",
+      "name": "upgrade_init",
+      "filePath": "packaging/fnos/cmd/upgrade_init",
+      "summary": "飞牛OS（fnOS）安装包的升级初始化钩子脚本，当前为空实现，升级时直接以 0 退出，不做额外处理。",
+      "tags": ["hook", "fnos", "deployment", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/config/privilege",
+      "type": "file",
+      "name": "privilege",
+      "filePath": "packaging/fnos/config/privilege",
+      "summary": "飞牛OS 安装包的权限配置，声明套件以 package 专用用户身份运行（run-as: package），限制其对系统的访问范围。",
+      "tags": ["configuration", "security", "fnos", "privilege"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/config/resource",
+      "type": "file",
+      "name": "resource",
+      "filePath": "packaging/fnos/config/resource",
+      "summary": "飞牛OS 安装包的资源声明文件，内容为空 JSON 对象，表示不向系统申请额外资源（如端口、共享目录）。",
+      "tags": ["configuration", "fnos", "resource-declaration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/manifest",
+      "type": "file",
+      "name": "manifest",
+      "filePath": "packaging/fnos/manifest",
+      "summary": "飞牛OS 安装包清单：声明应用名 wrongnotebook、显示名「错题本」、服务端口 39300、桌面入口 wrongnotebook.Application，并依赖 nodejs_v24 运行应用。",
+      "tags": ["metadata", "packaging", "fnos", "manifest", "deployment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/fnos/wizard/install",
+      "type": "file",
+      "name": "install",
+      "filePath": "packaging/fnos/wizard/install",
+      "summary": "飞牛OS 安装向导的 JSON 定义：依次展示使用说明、管理员邮箱与密码设置（含格式与强度校验规则）、EULA 使用协议确认三个步骤，收集 wizard_admin_email、wizard_admin_password 等字段。",
+      "tags": ["installation", "wizard", "form-definition", "validation", "fnos"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:packaging/npm/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "packaging/npm/README.md",
+      "summary": "npm 包 wrong-notebook 的发布说明文档：介绍全局安装与启动命令、数据目录（SQLite 数据库、app-config.json、会话密钥）的构成、升级方式，以及 Prisma 引擎下载慢、--ignore-scripts 安装等常见问题。",
+      "tags": ["documentation", "npm", "user-guide", "installation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/npm/bin/wrong-notebook.js",
+      "type": "file",
+      "name": "wrong-notebook.js",
+      "filePath": "packaging/npm/bin/wrong-notebook.js",
+      "summary": "npm 全局安装的命令行入口：解析 start / prepare-client / version / help 子命令与端口、主机、数据目录参数，启动委托给共用的 runtime launcher；prepare-client 供 postinstall 生成 Prisma Client，失败不阻断安装。",
+      "tags": ["entry-point", "cli", "npm", "packaging"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:packaging/qnap/package_routines",
+      "type": "file",
+      "name": "package_routines",
+      "filePath": "packaging/qnap/package_routines",
+      "summary": "威联通 QPKG 生命周期钩子集合：检测 docker CLI、校验 Container Station 依赖、安装时初始化数据目录并生成密钥，安装完成后打印访问地址与初始化令牌位置；由 qinstall.sh source 执行。",
+      "tags": ["hook", "qnap", "installation", "docker", "shell"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:packaging/qnap/qpkg.cfg",
+      "type": "config",
+      "name": "qpkg.cfg",
+      "filePath": "packaging/qnap/qpkg.cfg",
+      "summary": "威联通 QPKG 套件配置：包名 wrongnotebook、显示名「错题本」、服务脚本 wrongnotebook.sh、Web 端口 39300，以及 QTS 桌面窗口尺寸等展示参数。",
+      "tags": ["configuration", "qnap", "packaging", "metadata"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/qnap/shared/wrongnotebook.sh",
+      "type": "file",
+      "name": "wrongnotebook.sh",
+      "filePath": "packaging/qnap/shared/wrongnotebook.sh",
+      "summary": "威联通 QPKG 服务控制脚本：source 共用的 docker-container.sh 实现容器的 start/stop/status/restart，数据放在 /share/Container 下卸载套件不丢失，启动后打印访问地址与一次性初始化链接。",
+      "tags": ["service-control", "qnap", "docker", "shell", "deployment"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:packaging/runtime/launcher.js",
+      "type": "file",
+      "name": "launcher.js",
+      "filePath": "packaging/runtime/launcher.js",
+      "summary": "npm、桌面端与飞牛OS 安装包共用的通用启动器：准备数据目录并生成 NextAuth 密钥、按需生成 Prisma Client、首次运行复制种子数据库、每次启动执行增量迁移与标签补种，最后在当前进程内启动 Next.js standalone 服务，行为与 docker-entrypoint.sh 保持一致。",
+      "tags": ["entry-point", "launcher", "runtime", "prisma", "deployment"],
+      "complexity": "complex",
+      "languageNotes": "利用 Node.js 22 的 Module.registerHooks 注册模块解析钩子，在运行时剥离 Turbopack 为 serverExternalPackages 生成的 16 位十六进制哈希别名（如 @prisma/client-2c3a283f134fdcb6），规避安装包缺失 standalone 符号链接的问题。"
+    },
+    {
+      "id": "config:packaging/signpath/windows-installers.xml",
+      "type": "config",
+      "name": "windows-installers.xml",
+      "filePath": "packaging/signpath/windows-installers.xml",
+      "summary": "SignPath 签名工件配置：仅对发布的 WrongNotebook Windows Setup 与 Portable 两个 x64 安装包执行 Authenticode 签名，不重新签署 Electron、Prisma 等上游二进制。",
+      "tags": ["configuration", "code-signing", "windows", "security", "release"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/INFO",
+      "type": "file",
+      "name": "INFO",
+      "filePath": "packaging/synology/INFO",
+      "summary": "群晖套件 INFO 元数据：包名 wrongnotebook、中英双语名称与描述、最低 DSM 7.2.1、依赖 ContainerManager>=20.10.23，桌面入口指向 ui 目录。",
+      "tags": ["metadata", "synology", "packaging", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/conf/privilege",
+      "type": "file",
+      "name": "privilege",
+      "filePath": "packaging/synology/conf/privilege",
+      "summary": "群晖套件权限配置，声明套件以 package 专用用户身份运行（run-as: package）。",
+      "tags": ["configuration", "security", "synology", "privilege"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/conf/resource",
+      "type": "file",
+      "name": "resource",
+      "filePath": "packaging/synology/conf/resource",
+      "summary": "群晖套件资源声明：注册名为 wrong-notebook 的 docker-project 资源并指向 compose 目录，由 Container Manager 负责容器的创建、随套件启停与升级重建。",
+      "tags": ["configuration", "synology", "docker", "orchestration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:packaging/synology/package/README.txt",
+      "type": "document",
+      "name": "README.txt",
+      "filePath": "packaging/synology/package/README.txt",
+      "summary": "群晖套件的用户说明：套件只管理内置镜像的 Docker 容器（安装无需联网拉取），端口映射 39300→3000，数据保存在套件数据目录，升级重建容器保留数据、卸载保留数据目录可重装续用。",
+      "tags": ["documentation", "synology", "user-guide", "deployment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:packaging/synology/package/compose/compose.yaml",
+      "type": "service",
+      "name": "compose.yaml",
+      "filePath": "packaging/synology/package/compose/compose.yaml",
+      "summary": "群晖套件的 Docker Compose 定义：单服务 wrong-notebook 运行 ghcr.io/margrop/wrong-notebook 镜像（标签为打包占位符 __IMAGE_TAG__），端口 39300→3000，数据卷挂载到套件数据目录 /var/packages/wrongnotebook/var，启用 PRESERVE_EXISTING_DATA 只做增量迁移。",
+      "tags": ["orchestration", "containerization", "synology", "infrastructure", "deployment"],
+      "complexity": "simple",
+      "languageNotes": "未显式设置 NEXTAUTH_SECRET，由镜像入口脚本 docker-entrypoint.sh 在数据目录生成并持久化。"
+    },
+    {
+      "id": "file:packaging/synology/package/ui/config",
+      "type": "file",
+      "name": "config",
+      "filePath": "packaging/synology/package/ui/config",
+      "summary": "群晖 DSM 桌面门户配置：为所有用户添加「错题本」图标，通过 http 协议跳转到 NAS 的 39300 端口根路径。",
+      "tags": ["configuration", "synology", "ui", "portal"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/postinst",
+      "type": "file",
+      "name": "postinst",
+      "filePath": "packaging/synology/scripts/postinst",
+      "summary": "群晖套件安装后钩子：容器已由 conf/resource 的 docker-project 资源创建，此处为空实现直接退出。",
+      "tags": ["hook", "synology", "installation", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/postuninst",
+      "type": "file",
+      "name": "postuninst",
+      "filePath": "packaging/synology/scripts/postuninst",
+      "summary": "群晖套件卸载后钩子：空实现，数据目录在卸载后保留，重装可继续使用。",
+      "tags": ["hook", "synology", "uninstall", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/postupgrade",
+      "type": "file",
+      "name": "postupgrade",
+      "filePath": "packaging/synology/scripts/postupgrade",
+      "summary": "群晖套件升级后钩子：空实现，容器已由 docker-project 资源按新版 compose 重建。",
+      "tags": ["hook", "synology", "upgrade", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/preinst",
+      "type": "file",
+      "name": "preinst",
+      "filePath": "packaging/synology/scripts/preinst",
+      "summary": "群晖套件安装前钩子：空实现，Container Manager 依赖由 INFO 的 install_dep_packages 检查。",
+      "tags": ["hook", "synology", "installation", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/preuninst",
+      "type": "file",
+      "name": "preuninst",
+      "filePath": "packaging/synology/scripts/preuninst",
+      "summary": "群晖套件卸载前钩子：空实现，容器由 docker-project 资源在卸载时移除，数据目录保留。",
+      "tags": ["hook", "synology", "uninstall", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/preupgrade",
+      "type": "file",
+      "name": "preupgrade",
+      "filePath": "packaging/synology/scripts/preupgrade",
+      "summary": "群晖套件升级前钩子：空实现，升级时容器由 docker-project 资源按新版 compose 重建，数据目录不变。",
+      "tags": ["hook", "synology", "upgrade", "shell"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packaging/synology/scripts/start-stop-status",
+      "type": "file",
+      "name": "start-stop-status",
+      "filePath": "packaging/synology/scripts/start-stop-status",
+      "summary": "群晖套件服务控制脚本：以套件用户运行无法调用 docker，容器随 docker-project 资源启停，脚本仅通过探测 39300 端口 /api/health 的 HTTP 响应报告 start/stop/status，start 时最长轮询等待约 3 分钟。",
+      "tags": ["service-control", "health-check", "synology", "shell", "deployment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:parseArgs",
+      "type": "function",
+      "name": "parseArgs",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [24, 35],
+      "summary": "解析命令行参数 --port/-p、--host/-H、--data-dir/-d，支持空格分隔与等号内联两种写法，返回启动选项对象。",
+      "tags": ["cli", "argument-parsing", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:defaultDataDir",
+      "type": "function",
+      "name": "defaultDataDir",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [37, 40],
+      "summary": "返回默认数据目录：优先读取环境变量 WRONG_NOTEBOOK_HOME，否则使用用户主目录下的 .wrong-notebook。",
+      "tags": ["utility", "configuration", "path-resolution"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:ensureSecret",
+      "type": "function",
+      "name": "ensureSecret",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [51, 67],
+      "summary": "生成并持久化 NextAuth 会话密钥：首次运行随机生成 32 字节密钥，以 wx 独占标志写入 .nextauth_secret（0600 权限）避免并发启动互相覆盖，之后复用已保存密钥防止重启后登录失效。",
+      "tags": ["security", "nextauth", "secret-management"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:sqliteUrl",
+      "type": "function",
+      "name": "sqliteUrl",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [79, 81],
+      "summary": "把数据库文件路径转换为 Prisma 的 SQLite 连接串，统一使用正斜杠以兼容 Windows 盘符路径。",
+      "tags": ["utility", "prisma", "path-resolution"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:runPrisma",
+      "type": "function",
+      "name": "runPrisma",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [83, 93],
+      "summary": "用当前 Node 可执行文件以子进程方式运行 Prisma CLI（解析 prisma/build/index.js），继承 stdio 并返回是否执行成功。",
+      "tags": ["prisma", "subprocess", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:ensurePrismaClient",
+      "type": "function",
+      "name": "ensurePrismaClient",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [96, 108],
+      "summary": "检查 .prisma/client 是否已生成 Prisma Client，缺失时（如 --ignore-scripts 安装跳过 postinstall）现场执行 prisma generate 补齐，失败则报错提示检查安装目录可写性。",
+      "tags": ["prisma", "installation", "recovery"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:installExternalAliasResolver",
+      "type": "function",
+      "name": "installExternalAliasResolver",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [115, 133],
+      "summary": "通过 Node.js 22 的 Module.registerHooks 注册解析钩子：解析失败时去掉 Turbopack 附加的 16 位十六进制哈希后缀重试，同时作用于 require 与 import（bcryptjs 3 为 ESM），解决安装包缺失 standalone 符号链接的问题。",
+      "tags": ["module-resolution", "node-hooks", "compatibility", "turbopack"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:useBundledQueryEngine",
+      "type": "function",
+      "name": "useBundledQueryEngine",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [138, 147],
+      "summary": "在 .prisma/client 目录中查找随包携带的查询引擎（query_engine-*.node）并设置 PRISMA_QUERY_ENGINE_LIBRARY，让 Prisma CLI 复用该引擎，运行迁移时无需联网下载。",
+      "tags": ["prisma", "offline-support", "optimization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:prepare",
+      "type": "function",
+      "name": "prepare",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [149, 199],
+      "summary": "启动前准备：创建数据与配置目录，组装生产环境变量（DATABASE_URL、CONFIG_DIR、NEXTAUTH_SECRET、WN_PLATFORM 等），确保 Prisma Client 与内置查询引擎，首次运行复制打包预置的 seed.db，随后执行 prisma migrate deploy 并运行语文标签与大学年级两个增量种子脚本。",
+      "tags": ["initialization", "database-migration", "prisma", "seeding"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:packaging/runtime/launcher.js:start",
+      "type": "function",
+      "name": "start",
+      "filePath": "packaging/runtime/launcher.js",
+      "lineRange": [201, 212],
+      "summary": "启动服务入口：调用 prepare 后将环境变量写入 process.env，打印版本、数据目录与访问地址，安装外部包别名解析钩子，最后 require Next.js standalone 的 server.js 在当前进程内监听 PORT/HOSTNAME。",
+      "tags": ["entry-point", "server-startup", "next-js"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/qnap/package_routines:find_docker",
+      "type": "function",
+      "name": "find_docker",
+      "filePath": "packaging/qnap/package_routines",
+      "lineRange": [5, 22],
+      "summary": "查找 docker CLI：先检查 PATH，再依次探测 /usr/local/bin、/usr/bin 及三个 CACHEDEV 卷上 Container Station 的常见安装路径，找到则输出可执行文件路径。",
+      "tags": ["docker", "detection", "shell", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/qnap/package_routines:pkg_install",
+      "type": "function",
+      "name": "pkg_install",
+      "filePath": "packaging/qnap/package_routines",
+      "lineRange": [30, 44],
+      "summary": "QPKG 安装钩子：优先选择 /share/Container/wrong-notebook 作为数据根目录（否则用 QPKG 目录下的 data-root），设置数据/配置目录、39300 端口与镜像标签后 source docker-container.sh，创建目录并生成会话密钥。",
+      "tags": ["installation", "qnap", "docker", "initialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:packaging/synology/scripts/start-stop-status:wait_responding",
+      "type": "function",
+      "name": "wait_responding",
+      "filePath": "packaging/synology/scripts/start-stop-status",
+      "lineRange": [13, 23],
+      "summary": "轮询等待服务就绪：每 2 秒探测一次 /api/health，最多 90 次（约 3 分钟），供 start 分支确认容器已在预期时间内响应。",
+      "tags": ["health-check", "polling", "shell"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:parseArgs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:defaultDataDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:ensureSecret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:sqliteUrl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:runPrisma",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:ensurePrismaClient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:installExternalAliasResolver",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:useBundledQueryEngine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:prepare",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/qnap/package_routines",
+      "target": "function:packaging/qnap/package_routines:find_docker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/qnap/package_routines",
+      "target": "function:packaging/qnap/package_routines:pkg_install",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/synology/scripts/start-stop-status",
+      "target": "function:packaging/synology/scripts/start-stop-status:wait_responding",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:prepare",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:start",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:parseArgs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:defaultDataDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:sqliteUrl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "function:packaging/runtime/launcher.js:ensureSecret",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:packaging/npm/bin/wrong-notebook.js",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/fnos/manifest",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "file:scripts/seed-chinese-primary.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/runtime/launcher.js",
+      "target": "file:scripts/seed-university-grades.ts",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/qnap/shared/wrongnotebook.sh",
+      "target": "file:packaging/docker/docker-container.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/qnap/package_routines",
+      "target": "file:packaging/docker/docker-container.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/synology/conf/resource",
+      "target": "service:packaging/synology/package/compose/compose.yaml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:packaging/synology/scripts/start-stop-status",
+      "target": "service:packaging/synology/package/compose/compose.yaml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:packaging/qnap/qpkg.cfg",
+      "target": "file:packaging/qnap/shared/wrongnotebook.sh",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:packaging/npm/README.md",
+      "target": "file:packaging/npm/bin/wrong-notebook.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:packaging/npm/README.md",
+      "target": "file:packaging/runtime/launcher.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:packaging/synology/package/README.txt",
+      "target": "service:packaging/synology/package/compose/compose.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:packaging/synology/package/compose/compose.yaml",
+      "target": "file:docker-entrypoint.sh",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:packaging/fnos/manifest",
+      "target": "file:packaging/fnos/wizard/install",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:packaging/qnap/package_routines",
+      "target": "file:packaging/qnap/shared/wrongnotebook.sh",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

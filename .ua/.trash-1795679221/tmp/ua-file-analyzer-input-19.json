@@ -1,0 +1,343 @@
+{
+  "projectRoot": "D:/MBA/OutsourcingProject/winin/project/wrong-notebook",
+  "batchFiles": [
+    {
+      "path": "src/components/settings/openai-instance-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/prompt-editor.tsx",
+      "language": "typescript",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/prompt-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/provider-config-form.tsx",
+      "language": "typescript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/provider-doc-links.tsx",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/provider-error-detail.tsx",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/question-numbering-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/svg-animation-preference-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/telemetry/telemetry-endpoint-form.tsx",
+      "language": "typescript",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/telemetry/telemetry-switch-row.tsx",
+      "language": "typescript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/time-zone-setting.tsx",
+      "language": "typescript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/tts-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/user-preference-switch.tsx",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/settings/vendor-settings.tsx",
+      "language": "typescript",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/stats/stats-filter-bar.tsx",
+      "language": "typescript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/tag-input.tsx",
+      "language": "typescript",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/tags/tag-management.tsx",
+      "language": "typescript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/tags/tag-usage-stats.tsx",
+      "language": "typescript",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/label.tsx",
+      "language": "typescript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/model-selector.tsx",
+      "language": "typescript",
+      "sizeLines": 173,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/password-input.tsx",
+      "language": "typescript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "language": "typescript",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/switch.tsx",
+      "language": "typescript",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/ui/tabs.tsx",
+      "language": "typescript",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/components/upload-zone.tsx",
+      "language": "typescript",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "src/components/settings/openai-instance-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/model-selector.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/provider-docs.ts",
+      "src/lib/feedback.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/prompt-editor.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/textarea.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/clipboard.ts",
+      "src/lib/feedback.ts"
+    ],
+    "src/components/settings/prompt-settings.tsx": [
+      "src/components/settings/prompt-editor.tsx",
+      "src/components/ui/tabs.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/prompts/index.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/provider-config-form.tsx": [
+      "src/components/settings/anthropic-settings.tsx",
+      "src/components/settings/azure-settings.tsx",
+      "src/components/settings/gemini-settings.tsx",
+      "src/components/settings/minimax-code-settings.tsx",
+      "src/components/settings/openai-instance-settings.tsx",
+      "src/components/settings/vendor-settings.tsx",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/config/types.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/provider-doc-links.tsx": [
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/provider-docs.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/provider-error-detail.tsx": [
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/question-numbering-setting.tsx": [
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/seq-no/seq-no-format.ts"
+    ],
+    "src/components/settings/svg-animation-preference-setting.tsx": [
+      "src/components/settings/user-preference-switch.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/telemetry/telemetry-endpoint-form.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-telemetry-admin.ts"
+    ],
+    "src/components/settings/telemetry/telemetry-switch-row.tsx": [
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx"
+    ],
+    "src/components/settings/time-zone-setting.tsx": [
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/contexts/LanguageContext.tsx"
+    ],
+    "src/components/settings/tts-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/settings/provider-error-detail.tsx",
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/api-client.ts",
+      "src/lib/cloud-speech.ts",
+      "src/lib/error-message.ts",
+      "src/lib/feedback.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/tts/constants.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/user-preference-switch.tsx": [
+      "src/components/ui/label.tsx",
+      "src/components/ui/switch.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/settings/vendor-settings.tsx": [
+      "src/components/settings/field-label.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/model-selector.tsx",
+      "src/components/ui/password-input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/vendor-presets.ts"
+    ],
+    "src/components/stats/stats-filter-bar.tsx": [
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/lib/stats/stats-range-core.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/tag-input.tsx": [
+      "src/components/ui/badge.tsx",
+      "src/components/ui/input.tsx",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/tags/tag-management.tsx": [
+      "src/components/tags/custom-tags.tsx",
+      "src/components/tags/standard-tags.tsx",
+      "src/components/tags/tag-usage-stats.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/components/ui/tabs.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-tag-sets.ts",
+      "src/lib/hooks/use-tag-stats.ts"
+    ],
+    "src/components/tags/tag-usage-stats.tsx": [
+      "src/components/ui/card.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/types/api.ts"
+    ],
+    "src/components/ui/input.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/label.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/model-selector.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/ui/select.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/ai/vendor-presets.ts",
+      "src/lib/api-client.ts",
+      "src/lib/frontend-logger.ts",
+      "src/types/api.ts"
+    ],
+    "src/components/ui/password-input.tsx": [
+      "src/components/ui/button.tsx",
+      "src/components/ui/input.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/select.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/switch.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/ui/tabs.tsx": [
+      "src/lib/utils.ts"
+    ],
+    "src/components/upload-zone.tsx": [
+      "src/components/ui/input.tsx",
+      "src/components/ui/label.tsx",
+      "src/components/upload-zone/drag-drop-area.tsx",
+      "src/components/upload-zone/image-source-buttons.tsx",
+      "src/components/upload-zone/paste-screenshot-buttons.tsx",
+      "src/contexts/LanguageContext.tsx",
+      "src/lib/hooks/use-upload-files.ts"
+    ]
+  }
+}

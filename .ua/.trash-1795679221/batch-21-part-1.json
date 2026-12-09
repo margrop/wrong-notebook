@@ -1,0 +1,428 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/components/question-parts-bar.tsx",
+      "type": "file",
+      "name": "question-parts-bar.tsx",
+      "filePath": "src/components/question-parts-bar.tsx",
+      "summary": "多段问题暂存条组件：当一道题被拍在多张纸上时，横向展示已暂存各段的缩略图，提供「继续添加下一张」「拼成一题识别」和「丢弃」操作。",
+      "tags": ["component", "题目导入", "多段拼接", "上传流程"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/question-parts-bar.tsx:QuestionPartsBar",
+      "type": "function",
+      "name": "QuestionPartsBar",
+      "filePath": "src/components/question-parts-bar.tsx",
+      "lineRange": [16, 44],
+      "summary": "渲染多段题目图片暂存列表的函数组件，遍历 parts 数组显示各段缩略图并触发 onFinish/onDiscard 回调。",
+      "tags": ["component", "展示组件", "多段拼接"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/question-save-error.tsx",
+      "type": "file",
+      "name": "question-save-error.tsx",
+      "filePath": "src/components/question-save-error.tsx",
+      "summary": "题目保存失败的持久提示横幅：把失败原因（可能包含较长的处理建议）保留在表单上方，避免随轻提示自动消失，可手动关闭。",
+      "tags": ["component", "错误提示", "表单", "可访问性"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/question-save-error.tsx:QuestionSaveError",
+      "type": "function",
+      "name": "QuestionSaveError",
+      "filePath": "src/components/question-save-error.tsx",
+      "lineRange": [12, 24],
+      "summary": "无 message 时返回 null 的警示横幅组件，以 role=alert 展示可换行的保存失败文本与关闭按钮。",
+      "tags": ["component", "错误提示", "条件渲染"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/region-selector.tsx",
+      "type": "file",
+      "name": "region-selector.tsx",
+      "filePath": "src/components/region-selector.tsx",
+      "summary": "图片矩形区域选择器：在图片上按住拖动画框标记题目区域，支持鼠标与触摸（Pointer Events + setPointerCapture），过小的框视为误触丢弃，已有区域可逐个删除。",
+      "tags": ["component", "图片裁剪", "交互手势", "事件处理"],
+      "complexity": "moderate",
+      "languageNotes": "使用 React.forwardRef 透传内部 <img> 引用；坐标按覆盖层 getBoundingClientRect 归一化为相对比例，与 @/lib/image-crop 的 regionFromPoints 配合生成 ImageRegion。"
+    },
+    {
+      "id": "function:src/components/region-selector.tsx:RegionSelector",
+      "type": "function",
+      "name": "RegionSelector",
+      "filePath": "src/components/region-selector.tsx",
+      "lineRange": [25, 105],
+      "summary": "forwardRef 组件，处理 pointerdown/pointermove/pointerup 三个拖拽事件，把起止点换算成归一化区域并在抬起时经 onChange 提交新框；框上带序号角标与删除按钮。",
+      "tags": ["component", "拖拽选区", "pointer-events", "图片裁剪"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/svg-animation-player.tsx",
+      "type": "file",
+      "name": "svg-animation-player.tsx",
+      "filePath": "src/components/svg-animation-player.tsx",
+      "summary": "SVG 讲解动画播放器：把带内嵌动画与字幕讲解的 SVG 渲染进 iframe，提供播放/暂停、进度条拖动跳转、全屏（原生与浮层两种模式）、空格快捷键，以及随时间轴推进的语音讲解同步。",
+      "tags": ["component", "svg-动画", "多媒体播放", "全屏", "语音讲解"],
+      "complexity": "complex",
+      "languageNotes": "同时控制 SMIL（svgRoot pauseAnimations/setCurrentTime）与 CSS 动画（getAnimations），配合 useSvgNarration 与 requestAnimationFrame 计时循环实现音画同步。"
+    },
+    {
+      "id": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer",
+      "type": "function",
+      "name": "SvgAnimationPlayer",
+      "filePath": "src/components/svg-animation-player.tsx",
+      "lineRange": [31, 264],
+      "summary": "播放器主组件：解析 SVG 时长/宽高比并构造文档，管理播放状态、字幕讲解分段、iframe 加载、全屏切换与键盘事件，渲染控制条、进度条和 NarrationControls。",
+      "tags": ["component", "动画控制", "use-memo", "事件监听"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/components/svg-animation/narration-controls.tsx",
+      "type": "file",
+      "name": "narration-controls.tsx",
+      "filePath": "src/components/svg-animation/narration-controls.tsx",
+      "summary": "动画播放器控制栏中的语音讲解开关与语速按钮组：浏览器无可用语音时开关禁用并通过外层 span 的 title 提示原因。",
+      "tags": ["component", "语音讲解", "控制栏", "可访问性"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/svg-animation/narration-controls.tsx:NarrationControls",
+      "type": "function",
+      "name": "NarrationControls",
+      "filePath": "src/components/svg-animation/narration-controls.tsx",
+      "lineRange": [21, 56],
+      "summary": "根据 supported/enabled/fullscreen 状态渲染讲解开关与语速循环按钮，全屏时切换为深色配色。",
+      "tags": ["component", "语音控制", "条件样式"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/empty-state.tsx",
+      "type": "file",
+      "name": "empty-state.tsx",
+      "filePath": "src/components/ui/empty-state.tsx",
+      "summary": "通用空状态占位组件：图标 + 标题 + 说明 + 引导操作按钮，被错题本、试卷、导入任务等多个列表页复用。",
+      "tags": ["ui-组件", "空状态", "占位", "shadcn-风格"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/empty-state.tsx:EmptyState",
+      "type": "function",
+      "name": "EmptyState",
+      "filePath": "src/components/ui/empty-state.tsx",
+      "lineRange": [13, 24],
+      "summary": "接收 lucide 图标组件与标题/描述/操作插槽，居中渲染虚线卡片式空状态。",
+      "tags": ["ui-组件", "展示组件", "slot-模式"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/page-loading.tsx",
+      "type": "file",
+      "name": "page-loading.tsx",
+      "filePath": "src/components/ui/page-loading.tsx",
+      "summary": "页面级加载指示组件：居中显示旋转 Loader2 图标与文案，供多个 App Router 页面数据未就绪时使用。",
+      "tags": ["ui-组件", "加载状态", "占位"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/page-loading.tsx:PageLoading",
+      "type": "function",
+      "name": "PageLoading",
+      "filePath": "src/components/ui/page-loading.tsx",
+      "lineRange": [4, 11],
+      "summary": "渲染带旋转图标与 label 文本的全高居中加载占位。",
+      "tags": ["ui-组件", "加载状态", "展示组件"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/progress-feedback.tsx",
+      "type": "file",
+      "name": "progress-feedback.tsx",
+      "filePath": "src/components/ui/progress-feedback.tsx",
+      "summary": "导入/识别流程的进度反馈组件：按处理阶段（读图、压缩、上传、解析、保存等）估算进度条位置，客户端激活时显示实时已用时与各阶段实际耗时；导出 ProgressStatus 与 CompletedStage 类型供多个 hook 使用。",
+      "tags": ["ui-组件", "进度反馈", "导入流程", "计时"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/components/ui/progress-feedback.tsx:ProgressFeedback",
+      "type": "function",
+      "name": "ProgressFeedback",
+      "filePath": "src/components/ui/progress-feedback.tsx",
+      "lineRange": [46, 55],
+      "summary": "对外入口组件：用 useIsClient 避免 SSR 水合差异，idle 或未挂载时返回 null，否则渲染 ActiveProgressFeedback。",
+      "tags": ["ui-组件", "进度反馈", "ssr-安全"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/progress-feedback.tsx:ActiveProgressFeedback",
+      "type": "function",
+      "name": "ActiveProgressFeedback",
+      "filePath": "src/components/ui/progress-feedback.tsx",
+      "lineRange": [61, 113],
+      "summary": "激活态进度条：每秒 tick 计算已用时长，按 STAGE_ESTIMATES 给出阶段估算值，渲染 Progress、预计时间占位与已完成阶段耗时列表。",
+      "tags": ["ui-组件", "计时", "set-interval", "进度反馈"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/components/ui/progress.tsx",
+      "type": "file",
+      "name": "progress.tsx",
+      "filePath": "src/components/ui/progress.tsx",
+      "summary": "shadcn/ui 风格的进度条基础组件，封装 @radix-ui/react-progress，用 Indicator 的 translateX 表现百分比。",
+      "tags": ["ui-组件", "进度条", "radix-封装", "shadcn-风格"],
+      "complexity": "simple",
+      "languageNotes": "React.forwardRef + ComponentPropsWithoutRef 模式，Radix 原语的标准 shadcn 包装。"
+    },
+    {
+      "id": "function:src/components/ui/progress.tsx:Progress",
+      "type": "function",
+      "name": "Progress",
+      "filePath": "src/components/ui/progress.tsx",
+      "lineRange": [8, 26],
+      "summary": "Radix Progress.Root 的样式化包装，Indicator 按 value 平移显示完成比例。",
+      "tags": ["ui-组件", "进度条", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/segmented-control.tsx",
+      "type": "file",
+      "name": "segmented-control.tsx",
+      "filePath": "src/components/ui/segmented-control.tsx",
+      "summary": "分段切换控件：等宽网格排列带图标的选项按钮，选中项高亮浮起，用于录入方式、裁剪模式等二选一类切换。",
+      "tags": ["ui-组件", "分段控件", "tablist", "泛型"],
+      "complexity": "simple",
+      "languageNotes": "用泛型参数 T extends string 约束选项 value 类型，role=tablist 提供语义。"
+    },
+    {
+      "id": "function:src/components/ui/segmented-control.tsx:SegmentedControl",
+      "type": "function",
+      "name": "SegmentedControl",
+      "filePath": "src/components/ui/segmented-control.tsx",
+      "lineRange": [18, 46],
+      "summary": "按 options 渲染等宽按钮组，根据 value 计算 active 状态并在点击时回调 onChange。",
+      "tags": ["ui-组件", "分段控件", "受控组件"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/slider.tsx",
+      "type": "file",
+      "name": "slider.tsx",
+      "filePath": "src/components/ui/slider.tsx",
+      "summary": "shadcn/ui 风格的滑动条组件，封装 @radix-ui/react-slider 的 Track/Range/Thumb 结构。",
+      "tags": ["ui-组件", "滑块", "radix-封装", "shadcn-风格"],
+      "complexity": "simple",
+      "languageNotes": "React.forwardRef 包装 Radix SliderPrimitive，thumb 带 focus-visible 环样式。"
+    },
+    {
+      "id": "function:src/components/ui/slider.tsx:Slider",
+      "type": "function",
+      "name": "Slider",
+      "filePath": "src/components/ui/slider.tsx",
+      "lineRange": [8, 25],
+      "summary": "渲染单滑块轨道（Track+Range+Thumb）并合并 className 的 Radix 封装组件。",
+      "tags": ["ui-组件", "滑块", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/ui/table.tsx",
+      "type": "file",
+      "name": "table.tsx",
+      "filePath": "src/components/ui/table.tsx",
+      "summary": "shadcn/ui 表格原语集：导出 Table/TableHeader/TableBody/TableFooter/TableHead/TableRow/TableCell/TableCaption 八个样式化 HTML 表格元素包装，供后台用户管理等服务端表格复用。",
+      "tags": ["ui-组件", "表格", "shadcn-风格", "barrel"],
+      "complexity": "moderate",
+      "languageNotes": "全部为 React.forwardRef 元素包装，仅通过 cn 合并 Tailwind 类名，容器 Table 外层带横向滚动 div。"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:Table",
+      "type": "function",
+      "name": "Table",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [5, 17],
+      "summary": "overflow-auto 容器包裹的 table 元素，作为整表的根包装。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableHeader",
+      "type": "function",
+      "name": "TableHeader",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [19, 25],
+      "summary": "thead 样式包装，行底部加边框。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableBody",
+      "type": "function",
+      "name": "TableBody",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [27, 37],
+      "summary": "tbody 样式包装，末行去除底部边框。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableFooter",
+      "type": "function",
+      "name": "TableFooter",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [39, 52],
+      "summary": "tfoot 样式包装，带顶部边框与弱化背景。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableHead",
+      "type": "function",
+      "name": "TableHead",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [69, 82],
+      "summary": "th 单元格包装：左对齐、中等字重，checkbox 插槽去右内边距。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableRow",
+      "type": "function",
+      "name": "TableRow",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [54, 67],
+      "summary": "tr 包装：悬停高亮与选中态（data-[state=selected]）背景切换。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableCell",
+      "type": "function",
+      "name": "TableCell",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [84, 94],
+      "summary": "td 单元格包装：统一内边距，checkbox 插槽去右内边距。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/ui/table.tsx:TableCaption",
+      "type": "function",
+      "name": "TableCaption",
+      "filePath": "src/components/ui/table.tsx",
+      "lineRange": [96, 106],
+      "summary": "caption 包装：表格下方灰色说明文字。",
+      "tags": ["ui-组件", "表格", "forward-ref"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/components/zoom-controls.tsx",
+      "type": "file",
+      "name": "zoom-controls.tsx",
+      "filePath": "src/components/zoom-controls.tsx",
+      "summary": "悬浮在图片上的缩放控制条：缩小 / 当前百分比（点击还原）/ 放大三个圆形按钮，到达 MIN_ZOOM/MAX_ZOOM 边界时禁用对应按钮。",
+      "tags": ["component", "图片缩放", "控制栏", "无障碍"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/components/zoom-controls.tsx:ZoomControls",
+      "type": "function",
+      "name": "ZoomControls",
+      "filePath": "src/components/zoom-controls.tsx",
+      "lineRange": [15, 39],
+      "summary": "受控缩放按钮组：zoom 决定百分比显示与按钮禁用状态，点击回调 onZoomIn/onZoomOut/onReset。",
+      "tags": ["component", "受控组件", "缩放"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:src/components/question-parts-bar.tsx", "target": "function:src/components/question-parts-bar.tsx:QuestionPartsBar", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/question-parts-bar.tsx", "target": "function:src/components/question-parts-bar.tsx:QuestionPartsBar", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/question-parts-bar.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/question-parts-bar.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/question-save-error.tsx", "target": "function:src/components/question-save-error.tsx:QuestionSaveError", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/question-save-error.tsx", "target": "function:src/components/question-save-error.tsx:QuestionSaveError", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/question-save-error.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/region-selector.tsx", "target": "function:src/components/region-selector.tsx:RegionSelector", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/region-selector.tsx", "target": "function:src/components/region-selector.tsx:RegionSelector", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/region-selector.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/region-selector.tsx", "target": "file:src/lib/image-crop.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/region-selector.tsx:RegionSelector", "target": "function:src/lib/image-crop.ts:regionFromPoints", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/components/svg-animation/narration-controls.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/lib/hooks/use-svg-narration.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/lib/svg-animation.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation-player.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/components/svg-animation/narration-controls.tsx:NarrationControls", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/hooks/use-svg-narration.ts:useSvgNarration", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/svg-animation.ts:getSvgAnimationDuration", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/svg-animation.ts:getSvgAspectRatio", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/svg-animation.ts:buildSvgAnimationDocument", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/svg-animation.ts:getEmbeddedNarration", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/svg-animation-player.tsx:SvgAnimationPlayer", "target": "function:src/lib/svg-animation.ts:extractSubtitleNarration", "type": "calls", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/svg-animation/narration-controls.tsx", "target": "function:src/components/svg-animation/narration-controls.tsx:NarrationControls", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/svg-animation/narration-controls.tsx", "target": "function:src/components/svg-animation/narration-controls.tsx:NarrationControls", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/svg-animation/narration-controls.tsx", "target": "file:src/components/ui/button.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation/narration-controls.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/svg-animation/narration-controls.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/empty-state.tsx", "target": "function:src/components/ui/empty-state.tsx:EmptyState", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/empty-state.tsx", "target": "function:src/components/ui/empty-state.tsx:EmptyState", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/empty-state.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/page-loading.tsx", "target": "function:src/components/ui/page-loading.tsx:PageLoading", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/page-loading.tsx", "target": "function:src/components/ui/page-loading.tsx:PageLoading", "type": "exports", "direction": "forward", "weight": 0.8},
+
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "function:src/components/ui/progress-feedback.tsx:ProgressFeedback", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "function:src/components/ui/progress-feedback.tsx:ActiveProgressFeedback", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "function:src/components/ui/progress-feedback.tsx:ProgressFeedback", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "file:src/components/ui/progress.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "file:src/lib/hooks/use-is-client.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/ui/progress-feedback.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:src/components/ui/progress-feedback.tsx:ProgressFeedback", "target": "function:src/components/ui/progress-feedback.tsx:ActiveProgressFeedback", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "function:src/components/ui/progress-feedback.tsx:ProgressFeedback", "target": "function:src/lib/hooks/use-is-client.ts:useIsClient", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:src/components/ui/progress-feedback.tsx:ActiveProgressFeedback", "target": "function:src/components/ui/progress.tsx:Progress", "type": "contains", "direction": "forward", "weight": 1.0},
+
+    {"source": "file:src/components/ui/progress.tsx", "target": "function:src/components/ui/progress.tsx:Progress", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/progress.tsx", "target": "function:src/components/ui/progress.tsx:Progress", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/progress.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/segmented-control.tsx", "target": "function:src/components/ui/segmented-control.tsx:SegmentedControl", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/segmented-control.tsx", "target": "function:src/components/ui/segmented-control.tsx:SegmentedControl", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/segmented-control.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/slider.tsx", "target": "function:src/components/ui/slider.tsx:Slider", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/slider.tsx", "target": "function:src/components/ui/slider.tsx:Slider", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/slider.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:Table", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableHeader", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableBody", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableFooter", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableHead", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableRow", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableCell", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableCaption", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:Table", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableHeader", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableBody", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableFooter", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableHead", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableRow", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableCell", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "function:src/components/ui/table.tsx:TableCaption", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/ui/table.tsx", "target": "file:src/lib/utils.ts", "type": "imports", "direction": "forward", "weight": 0.7},
+
+    {"source": "file:src/components/zoom-controls.tsx", "target": "function:src/components/zoom-controls.tsx:ZoomControls", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/components/zoom-controls.tsx", "target": "function:src/components/zoom-controls.tsx:ZoomControls", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/components/zoom-controls.tsx", "target": "file:src/contexts/LanguageContext.tsx", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/components/zoom-controls.tsx", "target": "file:src/lib/hooks/use-image-zoom.ts", "type": "imports", "direction": "forward", "weight": 0.7}
+  ]
+}

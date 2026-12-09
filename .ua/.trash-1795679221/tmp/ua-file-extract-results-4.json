@@ -1,0 +1,2637 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 31,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 31,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 31,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "scripts/seed-cnm-tags.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 47,
+      "nonEmptyLines": 42,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 23,
+          "endLine": 38,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "path.join",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "fs.existsSync",
+          "lineNumber": 25
+        },
+        {
+          "caller": "main",
+          "callee": "console.error",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "console.error",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "process.exit",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "cnmTopicsSchema.parse",
+          "lineNumber": 31
+        },
+        {
+          "caller": "main",
+          "callee": "JSON.parse",
+          "lineNumber": 31
+        },
+        {
+          "caller": "main",
+          "callee": "fs.readFileSync",
+          "lineNumber": 31
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "importCnmTopics",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "getCnmStatus",
+          "lineNumber": 34
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 35
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 36
+        },
+        {
+          "caller": "main",
+          "callee": "console.log",
+          "lineNumber": 37
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/cnm-tags/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 38,
+      "nonEmptyLines": 31,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 19,
+          "endLine": 36,
+          "params": [
+            "req",
+            "{ session }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 38,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "Number",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.headers.get",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 21
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 23
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 23
+        },
+        {
+          "caller": "handlePost",
+          "callee": "cnmTopicsSchema.safeParse",
+          "lineNumber": 25
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "importCnmTopics",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getCnmStatus",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 3,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/dashboard/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 137,
+      "nonEmptyLines": 125,
+      "functions": [
+        {
+          "name": "mergeSubjectsByName",
+          "startLine": 13,
+          "endLine": 19,
+          "params": [
+            "subjects"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GET",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "mergeSubjectsByName",
+          "callee": "counts.set",
+          "lineNumber": 16
+        },
+        {
+          "caller": "mergeSubjectsByName",
+          "callee": "counts.get",
+          "lineNumber": 16
+        },
+        {
+          "caller": "mergeSubjectsByName",
+          "callee": "Array.from(counts, ([name, count]) => ({ name, count })).sort",
+          "lineNumber": 18
+        },
+        {
+          "caller": "mergeSubjectsByName",
+          "callee": "Array.from",
+          "lineNumber": 18
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/debug-logs/export/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 55,
+      "functions": [
+        {
+          "name": "describeDatabase",
+          "startLine": 11,
+          "endLine": 14,
+          "params": [
+            "url"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "describeDatabase",
+          "callee": "url.split",
+          "lineNumber": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/debug-logs/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 31,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 21,
+          "endLine": 31,
+          "params": [
+            "req",
+            "{ session }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 36,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "toggleSchema.safeParse",
+          "lineNumber": 22
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 22
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 22
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 23
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 27
+        },
+        {
+          "caller": "handlePost",
+          "callee": "setDebugMode",
+          "lineNumber": 28
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getDebugLogStatus",
+          "lineNumber": 30
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 4,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/eula/accept/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 22,
+      "nonEmptyLines": 19,
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/migrate-tags/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 228,
+      "nonEmptyLines": 195,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 31,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/system-reset/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 52,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 11,
+          "endLine": 57,
+          "params": [
+            "_req",
+            "{ session }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 59,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 21
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.$transaction",
+          "lineNumber": 24
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.practiceRecord.deleteMany",
+          "lineNumber": 25
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.practiceQuestion.deleteMany",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.examPaper.deleteMany",
+          "lineNumber": 27
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.paperGroup.deleteMany",
+          "lineNumber": 28
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.importTask.deleteMany",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.importBatch.deleteMany",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.aiUsage.deleteMany",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.aiCompletion.deleteMany",
+          "lineNumber": 32
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.errorItem.deleteMany",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.subject.deleteMany",
+          "lineNumber": 34
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.knowledgeTag.deleteMany",
+          "lineNumber": 35
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.user.findMany",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "tx.user.deleteMany",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePost",
+          "callee": "deletedUserIds.push",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "users.map",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notifyAiAccountUsersDeleted",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 52
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 54
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/telemetry/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 59,
+      "exports": [
+        {
+          "name": "dynamic",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "GET",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 63,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 4,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/users/[id]/detail/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 138,
+      "nonEmptyLines": 124,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/users/[id]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 87,
+      "nonEmptyLines": 71,
+      "functions": [
+        {
+          "name": "handlePatch",
+          "startLine": 14,
+          "endLine": 50,
+          "params": [
+            "req",
+            "{ session, params }"
+          ]
+        },
+        {
+          "name": "handleDelete",
+          "startLine": 52,
+          "endLine": 84,
+          "params": [
+            "_req",
+            "{ session, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PATCH",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 87,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePatch",
+          "callee": "adminUserUpdateSchema.safeParse",
+          "lineNumber": 18
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "req.json().catch",
+          "lineNumber": 18
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "req.json",
+          "lineNumber": 18
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "badRequest",
+          "lineNumber": 19
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "badRequest",
+          "lineNumber": 24
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "prisma.user.findUnique",
+          "lineNumber": 28
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "badRequest",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "prisma.user.update",
+          "lineNumber": 36
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "NextResponse.json",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "logger.error",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePatch",
+          "callee": "internalError",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "badRequest",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "prisma.user.findUnique",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "badRequest",
+          "lineNumber": 68
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "prisma.user.delete",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "notifyAiAccountUsersDeleted",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "NextResponse.json",
+          "lineNumber": 79
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "logger.error",
+          "lineNumber": 81
+        },
+        {
+          "caller": "handleDelete",
+          "callee": "internalError",
+          "lineNumber": 82
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/users/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 55,
+      "nonEmptyLines": 51,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/admin/view-as/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 57,
+      "nonEmptyLines": 50,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "DELETE",
+          "line": 53,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 3,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/ai/models/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 134,
+      "nonEmptyLines": 114,
+      "functions": [
+        {
+          "name": "extractModelName",
+          "startLine": 18,
+          "endLine": 21,
+          "params": [
+            "modelId"
+          ]
+        },
+        {
+          "name": "fetchGeminiModels",
+          "startLine": 23,
+          "endLine": 46,
+          "params": [
+            "apiKey",
+            "baseUrl"
+          ]
+        },
+        {
+          "name": "fetchOpenAIModels",
+          "startLine": 48,
+          "endLine": 71,
+          "params": [
+            "apiKey",
+            "baseUrl"
+          ]
+        },
+        {
+          "name": "fetchAnthropicModels",
+          "startLine": 73,
+          "endLine": 92,
+          "params": [
+            "apiKey",
+            "baseUrl"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 99,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "extractModelName",
+          "callee": "modelId.replace",
+          "lineNumber": 20
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "encodeURIComponent",
+          "lineNumber": 24
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "fetch",
+          "lineNumber": 26
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "response.text",
+          "lineNumber": 31
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "logger.error",
+          "lineNumber": 32
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "response.json",
+          "lineNumber": 36
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "(data.models || [])\n        .map",
+          "lineNumber": 37
+        },
+        {
+          "caller": "fetchGeminiModels",
+          "callee": "extractModelName",
+          "lineNumber": 39
+        },
+        {
+          "caller": "fetchOpenAIModels",
+          "callee": "fetch",
+          "lineNumber": 51
+        },
+        {
+          "caller": "fetchOpenAIModels",
+          "callee": "logger.error",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fetchOpenAIModels",
+          "callee": "response.json",
+          "lineNumber": 63
+        },
+        {
+          "caller": "fetchOpenAIModels",
+          "callee": "(data.data || [])\n        .map",
+          "lineNumber": 65
+        },
+        {
+          "caller": "fetchAnthropicModels",
+          "callee": "fetch",
+          "lineNumber": 74
+        },
+        {
+          "caller": "fetchAnthropicModels",
+          "callee": "logger.error",
+          "lineNumber": 82
+        },
+        {
+          "caller": "fetchAnthropicModels",
+          "callee": "response.json",
+          "lineNumber": 86
+        },
+        {
+          "caller": "fetchAnthropicModels",
+          "callee": "(data.data || []).map",
+          "lineNumber": 87
+        },
+        {
+          "caller": "target",
+          "callee": "normalizeHttpBaseUrl",
+          "lineNumber": 112
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/analytics/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 272,
+      "nonEmptyLines": 250,
+      "functions": [
+        {
+          "name": "collectCreatedBucketCounts",
+          "startLine": 18,
+          "endLine": 38,
+          "params": [
+            "where",
+            "buckets"
+          ]
+        },
+        {
+          "name": "collectMasteredBucketCounts",
+          "startLine": 40,
+          "endLine": 61,
+          "params": [
+            "where",
+            "buckets"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "GET",
+          "line": 63,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "collectCreatedBucketCounts",
+          "callee": "buckets.map",
+          "lineNumber": 22
+        },
+        {
+          "caller": "collectCreatedBucketCounts",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 24
+        },
+        {
+          "caller": "collectCreatedBucketCounts",
+          "callee": "buckets.findIndex",
+          "lineNumber": 32
+        },
+        {
+          "caller": "collectMasteredBucketCounts",
+          "callee": "buckets.map",
+          "lineNumber": 44
+        },
+        {
+          "caller": "collectMasteredBucketCounts",
+          "callee": "prisma.errorItem.findMany",
+          "lineNumber": 46
+        },
+        {
+          "caller": "collectMasteredBucketCounts",
+          "callee": "buckets.findIndex",
+          "lineNumber": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 10,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/analyze/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 63,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 19,
+          "endLine": 69,
+          "params": [
+            "req",
+            "{ user }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 72,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 20
+        },
+        {
+          "caller": "handlePost",
+          "callee": "readJsonBody",
+          "lineNumber": 25
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 27
+        },
+        {
+          "caller": "handlePost",
+          "callee": "analyzeBodySchema.safeParse",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.warn",
+          "lineNumber": 32
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.debug",
+          "lineNumber": 37
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "analyzeQuestionForUser",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 57
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getErrorMessage",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 60
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reportApiError",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "createErrorResponse",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "mapAnalysisError",
+          "lineNumber": 67
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/auth/[...nextauth]/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 6,
+      "nonEmptyLines": 4,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/delete/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 39,
+      "nonEmptyLines": 31,
+      "exports": [
+        {
+          "name": "DELETE",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/figure/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 92,
+      "nonEmptyLines": 82,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 26,
+          "endLine": 89,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 92,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "figureCropSchema.safeParse",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 34
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 35
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handlePost",
+          "callee": "item.originalImageUrl?.match",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "parsedBody.data.imageBase64?.match",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 54
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 57
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "serializeWrite",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 71
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handlePost",
+          "callee": "ai.generateFigureSvg",
+          "lineNumber": 73
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 74
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 81
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 82
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 84
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 85
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 87
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/fix-latex/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 101,
+      "nonEmptyLines": 89,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 24,
+          "endLine": 98,
+          "params": [
+            "_req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 101,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 36
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findLatexIssuesByField",
+          "lineNumber": 39
+        },
+        {
+          "caller": "handlePost",
+          "callee": "countLatexIssues",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 42
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.keys",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "issuesBefore[field]!.map",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 55
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 66
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 68
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handlePost",
+          "callee": "(await getAIService({ userId: user.id, kind: 'latex' })).fixLatex",
+          "lineNumber": 73
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 73
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.keys",
+          "lineNumber": 76
+        },
+        {
+          "caller": "handlePost",
+          "callee": "isAcceptableLatexFix",
+          "lineNumber": 78
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.keys",
+          "lineNumber": 83
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 84
+        },
+        {
+          "caller": "handlePost",
+          "callee": "countLatexIssues",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findLatexIssuesByField",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.fromEntries",
+          "lineNumber": 88
+        },
+        {
+          "caller": "handlePost",
+          "callee": "LATEX_FIELDS.map",
+          "lineNumber": 88
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 90
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.keys",
+          "lineNumber": 90
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 91
+        },
+        {
+          "caller": "handlePost",
+          "callee": "Object.keys",
+          "lineNumber": 91
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 93
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 94
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 96
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 96
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/geogebra/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 153,
+      "nonEmptyLines": 129,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 18,
+          "endLine": 125,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DELETE",
+          "line": 131,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 153,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 25
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "forbidden",
+          "lineNumber": 35
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.includes",
+          "lineNumber": 41
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.toLowerCase().includes",
+          "lineNumber": 42
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.toLowerCase",
+          "lineNumber": 42
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.includes",
+          "lineNumber": 43
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.toLowerCase().includes",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "subjectName.toLowerCase",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 55
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 64
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handlePost",
+          "callee": "serializeWrite",
+          "lineNumber": 75
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 75
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 81
+        },
+        {
+          "caller": "handlePost",
+          "callee": "geogebraAnalyzeSchema.safeParse",
+          "lineNumber": 84
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 84
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 84
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 86
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 93
+        },
+        {
+          "caller": "handlePost",
+          "callee": "aiService.analyzeForGeogebra",
+          "lineNumber": 94
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 99
+        },
+        {
+          "caller": "handlePost",
+          "callee": "JSON.stringify",
+          "lineNumber": 102
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 107
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 109
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 111
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 113
+        },
+        {
+          "caller": "handlePost",
+          "callee": "errorMsg.startsWith",
+          "lineNumber": 116
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 117
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 123
+        }
+      ],
+      "metrics": {
+        "importCount": 10,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/image/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 71,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "PUT",
+          "line": 63,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/notes/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 35,
+      "exports": [
+        {
+          "name": "PATCH",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/practice-records/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 75,
+      "nonEmptyLines": 69,
+      "exports": [
+        {
+          "name": "GET",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/reanswer/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 109,
+      "nonEmptyLines": 98,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 24,
+          "endLine": 106,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 109,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePost",
+          "callee": "item.questionText?.trim",
+          "lineNumber": 47
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reanswerSchema.safeParse",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handlePost",
+          "callee": "resolveNotebookScope",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handlePost",
+          "callee": "item.originalImageUrl?.startsWith",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 70
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 70
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 73
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 75
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 79
+        },
+        {
+          "caller": "handlePost",
+          "callee": "trackReanswer",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "(await getAIService({ userId: user.id, kind: 'reanswer' })).reanswerQuestion",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "item.tags?.map",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "result.answerText.trim",
+          "lineNumber": 90
+        },
+        {
+          "caller": "handlePost",
+          "callee": "result.analysis.trim",
+          "lineNumber": 90
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 91
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 94
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 99
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 100
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 102
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 103
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 104
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 104
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 104
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/retag/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 74,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 22,
+          "endLine": 71,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 74,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "retagSchema.safeParse",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 29
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 33
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 38
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 41
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 55
+        },
+        {
+          "caller": "handlePost",
+          "callee": "previewRetagErrorItem",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "retagErrorItem",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 60
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "['NO_QUESTION_TEXT', 'NO_AVAILABLE_TAGS', 'NO_TAGS_SELECTED'].includes",
+          "lineNumber": 64
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 69
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 69
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/svg-animation/narration/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 87,
+      "nonEmptyLines": 78,
+      "functions": [
+        {
+          "name": "handlePost",
+          "startLine": 24,
+          "endLine": 84,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "POST",
+          "line": 87,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "handlePost",
+          "callee": "svgAnimationSchema.safeParse",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 26
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 31
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 36
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handlePost",
+          "callee": "serializeWrite",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 56
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 58
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask(handle, async () => {\n            const narration = await (await getAIService({ userId: user.id, kind: 'animation' })).generateSvgNarration(item.questionText || \"\", item.answerText || \"\", item.analysis || \"\", svgAnimation, language);\n            if (!narration) throw new Error(\"NO_VALID_NARRATION\");\n            const svg = embedNarration(svgAnimation, narration);\n            await prisma.errorItem.update({ where: { id }, data: { [field]: svg } });\n            return svg;\n        }).catch",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "(await getAIService({ userId: user.id, kind: 'animation' })).generateSvgNarration",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handlePost",
+          "callee": "embedNarration",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 66
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 73
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 76
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 79
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 82
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 82
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 82
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/[id]/svg-animation/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 123,
+      "nonEmptyLines": 108,
+      "functions": [
+        {
+          "name": "parseLanguage",
+          "startLine": 20,
+          "endLine": 22,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "animationField",
+          "startLine": 24,
+          "endLine": 26,
+          "params": [
+            "language"
+          ]
+        },
+        {
+          "name": "findOwnedItem",
+          "startLine": 29,
+          "endLine": 35,
+          "params": [
+            "id",
+            "userId"
+          ]
+        },
+        {
+          "name": "handlePost",
+          "startLine": 42,
+          "endLine": 98,
+          "params": [
+            "req",
+            "{ user, params }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DELETE",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "POST",
+          "line": 123,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "findOwnedItem",
+          "callee": "prisma.errorItem.findUnique",
+          "lineNumber": 30
+        },
+        {
+          "caller": "handlePost",
+          "callee": "svgAnimationSchema.safeParse",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json().catch",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "req.json",
+          "lineNumber": 44
+        },
+        {
+          "caller": "handlePost",
+          "callee": "parseLanguage",
+          "lineNumber": 45
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findOwnedItem",
+          "lineNumber": 48
+        },
+        {
+          "caller": "handlePost",
+          "callee": "notFound",
+          "lineNumber": 50
+        },
+        {
+          "caller": "handlePost",
+          "callee": "item.questionText?.trim",
+          "lineNumber": 52
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handlePost",
+          "callee": "reserveBackgroundTask",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handlePost",
+          "callee": "describeQuestion",
+          "lineNumber": 62
+        },
+        {
+          "caller": "handlePost",
+          "callee": "taskAlreadyRunning",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "findRunningTask",
+          "lineNumber": 67
+        },
+        {
+          "caller": "handlePost",
+          "callee": "serializeWrite",
+          "lineNumber": 70
+        },
+        {
+          "caller": "handlePost",
+          "callee": "consumeAiQuota",
+          "lineNumber": 70
+        },
+        {
+          "caller": "handlePost",
+          "callee": "handle.cancel",
+          "lineNumber": 72
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask(handle, async () => {\n            const svg = await (await getAIService({ userId: user.id, kind: 'animation' })).generateSvgAnimation(questionText, item.answerText || \"\", item.analysis || \"\", item.figureSvg, language);\n            if (!svg) throw new Error(\"NO_VALID_ANIMATION\");\n            await prisma.errorItem.update({ where: { id }, data: { [animationField(language)]: svg } });\n            return svg;\n        }).catch",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handlePost",
+          "callee": "runReservedTask",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handlePost",
+          "callee": "(await getAIService({ userId: user.id, kind: 'animation' })).generateSvgAnimation",
+          "lineNumber": 78
+        },
+        {
+          "caller": "handlePost",
+          "callee": "getAIService",
+          "lineNumber": 78
+        },
+        {
+          "caller": "handlePost",
+          "callee": "prisma.errorItem.update",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "animationField",
+          "lineNumber": 80
+        },
+        {
+          "caller": "handlePost",
+          "callee": "badRequest",
+          "lineNumber": 87
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.info",
+          "lineNumber": 90
+        },
+        {
+          "caller": "handlePost",
+          "callee": "NextResponse.json",
+          "lineNumber": 91
+        },
+        {
+          "caller": "handlePost",
+          "callee": "String",
+          "lineNumber": 93
+        },
+        {
+          "caller": "handlePost",
+          "callee": "logger.error",
+          "lineNumber": 94
+        },
+        {
+          "caller": "handlePost",
+          "callee": "internalError",
+          "lineNumber": 96
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.startsWith",
+          "lineNumber": 96
+        },
+        {
+          "caller": "handlePost",
+          "callee": "message.split",
+          "lineNumber": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 10,
+        "exportCount": 2,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/answer-space/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 49,
+      "nonEmptyLines": 44,
+      "exports": [
+        {
+          "name": "PUT",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/batch-delete/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 71,
+      "nonEmptyLines": 60,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/app/api/error-items/batch-move/route.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 52,
+      "nonEmptyLines": 46,
+      "exports": [
+        {
+          "name": "POST",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

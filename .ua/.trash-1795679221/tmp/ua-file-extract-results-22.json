@@ -1,0 +1,3181 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 25,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 25,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "src/components/upload-zone/image-source-buttons.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 58,
+      "nonEmptyLines": 52,
+      "functions": [
+        {
+          "name": "ImageSourceButtons",
+          "startLine": 14,
+          "endLine": 40,
+          "params": [
+            "{ openSource, isAnalyzing }"
+          ]
+        },
+        {
+          "name": "HiddenFileInputs",
+          "startLine": 50,
+          "endLine": 58,
+          "params": [
+            "{ cameraInput, albumInput, fileInput, handlePicked }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ImageSourceButtons",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "HiddenFileInputs",
+          "line": 50,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ImageSourceButtons",
+          "callee": "useLanguage",
+          "lineNumber": 15
+        },
+        {
+          "caller": "ImageSourceButtons",
+          "callee": "sources.map",
+          "lineNumber": 24
+        },
+        {
+          "caller": "ImageSourceButtons",
+          "callee": "openSource",
+          "lineNumber": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/components/upload-zone/paste-screenshot-buttons.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 57,
+      "functions": [
+        {
+          "name": "PasteButton",
+          "startLine": 13,
+          "endLine": 32,
+          "params": [
+            "{ onPaste, isAnalyzing }"
+          ]
+        },
+        {
+          "name": "ScreenshotButton",
+          "startLine": 41,
+          "endLine": 64,
+          "params": [
+            "{ onScreenshot, isAnalyzing, isScreenshotting }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PasteButton",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "ScreenshotButton",
+          "line": 41,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PasteButton",
+          "callee": "useLanguage",
+          "lineNumber": 14
+        },
+        {
+          "caller": "ScreenshotButton",
+          "callee": "useLanguage",
+          "lineNumber": 42
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai-concurrency-limit.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 15,
+      "functions": [
+        {
+          "name": "isValidConcurrencyLimit",
+          "startLine": 10,
+          "endLine": 12,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "parseConcurrencyLimit",
+          "startLine": 15,
+          "endLine": 18,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DEFAULT_AI_CONCURRENCY_LIMIT",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_AI_CONCURRENCY_LIMIT",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "isValidConcurrencyLimit",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "parseConcurrencyLimit",
+          "line": 15,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isValidConcurrencyLimit",
+          "callee": "Number.isInteger",
+          "lineNumber": 11
+        },
+        {
+          "caller": "parseConcurrencyLimit",
+          "callee": "value.trim",
+          "lineNumber": 16
+        },
+        {
+          "caller": "parseConcurrencyLimit",
+          "callee": "Number",
+          "lineNumber": 16
+        },
+        {
+          "caller": "parseConcurrencyLimit",
+          "callee": "isValidConcurrencyLimit",
+          "lineNumber": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/connection-test.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 89,
+      "nonEmptyLines": 78,
+      "functions": [
+        {
+          "name": "buildProviderTestRequest",
+          "startLine": 40,
+          "endLine": 73,
+          "params": [
+            "config",
+            "provider",
+            "language"
+          ]
+        },
+        {
+          "name": "buildConnectionTestRequest",
+          "startLine": 76,
+          "endLine": 78,
+          "params": [
+            "config",
+            "language"
+          ]
+        },
+        {
+          "name": "routedProviders",
+          "startLine": 81,
+          "endLine": 89,
+          "params": [
+            "config"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "buildProviderTestRequest",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "buildConnectionTestRequest",
+          "line": 76,
+          "isDefault": false
+        },
+        {
+          "name": "routedProviders",
+          "line": 81,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "buildProviderTestRequest",
+          "callee": "config.openai?.instances?.find",
+          "lineNumber": 43
+        },
+        {
+          "caller": "buildProviderTestRequest",
+          "callee": "isVendorProvider",
+          "lineNumber": 66
+        },
+        {
+          "caller": "buildConnectionTestRequest",
+          "callee": "buildProviderTestRequest",
+          "lineNumber": 77
+        },
+        {
+          "caller": "routedProviders",
+          "callee": "resolveProviderAssignment",
+          "lineNumber": 84
+        },
+        {
+          "caller": "routedProviders",
+          "callee": "providers.add",
+          "lineNumber": 85
+        },
+        {
+          "caller": "routedProviders",
+          "callee": "providers.add",
+          "lineNumber": 86
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/openai-instances.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 14,
+      "functions": [
+        {
+          "name": "getActiveOpenAIConfig",
+          "startLine": 5,
+          "endLine": 15,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "getActiveOpenAIConfig",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "MAX_OPENAI_INSTANCES",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getActiveOpenAIConfig",
+          "callee": "getAppConfig",
+          "lineNumber": 6
+        },
+        {
+          "caller": "getActiveOpenAIConfig",
+          "callee": "instances.find",
+          "lineNumber": 14
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/provider-docs.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 31,
+      "nonEmptyLines": 28,
+      "functions": [
+        {
+          "name": "getProviderDocs",
+          "startLine": 28,
+          "endLine": 31,
+          "params": [
+            "provider"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getProviderDocs",
+          "line": 28,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getProviderDocs",
+          "callee": "isVendorProvider",
+          "lineNumber": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/routing.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 84,
+      "nonEmptyLines": 75,
+      "functions": [
+        {
+          "name": "routeRole",
+          "startLine": 25,
+          "endLine": 28,
+          "params": [
+            "task",
+            "overrides"
+          ]
+        },
+        {
+          "name": "aiProviderName",
+          "startLine": 31,
+          "endLine": 42,
+          "params": [
+            "provider",
+            "language"
+          ]
+        },
+        {
+          "name": "isProviderConfigured",
+          "startLine": 45,
+          "endLine": 58,
+          "params": [
+            "config",
+            "provider"
+          ]
+        },
+        {
+          "name": "normalizeProvider",
+          "startLine": 67,
+          "endLine": 69,
+          "params": [
+            "value",
+            "defaultProvider"
+          ]
+        },
+        {
+          "name": "resolveProviderAssignment",
+          "startLine": 76,
+          "endLine": 84,
+          "params": [
+            "config",
+            "role"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "AI_PROVIDER_IDS",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "routeRole",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "aiProviderName",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "isProviderConfigured",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "resolveProviderAssignment",
+          "line": 76,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "aiProviderName",
+          "callee": "isVendorProvider",
+          "lineNumber": 34
+        },
+        {
+          "caller": "aiProviderName",
+          "callee": "getVendorName",
+          "lineNumber": 34
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "config.openai?.instances?.find",
+          "lineNumber": 48
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "Boolean",
+          "lineNumber": 49
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "active?.apiKey?.trim",
+          "lineNumber": 49
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "Boolean",
+          "lineNumber": 52
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "config.azure?.apiKey?.trim",
+          "lineNumber": 52
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "config.azure?.endpoint?.trim",
+          "lineNumber": 52
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "config.azure?.deploymentName?.trim",
+          "lineNumber": 52
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "isVendorProvider",
+          "lineNumber": 55
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "hasDefaultApiKey",
+          "lineNumber": 55
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "Boolean",
+          "lineNumber": 57
+        },
+        {
+          "caller": "isProviderConfigured",
+          "callee": "settings?.apiKey?.trim",
+          "lineNumber": 57
+        },
+        {
+          "caller": "normalizeProvider",
+          "callee": "AI_PROVIDER_IDS.includes",
+          "lineNumber": 68
+        },
+        {
+          "caller": "resolveProviderAssignment",
+          "callee": "normalizeProvider",
+          "lineNumber": 77
+        },
+        {
+          "caller": "resolveProviderAssignment",
+          "callee": "normalizeProvider",
+          "lineNumber": 78
+        },
+        {
+          "caller": "resolveProviderAssignment",
+          "callee": "normalizeProvider",
+          "lineNumber": 79
+        },
+        {
+          "caller": "resolveProviderAssignment",
+          "callee": "isProviderConfigured",
+          "lineNumber": 80
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/ai/vendor-presets.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 192,
+      "nonEmptyLines": 183,
+      "functions": [
+        {
+          "name": "getVendorName",
+          "startLine": 170,
+          "endLine": 173,
+          "params": [
+            "provider",
+            "language"
+          ]
+        },
+        {
+          "name": "isVendorProvider",
+          "startLine": 175,
+          "endLine": 177,
+          "params": [
+            "provider"
+          ]
+        },
+        {
+          "name": "hasDefaultApiKey",
+          "startLine": 180,
+          "endLine": 182,
+          "params": [
+            "provider"
+          ]
+        },
+        {
+          "name": "resolveVendorConfig",
+          "startLine": 185,
+          "endLine": 192,
+          "params": [
+            "provider",
+            "config"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "VENDOR_PRESETS",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "VENDOR_PROVIDER_IDS",
+          "line": 161,
+          "isDefault": false
+        },
+        {
+          "name": "getVendorName",
+          "line": 170,
+          "isDefault": false
+        },
+        {
+          "name": "isVendorProvider",
+          "line": 175,
+          "isDefault": false
+        },
+        {
+          "name": "hasDefaultApiKey",
+          "line": 180,
+          "isDefault": false
+        },
+        {
+          "name": "resolveVendorConfig",
+          "line": 185,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isVendorProvider",
+          "callee": "Object.prototype.hasOwnProperty.call",
+          "lineNumber": 176
+        },
+        {
+          "caller": "hasDefaultApiKey",
+          "callee": "Boolean",
+          "lineNumber": 181
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/clipboard.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 24,
+      "nonEmptyLines": 22,
+      "functions": [
+        {
+          "name": "copyText",
+          "startLine": 7,
+          "endLine": 15,
+          "params": [
+            "text",
+            "fallbackPrompt"
+          ]
+        },
+        {
+          "name": "readClipboardText",
+          "startLine": 18,
+          "endLine": 24,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "copyText",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "readClipboardText",
+          "line": 18,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "copyText",
+          "callee": "navigator.clipboard.writeText",
+          "lineNumber": 9
+        },
+        {
+          "caller": "copyText",
+          "callee": "fallbackPrompt",
+          "lineNumber": 12
+        },
+        {
+          "caller": "readClipboardText",
+          "callee": "navigator.clipboard.readText",
+          "lineNumber": 20
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/config/defaults.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 131,
+      "nonEmptyLines": 123,
+      "functions": [
+        {
+          "name": "parseDailyLimit",
+          "startLine": 12,
+          "endLine": 15,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "mergeVendorConfigs",
+          "startLine": 89,
+          "endLine": 91,
+          "params": [
+            "base",
+            "override"
+          ]
+        },
+        {
+          "name": "clampRetentionDays",
+          "startLine": 104,
+          "endLine": 108,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "mergeTelemetryConfig",
+          "startLine": 111,
+          "endLine": 114,
+          "params": [
+            "base",
+            "override"
+          ]
+        },
+        {
+          "name": "mergeTtsConfig",
+          "startLine": 117,
+          "endLine": 122,
+          "params": [
+            "base",
+            "override"
+          ]
+        },
+        {
+          "name": "mergeRoutingConfig",
+          "startLine": 125,
+          "endLine": 131,
+          "params": [
+            "base",
+            "override"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "parseDailyLimit",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_CONFIG",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "mergeVendorConfigs",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_TELEMETRY_CONFIG",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "clampRetentionDays",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "mergeTelemetryConfig",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "mergeTtsConfig",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "mergeRoutingConfig",
+          "line": 125,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseDailyLimit",
+          "callee": "Number",
+          "lineNumber": 13
+        },
+        {
+          "caller": "parseDailyLimit",
+          "callee": "Number.isInteger",
+          "lineNumber": 14
+        },
+        {
+          "caller": "mergeVendorConfigs",
+          "callee": "Object.fromEntries",
+          "lineNumber": 90
+        },
+        {
+          "caller": "mergeVendorConfigs",
+          "callee": "VENDOR_PROVIDER_IDS.map",
+          "lineNumber": 90
+        },
+        {
+          "caller": "clampRetentionDays",
+          "callee": "Math.round",
+          "lineNumber": 105
+        },
+        {
+          "caller": "clampRetentionDays",
+          "callee": "Number.isFinite",
+          "lineNumber": 106
+        },
+        {
+          "caller": "clampRetentionDays",
+          "callee": "Math.min",
+          "lineNumber": 107
+        },
+        {
+          "caller": "clampRetentionDays",
+          "callee": "Math.max",
+          "lineNumber": 107
+        },
+        {
+          "caller": "mergeTelemetryConfig",
+          "callee": "clampRetentionDays",
+          "lineNumber": 113
+        },
+        {
+          "caller": "mergeTtsConfig",
+          "callee": "Object.fromEntries",
+          "lineNumber": 120
+        },
+        {
+          "caller": "mergeTtsConfig",
+          "callee": "CLOUD_TTS_PROVIDERS.map",
+          "lineNumber": 120
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 8,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/config/legacy.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 38,
+      "nonEmptyLines": 33,
+      "functions": [
+        {
+          "name": "isLegacyOpenAIConfig",
+          "startLine": 4,
+          "endLine": 8,
+          "params": [
+            "config"
+          ]
+        },
+        {
+          "name": "generateId",
+          "startLine": 11,
+          "endLine": 17,
+          "params": []
+        },
+        {
+          "name": "migrateOpenAIConfig",
+          "startLine": 20,
+          "endLine": 38,
+          "params": [
+            "legacy"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "isLegacyOpenAIConfig",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "migrateOpenAIConfig",
+          "line": 20,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "generateId",
+          "callee": "'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace",
+          "lineNumber": 12
+        },
+        {
+          "caller": "generateId",
+          "callee": "Math.random",
+          "lineNumber": 13
+        },
+        {
+          "caller": "generateId",
+          "callee": "v.toString",
+          "lineNumber": 15
+        },
+        {
+          "caller": "migrateOpenAIConfig",
+          "callee": "generateId",
+          "lineNumber": 27
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/config/store.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 151,
+      "nonEmptyLines": 139,
+      "functions": [
+        {
+          "name": "configFilePath",
+          "startLine": 17,
+          "endLine": 19,
+          "params": []
+        },
+        {
+          "name": "readConfigFile",
+          "startLine": 22,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "writeConfigFile",
+          "startLine": 40,
+          "endLine": 49,
+          "params": [
+            "config"
+          ]
+        },
+        {
+          "name": "getAppConfig",
+          "startLine": 51,
+          "endLine": 105,
+          "params": []
+        },
+        {
+          "name": "updateAppConfig",
+          "startLine": 107,
+          "endLine": 141,
+          "params": [
+            "newConfig"
+          ]
+        },
+        {
+          "name": "getAppTimeZone",
+          "startLine": 143,
+          "endLine": 145,
+          "params": []
+        },
+        {
+          "name": "getQuestionNumbering",
+          "startLine": 148,
+          "endLine": 151,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "getAppConfig",
+          "line": 51,
+          "isDefault": false
+        },
+        {
+          "name": "updateAppConfig",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "getAppTimeZone",
+          "line": 143,
+          "isDefault": false
+        },
+        {
+          "name": "getQuestionNumbering",
+          "line": 148,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "configFilePath",
+          "callee": "path.join",
+          "lineNumber": 18
+        },
+        {
+          "caller": "configFilePath",
+          "callee": "path.join",
+          "lineNumber": 18
+        },
+        {
+          "caller": "configFilePath",
+          "callee": "process.cwd",
+          "lineNumber": 18
+        },
+        {
+          "caller": "readConfigFile",
+          "callee": "configFilePath",
+          "lineNumber": 24
+        },
+        {
+          "caller": "readConfigFile",
+          "callee": "fs.readFileSync",
+          "lineNumber": 25
+        },
+        {
+          "caller": "readConfigFile",
+          "callee": "fs.chmodSync",
+          "lineNumber": 28
+        },
+        {
+          "caller": "readConfigFile",
+          "callee": "logger.warn",
+          "lineNumber": 30
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "configFilePath",
+          "lineNumber": 41
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "path.dirname",
+          "lineNumber": 42
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "fs.mkdirSync",
+          "lineNumber": 44
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "fs.chmodSync",
+          "lineNumber": 45
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "fs.writeFileSync",
+          "lineNumber": 46
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "JSON.stringify",
+          "lineNumber": 46
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "fs.chmodSync",
+          "lineNumber": 47
+        },
+        {
+          "caller": "writeConfigFile",
+          "callee": "fs.renameSync",
+          "lineNumber": 48
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "readConfigFile",
+          "lineNumber": 54
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "logger.error",
+          "lineNumber": 56
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "JSON.parse",
+          "lineNumber": 61
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "isLegacyOpenAIConfig",
+          "lineNumber": 65
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "logger.info",
+          "lineNumber": 66
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "migrateOpenAIConfig",
+          "lineNumber": 67
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "writeConfigFile",
+          "lineNumber": 73
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "logger.info",
+          "lineNumber": 74
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "isValidTimeZone",
+          "lineNumber": 81
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "userConfig.timeZone.trim",
+          "lineNumber": 81
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "mergeVendorConfigs",
+          "lineNumber": 91
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "mergeRoutingConfig",
+          "lineNumber": 92
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "mergeTtsConfig",
+          "lineNumber": 95
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "mergeTelemetryConfig",
+          "lineNumber": 97
+        },
+        {
+          "caller": "getAppConfig",
+          "callee": "logger.error",
+          "lineNumber": 100
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "isValidTimeZone",
+          "lineNumber": 108
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "getAppConfig",
+          "lineNumber": 111
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "newConfig.timeZone?.trim",
+          "lineNumber": 115
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "mergeVendorConfigs",
+          "lineNumber": 125
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "mergeRoutingConfig",
+          "lineNumber": 126
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "mergeTtsConfig",
+          "lineNumber": 129
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "mergeTelemetryConfig",
+          "lineNumber": 131
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "writeConfigFile",
+          "lineNumber": 135
+        },
+        {
+          "caller": "updateAppConfig",
+          "callee": "logger.error",
+          "lineNumber": 138
+        },
+        {
+          "caller": "getAppTimeZone",
+          "callee": "getAppConfig",
+          "lineNumber": 144
+        },
+        {
+          "caller": "getQuestionNumbering",
+          "callee": "getAppConfig",
+          "lineNumber": 149
+        },
+        {
+          "caller": "getQuestionNumbering",
+          "callee": "isQuestionNumbering",
+          "lineNumber": 150
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 4,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/config/types.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 121,
+      "nonEmptyLines": 114,
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/exam/exam-form-preferences.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 69,
+      "nonEmptyLines": 61,
+      "functions": [
+        {
+          "name": "pick",
+          "startLine": 35,
+          "endLine": 37,
+          "params": [
+            "options",
+            "value",
+            "fallback"
+          ]
+        },
+        {
+          "name": "clampExamCount",
+          "startLine": 40,
+          "endLine": 42,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "parseExamFormPreferences",
+          "startLine": 45,
+          "endLine": 65,
+          "params": [
+            "raw"
+          ]
+        },
+        {
+          "name": "serializeExamFormPreferences",
+          "startLine": 67,
+          "endLine": 69,
+          "params": [
+            "preferences"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "EXAM_FORM_PREFERENCES_STORAGE_KEY",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_SCOPES",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_PICK_RULES",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_MODES",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_DIFFICULTIES",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_LAST_RESULTS",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "EXAM_FORM_MAX_COUNT",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_EXAM_FORM_PREFERENCES",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "clampExamCount",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "parseExamFormPreferences",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "serializeExamFormPreferences",
+          "line": 67,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "pick",
+          "callee": "(options as readonly string[]).includes",
+          "lineNumber": 36
+        },
+        {
+          "caller": "clampExamCount",
+          "callee": "Math.min",
+          "lineNumber": 41
+        },
+        {
+          "caller": "clampExamCount",
+          "callee": "Math.max",
+          "lineNumber": 41
+        },
+        {
+          "caller": "clampExamCount",
+          "callee": "Math.round",
+          "lineNumber": 41
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "JSON.parse",
+          "lineNumber": 50
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "pick",
+          "lineNumber": 57
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "pick",
+          "lineNumber": 58
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "pick",
+          "lineNumber": 59
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "Number.isFinite",
+          "lineNumber": 60
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "clampExamCount",
+          "lineNumber": 60
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "pick",
+          "lineNumber": 61
+        },
+        {
+          "caller": "parseExamFormPreferences",
+          "callee": "pick",
+          "lineNumber": 62
+        },
+        {
+          "caller": "serializeExamFormPreferences",
+          "callee": "JSON.stringify",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 11,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/format-token-count.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 7,
+      "nonEmptyLines": 7,
+      "functions": [
+        {
+          "name": "formatTokenCount",
+          "startLine": 2,
+          "endLine": 7,
+          "params": [
+            "value",
+            "language"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "formatTokenCount",
+          "line": 2,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "formatTokenCount",
+          "callee": "new Intl.NumberFormat(language === 'zh' ? 'zh-CN' : 'en-US', {\n        notation: 'compact',\n        maximumFractionDigits: 1,\n    }).format",
+          "lineNumber": 3
+        },
+        {
+          "caller": "formatTokenCount",
+          "callee": "Math.max",
+          "lineNumber": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/hooks/use-tag-stats.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 30,
+      "nonEmptyLines": 27,
+      "functions": [
+        {
+          "name": "useTagStats",
+          "startLine": 7,
+          "endLine": 30,
+          "params": [
+            "tagSet"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "useTagStats",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "useTagStats",
+          "callee": "useState",
+          "lineNumber": 8
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "useState",
+          "lineNumber": 9
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "useEffect",
+          "lineNumber": 11
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "encodeURIComponent",
+          "lineNumber": 13
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "apiClient.get<TagStatsResponse>(`/api/tags/stats${query}`)\n            .then((data) => {\n                if (!cancelled) setStats(data.stats);\n            })\n            .catch((error) => {\n                frontendLogger.error('[Tags]', 'Failed to fetch tag stats', { error });\n            })\n            .finally",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "apiClient.get<TagStatsResponse>(`/api/tags/stats${query}`)\n            .then((data) => {\n                if (!cancelled) setStats(data.stats);\n            })\n            .catch",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "apiClient.get<TagStatsResponse>(`/api/tags/stats${query}`)\n            .then",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "apiClient.get",
+          "lineNumber": 14
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "setStats",
+          "lineNumber": 16
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "frontendLogger.error",
+          "lineNumber": 19
+        },
+        {
+          "caller": "useTagStats",
+          "callee": "setLoading",
+          "lineNumber": 22
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/seq-no/seq-no-format.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 29,
+      "functions": [
+        {
+          "name": "isQuestionNumbering",
+          "startLine": 8,
+          "endLine": 10,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "formatSeqNo",
+          "startLine": 13,
+          "endLine": 15,
+          "params": [
+            "seqNo"
+          ]
+        },
+        {
+          "name": "questionNoLabel",
+          "startLine": 18,
+          "endLine": 25,
+          "params": [
+            "item",
+            "mode"
+          ]
+        },
+        {
+          "name": "parseSeqNoQuery",
+          "startLine": 30,
+          "endLine": 35,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "QUESTION_NUMBERING_MODES",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "DEFAULT_QUESTION_NUMBERING",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "isQuestionNumbering",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "formatSeqNo",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "questionNoLabel",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "parseSeqNoQuery",
+          "line": 30,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isQuestionNumbering",
+          "callee": "(QUESTION_NUMBERING_MODES as readonly string[]).includes",
+          "lineNumber": 9
+        },
+        {
+          "caller": "questionNoLabel",
+          "callee": "formatSeqNo",
+          "lineNumber": 22
+        },
+        {
+          "caller": "parseSeqNoQuery",
+          "callee": "SEQ_NO_QUERY.exec",
+          "lineNumber": 31
+        },
+        {
+          "caller": "parseSeqNoQuery",
+          "callee": "value.trim",
+          "lineNumber": 31
+        },
+        {
+          "caller": "parseSeqNoQuery",
+          "callee": "Number",
+          "lineNumber": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/stats/stats-range-core.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 15,
+      "nonEmptyLines": 12,
+      "functions": [
+        {
+          "name": "parseStatsRange",
+          "startLine": 11,
+          "endLine": 15,
+          "params": [
+            "raw"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "parseStatsRange",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "parseStatsRange",
+          "callee": "statsRangeSchema.safeParse",
+          "lineNumber": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/telemetry/schema.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 132,
+      "nonEmptyLines": 110,
+      "functions": [
+        {
+          "name": "isTelemetryEventName",
+          "startLine": 69,
+          "endLine": 71,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "parseEventPayload",
+          "startLine": 74,
+          "endLine": 77,
+          "params": [
+            "name",
+            "payload"
+          ]
+        },
+        {
+          "name": "normalizeErrorName",
+          "startLine": 86,
+          "endLine": 89,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "normalizePage",
+          "startLine": 109,
+          "endLine": 112,
+          "params": [
+            "pathname"
+          ]
+        },
+        {
+          "name": "bucket",
+          "startLine": 114,
+          "endLine": 117,
+          "params": [
+            "value",
+            "edges",
+            "labels"
+          ]
+        },
+        {
+          "name": "countBucket",
+          "startLine": 120,
+          "endLine": 122,
+          "params": [
+            "count"
+          ]
+        },
+        {
+          "name": "rowsBucket",
+          "startLine": 125,
+          "endLine": 127,
+          "params": [
+            "rows"
+          ]
+        },
+        {
+          "name": "durationBucket",
+          "startLine": 130,
+          "endLine": 132,
+          "params": [
+            "ms"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TELEMETRY_SCHEMA_VERSION",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "AI_PROVIDERS",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "TELEMETRY_PLATFORMS",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "TELEMETRY_CLIENTS",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "TELEMETRY_PAGES",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "SETTINGS_SECTIONS",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "COUNT_BUCKETS",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "ROWS_BUCKETS",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "DURATION_BUCKETS",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "TELEMETRY_EVENT_SCHEMAS",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "TELEMETRY_EVENT_NAMES",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "CLIENT_EVENT_NAMES",
+          "line": 63,
+          "isDefault": false
+        },
+        {
+          "name": "isTelemetryEventName",
+          "line": 69,
+          "isDefault": false
+        },
+        {
+          "name": "parseEventPayload",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "ERROR_KINDS",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "ERROR_SCOPE_PATTERN",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "normalizeErrorName",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "normalizePage",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "countBucket",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "rowsBucket",
+          "line": 125,
+          "isDefault": false
+        },
+        {
+          "name": "durationBucket",
+          "line": 130,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isTelemetryEventName",
+          "callee": "Object.hasOwn",
+          "lineNumber": 70
+        },
+        {
+          "caller": "parseEventPayload",
+          "callee": "TELEMETRY_EVENT_SCHEMAS[name].safeParse",
+          "lineNumber": 75
+        },
+        {
+          "caller": "normalizeErrorName",
+          "callee": "value.replace(/[^A-Za-z0-9_.-]/g, \"\").slice",
+          "lineNumber": 87
+        },
+        {
+          "caller": "normalizeErrorName",
+          "callee": "value.replace",
+          "lineNumber": 87
+        },
+        {
+          "caller": "normalizeErrorName",
+          "callee": "/^[A-Za-z]/.test",
+          "lineNumber": 88
+        },
+        {
+          "caller": "normalizePage",
+          "callee": "pathname.split",
+          "lineNumber": 110
+        },
+        {
+          "caller": "normalizePage",
+          "callee": "PAGE_RULES.find",
+          "lineNumber": 111
+        },
+        {
+          "caller": "normalizePage",
+          "callee": "pattern.test",
+          "lineNumber": 111
+        },
+        {
+          "caller": "bucket",
+          "callee": "edges.findIndex",
+          "lineNumber": 115
+        },
+        {
+          "caller": "countBucket",
+          "callee": "bucket",
+          "lineNumber": 121
+        },
+        {
+          "caller": "countBucket",
+          "callee": "Math.max",
+          "lineNumber": 121
+        },
+        {
+          "caller": "rowsBucket",
+          "callee": "bucket",
+          "lineNumber": 126
+        },
+        {
+          "caller": "rowsBucket",
+          "callee": "Math.max",
+          "lineNumber": 126
+        },
+        {
+          "caller": "durationBucket",
+          "callee": "bucket",
+          "lineNumber": 131
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 21,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/constants.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 170,
+      "nonEmptyLines": 152,
+      "functions": [
+        {
+          "name": "hasOwnTtsApiKey",
+          "startLine": 47,
+          "endLine": 49,
+          "params": [
+            "provider"
+          ]
+        },
+        {
+          "name": "getTtsChannelConfig",
+          "startLine": 61,
+          "endLine": 67,
+          "params": [
+            "config",
+            "provider"
+          ]
+        },
+        {
+          "name": "usesStyleInstruction",
+          "startLine": 138,
+          "endLine": 142,
+          "params": [
+            "provider",
+            "model"
+          ]
+        },
+        {
+          "name": "isTtsMode",
+          "startLine": 144,
+          "endLine": 146,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "isCloudTtsProvider",
+          "startLine": 148,
+          "endLine": 150,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "defaultTtsEndpoint",
+          "startLine": 158,
+          "endLine": 170,
+          "params": [
+            "provider",
+            "vendor"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "TTS_MODES",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "CLOUD_TTS_PROVIDERS",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "CLOUD_TTS_DEFAULTS",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "hasOwnTtsApiKey",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "getTtsChannelConfig",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "VOLCENGINE_TTS_ENDPOINT",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "VOLCENGINE_AGENT_TTS_ENDPOINT",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "CLOUD_TTS_DOCS",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "CLOUD_TTS_FREE_TRIAL",
+          "line": 122,
+          "isDefault": false
+        },
+        {
+          "name": "VOICE_STYLE_INSTRUCTION",
+          "line": 127,
+          "isDefault": false
+        },
+        {
+          "name": "TARGET_LOUDNESS_LUFS",
+          "line": 130,
+          "isDefault": false
+        },
+        {
+          "name": "PEAK_CEILING_DBFS",
+          "line": 132,
+          "isDefault": false
+        },
+        {
+          "name": "usesStyleInstruction",
+          "line": 138,
+          "isDefault": false
+        },
+        {
+          "name": "isTtsMode",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "isCloudTtsProvider",
+          "line": 148,
+          "isDefault": false
+        },
+        {
+          "name": "defaultTtsEndpoint",
+          "line": 158,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getTtsChannelConfig",
+          "callee": "config.openai?.instances?.find",
+          "lineNumber": 63
+        },
+        {
+          "caller": "usesStyleInstruction",
+          "callee": "model.startsWith",
+          "lineNumber": 140
+        },
+        {
+          "caller": "usesStyleInstruction",
+          "callee": "model.startsWith",
+          "lineNumber": 141
+        },
+        {
+          "caller": "isTtsMode",
+          "callee": "(TTS_MODES as readonly string[]).includes",
+          "lineNumber": 145
+        },
+        {
+          "caller": "isCloudTtsProvider",
+          "callee": "isTtsMode",
+          "lineNumber": 149
+        },
+        {
+          "caller": "defaultTtsEndpoint",
+          "callee": "(vendor?.baseUrl || DEFAULT_OPENAI_BASE_URL).replace",
+          "lineNumber": 161
+        },
+        {
+          "caller": "defaultTtsEndpoint",
+          "callee": "resolveVendorConfig",
+          "lineNumber": 162
+        },
+        {
+          "caller": "defaultTtsEndpoint",
+          "callee": "baseUrl.replace",
+          "lineNumber": 163
+        },
+        {
+          "caller": "defaultTtsEndpoint",
+          "callee": "baseUrl.replace",
+          "lineNumber": 164
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 16,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/loudness.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 94,
+      "nonEmptyLines": 87,
+      "functions": [
+        {
+          "name": "kWeightingFilters",
+          "startLine": 11,
+          "endLine": 32,
+          "params": [
+            "sampleRate"
+          ]
+        },
+        {
+          "name": "applyBiquad",
+          "startLine": 34,
+          "endLine": 45,
+          "params": [
+            "input",
+            "{ b, a }"
+          ]
+        },
+        {
+          "name": "toLufs",
+          "startLine": 50,
+          "endLine": 52,
+          "params": [
+            "meanSquare"
+          ]
+        },
+        {
+          "name": "measureLoudness",
+          "startLine": 55,
+          "endLine": 73,
+          "params": [
+            "{ sampleRate, samples }"
+          ]
+        },
+        {
+          "name": "normalizeLoudness",
+          "startLine": 79,
+          "endLine": 94,
+          "params": [
+            "audio",
+            "target",
+            "peakCeilingDb"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "measureLoudness",
+          "line": 55,
+          "isDefault": false
+        },
+        {
+          "name": "normalizeLoudness",
+          "line": 79,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "kWeightingFilters",
+          "callee": "Math.tan",
+          "lineNumber": 15
+        },
+        {
+          "caller": "kWeightingFilters",
+          "callee": "Math.pow",
+          "lineNumber": 16
+        },
+        {
+          "caller": "kWeightingFilters",
+          "callee": "Math.pow",
+          "lineNumber": 17
+        },
+        {
+          "caller": "kWeightingFilters",
+          "callee": "Math.tan",
+          "lineNumber": 25
+        },
+        {
+          "caller": "toLufs",
+          "callee": "Math.log10",
+          "lineNumber": 51
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "kWeightingFilters(sampleRate).reduce",
+          "lineNumber": 57
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "kWeightingFilters",
+          "lineNumber": 57
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "Math.round",
+          "lineNumber": 58
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "Math.round",
+          "lineNumber": 59
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "Math.min",
+          "lineNumber": 62
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "blocks.push",
+          "lineNumber": 66
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "blocks.filter",
+          "lineNumber": 68
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "toLufs",
+          "lineNumber": 68
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "toLufs",
+          "lineNumber": 70
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "loud.reduce",
+          "lineNumber": 70
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "loud.filter",
+          "lineNumber": 71
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "toLufs",
+          "lineNumber": 71
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "toLufs",
+          "lineNumber": 72
+        },
+        {
+          "caller": "measureLoudness",
+          "callee": "gated.reduce",
+          "lineNumber": 72
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "measureLoudness",
+          "lineNumber": 80
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Number.isFinite",
+          "lineNumber": 81
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Math.pow",
+          "lineNumber": 82
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Math.pow",
+          "lineNumber": 83
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Math.abs",
+          "lineNumber": 90
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Math.sign",
+          "lineNumber": 91
+        },
+        {
+          "caller": "normalizeLoudness",
+          "callee": "Math.tanh",
+          "lineNumber": 91
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/mp3.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 32,
+      "nonEmptyLines": 29,
+      "functions": [
+        {
+          "name": "encodeMp3",
+          "startLine": 10,
+          "endLine": 25,
+          "params": [
+            "{ sampleRate, samples }"
+          ]
+        },
+        {
+          "name": "looksLikeMp3",
+          "startLine": 28,
+          "endLine": 32,
+          "params": [
+            "data"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "encodeMp3",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "looksLikeMp3",
+          "line": 28,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "encodeMp3",
+          "callee": "Math.max",
+          "lineNumber": 14
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "Math.min",
+          "lineNumber": 14
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "Math.round",
+          "lineNumber": 15
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "encoder.encodeBuffer",
+          "lineNumber": 19
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "pcm.subarray",
+          "lineNumber": 19
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "chunks.push",
+          "lineNumber": 20
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "encoder.flush",
+          "lineNumber": 22
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "chunks.push",
+          "lineNumber": 23
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "Buffer.concat",
+          "lineNumber": 24
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "chunks.map",
+          "lineNumber": 24
+        },
+        {
+          "caller": "encodeMp3",
+          "callee": "Buffer.from",
+          "lineNumber": 24
+        },
+        {
+          "caller": "looksLikeMp3",
+          "callee": "data.toString",
+          "lineNumber": 30
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/lib/tts/providers.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 265,
+      "nonEmptyLines": 244,
+      "functions": [
+        {
+          "name": "resolveTtsSettings",
+          "startLine": 35,
+          "endLine": 49,
+          "params": [
+            "provider",
+            "settings",
+            "vendor"
+          ]
+        },
+        {
+          "name": "errorMessageOf",
+          "startLine": 52,
+          "endLine": 58,
+          "params": [
+            "data",
+            "fallback"
+          ]
+        },
+        {
+          "name": "postSpeech",
+          "startLine": 61,
+          "endLine": 83,
+          "params": [
+            "url",
+            "apiKey",
+            "body"
+          ]
+        },
+        {
+          "name": "postJson",
+          "startLine": 85,
+          "endLine": 87,
+          "params": [
+            "url",
+            "apiKey",
+            "body"
+          ]
+        },
+        {
+          "name": "synthesizeMiniMax",
+          "startLine": 94,
+          "endLine": 109,
+          "params": [
+            "text",
+            "language",
+            "settings"
+          ]
+        },
+        {
+          "name": "synthesizeQwen",
+          "startLine": 117,
+          "endLine": 131,
+          "params": [
+            "text",
+            "settings"
+          ]
+        },
+        {
+          "name": "synthesizeGlm",
+          "startLine": 134,
+          "endLine": 147,
+          "params": [
+            "text",
+            "settings"
+          ]
+        },
+        {
+          "name": "synthesizeStepFun",
+          "startLine": 150,
+          "endLine": 161,
+          "params": [
+            "text",
+            "settings"
+          ]
+        },
+        {
+          "name": "splitJsonObjects",
+          "startLine": 171,
+          "endLine": 193,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "synthesizeVolcengine",
+          "startLine": 201,
+          "endLine": 231,
+          "params": [
+            "text",
+            "settings"
+          ]
+        },
+        {
+          "name": "synthesizeOpenAI",
+          "startLine": 234,
+          "endLine": 244,
+          "params": [
+            "text",
+            "settings"
+          ]
+        },
+        {
+          "name": "synthesizeWithProvider",
+          "startLine": 246,
+          "endLine": 265,
+          "params": [
+            "text",
+            "language",
+            "settings"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "TtsError",
+          "startLine": 20,
+          "endLine": 24,
+          "methods": [
+            "constructor"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "TtsError",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "resolveTtsSettings",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "splitJsonObjects",
+          "line": 171,
+          "isDefault": false
+        },
+        {
+          "name": "synthesizeWithProvider",
+          "line": 246,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "constructor",
+          "callee": "super",
+          "lineNumber": 22
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "hasOwnTtsApiKey",
+          "lineNumber": 36
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "settings?.apiKey?.trim",
+          "lineNumber": 36
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "resolveVendorConfig",
+          "lineNumber": 40
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "settings?.endpoint?.trim",
+          "lineNumber": 45
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "defaultTtsEndpoint",
+          "lineNumber": 45
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "settings?.model?.trim",
+          "lineNumber": 46
+        },
+        {
+          "caller": "resolveTtsSettings",
+          "callee": "settings?.voice?.trim",
+          "lineNumber": 47
+        },
+        {
+          "caller": "errorMessageOf",
+          "callee": "fallback.slice",
+          "lineNumber": 57
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "fetch",
+          "lineNumber": 62
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "JSON.stringify",
+          "lineNumber": 65
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 66
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "res.headers.get",
+          "lineNumber": 68
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "contentType.includes",
+          "lineNumber": 69
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "contentType.startsWith",
+          "lineNumber": 69
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "Buffer.from",
+          "lineNumber": 70
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "res.arrayBuffer",
+          "lineNumber": 70
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "res.text",
+          "lineNumber": 72
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "JSON.parse",
+          "lineNumber": 75
+        },
+        {
+          "caller": "postSpeech",
+          "callee": "errorMessageOf",
+          "lineNumber": 80
+        },
+        {
+          "caller": "postJson",
+          "callee": "postSpeech",
+          "lineNumber": 86
+        },
+        {
+          "caller": "synthesizeMiniMax",
+          "callee": "postJson",
+          "lineNumber": 95
+        },
+        {
+          "caller": "synthesizeMiniMax",
+          "callee": "pcm16ToFloat",
+          "lineNumber": 108
+        },
+        {
+          "caller": "synthesizeMiniMax",
+          "callee": "Buffer.from",
+          "lineNumber": 108
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "postJson",
+          "lineNumber": 118
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "parseWav",
+          "lineNumber": 123
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "Buffer.from",
+          "lineNumber": 123
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "fetch",
+          "lineNumber": 128
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 128
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "parseWav",
+          "lineNumber": 130
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "Buffer.from",
+          "lineNumber": 130
+        },
+        {
+          "caller": "synthesizeQwen",
+          "callee": "res.arrayBuffer",
+          "lineNumber": 130
+        },
+        {
+          "caller": "synthesizeGlm",
+          "callee": "postSpeech",
+          "lineNumber": 135
+        },
+        {
+          "caller": "synthesizeGlm",
+          "callee": "errorMessageOf",
+          "lineNumber": 145
+        },
+        {
+          "caller": "synthesizeGlm",
+          "callee": "parseWav",
+          "lineNumber": 146
+        },
+        {
+          "caller": "synthesizeStepFun",
+          "callee": "postSpeech",
+          "lineNumber": 151
+        },
+        {
+          "caller": "synthesizeStepFun",
+          "callee": "usesStyleInstruction",
+          "lineNumber": 157
+        },
+        {
+          "caller": "synthesizeStepFun",
+          "callee": "errorMessageOf",
+          "lineNumber": 159
+        },
+        {
+          "caller": "synthesizeStepFun",
+          "callee": "parseWav",
+          "lineNumber": 160
+        },
+        {
+          "caller": "splitJsonObjects",
+          "callee": "objects.push",
+          "lineNumber": 189
+        },
+        {
+          "caller": "splitJsonObjects",
+          "callee": "JSON.parse",
+          "lineNumber": 189
+        },
+        {
+          "caller": "splitJsonObjects",
+          "callee": "text.slice",
+          "lineNumber": 189
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "fetch",
+          "lineNumber": 202
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "crypto.randomUUID",
+          "lineNumber": 208
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "JSON.stringify",
+          "lineNumber": 210
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "AbortSignal.timeout",
+          "lineNumber": 214
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "res.text",
+          "lineNumber": 216
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "splitJsonObjects",
+          "lineNumber": 219
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "chunks.find",
+          "lineNumber": 223
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "errorMessageOf",
+          "lineNumber": 225
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "Buffer.concat",
+          "lineNumber": 228
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "chunks.filter((chunk) => typeof chunk.data === 'string' && chunk.data).map",
+          "lineNumber": 228
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "chunks.filter",
+          "lineNumber": 228
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "Buffer.from",
+          "lineNumber": 228
+        },
+        {
+          "caller": "synthesizeVolcengine",
+          "callee": "pcm16ToFloat",
+          "lineNumber": 230
+        },
+        {
+          "caller": "synthesizeOpenAI",
+          "callee": "postSpeech",
+          "lineNumber": 235
+        },
+        {
+          "caller": "synthesizeOpenAI",
+          "callee": "usesStyleInstruction",
+          "lineNumber": 240
+        },
+        {
+          "caller": "synthesizeOpenAI",
+          "callee": "errorMessageOf",
+          "lineNumber": 242
+        },
+        {
+          "caller": "synthesizeOpenAI",
+          "callee": "pcm16ToFloat",
+          "lineNumber": 243
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeMiniMax",
+          "lineNumber": 252
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeQwen",
+          "lineNumber": 254
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeGlm",
+          "lineNumber": 256
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeStepFun",
+          "lineNumber": 258
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeVolcengine",
+          "lineNumber": 261
+        },
+        {
+          "caller": "synthesizeWithProvider",
+          "callee": "synthesizeOpenAI",
+          "lineNumber": 263
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 4,
+        "functionCount": 12,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "src/lib/tts/wav.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 81,
+      "nonEmptyLines": 77,
+      "functions": [
+        {
+          "name": "pcm16ToFloat",
+          "startLine": 12,
+          "endLine": 17,
+          "params": [
+            "buffer"
+          ]
+        },
+        {
+          "name": "parseWav",
+          "startLine": 20,
+          "endLine": 57,
+          "params": [
+            "buffer"
+          ]
+        },
+        {
+          "name": "encodeWav",
+          "startLine": 60,
+          "endLine": 81,
+          "params": [
+            "{ sampleRate, samples }"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "pcm16ToFloat",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "parseWav",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "encodeWav",
+          "line": 60,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "pcm16ToFloat",
+          "callee": "Math.floor",
+          "lineNumber": 13
+        },
+        {
+          "caller": "pcm16ToFloat",
+          "callee": "buffer.readInt16LE",
+          "lineNumber": 15
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.toString",
+          "lineNumber": 21
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.toString",
+          "lineNumber": 21
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.toString",
+          "lineNumber": 29
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.readUInt32LE",
+          "lineNumber": 30
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.readUInt16LE",
+          "lineNumber": 33
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.readUInt16LE",
+          "lineNumber": 34
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.readUInt32LE",
+          "lineNumber": 35
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.readUInt16LE",
+          "lineNumber": 36
+        },
+        {
+          "caller": "parseWav",
+          "callee": "pcm16ToFloat",
+          "lineNumber": 43
+        },
+        {
+          "caller": "parseWav",
+          "callee": "buffer.subarray",
+          "lineNumber": 43
+        },
+        {
+          "caller": "parseWav",
+          "callee": "Math.floor",
+          "lineNumber": 45
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "Buffer.alloc",
+          "lineNumber": 62
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.write",
+          "lineNumber": 63
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt32LE",
+          "lineNumber": 64
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.write",
+          "lineNumber": 65
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.write",
+          "lineNumber": 66
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt32LE",
+          "lineNumber": 67
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt16LE",
+          "lineNumber": 68
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt16LE",
+          "lineNumber": 69
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt32LE",
+          "lineNumber": 70
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt32LE",
+          "lineNumber": 71
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt16LE",
+          "lineNumber": 72
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt16LE",
+          "lineNumber": 73
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.write",
+          "lineNumber": 74
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeUInt32LE",
+          "lineNumber": 75
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "Math.max",
+          "lineNumber": 77
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "Math.min",
+          "lineNumber": 77
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "buffer.writeInt16LE",
+          "lineNumber": 78
+        },
+        {
+          "caller": "encodeWav",
+          "callee": "Math.round",
+          "lineNumber": 78
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/types/api.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 560,
+      "nonEmptyLines": 511,
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}
