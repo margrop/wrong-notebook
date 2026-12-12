@@ -136,3 +136,19 @@ export function normalizeQuestionType(value: unknown): string | null {
 export function isQuestionTypeKey(value: string): boolean {
     return (QUESTION_TYPES as readonly string[]).includes(value) || isCustomQuestionTypeKey(value);
 }
+
+const LANGUAGE_ONLY_TYPES: ReadonlySet<QuestionType> = new Set(["reading", "cloze", "writing"]);
+const STEM_SUBJECT_PATTERN = /(?:^|\b)(?:math|mathematics|physics|chemistry|biology|science)(?:\b|$)|数学|物理|化学|生物|科学/i;
+
+/** 按学科过滤默认展示的内置题型：数理化生等理科隐藏阅读理解/完形填空/写作，但保留已选中的题型 */
+export function filterQuestionTypesForSubject(
+    types: readonly QuestionType[],
+    subjectName?: string,
+    selected: readonly string[] = [],
+): QuestionType[] {
+    if (!subjectName || !STEM_SUBJECT_PATTERN.test(subjectName)) {
+        return [...types];
+    }
+    const selectedSet = new Set(selected);
+    return types.filter((type) => !LANGUAGE_ONLY_TYPES.has(type) || selectedSet.has(type));
+}
