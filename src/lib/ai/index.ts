@@ -8,7 +8,7 @@ import { AnthropicProvider } from "./anthropic-provider";
 import { MiniMaxCodeProvider } from "./minimax-code-provider";
 import { isVendorProvider, VENDOR_PRESETS } from "./vendor-presets";
 import { createVendorProvider } from "./vendor-provider";
-import { limitModelConcurrency } from "./concurrency";
+import { limitModelConcurrency, type ConcurrencyScheduleOptions } from "./concurrency";
 import { resolveProviderAssignment, routeRole } from "./routing";
 import type { AiRouteRole } from "./routing";
 import type { AiProviderId, AppConfig } from "../config/types";
@@ -25,6 +25,14 @@ import { getAppConfig, getActiveOpenAIConfig } from "../config";
 import { createLogger } from "../logger";
 
 const logger = createLogger('ai');
+
+function scheduleOptionsFor(scope: AiCallScope): ConcurrencyScheduleOptions {
+    return {
+        userId: scope.userId,
+        priority: scope.kind === 'mastery' ? 'background' : 'interactive',
+    };
+}
+
 
 /** 并发限制的分组键：同一渠道、地址和模型共用一组名额 */
 function concurrencyKey(provider: string, baseUrl: string | undefined, model: string | undefined): string {
@@ -55,7 +63,7 @@ export async function getAIService(scope: AiCallScope): Promise<AIService> {
     if (override) {
         const { service, key, provider } = createOverrideService(override);
         observe(service, account, scope, provider);
-        return limitModelConcurrency(service, key);
+        return limitModelConcurrency(service, key, scheduleOptionsFor(scope));
     }
     const config = getAppConfig();
     const vision = resolveProviderAssignment(config, 'vision');
@@ -64,7 +72,7 @@ export async function getAIService(scope: AiCallScope): Promise<AIService> {
     if (vision.primary === text.primary && !vision.fallback && !text.fallback) {
         const created = createProviderService(vision.primary);
         observe(created.service, account, scope, created.provider);
-        return limitModelConcurrency(created.service, created.key);
+        return limitModelConcurrency(created.service, created.key, scheduleOptionsFor(scope));
     }
     return createRoutedService(account, scope, config);
 }
@@ -83,7 +91,7 @@ function createRoutedService(account: AiAccountProvider, scope: AiCallScope, con
         if (cached) return cached;
         const created = createProviderService(providerId);
         observe(created.service, account, scope, created.provider);
-        const limited = limitModelConcurrency(created.service, created.key);
+        const limited = limitModelConcurrency(created.service, created.key, scheduleOptionsFor(scope));
         channels.set(providerId, limited);
         return limited;
     }
