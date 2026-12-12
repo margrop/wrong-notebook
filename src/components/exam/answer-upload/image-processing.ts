@@ -3,17 +3,18 @@
  * jsQR 一次只解一个二维码，扫描后把已识别的区域涂白再继续，直到找全本页的定位标记。
  */
 import jsQR from "jsqr";
+import type { ScannedAnchor } from "@/lib/exam/paired-qr";
 import { getPdfjsDefaultParams, loadPdfjsBrowser } from "@/lib/import/file-parsers/pdf/load-pdfjs";
 import { MAX_SCAN_PAGES_PER_IMPORT, renderPdfPages } from "@/lib/import/file-parsers/pdf/render-pages";
 import type { PdfDocumentProxyLike } from "@/lib/import/file-parsers/pdf/render-pages";
 import { parseExamQuestionQrPayload } from "@/lib/exam/exam-qr";
 import { MAX_ANSWER_CROP_SIDE_PX, warpQuadrilateral } from "@/lib/exam/exam-answer-crop";
-import type { AnswerCropQuad, NormalizedQrAnchor, PhotoQuad } from "@/lib/exam/exam-answer-crop";
+import type { AnswerCropQuad, PhotoQuad } from "@/lib/exam/exam-answer-crop";
 
 /** 照片最长边上限：兼顾二维码可读性与上传体积 */
 export const MAX_PHOTO_SIDE_PX = 2400;
 
-const MAX_QR_PER_PHOTO = 50;
+const MAX_QR_PER_PHOTO = 100;
 const JPEG_QUALITY = 0.85;
 
 export interface PreparedPhoto {
@@ -72,21 +73,48 @@ function maskQuadrilateral(data: Uint8ClampedArray, width: number, height: numbe
     }
 }
 
-/** 扫描照片中本卷的全部定位二维码；每次识别后涂白该区域再继续 */
-export function scanExamQrAnchors(imageData: ImageData, paperId: string): NormalizedQrAnchor[] {
+/** 多个二维码的定位角可能被整图解码器误组合，改用重叠分块隔离后再扫。 */
+export function scanExamQrAnchors(imageData: ImageData, paperId: string): ScannedAnchor[] {
+    const { width, height } = imageData;
     const working = new Uint8ClampedArray(imageData.data);
-    const anchors: NormalizedQrAnchor[] = [];
-    for (let attempt = 0; attempt < MAX_QR_PER_PHOTO; attempt += 1) {
-        const decoded = jsQR(working, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
-        if (!decoded) break;
-        const { topLeftCorner, topRightCorner, bottomRightCorner, bottomLeftCorner } = decoded.location;
-        const points = [topLeftCorner, topRightCorner, bottomRightCorner, bottomLeftCorner].map((point) => ({ x: point.x, y: point.y }));
-        const pixelQuad: PhotoQuad = { topLeft: points[0], topRight: points[1], bottomRight: points[2], bottomLeft: points[3] };
-        maskQuadrilateral(working, imageData.width, imageData.height, pixelQuad);
-        const parsed = parseExamQuestionQrPayload(decoded.data);
-        if (!parsed || parsed.paperId !== paperId) continue;
-        const moduleCount = 17 + decoded.version * 4;
-        anchors.push({ questionId: parsed.questionId, corners: normalizeQuad(points, imageData.width, imageData.height), moduleCount });
+    const anchors: ScannedAnchor[] = [];
+    let remaining = MAX_QR_PER_PHOTO;
+    function scan(data: Uint8ClampedArray, w: number, h: number, x: number, y: number) {
+        while (remaining > 0) {
+            const decoded = jsQR(data, w, h, { inversionAttempts: data === working ? "attemptBoth" : "dontInvert" });
+            if (!decoded) break;
+            remaining--;
+            const { topLeftCorner, topRightCorner, bottomRightCorner, bottomLeftCorner } = decoded.location;
+            const local = { topLeft: topLeftCorner, topRight: topRightCorner, bottomRight: bottomRightCorner, bottomLeft: bottomLeftCorner };
+            maskQuadrilateral(data, w, h, local);
+            const points = Object.values(local).map(p => ({ x: p.x + x, y: p.y + y }));
+            if (data !== working) {
+                maskQuadrilateral(working, width, height, {
+                    topLeft: points[0], topRight: points[1], bottomRight: points[2], bottomLeft: points[3],
+                });
+            }
+            const parsed = parseExamQuestionQrPayload(decoded.data);
+            if (!parsed || parsed.paperId !== paperId) continue;
+            const { questionId, end } = parsed;
+            anchors.push({ questionId, ...(end && { end }), corners: normalizeQuad(points, width, height), moduleCount: 17 + decoded.version * 4 });
+        }
+    }
+    scan(working, width, height, 0, 0);
+    const side = Math.ceil(Math.min(width, height) * 0.48);
+    if (side < 32) return anchors;
+    const tile = new Uint8ClampedArray(side * side * 4);
+    const cols = Math.ceil((width - side) / (side / 2));
+    const rows = Math.ceil((height - side) / (side / 2));
+    for (let row = 0; row <= rows && remaining; row++) {
+        const y = Math.round(row * (height - side) / rows);
+        for (let col = 0; col <= cols && remaining; col++) {
+            const x = Math.round(col * (width - side) / cols);
+            for (let line = 0; line < side; line++) {
+                const offset = ((line + y) * width + x) * 4;
+                tile.set(working.subarray(offset, offset + side * 4), line * side * 4);
+            }
+            scan(tile, side, side, x, y);
+        }
     }
     return anchors;
 }

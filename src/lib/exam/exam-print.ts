@@ -11,8 +11,11 @@ export const EXAM_PRINT_CSS = `
 .exam-sheet .exam-question { break-inside: avoid; page-break-inside: avoid; padding: 12px 0; border-bottom: 1px dashed #ccc; }
 .exam-sheet .exam-question-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
 .exam-sheet .exam-source { font-family: ui-monospace, Menlo, monospace; font-weight: 400; font-size: 12px; color: #666; white-space: nowrap; }
-.exam-sheet .exam-qr-marker { width: 48px; height: 48px; flex: none; align-self: center; }
-@media print { .exam-sheet .exam-qr-marker { width: 48px; height: 48px; } }
+.exam-sheet .exam-qr-marker { float: right; width: 144px; height: 144px; margin-left: 12px; }
+.exam-sheet .exam-qr-end { display: block; clear: both; width: 96px; height: 96px; }
+.exam-sheet .exam-qr-marker ~ .markdown-content { display: flow-root; overflow-wrap: anywhere; }
+.exam-sheet .exam-qr-marker ~ div .question-figure { clear: both; }
+@media screen and (max-width: 480px) { .exam-sheet .exam-question-head { flex-wrap: wrap; } }
 .exam-sheet .exam-answer-space { min-height: 0; }
 .exam-sheet .exam-answer-key { break-before: page; page-break-before: always; padding-top: 8px; }
 .exam-sheet .exam-answer-key h2 { text-align: center; font-size: 18px; margin: 0 0 12px; }

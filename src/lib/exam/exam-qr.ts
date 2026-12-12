@@ -7,15 +7,16 @@ export const EXAM_QR_PREFIX = "WN1";
 const QR_MARGIN = 2;
 
 /** 试卷题目定位二维码的负载：试卷 ID + 题目 ID */
-export function examQuestionQrPayload(paperId: string, questionId: string): string {
-    return `${EXAM_QR_PREFIX}|${paperId}|${questionId}`;
+export function examQuestionQrPayload(paperId: string, questionId: string, end = false): string {
+    return `${EXAM_QR_PREFIX}|${paperId}|${questionId}${end ? "|END" : ""}`;
 }
 
 /** 解析扫描到的二维码文本；不是试卷定位标记时返回 null */
-export function parseExamQuestionQrPayload(text: string): { paperId: string; questionId: string } | null {
-    const [prefix, paperId, questionId, extra] = text.split("|");
+export function parseExamQuestionQrPayload(text: string): { paperId: string; questionId: string; end?: true } | null {
+    const [prefix, paperId, questionId, suffix, extra] = text.split("|");
     if (prefix !== EXAM_QR_PREFIX || !paperId || !questionId || extra !== undefined) return null;
-    return { paperId, questionId };
+    if (suffix === "END") return { paperId, questionId, end: true };
+    return suffix === undefined ? { paperId, questionId } : null;
 }
 
 export interface ExamQrSvg {
