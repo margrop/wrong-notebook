@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
     mockGetActiveOpenAIConfig: vi.fn(),
     mockResolveConfig: vi.fn(),
     mockRecord: vi.fn(),
-    openaiAnalyzeText: vi.fn(),
-    geminiAnalyzeText: vi.fn(),
+    openaiRecognizeGrade: vi.fn(),
+    geminiRecognizeGrade: vi.fn(),
 }));
 
 vi.mock('@/lib/config', () => ({
@@ -25,16 +25,16 @@ vi.mock('@/lib/ai/concurrency', () => ({
 vi.mock('@/lib/ai/openai-provider', () => ({
     OpenAIProvider: class {
         observeCompletions() {}
-        analyzeText(...args: unknown[]) {
-            return mocks.openaiAnalyzeText(...args);
+        recognizeGrade(...args: unknown[]) {
+            return mocks.openaiRecognizeGrade(...args);
         }
     },
 }));
 vi.mock('@/lib/ai/gemini-provider', () => ({
     GeminiProvider: class {
         observeCompletions() {}
-        analyzeText(...args: unknown[]) {
-            return mocks.geminiAnalyzeText(...args);
+        recognizeGrade(...args: unknown[]) {
+            return mocks.geminiRecognizeGrade(...args);
         }
     },
 }));
@@ -74,38 +74,38 @@ describe('AI fallback for 5xx/network errors and cooldown circuit breaker (#243)
     });
 
     it('主渠道返回 5xx 时降级到备用渠道，并在冷却窗口内直接跳过主渠道', async () => {
-        mocks.openaiAnalyzeText.mockRejectedValueOnce(new Error('AI_SERVICE_UNAVAILABLE: 503'));
-        mocks.geminiAnalyzeText.mockResolvedValue({ questionText: 'from-fallback' });
+        mocks.openaiRecognizeGrade.mockRejectedValueOnce(new Error('AI_SERVICE_UNAVAILABLE: 503'));
+        mocks.geminiRecognizeGrade.mockResolvedValue('初二上');
 
         const service = await getAIService({ userId: 'u1', kind: 'analyze' });
 
-        const first = await service.analyzeText('q1');
-        expect(first).toEqual({ questionText: 'from-fallback' });
-        expect(mocks.openaiAnalyzeText).toHaveBeenCalledTimes(1);
-        expect(mocks.geminiAnalyzeText).toHaveBeenCalledTimes(1);
+        const first = await service.recognizeGrade('q1');
+        expect(first).toBe('初二上');
+        expect(mocks.openaiRecognizeGrade).toHaveBeenCalledTimes(1);
+        expect(mocks.geminiRecognizeGrade).toHaveBeenCalledTimes(1);
 
         // 冷却窗口内第二次请求直接走备用渠道，不再请求已熔断主渠道
-        const second = await service.analyzeText('q2');
-        expect(second).toEqual({ questionText: 'from-fallback' });
-        expect(mocks.openaiAnalyzeText).toHaveBeenCalledTimes(1);
-        expect(mocks.geminiAnalyzeText).toHaveBeenCalledTimes(2);
+        const second = await service.recognizeGrade('q2');
+        expect(second).toBe('初二上');
+        expect(mocks.openaiRecognizeGrade).toHaveBeenCalledTimes(1);
+        expect(mocks.geminiRecognizeGrade).toHaveBeenCalledTimes(2);
 
         // 冷却期结束后恢复尝试主渠道
         vi.advanceTimersByTime(31_000);
-        mocks.openaiAnalyzeText.mockResolvedValueOnce({ questionText: 'primary-recovered' });
-        const third = await service.analyzeText('q3');
-        expect(third).toEqual({ questionText: 'primary-recovered' });
-        expect(mocks.openaiAnalyzeText).toHaveBeenCalledTimes(2);
+        mocks.openaiRecognizeGrade.mockResolvedValueOnce('初三下');
+        const third = await service.recognizeGrade('q3');
+        expect(third).toBe('初三下');
+        expect(mocks.openaiRecognizeGrade).toHaveBeenCalledTimes(2);
     });
 
     it('主渠道连接失败时自动降级到备用渠道', async () => {
-        mocks.openaiAnalyzeText.mockRejectedValueOnce(new Error('AI_CONNECTION_FAILED: fetch failed'));
-        mocks.geminiAnalyzeText.mockResolvedValueOnce({ questionText: 'fallback-ok' });
+        mocks.openaiRecognizeGrade.mockRejectedValueOnce(new Error('AI_CONNECTION_FAILED: fetch failed'));
+        mocks.geminiRecognizeGrade.mockResolvedValueOnce('高一上');
 
         const service = await getAIService({ userId: 'u1', kind: 'analyze' });
-        const result = await service.analyzeText('q1');
+        const result = await service.recognizeGrade('q1');
 
-        expect(result).toEqual({ questionText: 'fallback-ok' });
-        expect(mocks.geminiAnalyzeText).toHaveBeenCalledTimes(1);
+        expect(result).toBe('高一上');
+        expect(mocks.geminiRecognizeGrade).toHaveBeenCalledTimes(1);
     });
 });

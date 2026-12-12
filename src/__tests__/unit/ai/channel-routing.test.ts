@@ -26,7 +26,7 @@ vi.mock('@/lib/logger', () => ({
 vi.mock('@/lib/config', () => ({ getAppConfig: mocks.getAppConfig, getActiveOpenAIConfig: vi.fn() }));
 vi.mock('@/lib/ai/usage', () => ({ recordAiCompletion: vi.fn() }));
 
-import { getAIService } from '@/lib/ai';
+import { getAIService, resetFallbackCooldowns } from '@/lib/ai';
 import { resolveProviderAssignment, routeRole } from '@/lib/ai/routing';
 import type { AppConfig } from '@/types/api';
 
@@ -45,6 +45,7 @@ const baseConfig = (overrides: Partial<AppConfig>): AppConfig => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    resetFallbackCooldowns();
     mocks.openaiOptions.length = 0;
     mocks.create.mockReset();
     mocks.create.mockResolvedValue(reply(TAGS));

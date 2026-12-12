@@ -69,9 +69,10 @@ export function ErrorListView({
     const deferRender = items.length > DEFERRED_RENDER_THRESHOLD;
 
     const quickMasteryOptions: { value: ErrorListFilters["mastery"]; label: string }[] = [
-        { value: "all", label: t.notebook.all },
-        { value: "unmastered", label: t.notebook.reviewing },
-        { value: "mastered", label: t.notebook.mastered },
+        { value: "all", label: t.filter.all },
+        { value: "new", label: t.filter.review },
+        { value: "reviewing", label: t.filter.reviewing },
+        { value: "mastered", label: t.filter.mastered },
     ];
 
     return (
