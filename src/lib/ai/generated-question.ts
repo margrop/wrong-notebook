@@ -1,4 +1,5 @@
 import type { ParsedQuestion } from './types';
+import { normalizeQuestionType } from '@/lib/question/question-type';
 
 const CIRCLED_NUMBERS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const;
 
@@ -40,7 +41,7 @@ export function numberSubQuestions(questionText: string, answerText: string, ana
 }
 
 /** 只清理生成题目的排版标记，原题识别保持原文。 */
-export function normalizeGeneratedQuestion(question: ParsedQuestion): ParsedQuestion {
+export function normalizeGeneratedQuestion(question: ParsedQuestion, questionType?: string | null): ParsedQuestion {
     const questionText = question.questionText
         .replace(/[（(【\[]\s*(?:(?:本题|共|满分)\s*)?\d+(?:\.\d+)?\s*(?:分|points?|marks?|pts?\.?)\s*[）)】\]]/giu, '')
         .replace(/^\s*(?:#{1,6}\s*)?(?:第\s*\d+\s*题\s*[:：.、]?|(?:Question|Problem)\s*\d+\s*[:：.、]?|\d+\s*(?:[、．]|\.(?!\d)))\s*/iu, '')
@@ -70,7 +71,17 @@ export function normalizeGeneratedQuestion(question: ParsedQuestion): ParsedQues
         return false;
     })();
 
-    if (!questionText || hasOptionLine || inlineOptions.length >= 2 || isChoiceWithCircled) {
+    const type = normalizeQuestionType(questionType);
+    const isChoiceType = type === 'single_choice' || type === 'multiple_choice';
+    const hasOptions = hasOptionLine || inlineOptions.length >= 2 || isChoiceWithCircled;
+
+    if (!questionText) {
+        throw new Error('AI_RESPONSE_ERROR: 生成题目必须为不含选项的填空题或解答题');
+    }
+    if (isChoiceType && !hasOptions) {
+        throw new Error('AI_RESPONSE_ERROR: 选择题必须包含至少两个 A/B/C/D 选项');
+    }
+    if (!isChoiceType && hasOptions) {
         throw new Error('AI_RESPONSE_ERROR: 生成题目必须为不含选项的填空题或解答题');
     }
 

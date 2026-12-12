@@ -975,7 +975,7 @@ describe('/api/exams', () => {
 
             expect(response.status).toBe(200);
             expect(await response.json()).toEqual(regenerated);
-            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题', ['函数'], 'zh', 'hard', '初二上', null);
+            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题', ['函数'], 'zh', 'hard', '初二上', null, null);
             expect(mocks.examQuestion.updateMany).toHaveBeenCalledWith({
                 where: { id: 'q1', practiceRecords: { none: {} } },
                 data: { mode: 'generate', difficulty: 'hard', status: 'ready', questionText: '新题', answerText: '新答', analysis: '新析', figureSvg: null, figureImage: null, figureUploadImage: undefined, figureSource: 'svg', printRegions: null, qrMarkers: null, error: null },
@@ -1093,6 +1093,7 @@ describe('/api/exams', () => {
                 'hard',
                 '初二上',
                 null,
+                'calculation',
             );
             expect(consumeAiQuota).toHaveBeenCalledTimes(1);
 
@@ -1191,13 +1192,55 @@ describe('/api/exams', () => {
 
             await generateExamPaper('p1', 'zh');
 
-            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题1', ['函数'], 'zh', 'hard', null, undefined);
+            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('原题1', ['函数'], 'zh', 'hard', null, undefined, null);
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({
                 where: { id: 'q1' },
                 data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: 'data:image/png;base64,QUJD', figureUploadImage: undefined, figureSource: 'image', error: null },
             });
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({ where: { id: 'q2' }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
             expect(mocks.examPaper.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { status: 'partial' } });
+        });
+
+        it('单选题来源按单选题生成，并把卷面题型更新为实际生成题型', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue({ difficulty: 'medium', questions: [{ id: 'q1' }] });
+            mocks.examQuestion.findUnique.mockResolvedValueOnce({
+                errorItem: {
+                    questionText: '求方程的解。\nA. 2\nB. 4',
+                    knowledgePoints: null,
+                    gradeSemester: '初二上',
+                    figureImage: null,
+                    figureUploadImage: null,
+                    figureSource: 'svg',
+                    questionType: 'single_choice',
+                    tags: [{ name: '一元二次方程' }],
+                },
+            });
+            mocks.generateSimilarQuestion.mockResolvedValue({
+                questionText: '求新方程的解。\nA. 3\nB. 5\nC. 7\nD. 9',
+                answerText: 'B. 5',
+                analysis: '代入检验',
+            });
+            mocks.examQuestion.findMany.mockResolvedValue([{ status: 'ready' }]);
+
+            await generateExamPaper('p1', 'zh');
+
+            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith(
+                '求方程的解。\nA. 2\nB. 4',
+                ['一元二次方程'],
+                'zh',
+                'medium',
+                '初二上',
+                undefined,
+                'single_choice',
+            );
+            expect(mocks.examQuestion.update).toHaveBeenCalledWith(expect.objectContaining({
+                where: { id: 'q1' },
+                data: expect.objectContaining({
+                    status: 'ready',
+                    questionType: 'single_choice',
+                    questionText: '求新方程的解。\nA. 3\nB. 5\nC. 7\nD. 9',
+                }),
+            }));
         });
 
         it('真题库来源按题库题目生成变式，题库题目删除时标记来源缺失', async () => {
@@ -1216,7 +1259,7 @@ describe('/api/exams', () => {
 
             await generateExamPaper('p1', 'zh');
 
-            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('材料\n题库题\nA. 1', ['勾股定理'], 'zh', 'hard', '初二上', '<svg></svg>');
+            expect(mocks.generateSimilarQuestion).toHaveBeenCalledWith('材料\n题库题\nA. 1', ['勾股定理'], 'zh', 'hard', '初二上', '<svg></svg>', null);
             expect(mocks.examQuestion.update).toHaveBeenCalledWith({
                 where: { id: 'q1' },
                 data: { status: 'ready', questionText: '新题', answerText: '答', analysis: '析', figureSvg: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', error: null },
