@@ -2227,6 +2227,10 @@ export const en = {
             subtitle: "Randomly pick mistakes and generate a printable exam from similar questions or original questions.",
             create: "New Exam",
             createTitle: "Generate an Exam",
+        quickPresetsTitle: "Quick templates (editable after applying)",
+        quickPresetUnmasteredOriginal: "Unmastered (10 original)",
+        quickPresetLastWrongOriginal: "Last wrong (10 original)",
+        quickPresetWeakVariant: "Weak points (10 variants)",
             modeLabel: "Mode",
             modes: {
                 generate: "Similar Questions",
