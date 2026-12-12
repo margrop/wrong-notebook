@@ -1281,6 +1281,7 @@ export const en = {
                 configuredChannels: "Already configured: {names}. Keep more than one channel so they can back each other up.",
                 routing: {
                     title: "Channel routing",
+                    advancedToggle: "Advanced: channel routing (optional)",
                     desc: "Image recognition needs a vision model, while text analysis works with a cheaper text model. Route each kind of call to the channel that fits best; usage is recorded per channel.",
                     vision: "Image recognition channel",
                     visionHint: "Question photos, figure redrawing, image splitting and answers regenerated from an image. The model must accept images.",
