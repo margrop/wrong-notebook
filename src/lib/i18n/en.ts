@@ -287,6 +287,9 @@ export const en = {
             difficultyDistributionSubtitle: "Mastered vs total wrong answers by difficulty stars",
             errorTypeEmpty: "Fill in the error type when editing a wrong answer to see the distribution here.",
             errorTypeOther: "Other",
+            copyWeeklyReport: "Copy Weekly Report",
+            weeklyReportCopied: "Report Copied",
+            copyWeeklyReportManual: "Copy the weekly report manually:",
         },
         weakTags: {
             title: "Weak Knowledge Points",
