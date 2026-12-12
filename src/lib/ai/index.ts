@@ -149,7 +149,7 @@ function isFallbackError(error: unknown): boolean {
 function createOverrideService(override: AiProviderOverride): ChannelService {
     const { provider, baseUrl, apiKey, model } = override;
     return {
-        service: new OpenAIProvider({ apiKey, baseUrl, model }),
+        service: new OpenAIProvider({ apiKey, baseUrl, model }, override.fetch),
         key: concurrencyKey(provider, baseUrl, model),
         provider,
     };

@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+const clientOptions = vi.hoisted(() => vi.fn());
 const mockCompletionCreate = vi.hoisted(() => vi.fn());
 
 // Mock OpenAI SDK
@@ -12,6 +13,7 @@ vi.mock('openai', async () => {
     const { sdkMethod } = await import('../../helpers/sdk-response');
     return {
         default: class MockOpenAI {
+            constructor(options: unknown) { clientOptions(options); }
             chat = {
                 completions: {
                     create: sdkMethod(mockCompletionCreate),
@@ -72,6 +74,12 @@ describe('OpenAI Provider 响应解析', () => {
             apiKey: 'test-key',
             model: 'gpt-4o',
         });
+    });
+
+    it('把账号指定的请求实现传给 SDK', () => {
+        const transport = vi.fn();
+        new OpenAIProvider({ apiKey: 'test-key' }, transport);
+        expect(clientOptions).toHaveBeenLastCalledWith(expect.objectContaining({ fetch: transport }));
     });
 
     describe('parseQuestionResponse', () => {

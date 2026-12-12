@@ -28,6 +28,8 @@ export interface AiAccessDenial {
 export interface AiProviderOverride {
     /** 记入用量的渠道名 */
     provider: string;
+    /** 可选的服务端请求实现，供扩展限制出站网络访问。 */
+    fetch?: typeof fetch;
     baseUrl: string;
     apiKey: string;
     model: string;

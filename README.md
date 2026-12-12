@@ -18,6 +18,8 @@
 
 > 演示站点为共享账号，数据对所有访客可见，请勿录入个人信息。介绍文章：[别让错题本变成抄题本：我给孩子用的 AI 错题本开源了](https://blog.margrop.net/post/wrong-notebook-ai-family-learning/) · [不用先配 API Key：接上 MiniMax 免费账号](https://blog.margrop.net/post/wrong-notebook-minimax-free-ai-review/)
 
+服务端扩展可通过 `AI_ACCOUNT_EXTENSION` 指定账号请求实现，通过 `APP_SHELL_EXTENSION` 注入导航。[扩展说明](doc/FORK_EXTENSION_POINTS.md)
+
 ## 🌟 亮点
 
 - **🤖 AI 识题与讲解**：拍照、截图或输入文字，AI 识别题目、生成答案和解析，分析错因，打知识点标签并评定 1～5 星难度。
