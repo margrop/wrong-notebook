@@ -36,8 +36,12 @@ export function buildFtsTrigramQuery(rawQuery: string): string | null {
 /**
  * 幂等初始化 SQLite FTS5 虚拟表、增删改同步触发器，并在首次建表时回填已有错题。
  */
+function hasRawQueryMethods(client: FtsRawQueryClient): client is Required<FtsRawQueryClient> {
+    return typeof client.$executeRawUnsafe === "function" && typeof client.$queryRawUnsafe === "function";
+}
+
 export async function ensureErrorItemFtsIndex(client: FtsRawQueryClient): Promise<boolean> {
-    if (!client.$executeRawUnsafe || !client.$queryRawUnsafe) return false;
+    if (!hasRawQueryMethods(client)) return false;
     if (initializedClients.has(client)) return true;
 
     const inflight = initializingClients.get(client);

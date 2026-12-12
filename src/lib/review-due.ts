@@ -3,7 +3,7 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { getAppTimeZone } from "@/lib/config";
 import { getDayRange } from "@/lib/date-time";
-import { serializeWrite } from "@/lib/db-write-queue";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { prisma } from "@/lib/prisma";
 import { getNotebookAccessSets } from "@/lib/notebook-access";
 import { getReviewPlan, isReviewDue } from "@/lib/review-schedule";
@@ -46,7 +46,7 @@ export async function syncErrorItemReviewSchedule(
         where: { id: errorItemId },
         select: { id: true, userId: true, createdAt: true },
     });
-    if (!item) return;
+    if (!item?.id || !(item.createdAt instanceof Date)) return;
 
     const answeredRecords = await client.practiceRecord.findMany({
         where: {
@@ -118,19 +118,19 @@ async function backfillOwnedReviewSchedules(userId: string, timeZone: string): P
             recordsByItem.set(errorItemId, records);
         }
 
-        const updates = unsynced.map((item) => {
-            const plan = getReviewPlan(item.createdAt, recordsByItem.get(item.id) ?? [], timeZone);
-            return prisma.errorItem.update({
-                where: { id: item.id },
-                data: {
-                    nextReviewAt: plan.nextReviewAt,
-                    reviewStage: plan.stage,
-                    reviewTimeZone: timeZone,
-                },
-            });
-        });
-
-        await serializeWrite(() => prisma.$transaction(updates));
+        await runSerializedBatchTransaction(() =>
+            unsynced.map((item) => {
+                const plan = getReviewPlan(item.createdAt, recordsByItem.get(item.id) ?? [], timeZone);
+                return prisma.errorItem.update({
+                    where: { id: item.id },
+                    data: {
+                        nextReviewAt: plan.nextReviewAt,
+                        reviewStage: plan.stage,
+                        reviewTimeZone: timeZone,
+                    },
+                });
+            }),
+        );
         if (unsynced.length < REVIEW_ITEM_BATCH_SIZE) break;
     }
 }
