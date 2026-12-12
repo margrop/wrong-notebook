@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Inbox } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ErrorListFiltersPanel } from "@/components/error-list/error-list-filters-panel";
@@ -14,6 +15,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFERRED_RENDER_THRESHOLD } from "@/lib/constants/pagination";
 import { buildErrorListParams } from "@/lib/error-list/error-list-filters";
+import type { ErrorListFilters } from "@/lib/error-list/error-list-filters";
 import type { UseErrorListBatchResult } from "@/lib/hooks/use-error-list-batch";
 import type { UseErrorListFiltersResult } from "@/lib/hooks/use-error-list-filters";
 import type { UseErrorListPositionResult } from "@/lib/hooks/use-error-list-position";
@@ -26,15 +28,29 @@ interface ErrorListViewProps {
     tagSet: string;
     readOnly: boolean;
     canDelete: boolean;
+    /** 学生极简模式：隐藏多选、打印等管理入口 */
+    simpleMode?: boolean;
     /** 输入短 ID/流水号后打开题目 */
     onSearchSubmit: (value: string) => void | Promise<void>;
     /** 用当前筛选参数打开打印预览 */
     onPrint: (params: URLSearchParams) => void;
 }
 
-/** 错题列表的渲染层：筛选面板、结果计数、卡片网格、分页与批量操作栏 */
-export function ErrorListView({ filters, position, batch, subjectName, tagSet, readOnly, canDelete, onSearchSubmit, onPrint }: ErrorListViewProps) {
+/** 错题列表的渲染层：快捷状态胶囊、按需展开的高级筛选、卡片网格与分页 */
+export function ErrorListView({
+    filters,
+    position,
+    batch,
+    subjectName,
+    tagSet,
+    readOnly,
+    canDelete,
+    simpleMode = false,
+    onSearchSubmit,
+    onPrint,
+}: ErrorListViewProps) {
     const { t } = useLanguage();
+    const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false);
     const {
         search, setSearch, masteryFilter, setMasteryFilter, timeFilter, setTimeFilter,
         gradeFilter, paperLevelFilter, setPaperLevelFilter,
@@ -52,8 +68,14 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
     } = batch;
     const deferRender = items.length > DEFERRED_RENDER_THRESHOLD;
 
+    const quickMasteryOptions: { value: ErrorListFilters["mastery"]; label: string }[] = [
+        { value: "all", label: t.notebook.all },
+        { value: "unmastered", label: t.notebook.reviewing },
+        { value: "mastered", label: t.notebook.mastered },
+    ];
+
     return (
-        <div className={`space-y-6 ${isSelectMode ? "pb-40 sm:pb-24" : ""}`}>
+        <div className={`space-y-4 sm:space-y-5 ${isSelectMode ? "pb-40 sm:pb-24" : ""}`}>
             <ErrorListToolbar
                 search={search}
                 onSearchChange={setSearch}
@@ -63,10 +85,14 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
                 onMasteryChange={setMasteryFilter}
                 onTimeRangeChange={setTimeFilter}
                 filters={listFilters}
+                activeFilterCount={activeFilterCount}
+                desktopFiltersOpen={desktopFiltersOpen}
+                onToggleDesktopFilters={() => setDesktopFiltersOpen((open) => !open)}
                 onPrint={() => onPrint(buildErrorListParams(listFilters))}
                 selectMode={isSelectMode}
                 onToggleSelectMode={toggleSelectMode}
                 readOnly={readOnly}
+                simpleMode={simpleMode}
                 onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                 savedViews={savedViews}
                 onApplySavedView={applyFilters}
@@ -76,7 +102,28 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
                 onPageSizeChange={changePageSize}
             />
 
-            {/* 仅在启用筛选时展示筛选结果计数与清除入口；无筛选时页头已显示错题总数 */}
+            {/* 快捷掌握状态切换胶囊：一键筛选，无需打开多级菜单 */}
+            <div className="flex flex-wrap items-center gap-1.5" data-testid="quick-mastery-pills">
+                {quickMasteryOptions.map((option) => (
+                    <Button
+                        key={option.value}
+                        type="button"
+                        variant={masteryFilter === option.value ? "default" : "secondary"}
+                        size="sm"
+                        className="h-7 rounded-full px-3 text-xs"
+                        onClick={() => setMasteryFilter(option.value)}
+                    >
+                        {option.label}
+                    </Button>
+                ))}
+                {activeFilterCount > 0 && (
+                    <Button variant="ghost" size="sm" className="ml-auto h-7 px-2 text-xs text-muted-foreground" onClick={clearFilters}>
+                        {t.notebook.clearFilters}
+                    </Button>
+                )}
+            </div>
+
+            {/* 仅在启用筛选时展示筛选结果计数 */}
             {activeFilterCount > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-muted-foreground">
@@ -85,26 +132,25 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
                     <Badge variant="secondary" className="text-xs">
                         {t.notebook.activeFilters.replace("{count}", String(activeFilterCount))}
                     </Badge>
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={clearFilters}>
-                        {t.notebook.clearFilters}
-                    </Button>
                 </div>
             )}
 
-            {/* 桌面内联高级筛选；移动端收进抽屉 */}
-            <div className="hidden sm:block">
-                <ErrorListFiltersPanel
-                    gradeSemester={gradeFilter}
-                    tag={selectedTag}
-                    paperLevel={paperLevelFilter}
-                    questionTypes={questionTypesFilter}
-                    subjectName={subjectName}
-                    tagSet={tagSet}
-                    onKnowledgeChange={handleFilterChange}
-                    onPaperLevelChange={setPaperLevelFilter}
-                    onQuestionTypesChange={setQuestionTypesFilter}
-                />
-            </div>
+            {/* 桌面端高级筛选默认折叠，点击工具栏「筛选」按需展开 */}
+            {desktopFiltersOpen && (
+                <div className="hidden rounded-xl border bg-muted/20 p-4 sm:block">
+                    <ErrorListFiltersPanel
+                        gradeSemester={gradeFilter}
+                        tag={selectedTag}
+                        paperLevel={paperLevelFilter}
+                        questionTypes={questionTypesFilter}
+                        subjectName={subjectName}
+                        tagSet={tagSet}
+                        onKnowledgeChange={handleFilterChange}
+                        onPaperLevelChange={setPaperLevelFilter}
+                        onQuestionTypesChange={setQuestionTypesFilter}
+                    />
+                </div>
+            )}
 
             <MobileFilterSheet
                 open={mobileFiltersOpen}
@@ -122,7 +168,7 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
             />
 
             {selectedTag && (
-                <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                <div className="flex items-center gap-2 rounded-lg bg-muted p-3">
                     <span className="text-sm text-muted-foreground">
                         {t.filter.filteringByTag || "Filtering by tag"}:
                     </span>
@@ -147,14 +193,14 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
             )}
 
             {loading && items.length === 0 && (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {Array.from({ length: 6 }, (_, i) => (
-                        <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted" />
+                        <div key={i} className="h-36 animate-pulse rounded-2xl bg-muted sm:h-44" />
                     ))}
                 </div>
             )}
 
-            <div className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
+            <div className={`grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? "opacity-60" : ""}`}>
                 {items.map((item) => (
                     <div key={item.id} data-return-item-id={item.id} className={deferRender ? "error-list-card h-full" : "h-full"}>
                         <ErrorItemCard
@@ -173,7 +219,7 @@ export function ErrorListView({ filters, position, batch, subjectName, tagSet, r
 
             <Pagination page={page} totalPages={totalPages} total={total} pageSize={pageSize} onPageChange={setPage} />
 
-            {isSelectMode && (
+            {isSelectMode && !simpleMode && (
                 <ErrorListSelectionBar
                     selectedIds={[...selectedIds]}
                     deleting={deleteRunner.state.running}
