@@ -667,3 +667,19 @@ model TelemetryError {
   @@index([forwardedAt, createdAt])
   @@index([fingerprint, createdAt])
 }
+
+/// 外部媒体对象引用索引：加速 /api/media/resolve 鉴权（替代 5 表全表扫描）并支撑孤儿对象垃圾回收。
+model MediaRefIndex {
+  id        String   @id @default(cuid())
+  mediaRef  String
+  userId    String
+  subjectId String?
+  entity    String   // error_item | exam_question | exam_answer_sheet | exam_answer_crop | practice_record
+  entityId  String
+  createdAt DateTime @default(now())
+
+  @@unique([mediaRef, entity, entityId])
+  @@index([mediaRef])
+  @@index([userId, mediaRef])
+  @@index([entity, entityId])
+}
