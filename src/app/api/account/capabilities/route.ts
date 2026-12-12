@@ -19,7 +19,7 @@ export const GET = withUser(async (_req, { user }) => {
     }
 
     try {
-        const capabilities = await provider.getCapabilities(user.id);
+        const capabilities = await provider.getCapabilities(user.id, _req);
         return NextResponse.json<UserAccountCapabilities>(capabilities ?? {});
     } catch (error) {
         logger.warn(
@@ -28,4 +28,4 @@ export const GET = withUser(async (_req, { user }) => {
         );
         return NextResponse.json<UserAccountCapabilities>({});
     }
-});
+}, { principalOnly: true });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +18,7 @@ import { WeChatShareGuide } from "@/components/wechat-share-guide";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMobileNav } from "@/contexts/MobileNavContext";
+import { watchViewAsChanges } from "@/lib/admin-view-as";
 import { APP_BRAND, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-navigation";
 import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
@@ -40,6 +41,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const { capabilities } = useAccountCapabilities();
     const extraNavItems = getExtraNavItems(capabilities);
     const isAdmin = session?.user?.role === "admin";
+    const delegation = isAdmin ? undefined : capabilities.viewAs;
+    useEffect(() => {
+        if (isAdmin || delegation) return watchViewAsChanges();
+    }, [isAdmin, delegation]);
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
     usePageTelemetry(pathname, status === "authenticated");
@@ -111,8 +116,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </nav>
 
                     <div className="ml-auto flex items-center gap-1">
-                        {isAdmin ? (
-                            <AdminAccountSwitcher userName={userName} userEmail={session?.user?.email ?? undefined} />
+                        {isAdmin || delegation ? (
+                            <AdminAccountSwitcher delegation={delegation} userName={userName} userEmail={session?.user?.email ?? undefined} />
                         ) : userName && (
                             <span className="mr-2 hidden max-w-40 items-center gap-2 truncate text-sm text-muted-foreground xl:flex">
                                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
@@ -154,7 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
             </header>
             <TelemetryNoticeBanner enabled={isAdmin && status === "authenticated" && !eulaGate.pending} />
-            <AdminViewAsBanner />
+            <AdminViewAsBanner delegation={delegation} />
 
             <div className="pb-mobile-nav md:pb-0">{children}</div>
             {gate}

@@ -12,7 +12,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
+import { useAccountViewAs, type ViewAsDelegation } from "@/contexts/AdminViewAsContext";
 import type { ViewAsTarget } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { navigateAfterViewAsChange } from "@/lib/admin-view-as";
@@ -24,16 +24,17 @@ import { cn } from "@/lib/utils";
 interface AdminAccountSwitcherProps {
     userName: string;
     userEmail?: string;
+    delegation?: ViewAsDelegation;
 }
 
 /**
- * 页头管理员身份切换菜单：
- * - 仅管理员可见，打开时按需拉取启用的学生账号列表；
- * - 切换中头像右上角显示琥珀色圆点，菜单内高亮当前身份并提供「退回管理员」。
+ * 页头身份切换菜单：
+ * - 管理员或获授权的账号打开时按需拉取可切换的学生列表；
+ * - 切换中头像右上角显示琥珀色圆点，菜单内高亮当前身份并提供返回本人入口。
  */
-export function AdminAccountSwitcher({ userName, userEmail }: AdminAccountSwitcherProps) {
+export function AdminAccountSwitcher({ userName, userEmail, delegation }: AdminAccountSwitcherProps) {
     const { t } = useLanguage();
-    const { viewingAs, switchViewingAs, exitViewingAs, exiting } = useAdminViewAs();
+    const { viewingAs, switchViewingAs, exitViewingAs, exiting } = useAccountViewAs(delegation);
     const [open, setOpen] = useState(false);
     const [accounts, setAccounts] = useState<ViewAsTarget[]>([]);
     const [loading, setLoading] = useState(false);
@@ -44,7 +45,7 @@ export function AdminAccountSwitcher({ userName, userEmail }: AdminAccountSwitch
         setLoading(true);
         setLoadError(false);
         try {
-            const list = await apiClient.get<ViewAsTarget[]>("/api/admin/users?scope=switchable");
+            const list = await apiClient.get<ViewAsTarget[]>(delegation?.accountsUrl ?? "/api/admin/users?scope=switchable");
             setAccounts(list);
         } catch (error) {
             frontendLogger.warn("[AdminAccountSwitcher]", "Failed to load switchable accounts", { error });
@@ -52,7 +53,7 @@ export function AdminAccountSwitcher({ userName, userEmail }: AdminAccountSwitch
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [delegation]);
 
     const handleOpenChange = (nextOpen: boolean) => {
         setOpen(nextOpen);
@@ -129,7 +130,7 @@ export function AdminAccountSwitcher({ userName, userEmail }: AdminAccountSwitch
                     <div className="flex items-center justify-between gap-2">
                         <span className="truncate font-medium text-foreground">{userName || userEmail}</span>
                         <Badge variant="secondary" className="shrink-0 text-[10px]">
-                            {t.admin.admin}
+                            {delegation?.ownerLabel || t.admin.admin}
                         </Badge>
                     </div>
                     {userEmail && userEmail !== userName && (
@@ -201,7 +202,7 @@ export function AdminAccountSwitcher({ userName, userEmail }: AdminAccountSwitch
                             data-testid="switch-account-exit"
                         >
                             <RotateCcw className="mr-2 h-4 w-4 shrink-0" />
-                            <span>{t.admin.viewAs?.returnToAdmin || "Return to admin"}</span>
+                            <span>{delegation?.returnLabel || t.admin.viewAs?.returnToAdmin || "Return to admin"}</span>
                         </DropdownMenuItem>
                     </>
                 )}

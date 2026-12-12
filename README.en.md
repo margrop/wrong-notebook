@@ -18,7 +18,7 @@ An AI-powered notebook for the questions you got wrong. Snap a photo or type a q
 
 > The demo uses a shared account and its data is visible to every visitor. Do not enter personal information. Articles: [Stop Copying Mistakes. Start Learning from Them](https://blog.margrop.net/en/post/wrong-notebook-ai-family-learning/) · [Free MiniMax Accounts, fnOS, and Daily Review](https://blog.margrop.net/en/post/wrong-notebook-minimax-free-ai-review/)
 
-Server extensions can set per-account request handling via `AI_ACCOUNT_EXTENSION` and inject navigation via `APP_SHELL_EXTENSION`. [Extension guide](doc/FORK_EXTENSION_POINTS.md)
+Server extensions can set per-account request handling via `AI_ACCOUNT_EXTENSION` and inject navigation via `APP_SHELL_EXTENSION`, and reuse the account switcher and viewing banner. [Extension guide](doc/FORK_EXTENSION_POINTS.md)
 
 ## 🌟 Highlights
 

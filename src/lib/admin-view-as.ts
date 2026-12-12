@@ -22,9 +22,29 @@ export function resolveViewAsRedirectPath(pathname: string): string | null {
     return matched ? matched.fallback : null;
 }
 
+/** 同源标签页共用身份 Cookie，切换后同步刷新，避免身份提示和操作归属不一致。 */
+export function watchViewAsChanges() {
+    const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("wn-view-as");
+    const refresh = () => window.location.replace(resolveViewAsRedirectPath(window.location.pathname) ?? window.location.href);
+    const onShow = (event: PageTransitionEvent) => {
+        if (event.persisted) refresh();
+    };
+    channel?.addEventListener("message", refresh);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+        window.removeEventListener("pageshow", onShow);
+        channel?.close();
+    };
+}
+
 /** 切换或退出 view-as 后刷新业务数据：客户端页面依赖挂载期请求，必须整页刷新或跳转 */
 export function navigateAfterViewAsChange(explicitDestination?: string) {
     if (typeof window === "undefined") return;
+    if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("wn-view-as");
+        channel.postMessage("changed");
+        channel.close();
+    }
     const target = explicitDestination ?? resolveViewAsRedirectPath(window.location.pathname);
     if (target) {
         // view-as 切换后需整页跳转以关闭弹窗并按新身份重新挂载全部客户端页面

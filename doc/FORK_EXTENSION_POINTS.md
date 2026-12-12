@@ -267,4 +267,6 @@ Docker 镜像构建时传入同名构建参数，实现文件需在构建上下�
 docker build --build-arg AI_ACCOUNT_EXTENSION=src/extensions/local/ai-account.ts --build-arg APP_SHELL_EXTENSION=src/extensions/local/app-shell.tsx -t wrong-notebook-custom .
 ```
 
-`next.config.ts` 把模块 `@wrong-notebook/ai-account` 指向该文件，未设置时指向默认实现；替换只在构建时生效，修改后需重新构建。Vitest 始终使用默认实现。账号扩展可在 `resolveConfig` 的返回值里提供 `fetch`，统一控制 SDK 和直接请求的出站策略。
+`next.config.ts` 把模块 `@wrong-notebook/ai-account` 指向该文件，未设置时指向默认实现；替换只在构建时生效，修改后需重新构建。账号扩展可用 `getCapabilities` 返回 `viewAs` 菜单与当前目标，用 `resolveActingUserId` 逐请求核验非管理员的代理关系。切换接口使用 `withUser(handler, { principalOnly: true })`，业务接口仍使用 `withUser` 返回的 `user`，`session` 保留登录主体。
+
+Vitest 始终使用默认实现。账号扩展可在 `resolveConfig` 的返回值里提供 `fetch`，统一控制 SDK 和直接请求的出站策略。

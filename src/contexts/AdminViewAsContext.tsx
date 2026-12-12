@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
+import type { UserAccountCapabilities } from "@/lib/ai/account";
 import { apiClient } from "@/lib/api-client";
 import { navigateAfterViewAsChange } from "@/lib/admin-view-as";
 import { frontendLogger } from "@/lib/frontend-logger";
@@ -152,4 +153,32 @@ export function AdminViewAsProvider({ children }: { children: ReactNode }) {
 
 export function useAdminViewAs() {
     return useContext(AdminViewAsContext);
+}
+
+export type ViewAsDelegation = UserAccountCapabilities["viewAs"];
+
+/** 扩展账号沿用相同的切换与退出交互，目标由服务端能力接口确认。 */
+export function useAccountViewAs(delegation: ViewAsDelegation) {
+    const admin = useAdminViewAs();
+    const [exiting, setExiting] = useState(false);
+    if (!delegation) return admin;
+    const { endpoint, target } = delegation;
+    return {
+        viewingAs: target,
+        exiting,
+        async switchViewingAs(userId: string) {
+            const result = await apiClient.post<{ target: ViewAsTarget }>(endpoint, { userId });
+            return result.target;
+        },
+        async exitViewingAs() {
+            setExiting(true);
+            try {
+                await apiClient.delete(endpoint);
+                navigateAfterViewAsChange();
+            } catch (error) {
+                frontendLogger.error("[ViewAs]", "Failed to exit", { error });
+                setExiting(false);
+            }
+        },
+    };
 }
