@@ -210,7 +210,14 @@ describe('题目导入自动判重（真实 SQLite）', () => {
         // 判重时就地回填规范化指纹，原题其余字段保持不变
         const expectedFingerprint = questionTextFingerprint(original.questionText, original.ocrText)!;
         expect(await database.errorItem.findUnique({ where: { id: original.id } }))
-            .toEqual({ ...original, ...expectedFingerprint });
+            .toEqual({
+                ...original,
+                ...expectedFingerprint,
+                nextReviewAt: expect.any(Date),
+                reviewStage: 0,
+                reviewTimeZone: expect.any(String),
+                updatedAt: expect.any(Date),
+            });
         expect(await database.practiceRecord.findUnique({ where: { id: data.practiceRecordId } })).toMatchObject({
             userId: 'user-1', errorItemId: original.id, subject: '数学', result: 'wrong', isCorrect: false,
             source: 'duplicate_import', wrongAnswerText: 'x = 7', mistakeAnalysis: '移项时忘记变号', originalImageUrl: 'data:image/png;base64,bmV3',

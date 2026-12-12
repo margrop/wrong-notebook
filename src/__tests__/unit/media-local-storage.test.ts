@@ -29,8 +29,8 @@ describe("LocalMediaStorage (#240)", () => {
     });
 
     it("resolves local driver and MEDIA_LOCAL_DIR from env", () => {
-        expect(resolveMediaStorageDriver({ MEDIA_STORAGE_DRIVER: "local" })).toBe("local");
-        expect(loadLocalMediaConfigFromEnv({ MEDIA_LOCAL_DIR: tmpDir }).baseDir).toBe(path.resolve(tmpDir));
+        expect(resolveMediaStorageDriver({ NODE_ENV: "test", MEDIA_STORAGE_DRIVER: "local" })).toBe("local");
+        expect(loadLocalMediaConfigFromEnv({ NODE_ENV: "test", MEDIA_LOCAL_DIR: tmpDir }).baseDir).toBe(path.resolve(tmpDir));
     });
 
     it("puts, deduplicates, reads, checks existence, and deletes files on local disk", async () => {
