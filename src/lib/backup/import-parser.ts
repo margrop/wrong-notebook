@@ -96,7 +96,7 @@ export interface NormalizedErrorItem {
     figureSvg: string | null;
     figureImage: string | null;
     figureUploadImage: string | null;
-    figureSource: "svg" | "image" | "upload";
+    figureSource: ReturnType<typeof normalizeFigureSource>;
     figureScale: number;
     figureAlign: ReturnType<typeof normalizeFigureAlign>;
     analysisFigureSvg: string | null;

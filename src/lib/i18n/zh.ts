@@ -2226,6 +2226,10 @@ export const zh = {
             subtitle: "从错题中随机抽题，生成举一反三或原题直出的可打印试卷。",
             create: "新建试卷",
             createTitle: "生成试卷",
+            quickPresetsTitle: "常用模板（应用后可调整）",
+            quickPresetUnmasteredOriginal: "未掌握（10道原题）",
+            quickPresetLastWrongOriginal: "上次做错（10道原题）",
+            quickPresetWeakVariant: "薄弱点（10道变式）",
             modeLabel: "模式",
             modes: {
                 generate: "举一反三",

@@ -113,7 +113,7 @@ export function ErrorListFiltersPanel({
                     className="h-8 gap-1.5 px-2 text-muted-foreground hover:text-foreground"
                 >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    <span>{t.filter?.filters || "Filters"}</span>
+                    <span>{t.notebook?.filter || "Filters"}</span>
                     {activeCount > 0 && (
                         <Badge variant="secondary" className="h-5 px-1.5 text-xs" data-testid="desktop-filters-active-count">
                             {activeCount}

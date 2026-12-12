@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/contexts/AdminViewAsContext', () => ({
-    useAdminViewAs: () => ({ switchViewingAs: mocks.switchViewingAs, switching: false }),
+    useAdminViewAs: () => ({ switchViewingAs: mocks.switchViewingAs, exiting: false }),
 }));
 vi.mock('@/contexts/TimeZoneContext', () => ({
     useTimeZone: () => ({ timeZone: 'Asia/Shanghai' }),
@@ -32,6 +32,8 @@ const sampleUsers: AdminUserStats[] = [
         dueReviewCount: 0,
         practiceCount: 0,
         createdAt: '2026-12-01T00:00:00Z',
+        educationStage: null,
+        enrollmentYear: null,
     },
     {
         id: 'child-1',
@@ -46,6 +48,8 @@ const sampleUsers: AdminUserStats[] = [
         dueReviewCount: 4,
         practiceCount: 12,
         createdAt: '2026-12-01T00:00:00Z',
+        educationStage: null,
+        enrollmentYear: null,
     },
     {
         id: 'child-disabled',
@@ -60,6 +64,8 @@ const sampleUsers: AdminUserStats[] = [
         dueReviewCount: 1,
         practiceCount: 0,
         createdAt: '2026-12-01T00:00:00Z',
+        educationStage: null,
+        enrollmentYear: null,
     },
 ];
 

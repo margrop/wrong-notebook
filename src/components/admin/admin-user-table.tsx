@@ -15,11 +15,11 @@ import type { AdminUserStats } from "@/types/api";
 export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; onViewDetail: (userId: string) => void }) {
     const { timeZone } = useTimeZone()
     const { t } = useLanguage()
-    const { switchViewingAs, switching } = useAdminViewAs()
+    const { switchViewingAs, exiting } = useAdminViewAs()
     const [expandedId, setExpandedId] = useState<string | null>(null)
 
     const canSwitchTo = (user: AdminUserStats) => user.role !== "admin" && user.isActive;
-    const switchLabel = t.admin?.viewAs?.switchTo || "Switch view";
+    const switchLabel = t.admin?.viewAs?.switch || "Switch view";
 
     return (
         <div className="space-y-3">
@@ -73,7 +73,7 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                disabled={switching}
+                                                disabled={exiting}
                                                 data-testid={`switch-view-as-desktop-${user.id}`}
                                                 onClick={() => void switchViewingAs(user.id)}
                                                 title={switchLabel}
@@ -149,7 +149,7 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        disabled={switching}
+                                        disabled={exiting}
                                         data-testid={`switch-view-as-mobile-${user.id}`}
                                         onClick={(event) => {
                                             event.stopPropagation();
