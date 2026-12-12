@@ -88,7 +88,7 @@ export const GET = withUser(async (
                     include: {
                         errorItem: { select: { id: true, shortId: true, seqNo: true, questionType: true, subQuestions: true, subject: { select: { name: true } } } },
                         practiceRecords: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, result: true, createdAt: true, subResults: true, score: true, mistakeAnalysis: true, wrongAnswerText: true } },
-                        answerCrops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, questionId: true, image: true, source: true, createdAt: true } },
+                        answerCrops: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true, questionId: true, image: true, source: true, createdAt: true, aiReview: true } },
                     },
                 },
                 // 整页照片用于重新切图与人工框选；切图列表只带归属信息，图像随题目返回避免重复

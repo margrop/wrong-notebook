@@ -151,6 +151,26 @@ describe("试卷详情页写操作", () => {
         ]);
     });
 
+    it("已保存两题、第三题换图，复核和取消后再次点击均不重复请求", async () => {
+        const paper = paperWith(["a", "b", "c"].map(id => ({
+            ...readyQuestion, id,
+            attempts: [{ id: "r" + id, createdAt: "2026-12-01", result: "wrong" as const }],
+            answerCrops: [{ id, questionId: id, source: "qr", image: "photo", createdAt: id === "c" ? "2026-12-03" : "2026-12-01" }],
+        })));
+        paper.resultsRecordedAt = "2026-12-02";
+        await renderPaper(paper);
+        mocks.post.mockResolvedValueOnce({ graded: [{
+            questionId: "c", cropId: "c", scorePercent: 100, score: 5, verdict: "correct", comment: "新评语", parts: [],
+        }], failures: [] });
+        await act(async () => findButton(translations.zh.exam.aiGradeAll).click());
+        expect(mocks.post.mock.calls[0][1].questionIds).toEqual(["c"]);
+        expect(findButton(translations.zh.exam.aiGradeAll).disabled).toBe(true);
+        await act(async () => findButton(translations.zh.exam.cancel).click());
+        await act(async () => findButton(translations.zh.exam.aiGradeAll).click());
+        expect(mocks.post).toHaveBeenCalledTimes(1);
+        expect(findButton(translations.zh.exam.saveResults).disabled).toBe(false);
+    });
+
     it("没有已生成题目时打印按钮禁用且不渲染打印链接", async () => {
         await renderPaper(paperWith([{ ...readyQuestion, status: "pending" }]));
 

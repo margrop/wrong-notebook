@@ -19,6 +19,7 @@ import { apiClient } from "@/lib/api-client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
+import { readReview } from "@/lib/exam/exam-review-cache";
 import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
@@ -89,6 +90,7 @@ export function ExamQuestionCard({
     const [showAnswer, setShowAnswer] = useState(defaultShowAnswer);
     /** 点击作答切图后放大查看的图像；null 表示查看器关闭 */
     const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+    const aiComment = editingResult?.comment ?? readReview(question.answerCrops?.at(-1)?.aiReview)?.comment;
     const isEditing = editingResult !== undefined;
     const effectiveMode = resolveQuestionMode(question.mode, paperMode ?? "generate");
     const difficultyLabels = t.practice.difficulty as Record<string, string>;
@@ -139,9 +141,10 @@ export function ExamQuestionCard({
                     )}
                 </div>
 
-                {question.attempts.length > 0 && (
+                {(question.attempts.length > 0 || aiComment) && (
                     <ExamAttemptList
                         attempts={question.attempts}
+                        previewComment={aiComment}
                         onDelete={onDeleteAttempt ?? (() => undefined)}
                         onUpdate={onUpdateAttempt ?? (async () => undefined)}
                     />
@@ -168,7 +171,6 @@ export function ExamQuestionCard({
                                 </button>
                             ))}
                         </div>
-                        {editingResult?.comment && <p className="text-sm text-muted-foreground">{editingResult.comment}</p>}
                         {onGrade && question.errorItemId && (
                             <Button
                                 variant="outline"

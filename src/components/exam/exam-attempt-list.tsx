@@ -26,6 +26,7 @@ export interface ExamAttemptPatch {
 
 interface ExamAttemptListProps {
     attempts: ExamQuestionAttempt[];
+    previewComment?: string;
     /** 删除一次作答记录（撤销判定） */
     onDelete: (attemptId: string) => void;
     /** 人工改判：更新整题结果、得分或评语 */
@@ -33,11 +34,11 @@ interface ExamAttemptListProps {
 }
 
 /** 试卷题目上的历次作答记录：结果徽标、删除/改判入口与最近一次评语 */
-export function ExamAttemptList({ attempts, onDelete, onUpdate }: ExamAttemptListProps) {
+export function ExamAttemptList({ attempts, previewComment, onDelete, onUpdate }: ExamAttemptListProps) {
     const { t } = useLanguage();
     const { timeZone } = useTimeZone();
     const [editing, setEditing] = useState<ExamQuestionAttempt | null>(null);
-    const latestComment = attempts[attempts.length - 1]?.mistakeAnalysis;
+    const latestComment = previewComment ?? attempts[attempts.length - 1]?.mistakeAnalysis;
 
     return (
         <>

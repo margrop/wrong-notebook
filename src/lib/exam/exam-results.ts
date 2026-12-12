@@ -1,5 +1,6 @@
 import "server-only";
 
+import { readReview } from "./exam-review-cache";
 import { prisma } from "@/lib/prisma";
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
@@ -61,11 +62,14 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
             // 原题已删除的题目无法计入举一反三记录
             if (!question?.errorItemId) continue;
 
+            let review: ReturnType<typeof readReview> = null;
             if (cropId) {
                 const latest = await tx.examAnswerCrop.findFirst({
-                    where: { questionId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true },
+                    where: { questionId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true, aiReview: true },
                 });
                 if (latest?.id !== cropId) throw new Error('CROP_CHANGED');
+                review = readReview(latest.aiReview);
+                if (review && review.comment !== comment) throw new Error('CROP_CHANGED');
             }
             const effectiveMode = resolveQuestionMode(question.mode, paperMode);
             // 原题直出没有 AI 生成难度；变式题取单题难度（缺省回退卷面难度）
@@ -92,6 +96,28 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
             // 未选择整题结果且无小问结果时跳过
             if (effectiveResult === null) continue;
 
+            // 照片重判复核后更新当前 AI 记录。手工记录、其他用户及以前的历史均不改动。
+            const current = cropId && comment ? await tx.practiceRecord.findFirst({
+                where: { userId, examQuestionId: question.id, source: 'exam' },
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                select: { id: true, mistakeAnalysis: true },
+            }) : null;
+            if (cropId && review) {
+                await tx.examAnswerCrop.update({
+                    where: { id: cropId }, data: { aiReview: JSON.stringify({ ...review, confirmed: true }) },
+                });
+            }
+            if (current?.mistakeAnalysis && /^(AI 判定：|AI verdict: )/.test(current.mistakeAnalysis)) {
+                await tx.practiceRecord.update({
+                    where: { id: current.id },
+                    data: {
+                        result: effectiveResult, isCorrect: effectiveResult === 'correct',
+                        score: effectiveScore, subResults: serializedSubResults, mistakeAnalysis: comment,
+                    },
+                });
+                affected.add(question.errorItemId);
+                continue;
+            }
             await tx.practiceRecord.create({
                 data: {
                     userId,

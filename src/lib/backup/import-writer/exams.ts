@@ -1,6 +1,7 @@
 /**
  * 导入步骤：复习计划与试卷（含题目）。
  */
+import { normalizeReview } from "@/lib/exam/exam-review-cache";
 import { EXAM_DIFFICULTIES, EXAM_MODES, summarizePaperStatus } from "@/lib/exam/exam";
 import { sanitizeFigureSvg } from "@/lib/figure-svg";
 import { sanitizeFigureImage, sanitizeUploadedFigureImage } from "@/lib/figure-image";
@@ -142,6 +143,7 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                 const image = sanitizeAnswerImage(crop.image, MAX_ANSWER_CROP_IMAGE_CHARS);
                 if (!image) continue;
                 crops.push({
+                    aiReview: normalizeReview(crop.aiReview),
                     questionId,
                     image,
                     source: ['qr', 'manual'].includes(crop.source) ? crop.source : 'qr',

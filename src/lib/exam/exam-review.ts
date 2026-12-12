@@ -1,3 +1,4 @@
+import { readReview } from "./exam-review-cache";
 import type { ExamResultDraft } from "@/components/sub-question-result-editor";
 import type { ExamGradingSuccess, ExamQuestionDetail, PracticeResult } from "@/types/api";
 
@@ -18,8 +19,10 @@ export function latestCrop(question: ExamQuestionDetail) {
 
 export function needsReview(question: ExamQuestionDetail, savedAt: string | null) {
     const crop = latestCrop(question);
-    return question.status === "ready" && !!question.errorItemId && !!crop &&
-        (!question.attempts.length || !savedAt || (!!crop.createdAt && Date.parse(crop.createdAt) > Date.parse(savedAt)));
+    if (question.status !== "ready" || !question.errorItemId || !crop) return false;
+    const review = readReview(crop.aiReview);
+    if (review) return !review.confirmed || !question.attempts.length;
+    return !question.attempts.length || !savedAt || (!!crop.createdAt && Date.parse(crop.createdAt) > Date.parse(savedAt));
 }
 
 export function makeReviewDraft(question: Pick<ExamQuestionDetail, "score" | "subQuestions">, grade: ReviewGrade): ExamResultDraft {

@@ -62,6 +62,7 @@ describe('/api/exams/:id/answer-sheets', () => {
         mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
         mocks.examPaper.findUnique.mockResolvedValue({ userId: 'user-1' });
         mocks.examQuestion.findMany.mockResolvedValue([{ id: 'q1' }]);
+        mocks.tx.examAnswerCrop.findMany.mockResolvedValue([]);
         mocks.tx.examAnswerSheet.create.mockResolvedValue({ id: 'sheet-1', page: 1, width: 1600, height: 1200, crops: [{ id: 'crop-1', questionId: 'q1', source: 'qr' }] });
         mocks.examAnswerSheet.findUnique.mockResolvedValue({ id: 'sheet-1', paperId: 'p1', paper: { userId: 'user-1' } });
     });
@@ -75,6 +76,22 @@ describe('/api/exams/:id/answer-sheets', () => {
         expect(created).toMatchObject({ paperId: 'p1', userId: 'user-1', page: 1, image: sheetImage, width: 1600, height: 1200 });
         expect(JSON.parse(created.anchors)).toEqual([{ questionId: 'q1', corners, moduleCount: 21 }]);
         expect(created.crops.create).toEqual([{ questionId: 'q1', image: cropImage, source: 'qr' }]);
+    });
+
+    it('重传同一页时只给图片变化的题分配新标识', async () => {
+        const createdAt = new Date();
+        mocks.examQuestion.findMany.mockResolvedValue([{ id: 'q1' }, { id: 'q2' }]);
+        mocks.tx.examAnswerCrop.findMany.mockResolvedValue([
+            { id: 'c1', questionId: 'q1', image: cropImage, createdAt },
+            { id: 'c2', questionId: 'q2', image: 'old', createdAt },
+        ]);
+        const response = await POST(json('http://localhost/api/exams/p1/answer-sheets', 'POST', {
+            ...sheetBody, crops: [...sheetBody.crops, { ...sheetBody.crops[0], questionId: 'q2' }],
+        }), params('p1'));
+        expect(response.status).toBe(201);
+        const crops = mocks.tx.examAnswerSheet.create.mock.calls[0][0].data.crops.create;
+        expect(crops[0]).toMatchObject({ id: 'c1', createdAt });
+        expect(crops[1]).not.toHaveProperty('id');
     });
 
     it('切图或锚点引用其他试卷的题目时拒绝', async () => {

@@ -93,6 +93,17 @@ const sheetSelect = {
     crops: { select: { id: true, questionId: true, source: true } },
 } as const;
 
+// 上传整页时会级联删除旧切图。相同题目、相同存储内容沿用原标识和时间，
+// 防止仅更换照片页或重复框选就触发全页重判。外置媒体引用本身含内容哈希。
+function reuseCrop<T extends { questionId: string; image: string }>(
+    crop: T, previous: { questionId: string; image: string; id: string; createdAt: Date; aiReview: string | null }[],
+) {
+    const same = previous.find(old => old.questionId === crop.questionId && old.image === crop.image);
+    return same ? { ...crop, id: same.id, createdAt: same.createdAt, aiReview: same.aiReview } : crop;
+}
+
+const cropIdentity = { id: true, questionId: true, image: true, createdAt: true, aiReview: true } as const;
+
 /**
  * POST /api/exams/:id/answer-sheets
  * 上传一页作答照片：同一页已有照片时替换（连同切图），写入二维码锚点与切出的作答区域。
@@ -136,6 +147,9 @@ export const POST = withUser(async (
         ]);
 
         const sheet = await prisma.$transaction(async (tx) => {
+            const previous = await tx.examAnswerCrop.findMany({
+                where: { sheet: { paperId: id, page: parsed.data.page } }, select: cropIdentity,
+            });
             await tx.examAnswerSheet.deleteMany({ where: { paperId: id, page: parsed.data.page } });
             return tx.examAnswerSheet.create({
                 data: {
@@ -146,7 +160,7 @@ export const POST = withUser(async (
                     width: parsed.data.width,
                     height: parsed.data.height,
                     anchors: serializeQrAnchors(parsed.data.anchors ?? []),
-                    crops: { create: persistedCrops },
+                    crops: { create: persistedCrops.map(crop => reuseCrop(crop, previous)) },
                 },
                 select: sheetSelect,
             });
@@ -201,9 +215,11 @@ export const PATCH = withUser(async (
         })));
 
         const crops = await prisma.$transaction(async (tx) => {
-            await tx.examAnswerCrop.deleteMany({ where: { sheetId: sheet.id, questionId: { in: parsed.data.crops.map((crop) => crop.questionId) } } });
+            const where = { sheetId: sheet.id, questionId: { in: parsed.data.crops.map(crop => crop.questionId) } };
+            const previous = await tx.examAnswerCrop.findMany({ where, select: cropIdentity });
+            await tx.examAnswerCrop.deleteMany({ where });
             await tx.examAnswerCrop.createMany({
-                data: persistedCrops,
+                data: persistedCrops.map(crop => reuseCrop(crop, previous)),
             });
             return tx.examAnswerCrop.findMany({
                 where: { sheetId: sheet.id },

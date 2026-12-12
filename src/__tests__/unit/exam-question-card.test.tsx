@@ -57,6 +57,20 @@ afterEach(async () => {
 });
 
 describe('ExamQuestionCard 作答切图', () => {
+    it('未录入正式结果也显示已保存的新评语，替代上一条历史评语', async () => {
+        const aiReview = JSON.stringify({
+            verdict: 'correct', scorePercent: 100, score: null, parts: [], comment: '新的判定', confirmed: false,
+        });
+        await act(async () => root.render(<LanguageProvider>
+            <ExamQuestionCard paperId="p1" question={{
+                ...question, answerCrops: [{ ...question.answerCrops![0], aiReview }],
+                attempts: [{ id: 'a', result: 'wrong', createdAt: '2026-01-01', mistakeAnalysis: '旧判定' }],
+            }} />
+        </LanguageProvider>));
+        expect(container.textContent).toContain('新的判定');
+        expect(container.textContent).not.toContain('旧判定');
+    });
+
     it('点击切图打开大图查看器并可关闭', async () => {
         await renderCard();
         const crop = container.querySelector(`[aria-label="${translations.zh.exam.answerUpload.viewCrop}"]`) as HTMLButtonElement;

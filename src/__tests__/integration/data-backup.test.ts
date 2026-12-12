@@ -45,6 +45,7 @@ const figure = sanitizeFigureSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBo
 const figureImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const figureUpload = 'data:image/webp;base64,UklGRg==';
 const printRegions = JSON.stringify([{ page: 1, x: 0.05, y: 0.1, w: 0.9, h: 0.2 }]);
+const aiReview = JSON.stringify({ verdict: 'correct', scorePercent: 100, score: 2.5, comment: '正确', parts: [], confirmed: false });
 const qrMarkers = JSON.stringify([{ page: 1, x: 0.87, y: 0.12, w: 0.035, h: 0.024 }]);
 const answerSheetImage = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 const answerCropImage = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
@@ -277,9 +278,9 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         spy.mockRestore();
     });
 
-    it('导出文件使用第 33 版格式，包含 tagSet、小问、练习生成题、试卷配图、单题出题方式、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
+    it('导出文件使用第 34 版格式，包含 tagSet、小问、练习生成题、试卷配图、单题出题方式、题库来源、自定义题型、空共享关系与空的 extensions', async () => {
         const backup = await exportBackup();
-        expect(backup.version).toBe(33);
+        expect(backup.version).toBe(34);
         expect(backup.notebookShares).toEqual([]);
         expect(backup.errorItems.find((item: { id: string }) => item.id === 'item-1')?.subQuestions)
             .toBe(JSON.stringify([
@@ -809,7 +810,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
                 id: 'sheet-1', paperId: 'paper-1', userId: 'user-1', page: 1, image: answerSheetImage, width: 1600, height: 1200, anchors: qrAnchors,
                 createdAt: new Date('2026-10-21T00:00:00Z'),
                 crops: { create: [
-                    { id: 'crop-1', questionId: 'question-1', image: answerCropImage, source: 'qr', createdAt: new Date('2026-10-21T00:00:00Z') },
+                    { id: 'crop-1', questionId: 'question-1', image: answerCropImage, source: 'qr', aiReview, createdAt: new Date('2026-10-21T00:00:00Z') },
                 ] },
             },
         });
@@ -853,6 +854,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         ]);
         // 锚点写库时按规范字段顺序重新序列化，比较解析后的结构
         expect(JSON.parse(paper.answerSheets[0].anchors ?? 'null')).toEqual(JSON.parse(qrAnchors));
+        expect(paper.answerSheets[0].crops[0].aiReview).toBe(aiReview);
         expect(paper.answerSheets[0].crops).toMatchObject([
             { questionId: paper.questions[0].id, image: answerCropImage, source: 'qr' },
         ]);
@@ -1204,7 +1206,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect(response.status).toBe(200);
         const compressed = Buffer.from(await response.arrayBuffer());
         expect([compressed[0], compressed[1]]).toEqual([0x1f, 0x8b]);
-        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(33);
+        expect(JSON.parse(gunzipSync(compressed).toString('utf8')).version).toBe(34);
 
         await clearUserData();
         const imported = await IMPORT(new Request('http://localhost/api/import', {

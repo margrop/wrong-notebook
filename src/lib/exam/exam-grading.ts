@@ -17,6 +17,7 @@ import { resolveImageToDataUrl } from "@/lib/media/persist";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { prisma } from "@/lib/prisma";
+import { readReview } from "./exam-review-cache";
 import { resolveQuestionMode } from "./exam-types";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import type { SubQuestion } from "@/lib/question/sub-questions";
@@ -73,6 +74,7 @@ export interface GradeExamQuestionsInput {
     user: User;
     /** 指定题目 ID；省略时批改所有已生成且已有作答切图的题 */
     preview?: boolean;
+    forceSingle?: boolean;
     questionIds?: string[];
     language?: 'zh' | 'en';
 }
@@ -102,6 +104,7 @@ interface GradeTarget {
     errorItemSubQuestions: string | null;
     subQuestions: SubQuestion[];
     cropId?: string;
+    aiReview?: string | null;
     cropImage: string | null;
 }
 
@@ -189,7 +192,7 @@ function buildSubQuestions(question: GradeTarget, mode: string): SubQuestion[] {
 /** 题目上保存的小问 JSON 只在原题直出模式使用，随题目查询一并取出 */
 interface GradeQuestionRow extends Omit<GradeTarget, 'subjectName' | 'errorItemQuestionType' | 'cropImage' | 'subQuestions' | 'errorItemSubQuestions'> {
     errorItem: { subQuestions: string | null; questionType: string | null; subject: { name: string } | null } | null;
-    answerCrops: { id: string; image: string }[];
+    answerCrops: { id: string; image: string; aiReview: string | null }[];
 }
 
 function toTarget(row: GradeQuestionRow, mode: string): GradeTarget {
@@ -206,6 +209,7 @@ function toTarget(row: GradeQuestionRow, mode: string): GradeTarget {
         errorItemQuestionType: row.errorItem?.questionType ?? null,
         subjectName: row.errorItem?.subject?.name ?? null,
         errorItemSubQuestions: row.errorItem?.subQuestions ?? null,
+        aiReview: row.answerCrops[0]?.aiReview,
         cropId: row.answerCrops[0]?.id,
         cropImage: row.answerCrops[0]?.image ?? null,
         subQuestions: [],
@@ -262,7 +266,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
                     score: true,
                     questionType: true,
                     errorItem: { select: { subQuestions: true, questionType: true, subject: { select: { name: true } } } },
-                    answerCrops: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { id: true, image: true } },
+                    answerCrops: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { id: true, image: true, aiReview: true } },
                 },
             },
         },
@@ -300,6 +304,11 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
         const questionId = requested[slotIndex];
         const target = byId.get(questionId);
         if (!target) return;
+        const cached = input.preview && !input.forceSingle && readReview(target.aiReview);
+        if (cached) {
+            slots[slotIndex] = { ...cached, questionId, cropId: target.cropId, attemptId: null };
+            return;
+        }
         if (stopped || !ai) {
             slots[slotIndex] = {
                 questionId,
@@ -355,12 +364,25 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
         }
 
         const draft = mapExamGradingResult(grading, target.score, target.subQuestions, language);
-        // 复核模式只返回建议，不新增作答记录或改变掌握度。
+        // 成功即保存到批改所用的切图。切图若已被替换，迟到的响应不能覆盖新照片。
         if (input.preview) {
-            slots[slotIndex] = {
-                questionId, attemptId: null, cropId: target.cropId, parts: grading.subResults,
-                verdict: grading.verdict, scorePercent: grading.score, score: draft.score, comment: draft.comment,
+            const review = {
+                verdict: grading.verdict, scorePercent: grading.score, score: draft.score,
+                comment: draft.comment, parts: grading.subResults, confirmed: false,
             };
+            try {
+                if (!target.cropId) throw new Error('NO_ANSWER_CROP');
+                const saved = await prisma.examAnswerCrop.updateMany({
+                    where: { id: target.cropId, questionId },
+                    data: { aiReview: JSON.stringify(review) },
+                });
+                slots[slotIndex] = saved.count === 1
+                    ? { ...review, questionId, attemptId: null, cropId: target.cropId }
+                    : { questionId, code: 'CROP_CHANGED', message: null };
+            } catch (error) {
+                logger.error({ error, questionId }, '保存切图评语失败');
+                slots[slotIndex] = { questionId, code: 'REVIEW_SAVE_FAILED', message: null };
+            }
             return;
         }
         try {

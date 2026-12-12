@@ -11,6 +11,7 @@ import { parseBackupFile } from "@/lib/backup/format";
 import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
 import { normalizeBackupForImport } from "@/lib/backup/import-parser";
 import { persistBackupMedia } from "@/lib/backup/persist-media";
+// 第 34 版切图评语由 import-writer/exams 校验并随切图还原。
 import { importBackupData, scheduleImportMasteryEvaluation } from "@/lib/backup/import-writer";
 import { rowsBucket } from "@/lib/telemetry/schema";
 import { recordEvent } from "@/lib/telemetry/server";

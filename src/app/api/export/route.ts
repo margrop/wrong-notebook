@@ -17,6 +17,7 @@ import { exportSpeeches } from "@/lib/tts/speech-cache";
 import type { AnimationNarrationSource } from "@/lib/tts/speech-cache";
 import { sortTagsByParent } from "@/lib/tags/tag-hierarchy";
 import { collectExtensions } from "@/lib/backup-extensions";
+import { normalizeReview } from "@/lib/exam/exam-review-cache";
 import { BACKUP_VERSION } from "@/lib/backup/format";
 import type { BackupFile } from "@/lib/backup/format";
 import { rowsBucket } from "@/lib/telemetry/schema";
@@ -210,6 +211,7 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
                 image: (await resolveImageToDataUrl(sheet.image)) ?? sheet.image,
                 crops: await Promise.all(crops.map(async ({ sheetId: _cropSheetId, ...crop }) => ({
                     ...crop,
+                    aiReview: normalizeReview(crop.aiReview),
                     image: (await resolveImageToDataUrl(crop.image)) ?? crop.image,
                 }))),
             })));
