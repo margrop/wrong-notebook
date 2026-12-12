@@ -1045,7 +1045,7 @@ describe('数据导出后再导入（真实 SQLite）', () => {
     it('还原管理员本人的错题导航设置，旧备份跳过该字段，普通账号无法还原该设置', async () => {
         const where = { id: 'user-1' };
         const admin = await database.user.update({ where, data: { role: 'admin' } });
-        expect(admin.adminOwnNotebookEnabled).toBe(true);
+        expect(admin.adminOwnNotebookEnabled).toBe(false);
         mocks.session.user.role = 'admin';
         await database.user.update({ where, data: { adminOwnNotebookEnabled: false } });
 

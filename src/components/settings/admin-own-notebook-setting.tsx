@@ -35,7 +35,7 @@ export function AdminOwnNotebookSetting() {
                 <Label htmlFor="admin-own-notebook">{t.settings.general.adminOwnNotebookLabel}</Label>
                 <Switch
                     id="admin-own-notebook"
-                    checked={adminOwnNotebookEnabled !== false}
+                    checked={adminOwnNotebookEnabled === true}
                     onCheckedChange={handleChange}
                     disabled={adminOwnNotebookEnabled === undefined || saving}
                 />
