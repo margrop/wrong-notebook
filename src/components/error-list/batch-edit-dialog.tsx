@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { TagInput } from "@/components/tag-input";
 import { GradeSemesterSelect } from "@/components/grade-semester-select";
+import { PaperGroupSelect } from "@/components/paper-group-select";
 import { BatchProgress } from "@/components/error-list/batch-progress";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
@@ -32,6 +33,8 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
     const [source, setSource] = useState("");
     const [changeGrade, setChangeGrade] = useState(false);
     const [gradeSemester, setGradeSemester] = useState("");
+    const [changePaperLevel, setChangePaperLevel] = useState(false);
+    const [paperLevel, setPaperLevel] = useState("");
     const [changeTags, setChangeTags] = useState(false);
     const [tags, setTags] = useState<string[]>([]);
     const runner = useBatchRunner();
@@ -40,9 +43,11 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
     const resetFields = () => {
         setChangeSource(false);
         setChangeGrade(false);
+        setChangePaperLevel(false);
         setChangeTags(false);
         setSource("");
         setGradeSemester("");
+        setPaperLevel("");
         setTags([]);
     };
 
@@ -66,13 +71,14 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
     };
 
     const handleSave = async () => {
-        if (!changeSource && !changeGrade && !changeTags) {
+        if (!changeSource && !changeGrade && !changePaperLevel && !changeTags) {
             toast.error(t.notebook.batchEditNothing);
             return;
         }
         const body = {
             ...(changeSource ? { source: source.trim() || null } : {}),
             ...(changeGrade ? { gradeSemester: gradeSemester || null } : {}),
+            ...(changePaperLevel ? { paperLevel: paperLevel || null } : {}),
             ...(changeTags ? { knowledgePoints: tags } : {}),
         };
         try {
@@ -133,6 +139,18 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
                     </div>
                     <div className="space-y-2">
                         <label className="flex items-center gap-2 text-sm font-medium">
+                            <Checkbox checked={changePaperLevel} onCheckedChange={(checked) => setChangePaperLevel(checked === true)} />
+                            {t.notebook.batchEditPaperLevel}
+                        </label>
+                        <PaperGroupSelect
+                            value={paperLevel}
+                            onChange={setPaperLevel}
+                            disabled={!changePaperLevel || saving}
+                            allowUnspecified
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="flex items-center gap-2 text-sm font-medium">
                             <Checkbox checked={changeTags} onCheckedChange={(checked) => setChangeTags(checked === true)} />
                             {t.notebook.batchEditTags}
                         </label>
@@ -158,7 +176,7 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
                     <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                         {t.common.cancel}
                     </Button>
-                    <Button onClick={handleSave} disabled={saving || (!changeSource && !changeGrade && !changeTags)}>
+                    <Button onClick={handleSave} disabled={saving || (!changeSource && !changeGrade && !changePaperLevel && !changeTags)}>
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                         {saving ? t.notebook.batchEditSaving : t.notebook.batchEditConfirm}
                     </Button>

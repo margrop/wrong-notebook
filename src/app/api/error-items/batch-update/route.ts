@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
-import { internalError, validationError } from "@/lib/api-errors";
+import { badRequest, internalError, validationError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
@@ -23,7 +23,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         if (!parsed.success) {
             return validationError("ids must be a non-empty array of at most 100 strings, and source, gradeSemester or knowledgePoints is required", parsed.error.issues);
         }
-        const { ids, source, gradeSemester, knowledgePoints } = parsed.data;
+        const { ids, source, gradeSemester, paperLevel, knowledgePoints } = parsed.data;
 
         // 标签按每道题所属错题本的学科与体系写入，因此同时读取标签上下文
         const access = await getNotebookAccessSets(user.id);
@@ -41,6 +41,18 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         const data: Prisma.ErrorItemUncheckedUpdateInput = {};
         if (source !== undefined) data.source = source?.trim() || null;
         if (gradeSemester !== undefined) data.gradeSemester = gradeSemester?.trim() || null;
+        if (paperLevel !== undefined) {
+            if (paperLevel !== null) {
+                const group = await prisma.paperGroup.findFirst({
+                    where: { id: paperLevel, userId: user.id, isActive: true },
+                    select: { id: true },
+                });
+                if (!group) {
+                    return badRequest("Invalid paperLevel");
+                }
+            }
+            data.paperLevel = paperLevel;
+        }
 
         let updated = 0;
         const okIds = new Set<string>();
