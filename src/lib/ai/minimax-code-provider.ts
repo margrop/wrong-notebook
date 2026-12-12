@@ -1,6 +1,7 @@
 import { AnthropicProvider } from "./anthropic-provider";
 import type { AIService } from "./types";
 import type { CompletionObserver } from "./completion";
+import type { ConcurrencyScheduleOptions } from "./concurrency";
 import { withAccessToken } from "../minimax-code/auth";
 import { MINIMAX_CODE_HEADERS, MINIMAX_CODE_SITES } from "../minimax-code/constants";
 import type { MiniMaxCodeConfig, MiniMaxCodeSite } from "../minimax-code/constants";
@@ -14,6 +15,7 @@ export class MiniMaxCodeProvider implements AIService {
     private model: string;
     private site: MiniMaxCodeSite;
     private completionObserver?: CompletionObserver;
+    private concurrency?: { key: string; options?: ConcurrencyScheduleOptions };
 
     private thinkingLevel?: ThinkingLevel;
 
@@ -28,6 +30,11 @@ export class MiniMaxCodeProvider implements AIService {
         this.completionObserver = observer;
     }
 
+    /** 传输层并发限流传给每次创建的 Anthropic 提供商，仅在底层 complete() 时占槽 */
+    setConcurrencyLimit(key: string, options?: ConcurrencyScheduleOptions): void {
+        this.concurrency = { key, options };
+    }
+
     private run<T>(call: (provider: AnthropicProvider) => Promise<T>): Promise<T> {
         return withAccessToken(this.site, (authToken) => {
             const provider = new AnthropicProvider({
@@ -38,6 +45,9 @@ export class MiniMaxCodeProvider implements AIService {
                 headers: MINIMAX_CODE_HEADERS,
             });
             provider.observeCompletions(this.completionObserver);
+            if (this.concurrency) {
+                provider.setConcurrencyLimit(this.concurrency.key, this.concurrency.options);
+            }
             return call(provider);
         });
     }
