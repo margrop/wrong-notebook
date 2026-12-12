@@ -41,8 +41,54 @@ interface ChannelService {
     provider: string;
 }
 
-/** 主渠道失败后可以改用备用渠道的错误：额度用完、凭据失效、无权限、模型不存在、图片不被支持 */
-const FALLBACK_ERROR_CODES = ['AI_QUOTA_EXCEEDED', 'AI_AUTH_ERROR', 'AI_PERMISSION_DENIED', 'AI_NOT_FOUND', 'AI_IMAGE_NOT_SUPPORTED'];
+/** 主渠道失败后可以改用备用渠道的错误：额度用完、凭据失效、无权限、模型不存在、图片不被支持、上游 5xx/过载与网络连接异常 */
+export const FALLBACK_ERROR_CODES = [
+    'AI_QUOTA_EXCEEDED',
+    'AI_AUTH_ERROR',
+    'AI_PERMISSION_DENIED',
+    'AI_NOT_FOUND',
+    'AI_IMAGE_NOT_SUPPORTED',
+    'AI_SERVICE_UNAVAILABLE',
+    'AI_CONNECTION_FAILED',
+] as const;
+
+const DEFAULT_FALLBACK_COOLDOWN_MS = 45_000;
+const primaryCooldownUntil = new Map<string, number>();
+
+function getFallbackCooldownMs(): number {
+    const raw = process.env.AI_FALLBACK_COOLDOWN_MS;
+    if (raw !== undefined) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+    }
+    return DEFAULT_FALLBACK_COOLDOWN_MS;
+}
+
+function cooldownKey(role: AiRouteRole, provider: AiProviderId): string {
+    return `${role}:${provider}`;
+}
+
+function isPrimaryInCooldown(role: AiRouteRole, provider: AiProviderId, now = Date.now()): boolean {
+    const key = cooldownKey(role, provider);
+    const until = primaryCooldownUntil.get(key);
+    if (until === undefined) return false;
+    if (now >= until) {
+        primaryCooldownUntil.delete(key);
+        return false;
+    }
+    return true;
+}
+
+function markPrimaryCooldown(role: AiRouteRole, provider: AiProviderId, now = Date.now()): void {
+    const ms = getFallbackCooldownMs();
+    if (ms <= 0) return;
+    primaryCooldownUntil.set(cooldownKey(role, provider), now + ms);
+}
+
+/** 重置主渠道熔断冷却状态（供测试使用） */
+export function resetFallbackCooldowns(): void {
+    primaryCooldownUntil.clear();
+}
 
 /**
  * 为某个用户的某项操作取得 AI 服务：AI 账户实现可为该用户指定单独的 AI 配置（默认使用全站配置），
@@ -89,11 +135,20 @@ function createRoutedService(account: AiAccountProvider, scope: AiCallScope, con
     }
 
     async function dispatch(method: string, args: unknown[]): Promise<unknown> {
-        const assignment = resolveProviderAssignment(config, methodRole(method, args));
+        const role = methodRole(method, args);
+        const assignment = resolveProviderAssignment(config, role);
+        if (assignment.fallback && isPrimaryInCooldown(role, assignment.primary)) {
+            logger.info(
+                { userId: scope.userId, kind: scope.kind, method, skipped: assignment.primary, to: assignment.fallback },
+                'AI primary channel in cooldown, routing directly to fallback',
+            );
+            return callMethod(channel(assignment.fallback), method, args);
+        }
         try {
             return await callMethod(channel(assignment.primary), method, args);
         } catch (error) {
             if (!assignment.fallback || !isFallbackError(error)) throw error;
+            markPrimaryCooldown(role, assignment.primary);
             logger.warn(
                 { error, userId: scope.userId, kind: scope.kind, method, from: assignment.primary, to: assignment.fallback },
                 'AI channel failed, trying fallback channel',
@@ -140,7 +195,7 @@ function methodRole(method: string, args: unknown[]): AiRouteRole {
     return routeRole(method);
 }
 
-function isFallbackError(error: unknown): boolean {
+export function isFallbackError(error: unknown): boolean {
     const message = error instanceof Error ? error.message : String(error);
     return FALLBACK_ERROR_CODES.some((code) => message.includes(code));
 }
