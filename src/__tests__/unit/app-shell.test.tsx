@@ -333,7 +333,7 @@ describe("AppShell 顶栏与设置退出入口", () => {
     });
 
     it.each([
-        { role: "admin", enabled: undefined, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "admin", enabled: undefined, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
         { role: "admin", enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
         { role: "admin", enabled: false, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
         { role: "admin", enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },

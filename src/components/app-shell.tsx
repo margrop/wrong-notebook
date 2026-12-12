@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const { capabilities } = useAccountCapabilities();
     const isAdmin = session?.user?.role === "admin";
     const { isSimpleMode } = useStudentSimpleMode();
-    const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled !== false;
+    const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled === true;
     const filterStudentNav = <T extends { key: string }>(items: T[]) =>
         isSimpleMode ? items.filter((item) => item.key !== "banks") : items;
     const desktopNavItems = showOwnNotebookNav ? filterStudentNav(NAV_ITEMS) : BANK_NAV_ITEMS;
