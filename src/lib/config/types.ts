@@ -102,10 +102,16 @@ export interface AppConfig extends VendorConfigs {
     routing?: {
         /** 图片识别（OCR、配图重绘、图片分题、带图重新解题）使用的渠道 */
         vision?: AiProviderId | '';
+        /** 图片识别使用的模型覆盖；留空时使用所选识别渠道的默认模型 */
+        visionModel?: string;
         /** 纯文本分析（解题、举一反三、判分、知识点等）使用的渠道 */
         text?: AiProviderId | '';
+        /** 文本分析使用的模型覆盖；留空时使用所选文本渠道的默认模型 */
+        textModel?: string;
         /** 主渠道返回额度不足、鉴权失败或不支持图片时自动切换的渠道 */
         fallback?: AiProviderId | '';
+        /** 备用渠道使用的模型覆盖；留空时使用所选备用渠道的默认模型 */
+        fallbackModel?: string;
     };
     prompts?: {
         analyze?: string;

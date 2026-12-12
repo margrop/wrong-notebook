@@ -33,11 +33,14 @@ const openaiResponsesSchema = z.object({
     thinkingLevel: thinkingLevelSchema.optional(),
 });
 
-/** 渠道分工：空字符串表示跟随默认渠道，其余必须为内置渠道 */
+/** 渠道分工：空字符串表示跟随默认渠道，其余必须为内置渠道；各角色可单独覆盖模型 */
 const routingSchema = z.object({
     vision: z.union([z.literal(''), z.enum(AI_PROVIDER_IDS)]).optional(),
+    visionModel: z.string().trim().max(200).optional(),
     text: z.union([z.literal(''), z.enum(AI_PROVIDER_IDS)]).optional(),
+    textModel: z.string().trim().max(200).optional(),
     fallback: z.union([z.literal(''), z.enum(AI_PROVIDER_IDS)]).optional(),
+    fallbackModel: z.string().trim().max(200).optional(),
 });
 
 const cloudTtsSchema = z.object({
