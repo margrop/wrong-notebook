@@ -1163,6 +1163,11 @@ export const en = {
                 invalidTimeZone: "Enter a valid IANA time zone, such as Asia/Shanghai.",
                 timeoutLabel: "AI Analysis Timeout (Seconds)",
                 timeoutDesc: "Increase this value if you experience frequent timeouts during AI analysis.",
+                commonPreferencesTitle: "Common Preferences",
+                advancedSettingsTitle: "Advanced Settings",
+                advancedSettingsHint: "Time zone, AI timeout, figure self-check, GeoGebra, and thresholds",
+                timeZoneCustomOption: "Custom IANA time zone...",
+                timeZoneCustomPlaceholder: "Enter IANA time zone, e.g. Europe/Berlin",
             },
             tabs: {
                 general: "General",
