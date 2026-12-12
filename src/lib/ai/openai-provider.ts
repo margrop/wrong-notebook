@@ -51,7 +51,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     protected thinkingLevel?: ThinkingLevel;
     private isLongCat: boolean;
 
-    constructor(config?: AIConfig) {
+    constructor(config?: AIConfig, private readonly requestFetch?: typeof fetch) {
         super();
         const apiKey = config?.apiKey;
         const baseURL = config?.baseUrl;
@@ -78,6 +78,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     protected createClient(config: AIConfig): OpenAI {
         return new OpenAI({
             apiKey: this.apiKey,
+            ...(this.requestFetch ? { fetch: this.requestFetch } : {}),
             baseURL: config?.baseUrl || undefined,
             defaultHeaders: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
@@ -168,7 +169,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
             const adaptedMessages = this.adaptMessagesForLongCat(messages);
             let longCatRequestId: string | undefined;
             const response = await withModelOutputLimit((maxTokens) => callWithOutputParam(maxTokens, async (limitFields) => {
-                const res = await fetch(`${this.baseURL}/chat/completions`, {
+                const res = await (this.requestFetch ?? fetch)(`${this.baseURL}/chat/completions`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${this.apiKey}`,

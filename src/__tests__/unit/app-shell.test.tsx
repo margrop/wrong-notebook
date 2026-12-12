@@ -33,7 +33,10 @@ vi.mock("@/lib/hooks/use-eula-gate", () => ({ useEulaGate: () => ({ pending: fal
 vi.mock("@/lib/hooks/use-page-telemetry", () => ({ usePageTelemetry: vi.fn() }));
 vi.mock("@/lib/hooks/use-setup-redirect", () => ({ useSetupRedirect: vi.fn() }));
 vi.mock("@/lib/hooks/use-import-tasks", () => ({ useImportTaskList: () => ({ data: null }) }));
-vi.mock("@/contexts/AdminViewAsContext", () => ({ useAdminViewAs: () => ({ viewingAs: mocks.viewingAs }) }));
+vi.mock("@/contexts/AdminViewAsContext", () => {
+    const useViewAs = () => ({ viewingAs: mocks.viewingAs, switchViewingAs: vi.fn(), exitViewingAs: vi.fn(), exiting: false });
+    return { useAdminViewAs: useViewAs, useAccountViewAs: useViewAs };
+});
 vi.mock("@/contexts/NavigationPreferencesContext", () => ({
     useNavigationPreferences: () => ({ fourth: "exams", adminOwnNotebookEnabled: mocks.adminOwnNotebookEnabled }),
 }));
