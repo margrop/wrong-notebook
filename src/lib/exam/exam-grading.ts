@@ -23,6 +23,7 @@ import { deriveSubResultOutcome, serializeSubResults } from "@/lib/question/sub-
 import type { SubQuestionResult } from "@/lib/question/sub-results";
 import type { PracticeResult } from "@/types/api";
 import type { User } from "@prisma/client";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 const logger = createLogger('exam-grading');
 
@@ -354,6 +355,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
                     data: buildAttemptData(target, draft, userId, difficulty),
                     select: { id: true },
                 });
+                if (target.errorItemId) await syncErrorItemReviewSchedule(target.errorItemId, undefined, tx);
                 await tx.examPaper.update({ where: { id: paperId }, data: { resultsRecordedAt: new Date() } });
                 return created;
             });

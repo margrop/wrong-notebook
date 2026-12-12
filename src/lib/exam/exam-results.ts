@@ -6,6 +6,7 @@ import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questio
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
 import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
 import type { ExamMode } from "@/lib/exam/exam-types";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 /** 作答结果录入与原题快照复制。 */
 
@@ -110,6 +111,9 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
         }
     });
 
+    for (const errorItemId of affected) {
+        await syncErrorItemReviewSchedule(errorItemId).catch(() => undefined);
+    }
     return [...affected];
 }
 

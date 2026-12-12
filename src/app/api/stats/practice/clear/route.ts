@@ -5,6 +5,7 @@ import { createLogger } from "@/lib/logger";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
+import { invalidateReviewScheduleForItems } from "@/lib/review-due";
 
 const logger = createLogger('api:stats:practice:clear');
 
@@ -29,6 +30,7 @@ export const DELETE = withUser(async (_req: Request, { user }: AuthenticatedCont
                 where: { userId },
             });
 
+            await invalidateReviewScheduleForItems(itemIds, tx);
             if (itemIds.length === 0) {
                 return { count: deleted.count, resetIds: [] as string[], reevaluateIds: [] as string[] };
             }
