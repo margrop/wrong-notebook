@@ -2,7 +2,7 @@
 
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Camera, FileUp, PenLine, Sparkles } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, FileUp, PenLine, Sparkles } from "lucide-react";
 import { BatchImportPanel } from "@/components/batch-import-panel";
 import { CorrectionEditor } from "@/components/correction-editor";
 import { DirectTextEditor } from "@/components/direct-text-editor";
@@ -16,6 +16,8 @@ import { QuestionPartsBar } from "@/components/question-parts-bar";
 import { QuestionSaveError } from "@/components/question-save-error";
 import { TextInputZone } from "@/components/text-input-zone";
 import { UploadZone } from "@/components/upload-zone";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageLoading } from "@/components/ui/page-loading";
 import { ProgressFeedback } from "@/components/ui/progress-feedback";
@@ -24,6 +26,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
+import { useMobileViewport } from "@/lib/hooks/use-mobile-viewport";
 import { MAX_QUESTION_PARTS, useQuestionImport } from "@/lib/hooks/use-question-import";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import { HOME_INPUT_MODES, INPUT_MODE_STORAGE_KEY } from "@/lib/ui-preferences";
@@ -47,17 +50,19 @@ interface DirectEntry {
 function HomeContent() {
     const { t } = useLanguage();
     usePageTitle(t.pageTitle.home);
+    const isMobile = useMobileViewport();
     const searchParams = useSearchParams();
     const initialNotebookId = searchParams.get("notebook");
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
     const [dueCount, setDueCount] = useState<number | null>(null);
-    // Input mode: "image" for photo upload, "text" for AI solve, "direct" for manual entry, "file" for question bank files
-    // 记住上次的录入方式
+    // 记住上次的录入方式；手机端固定仅保留拍照录入
     const [inputMode, setInputMode] = useStoredChoice<HomeInputMode>(INPUT_MODE_STORAGE_KEY, HOME_INPUT_MODES, "image");
+    const activeInputMode: HomeInputMode = isMobile ? "image" : inputMode;
     // 拍照录入的错题来源，随任务保存
     const [photoSource, setPhotoSource] = useState("");
     // 拍照与文字录入的目标错题本；空值表示按学科自动归档，URL 带 notebook 时预选
     const [targetNotebookId, setTargetNotebookId] = useState<string | null>(initialNotebookId);
+    const [mobileOptionsOpen, setMobileOptionsOpen] = useState(false);
     const targetNotebook = targetNotebookId ? notebooks.find(n => n.id === targetNotebookId) : undefined;
 
     const flow = useQuestionImport({
@@ -66,6 +71,8 @@ function HomeContent() {
         importSubjectId: targetNotebookId,
         textNotebook: targetNotebook && { id: targetNotebook.id, name: targetNotebook.name },
         source: photoSource.trim() || null,
+        forceAutoImport: isMobile,
+        silentOnSuccess: isMobile,
     });
 
     useEffect(() => {
@@ -106,17 +113,21 @@ function HomeContent() {
                 <QuestionSaveError message={flow.saveError} onDismiss={flow.dismissSaveError} />
                 {flow.step === "upload" && (
                     <>
-                        <HomeHero
-                            notebookCount={notebooks.length}
-                            itemCount={totalItems}
-                            dueCount={dueCount}
-                            targetNotebook={targetNotebook?.name}
-                        />
+                        {!isMobile && (
+                            <HomeHero
+                                notebookCount={notebooks.length}
+                                itemCount={totalItems}
+                                dueCount={dueCount}
+                                targetNotebook={targetNotebook?.name}
+                            />
+                        )}
 
                         <div className="space-y-4">
-                            <SegmentedControl options={inputModes} value={inputMode} onChange={setInputMode} />
+                            {!isMobile && (
+                                <SegmentedControl options={inputModes} value={inputMode} onChange={setInputMode} />
+                            )}
 
-                            {flow.pendingTask && (
+                            {flow.showPendingTaskCard && flow.pendingTask && (
                                 <PendingImportTask task={flow.pendingTask} onRefresh={flow.refreshPendingTask} onDismiss={flow.dismissPendingTask} />
                             )}
 
@@ -124,7 +135,44 @@ function HomeContent() {
                                 <ImportResultBanner imported={flow.lastImported} onDismiss={flow.dismissImported} />
                             )}
 
-                            {(inputMode === "image" || inputMode === "text") && (
+                            {isMobile ? (
+                                <div className="flex flex-col items-center gap-3" data-testid="mobile-archive-options">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        className="rounded-full text-xs"
+                                        onClick={() => setMobileOptionsOpen((open) => !open)}
+                                    >
+                                        <span>{targetNotebook ? targetNotebook.name : t.upload.mobileAutoArchive}</span>
+                                        {mobileOptionsOpen ? <ChevronUp className="ml-1 h-3.5 w-3.5" /> : <ChevronDown className="ml-1 h-3.5 w-3.5" />}
+                                    </Button>
+                                    {mobileOptionsOpen && (
+                                        <div className="w-full max-w-sm space-y-3 rounded-xl border bg-card p-3">
+                                            <div className="space-y-1.5" data-testid="home-target-notebook">
+                                                <Label>{t.notebooks?.selector?.targetLabel || "Target notebook"}</Label>
+                                                <NotebookSelector
+                                                    value={targetNotebookId ?? "auto"}
+                                                    onChange={(value) => setTargetNotebookId(value === "auto" ? null : value)}
+                                                    allowAuto
+                                                    className="w-full"
+                                                />
+                                            </div>
+                                            <div className="space-y-1.5">
+                                                <Label htmlFor="mobile-photo-source">{t.upload.sourceLabel || "Question source"}</Label>
+                                                <Input
+                                                    id="mobile-photo-source"
+                                                    value={photoSource}
+                                                    onChange={(event) => setPhotoSource(event.target.value)}
+                                                    placeholder={t.upload.sourcePlaceholder || "e.g. Midterm exam (optional)"}
+                                                    maxLength={200}
+                                                    disabled={flow.isBusy}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (activeInputMode === "image" || activeInputMode === "text") && (
                                 <div className="space-y-2" data-testid="home-target-notebook">
                                     <Label>{t.notebooks?.selector?.targetLabel || "Target notebook"}</Label>
                                     <NotebookSelector
@@ -143,19 +191,26 @@ function HomeContent() {
                                     source={photoSource}
                                     onClose={flow.closeBatch}
                                 />
-                            ) : inputMode === "image" ? (
+                            ) : activeInputMode === "image" ? (
                                 <>
-                                {flow.parts.length > 0 && (
-                                    <QuestionPartsBar
-                                        parts={flow.parts.map((part) => part.dataUrl)}
-                                        busy={flow.isBusy}
-                                        onFinish={() => void flow.finishParts()}
-                                        onDiscard={flow.discardParts}
+                                    {flow.parts.length > 0 && (
+                                        <QuestionPartsBar
+                                            parts={flow.parts.map((part) => part.dataUrl)}
+                                            busy={flow.isBusy}
+                                            onFinish={() => void flow.finishParts()}
+                                            onDiscard={flow.discardParts}
+                                        />
+                                    )}
+                                    <UploadZone
+                                        onImageSelect={flow.selectImage}
+                                        onImagesSelect={flow.selectImages}
+                                        isAnalyzing={flow.isBusy}
+                                        source={photoSource}
+                                        onSourceChange={isMobile ? undefined : setPhotoSource}
+                                        mobileCaptureOnly={isMobile}
                                     />
-                                )}
-                                <UploadZone onImageSelect={flow.selectImage} onImagesSelect={flow.selectImages} isAnalyzing={flow.isBusy} source={photoSource} onSourceChange={setPhotoSource} />
-                            </>
-                            ) : inputMode === "text" ? (
+                                </>
+                            ) : activeInputMode === "text" ? (
                                 <TextInputZone
                                     onSubmit={flow.submitText}
                                     isAnalyzing={flow.isBusy}
@@ -164,7 +219,7 @@ function HomeContent() {
                                     creatingBatch={flow.creatingBatch}
                                     onSwitchToFileImport={() => setInputMode("file")}
                                 />
-                            ) : inputMode === "file" ? (
+                            ) : activeInputMode === "file" ? (
                                 <FileImportPanel defaultNotebookId={targetNotebookId || undefined} />
                             ) : (
                                 <DirectTextEditor

@@ -1,5 +1,7 @@
 "use client";
 
+import { Camera, Images } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -16,11 +18,57 @@ interface UploadZoneProps {
     /** 错题来源（选填） */
     source?: string;
     onSourceChange?: (source: string) => void;
+    /** 手机端极简拍照模式：仅保留主拍照按钮与轻量相册入口，隐藏拖拽区与桌面工具 */
+    mobileCaptureOnly?: boolean;
 }
 
-export function UploadZone({ onImageSelect, onImagesSelect, isAnalyzing, source = "", onSourceChange }: UploadZoneProps) {
+export function UploadZone({
+    onImageSelect,
+    onImagesSelect,
+    isAnalyzing,
+    source = "",
+    onSourceChange,
+    mobileCaptureOnly = false,
+}: UploadZoneProps) {
     const { t } = useLanguage();
     const zone = useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing });
+
+    if (mobileCaptureOnly) {
+        return (
+            <div className="flex flex-col items-center gap-4 py-4" data-testid="mobile-capture-zone">
+                <HiddenFileInputs
+                    cameraInput={zone.cameraInput}
+                    albumInput={zone.albumInput}
+                    fileInput={zone.fileInput}
+                    handlePicked={zone.handlePicked}
+                />
+                <Button
+                    type="button"
+                    size="lg"
+                    disabled={zone.isAnalyzing}
+                    onClick={() => zone.openSource("camera")}
+                    className="flex h-36 w-full max-w-sm flex-col items-center justify-center gap-2 rounded-2xl shadow-md"
+                    data-testid="mobile-camera-cta"
+                >
+                    <Camera className="h-10 w-10" />
+                    <span className="text-lg font-semibold">{t.upload.mobileCameraCta}</span>
+                    <span className="text-xs font-normal opacity-90">{t.upload.mobileCameraHint}</span>
+                </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={zone.isAnalyzing}
+                    onClick={() => zone.openSource("album")}
+                    className="rounded-full px-5"
+                    data-testid="mobile-album-cta"
+                >
+                    <Images className="mr-1.5 h-4 w-4" />
+                    {t.upload.album}
+                </Button>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-4">
