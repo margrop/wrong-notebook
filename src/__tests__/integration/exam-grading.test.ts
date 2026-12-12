@@ -63,7 +63,7 @@ const question = (id: string, score: number | null = 5) => ({
     score,
     questionType: '解答题',
     errorItem: { subQuestions: null, questionType: '解答题', subject: { name: '数学' } },
-    answerCrops: [{ image: cropImage }],
+    answerCrops: [{ id: 'crop-1', image: cropImage }],
 });
 
 describe('/api/exams/:id/grade', () => {
@@ -82,6 +82,16 @@ describe('/api/exams/:id/grade', () => {
         // 掌握度触发前按 id 查询写权限；默认当前用户为各错题所有者
         mocks.errorItem.findMany.mockImplementation(async ({ where }: { where: { id?: { in?: string[] } } }) =>
             (where.id?.in ?? []).map((id) => ({ id, userId: 'user-1', subjectId: null })));
+    });
+
+    it('复核预览只返回切图标识、分数与评语，不写入记录或更新掌握度', async () => {
+        const response = await POST(json('http://localhost/api/exams/p1/grade', 'POST', { preview: true }), params('p1'));
+        expect(await response.json()).toMatchObject({
+            graded: [{ questionId: 'q1', cropId: 'crop-1', attemptId: null, scorePercent: 80, score: 4, parts: [] }],
+        });
+        expect(mocks.tx.practiceRecord.create).not.toHaveBeenCalled();
+        expect(mocks.tx.examPaper.update).not.toHaveBeenCalled();
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
     });
 
     it('单题批改：写入判定、按分值换算得分与评语，并重新评估掌握概率', async () => {

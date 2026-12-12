@@ -28,7 +28,8 @@ interface ExamAnswerUploadDialogProps {
     open: boolean;
     onClose: () => void;
     /** 上传、修正或删除后通知父级重新加载试卷详情（刷新题目上的作答图像） */
-    onChanged: () => void;
+    onChanged: () => void | Promise<void>;
+    grading?: boolean;
 }
 
 /** 照片页的定位二维码对应的打印页号；无标记或跨页时返回 null 并说明冲突 */
@@ -64,7 +65,7 @@ function nextUnusedPage(sheets: ExamAnswerSheet[]): number {
 }
 
 /** 试卷拍照批改的上传与人工修正入口：上传整页照片、按二维码切出作答区域、修正缺失题目 */
-export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: ExamAnswerUploadDialogProps) {
+export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged, grading }: ExamAnswerUploadDialogProps) {
     const { t } = useLanguage();
     const messages = t.exam.answerUpload;
     const [sheets, setSheets] = useState<ExamAnswerSheet[]>(paper.answerSheets ?? []);
@@ -164,8 +165,8 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
         } catch {
             setMessage(messages.uploadFailed);
         } finally {
+            await onChanged();
             setBusy(false);
-            onChanged();
         }
     };
 
@@ -176,7 +177,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
             setSheets((previous) => previous.filter((candidate) => candidate.id !== sheet.id));
             setMessage(messages.sheetDeleted);
             if (manual?.sheetId === sheet.id) setManual(null);
-            onChanged();
+            await onChanged();
         } catch {
             setMessage(messages.deleteFailed);
         }
@@ -194,7 +195,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
             setSheets((previous) => previous.map((sheet) => sheet.id === manualSheet.id ? { ...sheet, crops } : sheet));
             setMessage(messages.cropSaved);
             setManual(null);
-            onChanged();
+            await onChanged();
         } catch {
             setMessage(messages.cropFailed);
         } finally {
@@ -227,13 +228,13 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                         className="hidden"
                         onChange={(event) => { void handleFiles(event.target.files); event.target.value = ""; }}
                     />
-                    <Button size="sm" disabled={busy} onClick={() => cameraInputRef.current?.click()}>
+                    <Button size="sm" disabled={busy || grading} onClick={() => cameraInputRef.current?.click()}>
                         <Camera className="mr-2 h-4 w-4" />
                         {messages.takePhoto}
                     </Button>
-                    <Button size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
+                    <Button size="sm" disabled={busy || grading} onClick={() => inputRef.current?.click()}>
                         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImagePlus className="mr-2 h-4 w-4" />}
-                        {busy ? messages.processing.replace("{count}", String(pendingCount)) : messages.addPhotos}
+                        {grading ? t.exam.aiGrading : busy ? messages.processing.replace("{count}", String(pendingCount)) : messages.addPhotos}
                     </Button>
                     <span className="text-xs text-muted-foreground">{messages.totalCrops.replace("{count}", String(croppedQuestions.length)).replace("{total}", String(readyQuestions.length))}</span>
                 </div>
@@ -248,7 +249,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                     <p className="text-sm font-medium">{messages.pageLabel.replace("{page}", String(sheet.page))}</p>
                                     <p className="text-xs text-muted-foreground">{messages.pageCrops.replace("{count}", String(sheet.crops.length))}</p>
                                 </div>
-                                <Button variant="ghost" size="sm" className="text-red-600 dark:text-red-400" onClick={() => { void deleteSheet(sheet); }}>
+                                <Button disabled={busy || grading || manualSaving} variant="ghost" size="sm" className="text-red-600 dark:text-red-400" onClick={() => { void deleteSheet(sheet); }}>
                                     <Trash2 className="mr-1 h-4 w-4" />
                                     {messages.deleteSheet}
                                 </Button>
@@ -267,7 +268,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                     key={question.id}
                                     variant="outline"
                                     size="sm"
-                                    disabled={sheets.length === 0}
+                                    disabled={busy || grading || manualSaving || sheets.length === 0}
                                     onClick={() => setManual({ questionId: question.id, sheetId: manual?.questionId === question.id && manualSheet ? manualSheet.id : sheets[0].id })}
                                 >
                                     {question.order}. {messages.manualCrop}
@@ -292,7 +293,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                                     key={`${manualQuestion.id}-${manualSheet.id}`}
                                     sheet={manualSheet}
                                     questionNumber={manualQuestion.order}
-                                    saving={manualSaving}
+                                    saving={manualSaving || busy || !!grading}
                                     onConfirm={saveManual}
                                 />
                                 <Button variant="ghost" size="sm" onClick={() => setManual(null)} disabled={manualSaving}>{t.exam.cancel}</Button>

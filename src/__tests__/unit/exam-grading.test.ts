@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { makeReviewDraft, reviewResult } from "@/lib/exam/exam-review";
 import { mapExamGradingResult, splitAnswerImage } from '@/lib/exam/exam-grading';
 import type { ExamAnswerGradingResult } from '@/lib/ai/types';
 import type { SubQuestion } from '@/lib/question/sub-questions';
@@ -77,5 +78,26 @@ describe('splitAnswerImage', () => {
 
     it('非图片 Data URI 返回 null', () => {
         expect(splitAnswerImage('data:text/plain;base64,QUJD')).toBeNull();
+    });
+});
+
+describe('试卷批改复核草稿', () => {
+    it('满分、部分得分、有效步骤和全错分别预选', () => {
+        expect(reviewResult(100, 'correct')).toBe('correct');
+        expect(reviewResult(99, 'correct')).toBe('wrong');
+        expect(reviewResult(1, 'wrong')).toBe('wrong');
+        expect(reviewResult(0, 'partial')).toBe('wrong');
+        expect(reviewResult(0, 'wrong')).toBe('not_attempted');
+    });
+
+    it('逐问按序号回填，漏判保持空选', () => {
+        const draft = makeReviewDraft({ score: 10, subQuestions }, {
+            questionId: 'q', cropId: 'c', score: 2.5, verdict: 'partial', scorePercent: 25, comment: '部分正确',
+            parts: [{ index: 2, verdict: 'partial', score: 50, comment: '步骤正确' }],
+        });
+        expect(draft.subResults).toMatchObject([
+            { index: 1, result: null, score: '' },
+            { index: 2, result: 'wrong', score: '2.5', mistakeAnalysis: '步骤正确' },
+        ]);
     });
 });

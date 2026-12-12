@@ -697,6 +697,7 @@ export interface ExamAnswerSheet {
 
 /** 按题目切出的作答区域图像；source 为 qr 时按定位二维码配准，manual 为人工框选 */
 export interface ExamAnswerCropDetail {
+    createdAt?: string;
     id: string;
     questionId: string;
     image: string;

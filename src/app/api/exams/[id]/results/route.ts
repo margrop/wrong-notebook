@@ -14,6 +14,8 @@ const resultsSchema = z.object({
     takenAt: z.string().datetime({ offset: true }).optional(),
     results: z.array(z.object({
         questionId: z.string().min(1),
+        cropId: z.string().min(1).max(200).optional(),
+        comment: z.string().max(5000).optional(),
         // 整题结果；提供逐小问结果时由服务端汇总，可省略
         result: z.enum(PRACTICE_RESULTS as ['correct', 'wrong', 'not_attempted']).nullable().optional(),
         // 逐小问结果：按 index 对应题干中的小问
@@ -49,6 +51,9 @@ export const POST = withUser(async (
     } catch (error) {
         if (error instanceof Error && error.message === 'EXAM_NOT_FOUND') {
             return notFound("Exam paper not found");
+        }
+        if (error instanceof Error && error.message === 'CROP_CHANGED') {
+            return NextResponse.json({ error: 'CROP_CHANGED' }, { status: 409 });
         }
         if (error instanceof Error && error.message === 'SUB_RESULTS_INVALID') {
             return validationError("Invalid sub question results", [{ code: 'sub_results_invalid', path: ['subResults'], message: 'Sub question results do not match the question' }]);

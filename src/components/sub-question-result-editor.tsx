@@ -14,6 +14,9 @@ import type { PracticeResult } from "@/types/api";
 
 /** 试卷录入草稿：整题结果，或多小问逐问草稿 */
 export interface ExamResultDraft {
+    cropId?: string;
+    comment?: string;
+    score?: number;
     result?: PracticeResult | null;
     subResults?: SubQuestionResultDraft[];
 }

@@ -17,6 +17,7 @@ import { resolveImageToDataUrl } from "@/lib/media/persist";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { prisma } from "@/lib/prisma";
+import { resolveQuestionMode } from "./exam-types";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import type { SubQuestion } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, serializeSubResults } from "@/lib/question/sub-results";
@@ -46,7 +47,9 @@ export interface ExamGradingFailure {
 
 export interface ExamGradingSuccess {
     questionId: string;
-    attemptId: string;
+    attemptId: string | null;
+    cropId?: string;
+    parts?: ExamAnswerGradingResult["subResults"];
     verdict: ExamGradingVerdict;
     /** AI 给出的得分百分比 0~100 */
     scorePercent: number;
@@ -69,6 +72,7 @@ export interface GradeExamQuestionsInput {
     /** 发起调用的登录用户，用于额度与授权检查 */
     user: User;
     /** 指定题目 ID；省略时批改所有已生成且已有作答切图的题 */
+    preview?: boolean;
     questionIds?: string[];
     language?: 'zh' | 'en';
 }
@@ -97,6 +101,7 @@ interface GradeTarget {
     /** 原题保存的小问 JSON；原题直出模式沿用 */
     errorItemSubQuestions: string | null;
     subQuestions: SubQuestion[];
+    cropId?: string;
     cropImage: string | null;
 }
 
@@ -184,7 +189,7 @@ function buildSubQuestions(question: GradeTarget, mode: string): SubQuestion[] {
 /** 题目上保存的小问 JSON 只在原题直出模式使用，随题目查询一并取出 */
 interface GradeQuestionRow extends Omit<GradeTarget, 'subjectName' | 'errorItemQuestionType' | 'cropImage' | 'subQuestions' | 'errorItemSubQuestions'> {
     errorItem: { subQuestions: string | null; questionType: string | null; subject: { name: string } | null } | null;
-    answerCrops: { image: string }[];
+    answerCrops: { id: string; image: string }[];
 }
 
 function toTarget(row: GradeQuestionRow, mode: string): GradeTarget {
@@ -201,6 +206,7 @@ function toTarget(row: GradeQuestionRow, mode: string): GradeTarget {
         errorItemQuestionType: row.errorItem?.questionType ?? null,
         subjectName: row.errorItem?.subject?.name ?? null,
         errorItemSubQuestions: row.errorItem?.subQuestions ?? null,
+        cropId: row.answerCrops[0]?.id,
         cropImage: row.answerCrops[0]?.image ?? null,
         subQuestions: [],
     };
@@ -247,6 +253,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
                 select: {
                     id: true,
                     status: true,
+                    mode: true,
                     errorItemId: true,
                     questionText: true,
                     answerText: true,
@@ -255,7 +262,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
                     score: true,
                     questionType: true,
                     errorItem: { select: { subQuestions: true, questionType: true, subject: { select: { name: true } } } },
-                    answerCrops: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { image: true } },
+                    answerCrops: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { id: true, image: true } },
                 },
             },
         },
@@ -264,7 +271,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
         throw new Error('EXAM_NOT_FOUND');
     }
 
-    const byId = new Map(paper.questions.map((question) => [question.id, toTarget(question, paper.mode)]));
+    const byId = new Map(paper.questions.map((question) => [question.id, toTarget(question, resolveQuestionMode(question.mode, paper.mode === 'original' ? 'original' : 'generate'))]));
     const requested = input.questionIds
         ? [...new Set(input.questionIds)]
         : paper.questions.filter((question) => question.answerCrops.length > 0).map((question) => question.id);
@@ -348,6 +355,14 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
         }
 
         const draft = mapExamGradingResult(grading, target.score, target.subQuestions, language);
+        // 复核模式只返回建议，不新增作答记录或改变掌握度。
+        if (input.preview) {
+            slots[slotIndex] = {
+                questionId, attemptId: null, cropId: target.cropId, parts: grading.subResults,
+                verdict: grading.verdict, scorePercent: grading.score, score: draft.score, comment: draft.comment,
+            };
+            return;
+        }
         try {
             const record = await prisma.$transaction(async (tx) => {
                 const created = await tx.practiceRecord.create({
@@ -383,7 +398,7 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
     await Promise.all(Array.from({ length: Math.min(EXAM_GRADING_CONCURRENCY, requested.length) }, worker));
 
     // 只读或被移除成员批改时不得覆写共享错题本所有者的掌握度
-    const writableAffected = await getWritableErrorItemIds(userId, [...affected]);
+    const writableAffected = input.preview ? [] : await getWritableErrorItemIds(userId, [...affected]);
     if (writableAffected.length > 0) scheduleMasteryEvaluation(writableAffected);
 
     const graded: ExamGradingSuccess[] = [];

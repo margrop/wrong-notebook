@@ -11,6 +11,8 @@ import type { ExamMode } from "@/lib/exam/exam-types";
 
 export interface ExamResultInput {
     questionId: string;
+    cropId?: string;
+    comment?: string;
     /** 整题结果；提供逐小问结果时由服务端汇总 */
     result?: 'correct' | 'wrong' | 'not_attempted' | null;
     /** 逐小问结果：index/result/score/wrongAnswerText/mistakeAnalysis */
@@ -54,11 +56,17 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
     const affected = new Set<string>();
 
     await prisma.$transaction(async (tx) => {
-        for (const { questionId, result, subResults: rawSubResults, score } of results) {
+        for (const { questionId, result, subResults: rawSubResults, score, cropId, comment } of results) {
             const question = questionMap.get(questionId);
             // 原题已删除的题目无法计入举一反三记录
             if (!question?.errorItemId) continue;
 
+            if (cropId) {
+                const latest = await tx.examAnswerCrop.findFirst({
+                    where: { questionId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true },
+                });
+                if (latest?.id !== cropId) throw new Error('CROP_CHANGED');
+            }
             const effectiveMode = resolveQuestionMode(question.mode, paperMode);
             // 原题直出没有 AI 生成难度；变式题取单题难度（缺省回退卷面难度）
             const recordDifficulty = effectiveMode === 'original'
@@ -90,6 +98,7 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
                     errorItemId: question.errorItemId,
                     examQuestionId: question.id,
                     source: 'exam',
+                    ...(comment ? { mistakeAnalysis: comment } : {}),
                     result: effectiveResult,
                     isCorrect: effectiveResult === 'correct',
                     createdAt: takenAt,
