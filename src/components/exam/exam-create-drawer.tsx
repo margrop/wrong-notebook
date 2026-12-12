@@ -7,10 +7,12 @@ import { useLanguage } from "@/contexts/LanguageContext";
 interface ExamCreateDrawerProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** 指定时锁定当前错题本，隐藏多错题本勾选区块 */
+    fixedSubjectId?: string;
 }
 
 /** 右侧抽屉式组卷面板：题数、上次作答结果与知识点均衡选项都在同一面板内选择 */
-export function ExamCreateDrawer({ open, onOpenChange }: ExamCreateDrawerProps) {
+export function ExamCreateDrawer({ open, onOpenChange, fixedSubjectId }: ExamCreateDrawerProps) {
     const { t } = useLanguage();
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -22,7 +24,7 @@ export function ExamCreateDrawer({ open, onOpenChange }: ExamCreateDrawerProps) 
                     <DialogTitle className="text-lg">{t.exam.createTitle}</DialogTitle>
                 </div>
                 <div data-testid="exam-drawer-scroll" className="flex-1 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                    <ExamCreateForm onClose={() => onOpenChange(false)} />
+                    <ExamCreateForm fixedSubjectId={fixedSubjectId} onClose={() => onOpenChange(false)} />
                 </div>
             </DialogContent>
         </Dialog>

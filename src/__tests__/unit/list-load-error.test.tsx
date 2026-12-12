@@ -7,7 +7,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ReviewPage from "@/app/review/page";
+import NotebookStudyPage from "@/app/notebooks/[id]/study/page";
+import { NotebookWorkspaceProvider } from "@/contexts/NotebookWorkspaceContext";
 import { ErrorListContent } from "@/components/error-list/error-list-content";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
@@ -19,7 +20,7 @@ vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.get } }));
 vi.mock("@/lib/frontend-logger", () => ({ frontendLogger: { error: vi.fn() } }));
 vi.mock("next/navigation", () => ({
     useRouter: () => ({ push: mocks.push, replace: mocks.replace, back: vi.fn() }),
-    usePathname: () => "/review",
+    usePathname: () => "/notebooks/nb1/study",
     useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -117,6 +118,14 @@ describe("错题列表加载失败", () => {
     });
 });
 
+const mockNotebook = {
+    id: "nb1",
+    name: "数学错题本",
+    userId: "u1",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+};
+
 describe("今日复习选题窗口", () => {
     it("开始顺序复习前选择题数，并按所选题数请求", async () => {
         const due: DueReviewItem = {
@@ -143,7 +152,7 @@ describe("今日复习选题窗口", () => {
             return [];
         });
 
-        mount(<LanguageProvider><ReviewPage /></LanguageProvider>);
+        mount(<LanguageProvider><NotebookWorkspaceProvider value={{ notebook: mockNotebook, listVersion: 0, refreshNotebook: async () => {} }}><NotebookStudyPage /></NotebookWorkspaceProvider></LanguageProvider>);
         await flush();
 
         act(() => findButton(translations.zh.review.sessionStart).click());
@@ -184,7 +193,7 @@ describe("今日复习加载失败", () => {
             return [];
         });
 
-        mount(<LanguageProvider><ReviewPage /></LanguageProvider>);
+        mount(<LanguageProvider><NotebookWorkspaceProvider value={{ notebook: mockNotebook, listVersion: 0, refreshNotebook: async () => {} }}><NotebookStudyPage /></NotebookWorkspaceProvider></LanguageProvider>);
         await flush();
 
         expect(container.textContent).toContain(translations.zh.review.loadErrorTitle);

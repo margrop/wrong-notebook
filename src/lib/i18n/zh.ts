@@ -579,6 +579,21 @@ export const zh = {
             expandTags: "+{count} 个 ↓",
             expandTagsTooltip: "点击展开 {count} 个标签",
             collapseTagsTooltip: "点击收起",
+            tabs: {
+                navLabel: "错题本功能切换",
+                list: "错题列表",
+                study: "在线巩固",
+                exams: "组卷打印",
+            },
+            study: {
+                reviewTitle: "到期原题复习",
+                reviewDesc: "按遗忘曲线每天到期重做原题，对抗遗忘、巩固记忆。",
+                practiceTitle: "AI 举一反三",
+                practiceDesc: "基于错题由 AI 生成同知识点变式新题，真正吃透薄弱项。",
+                examsDesc: "从当前错题本选题组卷，支持原题直出或举一反三，适合打印线下测试。",
+                goToExamsForPrint: "去组卷打印",
+                practiceFromMistakesHint: "想针对某道错题生成新的变式题？回到「错题列表」点击任意错题的「举一反三」即可开始。",
+            },
             sharing: {
                 owner: "所有者",
                 editable: "可编辑",

@@ -10,7 +10,6 @@ import { DuplicateThresholdSetting } from "@/components/settings/duplicate-thres
 import { GeogebraPreferenceSetting } from "@/components/settings/geogebra-preference-setting";
 import { ImportPreferenceSetting } from "@/components/settings/import-preference-setting";
 import { MasteryThresholdSetting } from "@/components/settings/mastery-threshold-setting";
-import { MobileNavPreferenceSetting } from "@/components/settings/mobile-nav-preference-setting";
 import { QuestionGradeSetting } from "@/components/settings/question-grade-setting";
 import { SvgAnimationPreferenceSetting } from "@/components/settings/svg-animation-preference-setting";
 import { QuestionNumberingSetting } from "@/components/settings/question-numbering-setting";
@@ -62,8 +61,6 @@ export function GeneralSettings({ config, setConfig, isAdmin, disabled }: Genera
             <QuestionNumberingSetting value={config.questionNumbering ?? numbering} onChange={(value) => setConfig((current) => ({ ...current, questionNumbering: value }))} disabled={!isAdmin || disabled} />
 
             {isAdmin && !viewingAs && <AdminOwnNotebookSetting />}
-
-            <MobileNavPreferenceSetting />
 
             <FigureReviewSetting value={config.figureReview === true} onChange={(value) => setConfig((current) => ({ ...current, figureReview: value }))} disabled={!isAdmin || disabled} />
             {/* 学生端答案折叠为全局设置，管理员可关闭；管理员自身视角始终展开 */}

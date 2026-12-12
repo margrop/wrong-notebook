@@ -26,6 +26,7 @@ const MAX_EXAM_LIST_PAGE_SIZE = 1000;
 const listQuerySchema = z.object({
     page: z.coerce.number().int().min(1).optional(),
     pageSize: z.coerce.number().int().min(1).max(MAX_EXAM_LIST_PAGE_SIZE).optional(),
+    subjectId: z.string().trim().min(1).optional(),
 });
 
 const createSchema = z.object({
@@ -62,13 +63,18 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         const parsedQuery = listQuerySchema.safeParse({
             page: searchParams.get('page') ?? undefined,
             pageSize: searchParams.get('pageSize') ?? undefined,
+            subjectId: searchParams.get('subjectId') ?? undefined,
         });
         if (!parsedQuery.success) {
             return badRequest('Invalid query parameters');
         }
         const page = parsedQuery.data.page ?? 1;
         const pageSize = parsedQuery.data.pageSize ?? DEFAULT_EXAM_LIST_PAGE_SIZE;
-        const where = { userId: user.id };
+        const subjectId = parsedQuery.data.subjectId;
+        const where = {
+            userId: user.id,
+            ...(subjectId ? { subjectIds: { contains: JSON.stringify(subjectId) } } : {}),
+        };
 
         const [total, papers] = await Promise.all([
             prisma.examPaper.count({ where }),

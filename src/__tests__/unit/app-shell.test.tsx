@@ -314,8 +314,8 @@ describe("AppShell 顶栏与设置退出入口", () => {
 
         const [desktop, mobile] = container.querySelectorAll("nav");
         const hrefs = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
-        expect(hrefs(desktop)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/review", "/practice", "/stats", "/exams", "/banks"]);
-        expect(hrefs(mobile)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/practice", "/exams", "/stats"]);
+        expect(hrefs(desktop)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/stats", "/banks"]);
+        expect(hrefs(mobile)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/stats", "/banks"]);
         expect(container.querySelector("header a")?.getAttribute("href")).toBe(onlyBank ? "/banks" : "/");
     });
 });

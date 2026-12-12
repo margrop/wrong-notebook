@@ -17,12 +17,14 @@ import { useExamCreateForm } from "@/lib/hooks/use-exam-create-form";
 interface ExamCreateFormProps {
     /** 创建成功后关闭外层抽屉 */
     onClose?: () => void;
+    /** 指定时锁定当前错题本并隐藏错题本多选区 */
+    fixedSubjectId?: string;
 }
 
 /** 新建试卷：选择错题本、范围、题量与难度 */
-export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
+export function ExamCreateForm({ onClose, fixedSubjectId }: ExamCreateFormProps) {
     const { t } = useLanguage();
-    const form = useExamCreateForm({ onClose });
+    const form = useExamCreateForm({ onClose, fixedSubjectId });
 
     return (
         <Card>
@@ -31,12 +33,14 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
             </CardHeader>
             <CardContent>
                 <form onSubmit={form.handleSubmit} className="space-y-5">
-                    <NotebooksSection
-                        notebooks={form.notebooks}
-                        subjectIds={form.subjectIds}
-                        onToggle={form.toggleNotebook}
-                        onToggleAll={form.toggleAllNotebooks}
-                    />
+                    {!fixedSubjectId && (
+                        <NotebooksSection
+                            notebooks={form.notebooks}
+                            subjectIds={form.subjectIds}
+                            onToggle={form.toggleNotebook}
+                            onToggleAll={form.toggleAllNotebooks}
+                        />
+                    )}
 
                     <SourceSection
                         source={form.source}

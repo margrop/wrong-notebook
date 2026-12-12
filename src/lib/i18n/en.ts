@@ -579,6 +579,21 @@ export const en = {
             expandTags: "+{count} more",
             expandTagsTooltip: "Click to expand {count} tags",
             collapseTagsTooltip: "Click to collapse",
+            tabs: {
+                navLabel: "Notebook workspace sections",
+                list: "Mistakes",
+                study: "Study Online",
+                exams: "Printable Exams",
+            },
+            study: {
+                reviewTitle: "Scheduled Review",
+                reviewDesc: "Redo original mistakes due today on a spaced-repetition schedule.",
+                practiceTitle: "AI Similar Practice",
+                practiceDesc: "Practice AI-generated variant questions on the same knowledge points.",
+                examsDesc: "Build printable exams from this notebook using original or AI-generated questions.",
+                goToExamsForPrint: "Go to Printable Exams",
+                practiceFromMistakesHint: "Want a new variant question? Open any mistake in Mistakes and tap Practice Similar.",
+            },
             sharing: {
                 owner: "Owner",
                 editable: "Can edit",

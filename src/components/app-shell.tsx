@@ -35,7 +35,7 @@ const BANK_NAV_ITEMS = NAV_ITEMS.filter((item) => item.key === "banks");
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() || "/";
     const { t } = useLanguage();
-    const { fourth, adminOwnNotebookEnabled } = useNavigationPreferences();
+    const { adminOwnNotebookEnabled } = useNavigationPreferences();
     const { viewingAs } = useAdminViewAs();
     const [weChatGuide, setWeChatGuide] = useState<WeChatShareGuidePayload | null>(null);
     const [manualShare, setManualShare] = useState<ManualCopySharePayload | null>(null);
@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const isAdmin = session?.user?.role === "admin";
     const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled !== false;
     const desktopNavItems = showOwnNotebookNav ? NAV_ITEMS : BANK_NAV_ITEMS;
-    const mobileNavItems = showOwnNotebookNav ? getMobileNavItems(fourth) : BANK_NAV_ITEMS;
+    const mobileNavItems = showOwnNotebookNav ? getMobileNavItems() : BANK_NAV_ITEMS;
     const extraNavItems = showOwnNotebookNav ? getExtraNavItems(capabilities) : [];
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
