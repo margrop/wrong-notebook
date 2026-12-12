@@ -287,6 +287,9 @@ export const zh = {
             difficultyDistributionSubtitle: "各难度星级已掌握与总错题数",
             errorTypeEmpty: "编辑错题时填写错误类型后，这里会显示分布。",
             errorTypeOther: "其他",
+            copyWeeklyReport: "复制本周简报",
+            weeklyReportCopied: "已复制简报",
+            copyWeeklyReportManual: "请手动复制本周学习简报：",
         },
         weakTags: {
             title: "薄弱知识点",

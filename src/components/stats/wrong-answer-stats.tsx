@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Loader2, CheckCircle, BookOpen, Clock, RefreshCw, Inbox } from "lucide-react";
+import { Loader2, CheckCircle, BookOpen, Clock, RefreshCw, Inbox, Copy, Check } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { AnalyticsData } from "@/types/api";
+import { AnalyticsData, type WeakTagsData } from "@/types/api";
+import { copyText } from "@/lib/clipboard";
+import { formatWeeklyLearningReport } from "@/lib/stats/weekly-report";
 import { useStatsData } from "@/lib/hooks/use-stats-data";
 import { StatCard } from "./stat-card";
 import { StatsEmpty, StatsError } from "./stats-state";
@@ -21,8 +24,10 @@ interface WrongAnswerStatsProps {
 }
 
 export function WrongAnswerStats({ url, weakTagsUrl, subjectId }: WrongAnswerStatsProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { data, loading, error, reload } = useStatsData<AnalyticsData>(url);
+    const { data: weakTagsData } = useStatsData<WeakTagsData>(weakTagsUrl);
+    const [reportCopied, setReportCopied] = useState(false);
 
     if (loading) {
         return (
@@ -56,9 +61,34 @@ export function WrongAnswerStats({ url, weakTagsUrl, subjectId }: WrongAnswerSta
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <h2 className="text-2xl font-bold tracking-tight">
-                {t.wrongAnswerStats.title}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl font-bold tracking-tight">
+                    {t.wrongAnswerStats.title}
+                </h2>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                        const text = formatWeeklyLearningReport({
+                            analytics: data,
+                            weakTags: weakTagsData?.weakTags ?? [],
+                            subjectName: weakTagsData?.subjectName,
+                            language,
+                        });
+                        const ok = await copyText(text, (fallback) =>
+                            window.prompt(t.wrongAnswerStats.copyWeeklyReportManual, fallback),
+                        );
+                        if (ok) {
+                            setReportCopied(true);
+                            setTimeout(() => setReportCopied(false), 2000);
+                        }
+                    }}
+                >
+                    {reportCopied ? <Check className="mr-1.5 h-4 w-4" /> : <Copy className="mr-1.5 h-4 w-4" />}
+                    {reportCopied ? t.wrongAnswerStats.weeklyReportCopied : t.wrongAnswerStats.copyWeeklyReport}
+                </Button>
+            </div>
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <StatCard
