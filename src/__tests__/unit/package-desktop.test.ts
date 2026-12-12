@@ -31,6 +31,7 @@ const desktopPkg = JSON.parse(fs.readFileSync(path.join(DESKTOP_DIR, 'package.js
         files?: string[];
         extraResources?: unknown;
         mac?: { identity?: unknown; hardenedRuntime?: unknown; sign?: { identity?: string; hardenedRuntime?: boolean } };
+        toolsets?: { nsis?: string };
         fileOptions: { files: string[]; extraResources: Array<{ from: string; to: string }> };
     };
 };
@@ -109,6 +110,8 @@ describe('desktop package output', () => {
         expect(desktopPkg.build.mac?.identity).toBeUndefined();
         expect(desktopPkg.build.mac?.hardenedRuntime).toBeUndefined();
         expect(desktopPkg.build.mac?.sign).toEqual({ identity: '-', hardenedRuntime: false });
+        // 避免 electron-builder v27 默认 nsis@2.0.4 的 makensis.cmd 在 Windows 下破坏引号与中文参数
+        expect(desktopPkg.build.toolsets?.nsis).toBe('0.0.0');
         expect(desktopPkg.build.fileOptions.extraResources.map((entry) => entry.from)).toEqual([
             'server',
             'server/node_modules',

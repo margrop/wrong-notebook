@@ -5,7 +5,7 @@
  */
 
 // 公式片段：$$…$$、\[…\]、\(…\)、$…$（行内公式不跨行，"\$" 视为转义的美元符号）
-const MATH_SEGMENT = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\\n])+?\$/g;
+const MATH_SEGMENT = /(?<!\\)\$\$[\s\S]+?(?<!\\)\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?:\\.|[^$\\\n])+?(?<!\\)\$/g;
 
 // AI 偶尔把命令的反斜杠转义成两个（如 \\frac），在公式内还原；只处理常见命令，避免误伤换行符 "\\"
 const DOUBLE_ESCAPED_COMMAND = /(?<!\\)\\\\(?=(?:frac|dfrac|tfrac|sqrt|times|div|cdot|pm|mp|leq?|geq?|neq?|approx|equiv|sim|cong|propto|infty|pi|alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|angle|triangle|perp|parallel|because|therefore|circ|degree|left|right|sum|prod|int|lim|log|ln|sin|cos|tan|text|mathrm|mathbf|overline|underline|vec|overrightarrow|hat|bar|begin|end|quad|qquad|in|notin|subset|subseteq|cup|cap|emptyset|forall|exists|to|rightarrow|Rightarrow|leftrightarrow|Leftrightarrow|ldots|cdots|dots)(?![a-zA-Z]))/g;
@@ -64,7 +64,12 @@ function normalizeMathSegment(segment: string): string {
     math = math.replace(DOUBLE_ESCAPED_COMMAND, '\\');
     // remark-math 要求多行 $$ 块级公式的起止定界符各自独占一行
     if (math.startsWith('$$') && math.includes('\n')) {
-        const inner = math.slice(2, -2).replace(/^\r?\n/, '').replace(/\r?\n$/, '');
+        const inner = math
+            .slice(2, -2)
+            .replace(/\r\n/g, '\n')
+            .replace(/^[ \t]*\n/, '')
+            // 去掉闭合 $$ 前面原有的缩进或引用前缀（如 "\n  "、"\n> "），还原时按所在容器统一补齐
+            .replace(/(?:\n(?:[ \t]*>[ \t]?|[ \t])*)+$/, '');
         math = `$$\n${inner}\n$$`;
     }
     return math;
@@ -73,7 +78,7 @@ function normalizeMathSegment(segment: string): string {
 /** 公式以外文字的整理：字面 "\n" 转为换行，选择题选项与题干分行，句末换行转为分段 */
 function normalizeText(text: string): string {
     const withNewlines = text.replace(/\\n/g, '\n');
-    return separateChoiceOptions(withNewlines, '\n\n')
+    const normalized = separateChoiceOptions(withNewlines, '\n\n')
         // 保留已有的空行
         .replace(/\n\n/g, '\n\n###PRESERVE_BREAK###\n\n')
         // 句末标点后的单个换行转为分段
@@ -86,6 +91,81 @@ function normalizeText(text: string): string {
         .replace(/\n\s+([①-⑳])/g, '\n$1')
         .replace(/\n\s+(\d+\))/g, '\n$1')
         .replace(/\s*###PRESERVE_BREAK###\s*/g, '\n\n');
+    return normalizeBoldDelimiters(normalized);
+}
+
+/** 只由公式符号组成的整行（不含中文、全角标点和 Markdown 标记） */
+const MATH_ONLY_LINE = /^[\\A-Za-z0-9 \t+\-*/=<>()\[\]{}^_,.!|&%~]+$/;
+/** 中文或全角标点：整行含这些字符时不自动包公式，交给 AI 修复 */
+const CJK_OR_FULLWIDTH = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/;
+const BARE_LATEX_COMMAND = /\\[A-Za-z]{2,}/;
+
+/** 转义的 $…$ 内是否为公式：含命令、运算符或字母；单独的 \$5 价格不算 */
+function isMathFormulaBody(body: string): boolean {
+    const trimmed = body.trim();
+    if (!trimmed || CJK_OR_FULLWIDTH.test(trimmed)) return false;
+    return /\\[A-Za-z]+/.test(trimmed) || /[=+\-*/^_<>]/.test(trimmed) || /[A-Za-z]/.test(trimmed);
+}
+
+/** 把成对的 \$…\$ 还原为 $…$，只处理公式体，保留价格等字面美元符号 */
+function unescapeInlineDollarMath(text: string): string {
+    const positions = Array.from(text.matchAll(/\\\$/g), (match) => match.index ?? 0);
+    let result = '';
+    let cursor = 0;
+    let index = 0;
+    while (index + 1 < positions.length) {
+        const open = positions[index];
+        const close = positions[index + 1];
+        const body = text.slice(open + 2, close);
+        if (isMathFormulaBody(body)) {
+            result += `${text.slice(cursor, open)}$${body}$`;
+            cursor = close + 2;
+            index += 2;
+        } else {
+            // 前一个 \$ 可能是价格；从后一个继续尝试配对
+            index += 1;
+        }
+    }
+    return result + text.slice(cursor);
+}
+
+/** 还原被 AI 转义的公式定界符：\$\$…\$\$ → $$…$$，\$…\$ → $…$ */
+function normalizeEscapedDollarMath(text: string): string {
+    return unescapeInlineDollarMath(text.replace(/\\\$\\\$/g, '$$'));
+}
+
+/** 整行只有公式符号、含 LaTeX 命令时自动包成 $…$，避免命令原样显示 */
+function wrapBareLatexLines(text: string): string {
+    let inFence = false;
+    return text.split('\n').map((line) => {
+        const trimmed = line.trim();
+        if (/^```/.test(trimmed)) {
+            inFence = !inFence;
+            return line;
+        }
+        if (inFence || !trimmed || trimmed.includes('@@MATH')) return line;
+        // 列表、编号或引用标记所在行不能把标记包进公式
+        if (/^(?:[-*+]\s|\d+[.)]\s|>)/.test(trimmed)) return line;
+        if (!BARE_LATEX_COMMAND.test(trimmed) || CJK_OR_FULLWIDTH.test(trimmed) || !MATH_ONLY_LINE.test(trimmed)) return line;
+        const leading = line.slice(0, line.length - line.trimStart().length);
+        return `${leading}$${trimmed}$`;
+    }).join('\n');
+}
+
+/**
+ * 修正 Markdown 加粗的边界：关闭的 ** 紧跟中文/字母时会因右侧字符不是标点而解析失败；
+ * 同时把 AI 偶尔写出的 Unicode ∗∗ 还原为 **，并合并单独成行的 ** 围成的加粗块。
+ */
+function normalizeBoldDelimiters(text: string): string {
+    const ascii = text.replace(/∗{2}/g, '**');
+    const merged = ascii.replace(
+        /(^|\n)\*\*[ \t]*\n([^\n]+(?:\n[^\n]+)*)\n\*\*[ \t]*(?=\n|$)/g,
+        '$1**$2**',
+    );
+    return merged.replace(
+        /\*\*([^\n]+?[：:，,；;。.！!？?）)])\*\*(?=[\u4e00-\u9fffA-Za-z0-9])/g,
+        '**$1** ',
+    );
 }
 
 /** 一个公式片段：source 为统一定界符后的源码（$…$ 或 $$…$$） */
@@ -100,13 +180,59 @@ export interface MathSegment {
  */
 export function extractMathSegments(content: string | null | undefined): { masked: string; segments: MathSegment[] } {
     const segments: MathSegment[] = [];
-    const masked = (content ?? '').replace(MATH_SEGMENT, (raw) => {
+    const extract = (text: string): string => text.replace(MATH_SEGMENT, (raw) => {
         const source = normalizeMathSegment(raw);
         const displayMode = source.startsWith('$$');
         segments.push({ source, tex: source.slice(displayMode ? 2 : 1, displayMode ? -2 : -1), displayMode });
         return PLACEHOLDER(segments.length - 1);
     });
+    // 先保护显式公式，再在其余文字中还原被转义的定界符、包裹整行裸命令，最后统一抽取新增公式
+    const masked = extract(wrapBareLatexLines(normalizeEscapedDollarMath(extract(content ?? ''))));
     return { masked, segments };
+}
+
+interface ContainerContext {
+    /** 续行需要保持的容器前缀（列表缩进与引用前缀） */
+    prefix: string;
+    /** 当前行在容器前缀与列表标记之后是否已有正文 */
+    hasText: boolean;
+}
+
+/** 提取占位符所在行前面的容器前缀（列表缩进、引用 `>`）与是否已有同行正文 */
+function getContainerContext(beforeOnLine: string): ContainerContext {
+    const listMatch = beforeOnLine.match(/^([ \t]*(?:>[ \t]?)*)([-*+]|\d+[.)])([ \t]+)(.*)$/);
+    if (listMatch) {
+        const [, outerPrefix, marker, markerSpace, rest] = listMatch;
+        const continuationIndent = ' '.repeat(marker.length + markerSpace.length);
+        return {
+            prefix: `${outerPrefix}${continuationIndent}`,
+            hasText: rest.trim().length > 0,
+        };
+    }
+    const containerMatch = beforeOnLine.match(/^([ \t]*(?:>[ \t]?)*[ \t]*)(.*)$/);
+    return {
+        prefix: containerMatch?.[1] ?? '',
+        hasText: (containerMatch?.[2] ?? beforeOnLine).trim().length > 0,
+    };
+}
+
+function hasContainerPrefix(line: string, prefix: string): boolean {
+    if (line.startsWith(prefix)) return true;
+    const trimmed = prefix.trimEnd();
+    return trimmed.endsWith('>') && line.startsWith(trimmed);
+}
+
+/** 为多行 $$ 块级公式的内部行和闭合 $$ 补齐所在列表/引用容器的前缀，防止闭合 $$ 因缺少缩进提前退出容器 */
+function indentBlockMathForContainer(source: string, containerPrefix: string): string {
+    if (!containerPrefix) return source;
+    const lines = source.split('\n');
+    const [open, ...restLines] = lines;
+    const close = restLines.pop() ?? '$$';
+    const bodyLines = restLines.map((line) => {
+        if (!line.trim()) return containerPrefix.includes('>') ? containerPrefix : line;
+        return hasContainerPrefix(line, containerPrefix) ? line : `${containerPrefix}${line}`;
+    });
+    return [open, ...bodyLines, `${containerPrefix}${close}`].join('\n');
 }
 
 /** 把 extractMathSegments 留下的占位符还原为公式源码 */
@@ -116,14 +242,16 @@ export function restoreMathSegments(masked: string, segments: MathSegment[]): st
         if (!segment.displayMode || !segment.source.includes('\n')) {
             return segment.source;
         }
-        // 多行 $$ 定界符与同行文字粘连时，补齐前后换行，满足 remark-math 的块级公式语法
+        // 多行 $$ 定界符与同行文字粘连或位于列表/引用内时，补齐前后换行与容器缩进，满足 remark-math 的块级公式语法
         const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
-        const prefix = full.slice(lineStart, offset).trim().length > 0 ? '\n' : '';
+        const container = getContainerContext(full.slice(lineStart, offset));
+        const prefix = container.hasText ? `\n${container.prefix}` : '';
         const afterIndex = offset + match.length;
         const nextNewline = full.indexOf('\n', afterIndex);
         const lineEnd = nextNewline === -1 ? full.length : nextNewline;
-        const suffix = full.slice(afterIndex, lineEnd).trim().length > 0 ? '\n' : '';
-        return `${prefix}${segment.source}${suffix}`;
+        const suffix = full.slice(afterIndex, lineEnd).trim().length > 0 ? `\n${container.prefix}` : '';
+        const formatted = indentBlockMathForContainer(segment.source, container.prefix);
+        return `${prefix}${formatted}${suffix}`;
     });
 }
 

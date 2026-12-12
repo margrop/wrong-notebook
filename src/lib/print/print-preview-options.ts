@@ -1,4 +1,5 @@
 import { isAnswerSpaceMode } from "@/lib/exam/exam-answer-space";
+import { isAnswerPlacement } from "@/components/print-preview/print-options";
 import type { PrintDisplayOptions } from "@/components/print-preview/print-options";
 
 /** 错题打印显示选项在本机浏览器中的保存键 */
@@ -11,6 +12,7 @@ export const DEFAULT_PRINT_OPTIONS: PrintDisplayOptions = {
     showOriginalImage: true,
     showAnswers: false,
     showAnalysis: false,
+    answerPlacement: "inline",
     showTags: false,
     imageScale: 70,
     answerSpace: "auto",
@@ -37,6 +39,7 @@ export function parseStoredPrintOptions(raw: string | null): PrintDisplayOptions
         result.imageScale = Math.min(100, Math.max(30, Math.round(stored.imageScale)));
     }
     if (isAnswerSpaceMode(stored.answerSpace)) result.answerSpace = stored.answerSpace;
+    if (isAnswerPlacement(stored.answerPlacement)) result.answerPlacement = stored.answerPlacement;
     return result;
 }
 

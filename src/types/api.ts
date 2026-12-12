@@ -93,6 +93,8 @@ export interface Notebook {
     shares?: NotebookShareEntry[];
     /** 共享成员自己的关系 ID，用于退出共享；所有者没有 */
     shareId?: string;
+    /** 当前错题本今日待复习题数 */
+    dueReviewCount?: number;
     _count?: {
         errorItems: number;
     };
@@ -212,6 +214,7 @@ export interface UserProfile {
     themePreference?: string;
     /** 手机底部第 4 个入口：exams / review */
     mobileNavFourth?: 'exams' | 'review';
+    adminOwnNotebookEnabled?: boolean;
     questionDuplicateThreshold?: number;
     masteryThreshold?: number;
 }
@@ -222,6 +225,7 @@ export interface UpdateUserProfileRequest {
     questionDuplicateThreshold?: number;
     masteryThreshold?: number;
     mobileNavFourth?: 'exams' | 'review';
+    adminOwnNotebookEnabled?: boolean;
     name?: string;
     email?: string;
     educationStage?: string;
@@ -256,6 +260,7 @@ export interface AppConfig extends VendorConfigs {
     figureReview?: boolean;
     /** 学生端答案与解析默认折叠；管理员视角始终展开 */
     collapseAnswersForStudents?: boolean;
+    studentFocusMode?: boolean;
     /** 管理员完成（或跳过）安装向导的时间，ISO 字符串；未设置时新安装会自动进入向导 */
     setupCompletedAt?: string;
     openai?: {
@@ -287,8 +292,11 @@ export interface AppConfig extends VendorConfigs {
     /** 渠道分工：识别与文本分析可分开使用不同渠道，额度用完时改用备用渠道 */
     routing?: {
         vision?: AiProviderId | '';
+        visionModel?: string;
         text?: AiProviderId | '';
+        textModel?: string;
         fallback?: AiProviderId | '';
+        fallbackModel?: string;
     };
     prompts?: {
         analyze?: string;
@@ -580,6 +588,10 @@ export interface ExamPaperSummary {
     readyCount: number;
     /** 已生成题目中录入过结果的题数（批改进度） */
     gradedCount: number;
+    /** 卷内原题直出题数（用于判断混合卷） */
+    originalCount?: number;
+    /** 卷内举一反三变式题数（用于判断混合卷） */
+    generateCount?: number;
     resultsRecordedAt: string | null;
     createdAt: string;
 }
@@ -591,6 +603,10 @@ export interface ExamQuestionDetail {
     /** 真题库来源题目 ID 快照；题库题目没有错题记录 */
     bankQuestionId?: string | null;
     sourceShortId: string;
+    /** 单题出题方式；缺省回退整卷 mode */
+    mode?: ExamMode | null;
+    /** 单题变式难度；原题为 null，变式缺省回退整卷 difficulty */
+    difficulty?: string | null;
     status: 'pending' | 'ready' | 'failed';
     questionText: string | null;
     answerText: string | null;

@@ -21,6 +21,7 @@ import { toast } from "@/lib/feedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
+import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
@@ -32,6 +33,7 @@ const EXAM_SUB_GRADE_TIMEOUT = 180000;
 interface ExamQuestionCardProps {
     paperId: string;
     paperMode?: ExamMode;
+    paperDifficulty?: string;
     question: ExamQuestionDetail;
     /** 显示题号；缺省用卷内 order。按题型分大题时为全卷连续编号 */
     displayNumber?: number;
@@ -64,6 +66,7 @@ interface ExamQuestionCardProps {
 export function ExamQuestionCard({
     paperId,
     paperMode,
+    paperDifficulty,
     question,
     displayNumber,
     editingResult,
@@ -87,6 +90,11 @@ export function ExamQuestionCard({
     /** 点击作答切图后放大查看的图像；null 表示查看器关闭 */
     const [viewerSrc, setViewerSrc] = useState<string | null>(null);
     const isEditing = editingResult !== undefined;
+    const effectiveMode = resolveQuestionMode(question.mode, paperMode ?? "generate");
+    const difficultyLabels = t.practice.difficulty as Record<string, string>;
+    const variantDifficultyLabel = effectiveMode === "generate"
+        ? (difficultyLabels[resolveQuestionDifficulty(question.difficulty, paperDifficulty)] || "")
+        : "";
     // AI 错误码（如 AI_AUTH_ERROR: ...）映射为界面提示
     const errorText = (() => {
         if (!question.error) return "";
@@ -135,6 +143,13 @@ export function ExamQuestionCard({
                         </span>
                     )}
                     {question.notebookName && <Badge variant="secondary">{question.notebookName}</Badge>}
+                    <Badge variant="outline">
+                        {effectiveMode === "original"
+                            ? t.exam.questionModeOriginal
+                            : variantDifficultyLabel
+                                ? `${t.exam.questionModeVariant} · ${variantDifficultyLabel}`
+                                : t.exam.questionModeVariant}
+                    </Badge>
                     {onSaveScore && (
                         <span className="ml-auto">
                             <ExamQuestionScoreInput
@@ -248,7 +263,13 @@ export function ExamQuestionCard({
                 )}
 
                 {!isEditing && onRegenerated && (
-                    <ExamQuestionRegenerate paperId={paperId} paperMode={paperMode} question={question} onDone={onRegenerated} />
+                    <ExamQuestionRegenerate
+                        paperId={paperId}
+                        paperMode={paperMode}
+                        paperDifficulty={paperDifficulty}
+                        question={question}
+                        onDone={onRegenerated}
+                    />
                 )}
 
                 {isEditing && question.status === "ready" && question.errorItemId && (
@@ -258,7 +279,7 @@ export function ExamQuestionCard({
                             value={editingResult?.subResults ?? createSubQuestionResultDraft(question.subQuestions ?? [])}
                             onChange={onSubResultChange ?? (() => undefined)}
                             showScore={question.score !== null && question.score !== undefined}
-                            onGradeSub={paperMode === "original" ? async (subQuestionIndex, userAnswer) => {
+                            onGradeSub={effectiveMode === "original" ? async (subQuestionIndex, userAnswer) => {
                                 const graded = await apiClient.post<{ correct: boolean; reason: string }>("/api/practice/grade", {
                                     errorItemId: question.errorItemId,
                                     subQuestionIndex,

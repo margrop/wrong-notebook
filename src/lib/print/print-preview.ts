@@ -1,4 +1,5 @@
 import type { PaginatedResponse, PrintableErrorItem } from '@/types/api';
+import type { AnswerPlacement } from '@/components/print-preview/print-options';
 import { formatSeqNo } from "@/lib/seq-no/seq-no-format";
 
 type PrintSelectableItem = {
@@ -23,8 +24,27 @@ export function getSelectedPrintItems<T extends PrintSelectableItem>(
     return items.filter((item) => selectedIds.has(item.id));
 }
 
-export function shouldReserveAnswerSpace(showAnswers: boolean, showAnalysis: boolean): boolean {
+/**
+ * 是否在每道题下方预留作答空白：
+ * 不显示答案/解析，或答案/解析集中放到文末时，正文区各题都需要预留答题空间。
+ */
+export function shouldReserveAnswerSpace(
+    showAnswers: boolean,
+    showAnalysis: boolean,
+    answerPlacement: AnswerPlacement = 'inline',
+): boolean {
+    if (answerPlacement === 'end') return true;
     return !showAnswers && !showAnalysis;
+}
+
+/** 选中的题目中是否存在可放入文末答案/解析区的内容 */
+export function hasEndAnswerContent(
+    items: readonly Pick<PrintableErrorItem, 'answerText' | 'analysis'>[],
+    showAnswers: boolean,
+    showAnalysis: boolean,
+): boolean {
+    if (!showAnswers && !showAnalysis) return false;
+    return items.some((item) => Boolean((showAnswers && item.answerText) || (showAnalysis && item.analysis)));
 }
 
 export function getPrintPreviewCountLabel(totalCount: number, selectedCount: number): string {

@@ -13,16 +13,20 @@ import { SourceSection } from "@/components/exam/exam-create-form/source-section
 import { SwitchesTitleSection } from "@/components/exam/exam-create-form/switches-title-section";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useExamCreateForm } from "@/lib/hooks/use-exam-create-form";
+import { EXAM_QUICK_PRESETS } from "@/lib/exam/exam-form-preferences";
+import type { ExamQuickPresetId } from "@/lib/exam/exam-form-preferences";
 
 interface ExamCreateFormProps {
     /** 创建成功后关闭外层抽屉 */
     onClose?: () => void;
+    /** 指定时锁定当前错题本并隐藏错题本多选区 */
+    fixedSubjectId?: string;
 }
 
 /** 新建试卷：选择错题本、范围、题量与难度 */
-export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
+export function ExamCreateForm({ onClose, fixedSubjectId }: ExamCreateFormProps) {
     const { t } = useLanguage();
-    const form = useExamCreateForm({ onClose });
+    const form = useExamCreateForm({ onClose, fixedSubjectId });
 
     return (
         <Card>
@@ -31,12 +35,40 @@ export function ExamCreateForm({ onClose }: ExamCreateFormProps) {
             </CardHeader>
             <CardContent>
                 <form onSubmit={form.handleSubmit} className="space-y-5">
-                    <NotebooksSection
-                        notebooks={form.notebooks}
-                        subjectIds={form.subjectIds}
-                        onToggle={form.toggleNotebook}
-                        onToggleAll={form.toggleAllNotebooks}
-                    />
+                    <div className="space-y-2 rounded-lg border bg-muted/30 p-3" data-testid="exam-quick-presets">
+                        <div className="text-xs font-medium text-muted-foreground">
+                            {t.exam.quickPresetsTitle || "Quick templates"}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {EXAM_QUICK_PRESETS.map((preset) => {
+                                const labels: Record<ExamQuickPresetId, string> = {
+                                    unmastered_original: t.exam.quickPresetUnmasteredOriginal || "Unmastered (10 original)",
+                                    last_wrong_original: t.exam.quickPresetLastWrongOriginal || "Last wrong (10 original)",
+                                    weak_variant: t.exam.quickPresetWeakVariant || "Weak points (10 variants)",
+                                };
+                                return (
+                                    <Button
+                                        key={preset.id}
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        data-testid={`exam-preset-${preset.id}`}
+                                        onClick={() => form.updatePreferences(preset.patch)}
+                                    >
+                                        {labels[preset.id]}
+                                    </Button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    {!fixedSubjectId && (
+                        <NotebooksSection
+                            notebooks={form.notebooks}
+                            subjectIds={form.subjectIds}
+                            onToggle={form.toggleNotebook}
+                            onToggleAll={form.toggleAllNotebooks}
+                        />
+                    )}
 
                     <SourceSection
                         source={form.source}

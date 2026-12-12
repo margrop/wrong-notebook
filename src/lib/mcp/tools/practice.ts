@@ -23,6 +23,7 @@ import type { NotebookRole } from "@/lib/notebook-access";
 import { selectBankQuestion } from "@/lib/question-bank/selection";
 import { generatePracticeSchema } from "@/lib/schemas/practice";
 import { McpToolError, mcpLogger as logger, quotaRejectionError } from "./shared";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'harder'] as const;
 const PRACTICE_SOURCES = ['practice', 'manual', 'review'] as const;
@@ -166,6 +167,7 @@ export async function recordPracticeResult(user: User, input: RecordPracticeResu
                 },
             });
         } else {
+            await syncErrorItemReviewSchedule(errorItemId).catch(() => undefined);
             scheduleMasteryEvaluation([errorItemId]);
         }
     }

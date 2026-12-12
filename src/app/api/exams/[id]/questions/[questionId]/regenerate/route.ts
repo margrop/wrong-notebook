@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { notFound, badRequest, conflict, taskAlreadyRunning, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { EXAM_REGENERATE_MODES, regenerateExamQuestion, validateExamRegenerateTarget } from "@/lib/exam/exam";
+import { EXAM_DIFFICULTIES, EXAM_REGENERATE_MODES, regenerateExamQuestion, validateExamRegenerateTarget } from "@/lib/exam/exam";
 import { consumeAiQuota } from "@/lib/ai-quota";
 import { findRunningTask, reserveBackgroundTask } from "@/lib/background-tasks";
 import { withRecoverableResponse } from "@/lib/recoverable-response";
@@ -13,6 +13,7 @@ const logger = createLogger('api:exams:regenerate');
 
 const regenerateSchema = z.object({
     mode: z.enum(EXAM_REGENERATE_MODES),
+    difficulty: z.enum(EXAM_DIFFICULTIES).optional(),
     language: z.enum(['zh', 'en']).optional(),
 });
 
@@ -46,6 +47,12 @@ async function handlePost(
         const invalid = await validateExamRegenerateTarget(id, questionId, user.id, parsed.data.mode);
         if (invalid) return regenerateFailureResponse(invalid) ?? internalError(invalid);
 
+        // 恢复原题：直接从来源错题重新快照，不消耗 AI 额度，也不占用后台任务
+        if (parsed.data.mode === 'original') {
+            const updated = await regenerateExamQuestion(id, questionId, user.id, 'original', parsed.data.language || 'zh');
+            return NextResponse.json(updated);
+        }
+
         // 按目标防重复：同一题目同一时刻只允许一个重新生成任务（reserve 失败返回 409，不扣额度、不调用 AI）
         const target = `exam-question:${questionId}:regenerate`;
         const handle = reserveBackgroundTask({
@@ -65,7 +72,15 @@ async function handlePost(
         }
 
         // 内部已对 handle 做 cancel（校验失败）或 fail（AI 失败）收尾
-        const updated = await regenerateExamQuestion(id, questionId, user.id, parsed.data.mode, parsed.data.language || 'zh', handle);
+        const updated = await regenerateExamQuestion(
+            id,
+            questionId,
+            user.id,
+            parsed.data.mode,
+            parsed.data.language || 'zh',
+            handle,
+            { difficulty: parsed.data.difficulty },
+        );
         return NextResponse.json(updated);
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);

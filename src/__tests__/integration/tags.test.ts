@@ -205,8 +205,57 @@ describe('/api/tags', () => {
         });
 
         beforeEach(() => {
+            mocks.mockGetServerSession.mockResolvedValue({
+                user: { email: 'test@example.com' },
+                expires: '2099-01-01',
+            });
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({
+                id: 'user-1',
+                email: 'test@example.com',
+                isActive: true,
+            });
             // Default: return empty tags
             mocks.mockPrismaKnowledgeTag.findMany.mockResolvedValue([]);
+        });
+
+        it('未登录访问应返回 401', async () => {
+            mocks.mockGetServerSession.mockResolvedValue(null);
+            const response = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions'));
+            expect(response.status).toBe(401);
+            expect(mocks.mockPrismaKnowledgeTag.findMany).not.toHaveBeenCalled();
+        });
+
+        it('禁用账号访问应返回 401', async () => {
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({
+                id: 'user-1',
+                email: 'test@example.com',
+                isActive: false,
+            });
+            const response = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions'));
+            expect(response.status).toBe(401);
+            expect(mocks.mockPrismaKnowledgeTag.findMany).not.toHaveBeenCalled();
+        });
+
+        it('默认按 default 标签体系过滤，传入 tagSet 时按指定体系隔离', async () => {
+            mocks.mockPrismaKnowledgeTag.findMany.mockResolvedValue([
+                createMockTag('一元一次方程'),
+            ]);
+
+            const defaultRes = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions'));
+            expect(defaultRes.status).toBe(200);
+            expect(mocks.mockPrismaKnowledgeTag.findMany).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({ tagSet: 'default' }),
+                })
+            );
+
+            const customRes = await GET_SUGGESTIONS(new Request('http://localhost/api/tags/suggestions?tagSet=cnm'));
+            expect(customRes.status).toBe(200);
+            expect(mocks.mockPrismaKnowledgeTag.findMany).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({ tagSet: 'cnm' }),
+                })
+            );
         });
 
         it('应该返回所有叶子标签建议（无搜索词）', async () => {
@@ -266,7 +315,7 @@ describe('/api/tags', () => {
             mocks.mockGetServerSession.mockResolvedValue({
                 user: { email: 'test@example.com' }
             });
-            mocks.mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-1' });
+            mocks.mockPrismaUser.findUnique.mockResolvedValue({ id: 'user-1', email: 'test@example.com', isActive: true });
 
             const mockTags = [
                 createMockTag('系统标签', 'math', true),

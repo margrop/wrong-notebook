@@ -32,6 +32,10 @@ export interface ImageFlowDeps {
     analyzeSubjectId?: string | null;
     fixedSubjectId?: string;
     confirmBeforeImport: boolean;
+    /** 强制直接入库（移动端默认）：即使账号开启了人工确认也直接入库 */
+    forceAutoImport?: boolean;
+    /** 静默入库模式（移动端默认）：提交后仅轻提示，不打断继续拍照 */
+    silentOnSuccess?: boolean;
     importSubjectId?: string | null;
     source?: string | null;
     setAnalysisStep: (step: ProgressStatus) => void;
@@ -46,7 +50,7 @@ export interface ImageFlowDeps {
  * 管理裁剪器状态、分段暂存、批量图片与已完成阶段列表。
  */
 export function useImageImportFlow(deps: ImageFlowDeps) {
-    const { logPrefix, t, language, analyzeSubjectId, fixedSubjectId, confirmBeforeImport, importSubjectId, source } = deps;
+    const { logPrefix, t, language, analyzeSubjectId, fixedSubjectId, confirmBeforeImport, forceAutoImport = false, silentOnSuccess = false, importSubjectId, source } = deps;
     const router = useRouter();
     const [croppingImage, setCroppingImage] = useState<string | null>(null);
     const [isCropperOpen, setIsCropperOpen] = useState(false);
@@ -59,7 +63,7 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
     // 离开页面时释放解码后的原图与预览图；只在卸载时执行，重新渲染不能释放（裁剪还要用原图）
     useEffect(() => () => preparedRef.current?.dispose(), []);
 
-    const targetCtx = { fixedSubjectId, confirmBeforeImport, importSubjectId, source };
+    const targetCtx = { fixedSubjectId, confirmBeforeImport, forceAutoImport, importSubjectId, source };
 
     const decodeErrorMessage = (error: ImageDecodeError) =>
         t.upload.decodeErrors[error.code].replace("{format}", error.format.toUpperCase());
@@ -116,6 +120,9 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
             frontendLogger.info(logPrefix, 'Import task created', { taskId: task.id, ...image.info, ...image.timings, uploadMs });
             deps.setPendingTaskId(task.id);
             deps.setTask(task);
+            if (silentOnSuccess) {
+                toast.info(t.upload.mobileSilentSubmitted);
+            }
         } catch (error) {
             frontendLogger.error(logPrefix, 'Upload failed', { errorDuration: Date.now() - startTime, error: getErrorMessage(error) });
             toast.error(getAnalysisErrorMessage(error, t));

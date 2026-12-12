@@ -80,6 +80,10 @@ Administrators can delete their own account under "Settings → Danger → Delet
 
 New sign-ups are off by default, so strangers cannot register and use up your AI quota when the service is reachable from the internet. To create accounts for family members, an admin turns on "Allow New Registrations" under "Settings → User Management" and turns it off again once the accounts exist. The environment variable `ALLOW_REGISTRATION=true` changes the default; a switch saved on the web page takes precedence. Instances that saved settings on the web page before upgrading keep their existing switch. While sign-ups are off, the sign-in page hides "Register now" and asks visitors to contact the administrator.
 
+### Admin navigation
+
+Admins can turn off **Enable my notebook features** in **Settings → General**. The setting is on by default and is saved per admin account. When off, the main navigation shows only **Question Bank** on desktop and mobile. The header still provides access to settings, the admin dashboard and the account switcher. Switching to a student account shows the full student navigation. Turning the setting on again immediately restores the original navigation.
+
 ### Daily AI limit
 
 To keep children from using up your API quota by regenerating explanations and questions, admins can set "Daily AI Limit per User" under "Settings → User Management". The user list also shows how many AI actions each person has used today and the tokens consumed (input / output).

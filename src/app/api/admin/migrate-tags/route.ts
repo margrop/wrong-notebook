@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { internalError } from "@/lib/api-errors";
 import { withAdmin } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
@@ -36,7 +36,7 @@ export const POST = withAdmin(async (_req: Request, { session }: AuthenticatedCo
         let associationsRestored = 0;
         let customTagsCreated = 0;
 
-        await prisma.$transaction(async (tx) => {
+        await runSerializedTransaction(async (tx) => {
             // ========== STEP 1: 备份现有关联关系 ==========
             logger.info('Step 1: Backing up tag associations...');
             const associations: TagAssociation[] = [];

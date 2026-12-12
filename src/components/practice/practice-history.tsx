@@ -22,7 +22,12 @@ const DIFFICULTIES = ["easy", "medium", "hard", "harder"] as const;
 type Status = "all" | "attempted" | "unattempted";
 
 /** 智能练习独立入口：按错题本、知识点、难度与作答状态浏览已生成的变式题 */
-export function PracticeHistory() {
+interface PracticeHistoryProps {
+    /** 指定时锁定当前错题本，隐藏错题本筛选下拉框 */
+    fixedNotebookId?: string;
+}
+
+export function PracticeHistory({ fixedNotebookId }: PracticeHistoryProps = {}) {
     const { t } = useLanguage();
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
     const [items, setItems] = useState<PracticeQuestionSummary[]>([]);
@@ -32,7 +37,8 @@ export function PracticeHistory() {
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [notebookId, setNotebookId] = useState("");
+    const [notebookId, setNotebookId] = useState(fixedNotebookId ?? "");
+    const effectiveNotebookId = fixedNotebookId ?? notebookId;
     const [tag, setTag] = useState("");
     const [difficulty, setDifficulty] = useState("");
     const [status, setStatus] = useState<Status>("all");
@@ -53,7 +59,7 @@ export function PracticeHistory() {
         setError(null);
         try {
             const params = new URLSearchParams({ page: String(targetPage), pageSize: String(PAGE_SIZE) });
-            if (notebookId) params.set("notebookId", notebookId);
+            if (effectiveNotebookId) params.set("notebookId", effectiveNotebookId);
             if (tag.trim()) params.set("tag", tag.trim());
             if (difficulty) params.set("difficulty", difficulty);
             if (status !== "all") params.set("status", status);
@@ -73,13 +79,14 @@ export function PracticeHistory() {
                 setLoadingMore(false);
             }
         }
-    }, [difficulty, notebookId, status, tag, t.practice.history?.loadFailed]);
+    }, [difficulty, effectiveNotebookId, status, tag, t.practice.history?.loadFailed]);
 
     useEffect(() => {
+        if (fixedNotebookId) return;
         apiClient.get<Notebook[]>("/api/notebooks")
             .then(setNotebooks)
             .catch((err) => frontendLogger.error('[PracticeHistory]', 'Failed to load notebooks', { error: err }));
-    }, []);
+    }, [fixedNotebookId]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：筛选条件变化时重新读取第一页
@@ -109,6 +116,7 @@ export function PracticeHistory() {
     return (
         <section className="space-y-4">
             <div className="flex flex-wrap items-end gap-2">
+                {!fixedNotebookId && (
                 <label className="space-y-1 text-sm">
                     <span className="font-medium">{t.practice.history?.notebook || "Notebook"}</span>
                     <Select value={notebookId || "all"} onValueChange={(value) => setNotebookId(value === "all" ? "" : value)}>
@@ -123,6 +131,7 @@ export function PracticeHistory() {
                         </SelectContent>
                     </Select>
                 </label>
+                )}
                 <label className="min-w-40 flex-1 space-y-1 text-sm">
                     <span className="font-medium">{t.practice.history?.tag || "Knowledge point"}</span>
                     <Input

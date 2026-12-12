@@ -19,6 +19,13 @@ const mocks = vi.hoisted(() => ({
         delete: vi.fn(),
         deleteMany: vi.fn(),
     },
+    mockPrismaErrorItem: {
+        findMany: vi.fn(),
+    },
+    mockPrismaPracticeRecord: {
+        findMany: vi.fn(),
+    },
+
     mockSession: {
         user: {
             email: 'user@example.com',
@@ -33,6 +40,8 @@ vi.mock('@/lib/prisma', () => ({
     prisma: {
         user: mocks.mockPrismaUser,
         subject: mocks.mockPrismaSubject,
+        errorItem: mocks.mockPrismaErrorItem,
+        practiceRecord: mocks.mockPrismaPracticeRecord,
     },
 }));
 
@@ -61,6 +70,8 @@ describe('/api/notebooks', () => {
         vi.clearAllMocks();
         mocks.mockPrismaUser.findUnique.mockResolvedValue(mockUser);
         mocks.mockPrismaUser.findFirst.mockResolvedValue(mockUser);
+        mocks.mockPrismaErrorItem.findMany.mockResolvedValue([]);
+        mocks.mockPrismaPracticeRecord.findMany.mockResolvedValue([]);
         vi.mocked(getServerSession).mockResolvedValue(mocks.mockSession);
     });
 

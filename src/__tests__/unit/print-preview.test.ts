@@ -8,9 +8,11 @@ import {
     getPrintPreviewCountLabel,
     getPrintPreviewEmptyState,
     getSelectedPrintItems,
+    hasEndAnswerContent,
     shouldReserveAnswerSpace,
 } from '@/lib/print/print-preview';
 import { DEFAULT_PRINT_OPTIONS, parseStoredPrintOptions } from '@/lib/print/print-preview-options';
+import { parsePrintIdsParam } from '@/lib/print/print-preview-selection';
 
 describe('print preview helpers', () => {
     const items = [
@@ -25,11 +27,30 @@ describe('print preview helpers', () => {
         expect(selected.map((item) => item.id)).toEqual(['item-1', 'item-3']);
     });
 
-    it('只有在答案和解析都不显示时才预留作答空间', () => {
+    it('逐题显示时仅在答案和解析都不显示时预留作答空间；文末集中显示时始终预留作答空间', () => {
         expect(shouldReserveAnswerSpace(false, false)).toBe(true);
         expect(shouldReserveAnswerSpace(true, false)).toBe(false);
         expect(shouldReserveAnswerSpace(false, true)).toBe(false);
         expect(shouldReserveAnswerSpace(true, true)).toBe(false);
+        expect(shouldReserveAnswerSpace(true, false, 'end')).toBe(true);
+        expect(shouldReserveAnswerSpace(false, true, 'end')).toBe(true);
+        expect(shouldReserveAnswerSpace(true, true, 'end')).toBe(true);
+    });
+
+    it('判断是否需要渲染文末答案与解析区', () => {
+        const sample = [
+            { answerText: '42', analysis: null },
+            { answerText: null, analysis: '移项求解' },
+        ];
+        expect(hasEndAnswerContent(sample, false, false)).toBe(false);
+        expect(hasEndAnswerContent(sample, true, false)).toBe(true);
+        expect(hasEndAnswerContent(sample, false, true)).toBe(true);
+        expect(hasEndAnswerContent([{ answerText: null, analysis: null }], true, true)).toBe(false);
+    });
+
+    it('解析打印已选题目 URL 参数时去重并忽略空白', () => {
+        expect(parsePrintIdsParam('a, b, a, , c ')).toEqual(['a', 'b', 'c']);
+        expect(parsePrintIdsParam(null)).toEqual([]);
     });
 
     it('局部选择时显示已选数量和总数量', () => {
@@ -117,9 +138,11 @@ describe('打印显示选项本地保存', () => {
         expect(parseStoredPrintOptions(JSON.stringify({ showOriginalImage: false })).showOriginalImage).toBe(false);
     });
 
-    it('图片比例限制在 30%～100%，损坏数据返回默认值', () => {
+    it('图片比例限制在 30%～100%，答案位置非法值回退默认值，损坏数据返回默认值', () => {
         expect(parseStoredPrintOptions(JSON.stringify({ imageScale: 500 })).imageScale).toBe(100);
         expect(parseStoredPrintOptions(JSON.stringify({ answerSpace: 'huge' })).answerSpace).toBe('auto');
+        expect(parseStoredPrintOptions(JSON.stringify({ answerPlacement: 'end' })).answerPlacement).toBe('end');
+        expect(parseStoredPrintOptions(JSON.stringify({ answerPlacement: 'sidebar' })).answerPlacement).toBe('inline');
         expect(parseStoredPrintOptions('{broken')).toEqual(DEFAULT_PRINT_OPTIONS);
         expect(parseStoredPrintOptions(null)).toEqual(DEFAULT_PRINT_OPTIONS);
     });

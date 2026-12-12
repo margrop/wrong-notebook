@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, BookOpen, CalendarCheck, FileText, LibraryBig, PlusCircle, Sparkles } from "lucide-react";
+import { BarChart3, BookOpen, LibraryBig, PlusCircle } from "lucide-react";
 import type { translations } from "@/lib/translations";
 import { DEFAULT_MOBILE_NAV_FOURTH, isMobileNavFourth, type MobileNavFourth } from "@/lib/mobile-nav";
 
@@ -16,38 +16,32 @@ export interface NavItem {
 /** 登录、注册与打印页不显示导航 */
 export const BARE_PATHS: RegExp[] = [/^\/login/, /^\/register/, /^\/setup/, /^\/print-preview/, /^\/exams\/[^/]+\/print/];
 
-/** 底部导航与顶部导航共用的导航项列表 */
+/**
+ * 全局一级导航（桌面顶部与手机底栏统一为 4 项）：
+ * 复习 / 举一反三 / 组卷打印已收敛至具体错题本内部（/notebooks/[id]/*），
+ * 旧路径（/review、/practice、/exams）访问时高亮「错题本」。
+ */
 export const NAV_ITEMS: NavItem[] = [
     { key: "home", href: "/", icon: PlusCircle, match: (p) => p === "/" },
     {
         key: "notebooks",
         href: "/notebooks",
         icon: BookOpen,
-        match: (p) => p.startsWith("/notebooks") || p.startsWith("/error-items"),
+        match: (p) =>
+            p.startsWith("/notebooks") ||
+            p.startsWith("/error-items") ||
+            p.startsWith("/review") ||
+            p.startsWith("/practice") ||
+            p.startsWith("/exams"),
     },
-    { key: "review", href: "/review", icon: CalendarCheck, match: (p) => p.startsWith("/review") },
-    { key: "practice", href: "/practice", icon: Sparkles, match: (p) => p.startsWith("/practice") },
     { key: "stats", href: "/stats", icon: BarChart3, match: (p) => p.startsWith("/stats") || p.startsWith("/tags") },
-    { key: "exams", href: "/exams", icon: FileText, match: (p) => p.startsWith("/exams") },
     { key: "banks", href: "/banks", icon: LibraryBig, match: (p) => p.startsWith("/banks") },
 ];
 
-function requireNavItem(key: NavKey): NavItem {
-    const item = NAV_ITEMS.find((nav) => nav.key === key);
-    if (!item) throw new Error(`Missing nav item: ${key}`);
-    return item;
-}
-
-/** 按个人偏好生成手机底部标签栏；第 4 个入口默认为试卷。 */
-export function getMobileNavItems(fourth: MobileNavFourth = DEFAULT_MOBILE_NAV_FOURTH): NavItem[] {
-    const fourthItem = requireNavItem(fourth === "review" ? "review" : "exams");
-    return [
-        requireNavItem("home"),
-        requireNavItem("notebooks"),
-        requireNavItem("practice"),
-        fourthItem,
-        requireNavItem("stats"),
-    ];
+/** 手机底部标签栏：与桌面端一致，固定为 4 项（保留参数签名兼容旧调用方） */
+export function getMobileNavItems(_fourth: MobileNavFourth = DEFAULT_MOBILE_NAV_FOURTH): NavItem[] {
+    void _fourth;
+    return NAV_ITEMS;
 }
 
 /** 默认手机底部标签栏。 */

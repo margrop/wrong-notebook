@@ -28,6 +28,9 @@
     },
     "asar": false,
     "icon": "icon.png",
+    "toolsets": {
+      "nsis": "0.0.0"
+    },
     "win": {
       "target": [
         {

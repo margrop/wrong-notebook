@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
-import { internalError } from "@/lib/api-errors";
+import { internalError, validationError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
@@ -12,6 +13,10 @@ import { getNotebookAccessSets } from "@/lib/notebook-access";
 import { toClientMediaUrl } from "@/lib/media/persist";
 
 const logger = createLogger('api:error-items:list');
+
+const printByIdsSchema = z.object({
+    ids: z.array(z.string().trim().min(1)).min(1).max(2000),
+});
 
 export const GET = withUser(async (req: Request, { user }: AuthenticatedContext) => {
     const { searchParams } = new URL(req.url);
@@ -52,6 +57,52 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         });
     } catch (error) {
         logger.error({ error }, 'Error fetching items');
+        return internalError("Failed to fetch error items");
+    }
+});
+
+/**
+ * POST /api/error-items/list
+ * 按指定错题 ID 列表读取打印视图（多选后「打印已选题目」使用，避免 URL 参数过长），
+ * 仅返回当前用户有读取权限的题目，并尽量保持传入顺序。
+ */
+export const POST = withUser(async (req: Request, { user }: AuthenticatedContext) => {
+    try {
+        const parsed = printByIdsSchema.safeParse(await req.json().catch(() => null));
+        if (!parsed.success) {
+            return validationError("Invalid item ids", parsed.error.issues);
+        }
+        const uniqueIds = Array.from(new Set(parsed.data.ids));
+        const access = await getNotebookAccessSets(user.id);
+        const accessWhere: Prisma.ErrorItemWhereInput = access.readIds.length === 0
+            ? { userId: user.id, subjectId: null }
+            : { OR: [{ userId: user.id, subjectId: null }, { subjectId: { in: access.readIds } }] };
+
+        const byId = new Map<string, Awaited<ReturnType<typeof findPrintItems>>[number]>();
+        for (let start = 0; start < uniqueIds.length; start += PRINT_IMAGE_BATCH_SIZE) {
+            const batchIds = uniqueIds.slice(start, start + PRINT_IMAGE_BATCH_SIZE);
+            const batchRows = await findPrintItems({
+                where: { AND: [accessWhere, { id: { in: batchIds } }] },
+            });
+            for (const row of batchRows) byId.set(row.id, row);
+        }
+
+        const ordered = uniqueIds
+            .map((id) => byId.get(id))
+            .filter((row): row is NonNullable<typeof row> => Boolean(row));
+
+        return NextResponse.json({
+            items: ordered.map(({ _count, ...item }) => ({
+                ...item,
+                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold),
+            })),
+            total: ordered.length,
+            page: 1,
+            pageSize: ordered.length,
+            totalPages: 1,
+        });
+    } catch (error) {
+        logger.error({ error }, 'Error fetching print items by ids');
         return internalError("Failed to fetch error items");
     }
 });

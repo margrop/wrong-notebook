@@ -29,13 +29,15 @@ interface ReviewSessionProps {
     limit?: number;
     /** 从原题详情返回时恢复到的错题 ID */
     initialItemId?: string | null;
+    /** 限定复习的错题本 ID */
+    subjectId?: string;
 }
 
 /**
  * 按顺序复习：逐题显示到期错题，用户对照答案后标记做对或做错。
  * 做对直接标记为已掌握；做错要求填写错因，随作答记录保存。
  */
-export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionProps) {
+export function ReviewSession({ onClose, limit, initialItemId, subjectId }: ReviewSessionProps) {
     const { t, language } = useLanguage();
     const [items, setItems] = useState<DueReviewItem[] | null>(null);
     const [total, setTotal] = useState(0);
@@ -71,7 +73,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
             // 选题窗口指定题数时，用 pageSize=limit 一次取回本轮题目，不再翻页
             const pageSize = limit ?? DEFAULT_PAGE_SIZE;
             const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
-                `/api/review/due?page=1&pageSize=${pageSize}`,
+                `/api/review/due?page=1&pageSize=${pageSize}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ""}`,
             );
             let selectedItems = limit ? response.items.slice(0, limit) : response.items;
             let loadedPage = selectedItems.length > 0 ? 1 : 0;
@@ -82,7 +84,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
             while (initialItemId && startIndex === -1 && loadedPage < totalPages) {
                 const nextPage = loadedPage + 1;
                 const nextResponse = await apiClient.get<PaginatedResponse<DueReviewItem>>(
-                    `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}`,
+                    `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ""}`,
                 );
                 loadedPage = nextPage;
                 totalPages = nextResponse.totalPages;
@@ -102,7 +104,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
         } finally {
             setLoading(false);
         }
-    }, [initialItemId, limit, t.review.sessionLoadFailed]);
+    }, [initialItemId, limit, subjectId, t.review.sessionLoadFailed]);
 
     /** 取下一页并追加；失败时保留当前题，供用户重试 */
     const loadMore = useCallback(async (): Promise<boolean> => {
@@ -112,7 +114,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
         setNextLoadError(null);
         try {
             const response = await apiClient.get<PaginatedResponse<DueReviewItem>>(
-                `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}`,
+                `/api/review/due?page=${nextPage}&pageSize=${DEFAULT_PAGE_SIZE}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ""}`,
             );
             loadedPagesRef.current = nextPage;
             totalPagesRef.current = response.totalPages;
@@ -126,7 +128,7 @@ export function ReviewSession({ onClose, limit, initialItemId }: ReviewSessionPr
         } finally {
             setLoadingMore(false);
         }
-    }, [t.review.sessionLoadFailed]);
+    }, [subjectId, t.review.sessionLoadFailed]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入顺序模式时加载第一页

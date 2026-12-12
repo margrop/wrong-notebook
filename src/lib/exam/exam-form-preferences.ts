@@ -73,3 +73,57 @@ export function parseExamFormPreferences(raw: string | null): ExamFormPreference
 export function serializeExamFormPreferences(preferences: ExamFormPreferences): string {
     return JSON.stringify(preferences);
 }
+
+
+export type ExamQuickPresetId = "unmastered_original" | "last_wrong_original" | "weak_variant";
+
+export interface ExamQuickPreset {
+    id: ExamQuickPresetId;
+    patch: Partial<ExamFormPreferences>;
+}
+
+/** 家长常用周末出卷快捷模板：一键填充模式、范围、题量与均衡策略 */
+export const EXAM_QUICK_PRESETS: readonly ExamQuickPreset[] = [
+    {
+        id: "unmastered_original",
+        patch: {
+            source: ERROR_ITEMS_EXAM_SOURCE,
+            mode: "original",
+            scope: "unmastered",
+            count: 10,
+            lastResult: "any",
+            balanceByTag: true,
+        },
+    },
+    {
+        id: "last_wrong_original",
+        patch: {
+            source: ERROR_ITEMS_EXAM_SOURCE,
+            mode: "original",
+            scope: "all",
+            count: 10,
+            lastResult: "wrong",
+            balanceByTag: false,
+        },
+    },
+    {
+        id: "weak_variant",
+        patch: {
+            source: ERROR_ITEMS_EXAM_SOURCE,
+            mode: "generate",
+            scope: "unmastered",
+            count: 10,
+            lastResult: "any",
+            balanceByTag: true,
+        },
+    },
+] as const;
+
+export function applyExamQuickPreset(
+    current: ExamFormPreferences,
+    presetId: ExamQuickPresetId,
+): ExamFormPreferences {
+    const preset = EXAM_QUICK_PRESETS.find((item) => item.id === presetId);
+    if (!preset) return current;
+    return { ...current, ...preset.patch };
+}

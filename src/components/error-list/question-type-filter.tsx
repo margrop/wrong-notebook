@@ -2,23 +2,24 @@
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { QUESTION_TYPES, QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH, NO_QUESTION_TYPE } from "@/lib/question/question-type";
+import { QUESTION_TYPES, QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH, NO_QUESTION_TYPE, filterQuestionTypesForSubject } from "@/lib/question/question-type";
 import { buildQuestionTypeOptions } from "@/lib/question/custom-question-type";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 
 interface QuestionTypeFilterProps {
     value: string[];
     onChange: (value: string[]) => void;
+    subjectName?: string;
 }
 
 /** 按题型多选筛选的标签按钮，含「未设置」选项（NO_QUESTION_TYPE 占位值） */
-export function QuestionTypeFilter({ value, onChange }: QuestionTypeFilterProps) {
+export function QuestionTypeFilter({ value, onChange, subjectName }: QuestionTypeFilterProps) {
     const { t, language } = useLanguage();
     const { types: customTypes } = useQuestionTypes();
     const typeOptions = buildQuestionTypeOptions(
         customTypes,
         language,
-        QUESTION_TYPES,
+        filterQuestionTypesForSubject(QUESTION_TYPES, subjectName, value),
         language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN,
     );
 

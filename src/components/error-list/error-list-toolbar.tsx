@@ -1,8 +1,9 @@
 "use client";
 
-import { GitCompareArrows, ListChecks, MoreHorizontal, Printer, Search, SlidersHorizontal, X } from "lucide-react";
+import { ListChecks, MoreHorizontal, Printer, Search, SlidersHorizontal, X } from "lucide-react";
 import { FilterMenu } from "@/components/error-list/filter-menu";
 import { SavedFilterViewsMenu } from "@/components/error-list/saved-filter-views-menu";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -21,11 +22,16 @@ interface ErrorListToolbarProps {
     onMasteryChange: (value: ErrorListFilters["mastery"]) => void;
     onTimeRangeChange: (value: TimeFilter) => void;
     filters: ErrorListFilters;
+    activeFilterCount: number;
+    desktopFiltersOpen: boolean;
+    onToggleDesktopFilters: () => void;
     onPrint: () => void;
     selectMode: boolean;
     onToggleSelectMode: () => void;
-    /** 只读共享错题本：不显示相似度比较与多选 */
+    /** 只读共享错题本：不显示多选 */
     readOnly?: boolean;
+    /** 极简模式（如学生账号默认态）：隐藏批量、打印与视图管理 */
+    simpleMode?: boolean;
     onOpenMobileFilters: () => void;
     savedViews: SavedFilterView[];
     onApplySavedView: (filters: ErrorListFilters) => void;
@@ -35,7 +41,7 @@ interface ErrorListToolbarProps {
     onPageSizeChange: (value: number) => void;
 }
 
-/** 列表顶部工具栏：搜索、筛选、常用视图、打印、多选与每页条数 */
+/** 列表顶部工具栏：收敛为搜索、筛选与「更多」菜单，移除与多选重复的相似查重入口 */
 export function ErrorListToolbar({
     search,
     onSearchChange,
@@ -45,10 +51,14 @@ export function ErrorListToolbar({
     onMasteryChange,
     onTimeRangeChange,
     filters,
+    activeFilterCount,
+    desktopFiltersOpen,
+    onToggleDesktopFilters,
     onPrint,
     selectMode,
     onToggleSelectMode,
     readOnly = false,
+    simpleMode = false,
     onOpenMobileFilters,
     savedViews,
     onApplySavedView,
@@ -59,8 +69,8 @@ export function ErrorListToolbar({
 }: ErrorListToolbarProps) {
     const { t } = useLanguage();
     return (
-        <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="relative w-full lg:flex-1">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     placeholder={t.notebook.search}
@@ -88,90 +98,87 @@ export function ErrorListToolbar({
                 )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-                {/* 桌面内联工具栏；手机收成「筛选」与「更多」两个入口 */}
-                <div className="hidden items-center gap-2 lg:flex">
-                    <FilterMenu mastery={mastery} timeRange={timeRange} onMasteryChange={onMasteryChange} onTimeRangeChange={onTimeRangeChange} />
-                    <SavedFilterViewsMenu
-                        views={savedViews}
-                        filters={filters}
-                        onApply={onApplySavedView}
-                        onSave={onSaveSavedView}
-                        onDelete={onDeleteSavedView}
-                    />
-                    <Button variant="outline" size="sm" className="h-10" onClick={onPrint}>
-                        <Printer className="mr-2 h-4 w-4" />
-                        {t.notebook.exportPrint}
-                    </Button>
-                    {!readOnly && !selectMode && (
-                        <Button variant="outline" size="sm" className="h-10" onClick={onToggleSelectMode}>
-                            <GitCompareArrows className="mr-2 h-4 w-4" />
-                            {t.questionSimilarity.title}
-                        </Button>
-                    )}
-                    {!readOnly && (
-                        <Button variant={selectMode ? "secondary" : "outline"} size="sm" className="h-10" onClick={onToggleSelectMode}>
-                            <ListChecks className="mr-2 h-4 w-4" />
-                            {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
-                        </Button>
-                    )}
-                    <div className="flex items-center gap-2 text-sm">
-                        <span className="shrink-0 text-muted-foreground">{t.notebook.pageSize}</span>
-                        <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
-                            <SelectTrigger className="h-10 w-20">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {PAGE_SIZE_OPTIONS.map((size) => (
-                                    <SelectItem key={size} value={String(size)}>{size}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <Button variant="outline" size="sm" className="h-10 lg:hidden" onClick={onOpenMobileFilters}>
-                    <SlidersHorizontal className="mr-2 h-4 w-4" />
+                {/* 桌面端：筛选展开按钮 +（非极简模式）打印与更多 */}
+                <Button
+                    variant={desktopFiltersOpen ? "secondary" : "outline"}
+                    size="sm"
+                    className="hidden h-10 sm:inline-flex"
+                    onClick={onToggleDesktopFilters}
+                    data-testid="desktop-filters-toggle"
+                >
+                    <SlidersHorizontal className="mr-1.5 h-4 w-4" />
                     {t.notebook.filtersTitle}
+                    {activeFilterCount > 0 && (
+                        <Badge variant="secondary" className="ml-1.5 h-5 px-1.5 text-[11px]">{activeFilterCount}</Badge>
+                    )}
                 </Button>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="h-10 lg:hidden">
-                            <MoreHorizontal className="mr-2 h-4 w-4" />
-                            {t.notebook.moreActions}
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuItem onClick={onPrint}>
-                            <Printer className="mr-2 h-4 w-4" />
-                            {t.notebook.exportPrint}
-                        </DropdownMenuItem>
-                        {!readOnly && !selectMode && (
-                            <DropdownMenuItem onClick={onToggleSelectMode}>
-                                <GitCompareArrows className="mr-2 h-4 w-4" />
-                                {t.questionSimilarity.title}
-                            </DropdownMenuItem>
-                        )}
-                        {!readOnly && (
-                            <DropdownMenuItem onClick={onToggleSelectMode}>
-                                <ListChecks className="mr-2 h-4 w-4" />
-                                {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
-                            </DropdownMenuItem>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>{t.notebook.pageSize}</DropdownMenuLabel>
-                        <div className="px-2 pb-2">
-                            <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
-                                <SelectTrigger className="h-9 w-full">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {PAGE_SIZE_OPTIONS.map((size) => (
-                                        <SelectItem key={size} value={String(size)}>{size}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                {/* 移动端：筛选抽屉按钮 */}
+                <Button variant="outline" size="sm" className="h-10 sm:hidden" onClick={onOpenMobileFilters}>
+                    <SlidersHorizontal className="mr-1.5 h-4 w-4" />
+                    {t.notebook.filtersTitle}
+                    {activeFilterCount > 0 && (
+                        <Badge variant="secondary" className="ml-1.5 h-5 px-1.5 text-[11px]">{activeFilterCount}</Badge>
+                    )}
+                </Button>
+
+                {!simpleMode && (
+                    <>
+                        <div className="hidden items-center gap-2 lg:flex">
+                            <FilterMenu mastery={mastery} timeRange={timeRange} onMasteryChange={onMasteryChange} onTimeRangeChange={onTimeRangeChange} />
+                            <SavedFilterViewsMenu
+                                views={savedViews}
+                                filters={filters}
+                                onApply={onApplySavedView}
+                                onSave={onSaveSavedView}
+                                onDelete={onDeleteSavedView}
+                            />
+                            <Button variant="outline" size="sm" className="h-10" onClick={onPrint}>
+                                <Printer className="mr-1.5 h-4 w-4" />
+                                {t.notebook.exportPrint}
+                            </Button>
+                            {!readOnly && selectMode && (
+                                <Button variant="secondary" size="sm" className="h-10" onClick={onToggleSelectMode}>
+                                    <ListChecks className="mr-1.5 h-4 w-4" />
+                                    {t.notebook.cancelSelect}
+                                </Button>
+                            )}
                         </div>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="sm" className="h-10" aria-label={t.notebook.moreActions}>
+                                    <MoreHorizontal className="h-4 w-4 sm:mr-1.5" />
+                                    <span className="hidden sm:inline">{t.notebook.moreActions}</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56">
+                                <DropdownMenuItem onClick={onPrint} className="lg:hidden">
+                                    <Printer className="mr-2 h-4 w-4" />
+                                    {t.notebook.exportPrint}
+                                </DropdownMenuItem>
+                                {!readOnly && (
+                                    <DropdownMenuItem onClick={onToggleSelectMode}>
+                                        <ListChecks className="mr-2 h-4 w-4" />
+                                        {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
+                                    </DropdownMenuItem>
+                                )}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuLabel>{t.notebook.pageSize}</DropdownMenuLabel>
+                                <div className="px-2 pb-2">
+                                    <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
+                                        <SelectTrigger className="h-9 w-full">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {PAGE_SIZE_OPTIONS.map((size) => (
+                                                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </>
+                )}
             </div>
         </div>
     );

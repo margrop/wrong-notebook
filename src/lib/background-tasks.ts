@@ -119,6 +119,7 @@ const tasks: Map<string, StoredTask> = store.__backgroundTasks ??= new Map();
 
 let sequence = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let saveChain: Promise<void> = Promise.resolve();
 
 /** 持久化文件路径；测试环境默认不写盘 */
 function persistenceFile(): string | null {
@@ -166,25 +167,31 @@ function ensureLoaded() {
     }
 }
 
-function saveNow() {
+function saveNow(): Promise<void> {
     saveTimer = null;
     const file = persistenceFile();
-    if (!file) return;
-    // 唯一临时名，避免并发/多次写盘共用同一路径；失败时清理残留临时文件
-    const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-    try {
-        fs.mkdirSync(/* turbopackIgnore: true */ path.dirname(/* turbopackIgnore: true */ file), { recursive: true });
-        fs.writeFileSync(/* turbopackIgnore: true */ temp, JSON.stringify([...tasks.values()]));
-        fs.renameSync(/* turbopackIgnore: true */ temp, /* turbopackIgnore: true */ file);
-    } catch (error) {
-        fs.rmSync(/* turbopackIgnore: true */ temp, { force: true });
-        logger.warn({ error }, 'Failed to save background tasks');
-    }
+    if (!file) return Promise.resolve();
+    const payload = JSON.stringify([...tasks.values()]);
+    const run = async () => {
+        // 唯一临时名，避免并发/多次写盘共用同一路径；失败时清理残留临时文件
+        const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
+        try {
+            await fs.promises.mkdir(/* turbopackIgnore: true */ path.dirname(/* turbopackIgnore: true */ file), { recursive: true });
+            await fs.promises.writeFile(/* turbopackIgnore: true */ temp, payload);
+            await fs.promises.rename(/* turbopackIgnore: true */ temp, /* turbopackIgnore: true */ file);
+        } catch (error) {
+            await fs.promises.rm(/* turbopackIgnore: true */ temp, { force: true }).catch(() => undefined);
+            logger.warn({ error }, 'Failed to save background tasks');
+        }
+    };
+    saveChain = saveChain.then(run, run);
+    return saveChain;
 }
+
 
 function scheduleSave() {
     if (saveTimer || !persistenceFile()) return;
-    saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
+    saveTimer = setTimeout(() => { void saveNow(); }, SAVE_DELAY_MS);
     // 不因待写盘的定时器阻止进程退出
     saveTimer.unref?.();
 }
@@ -436,8 +443,12 @@ export function resetBackgroundTasksForTest(options: { file?: string | null } = 
     store.__backgroundTasksLoaded = false;
 }
 
-/** 仅供测试：立即写盘 */
-export function flushBackgroundTasksForTest(): void {
-    if (saveTimer) clearTimeout(saveTimer);
-    saveNow();
+/** 仅供测试：立即异步写盘并等待完成 */
+export async function flushBackgroundTasksForTest(): Promise<void> {
+    if (saveTimer) {
+        clearTimeout(saveTimer);
+        await saveNow();
+    } else {
+        await saveChain;
+    }
 }

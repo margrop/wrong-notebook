@@ -141,6 +141,7 @@ export function AdminViewAsProvider({ children }: { children: ReactNode }) {
         } catch (error) {
             frontendLogger.error("[AdminViewAs]", "Failed to exit view-as mode", { error });
             setExiting(false);
+            throw error;
         }
     }, [setViewingAs]);
 

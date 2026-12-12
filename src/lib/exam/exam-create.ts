@@ -93,7 +93,7 @@ export async function createExamPaperFromSources(args: CreateExamPaperFromSource
             questionsCreate = orderedItems.map((item, index) => ({
                 order: index + 1,
                 errorItemId: item.id,
-                sourceShortId: item.shortId!,
+                sourceShortId: item.shortId ?? item.id.slice(0, 6),
                 ...snapshotOriginalQuestion(item),
             }));
         }
@@ -105,7 +105,7 @@ export async function createExamPaperFromSources(args: CreateExamPaperFromSource
             errorItemId: fromBank ? null : source.id,
             bankQuestionId: fromBank ? source.id : null,
             sourceShortId: source.shortId ?? source.id.slice(0, 6),
-            questionType: source.questionType,
+            questionType: normalizeQuestionType(source.questionType),
         }));
     }
     const paper = await prisma.examPaper.create({

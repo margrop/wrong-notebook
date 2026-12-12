@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRightLeft, FileJson, ListChecks, MoreHorizontal, PencilLine, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRightLeft, FileJson, ListChecks, MoreHorizontal, PencilLine, Printer, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BatchEditDialog } from "@/components/error-list/batch-edit-dialog";
 import { BatchProgress } from "@/components/error-list/batch-progress";
@@ -10,6 +11,7 @@ import { MoveToNotebookDialog } from "@/components/error-list/move-to-notebook-d
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { QuestionSimilarityDialog } from "@/components/question-similarity-dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { savePrintSelection } from "@/lib/print/print-preview-selection";
 import type { BatchRunnerState } from "@/lib/hooks/use-batch-runner";
 
 interface ErrorListSelectionBarProps {
@@ -45,9 +47,20 @@ export function ErrorListSelectionBar({
     onRetryBatch,
 }: ErrorListSelectionBarProps) {
     const { t } = useLanguage();
+    const router = useRouter();
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
     const [moveDialogOpen, setMoveDialogOpen] = useState(false);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
+
+    const handlePrintSelected = () => {
+        if (selectedIds.length === 0) return;
+        const token = savePrintSelection(selectedIds);
+        if (token) {
+            router.push(`/print-preview?selection=${encodeURIComponent(token)}`);
+            return;
+        }
+        router.push(`/print-preview?ids=${encodeURIComponent(selectedIds.join(","))}`);
+    };
 
     return (
         <div data-testid="error-list-selection-bar" className="pb-safe fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 p-3 shadow-lg backdrop-blur sm:p-4">
@@ -65,6 +78,14 @@ export function ErrorListSelectionBar({
                     >
                         <ListChecks className="mr-2 h-4 w-4" />
                         {t.notebook.selectAll}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={handlePrintSelected}
+                        disabled={selectedIds.length === 0 || deleting}
+                    >
+                        <Printer className="mr-2 h-4 w-4" />
+                        {t.notebook.printSelected}
                     </Button>
                     <Button
                         variant="outline"
@@ -125,6 +146,13 @@ export function ErrorListSelectionBar({
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" side="top" className="w-52">
+                            <DropdownMenuItem
+                                onClick={handlePrintSelected}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <Printer className="mr-2 h-4 w-4" />
+                                {t.notebook.printSelected}
+                            </DropdownMenuItem>
                             <DropdownMenuItem
                                 onClick={() => setExportDialogOpen(true)}
                                 disabled={selectedIds.length === 0 || deleting}

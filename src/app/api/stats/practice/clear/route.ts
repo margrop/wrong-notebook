@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
+import { invalidateReviewScheduleForItems } from "@/lib/review-due";
 
 const logger = createLogger('api:stats:practice:clear');
 
@@ -24,11 +26,12 @@ export const DELETE = withUser(async (_req: Request, { user }: AuthenticatedCont
         });
         const itemIds = affected.flatMap(({ errorItemId }) => errorItemId ? [errorItemId] : []);
 
-        const result = await prisma.$transaction(async (tx) => {
+        const result = await runSerializedTransaction(async (tx) => {
             const deleted = await tx.practiceRecord.deleteMany({
                 where: { userId },
             });
 
+            await invalidateReviewScheduleForItems(itemIds, tx);
             if (itemIds.length === 0) {
                 return { count: deleted.count, resetIds: [] as string[], reevaluateIds: [] as string[] };
             }

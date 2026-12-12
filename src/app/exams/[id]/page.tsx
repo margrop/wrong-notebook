@@ -23,6 +23,7 @@ import { apiClient, ApiError } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
+import { summarizePaperModes } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
@@ -286,7 +287,22 @@ export default function ExamDetailPage() {
                         <h1 className="text-xl sm:text-2xl font-bold tracking-tight break-words">{paper.title}</h1>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <ExamStatusBadge status={paper.status} gradedCount={gradedCount} totalCount={readyCount} />
-                            {paper.mode === 'original' && <Badge variant="secondary">{t.exam.modes.original}</Badge>}
+                            {(() => {
+                                const modeSummary = summarizePaperModes(paper.questions, paper.mode);
+                                if (modeSummary.isMixed) {
+                                    return (
+                                        <Badge variant="secondary">
+                                            {t.exam.modeMixedSummary
+                                                .replace("{original}", String(modeSummary.originalCount))
+                                                .replace("{generate}", String(modeSummary.generateCount))}
+                                        </Badge>
+                                    );
+                                }
+                                if (modeSummary.originalCount > 0) {
+                                    return <Badge variant="secondary">{t.exam.modes.original}</Badge>;
+                                }
+                                return null;
+                            })()}
                             <span>{t.exam.progress.replace("{ready}", String(readyCount)).replace("{total}", String(paper.questions.length))}</span>
                             {readyCount > 0 && (
                                 <span>{t.exam.gradedProgress.replace("{graded}", String(gradedCount)).replace("{total}", String(readyCount))}</span>
@@ -377,6 +393,7 @@ export default function ExamDetailPage() {
                 <ExamDetailQuestions
                     paperId={paper.id}
                     paperMode={paper.mode}
+                    paperDifficulty={paper.difficulty}
                     groupByType={paper.groupByType}
                     groupByTypeSaving={savingGroupByType}
                     defaultShowAnswer={isAdmin}

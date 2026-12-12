@@ -4,7 +4,7 @@ export const MIN_FIGURE_SCALE = 10;
 export const MAX_FIGURE_SCALE = 200;
 
 /** 配图显示来源：AI 重绘、识别裁剪的原图，或用户手动上传的清晰配图 */
-export const FIGURE_SOURCES = ['svg', 'image', 'upload'] as const;
+export const FIGURE_SOURCES = ['svg', 'image', 'upload', 'none'] as const;
 export type FigureSource = typeof FIGURE_SOURCES[number];
 
 /** 校验配图来源取值；未知值按旧数据回退到 svg */
@@ -18,6 +18,7 @@ export function normalizeFigureSource(
     images: { svg?: string | null; image?: string | null; upload?: string | null },
 ): FigureSource {
     const source = isValidFigureSource(value) ? value : 'svg';
+    if (source === 'none') return 'none';
     if (source === 'upload' && images.upload) return 'upload';
     if (source === 'image' && images.image) return 'image';
     if (images.svg) return 'svg';

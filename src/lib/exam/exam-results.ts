@@ -1,9 +1,13 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
+import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
+import type { ExamMode } from "@/lib/exam/exam-types";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 /** 作答结果录入与原题快照复制。 */
 
@@ -32,6 +36,8 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
                 select: {
                     id: true,
                     errorItemId: true,
+                    mode: true,
+                    difficulty: true,
                     questionText: true,
                     answerText: true,
                     analysis: true,
@@ -45,24 +51,28 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
         throw new Error('EXAM_NOT_FOUND');
     }
 
-    // 原题直出模式没有 AI 生成难度，练习记录的难度写 null
-    const recordDifficulty = paper.mode === 'original' ? null : paper.difficulty;
-
+    const paperMode = paper.mode as ExamMode;
     const questionMap = new Map(paper.questions.map((question) => [question.id, question]));
     const affected = new Set<string>();
 
-    await prisma.$transaction(async (tx) => {
+    await runSerializedTransaction(async (tx) => {
         for (const { questionId, result, subResults: rawSubResults, score } of results) {
             const question = questionMap.get(questionId);
             // 原题已删除的题目无法计入举一反三记录
             if (!question?.errorItemId) continue;
 
+            const effectiveMode = resolveQuestionMode(question.mode, paperMode);
+            // 原题直出没有 AI 生成难度；变式题取单题难度（缺省回退卷面难度）
+            const recordDifficulty = effectiveMode === 'original'
+                ? null
+                : resolveQuestionDifficulty(question.difficulty, paper.difficulty);
+
             let effectiveResult = result ?? null;
             let effectiveScore = score ?? null;
             let serializedSubResults: string | null = null;
             if (rawSubResults && rawSubResults.length > 0) {
-                // 原题直出模式沿用错题已保存的小问（含人工修正的边界），举一反三题按题目文字拆分
-                const subQuestions = paper.mode === 'original'
+                // 原题直出沿用错题已保存的小问（含人工修正的边界），变式题按题目文字拆分
+                const subQuestions = effectiveMode === 'original'
                     ? parseSubQuestions(question.errorItem?.subQuestions)
                     : splitSubQuestions(question.questionText, question.answerText);
                 if (subQuestions.length === 0) throw new Error('SUB_RESULTS_INVALID');
@@ -102,6 +112,9 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
         }
     });
 
+    for (const errorItemId of affected) {
+        await syncErrorItemReviewSchedule(errorItemId).catch(() => undefined);
+    }
     return [...affected];
 }
 

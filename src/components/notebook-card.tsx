@@ -1,6 +1,6 @@
 "use client";
 
-import { Atom, BookOpen, BookText, ChevronRight, FlaskConical, Globe, Landmark, Languages, Leaf, Microscope, Scale, Sigma } from "lucide-react";
+import { Atom, BookOpen, BookText, CalendarCheck, ChevronRight, FlaskConical, Globe, Landmark, Languages, Leaf, Microscope, Scale, Sigma } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
 import { resolveNotebookScope } from "@/lib/notebook-scope";
@@ -13,6 +13,12 @@ interface NotebookCardProps {
     errorCount: number;
     onClick: () => void;
     itemLabel?: string;
+    /** 当前错题本今日待复习题数；大于 0 时展示可直达复习页的角标 */
+    dueReviewCount?: number;
+    /** 角标文案模板，含 {count} 占位符 */
+    dueLabel?: string;
+    /** 点击待复习角标时直达该错题本的在线巩固复习页 */
+    onDueClick?: () => void;
     /** 共享错题本的角色标签；自有错题本不传 */
     roleLabel?: string;
     /** 共享错题本的所有者显示名 */
@@ -35,7 +41,19 @@ const SUBJECT_STYLE: Record<NotebookSubject, { icon: LucideIcon; className: stri
 
 const DEFAULT_STYLE = { icon: BookOpen, className: "bg-accent text-accent-foreground" };
 
-export function NotebookCard({ name, stage, subjectKey, errorCount, onClick, itemLabel = "items", roleLabel, ownerName }: NotebookCardProps) {
+export function NotebookCard({
+    name,
+    stage,
+    subjectKey,
+    errorCount,
+    onClick,
+    itemLabel = "items",
+    dueReviewCount = 0,
+    dueLabel = "{count} due",
+    onDueClick,
+    roleLabel,
+    ownerName,
+}: NotebookCardProps) {
     const scope = resolveNotebookScope({ name, stage, subjectKey });
     const { icon: Icon, className: iconClass } = scope.subject ? SUBJECT_STYLE[scope.subject] : DEFAULT_STYLE;
 
@@ -65,12 +83,34 @@ export function NotebookCard({ name, stage, subjectKey, errorCount, onClick, ite
                 {ownerName && (
                     <p className="truncate text-xs text-muted-foreground">{ownerName}</p>
                 )}
-                <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                     <span className="font-medium tabular-nums text-foreground">{errorCount}</span>
                     {itemLabel}
                     <span className="text-border">|</span>
                     <NotebookScopeLabel notebook={{ name, stage, subjectKey }} className="truncate" />
                 </p>
+                {dueReviewCount > 0 && (
+                    <div className="mt-2">
+                        {onDueClick ? (
+                            <button
+                                type="button"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    onDueClick();
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/25 dark:text-amber-300"
+                            >
+                                <CalendarCheck className="h-3.5 w-3.5" />
+                                {dueLabel.replace("{count}", String(dueReviewCount))}
+                            </button>
+                        ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                                <CalendarCheck className="h-3.5 w-3.5" />
+                                {dueLabel.replace("{count}", String(dueReviewCount))}
+                            </span>
+                        )}
+                    </div>
+                )}
             </div>
 
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />

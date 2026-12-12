@@ -32,6 +32,7 @@ const ALIGN_CLASS: Record<FigureAlign, string> = {
 export function QuestionFigure({ svg, image, uploadImage, source, scale, align, className }: QuestionFigureProps) {
     const { t } = useLanguage();
     const effectiveSource = normalizeFigureSource(source, { svg, image, upload: uploadImage });
+    if (effectiveSource === "none") return null;
     const src = effectiveSource === "upload"
         ? uploadImage
         : effectiveSource === "image"

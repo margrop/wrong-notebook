@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { notFound, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { generateExamPaper, isPaperGenerating } from "@/lib/exam/exam";
+import { generateExamPaper, isPaperGenerating, resolveQuestionMode } from "@/lib/exam/exam";
+import type { ExamMode } from "@/lib/exam/exam";
 import { FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE, normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import type { FigureAlign } from "@/lib/figure-scale";
 import { MAX_CUSTOM_ANSWER_SPACE_PX, MIN_CUSTOM_ANSWER_SPACE_PX, normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
@@ -20,7 +21,7 @@ const logger = createLogger('api:exams:id');
 const updateFigureSchema = z.object({
     figureScale: z.number().int().min(MIN_FIGURE_SCALE).max(MAX_FIGURE_SCALE).optional(),
     figureAlign: z.enum(FIGURE_ALIGNS).optional(),
-    figureSource: z.enum(['svg', 'image', 'upload']).optional(),
+    figureSource: z.enum(['svg', 'image', 'upload', 'none']).optional(),
     // 题下留白手动值；null 表示恢复按全局留白档位
     answerSpacePx: z.number().int().min(MIN_CUSTOM_ANSWER_SPACE_PX).max(MAX_CUSTOM_ANSWER_SPACE_PX).nullable().optional(),
     questionId: z.string().min(1).optional(),
@@ -124,7 +125,7 @@ export const GET = withUser(async (
                 ...(question.figureImage !== undefined ? { figureImage: toClientMediaUrl(question.figureImage) } : {}),
                 ...(question.figureUploadImage !== undefined ? { figureUploadImage: toClientMediaUrl(question.figureUploadImage) } : {}),
                 // 原题直出沿用错题已保存的小问边界；举一反三按生成题文字拆分
-                subQuestions: paper.mode === 'original'
+                subQuestions: resolveQuestionMode(question.mode, paper.mode as ExamMode) === 'original'
                     ? parseSubQuestions(errorItem?.subQuestions)
                     : splitSubQuestions(question.questionText, question.answerText),
                 figureScale: normalizeFigureScale(question.figureScale),
@@ -244,7 +245,7 @@ export const PATCH = withUser(async (
         }
 
         const { figureScale, figureAlign, figureSource, answerSpacePx, questionId } = parsed.data;
-        const data: { figureScale?: number; figureAlign?: FigureAlign; figureSource?: 'svg' | 'image' | 'upload'; answerSpacePx?: number | null } = {};
+        const data: { figureScale?: number; figureAlign?: FigureAlign; figureSource?: 'svg' | 'image' | 'upload' | 'none'; answerSpacePx?: number | null } = {};
         if (figureScale !== undefined) data.figureScale = figureScale;
         if (figureAlign !== undefined) data.figureAlign = figureAlign;
         if (figureSource !== undefined) data.figureSource = figureSource;

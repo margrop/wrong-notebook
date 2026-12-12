@@ -709,12 +709,15 @@ export async function markImportTaskRead(user: Pick<User, 'id'>, id: string): Pr
     return (await prisma.importTask.count({ where: { id, userId: user.id } })) > 0;
 }
 
-/** 丢弃任务；正在保存时不允许，避免已入库的结果失去记录 */
+/**
+ * 丢弃任务：任意状态均可丢弃（含识别中与保存中）。删除保存中的任务时，
+ * 尚未完成关联写入的保存事务找不到任务即整笔回滚；已提交的保存仍保留其错题。
+ */
 export async function discardImportTask(user: Pick<User, 'id'>, id: string): Promise<NextResponse> {
     const task = await findOwnTask(user, id);
     if (!task) return notFound('IMPORT_TASK_NOT_FOUND');
-    const deleted = await serializeWrite(() => prisma.importTask.deleteMany({ where: { id, userId: user.id, status: { not: 'saving' } } }));
-    if (deleted.count === 0) return createErrorResponse('IMPORT_TASK_BUSY', 409, ErrorCode.CONFLICT);
+    const deleted = await serializeWrite(() => prisma.importTask.deleteMany({ where: { id, userId: user.id } }));
+    if (deleted.count === 0) return notFound('IMPORT_TASK_NOT_FOUND');
     return NextResponse.json({ success: true });
 }
 

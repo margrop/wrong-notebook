@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
     failNextSave: false,
     crashAfterWrite: false,
     saveGate: null as Promise<void> | null,
+    saveStarted: null as (() => void) | null,
     session: { user: { id: 'user-1', email: 'import-task@example.com', role: 'user' }, expires: '2099-01-01' } as {
         user: { id: string; email: string; role: string };
         expires: string;
@@ -37,6 +38,8 @@ vi.mock('@/lib/question/question-save', async (importOriginal) => {
     return {
         ...original,
         saveQuestion: vi.fn(async (...[user, body, options]: Parameters<typeof original.saveQuestion>) => {
+            mocks.saveStarted?.();
+            mocks.saveStarted = null;
             if (mocks.saveGate) await mocks.saveGate;
             if (mocks.failNextSave) {
                 mocks.failNextSave = false;
@@ -128,6 +131,7 @@ beforeEach(async () => {
     mocks.failNextSave = false;
     mocks.crashAfterWrite = false;
     mocks.saveGate = null;
+    mocks.saveStarted = null;
     mocks.analyzeImage.mockReset();
     mocks.analyzeImage.mockResolvedValue(parsed());
     mocks.recognizeGrade.mockResolvedValue(null);
@@ -356,6 +360,22 @@ describe('识别导入任务', () => {
         expect((await create({ imageBase64: 'not-a-data-url' })).response.status).toBe(400);
         expect((await CREATE(json({ imageBase64: IMAGE }))).status).toBe(400);
         expect(await database.importTask.count()).toBe(0);
+    });
+
+    it('保存中也能丢弃：任务删除后保存事务整笔回滚，不留下未关联的错题', async () => {
+        await database.user.update({ where: { id: 'user-1' }, data: { confirmBeforeImport: false } });
+        const gate = Promise.withResolvers<void>();
+        const started = Promise.withResolvers<void>();
+        mocks.saveGate = gate.promise;
+        mocks.saveStarted = started.resolve;
+        const { task } = await create();
+        await started.promise;
+        expect((await database.importTask.findUniqueOrThrow({ where: { id: task.id } })).status).toBe('saving');
+        expect((await DISCARD(json({}, 'DELETE'), params(task.id))).status).toBe(200);
+        expect(await database.importTask.count()).toBe(0);
+        gate.resolve();
+        await waitForImportTaskForTest(task.id);
+        expect(await database.errorItem.count()).toBe(0);
     });
 
     it('并发确认时保存挂起：失败的抢占请求不会移除获胜者的执行登记，查询不会误判为中断', async () => {

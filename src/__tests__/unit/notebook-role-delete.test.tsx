@@ -6,6 +6,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import NotebookWorkspaceLayout from "@/app/notebooks/[id]/layout";
 import NotebookDetailPage from "@/app/notebooks/[id]/page";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
@@ -19,6 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next-auth/react", () => ({ useSession: () => mocks.session }));
 vi.mock("next/navigation", () => ({
     useParams: () => ({ id: "nb1" }),
+    usePathname: () => "/notebooks/nb1",
     useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.get, put: vi.fn(), delete: vi.fn() } }));
@@ -56,9 +58,16 @@ async function flush() {
     });
 }
 
-function hasDeleteButton(): boolean {
-    return [...container.querySelectorAll("button")].some((button) =>
-        button.textContent?.includes(translations.zh.common.delete));
+async function hasDeleteMenuItem(): Promise<boolean> {
+    const trigger = container.querySelector<HTMLButtonElement>('[data-testid="notebook-header-more"]');
+    if (!trigger) return false;
+    await act(async () => {
+        trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+        trigger.click();
+    });
+    await flush();
+    return [...document.body.querySelectorAll('[role="menuitem"]')].some((item) =>
+        item.textContent?.includes(translations.zh.common.delete));
 }
 
 beforeEach(() => {
@@ -79,29 +88,29 @@ afterEach(async () => {
 describe("错题本删除入口按角色显示", () => {
     it("学生所有者保留删除按钮", async () => {
         mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
-        await act(async () => root.render(<LanguageProvider><NotebookDetailPage /></LanguageProvider>));
+        await act(async () => root.render(<LanguageProvider><NotebookWorkspaceLayout><NotebookDetailPage /></NotebookWorkspaceLayout></LanguageProvider>));
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(true);
+        expect(await hasDeleteMenuItem()).toBe(true);
     });
 
     it("可编辑共享成员看不到删除按钮", async () => {
         mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
         mocks.get.mockResolvedValue({ ...notebook, role: "edit" });
-        await act(async () => root.render(<LanguageProvider><NotebookDetailPage /></LanguageProvider>));
+        await act(async () => root.render(<LanguageProvider><NotebookWorkspaceLayout><NotebookDetailPage /></NotebookWorkspaceLayout></LanguageProvider>));
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(false);
+        expect(await hasDeleteMenuItem()).toBe(false);
     });
 
     it("管理员所有者保留删除按钮", async () => {
         mocks.session = { status: "authenticated", data: { user: { role: "admin" } } };
-        await act(async () => root.render(<LanguageProvider><NotebookDetailPage /></LanguageProvider>));
+        await act(async () => root.render(<LanguageProvider><NotebookWorkspaceLayout><NotebookDetailPage /></NotebookWorkspaceLayout></LanguageProvider>));
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(true);
+        expect(await hasDeleteMenuItem()).toBe(true);
     });
 });

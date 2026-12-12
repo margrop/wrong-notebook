@@ -36,6 +36,8 @@ interface CorrectionEditorProps {
     /** 连续校对场景：保存后直接进入下一道待校对题目 */
     onSaveAndNext?: (data: CorrectionDraft) => Promise<void>;
     onCancel: () => void;
+    /** 放弃（删除）这道待校对的题；提供时显示放弃入口 */
+    onDiscard?: () => void;
     imagePreview?: string | null;
     initialSubjectId?: string;
     aiTimeout?: number;
@@ -44,7 +46,7 @@ interface CorrectionEditorProps {
 }
 
 /** AI 识别后的校对页：左侧编辑，右侧预览，确认后保存到错题本 */
-export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel, imagePreview, initialSubjectId, aiTimeout, figureTools }: CorrectionEditorProps) {
+export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel, onDiscard, imagePreview, initialSubjectId, aiTimeout, figureTools }: CorrectionEditorProps) {
     const { timeZone } = useTimeZone();
     const { t, language } = useLanguage();
     // 「按原样入库」路径用占位空格通过 ParsedQuestionSchema 的 min(1) 校验，此处还原为空串，
@@ -175,6 +177,11 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl font-bold">{t.editor.title}</h2>
                 <div className="flex flex-wrap gap-2">
+                    {onDiscard && (
+                        <Button variant="ghost" onClick={onDiscard} disabled={isSaving}>
+                            {t.editor.discard}
+                        </Button>
+                    )}
                     <Button variant="outline" onClick={onCancel}>
                         {t.editor.cancel}
                     </Button>
@@ -298,6 +305,11 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
 
             {/* 手机端底部固定保存栏，避免长表单滚动后还要回到顶部保存；z-[45] 需高于全局底部导航（z-40）且低于弹窗（z-50） */}
             <div data-testid="correction-mobile-save-bar" className="fixed inset-x-0 bottom-0 z-[45] flex gap-2 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+                {onDiscard && (
+                    <Button variant="ghost" className="flex-1" onClick={onDiscard} disabled={isSaving}>
+                        {t.editor.discard}
+                    </Button>
+                )}
                 <Button variant="outline" className="flex-1" onClick={onCancel}>
                     {t.editor.cancel}
                 </Button>

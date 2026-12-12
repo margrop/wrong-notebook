@@ -57,7 +57,7 @@ export function AiStep({ onSaved }: AiStepProps) {
                 <h2 className="text-lg font-semibold">{t.setup.ai.title}</h2>
                 <p className="text-sm text-muted-foreground">{t.setup.ai.desc}</p>
             </div>
-            <AiProviderSettings config={config} setConfig={setConfig} loading={loading} saving={saving} onSave={handleSave} />
+            <AiProviderSettings config={config} setConfig={setConfig} loading={loading} saving={saving} onSave={handleSave} defaultCollapseRouting />
         </div>
     );
 }

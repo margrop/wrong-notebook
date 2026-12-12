@@ -1,7 +1,7 @@
 /**
  * 导入步骤：复习计划与试卷（含题目）。
  */
-import { summarizePaperStatus } from "@/lib/exam/exam";
+import { EXAM_DIFFICULTIES, EXAM_MODES, summarizePaperStatus } from "@/lib/exam/exam";
 import { sanitizeFigureSvg } from "@/lib/figure-svg";
 import { sanitizeFigureImage, sanitizeUploadedFigureImage } from "@/lib/figure-image";
 import { normalizeFigureSource } from "@/lib/figure-scale";
@@ -97,6 +97,8 @@ export async function importExamPapers(ctx: ImportContext): Promise<void> {
                         ? (importAll ? bankQuestionIdMap.get(question.bankQuestionId) ?? null : question.bankQuestionId)
                         : null,
                     sourceShortId: String(question.sourceShortId || ''),
+                    mode: typeof question.mode === 'string' && (EXAM_MODES as readonly string[]).includes(question.mode) ? question.mode : null,
+                    difficulty: typeof question.difficulty === 'string' && (EXAM_DIFFICULTIES as readonly string[]).includes(question.difficulty) ? question.difficulty : null,
                     status: paper.statuses[index],
                     questionText: question.questionText,
                     answerText: question.answerText,

@@ -101,6 +101,17 @@ describe("resolveViewAsRedirectPath", () => {
         expect(resolveViewAsRedirectPath("/practice")).toBeNull();
         expect(resolveViewAsRedirectPath("/admin")).toBeNull();
     });
+
+    it("带单账号资源 ID 查询参数的页面返回清理参数后的安全路径", () => {
+        expect(resolveViewAsRedirectPath("/", "?notebook=nb-1")).toBe("/");
+        expect(resolveViewAsRedirectPath("/practice", "?id=err-1")).toBe("/practice");
+        expect(resolveViewAsRedirectPath("/practice", "?questionId=q-1")).toBe("/practice");
+        expect(resolveViewAsRedirectPath("/review", "?itemId=err-1&session=1")).toBe("/review");
+        expect(resolveViewAsRedirectPath("/stats", "?subject=nb-1")).toBe("/stats");
+        expect(resolveViewAsRedirectPath("/print-preview", "?ids=err-1,err-2")).toBe("/notebooks");
+        expect(resolveViewAsRedirectPath("/print-preview", "?selection=tok-1")).toBe("/notebooks");
+        expect(resolveViewAsRedirectPath("/stats", "?range=7d")).toBeNull();
+    });
 });
 
 describe("AdminAccountSwitcher", () => {

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { PracticeResultCard } from "@/components/practice-result-card";
 import { QuestionFigure } from "@/components/question-figure";
-import { PracticeQuickEntries } from "@/components/practice/quick-entries";
+import { NotebookEntryRedirect } from "@/components/notebook/notebook-entry-redirect";
 import { DifficultyPicker, DifficultySelect } from "@/components/practice/difficulty-picker";
 import { GenerateButton } from "@/components/practice/generate-button";
 import { PracticeSourcePicker } from "@/components/practice/source-picker";
@@ -19,8 +19,6 @@ import { PracticeFeedback } from "@/components/practice/practice-feedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { usePracticeSession } from "@/lib/hooks/use-practice-session";
-import { PageHeader } from "@/components/ui/page-header";
-import { PracticeHistory } from "@/components/practice/practice-history";
 import { PracticeQuestionDetailView } from "@/components/practice/practice-question-detail";
 
 export const dynamic = 'force-dynamic';
@@ -203,14 +201,7 @@ function PracticeRoot() {
     }
     if (errorItemId) return <PracticeContent />;
 
-    return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <PageHeader title={t.practice.history?.title || t.practice.title} description={t.practice.history?.subtitle || t.practice.subtitle} />
-            <PracticeQuickEntries />
-
-            <PracticeHistory />
-        </div>
-    );
+    return <NotebookEntryRedirect targetSubpath="study?mode=practice" />;
 }
 
 export default function PracticePage() {

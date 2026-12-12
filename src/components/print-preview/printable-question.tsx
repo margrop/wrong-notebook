@@ -79,6 +79,8 @@ export const PrintableQuestion = memo(function PrintableQuestion({
         ? <OriginalQuestionImage src={item.originalImageUrl} alt={t.detail?.originalProblem || 'Question Image'} scale={options.imageScale} />
         : null;
 
+    const showInlineAnswers = (options.answerPlacement ?? "inline") === "inline";
+
     return (
         // content-visibility：屏幕外的题目跳过排版绘制，题目多时滚动和切换选项更流畅；打印时全部渲染
         <div className={`mb-4 border-b last:border-b-0 print:break-inside-avoid [content-visibility:auto] [contain-intrinsic-size:auto_480px] print:[content-visibility:visible] ${reserveAnswerSpace ? "pb-4" : "pb-6"}`}>
@@ -132,14 +134,14 @@ export const PrintableQuestion = memo(function PrintableQuestion({
                 originalImage
             )}
 
-            {options.showAnswers && item.answerText && (
+            {showInlineAnswers && options.showAnswers && item.answerText && (
                 <div className="mb-4">
                     <h3 className="font-semibold mb-2">{t.printPreview?.referenceAnswer || 'Reference Answer'}:</h3>
                     <MarkdownRenderer content={item.answerText} />
                 </div>
             )}
 
-            {options.showAnalysis && item.analysis && (
+            {showInlineAnswers && options.showAnalysis && item.analysis && (
                 <div className="mb-4">
                     <h3 className="font-semibold mb-2">{t.printPreview?.analysis || 'Analysis'}:</h3>
                     <MarkdownRenderer content={item.analysis} />

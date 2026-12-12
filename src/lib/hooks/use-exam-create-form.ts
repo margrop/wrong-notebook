@@ -34,14 +34,17 @@ interface CreateExamResponse {
 export interface UseExamCreateFormOptions {
     /** 创建成功后关闭外层抽屉 */
     onClose?: () => void;
+    /** 指定时锁定当前错题本，不再拉取全部错题本列表 */
+    fixedSubjectId?: string;
 }
 
 /** 组卷表单的状态与提交逻辑：加载错题本、卷别与题型，维护本机偏好并创建试卷 */
-export function useExamCreateForm({ onClose }: UseExamCreateFormOptions = {}) {
+export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateFormOptions = {}) {
     const { t, language } = useLanguage();
     const router = useRouter();
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
-    const [subjectIds, setSubjectIds] = useState<string[]>([]);
+    const [selectedSubjectIds, setSubjectIds] = useState<string[]>([]);
+    const subjectIds = useMemo(() => (fixedSubjectId ? [fixedSubjectId] : selectedSubjectIds), [fixedSubjectId, selectedSubjectIds]);
     const [tagNames, setTagNames] = useState<string[]>([]);
     const [paperLevelIds, setPaperLevelIds] = useState<string[]>([]);
     const [questionTypes, setQuestionTypes] = useState<string[]>([]);
@@ -64,13 +67,14 @@ export function useExamCreateForm({ onClose }: UseExamCreateFormOptions = {}) {
     const { groups: paperGroups, loading: groupsLoading } = usePaperGroups();
 
     useEffect(() => {
+        if (fixedSubjectId) return;
         apiClient.get<Notebook[]>("/api/notebooks")
             .then((data) => {
                 setNotebooks(data);
                 if (data.length === 1) setSubjectIds([data[0].id]);
             })
             .catch(() => setNotebooks([]));
-    }, []);
+    }, [fixedSubjectId]);
 
     const sourceRequestKey = useMemo(
         () => (subjectIds.length > 0 ? `${source}:${[...subjectIds].sort().join(",")}` : null),

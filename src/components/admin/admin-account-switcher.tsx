@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Check, ChevronDown, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,18 +40,24 @@ export function AdminAccountSwitcher({ userName, userEmail, delegation }: AdminA
     const [loading, setLoading] = useState(false);
     const [loadError, setLoadError] = useState(false);
     const [busy, setBusy] = useState(false);
+    const fetchSeqRef = useRef(0);
 
     const fetchAccounts = useCallback(async () => {
+        const seq = ++fetchSeqRef.current;
         setLoading(true);
         setLoadError(false);
         try {
             const list = await apiClient.get<ViewAsTarget[]>(delegation?.accountsUrl ?? "/api/admin/users?scope=switchable");
+            if (fetchSeqRef.current !== seq) return;
             setAccounts(list);
         } catch (error) {
+            if (fetchSeqRef.current !== seq) return;
             frontendLogger.warn("[AdminAccountSwitcher]", "Failed to load switchable accounts", { error });
             setLoadError(true);
         } finally {
-            setLoading(false);
+            if (fetchSeqRef.current === seq) {
+                setLoading(false);
+            }
         }
     }, [delegation]);
 
@@ -63,6 +69,7 @@ export function AdminAccountSwitcher({ userName, userEmail, delegation }: AdminA
     };
 
     const handleSwitch = async (account: ViewAsTarget) => {
+        if (busy || exiting) return;
         if (viewingAs?.id === account.id) {
             setOpen(false);
             return;
@@ -80,10 +87,13 @@ export function AdminAccountSwitcher({ userName, userEmail, delegation }: AdminA
     };
 
     const handleExit = async () => {
+        if (busy || exiting) return;
         setBusy(true);
         try {
             await exitViewingAs();
-        } finally {
+        } catch (error) {
+            frontendLogger.error("[AdminAccountSwitcher]", "Failed to return to admin account", { error });
+            toast.error(t.common.error);
             setBusy(false);
         }
     };

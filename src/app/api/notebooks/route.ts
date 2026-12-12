@@ -8,6 +8,8 @@ import { createNotebookSchema } from "@/lib/schemas/notebooks";
 import { stageFromEducationStage, STAGE_SUBJECTS, type NotebookSubject } from "@/lib/notebook-scope";
 import { accessibleSubjectWhere, isNotebookShareRole } from "@/lib/notebook-access";
 import { runNotebookCreateHooks } from "@/lib/notebook-hooks";
+import { getAppTimeZone } from "@/lib/config";
+import { countDueReviewBySubject } from "@/lib/review-due";
 
 const logger = createLogger('api:notebooks');
 
@@ -31,12 +33,14 @@ interface NotebookListRow {
         status: string;
         createdAt: Date;
     }>;
+    dueReviewCount: number;
     _count: { errorItems: number };
 }
 
 /** 读取当前账号可访问的错题本（自有 + 已接受共享），带所有者与成员信息 */
 async function fetchAccessibleNotebooks(userId: string): Promise<NotebookListRow[]> {
-    const rows = await prisma.subject.findMany({
+    const [rows, dueCounts] = await Promise.all([
+        prisma.subject.findMany({
         where: accessibleSubjectWhere(userId),
         include: {
             _count: { select: { errorItems: true } },
@@ -47,7 +51,9 @@ async function fetchAccessibleNotebooks(userId: string): Promise<NotebookListRow
             },
         },
         orderBy: { createdAt: 'desc' },
-    });
+    }),
+        countDueReviewBySubject(userId, { timeZone: getAppTimeZone() }),
+    ]);
 
     return rows.map(({ user: owner, shares, ...subject }) => {
         const isOwner = subject.userId === userId;
@@ -56,6 +62,7 @@ async function fetchAccessibleNotebooks(userId: string): Promise<NotebookListRow
         return {
             ...subject,
             ownerName: owner?.name || owner?.email || null,
+            dueReviewCount: dueCounts.get(subject.id) ?? 0,
             role,
             // 成员名单只给所有者，避免把其他成员账号暴露给普通共享成员
             ...(isOwner ? {

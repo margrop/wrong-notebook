@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
 import { PrintItemPicker } from "@/components/print-preview/print-item-picker";
 import { PrintOptions, type PrintDisplayOptions } from "@/components/print-preview/print-options";
+import { PrintableAnswerSection } from "@/components/print-preview/printable-answer-section";
 import { PrintableQuestion } from "@/components/print-preview/printable-question";
 import { apiClient } from "@/lib/api-client";
 import type { PaginatedResponse, PrintableErrorItem } from "@/types/api";
@@ -17,6 +18,7 @@ import { PRINT_PREVIEW_PAGE_SIZE } from "@/lib/constants/pagination";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { loadAllImages } from "@/lib/print/print-images";
 import { DEFAULT_PRINT_OPTIONS, readStoredPrintOptions, writeStoredPrintOptions } from "@/lib/print/print-preview-options";
+import { parsePrintIdsParam, readPrintSelection } from "@/lib/print/print-preview-selection";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import {
     chunk,
@@ -24,6 +26,7 @@ import {
     getPrintPreviewCountLabel,
     getPrintPreviewEmptyState,
     getSelectedPrintItems,
+    hasEndAnswerContent,
     shouldReserveAnswerSpace,
 } from "@/lib/print/print-preview";
 
@@ -61,14 +64,32 @@ function PrintPreviewContent() {
 
     const fetchItems = useCallback(async () => {
         try {
-            // 打印预览需要所有符合条件的题目，逐页读取，不在单页上限处截断
-            const allItems = await fetchAllPages((page) => {
-                const params = new URLSearchParams(searchParams.toString());
-                params.set("page", String(page));
-                params.set("pageSize", String(PRINT_PREVIEW_PAGE_SIZE));
-                params.set("view", "print");
-                return apiClient.get<PaginatedResponse<PrintableErrorItem>>(`/api/error-items/list?${params.toString()}`);
-            });
+            const selectionToken = searchParams.get("selection");
+            const idsParam = searchParams.get("ids");
+            let allItems: PrintableErrorItem[];
+
+            if (selectionToken !== null || idsParam !== null) {
+                const targetIds = selectionToken !== null
+                    ? (readPrintSelection(selectionToken) ?? [])
+                    : parsePrintIdsParam(idsParam);
+                if (targetIds.length === 0) {
+                    allItems = [];
+                } else {
+                    const response = await apiClient.post<PaginatedResponse<PrintableErrorItem>>("/api/error-items/list", {
+                        ids: targetIds,
+                    });
+                    allItems = response.items;
+                }
+            } else {
+                // 打印预览需要所有符合条件的题目，逐页读取，不在单页上限处截断
+                allItems = await fetchAllPages((page) => {
+                    const params = new URLSearchParams(searchParams.toString());
+                    params.set("page", String(page));
+                    params.set("pageSize", String(PRINT_PREVIEW_PAGE_SIZE));
+                    params.set("view", "print");
+                    return apiClient.get<PaginatedResponse<PrintableErrorItem>>(`/api/error-items/list?${params.toString()}`);
+                });
+            }
             setItems(allItems);
             setSelectedIds(new Set(allItems.map((item) => item.id)));
         } catch (error) {
@@ -98,7 +119,10 @@ function PrintPreviewContent() {
     const paperGroupNames = useMemo(() => new Map(paperGroups.map((group) => [group.id, group.name])), [paperGroups]);
     const selectedItems = useMemo(() => getSelectedPrintItems(items, selectedIds), [items, selectedIds]);
     const printNumbers = useMemo(() => new Map(selectedItems.map((item, index) => [item.id, index + 1])), [selectedItems]);
-    const reserveAnswerSpace = shouldReserveAnswerSpace(options.showAnswers, options.showAnalysis);
+    const answerPlacement = options.answerPlacement ?? "inline";
+    const reserveAnswerSpace = shouldReserveAnswerSpace(options.showAnswers, options.showAnalysis, answerPlacement);
+    const showEndAnswerSection = answerPlacement === "end"
+        && hasEndAnswerContent(selectedItems, options.showAnswers, options.showAnalysis);
     const countLabel = getPrintPreviewCountLabel(items.length, selectedItems.length);
     const emptyState = getPrintPreviewEmptyState(items.length, selectedItems.length);
 
@@ -185,6 +209,14 @@ function PrintPreviewContent() {
                         onRemove={removeFromPrint}
                     />
                 ))}
+
+                {showEndAnswerSection && (
+                    <PrintableAnswerSection
+                        items={selectedItems}
+                        showAnswers={options.showAnswers}
+                        showAnalysis={options.showAnalysis}
+                    />
+                )}
 
                 {emptyState && (
                     <div className="text-center py-12 text-muted-foreground">

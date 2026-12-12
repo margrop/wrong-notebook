@@ -222,11 +222,12 @@ export abstract class BaseAIProvider implements AIService {
         }
     }
 
-    async generateSimilarQuestion(originalQuestion: string, knowledgePoints: string[], language: 'zh' | 'en' = 'zh', difficulty: DifficultyLevel = 'medium', gradeSemester?: string | null, originalFigureSvg?: string | null): Promise<ParsedQuestion> {
+    async generateSimilarQuestion(originalQuestion: string, knowledgePoints: string[], language: 'zh' | 'en' = 'zh', difficulty: DifficultyLevel = 'medium', gradeSemester?: string | null, originalFigureSvg?: string | null, questionType?: string | null): Promise<ParsedQuestion> {
         const config = getAppConfig();
         const systemPrompt = generateSimilarQuestionRequest(language, originalQuestion, knowledgePoints, difficulty, {
             customTemplate: config.prompts?.similar,
             originalFigureSvg,
+            questionType,
         }, gradeSemester);
         const userPrompt = systemPrompt.user;
 
@@ -235,7 +236,7 @@ export abstract class BaseAIProvider implements AIService {
         try {
             const text = await this.run({ task: 'similar', system: systemPrompt.system, user: userPrompt });
             logger.box('🤖 AI Raw Response', text);
-            return normalizeGeneratedQuestion(parseQuestionResponse(text));
+            return normalizeGeneratedQuestion(parseQuestionResponse(text), questionType);
         } catch (error) {
             logger.error({ error, stack: error instanceof Error ? error.stack : undefined }, 'Error during question generation');
             this.handleError(error);

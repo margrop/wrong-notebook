@@ -19,7 +19,7 @@ import { frontendLogger } from "@/lib/frontend-logger";
 import { confirmAllImportBatch, conflictBatch, discardImportBatch, markImportBatchRead, retryImportBatch, startImportBatch } from "@/lib/import/import-batch-client";
 import { MAX_START_IMAGES_LENGTH } from "@/lib/import/import-batch-types";
 import type { BatchItemImage } from "@/lib/import/import-batch-client";
-import { retryImportTask } from "@/lib/import/import-task-client";
+import { discardImportTask, retryImportTask } from "@/lib/import/import-task-client";
 import type { ImportTaskSummary } from "@/lib/import/import-task-types";
 import { usePageTitle } from "@/lib/page-title";
 import { fetchConfirmBeforeImport } from "@/lib/import/question-import";
@@ -172,6 +172,14 @@ export default function ImportBatchPage() {
         await batchState.refresh();
     });
 
+    /** 放弃（删除）一道未完成的题：识别中、保存中、待校对或失败均可；其余题与已导入的错题不受影响 */
+    const discardOne = (task: ImportTaskSummary) => run(async () => {
+        if (!await confirmDialog(t.importBatch.discardItemConfirm)) return;
+        await discardImportTask(task.id);
+        toast.success(t.importBatch.discardItemDone);
+        await batchState.refresh();
+    });
+
     const confirmAll = () => run(async () => {
         const result = await confirmAllImportBatch(batch.id);
         batchState.replace(result.batch);
@@ -206,7 +214,7 @@ export default function ImportBatchPage() {
                     onDismissConflict={batchState.dismissConflictCopy}
                 />
             ) : (
-                <BatchProgress batch={batch} image={image} pages={pageViews} busy={busy} onRetryFailed={retry} onRetryOne={retryOne} onConfirmAll={confirmAll} />
+                <BatchProgress batch={batch} image={image} pages={pageViews} busy={busy} onRetryFailed={retry} onRetryOne={retryOne} onDiscardOne={discardOne} onConfirmAll={confirmAll} />
             )}
         </main>
     );

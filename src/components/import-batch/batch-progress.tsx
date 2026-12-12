@@ -21,6 +21,8 @@ interface BatchProgressProps {
     busy: boolean;
     onRetryFailed: () => void;
     onRetryOne: (task: ImportTaskSummary) => void;
+    /** 放弃（删除）一道未完成的题（识别中、保存中、待校对或失败） */
+    onDiscardOne: (task: ImportTaskSummary) => void;
     onConfirmAll: () => void;
 }
 
@@ -39,8 +41,8 @@ function StatusLine({ task }: { task: ImportTaskSummary }) {
     return <span className="flex items-center gap-1 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{labels[task.status]}</span>;
 }
 
-/** 开始解析后的统一进度与逐题结果：成功、重复、待校对、失败；只重试失败的题 */
-export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetryOne, onConfirmAll }: BatchProgressProps) {
+/** 开始解析后的统一进度与逐题结果：成功、重复、待校对、失败；只重试失败的题，其余未完成题可放弃 */
+export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetryOne, onDiscardOne, onConfirmAll }: BatchProgressProps) {
     const { t } = useLanguage();
     const questionNoOf = useQuestionNo();
     const { counts } = batch;
@@ -173,6 +175,11 @@ export function BatchProgress({ batch, image, pages, busy, onRetryFailed, onRetr
                                     {task.status === "failed" && (
                                         <Button type="button" size="sm" variant="outline" onClick={() => onRetryOne(task)} disabled={busy}>
                                             <RotateCcw className="mr-1 h-3 w-3" />{t.importTasks.retry}
+                                        </Button>
+                                    )}
+                                    {task.status !== "saved" && (
+                                        <Button type="button" size="sm" variant="ghost" onClick={() => onDiscardOne(task)} disabled={busy}>
+                                            {t.importBatch.discardItem}
                                         </Button>
                                     )}
                                 </div>

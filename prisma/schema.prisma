@@ -34,6 +34,7 @@ model User {
   enableSvgAnimation Boolean @default(true) // 是否显示 SVG 动画讲解
   themePreference String @default("system") // 界面主题：system 跟随系统、light 浅色、dark 深色
   mobileNavFourth String @default("exams") // 手机底部第 4 个入口：exams 试卷 | review 复习
+  adminOwnNotebookEnabled Boolean @default(false) // 是否显示管理员本人视角的错题录入与管理导航
   aiDataConsentAt DateTime? // 同意将题目等数据发送给第三方 AI 服务商的时间；为空表示尚未同意，AI 功能不可用
   errorItemSeq Int @default(999) // 已分配的最大错题流水号，新错题取 +1（第一题为 1000）；删除错题不回收
 
@@ -282,6 +283,11 @@ model ErrorItem {
   masteryReason      String?
   masterySource      String?   // ai | rule
   masteryEvaluatedAt DateTime?
+
+  // 物化艾宾浩斯复习到期索引：避免每次「今日待复习」全表扫描错题与作答记录
+  nextReviewAt     DateTime?
+  reviewStage      Int?
+  reviewTimeZone   String?
   
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -306,6 +312,10 @@ model ErrorItem {
   // 试卷等级跨账号筛选、掌握度重评估队列与全站时间统计
   @@index([paperLevel])
   @@index([userId, masteryEvaluatedAt])
+  // 「今日待复习」到期索引：按用户/错题本直接检索到期题目
+  @@index([userId, nextReviewAt])
+  @@index([userId, subjectId, nextReviewAt])
+  @@index([userId, reviewTimeZone])
   @@index([createdAt])
   @@unique([userId, seqNo])
 }
@@ -424,6 +434,8 @@ model ExamQuestion {
   errorItem     ErrorItem? @relation(fields: [errorItemId], references: [id], onDelete: SetNull)
   bankQuestionId String?  // 真题库来源题目 ID 快照；无外键，题库删除后试卷仍保留题目快照
   sourceShortId String     // 来源题目短 ID 快照，原题删除后仍保留
+  mode          String?    // 单题出题方式：original 原题直出 | generate 举一反三变式；为空时回退 paper.mode
+  difficulty    String?    // 单题变式难度：easy | medium | hard | harder；原题为 null，变式为空时回退 paper.difficulty
   status        String     @default("pending") // pending | ready | failed
   questionText  String?
   answerText    String?
@@ -663,4 +675,20 @@ model TelemetryError {
   @@index([createdAt])
   @@index([forwardedAt, createdAt])
   @@index([fingerprint, createdAt])
+}
+
+/// 外部媒体对象引用索引：加速 /api/media/resolve 鉴权（替代 5 表全表扫描）并支撑孤儿对象垃圾回收。
+model MediaRefIndex {
+  id        String   @id @default(cuid())
+  mediaRef  String
+  userId    String
+  subjectId String?
+  entity    String   // error_item | exam_question | exam_answer_sheet | exam_answer_crop | practice_record
+  entityId  String
+  createdAt DateTime @default(now())
+
+  @@unique([mediaRef, entity, entityId])
+  @@index([mediaRef])
+  @@index([userId, mediaRef])
+  @@index([entity, entityId])
 }

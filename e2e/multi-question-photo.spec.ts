@@ -81,6 +81,12 @@ test('[E2E-B04] 照片批次开启人工确认：逐题校对后回到本批，�
     await expect(page.getByTestId('batch-counts')).toContainText('待校对 3');
     expect(await scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(0);
 
+    // 放弃一道待校对的题：任务删除，其余题保留
+    await page.getByTestId('batch-task').nth(1).getByRole('button', { name: '放弃此题' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '确认' }).click();
+    await expect(page.getByTestId('batch-counts')).toContainText('待校对 2');
+    expect(await scenario.db.importTask.count({ where: { batchId: (await batchOf(scenario)).id } })).toBe(2);
+
     await page.getByTestId('batch-task').first().getByRole('link', { name: '校对' }).click();
     await expect(page).toHaveURL(/\/import-tasks\/[a-f0-9]+$/);
     const question = page.locator('textarea').first();
@@ -88,10 +94,10 @@ test('[E2E-B04] 照片批次开启人工确认：逐题校对后回到本批，�
     await saveCorrectionToNotebook(page);
     // 校对保存后回到本批题目
     await expect(page).toHaveURL(/\/import-batches\/[a-f0-9]+$/);
-    await expect(page.getByTestId('batch-counts')).toContainText('待校对 2');
-    await page.getByRole('button', { name: '按识别结果导入其余 2 题' }).click();
+    await expect(page.getByTestId('batch-counts')).toContainText('待校对 1');
+    await page.getByRole('button', { name: '按识别结果导入其余 1 题' }).click();
     await expect(page.getByTestId('batch-progress')).toHaveAttribute('data-phase', 'done', { timeout: 20000 });
-    expect(await scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(3);
+    expect(await scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(2);
     expect(await scenario.db.errorItem.count({ where: { userId: scenario.user.id, questionText: `校对后的第 1 题 ${scenario.marker}` } })).toBe(1);
     expect(await calls(scenario, 'analysis')).toHaveLength(3);
 });
