@@ -26,6 +26,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     figureReview: process.env.FIGURE_REVIEW === 'true',
     // 学生端答案与解析默认折叠，避免直接看到解析；管理员可在「设置 → 通用」关闭
     collapseAnswersForStudents: true,
+    studentFocusMode: false,
     openai: {
         instances: process.env.OPENAI_API_KEY ? [{
             id: 'env-default',

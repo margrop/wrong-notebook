@@ -73,6 +73,7 @@ function ErrorDetailContent() {
     const [svgAnimationEnabled, setSvgAnimationEnabled] = useState(true);
     // 学生端答案与解析默认折叠；管理员视角始终展开
     const [collapseAnswers, setCollapseAnswers] = useState(false);
+    const [studentFocusMode, setStudentFocusMode] = useState(false);
     // 复习状态由举一反三记录和掌握概率决定，随掌握面板的数据更新
     const [masteryStatus, setMasteryStatus] = useState<MasteryStatus | null>(null);
     const [savingDifficulty, setSavingDifficulty] = useState(false);
@@ -145,10 +146,14 @@ function ErrorDetailContent() {
             .catch(err => frontendLogger.error('[ErrorDetail]', 'Failed to fetch user info', { error: err }));
 
         // 全局设置决定学生端答案/解析是否默认折叠；管理员视角始终展开
-        apiClient.get<{ collapseAnswersForStudents?: boolean }>("/api/settings")
+        apiClient.get<{ collapseAnswersForStudents?: boolean; studentFocusMode?: boolean }>("/api/settings")
             .then(settings => {
                 // 会话角色到达后 effect 会重跑，旧请求不能覆盖新的判断
-                if (!cancelled) setCollapseAnswers(session?.user?.role !== "admin" && settings.collapseAnswersForStudents !== false);
+                const isStudent = session?.user?.role !== "admin";
+                if (!cancelled) {
+                    setCollapseAnswers(isStudent && settings.collapseAnswersForStudents !== false);
+                    setStudentFocusMode(isStudent && settings.studentFocusMode === true);
+                }
             })
             .catch(err => frontendLogger.warn('[ErrorDetail]', 'Failed to read answer collapse setting', { error: err }));
 
@@ -251,7 +256,9 @@ function ErrorDetailContent() {
     if (!item) return <EmptyState icon={FileQuestion} title={t.detail.notFound || "Item not found"} className="m-4 md:m-8" />;
 
     // 只读共享成员可查看与练习，但不能修改题目内容或生成/删除配图与动画
-    const readOnly = item.canWrite === false;
+    const readOnly = item.canWrite === false || studentFocusMode;
+    const shouldCollapseAnswers = collapseAnswers || studentFocusMode;
+    const expandConfirmPrompt = studentFocusMode ? t.detail.confirmExpandAnswer : undefined;
     const backHref = returnTo ?? queuePosition?.returnHref ?? (item.subjectId ? `/notebooks/${item.subjectId}` : "/notebooks");
 
     return (
@@ -306,8 +313,9 @@ function ErrorDetailContent() {
                             titleClassName="text-primary"
                             contentClassName="font-semibold"
                             readOnly={readOnly}
-                            collapsible={collapseAnswers}
-                            defaultCollapsed={collapseAnswers}
+                            collapsible={shouldCollapseAnswers}
+                            defaultCollapsed={shouldCollapseAnswers}
+                            confirmBeforeExpand={expandConfirmPrompt}
                             headerActions={!isSimpleMode ? <RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} /> : undefined}
                         >
                             {item.referenceImageUrl && (
@@ -328,8 +336,9 @@ function ErrorDetailContent() {
                             rows={12}
                             placeholder={t.detail.analysisPlaceholder}
                             readOnly={readOnly}
-                            collapsible={collapseAnswers}
-                            defaultCollapsed={collapseAnswers}
+                            collapsible={shouldCollapseAnswers}
+                            defaultCollapsed={shouldCollapseAnswers}
+                            confirmBeforeExpand={expandConfirmPrompt}
                             headerActions={!isSimpleMode ? <>
                                 <RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />
                                 <GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />
