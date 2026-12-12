@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { validationError, internalError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
@@ -37,7 +38,7 @@ export const PUT = withUser(async (req: Request, { user }: AuthenticatedContext)
         }
         const access = await getNotebookAccessSets(user.id);
         const writableWhere = writableErrorItemWhere(user.id, access.writeIds);
-        const results = await prisma.$transaction(
+        const results = await runSerializedBatchTransaction(() =>
             Array.from(idsByValue, ([answerSpacePx, ids]) => prisma.errorItem.updateMany({
                 where: { id: { in: ids }, ...writableWhere },
                 data: { answerSpacePx },

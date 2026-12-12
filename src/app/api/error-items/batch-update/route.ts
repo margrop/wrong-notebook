@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import type { Prisma } from "@prisma/client";
 import { badRequest, internalError, validationError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
@@ -87,7 +88,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                         });
                         tagCache.set(cacheKey, tagConnections);
                     }
-                    await prisma.$transaction(async (tx) => {
+                    await runSerializedTransaction(async (tx) => {
                         await tx.errorItem.update({
                             where: { id: item.id },
                             data: {

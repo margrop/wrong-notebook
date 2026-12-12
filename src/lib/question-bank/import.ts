@@ -5,6 +5,7 @@
 import "server-only";
 import type { QuestionBank, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { createLogger } from "@/lib/logger";
 import { SUBJECT_DISPLAY_NAMES, isNotebookSubject } from "@/lib/notebook-scope";
 import { saveQuestion } from "@/lib/question/question-save";
@@ -74,7 +75,7 @@ export async function importQuestionBank(options: ImportBankOptions): Promise<Im
     let bank: QuestionBank;
     try {
         // 题库与题目同一事务写入：题目写入失败时整体回滚，不留 questionCount > 0 的空壳题库
-        bank = await prisma.$transaction(async (tx) => {
+        bank = await runSerializedTransaction(async (tx) => {
             const created = await tx.questionBank.create({
                 data: {
                     name,

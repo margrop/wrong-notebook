@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
-import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { internalError } from "@/lib/api-errors";
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider";
 import { createLogger } from "@/lib/logger";
@@ -21,7 +21,7 @@ async function handlePost(_req: Request, { session }: AuthenticatedContext) {
         logger.info({ email: session.user.email }, 'System reset initiated');
 
         const deletedUserIds: string[] = [];
-        await prisma.$transaction(async (tx) => {
+        await runSerializedTransaction(async (tx) => {
             await tx.practiceRecord.deleteMany({});
             await tx.practiceQuestion.deleteMany({});
             await tx.examPaper.deleteMany({});

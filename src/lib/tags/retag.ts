@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { getAIService } from "@/lib/ai";
 import type { AiCallScope } from "@/lib/ai";
 import { getMathTagsFromDB, getScopeTagsFromDB, getUserScopeTagsFromDB } from "@/lib/ai/tag-service";
@@ -291,7 +292,7 @@ export async function retagErrorItem(errorItemId: string, userId: string): Promi
         }))
         : null;
 
-    await prisma.$transaction(async (tx) => {
+    await runSerializedTransaction(async (tx) => {
         // 该学段没有课程库时，AI 自行命名的知识点落库为当前用户的标签（挂在对应年级节点下）
         const created = createdTagNames.length > 0
             ? await resolveOrCreateTags(tx, { userId, tagNames: createdTagNames, ...tagScope })
