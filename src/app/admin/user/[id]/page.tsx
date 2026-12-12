@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/lib/feedback";
 import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
+import { navigateAfterViewAsChange } from "@/lib/admin-view-as";
 import { AdminUserDetail } from "@/types/api";
 
 export default function AdminUserDetailPage() {
@@ -47,8 +48,7 @@ export default function AdminUserDetailPage() {
         setEntering(true)
         try {
             await switchViewingAs(userId, data ? { id: data.user.id, name: data.user.name ?? null, email: data.user.email } : undefined)
-            router.push(destination)
-            router.refresh()
+            navigateAfterViewAsChange(destination)
         } catch (error) {
             frontendLogger.error('[AdminUserDetail]', 'Failed to enter view-as mode', { error })
             toast.error(t.admin?.viewAs?.enterFailed || "Failed to view as this user")

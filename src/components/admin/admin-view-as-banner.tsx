@@ -4,6 +4,7 @@ import { Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { toast } from "@/lib/feedback";
 
 /** 管理员查看他人数据时的全局提示条；只读会话级状态，退出后恢复管理员本人视角 */
 export function AdminViewAsBanner() {
@@ -18,7 +19,7 @@ export function AdminViewAsBanner() {
             <span className="min-w-0 flex-1 truncate">
                 {(t.admin?.viewAs?.banner || "Viewing as {name}; all changes are recorded under this account.").replace("{name}", viewingAs.name || viewingAs.email)}
             </span>
-            <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-amber-900 hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-amber-900/40" onClick={() => { void exitViewingAs(); }} disabled={exiting}>
+            <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2 text-amber-900 hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-amber-900/40" onClick={() => { void exitViewingAs().catch(() => toast.error(t.common?.error || "Error")); }} disabled={exiting}>
                 <X className="mr-1 h-3.5 w-3.5" />
                 {t.admin?.viewAs?.exit || "Exit"}
             </Button>

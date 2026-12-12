@@ -85,7 +85,8 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
         const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, adminOwnNotebookEnabled, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
 
         // 管理员以他人身份查看（view-as）时，普通偏好可按目标账号更新，但账号凭据不能误改
-        if (session.user.id !== user.id && (email || (password && password.length > 0))) {
+        const emailChanged = Boolean(email && email.trim() && email.trim() !== user.email);
+        if (session.user.id !== user.id && (emailChanged || (password && password.length > 0))) {
             return forbidden("Cannot modify credentials while viewing another account");
         }
 

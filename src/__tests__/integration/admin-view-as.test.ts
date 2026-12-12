@@ -29,8 +29,9 @@ vi.mock('@/lib/prisma', () => ({
 import { GET, POST, DELETE } from '@/app/api/admin/view-as/route';
 import { withUser } from '@/lib/api-handler';
 
-const adminRow = { id: 'admin-1', email: 'admin@example.com', name: 'Admin', role: 'admin' };
-const targetRow = { id: 'child-1', email: 'child@example.com', name: 'Child', role: 'user' };
+const adminRow = { id: 'admin-1', email: 'admin@example.com', name: 'Admin', role: 'admin', isActive: true };
+const targetRow = { id: 'child-1', email: 'child@example.com', name: 'Child', role: 'user', isActive: true };
+const disabledRow = { id: 'child-disabled', email: 'disabled@example.com', name: 'Disabled', role: 'user', isActive: false };
 
 describe('/api/admin/view-as', () => {
     beforeEach(() => {
@@ -40,6 +41,7 @@ describe('/api/admin/view-as', () => {
         mocks.userFindUnique.mockImplementation(({ where }) => {
             if (where.email === 'admin@example.com' || where.id === 'admin-1') return Promise.resolve(adminRow);
             if (where.id === 'child-1') return Promise.resolve(targetRow);
+            if (where.id === 'child-disabled') return Promise.resolve(disabledRow);
             return Promise.resolve(null);
         });
     });
@@ -65,10 +67,39 @@ describe('/api/admin/view-as', () => {
         expect(await response.json()).toEqual({ id: 'child-1' });
     });
 
-    it('退出查看时删除 cookie', async () => {
+    it('退出查看时以匹配属性显式过期 cookie', async () => {
         const response = await DELETE(new Request('http://localhost/api/admin/view-as', { method: 'DELETE' }));
         expect(response.status).toBe(200);
-        expect(mocks.cookieStore.delete).toHaveBeenCalledWith('wn_admin_view_as');
+        expect(mocks.cookieStore.set).toHaveBeenCalledWith(
+            'wn_admin_view_as',
+            '',
+            expect.objectContaining({ httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 }),
+        );
+    });
+
+    it('目标用户已停用时拒绝设置', async () => {
+        const response = await POST(new Request('http://localhost/api/admin/view-as', {
+            method: 'POST',
+            body: JSON.stringify({ userId: 'child-disabled' }),
+            headers: { 'Content-Type': 'application/json' },
+        }));
+        expect(response.status).toBe(400);
+        expect(mocks.cookieStore.set).not.toHaveBeenCalled();
+    });
+
+    it('切换到管理员本人时清理 cookie 并返回 null', async () => {
+        const response = await POST(new Request('http://localhost/api/admin/view-as', {
+            method: 'POST',
+            body: JSON.stringify({ userId: 'admin-1' }),
+            headers: { 'Content-Type': 'application/json' },
+        }));
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ target: null });
+        expect(mocks.cookieStore.set).toHaveBeenCalledWith(
+            'wn_admin_view_as',
+            '',
+            expect.objectContaining({ maxAge: 0, path: '/' }),
+        );
     });
 
     it('目标用户不存在时拒绝设置', async () => {
