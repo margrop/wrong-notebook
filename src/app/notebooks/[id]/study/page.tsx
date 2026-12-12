@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarCheck, ListOrdered, Printer, RefreshCw, Sparkles } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
+import { NotebookQuickPractice } from "@/components/practice/notebook-quick-practice";
 import { PracticeHistory } from "@/components/practice/practice-history";
 import { ReviewSession } from "@/components/review/review-session";
 import { Button } from "@/components/ui/button";
@@ -323,12 +324,7 @@ function NotebookStudyContent() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
-                        <span>{t.notebooks.study.practiceFromMistakesHint}</span>
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href={`/notebooks/${notebook.id}`}>{t.notebooks.tabs.list}</Link>
-                        </Button>
-                    </div>
+                    <NotebookQuickPractice notebookId={notebook.id} />
                     <PracticeHistory fixedNotebookId={notebook.id} />
                 </div>
             )}

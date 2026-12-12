@@ -93,6 +93,8 @@ export interface Notebook {
     shares?: NotebookShareEntry[];
     /** 共享成员自己的关系 ID，用于退出共享；所有者没有 */
     shareId?: string;
+    /** 当前错题本今日待复习题数 */
+    dueReviewCount?: number;
     _count?: {
         errorItems: number;
     };

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText, Loader2, Plus, Printer } from "lucide-react";
+import { FileCheck, FileText, Loader2, Plus, Printer, Sparkles } from "lucide-react";
 import { ExamCreateDrawer } from "@/components/exam/exam-create-drawer";
 import { ExamStatusBadge } from "@/components/exam/exam-status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ import { useNotebookWorkspace } from "@/contexts/NotebookWorkspaceContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { formatDateTime } from "@/lib/date-time";
+import { getApiErrorMessage } from "@/lib/error-message";
 import { toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
 import type { ExamPaperSummary, PaginatedResponse } from "@/types/api";
@@ -28,6 +29,8 @@ function parsePaperCount(value: string): number {
     const parsed = Number.parseInt(value, 10);
     return Number.isFinite(parsed) ? Math.min(50, Math.max(1, parsed)) : 10;
 }
+
+type QuickTemplateId = "unmastered" | "wrong";
 
 export default function NotebookExamsPage() {
     const { notebook } = useNotebookWorkspace();
@@ -41,6 +44,7 @@ export default function NotebookExamsPage() {
     const [reviewPaperOpen, setReviewPaperOpen] = useState(false);
     const [reviewPaperCount, setReviewPaperCount] = useState("10");
     const [creatingReviewPaper, setCreatingReviewPaper] = useState(false);
+    const [creatingTemplate, setCreatingTemplate] = useState<QuickTemplateId | null>(null);
     const papers = data?.items ?? null;
 
     useEffect(() => {
@@ -81,23 +85,110 @@ export default function NotebookExamsPage() {
         }
     };
 
+    const createQuickExam = async (template: QuickTemplateId) => {
+        if (creatingTemplate || creatingReviewPaper) return;
+        setCreatingTemplate(template);
+        try {
+            const payload = template === "unmastered"
+                ? {
+                    subjectIds: [notebook.id],
+                    scope: "unmastered",
+                    mode: "original",
+                    count: 10,
+                    pickRule: "least_practiced",
+                    balanceByTag: true,
+                    title: `${notebook.name} · ${t.notebooks.examTemplates.unmasteredTitle}`,
+                    language,
+                }
+                : {
+                    subjectIds: [notebook.id],
+                    scope: "unmastered",
+                    mode: "generate",
+                    count: 6,
+                    lastResult: "wrong",
+                    pickRule: "least_practiced",
+                    difficulty: "medium",
+                    balanceByTag: true,
+                    title: `${notebook.name} · ${t.notebooks.examTemplates.wrongTitle}`,
+                    language,
+                };
+            const res = await apiClient.post<{ id: string }>("/api/exams", payload);
+            router.push(`/exams/${res.id}`);
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 400) {
+                toast.info(t.notebooks.examTemplates.noMatchingItems);
+            } else {
+                toast.error(getApiErrorMessage(error) || t.notebooks.examTemplates.createFailed);
+            }
+            frontendLogger.error("[NotebookExams]", "Failed to create quick template exam", { error, template, subjectId: notebook.id });
+        } finally {
+            setCreatingTemplate(null);
+        }
+    };
+
     const difficultyLabels = t.practice.difficulty as Record<string, string>;
+    const busy = creatingReviewPaper || creatingTemplate !== null;
 
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
                 <p className="text-sm text-muted-foreground">{t.notebooks.study.examsDesc}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setReviewPaperOpen(true)}>
-                        <Printer className="mr-1.5 h-4 w-4" />
-                        {t.review.paperStart}
-                    </Button>
-                    <Button size="sm" onClick={() => setShowForm(true)} aria-label={t.exam.create}>
-                        <Plus className="mr-1.5 h-4 w-4" />
-                        {t.exam.create}
-                    </Button>
-                </div>
+                <Button size="sm" onClick={() => setShowForm(true)} aria-label={t.exam.create}>
+                    <Plus className="mr-1.5 h-4 w-4" />
+                    {t.exam.create}
+                </Button>
             </div>
+
+            {/* 常用一键快捷组卷模板：覆盖家长最高频的三种打印/测验场景 */}
+            <section className="space-y-3">
+                <h2 className="text-sm font-semibold text-muted-foreground">{t.notebooks.examTemplates.title}</h2>
+                <div className="grid gap-3 md:grid-cols-3">
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setReviewPaperOpen(true)}
+                        className="flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                            {creatingReviewPaper ? <Loader2 className="h-5 w-5 animate-spin" /> : <Printer className="h-5 w-5" />}
+                        </span>
+                        <span className="min-w-0 space-y-1">
+                            <span className="block text-sm font-semibold text-foreground">{t.notebooks.examTemplates.dueTitle}</span>
+                            <span className="block text-xs text-muted-foreground">{t.notebooks.examTemplates.dueDesc}</span>
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void createQuickExam("unmastered")}
+                        className="flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-300">
+                            {creatingTemplate === "unmastered" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileCheck className="h-5 w-5" />}
+                        </span>
+                        <span className="min-w-0 space-y-1">
+                            <span className="block text-sm font-semibold text-foreground">{t.notebooks.examTemplates.unmasteredTitle}</span>
+                            <span className="block text-xs text-muted-foreground">{t.notebooks.examTemplates.unmasteredDesc}</span>
+                        </span>
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void createQuickExam("wrong")}
+                        className="flex items-start gap-3 rounded-2xl border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300">
+                            {creatingTemplate === "wrong" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                        </span>
+                        <span className="min-w-0 space-y-1">
+                            <span className="block text-sm font-semibold text-foreground">{t.notebooks.examTemplates.wrongTitle}</span>
+                            <span className="block text-xs text-muted-foreground">{t.notebooks.examTemplates.wrongDesc}</span>
+                        </span>
+                    </button>
+                </div>
+            </section>
 
             <ExamCreateDrawer open={showForm} onOpenChange={setShowForm} fixedSubjectId={notebook.id} />
 
