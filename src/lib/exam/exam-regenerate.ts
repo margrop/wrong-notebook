@@ -7,7 +7,6 @@ import { createLogger } from "@/lib/logger";
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
-import { normalizeFigureSource } from "@/lib/figure-scale";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { refreshPaperStatus } from "@/lib/exam/exam-status";
@@ -181,10 +180,7 @@ export async function regenerateExamQuestion(
                 figureSvg: generated.figureSvg ?? null,
                 figureImage: source.figureImage,
                 figureUploadImage: source.figureUploadImage,
-                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(source.figureSource, {
-                    image: source.figureImage,
-                    upload: source.figureUploadImage,
-                }),
+                figureSource: generated.figureSvg ? 'svg' : 'none',
                 ...(questionType ? { questionType } : {}),
                 printRegions: null,
                 qrMarkers: null,

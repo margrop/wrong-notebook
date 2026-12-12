@@ -5,7 +5,6 @@ import { getAIService } from "@/lib/ai";
 import type { DifficultyLevel } from "@/lib/ai/types";
 import { createLogger } from "@/lib/logger";
 import { startBackgroundTask } from "@/lib/background-tasks";
-import { normalizeFigureSource } from "@/lib/figure-scale";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
 import { parseTagNames } from "@/lib/exam/exam-selection";
@@ -31,7 +30,6 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                     figureSvg: true,
                     figureImage: true,
                     figureUploadImage: true,
-                    figureSource: true,
                     questionType: true,
                     tags: { select: { name: true } },
                 },
@@ -45,7 +43,6 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
     let sourceFigureSvg: string | null = null;
     let figureImage: string | null = null;
     let figureUploadImage: string | null = null;
-    let figureSource: string = 'svg';
     let sourceQuestionType: string | null = null;
     if (question?.errorItem) {
         sourceText = question.errorItem.questionText || '';
@@ -54,7 +51,6 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
         sourceFigureSvg = question.errorItem.figureSvg;
         figureImage = question.errorItem.figureImage;
         figureUploadImage = question.errorItem.figureUploadImage;
-        figureSource = question.errorItem.figureSource;
         sourceQuestionType = question.errorItem.questionType;
     } else if (question?.bankQuestionId) {
         const bankQuestion = await prisma.bankQuestion.findUnique({
@@ -104,13 +100,10 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 answerText: generated.answerText,
                 analysis: generated.analysis,
                 figureSvg: generated.figureSvg ?? null,
-                // 保留来源错题的原图与上传配图快照：AI 没画出新图时回退显示，也可在试卷中切换来源
+                // 保留来源错题的原图与上传配图快照供用户显式切换；但变式题未生成新图时默认不展示旧图，避免图文矛盾
                 figureImage,
                 figureUploadImage,
-                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(figureSource, {
-                    image: figureImage,
-                    upload: figureUploadImage,
-                }),
+                figureSource: generated.figureSvg ? 'svg' : 'none',
                 ...(questionType ? { questionType } : {}),
                 error: null,
             },
