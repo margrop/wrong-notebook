@@ -42,13 +42,13 @@ function parsePositiveInt(raw: string | undefined, fallback: number, min: number
  * - 未显式设置时：仅外部存储（s3）默认开启，inline 默认关闭以保持零回归。
  */
 export function shouldArchiveCompress(
-    storageKind: "inline" | "s3",
+    storageKind: "inline" | "s3" | "local",
     env: Record<string, string | undefined> = process.env
 ): boolean {
     const flag = env.MEDIA_ARCHIVE_COMPRESS?.trim().toLowerCase();
     if (flag === "false") return false;
     if (flag === "true") return true;
-    return storageKind === "s3";
+    return storageKind !== "inline";
 }
 
 /**
