@@ -8,6 +8,7 @@ import { compare, hash } from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { notFound, badRequest, forbidden, conflict, validationError, internalError } from "@/lib/api-errors";
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider";
+import { cleanupOrphanMediaRefs, collectUserMediaRefs } from "@/lib/media/lifecycle";
 import { createLogger } from "@/lib/logger";
 import { isDefaultAdminPassword, DEFAULT_ADMIN_PASSWORD } from "@/lib/default-admin";
 import { syncMasteryLevels } from "@/lib/mastery";
@@ -242,7 +243,9 @@ async function handleDelete(req: Request, { user, session }: AuthenticatedContex
         return badRequest("Incorrect password");
     }
 
+    const userMediaRefs = await collectUserMediaRefs(user.id).catch(() => [] as string[]);
     await prisma.user.delete({ where: { id: user.id } });
+    await cleanupOrphanMediaRefs(userMediaRefs);
     logger.info({ userId: user.id }, 'User deleted own account');
     await notifyAiAccountUsersDeleted([user.id]);
 
