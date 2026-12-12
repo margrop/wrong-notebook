@@ -144,3 +144,29 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         return internalError("Failed to replace image");
     }
 });
+
+
+/**
+ * DELETE /api/error-items/:id/image
+ * 删除原题图片（将 originalImageUrl 清空），保留题干、解答与知识点等其余内容
+ */
+export const DELETE = withUser(async (_req: Request, { user, params }: RouteContext & AuthenticatedContext) => {
+    const { id } = await params;
+
+    try {
+        const item = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
+            return notFound("Item not found");
+        }
+
+        await prisma.errorItem.update({
+            where: { id },
+            data: { originalImageUrl: "" },
+        });
+        logger.info({ errorItemId: id }, 'Original image deleted');
+        return NextResponse.json({ originalImageUrl: "" });
+    } catch (error) {
+        logger.error({ error }, 'Error deleting original image');
+        return internalError("Failed to delete image");
+    }
+});
