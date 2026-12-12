@@ -1106,6 +1106,11 @@ export const en = {
             title: "Settings",
             save: "Save Settings",
             desc: "Manage your preferences and data.",
+            studentMode: {
+                themeLabel: "Appearance",
+                advancedToolsLabel: "Show advanced management tools",
+                advancedToolsDesc: "Enable to show question banks, batch actions, backup export, and AI regeneration tools.",
+            },
             paperGroups: {
                 title: "Paper Groups",
                 desc: "Customize paper groups like Unit Test, Midterm, Final. Default groups A/B/Other can be renamed but not deleted.",

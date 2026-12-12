@@ -24,6 +24,7 @@ import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { AppShellHeaderExtension, getExtraNavItems } from "@wrong-notebook/app-shell-extension";
 import { shareCurrentPage } from "@/lib/share-page";
 import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/share-page";
@@ -42,9 +43,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const { data: session, status } = useSession();
     const { capabilities } = useAccountCapabilities();
     const isAdmin = session?.user?.role === "admin";
+    const { isSimpleMode } = useStudentSimpleMode();
     const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled !== false;
-    const desktopNavItems = showOwnNotebookNav ? NAV_ITEMS : BANK_NAV_ITEMS;
-    const mobileNavItems = showOwnNotebookNav ? getMobileNavItems() : BANK_NAV_ITEMS;
+    const filterStudentNav = <T extends { key: string }>(items: T[]) =>
+        isSimpleMode ? items.filter((item) => item.key !== "banks") : items;
+    const desktopNavItems = showOwnNotebookNav ? filterStudentNav(NAV_ITEMS) : BANK_NAV_ITEMS;
+    const mobileNavItems = showOwnNotebookNav ? filterStudentNav(getMobileNavItems()) : BANK_NAV_ITEMS;
     const extraNavItems = showOwnNotebookNav ? getExtraNavItems(capabilities) : [];
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
@@ -136,12 +140,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             </Link>
                         )}
                         <AppShellHeaderExtension capabilities={capabilities} />
-                        <ThemeToggle />
+                        <div className="hidden md:inline-flex">
+                            <ThemeToggle />
+                        </div>
                         <SettingsDialog />
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="rounded-full text-foreground"
+                            className="hidden rounded-full text-foreground md:inline-flex"
                             onClick={() => void shareCurrentPage({
                                 fallbackTitle: t.app.title,
                                 copiedMessage: t.app.shareCopied,

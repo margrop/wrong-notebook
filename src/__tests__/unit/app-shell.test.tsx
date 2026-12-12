@@ -49,6 +49,7 @@ vi.mock("@/components/settings/question-type-settings", () => ({ QuestionTypeSet
 import { AppShell } from "@/components/app-shell";
 import { AccountLogoutSetting } from "@/components/settings/account-logout-setting";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { STUDENT_ADVANCED_TOOLS_STORAGE_KEY } from "@/lib/hooks/use-student-simple-mode";
 import { translations } from "@/lib/translations";
 
 let container: HTMLDivElement;
@@ -56,6 +57,7 @@ let root: Root;
 const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 
 beforeEach(() => {
+    localStorage.clear();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     mocks.sessionRole = "user";
     mocks.adminOwnNotebookEnabled = undefined;
@@ -202,7 +204,40 @@ describe("AppShell 顶栏与设置退出入口", () => {
         expect(document.querySelector('[role="dialog"][aria-label="在微信中分享"]')).toBeNull();
     });
 
-    it("打开设置并切换到账户标签页后可点击退出登录", async () => {
+    it("学生账号打开设置默认展示极简单页并可直接点击退出登录", async () => {
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+
+        const settingsTrigger = [...container.querySelectorAll("button")].find((btn) => btn.textContent?.includes("设置"));
+        expect(settingsTrigger).toBeDefined();
+
+        await act(async () => {
+            settingsTrigger!.click();
+        });
+
+        expect(document.querySelector('[data-testid="student-simple-settings"]')).not.toBeNull();
+        expect(document.querySelectorAll('[role="tab"]').length).toBe(0);
+
+        const logoutButton = [...document.querySelectorAll('[role="dialog"] button')].find((btn) => btn.textContent?.includes("退出登录")) as HTMLButtonElement | undefined;
+        expect(logoutButton).toBeDefined();
+
+        await act(async () => {
+            logoutButton!.click();
+        });
+        await flush();
+        expect(mocks.confirmDialog).toHaveBeenCalledWith(translations.zh.app.logoutConfirm, { destructive: true });
+        expect(mocks.signOut).toHaveBeenCalledWith({ callbackUrl: "/login" });
+    });
+
+    it("管理员打开设置并切换到账户标签页后可点击退出登录", async () => {
+        mocks.sessionRole = "admin";
         await act(async () => {
             root.render(
                 <LanguageProvider>
@@ -298,15 +333,17 @@ describe("AppShell 顶栏与设置退出入口", () => {
     });
 
     it.each([
-        { role: "admin", enabled: undefined, viewingStudent: false, onlyBank: false },
-        { role: "admin", enabled: true, viewingStudent: false, onlyBank: false },
-        { role: "admin", enabled: false, viewingStudent: false, onlyBank: true },
-        { role: "admin", enabled: false, viewingStudent: true, onlyBank: false },
-        { role: "user", enabled: false, viewingStudent: false, onlyBank: false },
-    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / $enabled / $viewingStudent）", async ({ role, enabled, viewingStudent, onlyBank }) => {
+        { role: "admin", enabled: undefined, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "admin", enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "admin", enabled: false, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
+        { role: "admin", enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "user", enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
+        { role: "user", enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / $enabled / $viewingStudent / $advanced）", async ({ role, enabled, viewingStudent, advanced, expected, logoHref }) => {
         mocks.sessionRole = role;
         mocks.adminOwnNotebookEnabled = enabled;
         if (viewingStudent) mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
+        if (advanced) localStorage.setItem(STUDENT_ADVANCED_TOOLS_STORAGE_KEY, "true");
 
         await act(async () => {
             root.render(<LanguageProvider><AppShell>内容</AppShell></LanguageProvider>);
@@ -314,8 +351,8 @@ describe("AppShell 顶栏与设置退出入口", () => {
 
         const [desktop, mobile] = container.querySelectorAll("nav");
         const hrefs = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
-        expect(hrefs(desktop)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/stats", "/banks"]);
-        expect(hrefs(mobile)).toEqual(onlyBank ? ["/banks"] : ["/", "/notebooks", "/stats", "/banks"]);
-        expect(container.querySelector("header a")?.getAttribute("href")).toBe(onlyBank ? "/banks" : "/");
+        expect(hrefs(desktop)).toEqual([...expected]);
+        expect(hrefs(mobile)).toEqual([...expected]);
+        expect(container.querySelector("header a")?.getAttribute("href")).toBe(logoHref);
     });
 });

@@ -25,6 +25,7 @@ import { apiClient } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { usePageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 import type { Notebook } from "@/types/api";
@@ -35,6 +36,7 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const router = useRouter();
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
+    const { isSimpleMode } = useStudentSimpleMode();
     const { t } = useLanguage();
     const notebookId = params.id as string;
 
@@ -110,6 +112,9 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const canWrite = role === "owner" || role === "edit";
     const canDelete = isOwner || isAdmin;
     const shareCount = (notebook.shares ?? []).length;
+    const showMembersAction = !isSimpleMode;
+    const showRetagAction = canWrite && !isSimpleMode;
+    const hasMoreActions = isOwner || showMembersAction || showRetagAction || canDelete;
 
     const baseHref = `/notebooks/${notebook.id}`;
     const tabs = [
@@ -174,51 +179,55 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
                                         </Button>
                                     </Link>
                                 )}
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            aria-label={t.notebook.moreActions}
-                                            data-testid="notebook-header-more"
-                                        >
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">{t.notebook.moreActions}</span>
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" className="w-52">
-                                        {isOwner && (
-                                            <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-                                                <Pencil className="mr-2 h-4 w-4" />
-                                                <span>{t.notebooks?.rename || "Rename"}</span>
-                                            </DropdownMenuItem>
-                                        )}
-                                        <DropdownMenuItem onClick={() => setMembersDialogOpen(true)}>
-                                            <Users className="mr-2 h-4 w-4" />
-                                            <span>
-                                                {shareCount > 0
-                                                    ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
-                                                    : t.notebooks.sharing.manage}
-                                            </span>
-                                        </DropdownMenuItem>
-                                        {canWrite && (
-                                            <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} asMenuItem />
-                                        )}
-                                        {canDelete && (
-                                            <>
-                                                <DropdownMenuSeparator />
-                                                <DropdownMenuItem
-                                                    onClick={handleDelete}
-                                                    disabled={deleting}
-                                                    className="text-destructive focus:text-destructive"
-                                                >
-                                                    <Trash2 className="mr-2 h-4 w-4" />
-                                                    <span>{t.common.delete}</span>
+                                {hasMoreActions && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                aria-label={t.notebook.moreActions}
+                                                data-testid="notebook-header-more"
+                                            >
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">{t.notebook.moreActions}</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="w-52">
+                                            {isOwner && (
+                                                <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
+                                                    <Pencil className="mr-2 h-4 w-4" />
+                                                    <span>{t.notebooks?.rename || "Rename"}</span>
                                                 </DropdownMenuItem>
-                                            </>
-                                        )}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                                            )}
+                                            {showMembersAction && (
+                                                <DropdownMenuItem onClick={() => setMembersDialogOpen(true)}>
+                                                    <Users className="mr-2 h-4 w-4" />
+                                                    <span>
+                                                        {shareCount > 0
+                                                            ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
+                                                            : t.notebooks.sharing.manage}
+                                                    </span>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {showRetagAction && (
+                                                <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} asMenuItem />
+                                            )}
+                                            {canDelete && (
+                                                <>
+                                                    {(isOwner || showMembersAction || showRetagAction) && <DropdownMenuSeparator />}
+                                                    <DropdownMenuItem
+                                                        onClick={handleDelete}
+                                                        disabled={deleting}
+                                                        className="text-destructive focus:text-destructive"
+                                                    >
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        <span>{t.common.delete}</span>
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                )}
                             </>
                         }
                     />

@@ -38,6 +38,7 @@ import {
     syncQueuePositionAnchor,
 } from "@/lib/navigation/review-queue";
 import type { ReviewQueuePosition } from "@/lib/navigation/review-queue";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { usePageTitle } from "@/lib/page-title";
 import type { ErrorItemDetail } from "@/components/error-detail/types";
 import type { MasteryStatus } from "@/lib/mastery-status";
@@ -56,6 +57,7 @@ function ErrorDetailContent() {
     const returnTo = sanitizeReturnTo(searchParams.get("returnTo"));
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
+    const { isSimpleMode } = useStudentSimpleMode();
     const { t, language } = useLanguage();
     const [item, setItem] = useState<ErrorItemDetail | null>(null);
     const questionNoOf = useQuestionNo();
@@ -265,12 +267,12 @@ function ErrorDetailContent() {
                         </Link>
                         <h1 className="text-2xl font-bold tracking-tight">{t.detail.title}</h1>
                         <ShortIdBadge shortId={item.shortId} seqNo={item.seqNo} />
-                        <DifficultyStars size="md" value={item.difficultyStars} onChange={handleDifficultyChange} disabled={savingDifficulty || readOnly} />
+                        <DifficultyStars size="md" value={item.difficultyStars} onChange={handleDifficultyChange} disabled={savingDifficulty || readOnly || isSimpleMode} />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                         {queuePosition && <ReviewQueueNav position={queuePosition} onNavigate={navigateQueueItem} />}
-                        {!readOnly && <FixLatexButton errorItemId={item.id} fields={item} onDone={updateItem} onReload={reload} />}
+                        {!readOnly && !isSimpleMode && <FixLatexButton errorItemId={item.id} fields={item} onDone={updateItem} onReload={reload} />}
                         <Link href={`/practice?id=${item.id}`}>
                             <Button variant="outline" size="sm">
                                 <RefreshCw className="mr-2 h-4 w-4" />
@@ -306,7 +308,7 @@ function ErrorDetailContent() {
                             readOnly={readOnly}
                             collapsible={collapseAnswers}
                             defaultCollapsed={collapseAnswers}
-                            headerActions={<RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />}
+                            headerActions={!isSimpleMode ? <RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} /> : undefined}
                         >
                             {item.referenceImageUrl && (
                                 <div className="pt-3">
@@ -328,10 +330,10 @@ function ErrorDetailContent() {
                             readOnly={readOnly}
                             collapsible={collapseAnswers}
                             defaultCollapsed={collapseAnswers}
-                            headerActions={<>
+                            headerActions={!isSimpleMode ? <>
                                 <RegenerateAnswerButton errorItemId={item.id} onDone={(updated) => updateItem({ answerText: updated.answerText ?? "", analysis: updated.analysis ?? "" })} onReload={reload} />
                                 <GenerateAnalysisFigureButton errorItemId={item.id} onDone={(analysisFigureSvg) => updateItem({ analysisFigureSvg })} onReload={reload} />
-                            </>}
+                            </> : undefined}
                         >
                             {item.analysisFigureSvg && (
                                 <div className="pt-3">

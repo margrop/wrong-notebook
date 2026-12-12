@@ -1106,6 +1106,11 @@ export const zh = {
             title: "设置",
             save: "保存设置",
             desc: "管理您的应用偏好和数据。",
+            studentMode: {
+                themeLabel: "外观主题",
+                advancedToolsLabel: "显示高级管理功能",
+                advancedToolsDesc: "开启后将展示公共题库、批量操作、导出备份与 AI 重解等进阶工具。",
+            },
             paperGroups: {
                 title: "卷别分组",
                 desc: "自定义卷别分组，如单元测试、期中、期末。默认分组 A卷/B卷/其他 可改名但不可删除。",
