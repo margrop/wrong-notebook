@@ -4,12 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { BookOpen, FileText, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
+import { BookOpen, FileText, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
 import { NotebookMembersDialog } from "@/components/notebook-members-dialog";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
 import { RenameNotebookDialog } from "@/components/rename-notebook-dialog";
 import { RetagNotebookButton } from "@/components/retag-notebook-button";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoading } from "@/components/ui/page-loading";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -18,6 +25,7 @@ import { apiClient } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { usePageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
 import type { Notebook } from "@/types/api";
@@ -28,6 +36,7 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const router = useRouter();
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
+    const { isSimpleMode } = useStudentSimpleMode();
     const { t } = useLanguage();
     const notebookId = params.id as string;
 
@@ -101,7 +110,11 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const role = notebook.role ?? "owner";
     const isOwner = role === "owner";
     const canWrite = role === "owner" || role === "edit";
+    const canDelete = isOwner || isAdmin;
     const shareCount = (notebook.shares ?? []).length;
+    const showMembersAction = !isSimpleMode;
+    const showRetagAction = canWrite && !isSimpleMode;
+    const hasMoreActions = isOwner || showMembersAction || showRetagAction || canDelete;
 
     const baseHref = `/notebooks/${notebook.id}`;
     const tabs = [
@@ -137,22 +150,10 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
             }}
         >
             <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
-                <div className="space-y-6">
+                <div className="space-y-5">
                     <PageHeader
                         backHref="/notebooks"
                         title={notebook.name}
-                        titleAddon={isOwner ? (
-                            <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="shrink-0 text-muted-foreground"
-                                onClick={() => setRenameDialogOpen(true)}
-                                title={t.notebooks?.rename || "Rename"}
-                                aria-label={t.notebooks?.rename || "Rename"}
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </Button>
-                        ) : undefined}
                         description={
                             <>
                                 <NotebookScopeLabel notebook={notebook} />
@@ -170,43 +171,62 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
                         }
                         actions={
                             <>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setMembersDialogOpen(true)}
-                                    aria-label={t.notebooks.sharing.members}
-                                >
-                                    <Users className="h-4 w-4" />
-                                    <span className="hidden sm:inline">
-                                        {shareCount > 0
-                                            ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
-                                            : t.notebooks.sharing.manage}
-                                    </span>
-                                    {shareCount > 0 && <span className="sm:hidden">{shareCount}</span>}
-                                </Button>
-                                {(isOwner || isAdmin) && (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="text-destructive hover:text-destructive"
-                                        onClick={handleDelete}
-                                        disabled={deleting}
-                                        aria-label={t.common.delete}
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                        <span className="hidden sm:inline">{t.common.delete}</span>
-                                    </Button>
-                                )}
-                                {canWrite && (
-                                    <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} />
-                                )}
                                 {canWrite && (
                                     <Link href={`/notebooks/${notebook.id}/add`}>
-                                        <Button aria-label={t.notebooks?.addError || "Add Error"}>
+                                        <Button size="sm" aria-label={t.notebooks?.addError || "Add Error"}>
                                             <Plus className="h-4 w-4" />
                                             <span className="hidden sm:inline">{t.notebooks?.addError || "Add Error"}</span>
                                         </Button>
                                     </Link>
+                                )}
+                                {hasMoreActions && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                aria-label={t.notebook.moreActions}
+                                                data-testid="notebook-header-more"
+                                            >
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">{t.notebook.moreActions}</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="w-52">
+                                            {isOwner && (
+                                                <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
+                                                    <Pencil className="mr-2 h-4 w-4" />
+                                                    <span>{t.notebooks?.rename || "Rename"}</span>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {showMembersAction && (
+                                                <DropdownMenuItem onClick={() => setMembersDialogOpen(true)}>
+                                                    <Users className="mr-2 h-4 w-4" />
+                                                    <span>
+                                                        {shareCount > 0
+                                                            ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
+                                                            : t.notebooks.sharing.manage}
+                                                    </span>
+                                                </DropdownMenuItem>
+                                            )}
+                                            {showRetagAction && (
+                                                <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} asMenuItem />
+                                            )}
+                                            {canDelete && (
+                                                <>
+                                                    {(isOwner || showMembersAction || showRetagAction) && <DropdownMenuSeparator />}
+                                                    <DropdownMenuItem
+                                                        onClick={handleDelete}
+                                                        disabled={deleting}
+                                                        className="text-destructive focus:text-destructive"
+                                                    >
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        <span>{t.common.delete}</span>
+                                                    </DropdownMenuItem>
+                                                </>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 )}
                             </>
                         }

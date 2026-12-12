@@ -58,9 +58,16 @@ async function flush() {
     });
 }
 
-function hasDeleteButton(): boolean {
-    return [...container.querySelectorAll("button")].some((button) =>
-        button.textContent?.includes(translations.zh.common.delete));
+async function hasDeleteMenuItem(): Promise<boolean> {
+    const trigger = container.querySelector<HTMLButtonElement>('[data-testid="notebook-header-more"]');
+    if (!trigger) return false;
+    await act(async () => {
+        trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+        trigger.click();
+    });
+    await flush();
+    return [...document.body.querySelectorAll('[role="menuitem"]')].some((item) =>
+        item.textContent?.includes(translations.zh.common.delete));
 }
 
 beforeEach(() => {
@@ -85,7 +92,7 @@ describe("错题本删除入口按角色显示", () => {
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(true);
+        expect(await hasDeleteMenuItem()).toBe(true);
     });
 
     it("可编辑共享成员看不到删除按钮", async () => {
@@ -95,7 +102,7 @@ describe("错题本删除入口按角色显示", () => {
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(false);
+        expect(await hasDeleteMenuItem()).toBe(false);
     });
 
     it("管理员所有者保留删除按钮", async () => {
@@ -104,6 +111,6 @@ describe("错题本删除入口按角色显示", () => {
         await flush();
 
         expect(container.textContent).toContain(notebook.name);
-        expect(hasDeleteButton()).toBe(true);
+        expect(await hasDeleteMenuItem()).toBe(true);
     });
 });

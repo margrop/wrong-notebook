@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
@@ -20,12 +21,14 @@ interface RetagNotebookButtonProps {
     notebookId: string;
     /** 批量任务完成后回调，用于刷新列表 */
     onFinished?: () => void;
+    /** 作为下拉菜单项渲染（用于收敛页头按钮） */
+    asMenuItem?: boolean;
 }
 
 const POLL_INTERVAL_MS = 2000;
 
 /** 错题本批量重新生成知识点：发起后台任务并显示进度 */
-export function RetagNotebookButton({ notebookId, onFinished }: RetagNotebookButtonProps) {
+export function RetagNotebookButton({ notebookId, onFinished, asMenuItem = false }: RetagNotebookButtonProps) {
     const { t } = useLanguage();
     const [job, setJob] = useState<RetagJobStatus | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -96,6 +99,15 @@ export function RetagNotebookButton({ notebookId, onFinished }: RetagNotebookBut
                 : null);
 
     const disabled = !!bgRunning || !!job?.running;
+
+    if (asMenuItem) {
+        return (
+            <DropdownMenuItem onClick={() => void start()} disabled={disabled}>
+                {disabled ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                <span>{message ? `${t.retag.notebookButton}（${message}）` : t.retag.notebookButton}</span>
+            </DropdownMenuItem>
+        );
+    }
 
     return (
         <div className="flex flex-col items-start sm:items-end gap-1">

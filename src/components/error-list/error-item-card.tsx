@@ -22,7 +22,7 @@ import type { ErrorItemSummary } from "@/types/api";
 /** 卡片默认显示的知识点个数，其余折叠 */
 const VISIBLE_TAGS = 3;
 /** 题干摘要的最大字数 */
-const SUMMARY_LENGTH = 80;
+const SUMMARY_LENGTH = 96;
 
 interface ErrorItemCardProps {
     item: ErrorItemSummary;
@@ -37,7 +37,7 @@ interface ErrorItemCardProps {
     highlighted?: boolean;
 }
 
-/** 错题列表中的一张卡片：复习状态、摘要、作答状态、星级和知识点 */
+/** 错题列表中的一张卡片：移动端聚焦题干与核心标签，隐藏无图占位与次要元数据 */
 export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, selectedTag, onTagClick, onOpenDetail, highlighted = false }: ErrorItemCardProps) {
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo()(item);
@@ -78,22 +78,22 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                     onOpenDetail?.(item.id);
                 }}
             >
-                {/* 悬浮只用中性色（浮起、加深阴影、灰底、加深上右下边框），左侧状态色条保持不变，避免与「复习中」的主色混淆 */}
-                <Card className={`flex h-full flex-col cursor-pointer gap-2 rounded-2xl border-l-4 pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
+                {/* 悬浮只用中性色（浮起、加深阴影、灰底、加深上右下边框），左侧状态色条保持不变 */}
+                <Card className={`flex h-full flex-col cursor-pointer gap-1.5 rounded-2xl border-l-4 pt-3 sm:gap-2 sm:pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
                     <CardHeader className="pb-0">
                         <div className={`flex justify-between items-start ${selectMode ? "pl-7" : ""}`}>
                             <MasteryStatusBadge status={status} />
                             <span className="flex items-center gap-2 text-xs text-muted-foreground">
                                 {typeof item.masteryProbability === "number" && (
-                                    <span title={t.mastery.probability}>{Math.round(item.masteryProbability * 100)}%</span>
+                                    <span className="hidden sm:inline" title={t.mastery.probability}>{Math.round(item.masteryProbability * 100)}%</span>
                                 )}
-                                {questionNo && <span className="font-mono">{questionNo}</span>}
+                                {questionNo && <span className="hidden font-mono sm:inline">{questionNo}</span>}
                                 {formatDateTime(item.createdAt, "MM/dd", timeZone)}
                             </span>
                         </div>
                     </CardHeader>
                     <CardContent className="flex flex-1 flex-col">
-                        <QuestionSummary text={item.questionText} maxLength={SUMMARY_LENGTH} className="min-h-[3.75rem] text-sm line-clamp-3" />
+                        <QuestionSummary text={item.questionText} maxLength={SUMMARY_LENGTH} className="min-h-[3rem] text-sm line-clamp-4 sm:min-h-[3.75rem] sm:line-clamp-3" />
                         {item.hasFigure && !imageFailed ? (
                             <img
                                 src={imageUrl}
@@ -104,11 +104,12 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                                 onError={() => setImageFailed(true)}
                             />
                         ) : (
-                            <div className="mt-2 flex h-24 w-full items-center justify-center rounded-lg border border-dashed border-muted-foreground/20 bg-muted/40 text-xs text-muted-foreground">
+                            /* 移动端隐藏无图占位框，释放纵向空间展示更多题干；桌面端保留等高占位保证网格整齐 */
+                            <div className="mt-2 hidden h-24 w-full items-center justify-center rounded-lg border border-dashed border-muted-foreground/20 bg-muted/40 text-xs text-muted-foreground sm:flex">
                                 {t.notebook.noFigure}
                             </div>
                         )}
-                        <div className="flex flex-wrap items-center gap-2 mt-3">
+                        <div className="mt-3 hidden flex-wrap items-center gap-2 sm:flex">
                             {item.questionType && (
                                 <Badge variant="outline" className="text-xs bg-background">
                                     {questionTypeDisplayName(item.questionType, customTypes, language, language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN)}
@@ -119,32 +120,34 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                             </Badge>
                             <DifficultyStars value={item.difficultyStars} showUnrated={false} />
                         </div>
-                        <div className="flex flex-wrap gap-2 mt-3">
-                            {(tagsExpanded ? tags : tags.slice(0, VISIBLE_TAGS)).map((tag) => (
-                                <Badge
-                                    key={tag}
-                                    variant={selectedTag === tag ? "default" : "outline"}
-                                    className={`text-xs cursor-pointer transition-colors ${selectedTag === tag ? "" : "bg-background hover:border-foreground/40 hover:bg-foreground/10"}`}
-                                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); onTagClick(tag); }}
-                                >
-                                    {tag}
-                                </Badge>
-                            ))}
-                            {hiddenCount > 0 && (
-                                <Badge
-                                    variant="secondary"
-                                    className="text-xs cursor-pointer hover:bg-secondary/80 transition-colors"
-                                    title={tagsExpanded
-                                        ? (t.notebooks?.collapseTagsTooltip || "Click to collapse")
-                                        : (t.notebooks?.expandTagsTooltip || "Click to expand {count} tags").replace("{count}", hiddenCount.toString())}
-                                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); setTagsExpanded(!tagsExpanded); }}
-                                >
-                                    {tagsExpanded
-                                        ? (t.notebooks?.collapseTags || "Collapse")
-                                        : (t.notebooks?.expandTags || "+{count} more").replace("{count}", hiddenCount.toString())}
-                                </Badge>
-                            )}
-                        </div>
+                        {tags.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
+                                {(tagsExpanded ? tags : tags.slice(0, VISIBLE_TAGS)).map((tag, index) => (
+                                    <Badge
+                                        key={tag}
+                                        variant={selectedTag === tag ? "default" : "outline"}
+                                        className={`text-xs cursor-pointer transition-colors ${!tagsExpanded && index >= 2 ? "hidden sm:inline-flex" : ""} ${selectedTag === tag ? "" : "bg-background hover:border-foreground/40 hover:bg-foreground/10"}`}
+                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); onTagClick(tag); }}
+                                    >
+                                        {tag}
+                                    </Badge>
+                                ))}
+                                {hiddenCount > 0 && (
+                                    <Badge
+                                        variant="secondary"
+                                        className="hidden text-xs cursor-pointer hover:bg-secondary/80 transition-colors sm:inline-flex"
+                                        title={tagsExpanded
+                                            ? (t.notebooks?.collapseTagsTooltip || "Click to collapse")
+                                            : (t.notebooks?.expandTagsTooltip || "Click to expand {count} tags").replace("{count}", hiddenCount.toString())}
+                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setTagsExpanded(!tagsExpanded); }}
+                                    >
+                                        {tagsExpanded
+                                            ? (t.notebooks?.collapseTags || "Collapse")
+                                            : (t.notebooks?.expandTags || "+{count} more").replace("{count}", hiddenCount.toString())}
+                                    </Badge>
+                                )}
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </Link>

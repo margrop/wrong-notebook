@@ -96,6 +96,8 @@ export const en = {
                 brushThick: "Thick",
                 rotateLeft: "Rotate left 90°",
                 rotateRight: "Rotate right 90°",
+                moreTools: "More tools",
+                hideTools: "Hide tools",
             },
             progress: {
                 reading: "Reading photo...",
@@ -368,6 +370,11 @@ export const en = {
             },
             camera: "Take photo",
             cameraDesc: "Opens the camera directly",
+            mobileCameraCta: "Snap & Save",
+            mobileCameraHint: "Auto-recognizes and saves to bank; alerts only on issues",
+            mobileAutoArchive: "Auto-archive by subject",
+            mobileArchiveOptions: "Notebook & source",
+            mobileSilentSubmitted: "Submitted for background import",
             album: "Photo album",
             albumDesc: "Choose from your photos",
             file: "Choose file",
@@ -1099,6 +1106,11 @@ export const en = {
             title: "Settings",
             save: "Save Settings",
             desc: "Manage your preferences and data.",
+            studentMode: {
+                themeLabel: "Appearance",
+                advancedToolsLabel: "Show advanced management tools",
+                advancedToolsDesc: "Enable to show question banks, batch actions, backup export, and AI regeneration tools.",
+            },
             paperGroups: {
                 title: "Paper Groups",
                 desc: "Customize paper groups like Unit Test, Midterm, Final. Default groups A/B/Other can be renamed but not deleted.",

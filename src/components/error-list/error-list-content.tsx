@@ -7,6 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useErrorListBatch } from "@/lib/hooks/use-error-list-batch";
 import { useErrorListFilters } from "@/lib/hooks/use-error-list-filters";
 import { useErrorListPosition } from "@/lib/hooks/use-error-list-position";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { toast } from "@/lib/feedback";
 import { locateByShortId } from "@/lib/short-id/short-id-client";
 import { isShortId } from "@/lib/short-id/short-id-format";
@@ -28,6 +29,7 @@ interface ErrorListContentProps {
 
 export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', readOnly = false, canDelete = true, initialMastery, initialTag }: ErrorListContentProps) {
     const { t } = useLanguage();
+    const { isSimpleMode } = useStudentSimpleMode();
     const router = useRouter();
     const pathname = usePathname() || (subjectId ? `/notebooks/${subjectId}` : "/notebooks");
 
@@ -67,6 +69,7 @@ export function ErrorListContent({ subjectId, subjectName, tagSet = 'default', r
             tagSet={tagSet}
             readOnly={readOnly}
             canDelete={canDelete}
+            simpleMode={isSimpleMode}
             onSearchSubmit={submitSearch}
             onPrint={(params) => router.push(`/print-preview?${params.toString()}`)}
         />

@@ -96,6 +96,8 @@ export const zh = {
                 brushThick: "粗",
                 rotateLeft: "向左旋转 90°",
                 rotateRight: "向右旋转 90°",
+                moreTools: "更多工具",
+                hideTools: "收起工具",
             },
             progress: {
                 reading: "正在读取照片...",
@@ -368,6 +370,11 @@ export const zh = {
             },
             camera: "拍照",
             cameraDesc: "直接打开相机拍摄",
+            mobileCameraCta: "拍照录题",
+            mobileCameraHint: "拍完自动识别并直接入库，仅异常时提示",
+            mobileAutoArchive: "自动按学科归档",
+            mobileArchiveOptions: "归档与来源",
+            mobileSilentSubmitted: "已提交后台识别，完成后自动入库",
             album: "相册",
             albumDesc: "从手机相册选择照片",
             file: "从文件选择",
@@ -1099,6 +1106,11 @@ export const zh = {
             title: "设置",
             save: "保存设置",
             desc: "管理您的应用偏好和数据。",
+            studentMode: {
+                themeLabel: "外观主题",
+                advancedToolsLabel: "显示高级管理功能",
+                advancedToolsDesc: "开启后将展示公共题库、批量操作、导出备份与 AI 重解等进阶工具。",
+            },
             paperGroups: {
                 title: "卷别分组",
                 desc: "自定义卷别分组，如单元测试、期中、期末。默认分组 A卷/B卷/其他 可改名但不可删除。",

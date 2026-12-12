@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AlertTriangle, BarChart3, Bot, DatabaseBackup, Info, Languages, Loader2, MessageSquareText, Settings, Shield, User, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
     Dialog,
     DialogContent,
@@ -30,12 +32,14 @@ import { GeneralSettings } from "@/components/settings/general-settings";
 import { PaperGroupSettings } from "@/components/settings/paper-group-settings";
 import { QuestionTypeSettings } from "@/components/settings/question-type-settings";
 import { PromptSettings } from "@/components/settings/prompt-settings";
+import { StudentSimpleSettings } from "@/components/settings/student-simple-settings";
 import { TelemetrySettings } from "@/components/settings/telemetry/telemetry-settings";
 import { TtsSettings } from "@/components/settings/tts-settings";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNumbering } from "@/contexts/QuestionNumberingContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
+import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { apiClient } from "@/lib/api-client";
 import { validateAiConfig } from "@/lib/ai-config-validation";
 import { DEFAULT_TIME_ZONE } from "@/lib/date-time";
@@ -67,6 +71,7 @@ export function SettingsDialog() {
     const { data: session } = useSession();
     const { capabilities } = useAccountCapabilities();
     const isAdmin = session?.user?.role === 'admin';
+    const { isStudent, advancedToolsEnabled, isSimpleMode, setAdvancedToolsEnabled } = useStudentSimpleMode();
     const showAiSettings = isAdmin && !capabilities.hideAiSettings;
     const showSelfDelete = !capabilities.hideSelfDelete;
     const userId = session?.user?.id ?? '';
@@ -91,11 +96,11 @@ export function SettingsDialog() {
     }, []);
 
     useEffect(() => {
-        if (open) {
+        if (open && !isSimpleMode) {
             // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
             fetchSettings();
         }
-    }, [open, fetchSettings]);
+    }, [open, isSimpleMode, fetchSettings]);
 
     const handleSaveSettings = async (section: SettingsSection) => {
         const validationError = validateAiConfig(config, t);
@@ -137,7 +142,12 @@ export function SettingsDialog() {
                     <span className="sr-only">{t.settings?.title || "Settings"}</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent ref={dialogContentRef} className="w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] lg:max-w-[900px] max-h-[85vh] overflow-y-auto">
+            <DialogContent
+                ref={dialogContentRef}
+                className={isSimpleMode
+                    ? "w-[calc(100vw-2rem)] max-w-md max-h-[85vh] overflow-y-auto"
+                    : "w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] lg:max-w-[900px] max-h-[85vh] overflow-y-auto"}
+            >
                 <DialogHeader>
                     <DialogTitle>{t.settings?.title || "Settings"}</DialogTitle>
                     <DialogDescription>
@@ -145,6 +155,12 @@ export function SettingsDialog() {
                     </DialogDescription>
                 </DialogHeader>
 
+                {isSimpleMode ? (
+                    <StudentSimpleSettings
+                        advancedToolsEnabled={advancedToolsEnabled}
+                        onAdvancedToolsChange={setAdvancedToolsEnabled}
+                    />
+                ) : (
                 <Tabs defaultValue="general" className="w-full min-w-0">
                     <TabsList className="sticky top-0 z-10 flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto bg-card py-1 sm:flex-wrap sm:overflow-visible lg:justify-center">
                         <SettingsTab value="general" icon={<Languages className="h-4 w-4" />} label={t.settings?.tabs?.general || "General"} />
@@ -165,6 +181,19 @@ export function SettingsDialog() {
 
                     <TabsContent value="general" className="space-y-4 py-4">
                         <GeneralSettings config={config} setConfig={setConfig} isAdmin={isAdmin} disabled={loading || saving} />
+                        {isStudent && (
+                            <div className="space-y-1.5 rounded-lg border bg-muted/30 p-4">
+                                <div className="flex items-center justify-between gap-4">
+                                    <Label htmlFor="student-advanced-tools-full">{t.settings.studentMode.advancedToolsLabel}</Label>
+                                    <Switch
+                                        id="student-advanced-tools-full"
+                                        checked={advancedToolsEnabled}
+                                        onCheckedChange={setAdvancedToolsEnabled}
+                                    />
+                                </div>
+                                <p className="text-xs text-muted-foreground">{t.settings.studentMode.advancedToolsDesc}</p>
+                            </div>
+                        )}
                         <PaperGroupSettings />
                         <QuestionTypeSettings />
                         {isAdmin && saveButton(t.settings?.save || "Save Settings", "general")}
@@ -252,6 +281,7 @@ export function SettingsDialog() {
                         <AboutSettings />
                     </TabsContent>
                 </Tabs>
+                )}
             </DialogContent>
         </Dialog>
     );

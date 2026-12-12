@@ -32,6 +32,10 @@ interface QuestionImportOptions {
     fixedSubjectId?: string;
     /** 拍照录入时用户填写的错题来源（选填） */
     source?: string | null;
+    /** 强制免确认直接入库（手机端默认开启） */
+    forceAutoImport?: boolean;
+    /** 静默模式：正常识别与入库不弹出状态卡，仅异常（失败/重复）时展示 */
+    silentOnSuccess?: boolean;
 }
 
 /**
@@ -39,7 +43,7 @@ interface QuestionImportOptions {
  * 上传完成后不再遮挡页面：识别在服务端继续，可离开页面，结果在状态卡和「识别任务」中取回。
  * 文字解题仍在请求内完成。首页与错题本的添加错题页共用。
  */
-export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId, textNotebook, fixedSubjectId, source }: QuestionImportOptions) {
+export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId, textNotebook, fixedSubjectId, source, forceAutoImport = false, silentOnSuccess = false }: QuestionImportOptions) {
     const { t, language } = useLanguage();
     const saver = useQuestionSaver(logPrefix);
     const [analysisStep, setAnalysisStep] = useState<ProgressStatus>('idle');
@@ -54,15 +58,20 @@ export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId
     const aiTimeout = config?.timeouts?.analyze || DEFAULT_AI_TIMEOUT;
     const safetyTimeout = aiTimeout + 10000;
 
+    const effectiveConfirmBeforeImport = forceAutoImport ? false : confirmBeforeImport;
+
     const textFlow = useTextImportFlow({
         logPrefix, t, language, analyzeSubjectId, importSubjectId, textNotebook, fixedSubjectId,
-        confirmBeforeImport, aiTimeout,
+        confirmBeforeImport: effectiveConfirmBeforeImport, aiTimeout,
         setAnalysisStep, clearSaveError: () => saver.setSaveError(null),
     });
 
     const imageFlow = useImageImportFlow({
         logPrefix, t, language, analyzeSubjectId, fixedSubjectId,
-        confirmBeforeImport, importSubjectId,
+        confirmBeforeImport: effectiveConfirmBeforeImport,
+        forceAutoImport,
+        silentOnSuccess,
+        importSubjectId,
         source,
         setAnalysisStep,
         setPendingTaskId,
@@ -113,6 +122,15 @@ export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId
         batchImages: imageFlow.batchImages, closeBatch: imageFlow.closeBatch,
         completedStages: imageFlow.completedStages,
         pendingTask: pendingTaskId ? pending.task : null,
+        /** 静默模式下仅在识别失败、命中重复题或需要人工校对时才展示任务卡片 */
+        showPendingTaskCard: Boolean(
+            pendingTaskId && pending.task && (
+                !silentOnSuccess ||
+                pending.task.status === "failed" ||
+                pending.task.status === "review" ||
+                pending.task.duplicate
+            ),
+        ),
         refreshPendingTask: pending.refresh,
         dismissPendingTask: () => setPendingTaskId(null),
         selectImage: imageFlow.selectImage,
