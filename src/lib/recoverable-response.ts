@@ -8,6 +8,7 @@ import "server-only";
  * 服务端把最终响应按编号暂存在内存中，前端断线后通过 GET /api/requests/:id 轮询取回原本的响应。
  *
  * 只保存在当前进程内存中（生产环境为单个容器），服务重启后清空；请求编号由前端随机生成，只有发起请求的页面知道。
+ * 通过条数上限与总字节配额（LRU 淘汰）控制内存占用峰值。
  */
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -24,6 +25,8 @@ const RUNNING_TTL_MS = 30 * 60 * 1000;
 const MAX_ENTRIES = 200;
 /** 单个响应最多暂存的字符数，超出时不保存，前端按请求失败处理 */
 const MAX_BODY_LENGTH = 5_000_000;
+/** 全部暂存响应的总内存字节配额默认值（64MB） */
+export const DEFAULT_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
 
 const REQUEST_ID_PATTERN = /^[a-f0-9]{32}$/;
 
@@ -38,10 +41,31 @@ interface Entry {
     finishedAt: number | null;
     status: number;
     body: unknown;
+    sizeBytes: number;
 }
 
 const store = globalThis as typeof globalThis & { __recoverableResponses?: Map<string, Entry> };
 const entries: Map<string, Entry> = store.__recoverableResponses ??= new Map();
+
+function getMaxTotalBytes(): number {
+    const raw = process.env.RECOVERABLE_RESPONSE_MAX_BYTES;
+    if (raw !== undefined) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+    }
+    return DEFAULT_MAX_TOTAL_BYTES;
+}
+
+function computeTotalBytes(): number {
+    let sum = 0;
+    for (const entry of entries.values()) sum += entry.sizeBytes;
+    return sum;
+}
+
+function touchLru(id: string, entry: Entry): void {
+    entries.delete(id);
+    entries.set(id, entry);
+}
 
 function prune(now: number) {
     for (const [id, entry] of entries) {
@@ -50,10 +74,13 @@ function prune(now: number) {
             : now - entry.startedAt > RUNNING_TTL_MS;
         if (expired) entries.delete(id);
     }
-    // 超出上限时删除最早登记的
-    for (const id of entries.keys()) {
-        if (entries.size <= MAX_ENTRIES) break;
+    const maxBytes = getMaxTotalBytes();
+    let totalBytes = computeTotalBytes();
+    // 超出条数或总字节配额上限时，按 LRU 顺序淘汰最久未访问的条目
+    for (const [id, entry] of entries) {
+        if (entries.size <= MAX_ENTRIES && totalBytes <= maxBytes) break;
         entries.delete(id);
+        totalBytes -= entry.sizeBytes;
     }
 }
 
@@ -73,12 +100,16 @@ async function resolveRequestOwner(): Promise<string | null> {
     }
 }
 
-async function readBody(response: Response): Promise<unknown> {
+async function readBody(response: Response): Promise<{ body: unknown; sizeBytes: number }> {
     const text = await response.text();
     if (text.length > MAX_BODY_LENGTH) throw new Error('RESPONSE_TOO_LARGE');
-    if (!text) return null;
-    if ((response.headers.get('content-type') ?? '').includes('application/json')) return JSON.parse(text);
-    return text;
+    const sizeBytes = Buffer.byteLength(text, 'utf8');
+    if (sizeBytes > getMaxTotalBytes()) throw new Error('RESPONSE_EXCEEDS_TOTAL_BUDGET');
+    if (!text) return { body: null, sizeBytes: 0 };
+    if ((response.headers.get('content-type') ?? '').includes('application/json')) {
+        return { body: JSON.parse(text), sizeBytes };
+    }
+    return { body: text, sizeBytes };
 }
 
 /**
@@ -89,7 +120,7 @@ export function withRecoverableResponse<R extends Request, A extends unknown[]>(
         const id = parseRequestId(req.headers.get(REQUEST_ID_HEADER));
         if (!id) return handler(req, ...args);
 
-        // 未认证请求不登记，避免匿名请求刷满 200 条上限并驱逐在线用户的缓存
+        // 未认证请求不登记，避免匿名请求刷满上限并驱逐在线用户的缓存
         const owner = await resolveRequestOwner();
         if (!owner) return handler(req, ...args);
 
@@ -98,7 +129,7 @@ export function withRecoverableResponse<R extends Request, A extends unknown[]>(
         // 已存在的编号不被新请求覆盖，避免不同请求的响应互相串换
         if (entries.has(id)) return handler(req, ...args);
 
-        const entry: Entry = { userId: owner, startedAt: now, finishedAt: null, status: 0, body: null };
+        const entry: Entry = { userId: owner, startedAt: now, finishedAt: null, status: 0, body: null, sizeBytes: 0 };
         entries.set(id, entry);
         try {
             const response = await handler(req, ...args);
@@ -108,9 +139,13 @@ export function withRecoverableResponse<R extends Request, A extends unknown[]>(
                 return response;
             }
             try {
-                entry.body = await readBody(response.clone());
+                const { body, sizeBytes } = await readBody(response.clone());
+                entry.body = body;
+                entry.sizeBytes = sizeBytes;
                 entry.status = response.status;
                 entry.finishedAt = Date.now();
+                touchLru(id, entry);
+                prune(entry.finishedAt);
             } catch (error) {
                 entries.delete(id);
                 logger.warn({ requestId: id, error: error instanceof Error ? error.message : String(error) }, 'Response not stored for recovery');
@@ -128,6 +163,7 @@ export function getStoredResponse(id: string): StoredResponse | null {
     prune(Date.now());
     const entry = entries.get(id);
     if (!entry) return null;
+    touchLru(id, entry);
     return entry.finishedAt === null ? { state: 'running' } : { state: 'done', status: entry.status, body: entry.body };
 }
 
@@ -136,7 +172,14 @@ export function getStoredResponseForUser(id: string, userId: string): StoredResp
     prune(Date.now());
     const entry = entries.get(id);
     if (!entry || entry.userId !== userId) return null;
+    touchLru(id, entry);
     return entry.finishedAt === null ? { state: 'running' } : { state: 'done', status: entry.status, body: entry.body };
+}
+
+/** 当前暂存条目数与总字节数（用于观测与测试） */
+export function getRecoverableResponseStats(): { count: number; totalBytes: number } {
+    prune(Date.now());
+    return { count: entries.size, totalBytes: computeTotalBytes() };
 }
 
 /** 仅供测试：清空暂存 */
