@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
@@ -53,7 +54,7 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
     const questionMap = new Map(paper.questions.map((question) => [question.id, question]));
     const affected = new Set<string>();
 
-    await prisma.$transaction(async (tx) => {
+    await runSerializedTransaction(async (tx) => {
         for (const { questionId, result, subResults: rawSubResults, score } of results) {
             const question = questionMap.get(questionId);
             // 原题已删除的题目无法计入举一反三记录

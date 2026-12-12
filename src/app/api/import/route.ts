@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { gunzipSync } from "node:zlib";
 import { internalError, badRequest, forbidden, taskAlreadyRunning } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
@@ -94,7 +94,7 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
             // 事务外完成备份图片持久化（S3 模式下写入对象存储并去重，inline 模式下零开销跳过）
             await persistBackupMedia(normalized);
             // 使用事务确保数据一致性
-            const { stats, masteryIds } = await prisma.$transaction(
+            const { stats, masteryIds } = await runSerializedTransaction(
                 (tx) => importBackupData({ tx, user, importAll, normalized }),
                 { timeout: 300000 },
             );

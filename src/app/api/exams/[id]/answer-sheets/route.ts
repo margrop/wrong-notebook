@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { notFound, validationError, internalError, badRequest } from "@/lib/api-errors";
 import { readJsonBody, RequestBodyTooLargeError } from "@/lib/request-body";
 import { createLogger } from "@/lib/logger";
@@ -135,7 +136,7 @@ export const POST = withUser(async (
             }))),
         ]);
 
-        const sheet = await prisma.$transaction(async (tx) => {
+        const sheet = await runSerializedTransaction(async (tx) => {
             await tx.examAnswerSheet.deleteMany({ where: { paperId: id, page: parsed.data.page } });
             return tx.examAnswerSheet.create({
                 data: {
@@ -200,7 +201,7 @@ export const PATCH = withUser(async (
             source: crop.source,
         })));
 
-        const crops = await prisma.$transaction(async (tx) => {
+        const crops = await runSerializedTransaction(async (tx) => {
             await tx.examAnswerCrop.deleteMany({ where: { sheetId: sheet.id, questionId: { in: parsed.data.crops.map((crop) => crop.questionId) } } });
             await tx.examAnswerCrop.createMany({
                 data: persistedCrops,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAdmin, withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { internalError, notFound, validationError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { saveQuestion } from "@/lib/question/question-save";
@@ -63,7 +64,7 @@ export const DELETE = withAdmin(async (_req: Request, { params }: RouteContext &
             select: { id: true },
         });
         if (!question) return notFound('Question not found');
-        await prisma.$transaction([
+        await runSerializedBatchTransaction(() => [
             prisma.bankQuestion.delete({ where: { id: qid } }),
             prisma.questionBank.update({
                 where: { id },

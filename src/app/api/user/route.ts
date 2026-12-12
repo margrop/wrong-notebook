@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { z } from "zod";
@@ -160,7 +161,7 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
             updateData.password = await hash(password, 10);
         }
 
-        const updatedUser = await prisma.$transaction(async (tx) => {
+        const updatedUser = await runSerializedTransaction(async (tx) => {
             const updated = await tx.user.update({
                 where: { id: user.id },
                 data: updateData,

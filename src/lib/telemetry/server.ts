@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { getAppVersion } from "@/lib/app-version";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { normalizeErrorName, parseEventPayload } from "@/lib/telemetry/schema";
 import { normalizedMessageToken, normalizedTopFrame, normalizePath, sanitizeMessage, sanitizeStack, summarizeUserAgent } from "@/lib/telemetry/sanitize";
 import { getTelemetryState } from "@/lib/telemetry/state";
@@ -158,7 +159,7 @@ export async function purgeTelemetry(now = new Date(), state: TelemetryState = g
         ],
     };
     try {
-        const [events, errors] = await prisma.$transaction([
+        const [events, errors] = await runSerializedBatchTransaction(() => [
             prisma.telemetryEvent.deleteMany({ where }),
             prisma.telemetryError.deleteMany({ where }),
         ]);
@@ -171,7 +172,7 @@ export async function purgeTelemetry(now = new Date(), state: TelemetryState = g
 
 /** 管理员“立即清空”：删除全部遥测记录（含待发） */
 export async function clearTelemetry(): Promise<number> {
-    const [events, errors] = await prisma.$transaction([
+    const [events, errors] = await runSerializedBatchTransaction(() => [
         prisma.telemetryEvent.deleteMany(),
         prisma.telemetryError.deleteMany(),
     ]);

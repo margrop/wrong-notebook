@@ -4,19 +4,11 @@ import { getAppConfig, getAppTimeZone } from "@/lib/config";
 import { getDayRange } from "@/lib/date-time";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import type { AiAccessDenial, AiAuthorizeScope } from "./account";
 import type { AiUsageKind } from "@/lib/ai-quota";
 
 const logger = createLogger('ai:daily-limit');
-
-// 额度预占是很短的写事务；单独串行化，避免与调用方已有的写队列嵌套等待。
-let reservationQueue: Promise<unknown> = Promise.resolve();
-
-function serializeReservation<T>(operation: () => Promise<T>): Promise<T> {
-    const run = reservationQueue.then(operation);
-    reservationQueue = run.catch(() => undefined);
-    return run;
-}
 
 /** 用户在应用时区的今天已发起的 AI 调用次数 */
 export async function countTodayAiUsage(userId: string, now = new Date()): Promise<number> {
@@ -45,39 +37,29 @@ export async function reserveDailyAiUsage(
     const { start, end } = getDayRange(new Date(), getAppTimeZone());
     const day = start.toISOString();
     try {
-        let reserved = false;
-        for (let attempt = 0; ; attempt++) {
-            try {
-                reserved = await serializeReservation(() => prisma.$transaction(async (tx) => {
-                    const current = await tx.aiDailyUsage.findUnique({
-                        where: { userId_day: { userId: user.id, day } },
-                        select: { count: true },
-                    });
-                    let count = current?.count ?? 0;
-                    if (!current) {
-                        // 首次启用新计数表时继承当天已有的明细，避免升级瞬间重置额度。
-                        count = await tx.aiUsage.count({ where: { userId: user.id, createdAt: { gte: start, lt: end } } });
-                    }
-                    if (count >= limit) return false;
-
-                    if (current) {
-                        await tx.aiDailyUsage.update({
-                            where: { userId_day: { userId: user.id, day } },
-                            data: { count: { increment: 1 } },
-                        });
-                    } else {
-                        await tx.aiDailyUsage.create({ data: { userId: user.id, day, count: count + 1 } });
-                    }
-                    await tx.aiUsage.create({ data: { userId: user.id, kind } });
-                    return true;
-                }, { maxWait: 10000, timeout: 30000 }));
-                break;
-            } catch (error) {
-                const code = (error as { code?: string })?.code;
-                const message = error instanceof Error ? error.message : String(error);
-                if (attempt >= 2 || (code !== 'P2034' && code !== 'P1008' && !/database is locked|SQLITE_BUSY/i.test(message))) throw error;
+        const reserved = await runSerializedTransaction(async (tx) => {
+            const current = await tx.aiDailyUsage.findUnique({
+                where: { userId_day: { userId: user.id, day } },
+                select: { count: true },
+            });
+            let count = current?.count ?? 0;
+            if (!current) {
+                // 首次启用新计数表时继承当天已有的明细，避免升级瞬间重置额度。
+                count = await tx.aiUsage.count({ where: { userId: user.id, createdAt: { gte: start, lt: end } } });
             }
-        }
+            if (count >= limit) return false;
+
+            if (current) {
+                await tx.aiDailyUsage.update({
+                    where: { userId_day: { userId: user.id, day } },
+                    data: { count: { increment: 1 } },
+                });
+            } else {
+                await tx.aiDailyUsage.create({ data: { userId: user.id, day, count: count + 1 } });
+            }
+            await tx.aiUsage.create({ data: { userId: user.id, kind } });
+            return true;
+        });
         if (reserved) return null;
         logger.info({ userId: user.id, kind, limit }, 'AI daily limit reached');
         return { code: 'AI_DAILY_LIMIT_EXCEEDED', details: { limit } };

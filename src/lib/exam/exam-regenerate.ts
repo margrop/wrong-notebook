@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { getAIService } from "@/lib/ai";
 import type { DifficultyLevel } from "@/lib/ai/types";
 import { createLogger } from "@/lib/logger";
@@ -236,7 +237,7 @@ export async function regenerateExamQuestion(
         if (!result.answerText.trim() && !result.analysis.trim()) throw new Error('EMPTY_ANSWER');
 
         const data = { answerText: result.answerText, analysis: result.analysis };
-        await prisma.$transaction([
+        await runSerializedBatchTransaction(() => [
             prisma.examQuestion.update({ where: { id: questionId }, data }),
             // 已录入记录保存的是同一道题，解答快照一并更新
             prisma.practiceRecord.updateMany({ where: { examQuestionId: questionId }, data }),

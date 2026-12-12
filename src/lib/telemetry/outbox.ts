@@ -6,6 +6,7 @@ import { isProviderConfigured } from "@/lib/ai/routing";
 import { readMiniMaxCodeState } from "@/lib/minimax-code/store";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { MAX_BATCH_ITEMS, utcDay } from "@/lib/telemetry/ingest-contract";
 import { TELEMETRY_PLATFORMS, TELEMETRY_SCHEMA_VERSION } from "@/lib/telemetry/schema";
 import { OUTBOX_MAX_AGE_DAYS, recordEvent } from "@/lib/telemetry/server";
@@ -120,7 +121,7 @@ async function loadBatch(now: Date): Promise<OutboxRecord[]> {
 /** 发送成功：本地记录标记为已发，只为外发保存的记录直接删除 */
 async function markSent(records: OutboxRecord[], now: Date): Promise<void> {
     const ids = (kind: OutboxRecord["kind"], local: boolean) => records.filter((r) => r.kind === kind && r.local === local).map((r) => r.id);
-    await prisma.$transaction([
+    await runSerializedBatchTransaction(() => [
         prisma.telemetryEvent.updateMany({ where: { id: { in: ids("event", true) } }, data: { forwardedAt: now } }),
         prisma.telemetryEvent.deleteMany({ where: { id: { in: ids("event", false) } } }),
         prisma.telemetryError.updateMany({ where: { id: { in: ids("error", true) } }, data: { forwardedAt: now } }),
