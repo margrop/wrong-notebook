@@ -94,7 +94,7 @@ test('错题列表跳页、位置恢复与常用筛选视图', async ({ page, sc
     await expect(search).toHaveValue('');
     await expect(page.getByText(`共 ${ITEM_COUNT} 道错题`).last()).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole('button', { name: '更多' }).click();
+    await page.locator('button[aria-label="更多"]:not([data-testid="notebook-header-more"])').click();
     await expect(page.getByRole('menuitem', { name: /打印/ })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: '多选' })).toBeVisible();
     await page.keyboard.press('Escape');

@@ -1,3 +1,4 @@
+import { enterSelectMode, openNotebookHeaderAction } from './support/flows';
 import { test, expect, type Page } from './support/fixtures';
 import { acceptConfirmDialog, ADMIN_PASSWORD } from './helpers';
 
@@ -56,11 +57,11 @@ test('新建错题本、搜索和批量删除错题，清空后删除错题本',
     await expect(page.getByText(keep)).toBeVisible();
 
     // 有题目时不能删除错题本
-    await page.getByRole('button', { name: '删除' }).first().click();
+    await openNotebookHeaderAction(page, '删除');
     await expect(page.getByText('请先清空错题本中的所有题目')).toBeVisible();
 
     // 进入选择模式，点击题目卡片切换选中，再点一次取消
-    await page.getByRole('button', { name: '多选', exact: true }).click();
+    await enterSelectMode(page);
     const cardLink = page.locator('a', { hasText: remove });
     const cardText = cardLink.getByText(remove);
     await cardText.click();
@@ -80,7 +81,7 @@ test('新建错题本、搜索和批量删除错题，清空后删除错题本',
         expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
     }
     await page.goto(`/notebooks/${notebookId}`);
-    await page.getByRole('button', { name: '删除' }).first().click();
+    await openNotebookHeaderAction(page, '删除');
     await acceptConfirmDialog(page);
     await page.waitForURL('**/notebooks');
     await expect(page.getByText(notebookName)).not.toBeVisible();

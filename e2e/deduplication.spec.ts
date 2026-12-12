@@ -1,13 +1,22 @@
 import { test, expect } from './support/fixtures';
-import { directEntry, openSettings } from './support/flows';
+import { directEntry, enterSelectMode, openSettings } from './support/flows';
+
+async function expandAdvancedGeneral(settings: import('@playwright/test').Locator) {
+    const toggle = settings.getByRole('button', { name: /高级设置|Advanced/ });
+    if (await toggle.count() && (await toggle.getAttribute('aria-expanded')) === 'false') {
+        await toggle.click();
+    }
+}
 
 async function saveThreshold(page: import('@playwright/test').Page, threshold: number) {
     const settings = await openSettings(page);
+    await expandAdvancedGeneral(settings);
     await settings.locator('#question-duplicate-threshold').fill(String(threshold));
     await settings.locator('#question-duplicate-threshold').locator('..').getByRole('button', { name: '保存阈值', exact: true }).click();
     await expect(settings.locator('#question-duplicate-threshold').locator('..').getByRole('button', { name: '保存阈值', exact: true })).toBeDisabled();
     await page.reload();
     const reloaded = await openSettings(page);
+    await expandAdvancedGeneral(reloaded);
     await expect(reloaded.locator('#question-duplicate-threshold')).toHaveValue(String(threshold));
     await page.keyboard.press('Escape');
 }
@@ -31,7 +40,7 @@ test('[E2E-M08] 阈值刷新后生效且重复录入与比较保持正确记录�
     expect(separate.id).not.toBe(first.id);
     expect(await scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(2);
     await page.goto(`/notebooks/${scenario.book.id}`);
-    await page.getByRole('button', { name: '多选', exact: true }).click();
+    await enterSelectMode(page);
     const checkboxes = page.getByRole('checkbox');
     // 等两道题都渲染出来再勾选，否则列表未加载完时只能勾到部分题目
     await expect(checkboxes).toHaveCount(2);
