@@ -12,6 +12,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { apiClient } from "@/lib/api-client";
 import { EXAM_PRINT_CSS, buildExamHtmlDocument, examFileName } from "@/lib/exam/exam-print";
+import { KATEX_INLINE_CSS } from "@/lib/exam/katex-inline-css";
 import {
     ANSWER_SPACE_STORAGE_KEY,
     EXAM_PRINT_INCLUDE_ANSWERS_STORAGE_KEY,
@@ -180,7 +181,7 @@ export default function ExamPrintPage() {
         if (!sheetRef.current) return;
         const clone = sheetRef.current.cloneNode(true) as HTMLElement;
         clone.querySelectorAll(".figure-scale-editor-controls, .answer-space-controls, .print\\:hidden").forEach((element) => element.remove());
-        const html = buildExamHtmlDocument(paper.title, clone.outerHTML, language === "en" ? "en" : "zh-CN");
+        const html = buildExamHtmlDocument(paper.title, clone.outerHTML, language === "en" ? "en" : "zh-CN", KATEX_INLINE_CSS);
         const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
         const link = document.createElement("a");
         link.href = url;
