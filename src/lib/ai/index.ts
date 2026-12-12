@@ -18,6 +18,8 @@ import type { AiAccountProvider, AiProviderOverride } from "./account";
 import { getAiAccountProvider } from "./account-provider";
 
 export * from "./types";
+export type { LLMClient, CompletionRequest, CompletionTask, CompletionImage } from "./llm-client";
+export { createAIService, createDomainServices, FigureService, QuestionService, GradingService, VisualAidService, ContentProcessingService } from "./services";
 export type { AiCallKind, AiCallScope } from "./usage";
 export type { AiRouteRole } from "./routing";
 
@@ -39,8 +41,20 @@ function concurrencyKey(provider: string, baseUrl: string | undefined, model: st
     return [provider, baseUrl || '', model || ''].join('|');
 }
 
-/** 能报告每次补全用量的 AI 服务 */
-type ObservableAIService = AIService & { observeCompletions(observer: CompletionObserver | undefined): void };
+/** 支持补全用量观察与传输层并发限流的 AI 服务 */
+type ObservableAIService = AIService & {
+    observeCompletions(observer: CompletionObserver | undefined): void;
+    setConcurrencyLimit?: (key: string, options?: ConcurrencyScheduleOptions) => void;
+};
+
+/** 优先将并发限流下沉到传输层 complete()，兼容未实现 setConcurrencyLimit 的外部或测试 mock */
+function applyConcurrencyLimit(service: ObservableAIService, key: string, options: ConcurrencyScheduleOptions): AIService {
+    if (typeof service.setConcurrencyLimit === 'function') {
+        service.setConcurrencyLimit(key, options);
+        return service;
+    }
+    return limitModelConcurrency(service, key, options);
+}
 
 /** 一个已创建好的渠道服务 */
 interface ChannelService {
@@ -109,7 +123,7 @@ export async function getAIService(scope: AiCallScope): Promise<AIService> {
     if (override) {
         const { service, key, provider } = createOverrideService(override);
         observe(service, account, scope, provider);
-        return limitModelConcurrency(service, key, scheduleOptionsFor(scope));
+        return applyConcurrencyLimit(service, key, scheduleOptionsFor(scope));
     }
     const config = getAppConfig();
     const vision = resolveProviderAssignment(config, 'vision');
@@ -123,7 +137,7 @@ export async function getAIService(scope: AiCallScope): Promise<AIService> {
     ) {
         const created = createProviderService(vision.primary, vision.primaryModel);
         observe(created.service, account, scope, created.provider);
-        return limitModelConcurrency(created.service, created.key, scheduleOptionsFor(scope));
+        return applyConcurrencyLimit(created.service, created.key, scheduleOptionsFor(scope));
     }
     return createRoutedService(account, scope, config);
 }
@@ -143,7 +157,7 @@ function createRoutedService(account: AiAccountProvider, scope: AiCallScope, con
         if (cached) return cached;
         const created = createProviderService(providerId, modelOverride);
         observe(created.service, account, scope, created.provider);
-        const limited = limitModelConcurrency(created.service, created.key, scheduleOptionsFor(scope));
+        const limited = applyConcurrencyLimit(created.service, created.key, scheduleOptionsFor(scope));
         channels.set(cacheKey, limited);
         return limited;
     }
