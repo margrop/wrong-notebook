@@ -1280,6 +1280,7 @@ export const zh = {
                 configuredChannels: "已配置：{names}。可同时保留多个渠道，互相作为备用。",
                 routing: {
                     title: "渠道分工",
+                    advancedToggle: "高级：按识别/文本分工渠道（可选）",
                     desc: "图片识别需要能看图的模型，文本分析用便宜的文字模型即可。两类调用可分别选择渠道，用量按渠道分别记录。",
                     vision: "图片识别渠道",
                     visionHint: "拍照识别、重绘配图、图片分题和按图片重新解题，模型必须支持图片输入。",
