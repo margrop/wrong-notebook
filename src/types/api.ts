@@ -260,6 +260,7 @@ export interface AppConfig extends VendorConfigs {
     figureReview?: boolean;
     /** 学生端答案与解析默认折叠；管理员视角始终展开 */
     collapseAnswersForStudents?: boolean;
+    studentFocusMode?: boolean;
     /** 管理员完成（或跳过）安装向导的时间，ISO 字符串；未设置时新安装会自动进入向导 */
     setupCompletedAt?: string;
     openai?: {

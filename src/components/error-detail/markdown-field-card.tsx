@@ -8,6 +8,7 @@ import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { confirmDialog } from "@/lib/feedback";
 import { EditButton, SaveCancelButtons, SectionHeader } from "./edit-controls";
 import { useEditableField } from "./use-editable-field";
 
@@ -35,10 +36,12 @@ interface MarkdownFieldCardProps {
     collapsible?: boolean;
     /** 初始是否收起；仅 collapsible 时生效 */
     defaultCollapsed?: boolean;
+    /** 展开前弹出轻量二次确认文案（学生专注防误触模式） */
+    confirmBeforeExpand?: string;
 }
 
 /** 可编辑的 Markdown 字段卡片：答案、解析、错因分析等 */
-export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeholder, editorLabel, emptyText, cardClassName, titleClassName, contentClassName, headerActions, children, readOnly = false, collapsible = false, defaultCollapsed = false }: MarkdownFieldCardProps) {
+export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeholder, editorLabel, emptyText, cardClassName, titleClassName, contentClassName, headerActions, children, readOnly = false, collapsible = false, defaultCollapsed = false, confirmBeforeExpand }: MarkdownFieldCardProps) {
     const { t } = useLanguage();
     const field = useEditableField({ read: () => value || "", save: onSave, logLabel });
     const [collapsed, setCollapsed] = useState(collapsible && defaultCollapsed);
@@ -49,9 +52,25 @@ export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeh
     }, [collapsible, defaultCollapsed]);
     const editor = <MarkdownEditor value={field.value} onChange={field.setValue} placeholder={placeholder} rows={rows} className="w-full font-mono text-base md:text-sm" />;
 
+    const handleExpand = async () => {
+        if (confirmBeforeExpand) {
+            const confirmed = await confirmDialog(confirmBeforeExpand);
+            if (!confirmed) return;
+        }
+        setCollapsed(false);
+    };
+
+    const handleToggleCollapse = async () => {
+        if (collapsed) {
+            await handleExpand();
+        } else {
+            setCollapsed(true);
+        }
+    };
+
     // 展开/收起按钮在查看状态显示；编辑时内容必须完整可见
     const collapseToggle = collapsible && !field.editing ? (
-        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => setCollapsed((current) => !current)}>
+        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={handleToggleCollapse}>
             {collapsed ? <ChevronDown className="mr-1 h-3.5 w-3.5" /> : <ChevronUp className="mr-1 h-3.5 w-3.5" />}
             {collapsed ? t.common?.expand || "Expand" : t.common?.collapse || "Collapse"}
         </Button>
@@ -72,7 +91,7 @@ export function MarkdownFieldCard({ title, value, onSave, logLabel, rows, placeh
                         <SaveCancelButtons onSave={field.submit} onCancel={field.cancel} />
                     </div>
                 ) : collapsed ? (
-                    <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground" onClick={() => setCollapsed(false)}>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground" onClick={handleExpand}>
                         <ChevronDown className="mr-1 h-4 w-4" />
                         {t.common?.expand || "Expand"}
                     </Button>

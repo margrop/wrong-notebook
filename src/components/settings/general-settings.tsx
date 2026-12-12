@@ -81,6 +81,20 @@ export function GeneralSettings({ config, setConfig, isAdmin, disabled }: Genera
                     <p className="text-xs text-muted-foreground">{t.settings.general.collapseAnswersDesc}</p>
                 </div>
 
+                {/* 学生端专注防误触模式（默认关闭） */}
+                <div className="space-y-2 pt-4 border-t">
+                    <div className="flex items-center justify-between gap-4">
+                        <Label htmlFor="student-focus-mode">{t.settings.general.studentFocusModeLabel}</Label>
+                        <Switch
+                            id="student-focus-mode"
+                            checked={config.studentFocusMode === true}
+                            onCheckedChange={(value) => setConfig((current) => ({ ...current, studentFocusMode: value }))}
+                            disabled={!isAdmin || disabled}
+                        />
+                    </div>
+                    <p className="text-xs text-muted-foreground">{t.settings.general.studentFocusModeDesc}</p>
+                </div>
+
                 <ImportPreferenceSetting />
                 <SvgAnimationPreferenceSetting />
             </div>
