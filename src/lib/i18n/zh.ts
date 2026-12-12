@@ -2529,6 +2529,8 @@ export const zh = {
             view: "查看",
             clearFinished: "清除已结束",
             retentionHint: "已结束的事务保留 30 分钟；服务重启后列表清空。",
+            importTasksHint: "拍照/批量识题进度请前往页头「识别任务」查看",
+            goToImportTasks: "前往识别任务 →",
             status: {
                 running: "进行中",
                 succeeded: "已完成",

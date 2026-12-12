@@ -2530,6 +2530,8 @@ export const en = {
             view: "View",
             clearFinished: "Clear finished",
             retentionHint: "Finished tasks are kept for 30 minutes; the list is cleared when the service restarts.",
+            importTasksHint: "Check photo/batch recognition progress in Import Tasks in the header",
+            goToImportTasks: "Go to Import Tasks →",
             status: {
                 running: "In progress",
                 succeeded: "Done",
