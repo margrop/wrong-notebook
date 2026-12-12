@@ -283,6 +283,11 @@ model ErrorItem {
   masteryReason      String?
   masterySource      String?   // ai | rule
   masteryEvaluatedAt DateTime?
+
+  // 物化艾宾浩斯复习到期索引：避免每次「今日待复习」全表扫描错题与作答记录
+  nextReviewAt     DateTime?
+  reviewStage      Int?
+  reviewTimeZone   String?
   
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -307,6 +312,10 @@ model ErrorItem {
   // 试卷等级跨账号筛选、掌握度重评估队列与全站时间统计
   @@index([paperLevel])
   @@index([userId, masteryEvaluatedAt])
+  // 「今日待复习」到期索引：按用户/错题本直接检索到期题目
+  @@index([userId, nextReviewAt])
+  @@index([userId, subjectId, nextReviewAt])
+  @@index([userId, reviewTimeZone])
   @@index([createdAt])
   @@unique([userId, seqNo])
 }

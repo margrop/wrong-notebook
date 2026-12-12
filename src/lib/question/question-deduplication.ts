@@ -4,6 +4,7 @@ import { duplicateCandidateLengthBounds, questionTextFingerprint } from '@/lib/q
 import type { QuestionTextFingerprint } from '@/lib/question/question-fingerprint';
 import { translations } from '@/lib/translations';
 import { runSerializedTransaction } from "@/lib/db-write-queue";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 export interface ImportedQuestionContent {
     questionText?: string | null;
@@ -186,6 +187,7 @@ export async function recordDuplicateQuestion(
             originalImageUrl: content.originalImageUrl || null,
         },
     });
+    await syncErrorItemReviewSchedule(existing.id, undefined, client).catch(() => undefined);
     return {
         ...existing,
         duplicate: true as const,
