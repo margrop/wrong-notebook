@@ -110,3 +110,37 @@ describe('生成填空题或解答题', () => {
         expect(prompt).toContain('多小问题目在每个小问前加 ①②③… 序号');
     });
 });
+
+describe('按指定题型生成', () => {
+    it('指定单选题、多选题时保留 A/B/C/D 选项', () => {
+        const text = '求下列方程的解。\nA. 2\nB. 4\nC. 6\nD. 8';
+        expect(normalizeGeneratedQuestion(question(text), 'single_choice').questionText).toBe(text);
+        expect(normalizeGeneratedQuestion(question(text), 'multiple_choice').questionText).toBe(text);
+        expect(normalizeGeneratedQuestion(question(text), '单选题').questionText).toBe(text);
+    });
+
+    it('指定单选题时也接受圈码选项', () => {
+        const text = '下列正确的是 ① 12 ② 15 ③ 18 ④ 20';
+        expect(normalizeGeneratedQuestion(question(text), 'single_choice').questionText).toBe(text);
+    });
+
+    it('指定选择题但缺少选项时拒绝', () => {
+        expect(() => normalizeGeneratedQuestion(question('下列正确的是？'), 'single_choice'))
+            .toThrow('选择题必须包含');
+        expect(() => normalizeGeneratedQuestion(question('下列正确的是？'), 'multiple_choice'))
+            .toThrow('选择题必须包含');
+    });
+
+    it('指定判断题时允许无选项的陈述', () => {
+        const text = '任意三角形内角和都是 180 度。判断正误。';
+        expect(normalizeGeneratedQuestion(question(text), 'true_false').questionText).toBe(text);
+        expect(() => normalizeGeneratedQuestion(question('任意三角形内角和都是 180 度。\nA. 正确\nB. 错误'), 'true_false'))
+            .toThrow('AI_RESPONSE_ERROR');
+    });
+
+    it('未指定题型或指定填空题时仍拒绝选项', () => {
+        const text = '求方程的解。\nA. 2\nB. 4';
+        expect(() => normalizeGeneratedQuestion(question(text), 'fill_blank')).toThrow('AI_RESPONSE_ERROR');
+        expect(() => normalizeGeneratedQuestion(question(text), 'solution')).toThrow('AI_RESPONSE_ERROR');
+    });
+});

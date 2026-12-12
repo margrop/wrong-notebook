@@ -8,6 +8,7 @@ import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
 import { normalizeFigureSource } from "@/lib/figure-scale";
+import { normalizeQuestionType } from "@/lib/question/question-type";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { refreshPaperStatus } from "@/lib/exam/exam-status";
 import { ORIGINAL_SNAPSHOT_SELECT, snapshotOriginalQuestion } from "@/lib/exam/exam-results";
@@ -157,13 +158,15 @@ export async function regenerateExamQuestion(
         }
 
         const effectiveDifficulty = options?.difficulty ?? resolveQuestionDifficulty(question.difficulty, question.paper.difficulty);
+        const questionType = normalizeQuestionType(question.questionType ?? source.questionType);
         const generated = await wrap('exam', async () => (await getAIService({ userId, kind: 'exam' })).generateSimilarQuestion(
             source.questionText || '',
             parseTagNames(source),
             language,
             effectiveDifficulty as DifficultyLevel,
             source.gradeSemester,
-            source.figureSvg
+            source.figureSvg,
+            questionType
         ));
         // AI 生成耗时较长，期间可能已录入结果，写入时再次确认
         const { count } = await prisma.examQuestion.updateMany({
@@ -182,6 +185,7 @@ export async function regenerateExamQuestion(
                     image: source.figureImage,
                     upload: source.figureUploadImage,
                 }),
+                ...(questionType ? { questionType } : {}),
                 printRegions: null,
                 qrMarkers: null,
                 error: null,

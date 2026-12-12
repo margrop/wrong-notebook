@@ -2218,7 +2218,7 @@ export const zh = {
                 least_practiced: "作答记录越少的题目越优先抽到；次数相同时优先抽取未出现在已有试卷中的题目，仍相同时随机。",
                 random: "所有符合条件的题目被抽到的机会相同。",
             },
-            questionTypesHint: "不选则不限制题型；「未设置」表示题型为空的题目。",
+            questionTypesHint: "不选则不限制题型；选中的单选、多选、判断题也会决定举一反三新题题型；「未设置」表示题型为空的题目。",
             itemSourceLabel: "来源（可选）",
             itemSourcesHint: "不选则不限制来源；「未设置」表示未填写来源的题目。",
             itemSourcesSelectNotebook: "请先选择错题本以加载可用来源。",

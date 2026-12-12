@@ -6,6 +6,7 @@ import type { DifficultyLevel } from "@/lib/ai/types";
 import { createLogger } from "@/lib/logger";
 import { startBackgroundTask } from "@/lib/background-tasks";
 import { normalizeFigureSource } from "@/lib/figure-scale";
+import { normalizeQuestionType } from "@/lib/question/question-type";
 import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { summarizePaperStatus } from "@/lib/exam/exam-status";
@@ -31,6 +32,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                     figureImage: true,
                     figureUploadImage: true,
                     figureSource: true,
+                    questionType: true,
                     tags: { select: { name: true } },
                 },
             },
@@ -44,6 +46,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
     let figureImage: string | null = null;
     let figureUploadImage: string | null = null;
     let figureSource: string = 'svg';
+    let sourceQuestionType: string | null = null;
     if (question?.errorItem) {
         sourceText = question.errorItem.questionText || '';
         tagNames = parseTagNames(question.errorItem);
@@ -52,6 +55,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
         figureImage = question.errorItem.figureImage;
         figureUploadImage = question.errorItem.figureUploadImage;
         figureSource = question.errorItem.figureSource;
+        sourceQuestionType = question.errorItem.questionType;
     } else if (question?.bankQuestionId) {
         const bankQuestion = await prisma.bankQuestion.findUnique({
             where: { id: question.bankQuestionId },
@@ -63,6 +67,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 grade: true,
                 semester: true,
                 figureSvg: true,
+                questionType: true,
             },
         });
         if (!bankQuestion) {
@@ -73,6 +78,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
         tagNames = parseTagNames({ tags: [], knowledgePoints: bankQuestion.knowledgePoints });
         gradeSemester = bankQuestionGradeSemester(bankQuestion);
         sourceFigureSvg = bankQuestion.figureSvg;
+        sourceQuestionType = bankQuestion.questionType;
     } else {
         await prisma.examQuestion.update({ where: { id: questionId }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
         return;
@@ -80,13 +86,15 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
 
     try {
         const ai = await getAIService({ userId, kind: 'exam' });
+        const questionType = normalizeQuestionType(sourceQuestionType);
         const generated = await ai.generateSimilarQuestion(
             sourceText,
             tagNames,
             language,
             difficulty,
             gradeSemester,
-            sourceFigureSvg
+            sourceFigureSvg,
+            questionType
         );
         await prisma.examQuestion.update({
             where: { id: questionId },
@@ -103,6 +111,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                     image: figureImage,
                     upload: figureUploadImage,
                 }),
+                ...(questionType ? { questionType } : {}),
                 error: null,
             },
         });

@@ -2219,7 +2219,7 @@ export const en = {
                 least_practiced: "Questions with fewer practice records come first; for ties, questions never used in an exam come first, then random.",
                 random: "Every matching question has the same chance.",
             },
-            questionTypesHint: "Leave empty for no restriction; \"Not set\" matches questions without a question type.",
+            questionTypesHint: "Leave empty for no restriction; selected single-choice, multiple-choice and true/false types also determine generated variants; \"Not set\" matches questions without a question type.",
             itemSourceLabel: "Source (optional)",
             itemSourcesHint: "Leave empty for no restriction; \"Not set\" matches questions without a source.",
             itemSourcesSelectNotebook: "Select at least one notebook to load available sources.",
