@@ -2577,6 +2577,11 @@ export const en = {
             cropDone: "Question image updated from the cropped area. To redraw the figure from the new image, click \"AI Redraw Figure\".",
             cropFailed: "Failed to crop the original image, please try again",
             cropNoImage: "There is no original image to crop",
+            delete: "Delete image",
+            deleting: "Deleting…",
+            deleteConfirm: "Delete the original question image? It cannot be restored, while the question text and analysis remain.",
+            deleteDone: "Original image deleted",
+            deleteFailed: "Failed to delete the image",
         },
         reanswerItem: {
             button: "Regenerate full solution",

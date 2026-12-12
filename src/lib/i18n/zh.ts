@@ -2576,6 +2576,11 @@ export const zh = {
             cropDone: "已从原图截取题目图片。如需按新图片重绘配图，请点「AI 重新生成配图」。",
             cropFailed: "截取原图失败，请重试",
             cropNoImage: "没有原题图片，无法截取",
+            delete: "删除原题图片",
+            deleting: "删除中…",
+            deleteConfirm: "确定删除原题图片吗？删除后无法恢复，但题目文字与解析会保留。",
+            deleteDone: "已删除原题图片",
+            deleteFailed: "删除图片失败",
         },
         reanswerItem: {
             button: "重新生成完整解答",
