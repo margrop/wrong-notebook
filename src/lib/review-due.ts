@@ -124,3 +124,55 @@ export async function findDueReviewPaperEntries(
         }];
     });
 }
+
+/**
+ * 按错题本汇总当前用户今日待复习题数，供错题本列表页卡片角标展示。
+ */
+export async function countDueReviewBySubject(
+    userId: string,
+    { timeZone, now = new Date() }: Omit<FindDueReviewOptions, "subjectId">,
+): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    let cursorId: string | null = null;
+
+    for (;;) {
+        const candidates: { id: string; subjectId: string | null; createdAt: Date }[] = await prisma.errorItem.findMany({
+            where: accessibleErrorItemOwnerOrShareWhere(userId),
+            orderBy: { id: "asc" },
+            take: REVIEW_ITEM_BATCH_SIZE,
+            ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+            select: { id: true, subjectId: true, createdAt: true },
+        });
+        if (candidates.length === 0) break;
+
+        const answeredRecords = await prisma.practiceRecord.findMany({
+            where: {
+                userId,
+                errorItemId: { in: candidates.map((item) => item.id) },
+                result: { in: ANSWERED_RESULTS },
+            },
+            select: { errorItemId: true, result: true, createdAt: true },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        });
+
+        const recordsByItem = new Map<string, ReviewRecord[]>();
+        for (const { errorItemId, result, createdAt } of answeredRecords) {
+            if (!errorItemId) continue;
+            const records = recordsByItem.get(errorItemId) ?? [];
+            records.push({ result, createdAt });
+            recordsByItem.set(errorItemId, records);
+        }
+
+        for (const item of candidates) {
+            if (!item.subjectId) continue;
+            const plan = getReviewPlan(item.createdAt, recordsByItem.get(item.id) ?? [], timeZone);
+            if (isReviewDue(plan, timeZone, now)) {
+                counts.set(item.subjectId, (counts.get(item.subjectId) ?? 0) + 1);
+            }
+        }
+        cursorId = candidates[candidates.length - 1]?.id ?? null;
+        if (candidates.length < REVIEW_ITEM_BATCH_SIZE) break;
+    }
+
+    return counts;
+}

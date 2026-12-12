@@ -117,6 +117,9 @@ export default function NotebooksPage() {
                                 stage={notebook.stage}
                                 subjectKey={notebook.subjectKey}
                                 errorCount={notebook._count?.errorItems || 0}
+                                dueReviewCount={notebook.dueReviewCount ?? 0}
+                                dueLabel={t.notebooks.dueBadge}
+                                onDueClick={() => router.push(`/notebooks/${notebook.id}/study?mode=review`)}
                                 onClick={() => handleNotebookClick(notebook.id)}
                                 itemLabel={t.notebooks.cardItems}
                                 roleLabel={notebook.role && notebook.role !== "owner"
