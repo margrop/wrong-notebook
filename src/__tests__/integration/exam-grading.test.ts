@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
     };
     return {
         tx,
+        examAnswerCrop: { updateMany: vi.fn() },
         user: { findUnique: vi.fn() },
         examPaper: { findUnique: vi.fn() },
         errorItem: { findMany: vi.fn() },
@@ -25,6 +26,7 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('@/lib/prisma', () => ({
     prisma: {
+        examAnswerCrop: mocks.examAnswerCrop,
         user: mocks.user,
         examPaper: mocks.examPaper,
         errorItem: mocks.errorItem,
@@ -63,7 +65,7 @@ const question = (id: string, score: number | null = 5) => ({
     score,
     questionType: '解答题',
     errorItem: { subQuestions: null, questionType: '解答题', subject: { name: '数学' } },
-    answerCrops: [{ image: cropImage }],
+    answerCrops: [{ id: 'crop-1', image: cropImage }],
 });
 
 describe('/api/exams/:id/grade', () => {
@@ -77,11 +79,33 @@ describe('/api/exams/:id/grade', () => {
             questions: [question('q1')],
         });
         mocks.gradeExamAnswer.mockResolvedValue({ verdict: 'correct', score: 80, comment: '解题完整', subResults: [] });
+        mocks.examAnswerCrop.updateMany.mockResolvedValue({ count: 1 });
         mocks.consumeAiQuota.mockResolvedValue(null);
         mocks.tx.practiceRecord.create.mockResolvedValue({ id: 'record-1' });
         // 掌握度触发前按 id 查询写权限；默认当前用户为各错题所有者
         mocks.errorItem.findMany.mockImplementation(async ({ where }: { where: { id?: { in?: string[] } } }) =>
             (where.id?.in ?? []).map((id) => ({ id, userId: 'user-1', subjectId: null })));
+    });
+
+    it('复核预览只返回切图标识、分数与评语，不写入记录或更新掌握度', async () => {
+        const response = await POST(json('http://localhost/api/exams/p1/grade', 'POST', { preview: true }), params('p1'));
+        expect(await response.json()).toMatchObject({
+            graded: [{ questionId: 'q1', cropId: 'crop-1', attemptId: null, scorePercent: 80, score: 4, parts: [] }],
+        });
+        expect(mocks.tx.practiceRecord.create).not.toHaveBeenCalled();
+        expect(mocks.tx.examPaper.update).not.toHaveBeenCalled();
+        const saved = mocks.examAnswerCrop.updateMany.mock.calls[0][0];
+        expect(saved.where).toEqual({ id: 'crop-1', questionId: 'q1' });
+        expect(JSON.parse(saved.data.aiReview)).toMatchObject({ comment: expect.stringContaining('解题完整'), confirmed: false });
+        mocks.examPaper.findUnique.mockResolvedValueOnce({
+            userId: 'user-1', mode: 'generate', difficulty: 'medium',
+            questions: [{ ...question('q1'), answerCrops: [{ id: 'crop-1', image: cropImage, aiReview: saved.data.aiReview }] }],
+        });
+        const retry = await POST(json('http://localhost/api/exams/p1/grade', 'POST', { preview: true }), params('p1'));
+        expect((await retry.json()).graded).toHaveLength(1);
+        expect(mocks.gradeExamAnswer).toHaveBeenCalledTimes(1);
+        expect(mocks.consumeAiQuota).toHaveBeenCalledTimes(1);
+        expect(mocks.scheduleMasteryEvaluation).not.toHaveBeenCalled();
     });
 
     it('单题批改：写入判定、按分值换算得分与评语，并重新评估掌握概率', async () => {

@@ -242,6 +242,8 @@ describe('ExamPrintSheet 分值打印', () => {
                 onChangeCustomSpace={() => {}}
             />
         );
+        expect(html.match(/exam-qr-end/g)).toHaveLength(2);
+        expect(html).toContain('data-qr-payload="WN1|p1|q1|END"');
         expect(html.match(/exam-qr-marker/g)).toHaveLength(2);
         expect(html).toContain('data-qr-payload="WN1|p1|q1"');
         expect(html).toContain('data-qr-payload="WN1|p1|q2"');
@@ -262,6 +264,7 @@ describe('ExamPrintSheet 分值打印', () => {
             />
         );
         expect(html).not.toContain('exam-qr-marker');
+        expect(html).not.toContain('exam-qr-end');
         expect(html).not.toContain('data-qr-payload');
     });
 });

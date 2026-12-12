@@ -23,7 +23,7 @@ import {
  */
 
 /** 当前备份文件版本号 */
-export const BACKUP_VERSION = 33;
+export const BACKUP_VERSION = 34;
 
 /** 备份文件中的用户对象 */
 export interface BackupUser {
@@ -290,6 +290,7 @@ export interface BackupExamAnswerSheet {
 
 /** 按题目切出的作答区域（version 30 起导出） */
 export interface BackupExamAnswerCrop {
+    aiReview?: string | null;
     id: string;
     questionId: string;
     image: string;

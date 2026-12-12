@@ -23,6 +23,9 @@ import { apiClient, ApiError } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
+import { latestCrop, makeReviewDraft, needsReview } from "@/lib/exam/exam-review";
+import { readReview } from "@/lib/exam/exam-review-cache";
+import type { ReviewGrade } from "@/lib/exam/exam-review";
 import { summarizePaperModes } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
@@ -62,7 +65,11 @@ export default function ExamDetailPage() {
 
     const load = useCallback(async () => {
         try {
-            setPaper(await apiClient.get<ExamPaperDetail>(`/api/exams/${paperId}`));
+            const next = await apiClient.get<ExamPaperDetail>(`/api/exams/${paperId}`);
+            setPaper(next);
+            setDraft(prev => prev && Object.fromEntries(Object.entries(prev).filter(([id, entry]) =>
+                !entry.cropId || next.questions.some(q => q.id === id && latestCrop(q)?.id === entry.cropId))));
+            return next;
         } catch {
             setNotFound(true);
         }
@@ -89,12 +96,9 @@ export default function ExamDetailPage() {
     const hasFailed = paper.questions.some((question) => question.status === "failed");
     const recordable = paper.questions.filter((question) => question.status === "ready" && question.errorItemId);
     const figureQuestions = paper.questions.filter((question) => question.status === "ready" && Boolean(question.figureSvg || question.figureImage));
-    // 可批量 AI 批改的题：已生成、已有作答切图且尚未录入任何结果
-    const gradeableCount = paper.questions.filter((question) =>
-        question.status === "ready"
-        && (question.answerCrops?.length ?? 0) > 0
-        && question.attempts.length === 0
-    ).length;
+    const gradeable = recordable.filter(q => needsReview(q, paper.resultsRecordedAt));
+    // 进入复核模式不能把已保存题目重新加入队列。漏判的小问由人工复核或单题重试。
+    const pending = gradeable.filter(q => draft?.[q.id]?.cropId !== latestCrop(q)?.id);
 
     const isDraftSelected = (question: typeof recordable[number]) => {
         const entry = draft?.[question.id];
@@ -124,20 +128,25 @@ export default function ExamDetailPage() {
                     .filter(isDraftSelected)
                     .map((question) => {
                         const entry = draft[question.id];
+                        const metadata = { cropId: entry.cropId, comment: entry.comment, score: entry.score };
                         if ((question.subQuestions?.length ?? 0) > 0) {
                             return {
                                 questionId: question.id,
+                                ...metadata,
                                 subResults: draftToSubResultsPayload(entry.subResults ?? createSubQuestionResultDraft(question.subQuestions ?? [])),
                             };
                         }
-                        return { questionId: question.id, result: entry.result ?? null };
+                        return { ...metadata, questionId: question.id, result: entry.result ?? null };
                     }),
             });
             setDraft(null);
             setMessage(t.exam.resultsSaved);
             await load();
-        } catch {
-            setMessage(t.exam.resultsSaveFailed);
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 409) {
+                await load();
+                toast.error(t.exam.photoChanged);
+            } else setMessage(t.exam.resultsSaveFailed);
         } finally {
             setSaving(false);
         }
@@ -159,34 +168,64 @@ export default function ExamDetailPage() {
         await load();
     };
 
-    /** 批量 AI 批改尚未录入结果的作答切图；失败的题保留已成功的记录 */
-    const gradeAnswerCrops = async () => {
-        if (gradingAll) return;
-        const targets = paper.questions.filter((question) =>
-            question.status === "ready"
-            && (question.answerCrops?.length ?? 0) > 0
-            && question.attempts.length === 0
-        );
-        if (targets.length === 0) return;
+    const gradeAnswerCrops = async (targets = pending, forceSingle = false) => {
+        if (gradingAll || saving || !targets.length) return;
         setGradingAll(true);
         try {
-            const result = await apiClient.post<ExamGradingResponse>(`/api/exams/${paper.id}/grade`, {
-                questionIds: targets.map((question) => question.id),
-                language,
-            }, { timeout: 600000, recoverable: true });
-            if (result.failures.length === 0) {
-                toast.success(t.exam.aiGradeDone.replace("{count}", String(result.graded.length)));
-            } else {
-                toast.info(t.exam.aiGradePartial
-                    .replace("{count}", String(result.graded.length))
-                    .replace("{failed}", String(result.failures.length)));
+            const grades: ReviewGrade[] = [];
+            const questionIds: string[] = [];
+            for (const q of targets) {
+                const crop = latestCrop(q);
+                const cached = !forceSingle && readReview(crop?.aiReview);
+                if (cached && crop) grades.push({ ...cached, questionId: q.id, cropId: crop.id });
+                else questionIds.push(q.id);
             }
-            await load();
+            if (questionIds.length) {
+                const result = await apiClient.post<Pick<ExamGradingResponse, "failures"> & { graded: ReviewGrade[] }>(
+                    `/api/exams/${paper.id}/grade`, {
+                        preview: true, questionIds, language, forceSingle,
+                    }, { timeout: 600000, recoverable: true });
+                grades.push(...result.graded);
+            }
+            const changes: Record<string, ExamResultDraft> = {};
+            for (const grade of grades) {
+                const question = targets.find(q => q.id === grade.questionId);
+                if (question && grade.cropId && latestCrop(question)?.id === grade.cropId) {
+                    changes[question.id] = makeReviewDraft(question, grade);
+                }
+            }
+            const entries = Object.values(changes);
+            const count = entries.filter(entry => !entry.subResults?.some(part => !part.result)).length;
+            if (entries.length) {
+                setPaper(prev => prev && ({ ...prev, questions: prev.questions.map(q => {
+                    const grade = grades.find(item => item.questionId === q.id);
+                    if (!grade || !changes[q.id]) return q;
+                    return { ...q, answerCrops: q.answerCrops?.map(crop => crop.id === grade.cropId
+                        ? { ...crop, aiReview: JSON.stringify({ ...grade, confirmed: false }) } : crop) };
+                }) }));
+                if (!draft) setTakenAt(formatDateTime(new Date(), "yyyy-MM-dd", timeZone));
+                setDraft(prev => ({ ...prev, ...changes }));
+            }
+            if (count === targets.length) toast.success(t.exam.aiGradeDone.replace("{count}", String(count)));
+            else toast.info(t.exam.aiGradePartial.replace("{count}", String(count))
+                .replace("{failed}", String(targets.length - count)));
         } catch (error) {
             toast.error(getApiErrorMessage(error) || t.exam.aiGradeFailed);
         } finally {
             setGradingAll(false);
         }
+    };
+
+    // 已经开始 AI 复核后，补拍或重框只重判此次更换的切图，保留其他题的人工修改。
+    const refreshPhotos = async () => {
+        const next = await load();
+        if (!next || !draft || !Object.values(draft).some(entry => entry.cropId)) return;
+        const changed = next.questions.filter(q => {
+            const previous = paper.questions.find(old => old.id === q.id);
+            return q.status === "ready" && q.errorItemId && latestCrop(q)
+                && (!previous || latestCrop(previous)?.id !== latestCrop(q)?.id);
+        });
+        await gradeAnswerCrops(changed);
     };
 
     const retryFailed = async () => {
@@ -335,19 +374,19 @@ export default function ExamDetailPage() {
                         </Link>
                     )}
                     {readyCount > 0 && (
-                        <Button variant="outline" size="sm" onClick={() => setAnswerUploadOpen(true)}>
+                        <Button variant="outline" size="sm" disabled={saving || gradingAll} onClick={() => setAnswerUploadOpen(true)}>
                             <ImagePlus className="mr-2 h-4 w-4" />
                             {t.exam.answerUpload.entry}
                         </Button>
                     )}
-                    {gradeableCount > 0 && !draft && (
-                        <Button variant="outline" size="sm" onClick={() => void gradeAnswerCrops()} disabled={gradingAll}>
+                    {(gradeable.length > 0 || (draft && recordable.some(q => latestCrop(q)))) && (
+                        <Button variant="outline" size="sm" onClick={() => void gradeAnswerCrops()} disabled={gradingAll || saving || !pending.length}>
                             {gradingAll ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                             {gradingAll ? t.exam.aiGrading : t.exam.aiGradeAll}
                         </Button>
                     )}
                     {!draft && recordable.length > 0 && (
-                        <Button size="sm" onClick={startRecording}>
+                        <Button size="sm" disabled={gradingAll} onClick={startRecording}>
                             <ClipboardCheck className="mr-2 h-4 w-4" />
                             {t.exam.recordResults}
                         </Button>
@@ -399,10 +438,15 @@ export default function ExamDetailPage() {
                     defaultShowAnswer={isAdmin}
                     questions={paper.questions}
                     draft={draft}
-                    onResultChange={(questionId, result) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], result } } : prev))}
+                    onResultChange={(questionId, result) => setDraft(prev => {
+                        if (!prev || prev[questionId]?.result === result) return prev;
+                        return { ...prev, [questionId]: { ...prev[questionId], result, score: undefined } };
+                    })}
                     onSubResultChange={(questionId, value: SubQuestionResultDraft[]) => setDraft((prev) => (prev ? { ...prev, [questionId]: { ...prev[questionId], subResults: value } } : prev))}
                     onDeleteAttempt={deleteAttempt}
                     onUpdateAttempt={updateAttempt}
+                    onGrade={id => void gradeAnswerCrops(recordable.filter(q => q.id === id), true)}
+                    grading={gradingAll || saving}
                     onRegenerated={load}
                     uniformPreview={uniformPreview}
                     onSaveFigureScale={saveQuestionFigureScale}
@@ -416,8 +460,8 @@ export default function ExamDetailPage() {
                     <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0">
                         <div className="max-w-4xl mx-auto flex items-center justify-end gap-2">
                             {selectedCount === 0 && <span className="mr-auto text-xs text-muted-foreground">{t.exam.noResultSelected}</span>}
-                            <Button variant="outline" onClick={() => setDraft(null)} disabled={saving}>{t.exam.cancel}</Button>
-                            <Button onClick={saveResults} disabled={saving || !takenAt || selectedCount === 0}>
+                            <Button variant="outline" onClick={() => setDraft(null)} disabled={saving || gradingAll || answerUploadOpen}>{t.exam.cancel}</Button>
+                            <Button onClick={saveResults} disabled={saving || gradingAll || answerUploadOpen || !takenAt || selectedCount === 0}>
                                 {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                                 {t.exam.saveResults}
                             </Button>
@@ -427,9 +471,10 @@ export default function ExamDetailPage() {
 
                 <ExamAnswerUploadDialog
                     paper={paper}
+                    grading={gradingAll}
                     open={answerUploadOpen}
                     onClose={() => setAnswerUploadOpen(false)}
-                    onChanged={load}
+                    onChanged={refreshPhotos}
                 />
             </div>
         </main>

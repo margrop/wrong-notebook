@@ -65,13 +65,13 @@ function ExamPrintQuestion({
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
     return (
         <section className="exam-question" data-question-id={question.id}>
+            {showMarkers && <ExamQuestionQrMarker paperId={paperId} questionId={question.id} />}
             <div className="exam-question-head">
                 <span>
                     {displayNumber}.
                     {typeof question.score === 'number' && t.exam.parenthesizedScore.replace("{score}", formatExamScore(question.score)).replace("{unit}", scoreUnit)}
                 </span>
                 <span className="exam-source">{t.exam.sourceLabel}: {sourceNo}</span>
-                {showMarkers && <ExamQuestionQrMarker paperId={paperId} questionId={question.id} />}
             </div>
             <PrintQuestionText content={question.figureSvg || question.figureImage || question.figureUploadImage
                 ? stripFigureDescriptions(question.questionText!)
@@ -106,6 +106,7 @@ function ExamPrintQuestion({
                     </>
                 );
             })()}
+            {showMarkers && <ExamQuestionQrMarker paperId={paperId} questionId={question.id} end />}
         </section>
     );
 }

@@ -44,7 +44,7 @@ vi.mock("@/lib/hooks/use-running-task", () => ({ useRunningTask: () => ({ runnin
 vi.mock("@/contexts/TimeZoneContext", () => ({ useTimeZone: () => ({ timeZone: "Asia/Shanghai", setTimeZone: vi.fn() }) }));
 vi.mock("@/components/ui/back-button", () => ({ BackButton: () => <span>返回</span> }));
 vi.mock("@/components/ui/page-loading", () => ({ PageLoading: () => <div>加载中</div> }));
-vi.mock("@/components/exam/exam-answer-upload-dialog", () => ({ ExamAnswerUploadDialog: () => null }));
+vi.mock("@/components/exam/exam-answer-upload-dialog", () => ({ ExamAnswerUploadDialog: ({ onChanged }: { onChanged: () => void }) => <button onClick={onChanged}>模拟补拍</button> }));
 vi.mock("@/components/exam/exam-figure-scale-bar", () => ({ ExamFigureScaleBar: () => null }));
 vi.mock("@/components/exam/exam-status-badge", () => ({ ExamStatusBadge: () => null }));
 vi.mock("@/app/exams/[id]/exam-detail-questions", () => ({
@@ -125,6 +125,52 @@ async function renderPaper(paper: ExamPaperDetail) {
 }
 
 describe("试卷详情页写操作", () => {
+    it("批改进入草稿，补拍只更新换图题，确认后才提交三档结果", async () => {
+        const questions = ["a", "b", "c"].map(id => ({
+            ...readyQuestion, id, answerCrops: [{ id, questionId: id, source: "qr", image: "photo" }],
+        }));
+        await renderPaper(paperWith(questions));
+        const grade = (id: string, scorePercent: number, cropId = id) =>
+            ({ questionId: id, cropId, scorePercent, verdict: scorePercent ? "correct" : "wrong", parts: [] });
+        mocks.post.mockResolvedValueOnce({ graded: [grade("a", 100), grade("b", 90), grade("c", 100)], failures: [] });
+        await act(async () => findButton(translations.zh.exam.aiGradeAll).click());
+        expect(mocks.post).toHaveBeenCalledTimes(1);
+        expect(mocks.post.mock.calls[0][1]).toMatchObject({ preview: true, questionIds: ["a", "b", "c"] });
+        expect(findButton(translations.zh.exam.aiGradeAll).disabled).toBe(true);
+        mocks.get.mockResolvedValue(paperWith(questions.map(q => q.id === "c"
+            ? { ...q, answerCrops: [{ ...q.answerCrops[0], id: "replacement" }] } : q)));
+        mocks.post.mockResolvedValueOnce({ graded: [grade("c", 0, "replacement")], failures: [] });
+        await act(async () => findButton("模拟补拍").click());
+        expect(mocks.post.mock.calls[1][1]).toMatchObject({ preview: true, questionIds: ["c"] });
+        await act(async () => findButton(translations.zh.exam.saveResults).click());
+        expect(mocks.post.mock.calls[2][0]).toBe("/api/exams/paper-1/results");
+        expect(mocks.post.mock.calls[2][1].results).toMatchObject([
+            { questionId: "a", result: "correct" },
+            { questionId: "b", result: "wrong" },
+            { questionId: "c", result: "not_attempted", cropId: "replacement" },
+        ]);
+    });
+
+    it("已保存两题、第三题换图，复核和取消后再次点击均不重复请求", async () => {
+        const paper = paperWith(["a", "b", "c"].map(id => ({
+            ...readyQuestion, id,
+            attempts: [{ id: "r" + id, createdAt: "2026-12-01", result: "wrong" as const }],
+            answerCrops: [{ id, questionId: id, source: "qr", image: "photo", createdAt: id === "c" ? "2026-12-03" : "2026-12-01" }],
+        })));
+        paper.resultsRecordedAt = "2026-12-02";
+        await renderPaper(paper);
+        mocks.post.mockResolvedValueOnce({ graded: [{
+            questionId: "c", cropId: "c", scorePercent: 100, score: 5, verdict: "correct", comment: "新评语", parts: [],
+        }], failures: [] });
+        await act(async () => findButton(translations.zh.exam.aiGradeAll).click());
+        expect(mocks.post.mock.calls[0][1].questionIds).toEqual(["c"]);
+        expect(findButton(translations.zh.exam.aiGradeAll).disabled).toBe(true);
+        await act(async () => findButton(translations.zh.exam.cancel).click());
+        await act(async () => findButton(translations.zh.exam.aiGradeAll).click());
+        expect(mocks.post).toHaveBeenCalledTimes(1);
+        expect(findButton(translations.zh.exam.saveResults).disabled).toBe(false);
+    });
+
     it("没有已生成题目时打印按钮禁用且不渲染打印链接", async () => {
         await renderPaper(paperWith([{ ...readyQuestion, status: "pending" }]));
 

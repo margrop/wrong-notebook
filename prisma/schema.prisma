@@ -480,6 +480,7 @@ model ExamAnswerSheet {
 
 /// 按题目切出的作答区域图像；来源为二维码配准或人工框选
 model ExamAnswerCrop {
+  aiReview   String? // 当前切图的 AI 判定、百分比、小问及评语，独立于正式成绩
   id         String @id @default(cuid())
   sheetId    String
   sheet      ExamAnswerSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)

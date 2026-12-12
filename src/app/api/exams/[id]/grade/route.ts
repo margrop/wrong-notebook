@@ -16,6 +16,8 @@ const MAX_GRADE_QUESTIONS = 50;
 const gradeSchema = z.object({
     // 指定题目；省略时批改本卷所有已生成且已有作答切图的题
     questionIds: z.array(z.string().min(1).max(200)).min(1).max(MAX_GRADE_QUESTIONS).optional(),
+    preview: z.boolean().optional(),
+    forceSingle: z.boolean().optional(),
     language: z.enum(['zh', 'en']).optional(),
 }).strict();
 
@@ -37,6 +39,8 @@ async function handlePost(req: Request, { user, params }: AuthenticatedContext &
             userId: user.id,
             user,
             questionIds: parsed.data.questionIds,
+            preview: parsed.data.preview,
+            forceSingle: parsed.data.forceSingle && parsed.data.questionIds?.length === 1,
             language: parsed.data.language,
         });
 

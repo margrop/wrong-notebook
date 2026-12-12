@@ -7,7 +7,8 @@ import type { ExamSelection } from '@/lib/exam/exam';
 
 const mocks = vi.hoisted(() => {
     const tx = {
-        practiceRecord: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+        examAnswerCrop: { findFirst: vi.fn() },
+        practiceRecord: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
         examQuestion: { update: vi.fn() },
         examPaper: { update: vi.fn() },
     };
@@ -796,6 +797,37 @@ describe('/api/exams', () => {
                 { id: 'q4', errorItemId: null, questionText: '题4', answerText: 'D', analysis: '解4', errorItem: null },
             ],
         };
+
+        it('复核时拒绝旧切图，按人工确认的结果保存当前切图的评语', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue(paper);
+            mocks.tx.examAnswerCrop.findFirst.mockResolvedValue({ id: 'current' });
+            const submit = (cropId: string) => RESULTS(json('http://localhost', 'POST', {
+                results: [{ questionId: 'q1', cropId, result: 'wrong', comment: '步骤正确', score: 3 }],
+            }), params('p1'));
+            expect((await submit('old')).status).toBe(409);
+            expect(mocks.tx.practiceRecord.create).not.toHaveBeenCalled();
+            expect((await submit('current')).status).toBe(200);
+            expect(mocks.tx.practiceRecord.create).toHaveBeenCalledTimes(1);
+            expect(mocks.tx.practiceRecord.create.mock.calls[0][0].data).toMatchObject({
+                result: 'wrong', mistakeAnalysis: '步骤正确', score: 3,
+            });
+        });
+
+        it('重判在确认后覆盖当前 AI 评语和判定，不追加历史', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue(paper);
+            mocks.tx.examAnswerCrop.findFirst.mockResolvedValue({ id: 'current' });
+            mocks.tx.practiceRecord.findFirst.mockResolvedValueOnce({ id: 'r1', mistakeAnalysis: 'AI 判定：错误（0%）' });
+            const response = await RESULTS(json('http://localhost', 'POST', {
+                results: [{ questionId: 'q1', cropId: 'current', result: 'correct', comment: 'AI 判定：正确（100%）', score: 5 }],
+            }), params('p1'));
+            expect(response.status).toBe(200);
+            expect(mocks.tx.practiceRecord.create).not.toHaveBeenCalled();
+            expect(mocks.tx.practiceRecord.update).toHaveBeenCalledWith({
+                where: { id: 'r1' }, data: expect.objectContaining({
+                    result: 'correct', isCorrect: true, mistakeAnalysis: 'AI 判定：正确（100%）', score: 5,
+                }),
+            });
+        });
 
         it('每次录入为每题新增一条举一反三记录并触发重新评估', async () => {
             mocks.examPaper.findUnique.mockResolvedValue(paper);

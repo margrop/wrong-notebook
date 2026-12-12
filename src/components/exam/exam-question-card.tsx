@@ -16,16 +16,15 @@ import { ExamQuestionRegenerate } from "@/components/exam/exam-question-regenera
 import { ExamQuestionScoreInput } from "@/components/exam/exam-question-score-input";
 import { SubQuestionResultEditor, createSubQuestionResultDraft } from "@/components/sub-question-result-editor";
 import { apiClient } from "@/lib/api-client";
-import { getApiErrorMessage } from "@/lib/error-message";
-import { toast } from "@/lib/feedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
+import { readReview } from "@/lib/exam/exam-review-cache";
 import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
-import type { ExamGradingResponse, ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
+import type { ExamMode, ExamQuestionDetail, PracticeResult } from "@/types/api";
 
 /** 试卷逐小问 AI 判题超时，与练习判题一致 */
 const EXAM_SUB_GRADE_TIMEOUT = 180000;
@@ -48,6 +47,8 @@ interface ExamQuestionCardProps {
     /** 人工修正某次作答的判定、得分与评语 */
     onUpdateAttempt?: (attemptId: string, patch: ExamAttemptPatch) => Promise<void>;
     /** 单题重新生成完成后回调 */
+    onGrade?: (id: string) => void;
+    grading?: boolean;
     onRegenerated?: () => void;
     /** 统一调整全卷配图比例时的临时预览值 */
     previewFigureScale?: number | null;
@@ -74,6 +75,7 @@ export function ExamQuestionCard({
     onSubResultChange,
     onDeleteAttempt,
     onUpdateAttempt,
+    onGrade, grading,
     onRegenerated,
     previewFigureScale,
     previewFigureAlign,
@@ -82,13 +84,13 @@ export function ExamQuestionCard({
     onSaveScore,
     defaultShowAnswer = false,
 }: ExamQuestionCardProps) {
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
     const questionNo = useQuestionNo();
     const sourceNo = questionNo({ shortId: question.sourceShortId, seqNo: question.sourceSeqNo }) ?? question.sourceShortId;
     const [showAnswer, setShowAnswer] = useState(defaultShowAnswer);
-    const [grading, setGrading] = useState(false);
     /** 点击作答切图后放大查看的图像；null 表示查看器关闭 */
     const [viewerSrc, setViewerSrc] = useState<string | null>(null);
+    const aiComment = editingResult?.comment ?? readReview(question.answerCrops?.at(-1)?.aiReview)?.comment;
     const isEditing = editingResult !== undefined;
     const effectiveMode = resolveQuestionMode(question.mode, paperMode ?? "generate");
     const difficultyLabels = t.practice.difficulty as Record<string, string>;
@@ -104,29 +106,6 @@ export function ExamQuestionCard({
         return typeof mapped === "string" ? mapped : question.error;
     })();
 
-    /** 单题 AI 批改：用本题已切出的作答图判定，成功后刷新试卷详情 */
-    const gradeQuestion = async () => {
-        if (grading) return;
-        setGrading(true);
-        try {
-            const result = await apiClient.post<ExamGradingResponse>(`/api/exams/${paperId}/grade`, {
-                questionIds: [question.id],
-                language,
-            }, { timeout: 180000, recoverable: true });
-            if (result.graded.length > 0) {
-                toast.success(t.exam.aiGradeDone.replace("{count}", String(result.graded.length)));
-                onRegenerated?.();
-            } else {
-                const failure = result.failures[0];
-                const mapped = failure ? (t.errors as Record<string, unknown>)[failure.code] : undefined;
-                toast.error(typeof mapped === "string" ? mapped : t.exam.aiGradeFailed);
-            }
-        } catch (error) {
-            toast.error(getApiErrorMessage(error) || t.exam.aiGradeFailed);
-        } finally {
-            setGrading(false);
-        }
-    };
 
     return (
         <Card>
@@ -162,9 +141,10 @@ export function ExamQuestionCard({
                     )}
                 </div>
 
-                {question.attempts.length > 0 && (
+                {(question.attempts.length > 0 || aiComment) && (
                     <ExamAttemptList
                         attempts={question.attempts}
+                        previewComment={aiComment}
                         onDelete={onDeleteAttempt ?? (() => undefined)}
                         onUpdate={onUpdateAttempt ?? (async () => undefined)}
                     />
@@ -191,11 +171,11 @@ export function ExamQuestionCard({
                                 </button>
                             ))}
                         </div>
-                        {!isEditing && (
+                        {onGrade && question.errorItemId && (
                             <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => void gradeQuestion()}
+                                onClick={() => onGrade(question.id)}
                                 disabled={grading}
                             >
                                 {grading ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5" />}
