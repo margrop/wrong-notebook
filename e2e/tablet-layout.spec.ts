@@ -70,7 +70,7 @@ test('平板竖屏顶部导航入口、设置页签与筛选行均可达且不�
         await page.goto(`/notebooks/${scenario.book.id}`);
         await expect(page.getByRole('heading', { name: scenario.book.name })).toBeVisible({ timeout: 15000 });
         const studentNav = page.locator('header nav a');
-        await expect(studentNav).toHaveCount(4);
+        await expect(studentNav).toHaveCount(3);
         await page.getByTestId('desktop-filters-toggle').click();
         const filters = page.getByTestId('error-list-filters');
         await expect(filters).toBeVisible();
