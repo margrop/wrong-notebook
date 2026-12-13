@@ -106,10 +106,11 @@ describe("手机端错题本紧凑布局", () => {
         await flush();
 
         const header = container.querySelector('[data-testid="mock-top-header"]')!;
-        expect(header.textContent).toContain("高中英语");
+        expect(header.querySelector("h1")?.textContent).toBe("高中英语");
+        expect(header.querySelector(`button[aria-label="${translations.zh.common.back}"]`)).not.toBeNull();
         expect(header.querySelector('[data-testid="notebook-header-more"]')).not.toBeNull();
-        // 不再渲染占空间的桌面 PageHeader（h1）与独立外层添加按钮
-        expect(container.querySelector("h1")).toBeNull();
+        // 主区域不再渲染占空间的桌面 PageHeader（h1）与独立外层添加按钮
+        expect(container.querySelector("main h1")).toBeNull();
         expect(container.querySelector('a[href="/notebooks/nb1/add"]')).toBeNull();
 
         // 打开顶栏「更多」菜单，第一项应包含「添加错题」并可跳转

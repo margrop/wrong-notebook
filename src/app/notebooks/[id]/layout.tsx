@@ -5,11 +5,12 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, BookOpen, FileText, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
+import { BookOpen, FileText, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
 import { NotebookMembersDialog } from "@/components/notebook-members-dialog";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
 import { RenameNotebookDialog } from "@/components/rename-notebook-dialog";
 import { RetagNotebookButton } from "@/components/retag-notebook-button";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -211,20 +212,17 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     // 手机端：将返回、当前错题本名称（空间不足时至少保留前 2 字）与合并「添加错题」后的「更多」按钮放入顶部导航栏
     const mobileTopBarContent = (
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1" data-testid="mobile-notebook-header">
-            <Link
-                href="/notebooks"
-                aria-label={t.common.back}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-                <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <span
+            <BackButton
+                fallbackUrl="/notebooks"
+                className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            />
+            <h1
                 className="min-w-[2.5em] max-w-full flex-1 truncate text-sm font-semibold tracking-tight text-foreground"
                 title={notebook.name}
                 data-testid="mobile-notebook-title"
             >
                 {notebook.name}
-            </span>
+            </h1>
             {hasMobileMoreActions && renderMoreMenu(true)}
         </div>
     );
