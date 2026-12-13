@@ -26,7 +26,7 @@ export function QuestionSummary({ text, maxLength, className = "" }: QuestionSum
     const parts = useMemo(() => buildQuestionSummary(text, maxLength), [text, maxLength]);
 
     return (
-        <div className={`[&_.katex]:text-[1.05em] ${className}`}>
+        <div translate="no" className={`notranslate [&_.katex]:text-[1.05em] ${className}`}>
             {parts.map((part, index) => {
                 if (part.type === "text") return <span key={index}>{part.value}</span>;
                 const rendered = renderMath(part.tex);

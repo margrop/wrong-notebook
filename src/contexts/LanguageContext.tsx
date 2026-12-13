@@ -69,6 +69,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const [enTranslations, setEnTranslations] = useState<Translations | null>(() => loadedEnTranslations);
 
     useEffect(() => {
+        if (typeof document !== 'undefined') {
+            document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+        }
+    }, [language]);
+
+    useEffect(() => {
         if (language === 'en' && enTranslations === null) {
             let cancelled = false;
             loadEnTranslations().then((loaded) => {

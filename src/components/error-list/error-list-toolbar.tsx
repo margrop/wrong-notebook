@@ -135,45 +135,48 @@ export function ErrorListToolbar({
                 </Button>
 
                 {!simpleMode && (
-                    <>
-                        <div className="hidden items-center gap-2 lg:flex">
-                            <FilterMenu mastery={mastery} timeRange={timeRange} onMasteryChange={onMasteryChange} onTimeRangeChange={onTimeRangeChange} />
-                            <SavedFilterViewsMenu
-                                views={savedViews}
-                                filters={filters}
-                                onApply={onApplySavedView}
-                                onSave={onSaveSavedView}
-                                onDelete={onDeleteSavedView}
-                            />
-                            <Button variant="outline" size="sm" className="h-10" onClick={onPrint}>
-                                <Printer className="mr-1.5 h-4 w-4" />
-                                {t.notebook.exportPrint}
+                    <div className="hidden items-center gap-2 lg:flex">
+                        <FilterMenu mastery={mastery} timeRange={timeRange} onMasteryChange={onMasteryChange} onTimeRangeChange={onTimeRangeChange} />
+                        <SavedFilterViewsMenu
+                            views={savedViews}
+                            filters={filters}
+                            onApply={onApplySavedView}
+                            onSave={onSaveSavedView}
+                            onDelete={onDeleteSavedView}
+                        />
+                        <Button variant="outline" size="sm" className="h-10" onClick={onPrint}>
+                            <Printer className="mr-1.5 h-4 w-4" />
+                            {t.notebook.exportPrint}
+                        </Button>
+                        {!readOnly && selectMode && (
+                            <Button variant="secondary" size="sm" className="h-10" onClick={onToggleSelectMode}>
+                                <ListChecks className="mr-1.5 h-4 w-4" />
+                                {t.notebook.cancelSelect}
                             </Button>
-                            {!readOnly && selectMode && (
-                                <Button variant="secondary" size="sm" className="h-10" onClick={onToggleSelectMode}>
-                                    <ListChecks className="mr-1.5 h-4 w-4" />
-                                    {t.notebook.cancelSelect}
-                                </Button>
-                            )}
-                        </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="sm" className="h-10" aria-label={t.notebook.moreActions}>
-                                    <MoreHorizontal className="h-4 w-4 sm:mr-1.5" />
-                                    <span className="hidden sm:inline">{t.notebook.moreActions}</span>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56">
-                                <DropdownMenuItem onClick={onPrint} className="lg:hidden">
-                                    <Printer className="mr-2 h-4 w-4" />
-                                    {t.notebook.exportPrint}
-                                </DropdownMenuItem>
-                                {!readOnly && (
-                                    <DropdownMenuItem onClick={onToggleSelectMode}>
-                                        <ListChecks className="mr-2 h-4 w-4" />
-                                        {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
-                                    </DropdownMenuItem>
-                                )}
+                        )}
+                    </div>
+                )}
+                {/* 极简模式与移动端同样保留「更多」菜单，支持进入多选勾选部分题目打印 */}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-10" aria-label={t.notebook.moreActions}>
+                            <MoreHorizontal className="h-4 w-4 sm:mr-1.5" />
+                            <span className="hidden sm:inline">{t.notebook.moreActions}</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onClick={onPrint} className={simpleMode ? undefined : "lg:hidden"}>
+                            <Printer className="mr-2 h-4 w-4" />
+                            {t.notebook.exportPrint}
+                        </DropdownMenuItem>
+                        {!readOnly && (
+                            <DropdownMenuItem onClick={onToggleSelectMode}>
+                                <ListChecks className="mr-2 h-4 w-4" />
+                                {selectMode ? t.notebook.cancelSelect : t.notebook.selectMode}
+                            </DropdownMenuItem>
+                        )}
+                        {!simpleMode && (
+                            <>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuLabel>{t.notebook.pageSize}</DropdownMenuLabel>
                                 <div className="px-2 pb-2">
@@ -188,10 +191,10 @@ export function ErrorListToolbar({
                                         </SelectContent>
                                     </Select>
                                 </div>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </>
-                )}
+                            </>
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </div>
     );

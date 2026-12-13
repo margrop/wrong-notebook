@@ -220,9 +220,10 @@ export function ErrorListView({
 
             <Pagination page={page} totalPages={totalPages} total={total} pageSize={pageSize} onPageChange={setPage} />
 
-            {isSelectMode && !simpleMode && (
+            {isSelectMode && (
                 <ErrorListSelectionBar
                     selectedIds={[...selectedIds]}
+                    simpleMode={simpleMode}
                     deleting={deleteRunner.state.running}
                     onCancel={toggleSelectMode}
                     canDelete={canDelete}
