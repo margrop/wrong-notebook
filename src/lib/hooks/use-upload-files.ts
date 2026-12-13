@@ -97,10 +97,13 @@ export function clipboardImageToFile(blob: Blob): File {
         : new File([blob], `clipboard-${Date.now()}.${ext}`, { type });
 }
 
+/** 单次相册/文件多选或拖拽最多排队的图片张数（超出时明确提示截断，避免静默丢失） */
+export const MAX_MULTI_UPLOAD_IMAGES = 20;
+
 interface UploadZoneProps {
     onImageSelect: (file: File) => void;  // 改为传递 File 对象
     isAnalyzing: boolean;
-    /** 一次选择多张图片时交给父组件排队处理；不传则只处理第一张 */
+    /** 一次选择多张图片时交给父组件排队处理；不传则只处理第一张并提示其余未处理 */
     onImagesSelect?: (files: File[]) => void;
 }
 
@@ -117,20 +120,44 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
         }
     }, []);
 
+    const dispatchSelectedFiles = useCallback(
+        (selectedFiles: File[]) => {
+            if (selectedFiles.length === 0) return;
+            if (!onImagesSelect) {
+                if (selectedFiles.length > 1) {
+                    toast.warning(
+                        t.upload.singleImageOnlyNotice.replace("{dropped}", String(selectedFiles.length - 1))
+                    );
+                }
+                onImageSelect(selectedFiles[0]);
+                return;
+            }
+            if (selectedFiles.length > MAX_MULTI_UPLOAD_IMAGES) {
+                toast.warning(
+                    t.upload.multiImageTruncated
+                        .replace("{total}", String(selectedFiles.length))
+                        .replace(/\{kept\}/g, String(MAX_MULTI_UPLOAD_IMAGES))
+                        .replace("{dropped}", String(selectedFiles.length - MAX_MULTI_UPLOAD_IMAGES))
+                );
+                onImagesSelect(selectedFiles.slice(0, MAX_MULTI_UPLOAD_IMAGES));
+                return;
+            }
+            onImagesSelect(selectedFiles);
+        },
+        [onImageSelect, onImagesSelect, t]
+    );
+
     const onDrop = useCallback(
         (acceptedFiles: File[]) => {
-            const files = acceptedFiles.slice(0, 4);
-            if (files.length === 0) return;
-            if (onImagesSelect) onImagesSelect(files);
-            else onImageSelect(files[0]);
+            dispatchSelectedFiles(acceptedFiles);
         },
-        [onImageSelect, onImagesSelect]
+        [dispatchSelectedFiles]
     );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
         accept: IMAGE_ACCEPT,
-        maxFiles: 4,
+        multiple: Boolean(onImagesSelect),
         disabled: isAnalyzing,
     });
 
@@ -143,9 +170,7 @@ export function useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing }: Up
         const files = Array.from(event.target.files ?? []);
         // 清空以便再次选择同一文件（如重拍后选同名照片）也能触发
         event.target.value = "";
-        if (files.length === 0) return;
-        if (onImagesSelect) onImagesSelect(files.slice(0, 4));
-        else if (files[0]) onImageSelect(files[0]);
+        dispatchSelectedFiles(files);
     };
     const openSource = (key: "camera" | "album" | "file") => {
         if (key === "camera" && hasCamera === false) {

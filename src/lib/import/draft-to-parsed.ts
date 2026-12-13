@@ -18,10 +18,16 @@ function composeQuestionText(item: Pick<DraftItem, "text" | "material">): string
     return material ? `${material}\n\n${text}` : text;
 }
 
-/** 从错题本名称推断 ParsedQuestionSchema 可接受的学科名；不在清单内时为「其他」 */
-function normalizeSubjectName(notebookName: string | null | undefined): ParsedQuestion["subject"] {
-    const trimmed = notebookName?.trim() ?? "";
+/** 从题目自带学科或错题本名称推断 ParsedQuestionSchema 可接受的学科名；不在清单内时为「其他」 */
+function normalizeSubjectName(name: string | null | undefined): ParsedQuestion["subject"] {
+    const trimmed = name?.trim() ?? "";
     return (SUBJECT_NAMES as readonly string[]).includes(trimmed) ? (trimmed as ParsedQuestion["subject"]) : "其他";
+}
+
+function resolveSubjectName(itemSubject: string | null | undefined, notebookName: string | null | undefined): ParsedQuestion["subject"] {
+    const trimmed = itemSubject?.trim() ?? "";
+    if ((SUBJECT_NAMES as readonly string[]).includes(trimmed)) return trimmed as ParsedQuestion["subject"];
+    return normalizeSubjectName(notebookName);
 }
 
 export interface DraftToParsedOptions {
@@ -55,12 +61,12 @@ export function draftItemToParsed(item: DraftItem, options: DraftToParsedOptions
         wrongAnswerText,
         mistakeAnalysis: "",
         mistakeStatus: wrongAnswerText ? "wrong_attempt" as const : "unknown" as const,
-        subject: normalizeSubjectName(options.notebookName),
+        subject: resolveSubjectName(item.subject, options.notebookName),
         knowledgePoints,
         requiresImage: false,
         difficultyStars: item.difficultyStars ?? null,
         questionType: normalizeQuestionType(item.questionType),
-        gradeSemester: null,
+        gradeSemester: item.gradeSemester?.trim() || null,
         hasFigure: item.hasFigure ?? false,
         source: item.source?.trim() || null,
     };

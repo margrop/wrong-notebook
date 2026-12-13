@@ -87,7 +87,7 @@ describe("FileImportPanel", () => {
             format: "wrong-notebook-questions",
             version: 1,
             questions: [
-                { text: "题 1", answer: "A", subject: "数学" },
+                { text: "题 1", answer: "A", subject: "数学", source: "2026 期中", gradeSemester: "高二上", figureSvg: "<svg/>" },
                 { text: "题 2" },
             ],
         };
@@ -97,7 +97,8 @@ describe("FileImportPanel", () => {
         await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
         expect(container.textContent).toContain("共解析出 2 道题");
         expect(container.textContent).toContain("以下字段暂未导入");
-        expect(container.textContent).toContain("学科");
+        expect(container.textContent).toContain("配图 SVG");
+        expect(container.textContent).not.toContain("来源");
         // 摘要视图中出现目标错题本选择
         expect(container.querySelector('[data-testid="notebook-selector"]')).not.toBeNull();
     });
@@ -161,5 +162,33 @@ describe("FileImportPanel", () => {
         await act(async () => confirmButton.click());
         await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
         expect(pushMock).toHaveBeenCalledWith("/import-batches/b-only");
+    });
+
+    it("支持直接粘贴带 Markdown 代码块围栏的 JSON 并进入摘要页", async () => {
+        await render();
+        const textarea = container.querySelector('[data-testid="file-import-paste-input"]') as HTMLTextAreaElement;
+        expect(textarea).not.toBeNull();
+        const payload = [
+            "```json",
+            JSON.stringify({
+                format: "wrong-notebook-questions",
+                version: 1,
+                questions: [{ text: "粘贴题 1", answer: "42", source: "2026 期中", gradeSemester: "高二上", subject: "物理" }],
+            }),
+            "```",
+        ].join("\n");
+        const valueSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+        await act(async () => {
+            valueSetter?.call(textarea, payload);
+            textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        const submit = container.querySelector('[data-testid="file-import-paste-submit"]') as HTMLButtonElement;
+        expect(submit.disabled).toBe(false);
+        await act(async () => {
+            submit.click();
+        });
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+        expect(container.textContent).toContain("共解析出 1 道题");
+        expect(container.textContent).not.toContain("以下字段暂未导入");
     });
 });

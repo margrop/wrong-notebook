@@ -108,6 +108,9 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
     const selectImages = async (files: File[]) => {
         if (files.length === 0) return;
         pendingImagesRef.current = files.slice(1);
+        if (files.length > 1) {
+            toast.info(t.upload.multiImageQueued.replace("{count}", String(files.length)));
+        }
         await selectImage(files[0]);
     };
     const uploadImage = async (image: BatchImage) => {
@@ -213,6 +216,11 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
             deps.setAnalysisStep('uploading');
             const batch = await createImportBatch(buildImageBatchParams(image, { ...targetCtx, language, analyzeSubjectId }));
             frontendLogger.info(logPrefix, 'Image batch created', { batchId: batch.id, ...image.info });
+            if (pendingImagesRef.current.length > 0) {
+                const remaining = pendingImagesRef.current.length;
+                pendingImagesRef.current = [];
+                toast.warning(t.upload.autoSplitSkippedRemaining.replace("{remaining}", String(remaining)));
+            }
             router.push(`/import-batches/${batch.id}`);
         } catch (error) {
             frontendLogger.error(logPrefix, 'Image batch failed', { error: getErrorMessage(error) });
@@ -234,6 +242,9 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
         finishParts: () => uploadParts(parts),
         discardParts: () => setParts([]),
         closeBatch: () => setBatchImages(null),
-        closeCropper: () => setIsCropperOpen(false),
+        closeCropper: () => {
+            pendingImagesRef.current = [];
+            setIsCropperOpen(false);
+        },
     };
 }

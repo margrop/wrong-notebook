@@ -25,7 +25,7 @@ export function FileImportPanel({ defaultNotebookId }: FileImportPanelProps) {
     const { t, language } = useLanguage();
     const [notebookId, setNotebookId] = useState(defaultNotebookId ?? "");
     const lang = language === "en" ? "en" : "zh";
-    const { phase, handleFile, handleConfirm, handleReset, handleScannedPdfConfirm } = useFileImport({
+    const { phase, handleFile, handlePaste, handleConfirm, handleReset, handleScannedPdfConfirm } = useFileImport({
         language: lang,
         notebookId,
         texts: t.fileImport,
@@ -43,6 +43,7 @@ export function FileImportPanel({ defaultNotebookId }: FileImportPanelProps) {
                     notebookId={notebookId}
                     onNotebookChange={setNotebookId}
                     onFile={handleFile}
+                    onPaste={handlePaste}
                     onConfirm={handleConfirm}
                     onReset={handleReset}
                     onScannedPdfConfirm={handleScannedPdfConfirm}
@@ -57,13 +58,14 @@ interface FileImportPhaseViewProps {
     notebookId: string;
     onNotebookChange: (value: string) => void;
     onFile: (file: File, type: ImportFileTypeDef) => Promise<void>;
+    onPaste: (rawText: string) => Promise<void>;
     onConfirm: () => Promise<void>;
     onReset: () => void;
     onScannedPdfConfirm: (pages: number[]) => Promise<void>;
 }
 
 /** 按流程阶段渲染：选择 → 解析中 → 图片处理中 → 摘要 → 创建中 → 扫描版 PDF → 渲染/建批进度 */
-function FileImportPhaseView({ phase, notebookId, onNotebookChange, onFile, onConfirm, onReset, onScannedPdfConfirm }: FileImportPhaseViewProps) {
+function FileImportPhaseView({ phase, notebookId, onNotebookChange, onFile, onPaste, onConfirm, onReset, onScannedPdfConfirm }: FileImportPhaseViewProps) {
     switch (phase.kind) {
         case "parsing":
             return <FileImportBusy textKey="parsing" fileName={phase.fileName} />;
@@ -99,6 +101,6 @@ function FileImportPhaseView({ phase, notebookId, onNotebookChange, onFile, onCo
                 />
             );
         default:
-            return <FileImportPickView onFile={onFile} />;
+            return <FileImportPickView onFile={onFile} onPaste={onPaste} />;
     }
 }

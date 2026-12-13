@@ -23,6 +23,9 @@ describe("structuredQuestionToItem", () => {
             difficultyStars: 3,
             wrongAnswer: "B",
             questionType: "单选题",
+            subject: "数学",
+            gradeSemester: "高二上",
+            source: "2026 期中·高二数学",
         };
         const item = structuredQuestionToItem(question);
         expect(item).toEqual({
@@ -36,6 +39,9 @@ describe("structuredQuestionToItem", () => {
             difficultyStars: 3,
             wrongAnswer: "B",
             questionType: "单选题",
+            subject: "数学",
+            gradeSemester: "高二上",
+            source: "2026 期中·高二数学",
         });
     });
 
@@ -50,43 +56,48 @@ describe("structuredQuestionToItem", () => {
 });
 
 describe("countIgnoredFields", () => {
-    it("统计草稿不支持字段的出现次数（有值才计）", () => {
+    it("统计草稿不支持字段的出现次数（仅 figureSvg / extensions）", () => {
         const questions: StructuredQuestion[] = [
-            { text: "a", subject: "数学" },
-            { text: "b", subject: "数学", source: "2025 期中", images: [{ dataUrl: "data:image/png;base64,x" }] },
+            { text: "a", subject: "数学", gradeSemester: "高二上", source: "2026 期中", figureSvg: "<svg/>" },
+            { text: "b", figureSvg: "<svg/>", extensions: { x: 1 }, images: [{ dataUrl: "data:image/png;base64,x" }] },
             { text: "c" },
         ];
         const counts = countIgnoredFields(questions);
         expect(counts).toEqual([
-            { field: "subject", count: 2 },
-            { field: "source", count: 1 },
+            { field: "figureSvg", count: 2 },
+            { field: "extensions", count: 1 },
         ]);
     });
 
     it("空数组与全空字段返回空统计", () => {
         expect(countIgnoredFields([])).toEqual([]);
-        expect(countIgnoredFields([{ text: "a", subject: "" }])).toEqual([]);
+        expect(countIgnoredFields([{ text: "a", figureSvg: "", extensions: {} }])).toEqual([]);
     });
 
-    it("images 不再计入未导入字段", () => {
+    it("subject / gradeSemester / source / images 不再计入未导入字段", () => {
         const questions: StructuredQuestion[] = [
-            { text: "a", images: [{ dataUrl: "data:image/png;base64,x" }] },
+            {
+                text: "a",
+                subject: "数学",
+                gradeSemester: "高二上",
+                source: "2026 期中",
+                images: [{ dataUrl: "data:image/png;base64,x" }],
+            },
         ];
         const counts = countIgnoredFields(questions);
-        // images 已从 IGNORED_FIELDS 中移除，不会出现在统计中
         expect(counts).toEqual([]);
     });
 });
 
 describe("structuredQuestionsToItems", () => {
-    it("批量映射，忽略字段不进入 items", () => {
+    it("批量映射：保留 subject/gradeSemester/source，忽略 extensions", () => {
         const questions: StructuredQuestion[] = [
-            { text: "a", subject: "数学", extensions: { x: 1 } },
+            { text: "a", subject: "数学", gradeSemester: "高二上", source: "2026 期中", extensions: { x: 1 } },
             { text: "b" },
         ];
         const items = structuredQuestionsToItems(questions);
         expect(items).toHaveLength(2);
-        expect(items[0]).not.toHaveProperty("subject");
+        expect(items[0]).toMatchObject({ subject: "数学", gradeSemester: "高二上", source: "2026 期中" });
         expect(items[0]).not.toHaveProperty("extensions");
     });
 });

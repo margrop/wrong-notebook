@@ -75,12 +75,12 @@ describe("describeIgnoredFields", () => {
     it("生成带次数的可读文案", () => {
         const texts = describeIgnoredFields(
             [
-                { field: "subject", count: 2 },
+                { field: "extensions", count: 2 },
                 { field: "figureSvg", count: 1 },
             ],
             "zh",
         );
-        expect(texts[0]).toContain("学科");
+        expect(texts[0]).toContain("扩展字段");
         expect(texts[0]).toContain("2");
         const enTexts = describeIgnoredFields([{ field: "figureSvg", count: 3 }], "en");
         expect(enTexts[0]).toContain("figureSvg");
@@ -104,10 +104,9 @@ describe("buildImportSummary", () => {
         expect(summary.errors).toHaveLength(MAX_SHOWN_ERRORS);
         expect(summary.warnings).toHaveLength(2);
         expect(summary.ignoredFields).toEqual([
-            { field: "subject", count: 1 },
             { field: "figureSvg", count: 1 },
         ]);
-        expect(summary.ignoredFieldTexts.length).toBe(2);
+        expect(summary.ignoredFieldTexts.length).toBe(1);
     });
 
     it("整体错误（index 为 -1）不带题号展示", () => {
