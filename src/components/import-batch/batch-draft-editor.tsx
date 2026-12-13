@@ -15,7 +15,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { ImportBatchDetail } from "@/lib/import/import-batch-types";
 import { applyDraftSourceToAll, isItemReady } from "@/lib/question-split/draft";
 import type { BatchDraft, DraftRegion } from "@/lib/question-split/draft";
-import { acceptTextFixes, addImageItem, pendingTextFixes, restoreIgnored, setAllSelected, updateItem } from "@/lib/question-split/draft-ops";
+import { acceptTextFixes, addImageItem, deselectListeningItems, pendingTextFixes, restoreIgnored, selectOnlyMistakeMarked, setAllSelected, updateItem } from "@/lib/question-split/draft-ops";
 import { canContinueOnNextPage, useBatchContinuation } from "@/lib/hooks/use-batch-continuation";
 import { useDraftTextFix } from "@/lib/hooks/use-draft-text-fix";
 import type { DraftSaveState } from "@/lib/hooks/use-import-batch";
@@ -58,6 +58,8 @@ export function BatchDraftEditor({ batch, draft, onEdit, onUndo, canUndo, saveSt
     const ready = draft.items.filter((item) => item.selected && isItemReady(item, source));
     const allSelected = draft.items.length > 0 && draft.items.every((item) => item.selected || !isItemReady(item, source));
     const selectedWithoutRegion = draft.items.filter((item) => item.selected && !isItemReady(item, source)).length;
+    const mistakeMarkedReadyCount = draft.items.filter((item) => item.hasMistakeMark && isItemReady(item, source)).length;
+    const selectedListeningCount = draft.items.filter((item) => item.isListening && item.selected).length;
     const textFix = useDraftTextFix(batch.id, draft, onEdit);
     const continuation = useBatchContinuation(batch, image?.url ?? null, draft, onEdit);
     const pendingFixes = source === "text" ? pendingTextFixes(draft).length : 0;
@@ -93,6 +95,33 @@ export function BatchDraftEditor({ batch, draft, onEdit, onUndo, canUndo, saveSt
                     </Button>
                 </div>
             </div>
+
+            {(mistakeMarkedReadyCount > 0 || selectedListeningCount > 0) && (
+                <div className="flex flex-wrap items-center gap-2" data-testid="draft-quick-filters">
+                    {mistakeMarkedReadyCount > 0 && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            data-testid="draft-select-mistake-only"
+                            onClick={() => onEdit((current) => selectOnlyMistakeMarked(current, (item) => isItemReady(item, source)))}
+                        >
+                            {t.importBatch.selectMistakeMarkedOnly.replace("{count}", String(mistakeMarkedReadyCount))}
+                        </Button>
+                    )}
+                    {selectedListeningCount > 0 && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            data-testid="draft-deselect-listening"
+                            onClick={() => onEdit((current) => deselectListeningItems(current))}
+                        >
+                            {t.importBatch.deselectListening.replace("{count}", String(selectedListeningCount))}
+                        </Button>
+                    )}
+                </div>
+            )}
 
             {draft.items.length > 0 && (
                 <div className="space-y-2 rounded-xl border bg-card p-3">

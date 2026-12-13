@@ -59,6 +59,10 @@ export const draftItemSchema = z.object({
     selected: z.boolean(),
     regions: z.array(draftRegionSchema).max(MAX_ITEM_REGIONS),
     hasFigure: z.boolean(),
+    /** 图片/多页分题识别到明显错题批改痕迹；旧草稿没有此字段 */
+    hasMistakeMark: z.boolean().optional(),
+    /** 图片/多页分题识别为听力题；旧草稿没有此字段 */
+    isListening: z.boolean().optional(),
     flags: z.array(z.enum(DRAFT_ITEM_FLAGS)).max(DRAFT_ITEM_FLAGS.length),
     /** 待确认的 AI 修正建议（只用于文字批次）；旧草稿没有此字段 */
     fix: draftTextFixSchema.nullish(),

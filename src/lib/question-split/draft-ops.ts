@@ -22,6 +22,16 @@ export function setAllSelected(draft: BatchDraft, selected: boolean, canSelect: 
     return updateItems(draft, draft.items.map((item) => ({ ...item, selected: selected && canSelect(item) })));
 }
 
+/** 仅勾选识别到错题批改痕迹的可就绪题目，其余取消勾选 */
+export function selectOnlyMistakeMarked(draft: BatchDraft, canSelect: (item: DraftItem) => boolean = () => true): BatchDraft {
+    return updateItems(draft, draft.items.map((item) => ({ ...item, selected: Boolean(item.hasMistakeMark) && canSelect(item) })));
+}
+
+/** 取消勾选识别为听力题的条目，其他题目保留原勾选状态 */
+export function deselectListeningItems(draft: BatchDraft): BatchDraft {
+    return updateItems(draft, draft.items.map((item) => (item.isListening ? { ...item, selected: false } : item)));
+}
+
 export function updateItem(draft: BatchDraft, key: string, patch: Partial<Pick<DraftItem, "text" | "material" | "regions" | "selected" | "answer" | "analysis" | "knowledgePoints" | "difficultyStars" | "questionType" | "wrongAnswer" | "image" | "source">>): BatchDraft {
     return updateItems(draft, draft.items.map((item) => {
         if (item.key !== key) return item;
@@ -80,6 +90,8 @@ export function mergeWithPrevious(draft: BatchDraft, key: string): BatchDraft {
         selected: previous.selected || current.selected,
         regions: [...previous.regions, ...current.regions].slice(0, MAX_ITEM_REGIONS),
         hasFigure: previous.hasFigure || current.hasFigure,
+        hasMistakeMark: (previous.hasMistakeMark || current.hasMistakeMark) || undefined,
+        isListening: (previous.isListening || current.isListening) || undefined,
         flags: [...new Set([...previous.flags, ...current.flags])].filter((flag) => flag !== "unlocated" || previous.regions.length + current.regions.length === 0),
         answer: joinField(previous.answer, current.answer)?.slice(0, MAX_DRAFT_TEXT_LENGTH) ?? null,
         analysis: joinField(previous.analysis, current.analysis)?.slice(0, MAX_DRAFT_TEXT_LENGTH) ?? null,

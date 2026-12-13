@@ -153,8 +153,10 @@ describe.each(providers)('$name 分题', ({ create, reply, request }) => {
         expect(sent.image).toBe(`data:image/jpeg;base64,${IMAGE_BASE64}`);
         expect(sent.system).toContain(QUESTION_SPLIT_CONTRACT_TITLE);
         expect(sent.system).toContain('配图');
+        expect(sent.system).toContain('hasMistakeMark');
+        expect(sent.system).toContain('isListening');
         expect(result.questions).toHaveLength(2);
-        expect(result.questions[0]).toMatchObject({ label: '1', text: '如图，求长方形的面积。', hasFigure: true, flags: [], regions: [{ x: 0.05, y: 0.04, width: 0.9, height: 0.3 }] });
+        expect(result.questions[0]).toMatchObject({ label: '1', text: '如图，求长方形的面积。', hasFigure: true, hasMistakeMark: false, isListening: false, flags: [], regions: [{ x: 0.05, y: 0.04, width: 0.9, height: 0.3 }] });
         // 超出图片的部分裁掉，过小的区域丢弃
         expect(result.questions[1].regions).toEqual([{ x: 0.05, y: 0.38, width: 0.95, height: 0.25 }]);
         expect(result.warnings).toEqual([]);
@@ -186,6 +188,8 @@ describe.each(providers)('$name 分题', ({ create, reply, request }) => {
         expect(sent.userText).toContain('"page":2');
         expect(sent.system).toContain('跨页');
         expect(sent.system).toContain('answer');
+        expect(sent.system).toContain('hasMistakeMark');
+        expect(sent.system).toContain('isListening');
         // 跨页题目仍是一道题；多页结果按首个区域的页码与纵坐标排序
         expect(result.questions).toHaveLength(2);
         expect(result.questions[0]).toMatchObject({
@@ -311,5 +315,24 @@ describe('分题结果校验', () => {
             { label: '1', text: '题目', regions: [{ page: 3, x: 0, y: 0, w: 500, h: 200 }] },
         ] }), imageInput);
         expect(result.questions[0].regions).toEqual([{ x: 0, y: 0, width: 0.5, height: 0.2 }]);
+    });
+
+    it('图片分题解析 hasMistakeMark 与 isListening 标记，缺失或为空时默认 false；文字分题固定为 false', () => {
+        const imgResult = parseQuestionSplit(JSON.stringify({
+            quality: 'clear',
+            questions: [
+                { label: '1', text: '听录音选答案', regions: [{ x: 0, y: 0, w: 500, h: 200 }], isListening: true, hasMistakeMark: false },
+                { label: '2', text: '解方程 x + 1 = 3', regions: [{ x: 0, y: 250, w: 500, h: 200 }], hasMistakeMark: true },
+                { label: '3', text: '计算 2 + 2', regions: [{ x: 0, y: 500, w: 500, h: 200 }], hasMistakeMark: null, isListening: null },
+            ],
+        }), imageInput);
+        expect(imgResult.questions.map((q) => ({ label: q.label, hasMistakeMark: q.hasMistakeMark, isListening: q.isListening }))).toEqual([
+            { label: '1', hasMistakeMark: false, isListening: true },
+            { label: '2', hasMistakeMark: true, isListening: false },
+            { label: '3', hasMistakeMark: false, isListening: false },
+        ]);
+
+        const textResult = parseQuestionSplit(TEXT_REPLY, textInput);
+        expect(textResult.questions.every((q) => q.hasMistakeMark === false && q.isListening === false)).toBe(true);
     });
 });
