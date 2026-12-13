@@ -29,7 +29,7 @@ test('平板竖屏顶部导航入口、设置页签与筛选行均可达且不�
         const topNav = page.locator('header nav');
         await expect(topNav).toBeVisible();
         const navLinks = topNav.locator('a');
-        await expect(navLinks).toHaveCount(1);
+        await expect(navLinks).toHaveCount(2);
         for (const link of await navLinks.all()) {
             await expect(link).toBeVisible();
             const box = await link.boundingBox();
