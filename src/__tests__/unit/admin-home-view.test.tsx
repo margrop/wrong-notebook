@@ -5,6 +5,7 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+    sessionStatus: "authenticated" as "loading" | "authenticated" | "unauthenticated",
     sessionRole: "admin" as "user" | "admin",
     adminOwnNotebookEnabled: false as boolean | undefined,
     viewingAs: null as { id: string; name: string; email: string } | null,
@@ -18,8 +19,10 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-auth/react", () => ({
     useSession: () => ({
-        status: "authenticated",
-        data: { user: { id: "u1", name: "Admin", email: "admin@example.test", role: mocks.sessionRole } },
+        status: mocks.sessionStatus,
+        data: mocks.sessionStatus === "authenticated"
+            ? { user: { id: "u1", name: "Admin", email: "admin@example.test", role: mocks.sessionRole } }
+            : null,
     }),
 }));
 vi.mock("@/contexts/AdminViewAsContext", () => ({
@@ -130,6 +133,7 @@ let root: Root;
 beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    mocks.sessionStatus = "authenticated";
     mocks.sessionRole = "admin";
     mocks.adminOwnNotebookEnabled = false;
     mocks.viewingAs = null;
@@ -199,5 +203,15 @@ describe("管理员关闭本人错题开关后的精简首页", () => {
 
         expect(container.textContent).toContain(translations.zh.home.heroSubtitle);
         expect(container.querySelector('[data-testid="upload-zone"]')).not.toBeNull();
+    });
+
+    it("会话加载中先展示加载态，避免管理员首帧闪现录题区并在偏好返回后卸载重建", async () => {
+        mocks.sessionStatus = "loading";
+        mocks.adminOwnNotebookEnabled = undefined;
+        await renderHome();
+
+        expect(container.querySelector('[data-testid="upload-zone"]')).toBeNull();
+        expect(container.textContent).not.toContain(translations.zh.home.heroSubtitle);
+        expect(mocks.apiGet).not.toHaveBeenCalled();
     });
 });

@@ -53,11 +53,11 @@ interface DirectEntry {
 
 function HomeContent() {
     const { t } = useLanguage();
-    const { data: session } = useSession();
+    const { data: session, status: sessionStatus } = useSession();
     const { viewingAs } = useAdminViewAs();
     const { adminOwnNotebookEnabled } = useNavigationPreferences();
     const isOwnAdminAccount = session?.user?.role === "admin" && !viewingAs;
-    const waitingAdminPref = isOwnAdminAccount && adminOwnNotebookEnabled === undefined;
+    const waitingAdminPref = sessionStatus === "loading" || (isOwnAdminAccount && adminOwnNotebookEnabled === undefined);
     const showAdminHome = isOwnAdminAccount && adminOwnNotebookEnabled === false;
     usePageTitle(showAdminHome ? t.home.adminTitle : t.pageTitle.home);
     const isMobile = useMobileViewport();
