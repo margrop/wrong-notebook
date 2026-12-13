@@ -199,6 +199,7 @@ export const zh = {
             sessionNoQuestion: "这道题没有文字题干",
         },
         nav: {
+            overview: "首页",
             home: "录入",
             notebooks: "错题本",
             practice: "提升",
@@ -1176,7 +1177,7 @@ export const zh = {
                     seqNo: "流水号（如 #1000）",
                 },
                 adminOwnNotebookLabel: "启用本人错题录入与管理",
-                adminOwnNotebookDesc: "默认关闭，管理员本人在电脑和手机上的主导航只显示真题库，首页也不显示错题统计与录入区。开启后显示完整错题录入与管理功能；切换到学生账号后始终显示学生的完整导航。",
+                adminOwnNotebookDesc: "默认关闭，管理员本人在电脑和手机上的主导航仅显示首页与真题库，首页也不显示错题统计与录入区。开启后显示完整错题录入与管理功能；切换到学生账号后始终显示学生的完整导航。",
                 mobileNavFourthLabel: "手机底部第 4 个按钮",
                 mobileNavFourthDesc: "选择手机底部导航栏第 4 个入口，默认为试卷；修改后立即生效。",
                 mobileNavFourthOptions: {

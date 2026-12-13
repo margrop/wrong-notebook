@@ -49,6 +49,8 @@ export interface UserAccountCapabilities {
     hideAiSettings?: boolean;
     /** 是否隐藏账号注销入口（例如受控子账号由主账号管理） */
     hideSelfDelete?: boolean;
+    /** 是否关闭本人错题录入与管理（例如家长账号仅保留首页与真题库，切换查看子女时仍显示完整导航） */
+    hideOwnNotebook?: boolean;
     /** 透传给扩展前端组件的只读元数据（如套餐名、角色标识） */
     meta?: Record<string, unknown>;
 }
