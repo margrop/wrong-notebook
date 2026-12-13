@@ -391,7 +391,7 @@ DSM 7.2 及以上使用 **Container Manager**（旧版为 Docker 套件）。建
    npx ts-node --compiler-options '{"module":"CommonJS"}' scripts/rebuild-system-tags.ts
    ```
 
-4. **启动开发服务器**：`npm run dev`，访问 `http://localhost:3000`。
+4. **启动服务**：开发模式运行 `npm run dev`，访问 `http://localhost:3000`。若需本地生产构建启动，因 `next.config.ts` 默认开启了 `output: 'standalone'`（供 Docker 与桌面/安装包复用），执行 `npm run build` 后请使用 `node .next/standalone/server.js` 启动（直接运行 `npm start` 会提示与 `standalone` 不兼容）。
 
 ### 方式四：从源码构建镜像
 

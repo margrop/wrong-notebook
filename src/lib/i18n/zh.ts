@@ -1696,6 +1696,7 @@ export const zh = {
             aiUsageToday: "今日 AI",
             aiTokensToday: "今日 token",
             aiTokensDetail: "输入 {input} / 输出 {output}",
+            aiTokensDetailWithCache: "输入 {input}（缓存命中 {cached}） / 输出 {output}",
             debugLog: {
                 title: "调试日志",
                 desc: "遇到问题时：打开调试开关，复现问题，再导出调试日志发送给作者，方便排查。",

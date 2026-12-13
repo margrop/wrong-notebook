@@ -9,6 +9,8 @@ import { parseErrorCode } from './error-classification';
 /** 补全的 token 用量；服务商未返回时为空。输出包含推理模型的思考 token */
 export interface CompletionUsage {
     inputTokens?: number;
+    /** 输入 token 中命中提示词缓存的部分；服务商未返回时省略 */
+    cachedInputTokens?: number;
     outputTokens?: number;
 }
 
@@ -69,9 +71,14 @@ export function tokenCount(value: unknown): number | undefined {
 }
 
 /** 输入、输出都为空时返回 undefined，避免记录空用量 */
-export function compactUsage(inputTokens: unknown, outputTokens: unknown): CompletionUsage | undefined {
-    const usage: CompletionUsage = { inputTokens: tokenCount(inputTokens), outputTokens: tokenCount(outputTokens) };
-    return usage.inputTokens === undefined && usage.outputTokens === undefined ? undefined : usage;
+export function compactUsage(inputTokens: unknown, outputTokens: unknown, cachedInputTokens?: unknown): CompletionUsage | undefined {
+    const input = tokenCount(inputTokens);
+    const output = tokenCount(outputTokens);
+    const cached = tokenCount(cachedInputTokens);
+    if (input === undefined && output === undefined && cached === undefined) return undefined;
+    return cached !== undefined
+        ? { inputTokens: input, outputTokens: output, cachedInputTokens: cached }
+        : { inputTokens: input, outputTokens: output };
 }
 
 /** 补全失败时记录的错误码：截断原样保留，其余按标准错误码归类 */

@@ -26,7 +26,7 @@ describe('recordAiCompletion', () => {
             task: 'analyze',
             status: 'succeeded',
             durationMs: 1234.6,
-            usage: { inputTokens: 1000, outputTokens: 200 },
+            usage: { inputTokens: 1000, cachedInputTokens: 600, outputTokens: 200 },
             model: 'deepseek-chat',
             requestId: 'req-1',
         });
@@ -39,6 +39,7 @@ describe('recordAiCompletion', () => {
                 provider: 'deepseek',
                 model: 'deepseek-chat',
                 inputTokens: 1000,
+                cachedInputTokens: 600,
                 outputTokens: 200,
                 requestId: 'req-1',
                 durationMs: 1235,

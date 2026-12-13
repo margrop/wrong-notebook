@@ -88,7 +88,7 @@ function anthropicUsage(usage: Partial<Anthropic.Usage> | null | undefined): Com
     if (!usage) return undefined;
     const parts = [usage.input_tokens, usage.cache_creation_input_tokens, usage.cache_read_input_tokens]
         .filter((value): value is number => typeof value === 'number');
-    return compactUsage(parts.length > 0 ? parts.reduce((sum, value) => sum + value, 0) : undefined, usage.output_tokens);
+    return compactUsage(parts.length > 0 ? parts.reduce((sum, value) => sum + value, 0) : undefined, usage.output_tokens, usage.cache_read_input_tokens);
 }
 
 type AnthropicEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';

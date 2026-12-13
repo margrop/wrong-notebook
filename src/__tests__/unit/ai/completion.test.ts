@@ -34,6 +34,7 @@ describe('token 用量', () => {
     it('输入输出都缺失时不返回用量', () => {
         expect(compactUsage(undefined, null)).toBeUndefined();
         expect(compactUsage(5, undefined)).toEqual({ inputTokens: 5, outputTokens: undefined });
+        expect(compactUsage(1000, 200, 750)).toEqual({ inputTokens: 1000, outputTokens: 200, cachedInputTokens: 750 });
     });
 });
 

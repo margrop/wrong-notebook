@@ -67,18 +67,19 @@ export const GET = withAdmin(async (req: Request) => {
         const today = { createdAt: { gte: start, lt: end } }
         const [usage, tokens] = await Promise.all([
             prisma.aiUsage.groupBy({ by: ['userId'], where: today, _count: { _all: true } }),
-            prisma.aiCompletion.groupBy({ by: ['userId'], where: today, _sum: { inputTokens: true, outputTokens: true } }),
+            prisma.aiCompletion.groupBy({ by: ['userId'], where: today, _sum: { inputTokens: true, cachedInputTokens: true, outputTokens: true } }),
         ])
         const usageByUser = new Map(usage.map((entry) => [entry.userId, entry._count._all]))
         const tokensByUser = new Map(tokens.map((entry) => [entry.userId, {
             input: entry._sum.inputTokens ?? 0,
+            cached: entry._sum.cachedInputTokens ?? 0,
             output: entry._sum.outputTokens ?? 0,
         }]))
 
         return NextResponse.json(users.map((user) => ({
             ...user,
             aiUsageToday: usageByUser.get(user.id) ?? 0,
-            aiTokensToday: tokensByUser.get(user.id) ?? { input: 0, output: 0 },
+            aiTokensToday: tokensByUser.get(user.id) ?? { input: 0, cached: 0, output: 0 },
         })))
     } catch (error) {
         logger.error({ error }, 'Error fetching users');
