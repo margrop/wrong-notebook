@@ -24,10 +24,15 @@ export interface AiAccessDenial {
     details?: Record<string, unknown>;
 }
 
-/** 为某个用户单独指定的 AI 配置：只支持 OpenAI 兼容接口 */
+/** 账号扩展覆盖支持的接口协议：默认 OpenAI Chat Completions，可选 Anthropic Messages 或 OpenAI Responses API */
+export type AiProviderOverrideProtocol = "openai" | "anthropic" | "openai-responses";
+
+/** 为某个用户单独指定的 AI 配置 */
 export interface AiProviderOverride {
     /** 记入用量的渠道名 */
     provider: string;
+    /** 接口协议，缺省为 openai（Chat Completions） */
+    protocol?: AiProviderOverrideProtocol;
     /** 可选的服务端请求实现，供扩展限制出站网络访问。 */
     fetch?: typeof fetch;
     baseUrl: string;

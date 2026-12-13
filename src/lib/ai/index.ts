@@ -3,6 +3,7 @@ import "server-only";
 import { AIService } from "./types";
 import { GeminiProvider } from "./gemini-provider";
 import { OpenAIProvider } from "./openai-provider";
+import { OpenAIResponsesProvider } from "./openai-responses-provider";
 import { AzureOpenAIProvider } from "./azure-provider";
 import { AnthropicProvider } from "./anthropic-provider";
 import { MiniMaxCodeProvider } from "./minimax-code-provider";
@@ -245,11 +246,19 @@ export function isFallbackError(error: unknown): boolean {
     return FALLBACK_ERROR_CODES.some((code) => message.includes(code));
 }
 
-/** 用户单独指定的 OpenAI 兼容配置；并发分组不含 API Key，不同用户共用同一模型的名额 */
+/** 用户单独指定的兼容配置；并发分组不含 API Key，不同用户共用同一模型的名额 */
 function createOverrideService(override: AiProviderOverride): ChannelService {
-    const { provider, baseUrl, apiKey, model } = override;
+    const { provider, protocol = 'openai', baseUrl, apiKey, model } = override;
+    let service: ObservableAIService;
+    if (protocol === 'anthropic') {
+        service = new AnthropicProvider({ apiKey, baseUrl, model }, override.fetch);
+    } else if (protocol === 'openai-responses') {
+        service = new OpenAIResponsesProvider({ apiKey, baseUrl, model }, override.fetch);
+    } else {
+        service = new OpenAIProvider({ apiKey, baseUrl, model }, override.fetch);
+    }
     return {
-        service: new OpenAIProvider({ apiKey, baseUrl, model }, override.fetch),
+        service,
         key: concurrencyKey(provider, baseUrl, model),
         provider,
     };
