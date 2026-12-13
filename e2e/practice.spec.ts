@@ -17,7 +17,7 @@ for (const profile of viewports) {
             expect(records).toHaveLength(1);
             expect(records[0]).toMatchObject({ errorItemId: item.id, source: 'practice', result: 'correct' });
             expect(records[0].questionText).toContain(`${scenario.marker}变式`);
-            await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: item.id } })).masteryProbability).toBe(0.7);
+            await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: item.id } })).masteryProbability).toBe(0.73);
             await page.locator(`a[href="/error-items/${item.id}"]`).first().click();
             await page.getByRole('button', { name: /做对.*单题练习/ }).click();
             await expect(page.getByText(`${scenario.marker}变式`, { exact: false })).toBeVisible();
@@ -43,7 +43,7 @@ test('[E2E-M06] 判题失败不自动判错，用户手工确认后保存', asyn
     await page.getByRole('button', { name: '保存结果', exact: true }).click();
     await expect.poll(async () => (await scenario.records()).length).toBe(1);
     expect((await scenario.records())[0]).toMatchObject({ result: 'wrong', source: 'practice', errorItemId: item.id });
-    await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: item.id } })).masteryProbability).toBe(0.7);
+    await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: item.id } })).masteryProbability).toBe(0.17);
     await page.goto(`/error-items/${item.id}`);
     await page.reload();
     await page.getByRole('button', { name: /做错.*单题练习/ }).click();

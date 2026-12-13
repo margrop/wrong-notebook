@@ -59,7 +59,8 @@ for (const profile of viewports) {
             expect(deleteBox!.width).toBeGreaterThanOrEqual(24);
             expect(deleteBox!.height).toBeGreaterThanOrEqual(24);
             expect(await scenario.records()).toHaveLength(2);
-            await expect.poll(() => scenario.db.errorItem.count({ where: { id: { in: [a.id, b.id] }, masteryProbability: 0.7 } })).toBe(2);
+            await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: a.id } })).masteryProbability).toBe(0.73);
+            await expect.poll(async () => (await scenario.db.errorItem.findUniqueOrThrow({ where: { id: b.id } })).masteryProbability).toBe(0.17);
         });
     });
 }
