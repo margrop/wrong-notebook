@@ -7,7 +7,7 @@ import NotebookWorkspaceLayout from "@/app/notebooks/[id]/layout";
 import { ErrorListToolbar } from "@/components/error-list/error-list-toolbar";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { MobileHeaderProvider, useMobileHeaderSlot } from "@/contexts/MobileHeaderContext";
-import { DEFAULT_FILTERS } from "@/lib/error-list/error-list-filters";
+import type { ErrorListFilters } from "@/lib/error-list/error-list-filters";
 import { translations } from "@/lib/translations";
 import type { Notebook } from "@/types/api";
 
@@ -143,7 +143,7 @@ describe("手机端错题本紧凑布局", () => {
                         timeRange="all"
                         onMasteryChange={vi.fn()}
                         onTimeRangeChange={vi.fn()}
-                        filters={DEFAULT_FILTERS}
+                        filters={{ search: "", mastery: "all", timeRange: "all", tag: null, gradeSemester: "", chapter: "", paperLevel: "all", questionTypes: [] } satisfies ErrorListFilters}
                         activeFilterCount={0}
                         desktopFiltersOpen={false}
                         onToggleDesktopFilters={vi.fn()}
