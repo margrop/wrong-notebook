@@ -7,7 +7,7 @@ import os from 'os';
 import path from 'path';
 import { createRequire } from 'module';
 import { afterEach, describe, expect, it } from 'vitest';
-import { verifyDesktopOutput } from '../../../scripts/package/build.mjs';
+import { syncNativeImgPackages, verifyDesktopOutput } from '../../../scripts/package/build.mjs';
 
 const require = createRequire(import.meta.url);
 const localeText = require('../../../packaging/desktop/locale-text.js') as {
@@ -20,6 +20,19 @@ const SERVER_REQUIRED = [
     'server.js',
     '.next/BUILD_ID',
     'node_modules/.prisma/client/index.js',
+    'node_modules/@img/sharp-linux-x64/lib/sharp-linux-x64.node',
+    'prisma/seed.db',
+    'dist-scripts/scripts/seed-chinese-primary.js',
+    'dist-scripts/scripts/seed-university-grades.js',
+];
+
+const WIN_SERVER_REQUIRED = [
+    'launcher.js',
+    'server.js',
+    '.next/BUILD_ID',
+    'node_modules/.prisma/client/index.js',
+    'node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.6.node',
+    'node_modules/@img/sharp-win32-x64/lib/libvips-42.dll',
     'prisma/seed.db',
     'dist-scripts/scripts/seed-chinese-primary.js',
     'dist-scripts/scripts/seed-university-grades.js',
@@ -82,7 +95,43 @@ describe('desktop package output', () => {
         const release = makeTempDir();
         populateDir(path.join(release, 'resources', 'server'), SERVER_REQUIRED);
         populateDir(path.join(release, 'resources', 'app'), APP_REQUIRED);
-        expect(() => verifyDesktopOutput(release)).not.toThrow();
+        expect(() => verifyDesktopOutput(release, 'linux')).not.toThrow();
+    });
+
+    it('Windows 解包目录缺少 sharp libvips DLL 时抛错，齐全时通过', () => {
+        const releaseMissingDll = makeTempDir();
+        populateDir(
+            path.join(releaseMissingDll, 'resources', 'server'),
+            WIN_SERVER_REQUIRED.filter((file) => !file.endsWith('.dll')),
+        );
+        populateDir(path.join(releaseMissingDll, 'resources', 'app'), APP_REQUIRED);
+        expect(() => verifyDesktopOutput(releaseMissingDll, 'win32')).toThrow('libvips*.dll');
+
+        const releaseComplete = makeTempDir();
+        populateDir(path.join(releaseComplete, 'resources', 'server'), WIN_SERVER_REQUIRED);
+        populateDir(path.join(releaseComplete, 'resources', 'app'), APP_REQUIRED);
+        expect(() => verifyDesktopOutput(releaseComplete, 'win32')).not.toThrow();
+    });
+
+    it('syncNativeImgPackages 完整复制 @img 下的动态库，补全 standalone 遗漏的 DLL', () => {
+        const root = makeTempDir();
+        const srcModules = path.join(root, 'src-node_modules');
+        const destModules = path.join(root, 'dest-node_modules');
+        populateDir(srcModules, [
+            '@img/sharp-win32-x64/index.cjs',
+            '@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.6.node',
+            '@img/sharp-win32-x64/lib/libvips-42.dll',
+            '@img/sharp-win32-x64/lib/libvips-cpp-8.18.8.dll',
+            '@img/sharp-win32-x64/lib/glib-2.0/schemas/gschemas.compiled',
+        ]);
+        populateDir(destModules, [
+            '@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.6.node',
+        ]);
+
+        expect(syncNativeImgPackages(srcModules, destModules)).toBe(true);
+        expect(fs.existsSync(path.join(destModules, '@img/sharp-win32-x64/lib/libvips-42.dll'))).toBe(true);
+        expect(fs.existsSync(path.join(destModules, '@img/sharp-win32-x64/lib/libvips-cpp-8.18.8.dll'))).toBe(true);
+        expect(fs.existsSync(path.join(destModules, '@img/sharp-win32-x64/lib/glib-2.0/schemas/gschemas.compiled'))).toBe(true);
     });
 
     it('解包目录缺少桌面壳本地模块时抛错', () => {
@@ -92,7 +141,7 @@ describe('desktop package output', () => {
             path.join(release, 'resources', 'app'),
             APP_REQUIRED.filter((file) => file !== 'url-policy.js'),
         );
-        expect(() => verifyDesktopOutput(release)).toThrow('url-policy.js');
+        expect(() => verifyDesktopOutput(release, 'linux')).toThrow('url-policy.js');
     });
 
     it('main.js 引用的全部本地模块都存在且列入 build.fileOptions.files', () => {

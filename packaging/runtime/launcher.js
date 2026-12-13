@@ -154,17 +154,47 @@ function installExternalAliasResolver() {
     });
 }
 
+const IGNORED_CACHE_DIR_VALUES = new Set(['true', 'false', '1', '0']);
+
 /**
- * 安装包只保留 .prisma/client 里的一份查询引擎，让 Prisma CLI 也使用它，避免运行迁移时联网下载
+ * Prisma CLI（find-cache-dir）默认在 cwd 下的 node_modules/.cache/prisma 创建缓存目录；
+ * Windows 安装到 Program Files 等只读目录时会报 EPERM，显式指向可写的数据目录。
  */
-function useBundledQueryEngine(env) {
-    if (env.PRISMA_QUERY_ENGINE_LIBRARY) return;
-    try {
-        const clientDir = path.dirname(require.resolve('.prisma/client/index.js', { paths: [APP_DIR] }));
-        const engine = fs.readdirSync(clientDir).find((name) => /^(lib)?query_engine-.*\.node$/.test(name));
-        if (engine) env.PRISMA_QUERY_ENGINE_LIBRARY = path.join(clientDir, engine);
-    } catch {
-        // npm 安装且尚未生成 Prisma Client 时交给 Prisma 自行查找
+function resolveCacheEnv(dataDir, baseEnv = process.env) {
+    const cacheDir = path.join(dataDir, '.cache');
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const rawCacheDir = baseEnv.CACHE_DIR;
+    const validCacheDir = rawCacheDir && !IGNORED_CACHE_DIR_VALUES.has(rawCacheDir) ? rawCacheDir : cacheDir;
+    return {
+        CACHE_DIR: validCacheDir,
+        XDG_CACHE_HOME: baseEnv.XDG_CACHE_HOME || cacheDir,
+    };
+}
+
+/**
+ * 安装包只保留 .prisma/client 里的一份查询引擎及 @prisma/engines 内的 schema 引擎，
+ * 让 Prisma CLI 直接使用它们，避免运行迁移时联网下载或写入只读安装目录的缓存。
+ */
+function useBundledEngines(env, appDir = APP_DIR) {
+    if (!env.PRISMA_QUERY_ENGINE_LIBRARY) {
+        try {
+            const clientDir = path.dirname(require.resolve('.prisma/client/index.js', { paths: [appDir] }));
+            const engine = fs.readdirSync(clientDir).find((name) => /^(lib)?query_engine-.*\.node$/.test(name));
+            if (engine) env.PRISMA_QUERY_ENGINE_LIBRARY = path.join(clientDir, engine);
+        } catch {
+            // npm 安装且尚未生成 Prisma Client 时交给 Prisma 自行查找
+        }
+    }
+    if (!env.PRISMA_SCHEMA_ENGINE_BINARY) {
+        try {
+            const enginesDir = path.dirname(require.resolve('@prisma/engines/package.json', { paths: [appDir] }));
+            const engine = fs.readdirSync(enginesDir).find(
+                (name) => name.startsWith('schema-engine-') && !/\.(gz|sha256|sig)$/.test(name),
+            );
+            if (engine) env.PRISMA_SCHEMA_ENGINE_BINARY = path.join(enginesDir, engine);
+        } catch {
+            // npm 安装且尚未安装引擎时交给 Prisma 自行查找
+        }
     }
 }
 
@@ -174,10 +204,12 @@ function prepare(options = {}) {
     const configDir = path.join(dataDir, 'config');
     fs.mkdirSync(configDir, { recursive: true });
 
+    const cacheEnv = resolveCacheEnv(dataDir);
     const dbFile = path.join(dataDir, 'wrong-notebook.db');
     const version = appVersion();
     const env = {
         ...process.env,
+        ...cacheEnv,
         NODE_ENV: 'production',
         NEXT_TELEMETRY_DISABLED: '1',
         DATABASE_URL: sqliteUrl(dbFile),
@@ -193,7 +225,7 @@ function prepare(options = {}) {
     };
 
     ensurePrismaClient(env);
-    useBundledQueryEngine(env);
+    useBundledEngines(env);
 
     if (!fs.existsSync(dbFile) || fs.statSync(dbFile).size === 0) {
         const seed = path.join(APP_DIR, 'prisma', 'seed.db');
@@ -239,7 +271,7 @@ function start(options = {}) {
     require(path.join(APP_DIR, 'server.js'));
 }
 
-module.exports = { prepare, start, parseArgs, assertNodeVersion, defaultDataDir, sqliteUrl, ensureSecret, startupHint };
+module.exports = { prepare, start, parseArgs, assertNodeVersion, defaultDataDir, sqliteUrl, ensureSecret, startupHint, resolveCacheEnv, useBundledEngines };
 
 if (require.main === module) {
     try {
