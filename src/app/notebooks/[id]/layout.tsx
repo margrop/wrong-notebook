@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -9,6 +10,7 @@ import { NotebookMembersDialog } from "@/components/notebook-members-dialog";
 import { NotebookScopeLabel } from "@/components/notebook-scope-label";
 import { RenameNotebookDialog } from "@/components/rename-notebook-dialog";
 import { RetagNotebookButton } from "@/components/retag-notebook-button";
+import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -20,11 +22,13 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoading } from "@/components/ui/page-loading";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useMobileHeaderSlot } from "@/contexts/MobileHeaderContext";
 import { NotebookWorkspaceProvider } from "@/contexts/NotebookWorkspaceContext";
 import { apiClient } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
+import { useMobileViewport } from "@/lib/hooks/use-mobile-viewport";
 import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { usePageTitle } from "@/lib/page-title";
 import { cn } from "@/lib/utils";
@@ -37,6 +41,8 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
     const { isSimpleMode } = useStudentSimpleMode();
+    const isMobile = useMobileViewport();
+    const { slot: mobileHeaderSlot } = useMobileHeaderSlot();
     const { t } = useLanguage();
     const notebookId = params.id as string;
 
@@ -115,6 +121,8 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
     const showMembersAction = !isSimpleMode;
     const showRetagAction = canWrite && !isSimpleMode;
     const hasMoreActions = isOwner || showMembersAction || showRetagAction || canDelete;
+    const hasMobileMoreActions = canWrite || hasMoreActions;
+    const hasSecondaryActions = isOwner || showMembersAction || showRetagAction;
 
     const baseHref = `/notebooks/${notebook.id}`;
     const tabs = [
@@ -141,6 +149,84 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
         },
     ];
 
+    const renderMoreMenu = (includeAddAction: boolean) => (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant={includeAddAction ? "ghost" : "outline"}
+                    size={includeAddAction ? "icon" : "sm"}
+                    className={includeAddAction ? "h-8 w-8 shrink-0 rounded-full text-foreground" : undefined}
+                    aria-label={t.notebook.moreActions}
+                    data-testid="notebook-header-more"
+                >
+                    <MoreHorizontal className="h-4 w-4" />
+                    <span className="sr-only">{t.notebook.moreActions}</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+                {includeAddAction && canWrite && (
+                    <>
+                        <DropdownMenuItem onClick={() => router.push(`/notebooks/${notebook.id}/add`)}>
+                            <Plus className="mr-2 h-4 w-4" />
+                            <span>{t.notebooks?.addError || "Add Error"}</span>
+                        </DropdownMenuItem>
+                        {(hasSecondaryActions || canDelete) && <DropdownMenuSeparator />}
+                    </>
+                )}
+                {isOwner && (
+                    <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
+                        <Pencil className="mr-2 h-4 w-4" />
+                        <span>{t.notebooks?.rename || "Rename"}</span>
+                    </DropdownMenuItem>
+                )}
+                {showMembersAction && (
+                    <DropdownMenuItem onClick={() => setMembersDialogOpen(true)}>
+                        <Users className="mr-2 h-4 w-4" />
+                        <span>
+                            {shareCount > 0
+                                ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
+                                : t.notebooks.sharing.manage}
+                        </span>
+                    </DropdownMenuItem>
+                )}
+                {showRetagAction && (
+                    <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} asMenuItem />
+                )}
+                {canDelete && (
+                    <>
+                        {hasSecondaryActions && <DropdownMenuSeparator />}
+                        <DropdownMenuItem
+                            onClick={handleDelete}
+                            disabled={deleting}
+                            className="text-destructive focus:text-destructive"
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            <span>{t.common.delete}</span>
+                        </DropdownMenuItem>
+                    </>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
+    // 手机端：将返回、当前错题本名称（空间不足时至少保留前 2 字）与合并「添加错题」后的「更多」按钮放入顶部导航栏
+    const mobileTopBarContent = (
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1" data-testid="mobile-notebook-header">
+            <BackButton
+                fallbackUrl="/notebooks"
+                className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            />
+            <h1
+                className="min-w-[2.5em] max-w-full flex-1 truncate text-sm font-semibold tracking-tight text-foreground"
+                title={notebook.name}
+                data-testid="mobile-notebook-title"
+            >
+                {notebook.name}
+            </h1>
+            {hasMobileMoreActions && renderMoreMenu(true)}
+        </div>
+    );
+
     return (
         <NotebookWorkspaceProvider
             value={{
@@ -149,88 +235,45 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
                 refreshNotebook: () => fetchNotebook(notebook.id),
             }}
         >
-            <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
-                <div className="space-y-5">
-                    <PageHeader
-                        backHref="/notebooks"
-                        title={notebook.name}
-                        description={
-                            <>
-                                <NotebookScopeLabel notebook={notebook} />
-                                {" · "}
-                                <span>{(t.notebooks?.totalErrors || "Total {count} errors").replace("{count}", (notebook._count?.errorItems || 0).toString())}</span>
-                                {!isOwner && (
-                                    <>
-                                        {" · "}
-                                        {t.notebooks.sharing.sharedBy.replace("{name}", notebook.ownerName || "")}
-                                        {" · "}
-                                        {role === "edit" ? t.notebooks.sharing.editable : t.notebooks.sharing.readOnly}
-                                    </>
-                                )}
-                            </>
-                        }
-                        actions={
-                            <>
-                                {canWrite && (
-                                    <Link href={`/notebooks/${notebook.id}/add`}>
-                                        <Button size="sm" aria-label={t.notebooks?.addError || "Add Error"}>
-                                            <Plus className="h-4 w-4" />
-                                            <span className="hidden sm:inline">{t.notebooks?.addError || "Add Error"}</span>
-                                        </Button>
-                                    </Link>
-                                )}
-                                {hasMoreActions && (
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                aria-label={t.notebook.moreActions}
-                                                data-testid="notebook-header-more"
-                                            >
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">{t.notebook.moreActions}</span>
+            {isMobile && mobileHeaderSlot && createPortal(mobileTopBarContent, mobileHeaderSlot)}
+            <main className="mx-auto min-h-screen max-w-6xl px-4 py-3 md:px-8 md:py-8">
+                <div className="space-y-3 md:space-y-5">
+                    {isMobile ? (
+                        !mobileHeaderSlot && mobileTopBarContent
+                    ) : (
+                        <PageHeader
+                            backHref="/notebooks"
+                            title={notebook.name}
+                            description={
+                                <>
+                                    <NotebookScopeLabel notebook={notebook} />
+                                    {" · "}
+                                    <span>{(t.notebooks?.totalErrors || "Total {count} errors").replace("{count}", (notebook._count?.errorItems || 0).toString())}</span>
+                                    {!isOwner && (
+                                        <>
+                                            {" · "}
+                                            {t.notebooks.sharing.sharedBy.replace("{name}", notebook.ownerName || "")}
+                                            {" · "}
+                                            {role === "edit" ? t.notebooks.sharing.editable : t.notebooks.sharing.readOnly}
+                                        </>
+                                    )}
+                                </>
+                            }
+                            actions={
+                                <>
+                                    {canWrite && (
+                                        <Link href={`/notebooks/${notebook.id}/add`}>
+                                            <Button size="sm" aria-label={t.notebooks?.addError || "Add Error"}>
+                                                <Plus className="h-4 w-4" />
+                                                <span className="hidden sm:inline">{t.notebooks?.addError || "Add Error"}</span>
                                             </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end" className="w-52">
-                                            {isOwner && (
-                                                <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-                                                    <Pencil className="mr-2 h-4 w-4" />
-                                                    <span>{t.notebooks?.rename || "Rename"}</span>
-                                                </DropdownMenuItem>
-                                            )}
-                                            {showMembersAction && (
-                                                <DropdownMenuItem onClick={() => setMembersDialogOpen(true)}>
-                                                    <Users className="mr-2 h-4 w-4" />
-                                                    <span>
-                                                        {shareCount > 0
-                                                            ? t.notebooks.sharing.manageWithCount.replace("{count}", String(shareCount))
-                                                            : t.notebooks.sharing.manage}
-                                                    </span>
-                                                </DropdownMenuItem>
-                                            )}
-                                            {showRetagAction && (
-                                                <RetagNotebookButton notebookId={notebook.id} onFinished={() => setListVersion((v) => v + 1)} asMenuItem />
-                                            )}
-                                            {canDelete && (
-                                                <>
-                                                    {(isOwner || showMembersAction || showRetagAction) && <DropdownMenuSeparator />}
-                                                    <DropdownMenuItem
-                                                        onClick={handleDelete}
-                                                        disabled={deleting}
-                                                        className="text-destructive focus:text-destructive"
-                                                    >
-                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                        <span>{t.common.delete}</span>
-                                                    </DropdownMenuItem>
-                                                </>
-                                            )}
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                )}
-                            </>
-                        }
-                    />
+                                        </Link>
+                                    )}
+                                    {hasMoreActions && renderMoreMenu(false)}
+                                </>
+                            }
+                        />
+                    )}
 
                     {/* 错题本内三级收敛工作台：错题列表 / 在线巩固 / 组卷打印 */}
                     <nav

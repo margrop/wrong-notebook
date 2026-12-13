@@ -18,6 +18,7 @@ import { WeChatShareGuide } from "@/components/wechat-share-guide";
 import { Button } from "@/components/ui/button";
 import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useMobileHeaderSlot } from "@/contexts/MobileHeaderContext";
 import { useNavigationPreferences } from "@/contexts/NavigationPreferencesContext";
 import { watchViewAsChanges } from "@/lib/admin-view-as";
 import { APP_BRAND, getMobileNavItems, NAV_ITEMS, isBarePath } from "@/lib/app-navigation";
@@ -37,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() || "/";
     const { t } = useLanguage();
     const { adminOwnNotebookEnabled } = useNavigationPreferences();
+    const { setSlot: setMobileHeaderSlot } = useMobileHeaderSlot();
     const { viewingAs } = useAdminViewAs();
     const [weChatGuide, setWeChatGuide] = useState<WeChatShareGuidePayload | null>(null);
     const [manualShare, setManualShare] = useState<ManualCopySharePayload | null>(null);
@@ -73,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-screen">
             <header className="sticky top-0 z-40 border-b bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/70 print:hidden">
-                <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:h-16 md:px-8">
+                <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:px-4 md:h-16 md:gap-3 md:px-8">
                     <Link href={showOwnNotebookNav ? "/" : "/banks"} className="flex shrink-0 items-center gap-2">
                         <Image src={APP_BRAND.iconSrc} alt="" width={32} height={32} className="rounded-lg" priority unoptimized />
                         {/* 中小屏只显示图标，给导航与「识别任务」入口留出位置 */}
@@ -81,6 +83,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </Link>
 
                     {showOwnNotebookNav && <ImportTasksIndicator className="shrink-0" />}
+
+                    {/* 手机端中间插槽：错题本详情页将当前错题本名称与「更多」菜单放入顶栏 */}
+                    <div ref={setMobileHeaderSlot} className="flex min-w-0 flex-1 items-center justify-end gap-1 md:hidden" />
 
                     <nav className="min-w-0 flex-1 overflow-x-auto hidden items-center gap-1 md:flex lg:ml-1">
                         {desktopNavItems.map((item) => {

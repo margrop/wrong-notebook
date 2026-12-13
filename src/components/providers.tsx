@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AdminViewAsProvider } from "@/contexts/AdminViewAsContext";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { MobileHeaderProvider } from "@/contexts/MobileHeaderContext";
 import { NavigationPreferencesProvider } from "@/contexts/NavigationPreferencesContext";
 import { QuestionNumberingProvider } from "@/contexts/QuestionNumberingContext";
 import { TimeZoneProvider } from "@/contexts/TimeZoneContext";
@@ -29,12 +30,14 @@ export function Providers({ children, timeZone, questionNumbering }: { children:
                         <TimeZoneProvider initialTimeZone={timeZone}>
                             <QuestionNumberingProvider initialNumbering={questionNumbering}>
                                 <AdminViewAsProvider>
-                                    <OutdatedBrowserNotice />
-                                    <AppShell>{children}</AppShell>
+                                    <MobileHeaderProvider>
+                                        <OutdatedBrowserNotice />
+                                        <AppShell>{children}</AppShell>
                                     <BackgroundTasksButton />
                                     <AiConsentDialog />
                                     <FeedbackHost />
-                                    <ServiceWorkerRegister />
+                                        <ServiceWorkerRegister />
+                                    </MobileHeaderProvider>
                                 </AdminViewAsProvider>
                             </QuestionNumberingProvider>
                         </TimeZoneProvider>
