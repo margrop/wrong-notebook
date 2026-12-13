@@ -21,12 +21,16 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
 
     private readonly thinkingLevel?: ThinkingLevel;
 
-    constructor({ apiKey, baseUrl, model, thinkingLevel }: ResolvedVendorConfig) {
+    constructor({ apiKey, baseUrl, model, thinkingLevel }: ResolvedVendorConfig, fetchImpl?: typeof fetch) {
         super();
         if (!apiKey) throw new Error('AI_AUTH_ERROR: OPENAI_RESPONSES_API_KEY is required');
         this.configuredModel = model;
         this.thinkingLevel = normalizeThinkingLevel(thinkingLevel);
-        this.client = new OpenAI({ apiKey, baseURL: normalizeHttpBaseUrl(baseUrl) });
+        this.client = new OpenAI({
+            apiKey,
+            baseURL: normalizeHttpBaseUrl(baseUrl),
+            ...(fetchImpl ? { fetch: fetchImpl } : {}),
+        });
     }
 
     protected async complete(request: CompletionRequest): Promise<CompletionResult> {
