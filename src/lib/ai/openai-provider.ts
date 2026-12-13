@@ -235,7 +235,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     private toCompletionResult(text: string, response: ChatCompletion, requestId: string | undefined): CompletionResult {
         return {
             text,
-            usage: compactUsage(response.usage?.prompt_tokens, response.usage?.completion_tokens),
+            usage: compactUsage(response.usage?.prompt_tokens, response.usage?.completion_tokens, response.usage?.prompt_tokens_details?.cached_tokens ?? (response.usage as { prompt_cache_hit_tokens?: number } | undefined)?.prompt_cache_hit_tokens),
             model: response.model || undefined,
             requestId,
         };

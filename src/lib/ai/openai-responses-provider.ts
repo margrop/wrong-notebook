@@ -66,7 +66,7 @@ export class OpenAIResponsesProvider extends BaseAIProvider {
             return {
                 result: {
                     text,
-                    usage: compactUsage(data?.usage?.input_tokens, data?.usage?.output_tokens),
+                    usage: compactUsage(data?.usage?.input_tokens, data?.usage?.output_tokens, data?.usage?.input_tokens_details?.cached_tokens),
                     model: data?.model || undefined,
                     requestId: readRequestId(response.headers),
                 },

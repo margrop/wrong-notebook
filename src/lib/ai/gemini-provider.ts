@@ -87,7 +87,7 @@ export class GeminiProvider extends BaseAIProvider {
         const outputParts = [usage?.candidatesTokenCount, usage?.thoughtsTokenCount].filter((value): value is number => typeof value === 'number');
         return {
             text,
-            usage: compactUsage(usage?.promptTokenCount, outputParts.length > 0 ? outputParts.reduce((sum, value) => sum + value, 0) : undefined),
+            usage: compactUsage(usage?.promptTokenCount, outputParts.length > 0 ? outputParts.reduce((sum, value) => sum + value, 0) : undefined, usage?.cachedContentTokenCount),
             model: response.modelVersion || undefined,
             requestId: readRequestId(response.sdkHttpResponse?.headers) || response.responseId || undefined,
         };

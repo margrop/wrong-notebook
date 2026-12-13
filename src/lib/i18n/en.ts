@@ -1696,6 +1696,7 @@ export const en = {
             aiUsageToday: "AI today",
             aiTokensToday: "Tokens today",
             aiTokensDetail: "in {input} / out {output}",
+            aiTokensDetailWithCache: "in {input} (cached {cached}) / out {output}",
             debugLog: {
                 title: "Debug Logs",
                 desc: "When a problem occurs: turn on debug mode, reproduce the problem, then export the debug log and send it to the author for troubleshooting.",

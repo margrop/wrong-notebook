@@ -360,7 +360,7 @@ Manual container method:
    npx ts-node --compiler-options '{"module":"CommonJS"}' scripts/rebuild-system-tags.ts
    ```
 
-4. **Start the dev server**: `npm run dev`, then open `http://localhost:3000`.
+4. **Start the server**: run `npm run dev` for development and open `http://localhost:3000`. For a local production build, `next.config.ts` enables `output: 'standalone'` (shared with Docker and installers), so after `npm run build` start it with `node .next/standalone/server.js` rather than `npm start`.
 
 ### Option 4: Build the image from source
 

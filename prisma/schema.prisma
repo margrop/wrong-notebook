@@ -539,8 +539,9 @@ model AiCompletion {
   task         String   // 补全任务，如 analyze、grading、tag-suggest
   provider     String   // 配置的 AI 渠道，如 openai、anthropic、deepseek
   model        String?
-  inputTokens  Int?
-  outputTokens Int?
+  inputTokens       Int?
+  cachedInputTokens Int?
+  outputTokens      Int?
   requestId    String?  // 服务商或网关返回的请求 ID
   durationMs   Int
   status       String   // succeeded | failed
