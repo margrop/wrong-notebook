@@ -1,3 +1,4 @@
+import { enterSelectMode } from './support/flows';
 import { expect, test } from './support/fixtures';
 import { expectNoHorizontalOverflow, saveShot } from './support/batch-flows';
 
@@ -11,7 +12,7 @@ test('[E2E-B03] 批量编辑来源与年级，并在多题预览页统一设置�
 
     await page.goto(`/notebooks/${scenario.book.id}`);
     await expect(page.getByText(first.questionText!, { exact: false })).toBeVisible({ timeout: 15000 });
-    await page.getByRole('button', { name: '多选', exact: true }).click();
+    await enterSelectMode(page);
     for (const item of [first, second]) {
         await page.locator('a', { hasText: item.questionText! }).locator('..').getByRole('checkbox').click();
     }
@@ -36,7 +37,7 @@ test('[E2E-B03] 批量编辑来源与年级，并在多题预览页统一设置�
     await expectNoHorizontalOverflow(page);
 
     await page.goto(`/?notebook=${scenario.book.id}`);
-    await page.getByRole('tab', { name: '手动输入', exact: true }).click();
+    await page.getByRole('tab', { name: '文字录入（AI 解析）', exact: true }).click();
     await page.locator('#question-text').fill(`1．计算 1 + 1。${scenario.marker}\n2．计算 2 + 2。`);
     await expect(page.getByTestId('multi-detected')).toContainText('检测到 2 道编号题');
     await page.getByRole('button', { name: '分题预览（2 题）' }).click();

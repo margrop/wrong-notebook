@@ -229,7 +229,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { enumerateDevices: async () => [{ kind: 'videoinput', deviceId: '', groupId: '', label: '' }] } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         const sources = page.getByTestId('image-sources');
         await expect(sources).toBeVisible();
         // 整页截图会临时改变触屏模拟，这里只截可视区域
@@ -264,7 +264,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { enumerateDevices: async () => [] } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         let opened = false;
         page.on('filechooser', () => { opened = true; });
         await page.getByTestId('image-sources').getByRole('button', { name: '拍照' }).click();
@@ -281,7 +281,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         const [chooser] = await Promise.all([
             page.waitForEvent('filechooser'),
             page.getByTestId('image-sources').getByRole('button', { name: '拍照' }).click(),
@@ -296,6 +296,7 @@ test.describe('手机拍照、相册与文件入口', () => {
         await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: true } });
         await scenario.login(page);
         await page.goto('/');
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
         await (await homeFileInput(page)).setInputFiles(fixture('math_test.png'));
         const cropper = page.getByRole('dialog');
         await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
@@ -323,6 +324,7 @@ test.describe('手机拍照、相册与文件入口', () => {
         await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: true } });
         await scenario.login(page);
         await page.goto('/');
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
         await (await homeFileInput(page)).setInputFiles({ name: 'tall.png', mimeType: 'image/png', buffer: grayPng(600, 2000) });
         await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
         await assertBottomCropHandle(page);

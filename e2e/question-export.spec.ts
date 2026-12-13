@@ -1,3 +1,4 @@
+import { enterSelectMode } from './support/flows';
 /**
  * E6：错题列表多选导出 JSON / Excel / Word。
  * 数据源：scenario.db 直接创建 3 道错题（含答案、解析、题型，其中 1 道 originalImageUrl 为 PNG data URL）。
@@ -33,7 +34,7 @@ async function seedThreeItems(scenario: Scenario) {
 
 /** 进入错题本详情页的多选模式，按题干勾选指定错题，返回勾选顺序的 id 数组 */
 async function enterSelectModeAndPick(page: Page, questionTexts: string[]): Promise<string[]> {
-    await page.getByRole('button', { name: '多选', exact: true }).click();
+    await enterSelectMode(page);
     const picked: string[] = [];
     for (const text of questionTexts) {
         const card = page.locator('a', { hasText: text }).locator('..');

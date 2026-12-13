@@ -26,7 +26,7 @@ test('[E2E-M02] 首页拍照与手动输入可预选目标错题本', async ({ p
     await page.getByRole('option', { name: book2.name }).click();
     await expect(selector.getByRole('combobox')).toContainText(book2.name);
 
-    await page.getByRole('tab', { name: '手动输入', exact: true }).click();
+    await page.getByRole('tab', { name: '文字录入（AI 解析）', exact: true }).click();
     await expect(selector).toBeVisible();
     await expect(selector.getByRole('combobox')).toContainText(book2.name);
 

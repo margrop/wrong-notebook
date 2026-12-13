@@ -37,7 +37,7 @@ test('Admin can create a child account and switch to it', async ({ page, scenari
     await scenario.db.user.updateMany({ where: { email: childEmail }, data: { aiDataConsentAt: new Date() } });
 
     await userRow.getByTitle(/切换到该账户|Switch to this account/).click();
-    await page.waitForURL('**/notebooks', { timeout: 15000 });
+    await expect(page).toHaveURL(/\/notebooks(?:\?|$)/, { timeout: 15000 });
     await expect(page.getByText(/正在以 E2E 孩子 的身份查看|Viewing as E2E 孩子/)).toBeVisible({ timeout: 10000 });
 
     // 首次以新学生账号查看会要求同意 AI 数据授权；同意后继续验证退出查看

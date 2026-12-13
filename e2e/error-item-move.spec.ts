@@ -1,3 +1,4 @@
+import { enterSelectMode } from './support/flows';
 import { test, expect } from './support/fixtures';
 
 test('[E2E-F11] 多选错题批量移动到其他错题本，标签保持不变', async ({ page, scenario }) => {
@@ -13,7 +14,7 @@ test('[E2E-F11] 多选错题批量移动到其他错题本，标签保持不变'
     await page.goto(`/notebooks/${scenario.book.id}`);
     await expect(page.getByText(item.questionText!, { exact: false })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole('button', { name: '多选', exact: true }).click();
+    await enterSelectMode(page);
     const card = page.locator('a', { hasText: item.questionText! }).locator('..');
     await card.getByRole('checkbox').click();
     await page.getByRole('button', { name: '移动到错题本', exact: true }).click();

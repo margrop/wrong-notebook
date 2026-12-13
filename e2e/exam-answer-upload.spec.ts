@@ -1,6 +1,7 @@
 import { test, expect } from './support/fixtures';
 import type { Page, Scenario } from './support/fixtures';
 import { acceptConfirmDialog } from './helpers';
+import { openExamCreateDrawer } from './support/flows';
 import { TINY_PNG_DATA_URL } from './support/e6-helpers';
 
 /** 生成一张可供上传的纯色 PNG Buffer（无二维码） */
@@ -15,8 +16,7 @@ async function createPrintedExam(page: Page, scenario: Scenario): Promise<string
     await scenario.item('B', { questionText: `计算 $5 + 6$。${scenario.marker}` });
     await scenario.login(page);
 
-    await page.goto('/exams');
-    await page.getByRole('checkbox', { name: /数学/ }).check();
+    await openExamCreateDrawer(page, scenario.book.id);
     await page.getByRole('button', { name: '原题', exact: true }).click();
     await page.locator('#exam-count').fill('2');
     await page.getByRole('button', { name: '创建原题试卷', exact: true }).click();

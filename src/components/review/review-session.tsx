@@ -264,7 +264,8 @@ export function ReviewSession({ onClose, limit, initialItemId, subjectId }: Revi
     const showFigureImage = !preferSvgFigure && (item.hasFigure || item.figureSource === "image" || item.figureSource === "upload") && !figureImageFailed;
     const returnParams = new URLSearchParams({ session: "1", itemId: item.id });
     if (limit) returnParams.set("limit", String(limit));
-    const detailHref = `/error-items/${item.id}?returnTo=${encodeURIComponent(`/review?${returnParams.toString()}`)}`;
+    const returnBase = subjectId ? `/notebooks/${encodeURIComponent(subjectId)}/study` : "/review";
+    const detailHref = `/error-items/${item.id}?returnTo=${encodeURIComponent(`${returnBase}?${returnParams.toString()}`)}`;
 
     return (
         <Card className="border-primary/40">

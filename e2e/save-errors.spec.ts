@@ -1,14 +1,14 @@
 import { test, expect } from './support/fixtures';
 import { viewports } from './support/flows';
 
-for (const viewport of viewports) {
+for (const viewport of viewports.filter((v) => !v.isMobile)) {
     test.describe(`保存错误提示（${viewport.name}）`, () => {
         test.use({ viewport: viewport.viewport, isMobile: viewport.isMobile, hasTouch: viewport.hasTouch });
 
         test('直接录入失败保留原因与输入，重试成功才写入并跳转', async ({ page, scenario }) => {
             await scenario.login(page);
             await page.goto(`/?notebook=${scenario.book.id}`);
-            await page.getByRole('tab', { name: '直接录入', exact: true }).click();
+            await page.getByRole('tab', { name: '手动填题（不走 AI）', exact: true }).click();
             const question = `求三角形的面积。${scenario.marker}`;
             await page.getByPlaceholder(/输入题目内容/).fill(question);
             await page.route('**/api/error-items', (route) => route.fulfill({

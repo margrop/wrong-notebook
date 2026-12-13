@@ -4,7 +4,7 @@ import { directEntry, openSettings } from './support/flows';
 test('[E2E-M02] 卷别新增改名停用同步到录入筛选与历史题目', async ({ page, scenario }) => {
     await scenario.login(page);
     await page.goto(`/?notebook=${scenario.book.id}`);
-    await page.getByRole('tab', { name: '直接录入', exact: true }).click();
+    await page.getByRole('tab', { name: '手动填题（不走 AI）', exact: true }).click();
     const name = `单元测试-${scenario.id}`;
     const renamed = `期中考试-${scenario.id}`;
     let dialog = await openSettings(page);
@@ -16,6 +16,7 @@ test('[E2E-M02] 卷别新增改名停用同步到录入筛选与历史题目', a
     const group = await scenario.db.paperGroup.findFirstOrThrow({ where: { userId: scenario.user.id, name } });
     expect((await scenario.db.errorItem.findUniqueOrThrow({ where: { id: saved.id } })).paperLevel).toBe(group.id);
     await page.goto(`/notebooks/${scenario.book.id}`);
+    await page.getByTestId('desktop-filters-toggle').click();
     await page.getByRole('button', { name, exact: true }).click();
     await expect(page.getByText(`长方形周长的计算方法。${scenario.marker}`, { exact: false })).toBeVisible();
     dialog = await openSettings(page);
@@ -46,7 +47,7 @@ test('录入期间选中的卷别被停用，可以保留草稿并使用默认�
     const group = await scenario.db.paperGroup.create({ data: { userId: scenario.user.id, name: '本周练习' } });
     await scenario.login(page);
     await page.goto(`/?notebook=${scenario.book.id}`);
-    await page.getByRole('tab', { name: '直接录入', exact: true }).click();
+    await page.getByRole('tab', { name: '手动填题（不走 AI）', exact: true }).click();
 
     const questionText = `求一个等腰三角形的周长。${scenario.marker}`;
     const draft = page.getByPlaceholder(/输入题目内容/);

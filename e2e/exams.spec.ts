@@ -1,5 +1,5 @@
 import { test, expect } from './support/fixtures';
-import { viewports } from './support/flows';
+import { openExamCreateDrawer, viewports } from './support/flows';
 import { createExam, questionCard } from './support/exam-flows';
 import { FIGURE } from './support/mock-ai.mjs';
 
@@ -92,10 +92,8 @@ test('[E2E-M05] 原题直出：创建原题试卷、列表显示原题标签、�
     await scenario.item('B');
     await scenario.login(page);
     await scenario.control({ hold: true, masteryProbability: 70 });
-    await page.goto('/exams');
-
     // 选择原题模式
-    await page.getByRole('checkbox', { name: /数学/ }).check();
+    await openExamCreateDrawer(page, scenario.book.id);
     await page.getByRole('button', { name: '原题', exact: true }).click();
     // 选原题模式后难度被隐藏
     await expect(page.locator('#exam-difficulty')).toHaveCount(0);
@@ -136,9 +134,7 @@ test('[E2E-M06] 按指定题号出卷并按输入顺序生成题目', async ({ p
     await scenario.item('C');
     await scenario.login(page);
     await scenario.control({ hold: true });
-    await page.goto('/exams');
-
-    await page.getByRole('checkbox', { name: /数学/ }).check();
+    await openExamCreateDrawer(page, scenario.book.id);
     // 题数保留默认 10，指定题号后应按题号个数出题
     await page.getByLabel('指定题号（可选）').fill(`${b.shortId}, ${a.shortId}`);
     await page.getByRole('button', { name: '生成试卷', exact: true }).click();

@@ -89,7 +89,8 @@ test.describe('Authentication Flow', () => {
         await page.getByRole('button', { name: /^(设置|Settings)$/ }).click();
         const userSettings = page.getByRole('dialog');
         await expect(userSettings).toBeVisible({ timeout: 5000 });
-        await userSettings.getByRole('tab', { name: /^(Account|账户)$/ }).click();
+        const accountTab = userSettings.getByRole('tab', { name: /^(Account|账户)$/ });
+        if (await accountTab.count()) await accountTab.click();
         await userSettings.getByRole('button', { name: /^(Logout|退出登录)$/ }).click();
         await acceptConfirmDialog(page);
         await page.waitForURL('**/login');

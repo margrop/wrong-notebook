@@ -3,6 +3,11 @@ export const ADMIN_VIEW_AS_COOKIE = "wn_admin_view_as";
 /** 8 小时，足够一次查看/练习/打印流程 */
 export const ADMIN_VIEW_AS_MAX_AGE = 8 * 60 * 60;
 
+const VIEW_AS_CHANNEL_NAME = "wn-view-as";
+const VIEW_AS_TAB_ID = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 /**
  * 资源详情页路径前缀与对应的安全列表页映射。
  * 切换/退出 view-as 身份时，当前若位于原账号的资源详情页，直接 reload 会因目标账号无权访问原 ID 而报错，需回退到对应列表页。
@@ -69,15 +74,22 @@ export function clearAccountScopedSessionStorage() {
 
 /** 同源标签页共用身份 Cookie，切换后同步刷新，避免身份提示和操作归属不一致。 */
 export function watchViewAsChanges() {
-    const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("wn-view-as");
+    const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(VIEW_AS_CHANNEL_NAME);
     const refresh = () => {
         clearAccountScopedSessionStorage();
         window.location.replace(resolveViewAsRedirectPath(window.location.pathname, window.location.search) ?? window.location.href);
     };
+    const onMessage = (event: MessageEvent) => {
+        // 忽略本标签页自己发出的广播，避免同页两个 BroadcastChannel 实例互发消息覆盖显式跳转目标
+        if (event.data && typeof event.data === "object" && (event.data as { sender?: string }).sender === VIEW_AS_TAB_ID) {
+            return;
+        }
+        refresh();
+    };
     const onShow = (event: PageTransitionEvent) => {
         if (event.persisted) refresh();
     };
-    channel?.addEventListener("message", refresh);
+    channel?.addEventListener("message", onMessage);
     window.addEventListener("pageshow", onShow);
     return () => {
         window.removeEventListener("pageshow", onShow);
@@ -90,8 +102,8 @@ export function navigateAfterViewAsChange(explicitDestination?: string) {
     if (typeof window === "undefined") return;
     clearAccountScopedSessionStorage();
     if (typeof BroadcastChannel !== "undefined") {
-        const channel = new BroadcastChannel("wn-view-as");
-        channel.postMessage("changed");
+        const channel = new BroadcastChannel(VIEW_AS_CHANNEL_NAME);
+        channel.postMessage({ type: "changed", sender: VIEW_AS_TAB_ID });
         channel.close();
     }
     const target = explicitDestination ?? resolveViewAsRedirectPath(window.location.pathname, window.location.search);

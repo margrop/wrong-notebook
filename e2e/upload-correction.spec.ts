@@ -1,5 +1,5 @@
 import { test, expect } from './support/fixtures';
-import { importImage } from './support/flows';
+import { importImage, openNotebookHeaderAction } from './support/flows';
 import { acceptConfirmDialog } from './helpers';
 
 test('没有卷别分组时也能首次校对保存，随后刷新并删除', async ({ page, scenario }) => {
@@ -27,7 +27,7 @@ test('没有卷别分组时也能首次校对保存，随后刷新并删除', as
     await expect.poll(() => scenario.db.errorItem.count({ where: { id: item.id } })).toBe(0);
     await page.goto(`/notebooks/${scenario.book.id}`);
     await expect(page.getByText('共 0 道错题', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: /^(删除|Delete)$/ }).click();
+    await openNotebookHeaderAction(page, /^(删除|Delete)$/);
     await acceptConfirmDialog(page);
     await page.waitForURL('**/notebooks');
     expect(await scenario.db.subject.findUnique({ where: { id: scenario.book.id } })).toBeNull();
