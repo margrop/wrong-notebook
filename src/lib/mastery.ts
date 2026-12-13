@@ -125,7 +125,7 @@ export async function evaluateErrorItemMastery(errorItemId: string): Promise<voi
     const probability = ruleProbability;
     const correct = history.filter((entry) => entry.result === 'correct').length;
     const reason = `共练习 ${history.length} 次，做对 ${correct} 次（规则估算）`;
-    const source: 'rule' = 'rule';
+    const source = 'rule' as const;
 
     await prisma.errorItem.update({
         where: { id: item.id },
