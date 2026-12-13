@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
         returnLabel: string;
         target: { id: string; name: string | null; email: string } | null;
     } | undefined,
+    hideOwnNotebook: false,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -38,7 +39,10 @@ vi.mock("@/lib/frontend-logger", () => ({ frontendLogger: { error: vi.fn(), warn
 vi.mock("@/lib/feedback", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() }, confirmDialog: mocks.confirmDialog }));
 vi.mock("@/lib/hooks/use-account-capabilities", () => ({
     useAccountCapabilities: () => ({
-        capabilities: mocks.delegation ? { viewAs: mocks.delegation } : {},
+        capabilities: {
+            ...(mocks.delegation ? { viewAs: mocks.delegation } : {}),
+            ...(mocks.hideOwnNotebook ? { hideOwnNotebook: true } : {}),
+        },
         loading: false,
     }),
 }));
@@ -79,6 +83,7 @@ beforeEach(() => {
     mocks.adminOwnNotebookEnabled = undefined;
     mocks.viewingAs = null;
     mocks.delegation = undefined;
+    mocks.hideOwnNotebook = false;
     mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -350,26 +355,29 @@ describe("AppShell 顶栏与设置退出入口", () => {
     });
 
     it.each([
-        { role: "admin", delegation: false, enabled: undefined, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
-        { role: "admin", delegation: false, enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-        { role: "admin", delegation: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
-        { role: "admin", delegation: false, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-        { role: "user", delegation: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
-        { role: "user", delegation: false, enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
-        { role: "user", delegation: true, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / parent=$delegation / $enabled / $viewingStudent / $advanced）", async ({ role, delegation, enabled, viewingStudent, advanced, expected, logoHref }) => {
+        { role: "admin", delegation: false, hideOwn: false, enabled: undefined, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: true, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: true, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / parent=$delegation / hideOwn=$hideOwn / $enabled / $viewingStudent / $advanced）", async ({ role, delegation, hideOwn, enabled, viewingStudent, advanced, expected, firstLabel, logoHref }) => {
         mocks.sessionRole = role;
         mocks.adminOwnNotebookEnabled = enabled;
+        mocks.hideOwnNotebook = hideOwn;
         if (delegation) {
             mocks.delegation = {
                 endpoint: "/api/parent/view-as",
                 accountsUrl: "/api/parent/children",
                 ownerLabel: "家长",
                 returnLabel: "返回家长账号",
-                target: null,
+                target: viewingStudent ? { id: "child-1", name: "孩子", email: "child@example.test" } : null,
             };
         }
-        if (viewingStudent) mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
+        if (viewingStudent && role === "admin") mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
         if (advanced) localStorage.setItem(STUDENT_ADVANCED_TOOLS_STORAGE_KEY, "true");
 
         await act(async () => {
@@ -380,6 +388,8 @@ describe("AppShell 顶栏与设置退出入口", () => {
         const hrefs = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
         expect(hrefs(desktop)).toEqual([...expected]);
         expect(hrefs(mobile)).toEqual([...expected]);
+        expect(desktop.querySelector("a")?.textContent?.trim()).toBe(firstLabel);
+        expect(mobile.querySelector("a")?.textContent?.trim()).toBe(firstLabel);
         expect(container.querySelector("header a")?.getAttribute("href")).toBe(logoHref);
     });
 });

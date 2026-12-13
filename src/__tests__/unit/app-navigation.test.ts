@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_BRAND, BARE_PATHS, MOBILE_NAV_ITEMS, NAV_ITEMS, findActiveNavKey, getMobileNavItems, isBarePath } from "@/lib/app-navigation";
+import { APP_BRAND, BARE_PATHS, COMPACT_NAV_ITEMS, MOBILE_NAV_ITEMS, NAV_ITEMS, findActiveNavKey, getMobileNavItems, isBarePath } from "@/lib/app-navigation";
 import { translations } from "@/lib/translations";
 
 describe("app-navigation", () => {
@@ -49,7 +49,7 @@ describe("app-navigation", () => {
     it("每个导航项 key 都存在于中英 translations 的 nav 中", () => {
         const enNav = translations.en.nav;
         const zhNav = translations.zh.nav;
-        for (const item of NAV_ITEMS) {
+        for (const item of [...NAV_ITEMS, ...COMPACT_NAV_ITEMS]) {
             expect(enNav[item.key]).toBeDefined();
             expect(zhNav[item.key]).toBeDefined();
         }
@@ -67,6 +67,15 @@ describe("app-navigation", () => {
         expect(MOBILE_NAV_ITEMS.map((item) => item.key)).toEqual(["home", "notebooks", "stats", "banks"]);
         expect(getMobileNavItems("review").map((item) => item.key)).toEqual(["home", "notebooks", "stats", "banks"]);
         expect(getMobileNavItems("exams").map((item) => item.key)).toEqual(["home", "notebooks", "stats", "banks"]);
+    });
+
+    it("关闭本人错题时的精简导航包含首页与真题库", () => {
+        expect(COMPACT_NAV_ITEMS.map((item) => item.key)).toEqual(["overview", "banks"]);
+        expect(COMPACT_NAV_ITEMS.map((item) => item.href)).toEqual(["/", "/banks"]);
+        expect(translations.zh.nav.overview).toBe("首页");
+        expect(translations.en.nav.overview).toBe("Home");
+        expect(COMPACT_NAV_ITEMS[0].match("/")).toBe(true);
+        expect(COMPACT_NAV_ITEMS[0].match("/banks")).toBe(false);
     });
 
     it("APP_BRAND 默认图标路径", () => {

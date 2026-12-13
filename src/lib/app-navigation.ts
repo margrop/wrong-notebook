@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, BookOpen, LibraryBig, PlusCircle } from "lucide-react";
+import { BarChart3, BookOpen, Home, LibraryBig, PlusCircle } from "lucide-react";
 import type { translations } from "@/lib/translations";
 import { DEFAULT_MOBILE_NAV_FOURTH, isMobileNavFourth, type MobileNavFourth } from "@/lib/mobile-nav";
 
@@ -36,6 +36,12 @@ export const NAV_ITEMS: NavItem[] = [
     },
     { key: "stats", href: "/stats", icon: BarChart3, match: (p) => p.startsWith("/stats") || p.startsWith("/tags") },
     { key: "banks", href: "/banks", icon: LibraryBig, match: (p) => p.startsWith("/banks") },
+];
+
+/** 关闭本人错题录入与管理时的精简导航（首页 + 真题库），避免仅剩真题库而无法返回首页 */
+export const COMPACT_NAV_ITEMS: NavItem[] = [
+    { key: "overview", href: "/", icon: Home, match: (p) => p === "/" },
+    ...NAV_ITEMS.filter((item) => item.key === "banks"),
 ];
 
 /** 手机底部标签栏：与桌面端一致，固定为 4 项（保留参数签名兼容旧调用方） */

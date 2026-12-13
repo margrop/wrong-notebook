@@ -199,6 +199,7 @@ export const en = {
             sessionNoQuestion: "This question has no text.",
         },
         nav: {
+            overview: "Home",
             home: "Add",
             notebooks: "Notebooks",
             practice: "Practice",
@@ -1176,7 +1177,7 @@ export const en = {
                     seqNo: "Serial number (e.g. #1000)",
                 },
                 adminOwnNotebookLabel: "Enable my notebook features",
-                adminOwnNotebookDesc: "Off by default, so the main navigation shows only Question Bank on desktop and mobile and the home page hides personal mistake stats and entry controls. Turn it on to show full notebook entry and management features; switching to a student account always shows the full student navigation.",
+                adminOwnNotebookDesc: "Off by default, so the main navigation shows only Home and Question Bank on desktop and mobile and the home page hides personal mistake stats and entry controls. Turn it on to show full notebook entry and management features; switching to a student account always shows the full student navigation.",
                 mobileNavFourthLabel: "4th mobile bottom button",
                 mobileNavFourthDesc: "Choose the 4th entry in the mobile bottom navigation. Exams is the default and changes apply immediately.",
                 mobileNavFourthOptions: {
