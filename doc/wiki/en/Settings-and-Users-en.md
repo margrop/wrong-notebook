@@ -82,7 +82,7 @@ New sign-ups are off by default, so strangers cannot register and use up your AI
 
 ### Admin navigation
 
-Admins can turn off **Enable my notebook features** in **Settings → General**. The setting is on by default and is saved per admin account. When off, the main navigation shows only **Question Bank** on desktop and mobile. The header still provides access to settings, the admin dashboard and the account switcher. Switching to a student account shows the full student navigation. Turning the setting on again immediately restores the original navigation.
+Admins can toggle **Enable my notebook features** in **Settings → General** (or directly from the streamlined admin home page). The setting is off by default (upgrading also runs a migration that resets existing admin accounts to off) and is saved per admin account. When off, the main navigation shows only **Question Bank** on desktop and mobile, and the home page hides personal mistake stats and question-entry controls in favor of quick links to the admin dashboard, question banks and student switching, while the header still provides access to settings, the admin dashboard and the account switcher. Turning it on immediately shows the full notebook entry and management navigation and home page. Switching to a student account always shows the full student navigation. In addition, the **Question Bank** navigation entry is shown only for admin and parent accounts, not for student accounts.
 
 ### Daily AI limit
 

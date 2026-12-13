@@ -25,7 +25,6 @@ import { useEulaGate } from "@/lib/hooks/use-eula-gate";
 import { useAccountCapabilities } from "@/lib/hooks/use-account-capabilities";
 import { usePageTelemetry } from "@/lib/hooks/use-page-telemetry";
 import { useSetupRedirect } from "@/lib/hooks/use-setup-redirect";
-import { useStudentSimpleMode } from "@/lib/hooks/use-student-simple-mode";
 import { AppShellHeaderExtension, getExtraNavItems } from "@wrong-notebook/app-shell-extension";
 import { shareCurrentPage } from "@/lib/share-page";
 import type { ManualCopySharePayload, WeChatShareGuidePayload } from "@/lib/share-page";
@@ -48,12 +47,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (isAdmin || delegation) return watchViewAsChanges();
     }, [isAdmin, delegation]);
-    const { isSimpleMode } = useStudentSimpleMode();
     const showOwnNotebookNav = !isAdmin || !!viewingAs || adminOwnNotebookEnabled === true;
-    const filterStudentNav = <T extends { key: string }>(items: T[]) =>
-        isSimpleMode ? items.filter((item) => item.key !== "banks") : items;
-    const desktopNavItems = showOwnNotebookNav ? filterStudentNav(NAV_ITEMS) : BANK_NAV_ITEMS;
-    const mobileNavItems = showOwnNotebookNav ? filterStudentNav(getMobileNavItems()) : BANK_NAV_ITEMS;
+    // 真题库入口仅对管理员或家长（受托查看）账号开放，学生账号不显示
+    const canAccessBanks = isAdmin || Boolean(delegation);
+    const filterNavItems = <T extends { key: string }>(items: T[]) =>
+        canAccessBanks ? items : items.filter((item) => item.key !== "banks");
+    const desktopNavItems = showOwnNotebookNav ? filterNavItems(NAV_ITEMS) : BANK_NAV_ITEMS;
+    const mobileNavItems = showOwnNotebookNav ? filterNavItems(getMobileNavItems()) : BANK_NAV_ITEMS;
     const extraNavItems = showOwnNotebookNav ? getExtraNavItems(capabilities) : [];
     const isBare = isBarePath(pathname);
     useSetupRedirect(isAdmin && !isBare);
