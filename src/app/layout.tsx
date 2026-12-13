@@ -57,9 +57,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" translate="no" suppressHydrationWarning>
       <head>
         <title>小马错题本</title>
+        {/* 禁止浏览器（Chrome/Edge）自动整页翻译，避免英语等外语题目被机器翻译成中文 */}
+        <meta name="google" content="notranslate" />
         {/* 旧内核（HarmonyOS ArkWeb / Chromium < 119）缺少 Promise.withResolvers，图片导入依赖该 API */}
         <script dangerouslySetInnerHTML={{ __html: PROMISE_WITH_RESOLVERS_POLYFILL_SCRIPT }} />
         {/* 首屏绘制前按本地缓存的主题偏好设置 dark 类，避免深色模式下先闪现浅色页面 */}

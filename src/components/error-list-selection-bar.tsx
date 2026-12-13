@@ -27,6 +27,8 @@ interface ErrorListSelectionBarProps {
     onEdited: () => void;
     /** 全选当前筛选结果（跨页批量操作） */
     onSelectAll: () => void;
+    /** 学生极简模式：仅保留多选打印与基础选择，隐藏批量整理操作 */
+    simpleMode?: boolean;
     /** 批量删除的进度与失败重试状态 */
     batchState: BatchRunnerState;
     onCancelBatch: () => void;
@@ -42,6 +44,7 @@ export function ErrorListSelectionBar({
     onMoved,
     onEdited,
     onSelectAll,
+    simpleMode = false,
     batchState,
     onCancelBatch,
     onRetryBatch,
@@ -70,7 +73,7 @@ export function ErrorListSelectionBar({
                     <p className="hidden text-xs sm:block">{t.questionSimilarity.selectTwo}</p>
                 </div>
                 <div className="hidden flex-wrap gap-2 sm:flex">
-                    <QuestionSimilarityDialog ids={selectedIds} />
+                    {!simpleMode && <QuestionSimilarityDialog ids={selectedIds} />}
                     <Button
                         variant="outline"
                         onClick={onSelectAll}
@@ -87,45 +90,60 @@ export function ErrorListSelectionBar({
                         <Printer className="mr-2 h-4 w-4" />
                         {t.notebook.printSelected}
                     </Button>
-                    <Button
-                        variant="outline"
-                        onClick={() => setExportDialogOpen(true)}
-                        disabled={selectedIds.length === 0 || deleting}
-                    >
-                        <FileJson className="mr-2 h-4 w-4" />
-                        {t.notebook.exportJson}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        onClick={() => setMoveDialogOpen(true)}
-                        disabled={selectedIds.length === 0 || deleting}
-                    >
-                        <ArrowRightLeft className="mr-2 h-4 w-4" />
-                        {t.notebook.moveToNotebook}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        onClick={() => setEditDialogOpen(true)}
-                        disabled={selectedIds.length === 0 || deleting}
-                    >
-                        <PencilLine className="mr-2 h-4 w-4" />
-                        {t.notebook.batchEdit}
-                    </Button>
+                    {!simpleMode && (
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => setExportDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <FileJson className="mr-2 h-4 w-4" />
+                                {t.notebook.exportJson}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => setMoveDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                {t.notebook.moveToNotebook}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => setEditDialogOpen(true)}
+                                disabled={selectedIds.length === 0 || deleting}
+                            >
+                                <PencilLine className="mr-2 h-4 w-4" />
+                                {t.notebook.batchEdit}
+                            </Button>
+                        </>
+                    )}
                     <Button variant="outline" onClick={onCancel} disabled={deleting}><X className="mr-2 h-4 w-4" />{t.notebook.cancelSelect}</Button>
-                    {canDelete && (
+                    {canDelete && !simpleMode && (
                         <Button variant="destructive" onClick={onDelete} disabled={selectedIds.length === 0 || deleting}>
                             <Trash2 className="mr-2 h-4 w-4" />{t.notebook.deleteSelected}
                         </Button>
                     )}
                 </div>
 
-                {/* 手机端只保留高频图标操作，导出/移动/批量编辑收进「更多」，避免多行悬浮栏遮住列表 */}
-                <div className="flex items-center gap-2 sm:hidden">
-                    <QuestionSimilarityDialog ids={selectedIds} compact />
+                {/* 手机端直接展示「打印所选」与全选，导出/移动/批量编辑收进「更多」，保持单行不遮挡列表 */}
+                <div className="flex items-center gap-1.5 sm:hidden">
+                    <Button
+                        variant="default"
+                        size="sm"
+                        className="h-9 shrink-0 gap-1.5 px-2.5 text-xs"
+                        onClick={handlePrintSelected}
+                        disabled={selectedIds.length === 0 || deleting}
+                        data-testid="mobile-print-selected"
+                    >
+                        <Printer className="h-4 w-4" />
+                        <span>{t.notebook.printSelected}</span>
+                    </Button>
+                    {!simpleMode && <QuestionSimilarityDialog ids={selectedIds} compact />}
                     <Button
                         variant="outline"
                         size="sm"
-                        className="h-9 w-9 p-0"
+                        className="h-9 w-9 shrink-0 p-0"
                         onClick={onSelectAll}
                         disabled={deleting}
                         aria-label={t.notebook.selectAll}
@@ -133,53 +151,48 @@ export function ErrorListSelectionBar({
                     >
                         <ListChecks className="h-4 w-4" />
                     </Button>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-9 w-9 p-0"
-                                aria-label={t.notebook.moreActions}
-                                title={t.notebook.moreActions}
-                            >
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" side="top" className="w-52">
-                            <DropdownMenuItem
-                                onClick={handlePrintSelected}
-                                disabled={selectedIds.length === 0 || deleting}
-                            >
-                                <Printer className="mr-2 h-4 w-4" />
-                                {t.notebook.printSelected}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => setExportDialogOpen(true)}
-                                disabled={selectedIds.length === 0 || deleting}
-                            >
-                                <FileJson className="mr-2 h-4 w-4" />
-                                {t.notebook.exportJson}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => setMoveDialogOpen(true)}
-                                disabled={selectedIds.length === 0 || deleting}
-                            >
-                                <ArrowRightLeft className="mr-2 h-4 w-4" />
-                                {t.notebook.moveToNotebook}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => setEditDialogOpen(true)}
-                                disabled={selectedIds.length === 0 || deleting}
-                            >
-                                <PencilLine className="mr-2 h-4 w-4" />
-                                {t.notebook.batchEdit}
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    {!simpleMode && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-9 w-9 shrink-0 p-0"
+                                    aria-label={t.notebook.moreActions}
+                                    title={t.notebook.moreActions}
+                                >
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" side="top" className="w-52">
+                                <DropdownMenuItem
+                                    onClick={() => setExportDialogOpen(true)}
+                                    disabled={selectedIds.length === 0 || deleting}
+                                >
+                                    <FileJson className="mr-2 h-4 w-4" />
+                                    {t.notebook.exportJson}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onClick={() => setMoveDialogOpen(true)}
+                                    disabled={selectedIds.length === 0 || deleting}
+                                >
+                                    <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                    {t.notebook.moveToNotebook}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onClick={() => setEditDialogOpen(true)}
+                                    disabled={selectedIds.length === 0 || deleting}
+                                >
+                                    <PencilLine className="mr-2 h-4 w-4" />
+                                    {t.notebook.batchEdit}
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                     <Button
                         variant="outline"
                         size="sm"
-                        className="ml-auto h-9 w-9 p-0"
+                        className="ml-auto h-9 w-9 shrink-0 p-0"
                         onClick={onCancel}
                         disabled={deleting}
                         aria-label={t.notebook.cancelSelect}
@@ -187,11 +200,11 @@ export function ErrorListSelectionBar({
                     >
                         <X className="h-4 w-4" />
                     </Button>
-                    {canDelete && (
+                    {canDelete && !simpleMode && (
                         <Button
                             variant="destructive"
                             size="sm"
-                            className="h-9 w-9 p-0"
+                            className="h-9 w-9 shrink-0 p-0"
                             onClick={onDelete}
                             disabled={selectedIds.length === 0 || deleting}
                             aria-label={t.notebook.deleteSelected}
