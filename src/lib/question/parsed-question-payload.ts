@@ -7,6 +7,8 @@ export interface ParsedQuestionSaveOptions {
     paperLevel?: string | null;
     /** 错题来源；为空时使用识别结果中的来源 */
     source?: string | null;
+    /** 显式指定的年级学期（如题库文件自带）；提供时优先于账号固定年级规则 */
+    gradeSemester?: string | null;
 }
 
 /** 纯空白（含空串、全角/半角空格、制表符）还原为空串；非空白原样返回 */
@@ -27,6 +29,7 @@ export function parsedQuestionToSavePayload(parsed: ParsedQuestion, options: Par
         mistakeStatus: parsed.mistakeStatus || "unknown",
         knowledgePoints: parsed.knowledgePoints || [],
         difficultyStars: parsed.difficultyStars ?? null,
+        ...(options.gradeSemester !== undefined ? { gradeSemester: options.gradeSemester } : {}),
         recognizedGradeSemester: parsed.gradeSemester ?? null,
         hasFigure: parsed.hasFigure ?? false,
         figureSvg: parsed.figureSvg ?? null,

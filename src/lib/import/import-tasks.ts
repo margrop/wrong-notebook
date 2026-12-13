@@ -332,11 +332,15 @@ async function saveTask(task: ImportTask, user: User, input: unknown): Promise<S
 
 /** 自动入库：用识别结果直接保存 */
 function autoSavePayload(task: ImportTask, result: ParsedQuestion) {
+    const explicitGradeSemester = task.batchId && !task.inputText && result.gradeSemester?.trim()
+        ? result.gradeSemester.trim()
+        : undefined;
     return parsedQuestionToSavePayload(result, {
         subjectId: task.targetSubjectId,
         imageUrl: task.imageData,
         source: task.source ?? null,
         paperLevel: task.paperLevel,
+        gradeSemester: explicitGradeSemester,
     });
 }
 

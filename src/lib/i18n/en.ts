@@ -367,6 +367,10 @@ export const en = {
             pdfImageOptionWithGraphics: "Questions with graphics",
             pdfImageOptionAll: "All questions (default, keeps the original look)",
             pdfImageOptionNone: "Do not save",
+            pasteTitle: "Or paste JSON / CSV directly",
+            pastePlaceholder: "Paste question exchange JSON (supports ```json code blocks) or CSV content…",
+            pasteSubmit: "Parse pasted content",
+            pasteEmpty: "Please paste JSON or CSV content first.",
         },
         upload: {
             // dragDrop: "Click or drag image to upload", // Moved to app
@@ -397,6 +401,10 @@ export const en = {
             file: "Choose file",
             fileDesc: "Use this if a photo does not show up in the album",
             noCamera: "No camera found on this device. Choose from the album or a file instead.",
+            singleImageOnlyNotice: "This entry only supports one image at a time; kept the 1st and skipped {dropped}. Use PDF import or add them one by one.",
+            multiImageTruncated: "Up to {kept} images per batch; selected {total}, kept the first {kept} and skipped {dropped}. Consider combining multi-page materials into a PDF.",
+            multiImageQueued: "Selected {count} images; each will be cropped and submitted in order.",
+            autoSplitSkippedRemaining: "Auto-split only processes the current image; {remaining} remaining image(s) in the queue were skipped. Combine multi-page exams into a PDF instead.",
             decodeErrors: {
                 HEIC_DECODE_FAILED: "This HEIC/HEIF photo could not be decoded. Export it as JPG in your photo app (or forward it through a chat app) and try again.",
                 IMAGE_DECODE_FAILED: "This image ({format}) could not be read. It may be damaged or unsupported by this browser.",

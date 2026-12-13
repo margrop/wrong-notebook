@@ -74,6 +74,10 @@ export const draftItemSchema = z.object({
     questionType: z.string().max(200).nullish(),
     /** 学生的错误作答；旧草稿没有此字段 */
     wrongAnswer: z.string().max(MAX_DRAFT_TEXT_LENGTH).nullish(),
+    /** 学科名称（选填，题库文件自带时保留）；旧草稿没有此字段 */
+    subject: z.string().trim().max(100).nullish(),
+    /** 年级学期（选填，题库文件自带时保留）；旧草稿没有此字段 */
+    gradeSemester: z.string().trim().max(100).nullish(),
     /** 错题来源（选填）；旧草稿没有此字段 */
     source: z.string().trim().max(200).nullish(),
     /** 题目原图；旧草稿没有此字段 */

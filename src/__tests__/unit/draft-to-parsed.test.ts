@@ -111,4 +111,18 @@ describe('draftItemToParsed', () => {
         expect(draftItemToParsed(makeItem({ questionType: '奇怪的题型' }))?.questionType).toBeNull();
         expect(draftItemToParsed(makeItem())?.questionType).toBeNull();
     });
+
+    it('草稿自带 subject / gradeSemester / source 时直接带入识别结果', () => {
+        const item = makeItem({
+            subject: '物理',
+            gradeSemester: '高二上',
+            source: '2026 期中·高二物理',
+        });
+        const result = draftItemToParsed(item, { notebookName: '数学' });
+        expect(result).toMatchObject({
+            subject: '物理',
+            gradeSemester: '高二上',
+            source: '2026 期中·高二物理',
+        });
+    });
 });

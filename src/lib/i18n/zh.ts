@@ -367,6 +367,10 @@ export const zh = {
             pdfImageOptionWithGraphics: "有图形的题",
             pdfImageOptionAll: "全部题（默认，可查看原题样子）",
             pdfImageOptionNone: "不保存",
+            pasteTitle: "或直接粘贴 JSON / CSV 内容",
+            pastePlaceholder: "粘贴题目交换格式 JSON（支持 ```json 代码块）或 CSV 表格内容…",
+            pasteSubmit: "解析粘贴内容",
+            pasteEmpty: "请先粘贴 JSON 或 CSV 内容。",
         },
         upload: {
             // dragDrop: "点击或拖拽上传图片", // Moved to app
@@ -397,6 +401,10 @@ export const zh = {
             file: "从文件选择",
             fileDesc: "相册中找不到照片时使用",
             noCamera: "未检测到可用的相机，请从相册或文件中选择。",
+            singleImageOnlyNotice: "当前入口仅支持单张图片，已保留第 1 张，其余 {dropped} 张未处理；多页材料请改用 PDF 或逐张添加。",
+            multiImageTruncated: "一次最多处理 {kept} 张图片，本次选中 {total} 张，已保留前 {kept} 张，其余 {dropped} 张未处理；多页材料建议合并为 PDF 导入。",
+            multiImageQueued: "已选择 {count} 张图片，将逐张裁剪并依次提交识别。",
+            autoSplitSkippedRemaining: "自动分题仅处理当前图片，队列中其余 {remaining} 张未处理；多页试卷建议合并为 PDF 导入。",
             decodeErrors: {
                 HEIC_DECODE_FAILED: "无法解码这张 HEIC/HEIF 照片。可在相册中将其导出为 JPG（或经微信等转存）后重试。",
                 IMAGE_DECODE_FAILED: "无法读取这张图片（{format}），可能已损坏或当前浏览器不支持该格式。",

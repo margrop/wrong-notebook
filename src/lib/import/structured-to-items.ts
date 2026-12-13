@@ -1,6 +1,6 @@
 /**
  * StructuredQuestion → 批次 items 的映射。
- * 草稿支持的字段直接对应；草稿不支持的字段（subject、gradeSemester、source、
+ * 草稿支持的字段（含 subject、gradeSemester、source）直接对应；草稿不支持的字段（
  * figureSvg、extensions）忽略，统计出现次数供导入摘要提示。
  * images 不再计入「未导入字段」，而是在导入时合成为题目原图（item.image）；
  * 其中 docx 解析产出的 WMF/EMF 待渲染图片（data:image/wmf|emf;base64,…，
@@ -22,13 +22,10 @@ import {
 import type { RenderMetafileDeps } from "@/lib/import/file-parsers/docx/metafile";
 
 /** 草稿暂不支持的字段：导入时忽略并在摘要中提示 */
-const IGNORED_FIELDS = ["subject", "gradeSemester", "source", "figureSvg", "extensions"] as const;
+const IGNORED_FIELDS = ["figureSvg", "extensions"] as const;
 export type IgnoredField = (typeof IGNORED_FIELDS)[number];
 
 export const IGNORED_FIELD_LABELS: Record<IgnoredField, { zh: string; en: string }> = {
-    subject: { zh: "学科", en: "subject" },
-    gradeSemester: { zh: "年级学期", en: "gradeSemester" },
-    source: { zh: "来源", en: "source" },
     figureSvg: { zh: "配图 SVG", en: "figureSvg" },
     extensions: { zh: "扩展字段", en: "extensions" },
 };
@@ -70,6 +67,9 @@ export function structuredQuestionToItem(question: StructuredQuestion): Structur
         difficultyStars: question.difficultyStars ?? null,
         wrongAnswer: question.wrongAnswer ?? null,
         questionType: question.questionType ?? null,
+        subject: question.subject ?? null,
+        gradeSemester: question.gradeSemester ?? null,
+        source: question.source ?? null,
     };
 }
 

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { getErrorMessage } from "@/lib/error-message";
-import type { ImportFileTypeDef } from "@/lib/import/file-read";
+import { BANK_FILE_TYPES } from "@/lib/import/file-read";
+import type { ImportFileTypeDef, ImportFileTypeKey } from "@/lib/import/file-read";
 import { getFileParser } from "@/lib/import/file-parsers";
 import { buildImportSummary, describeWarning } from "@/lib/import/file-import-summary";
 import type { FileImportSummary, ImportLanguage } from "@/lib/import/file-import-summary";
@@ -67,10 +68,19 @@ export interface UseFileImportOptions {
 export interface UseFileImportResult {
     phase: FileImportPhase;
     handleFile: (file: File, type: ImportFileTypeDef) => Promise<void>;
+    /** 粘贴 JSON / CSV 文本直接解析（复用与文件导入相同的解析器与摘要页） */
+    handlePaste: (rawText: string) => Promise<void>;
     handleConfirm: (pdfImageOption?: PdfImageOption) => Promise<void>;
     handleReset: () => void;
     /** 扫描版 PDF：确认页码范围后触发渲染并创建整份 PDF 的单个识别批次 */
     handleScannedPdfConfirm: (pages: number[]) => Promise<void>;
+}
+
+/** 去除网页版 AI 输出常见的最外层 Markdown 代码块围栏（如 ```json ... ```） */
+export function unwrapPastedCodeFence(raw: string): string {
+    const trimmed = raw.trim();
+    const match = trimmed.match(/^```(?:[a-zA-Z0-9_-]+)?\r?\n([\s\S]*?)\r?\n```$/);
+    return match ? match[1].trim() : trimmed;
 }
 
 /** 从 PAGES:N 警告中取总页数 */
@@ -134,6 +144,25 @@ export function useFileImport({ language, notebookId, texts: t, scannedPdfDeps, 
             return;
         }
         setPhase({ kind: "summary", fileName: file.name, fileType: type, result, summary, buffer });
+    };
+
+    const handlePaste = async (rawText: string) => {
+        const cleaned = unwrapPastedCodeFence(rawText);
+        if (!cleaned) {
+            toast.warning(t.pasteEmpty);
+            return;
+        }
+        const isJson = cleaned.startsWith("{") || cleaned.startsWith("[");
+        const key: ImportFileTypeKey = isJson ? "json" : "csv";
+        const type = BANK_FILE_TYPES.find((item) => item.key === key);
+        if (!type) {
+            toast.error(t.unsupportedType);
+            return;
+        }
+        const fileName = isJson ? "pasted.json" : "pasted.csv";
+        const mime = isJson ? "application/json" : "text/csv";
+        const file = new File([cleaned], fileName, { type: mime });
+        await handleFile(file, type);
     };
 
     const handleConfirm = async (pdfImageOption: PdfImageOption = "none") => {
@@ -270,7 +299,7 @@ export function useFileImport({ language, notebookId, texts: t, scannedPdfDeps, 
 
     const handleReset = () => setPhase({ kind: "pick" });
 
-    return { phase, handleFile, handleConfirm, handleReset, handleScannedPdfConfirm };
+    return { phase, handleFile, handlePaste, handleConfirm, handleReset, handleScannedPdfConfirm };
 }
 
 /** 默认渲染实现：用 pdfjs 打开 buffer 并逐页渲染 */
