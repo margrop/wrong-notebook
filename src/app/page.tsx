@@ -2,7 +2,9 @@
 
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Camera, ChevronDown, ChevronUp, FileUp, PenLine, Sparkles } from "lucide-react";
+import { AdminHomeView } from "@/components/admin/admin-home-view";
 import { BatchImportPanel } from "@/components/batch-import-panel";
 import { CorrectionEditor } from "@/components/correction-editor";
 import { DirectTextEditor } from "@/components/direct-text-editor";
@@ -22,7 +24,9 @@ import { Label } from "@/components/ui/label";
 import { PageLoading } from "@/components/ui/page-loading";
 import { ProgressFeedback } from "@/components/ui/progress-feedback";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useNavigationPreferences } from "@/contexts/NavigationPreferencesContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
@@ -49,7 +53,13 @@ interface DirectEntry {
 
 function HomeContent() {
     const { t } = useLanguage();
-    usePageTitle(t.pageTitle.home);
+    const { data: session, status: sessionStatus } = useSession();
+    const { viewingAs } = useAdminViewAs();
+    const { adminOwnNotebookEnabled } = useNavigationPreferences();
+    const isOwnAdminAccount = session?.user?.role === "admin" && !viewingAs;
+    const waitingAdminPref = sessionStatus === "loading" || (isOwnAdminAccount && adminOwnNotebookEnabled === undefined);
+    const showAdminHome = isOwnAdminAccount && adminOwnNotebookEnabled === false;
+    usePageTitle(showAdminHome ? t.home.adminTitle : t.pageTitle.home);
     const isMobile = useMobileViewport();
     const searchParams = useSearchParams();
     const initialNotebookId = searchParams.get("notebook");
@@ -76,6 +86,7 @@ function HomeContent() {
     });
 
     useEffect(() => {
+        if (waitingAdminPref || showAdminHome) return;
         // Fetch notebooks for auto-selection
         apiClient.get<Notebook[]>("/api/notebooks")
             .then(data => setNotebooks(data))
@@ -83,7 +94,7 @@ function HomeContent() {
         apiClient.get<PaginatedResponse<unknown>>("/api/review/due?countOnly=true")
             .then(data => setDueCount(data.total))
             .catch(err => frontendLogger.error('[Home]', 'Failed to fetch due reviews', { error: err }));
-    }, []);
+    }, [showAdminHome, waitingAdminPref]);
 
     const handleDirectSave = async (data: DirectEntry): Promise<void> => {
         flow.setAnalysisStep('saving');
@@ -96,6 +107,14 @@ function HomeContent() {
         });
         flow.setAnalysisStep('idle');
     };
+
+    if (waitingAdminPref) {
+        return <PageLoading />;
+    }
+
+    if (showAdminHome) {
+        return <AdminHomeView />;
+    }
 
     const totalItems = notebooks.reduce((sum, n) => sum + (n._count?.errorItems || 0), 0);
     const inputModes = [

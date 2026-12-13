@@ -135,6 +135,20 @@ export const en = {
             itemCount: "Mistakes",
             dueCount: "Due today",
             targetNotebook: "Adding to: {name}",
+            adminTitle: "Admin Home",
+            adminHeroSubtitle: "You are viewing as an administrator with personal notebook features turned off. Jump straight to the admin dashboard, manage question banks, or switch to a student account.",
+            adminOpenDashboard: "Open Admin Dashboard",
+            adminOpenBanks: "Manage Question Banks",
+            adminDashboardTitle: "Admin Dashboard",
+            adminDashboardDesc: "Review each student's 7-day additions, mastery rate and due reviews, and manage accounts and AI quotas.",
+            adminBanksTitle: "Question Bank",
+            adminBanksDesc: "Import, edit and maintain shared question banks for practice and exam generation.",
+            adminSwitchStudentTitle: "Switch to a Student",
+            adminSwitchStudentDesc: "Use the account menu in the top-right header or pick a student in the admin dashboard to add questions and review progress on their behalf.",
+            adminEnableOwnTitle: "Need to manage your own mistakes?",
+            adminEnableOwnDesc: "Turn on Enable my notebook features to show full notebook entry and navigation for your admin account. You can turn it off anytime in Settings -> General.",
+            adminEnableOwnAction: "Enable my notebook features",
+            adminEnableOwnEnabling: "Enabling...",
         },
         review: {
             title: "Today's Review",
@@ -1114,7 +1128,7 @@ export const en = {
             studentMode: {
                 themeLabel: "Appearance",
                 advancedToolsLabel: "Show advanced management tools",
-                advancedToolsDesc: "Enable to show question banks, batch actions, backup export, and AI regeneration tools.",
+                advancedToolsDesc: "Enable to show batch actions, backup export, and AI regeneration tools.",
             },
             paperGroups: {
                 title: "Paper Groups",
@@ -1154,7 +1168,7 @@ export const en = {
                     seqNo: "Serial number (e.g. #1000)",
                 },
                 adminOwnNotebookLabel: "Enable my notebook features",
-                adminOwnNotebookDesc: "On by default. When off, the main navigation shows only Question Bank on desktop and mobile. Switching to a student account shows the full student navigation.",
+                adminOwnNotebookDesc: "Off by default, so the main navigation shows only Question Bank on desktop and mobile and the home page hides personal mistake stats and entry controls. Turn it on to show full notebook entry and management features; switching to a student account always shows the full student navigation.",
                 mobileNavFourthLabel: "4th mobile bottom button",
                 mobileNavFourthDesc: "Choose the 4th entry in the mobile bottom navigation. Exams is the default and changes apply immediately.",
                 mobileNavFourthOptions: {

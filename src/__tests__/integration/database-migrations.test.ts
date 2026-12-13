@@ -277,4 +277,22 @@ describe('真实 Prisma 数据库迁移', () => {
         expect(rows('ErrorItem')).toEqual(beforeItems);
         expect(rows('PaperGroup')).toEqual(beforeGroups);
     }, 120000);
+
+    it('升级迁移将存量管理员账号的 adminOwnNotebookEnabled 统一重置为 false', () => {
+        const disableMigration = '20261213000000_disable_existing_admin_own_notebook';
+        deploy(migrations.filter((name) => name < disableMigration));
+        openDatabase();
+        database!.exec(`
+            INSERT INTO "User" (id, email, password, role, adminOwnNotebookEnabled, updatedAt) VALUES
+                ('legacy-admin', 'legacy-admin@example.com', 'test-only', 'admin', 1, '2026-10-01'),
+                ('legacy-user', 'legacy-user@example.com', 'test-only', 'user', 1, '2026-10-01');
+        `);
+        closeDatabase();
+
+        deploy();
+        openDatabase();
+        const users = rows('User');
+        expect(users.find((user) => user.id === 'legacy-admin')?.adminOwnNotebookEnabled).toBe(0);
+        expect(users.find((user) => user.id === 'legacy-user')?.adminOwnNotebookEnabled).toBe(1);
+    }, 120000);
 });

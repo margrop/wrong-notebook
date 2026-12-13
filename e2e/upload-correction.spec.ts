@@ -4,7 +4,7 @@ import { acceptConfirmDialog } from './helpers';
 
 test('没有卷别分组时也能首次校对保存，随后刷新并删除', async ({ page, scenario }) => {
     // 只有管理员账号在错题与错题本详情页保留删除入口
-    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin' } });
+    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin', adminOwnNotebookEnabled: true } });
     await scenario.db.paperGroup.deleteMany({ where: { userId: scenario.user.id } });
     const item = await importImage(page, scenario, true, async (correctionPage) => {
         // 桌面顶部保存栏；手机端底部固定保存栏

@@ -12,6 +12,13 @@ const mocks = vi.hoisted(() => ({
     sessionRole: "user" as "user" | "admin",
     adminOwnNotebookEnabled: undefined as boolean | undefined,
     viewingAs: null as { id: string; name: string; email: string } | null,
+    delegation: undefined as {
+        endpoint: string;
+        accountsUrl: string;
+        ownerLabel: string;
+        returnLabel: string;
+        target: { id: string; name: string | null; email: string } | null;
+    } | undefined,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -29,6 +36,12 @@ vi.mock("@/lib/share-page", () => ({ shareCurrentPage: mocks.shareCurrentPage })
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.apiGet, post: vi.fn(), patch: vi.fn(), delete: vi.fn() } }));
 vi.mock("@/lib/frontend-logger", () => ({ frontendLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock("@/lib/feedback", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() }, confirmDialog: mocks.confirmDialog }));
+vi.mock("@/lib/hooks/use-account-capabilities", () => ({
+    useAccountCapabilities: () => ({
+        capabilities: mocks.delegation ? { viewAs: mocks.delegation } : {},
+        loading: false,
+    }),
+}));
 vi.mock("@/lib/hooks/use-eula-gate", () => ({ useEulaGate: () => ({ pending: false, status: null, accept: vi.fn() }) }));
 vi.mock("@/lib/hooks/use-page-telemetry", () => ({ usePageTelemetry: vi.fn() }));
 vi.mock("@/lib/hooks/use-setup-redirect", () => ({ useSetupRedirect: vi.fn() }));
@@ -65,6 +78,7 @@ beforeEach(() => {
     mocks.sessionRole = "user";
     mocks.adminOwnNotebookEnabled = undefined;
     mocks.viewingAs = null;
+    mocks.delegation = undefined;
     mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -336,15 +350,25 @@ describe("AppShell 顶栏与设置退出入口", () => {
     });
 
     it.each([
-        { role: "admin", enabled: undefined, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
-        { role: "admin", enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-        { role: "admin", enabled: false, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
-        { role: "admin", enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-        { role: "user", enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
-        { role: "user", enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
-    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / $enabled / $viewingStudent / $advanced）", async ({ role, enabled, viewingStudent, advanced, expected, logoHref }) => {
+        { role: "admin", delegation: false, enabled: undefined, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
+        { role: "admin", delegation: false, enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "admin", delegation: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/banks"], logoHref: "/banks" },
+        { role: "admin", delegation: false, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+        { role: "user", delegation: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
+        { role: "user", delegation: false, enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats"], logoHref: "/" },
+        { role: "user", delegation: true, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], logoHref: "/" },
+    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / parent=$delegation / $enabled / $viewingStudent / $advanced）", async ({ role, delegation, enabled, viewingStudent, advanced, expected, logoHref }) => {
         mocks.sessionRole = role;
         mocks.adminOwnNotebookEnabled = enabled;
+        if (delegation) {
+            mocks.delegation = {
+                endpoint: "/api/parent/view-as",
+                accountsUrl: "/api/parent/children",
+                ownerLabel: "家长",
+                returnLabel: "返回家长账号",
+                target: null,
+            };
+        }
         if (viewingStudent) mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
         if (advanced) localStorage.setItem(STUDENT_ADVANCED_TOOLS_STORAGE_KEY, "true");
 

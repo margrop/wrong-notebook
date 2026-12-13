@@ -35,6 +35,7 @@ test('做错的题按计划出现在今日复习中，首页显示待复习数�
     expect(recordRes.ok()).toBeTruthy();
 
     try {
+        expect((await page.request.patch('/api/user', { data: { adminOwnNotebookEnabled: true } })).ok()).toBeTruthy();
         await page.goto('/');
         const dueTile = page.getByRole('link', { name: /今日待复习/ });
         await expect(dueTile).toBeVisible({ timeout: 15000 });
@@ -73,6 +74,7 @@ test('做错的题按计划出现在今日复习中，首页显示待复习数�
         await page.getByRole('button', { name: '返回复习列表', exact: true }).click();
         await expect(page.getByRole('button', { name: '按顺序复习', exact: true })).toBeVisible();
     } finally {
+        await page.request.patch('/api/user', { data: { adminOwnNotebookEnabled: false } });
         expect((await page.request.delete(`/api/error-items/${item.id}/delete`)).ok()).toBeTruthy();
         expect((await page.request.delete(`/api/notebooks/${notebook.id}`)).ok()).toBeTruthy();
     }
