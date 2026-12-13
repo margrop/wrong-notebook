@@ -50,6 +50,10 @@ export interface SplitQuestion {
     /** 图片分题的区域，相对坐标 0～1；文字分题为空 */
     regions: DraftRegion[];
     hasFigure: boolean;
+    /** 图片/多页分题识别到明显错题批改痕迹 */
+    hasMistakeMark: boolean;
+    /** 图片/多页分题识别为听力题 */
+    isListening: boolean;
     flags: DraftItemFlag[];
 }
 
@@ -75,6 +79,8 @@ const rawQuestion = z.object({
     analysis: z.string().nullish(),
     regions: z.array(z.unknown()).nullish(),
     hasFigure: z.boolean().nullish(),
+    hasMistakeMark: z.boolean().nullish(),
+    isListening: z.boolean().nullish(),
     unclear: z.boolean().nullish(),
     partial: z.boolean().nullish(),
 }).passthrough();
@@ -194,6 +200,8 @@ function parseTextSplit(questions: unknown[], lines: string[]): QuestionSplitRes
             section: parsed.data.section?.trim().slice(0, 500) || null,
             regions: [],
             hasFigure: false,
+            hasMistakeMark: false,
+            isListening: false,
             flags: [],
         });
     }
@@ -242,6 +250,8 @@ function parseImageSplit(questions: unknown[], quality: string | null | undefine
             section: parsed.data.section?.trim().slice(0, 500) || null,
             regions,
             hasFigure: parsed.data.hasFigure === true,
+            hasMistakeMark: parsed.data.hasMistakeMark === true,
+            isListening: parsed.data.isListening === true,
             flags,
         });
     }

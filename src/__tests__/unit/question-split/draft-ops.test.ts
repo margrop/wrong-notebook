@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyDraftSource, applyDraftSourceToAll, batchDraftSchema, boundingRegion, draftFromTextSplit, readyItems, setBatchSource } from '@/lib/question-split/draft';
 import type { BatchDraft } from '@/lib/question-split/draft';
-import { addImageItem, duplicateItem, mergeWithPrevious, moveItem, removeItem, restoreIgnored, setAllSelected, splitItemAt, updateItem } from '@/lib/question-split/draft-ops';
+import { addImageItem, deselectListeningItems, duplicateItem, mergeWithPrevious, moveItem, removeItem, restoreIgnored, selectOnlyMistakeMarked, setAllSelected, splitItemAt, updateItem } from '@/lib/question-split/draft-ops';
 import { splitQuestionText } from '@/lib/question-split/text';
 
 function textDraft(): BatchDraft {
@@ -104,5 +104,31 @@ describe('分题草稿编辑', () => {
         const base = textDraft();
         expect(batchDraftSchema.safeParse({ ...base, items: [base.items[0], { ...base.items[1], key: base.items[0].key }] }).success).toBe(false);
         expect(batchDraftSchema.safeParse({ ...base, items: [{ ...base.items[0], regions: [{ x: 0.8, y: 0, width: 0.5, height: 0.5 }] }] }).success).toBe(false);
+    });
+
+    it('只勾选疑错题、取消勾选听力题，以及合并时保留标记', () => {
+        const draft: BatchDraft = {
+            items: [
+                { key: 'q1', label: '1', text: '听力题', material: null, section: null, selected: true, regions: [{ x: 0, y: 0, width: 1, height: 0.2 }], hasFigure: false, isListening: true, flags: [] },
+                { key: 'q2', label: '2', text: '疑错题', material: null, section: null, selected: false, regions: [{ x: 0, y: 0.25, width: 1, height: 0.2 }], hasFigure: false, hasMistakeMark: true, flags: [] },
+                { key: 'q3', label: '3', text: '普通题', material: null, section: null, selected: true, regions: [{ x: 0, y: 0.5, width: 1, height: 0.2 }], hasFigure: false, flags: [] },
+                { key: 'q4', label: '4', text: '未定位疑错题', material: null, section: null, selected: false, regions: [], hasFigure: false, hasMistakeMark: true, flags: ['unlocated'] },
+            ],
+            ignored: [],
+            warnings: [],
+        };
+        expect(batchDraftSchema.safeParse(draft).success).toBe(true);
+
+        const noListening = deselectListeningItems(draft);
+        expect(noListening.items.map((item) => item.selected)).toEqual([false, false, true, false]);
+        expect(noListening.items).toHaveLength(4);
+
+        const mistakeOnly = selectOnlyMistakeMarked(draft, (item) => item.regions.length > 0);
+        expect(mistakeOnly.items.map((item) => item.selected)).toEqual([false, true, false, false]);
+        expect(mistakeOnly.items).toHaveLength(4);
+
+        const merged = mergeWithPrevious(draft, 'q2');
+        expect(merged.items[0].isListening).toBe(true);
+        expect(merged.items[0].hasMistakeMark).toBe(true);
     });
 });

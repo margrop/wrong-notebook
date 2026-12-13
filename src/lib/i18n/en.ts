@@ -2091,6 +2091,10 @@ export const en = {
             adjustRegion: "Adjust area",
             locate: "Mark on photo",
             hasFigure: "Has figure",
+            hasMistakeMark: "Marked wrong",
+            isListening: "Listening",
+            selectMistakeMarkedOnly: "Marked wrong only ({count})",
+            deselectListening: "Uncheck listening ({count})",
             batchSource: {
                 label: "Shared source",
                 placeholder: "e.g. Midterm exam (optional)",

@@ -120,6 +120,12 @@ export function DraftItemCard({ item, index, total, source, expanded, onToggleEx
                         {item.label && <span className="text-xs text-muted-foreground">{t.importBatch.originalLabel.replace("{label}", item.label)}</span>}
                         {item.material && <Badge variant="secondary">{t.importBatch.material}</Badge>}
                         {item.hasFigure && <Badge variant="outline">{t.importBatch.hasFigure}</Badge>}
+                        {item.hasMistakeMark && (
+                            <Badge variant="outline" className="border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                                {t.importBatch.hasMistakeMark}
+                            </Badge>
+                        )}
+                        {item.isListening && <Badge variant="secondary">{t.importBatch.isListening}</Badge>}
                         {pendingFix && <Badge className="bg-violet-600 text-white hover:bg-violet-600">{t.importBatch.fixText.pending}</Badge>}
                         {item.section && <span className="truncate text-xs text-muted-foreground">{item.section.split("\n")[0]}</span>}
                     </div>

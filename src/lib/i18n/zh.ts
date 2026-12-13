@@ -2090,6 +2090,10 @@ export const zh = {
             adjustRegion: "调整区域",
             locate: "在原图上框选",
             hasFigure: "含配图",
+            hasMistakeMark: "疑错题",
+            isListening: "听力",
+            selectMistakeMarkedOnly: "只勾选疑错题（{count}）",
+            deselectListening: "取消勾选听力题（{count}）",
             batchSource: {
                 label: "统一设置来源",
                 placeholder: "如：某年期中卷（选填）",

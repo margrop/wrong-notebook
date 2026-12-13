@@ -36,11 +36,12 @@ ${QUESTION_SPLIT_RULES}
 
 ${QUESTION_SPLIT_CONTRACT_TITLE}
 只输出一个 JSON 对象，不要输出其他文字：
-{"quality":"clear|blurry|partial","questions":[{"label":"1","text":"题目文字","regions":[{"x":0,"y":0,"w":0,"h":0}],"hasFigure":false,"unclear":false,"partial":false,"section":null}]}
+{"quality":"clear|blurry|partial","questions":[{"label":"1","text":"题目文字","regions":[{"x":0,"y":0,"w":0,"h":0}],"hasFigure":false,"hasMistakeMark":false,"isListening":false,"unclear":false,"partial":false,"section":null}]}
 - 坐标以整张图片左上角为原点，宽、高都按 1000 归一化（x、y、w、h 取 0～1000 的整数）；区域要完整包含题号、题干、选项、小问和配图，可略微留白。
 - 一道题跨栏或跨区域时，regions 可给出多个矩形（最多 4 个）；确实无法定位时 regions 为空数组，不要编造位置。
 - text 为题目文字的忠实转写，不含题号（题号单独写在 label），从题干第一个字开始；公式用 LaTeX，$...$ 包裹；看不清的部分不要猜测，并把 unclear 设为 true。
 - 题目被照片边缘截断时 partial 设为 true；hasFigure 表示题目带配图。
+- hasMistakeMark：该题有明显错题批改痕迹（如红叉、半对、扣分、圈出订正、错题标记）时设为 true，无明显错题痕迹或无法判断时为 false；isListening：属于听力大题或听力小题时设为 true，否则为 false。
 - quality：图片清晰为 clear，整体模糊为 blurry，只拍到部分试卷为 partial。
 - 按题目在试卷上的阅读顺序输出。`;
 
@@ -55,12 +56,13 @@ ${QUESTION_SPLIT_RULES}
 
 ${QUESTION_SPLIT_CONTRACT_TITLE}
 只输出一个 JSON 对象，不要输出其他文字：
-{"quality":"clear|blurry|partial","questions":[{"label":"1","text":"题目文字","regions":[{"page":1,"x":0,"y":0,"w":0,"h":0}],"hasFigure":false,"unclear":false,"partial":false,"section":null,"answer":null,"analysis":null}]}
+{"quality":"clear|blurry|partial","questions":[{"label":"1","text":"题目文字","regions":[{"page":1,"x":0,"y":0,"w":0,"h":0}],"hasFigure":false,"hasMistakeMark":false,"isListening":false,"unclear":false,"partial":false,"section":null,"answer":null,"analysis":null}]}
 - page 为区域所在页的页码（与 data.pages 中的 page 一致）；坐标以该页左上角为原点，宽、高都按 1000 归一化（x、y、w、h 取 0～1000 的整数）；区域要完整包含题号、题干、选项、小问和配图，可略微留白。
 - 一道题跨页、跨栏或跨区域时，regions 给出多个矩形（最多 4 个），按内容先后排序；确实无法定位时 regions 为空数组，不要编造位置。
 - text 为题目文字的忠实转写，不含题号（题号单独写在 label），从题干第一个字开始；公式用 LaTeX，$...$ 包裹；看不清的部分不要猜测，并把 unclear 设为 true。
 - answer / analysis 为材料自带答案页中这道题的参考答案与解析的忠实转写（公式用 LaTeX）；没有自带答案时为 null，不要自行解答。
 - 题目被页面边缘截断且后页没有延续时 partial 设为 true；hasFigure 表示题目带配图。
+- hasMistakeMark：该题有明显错题批改痕迹（如红叉、半对、扣分、圈出订正、错题标记）时设为 true，无明显错题痕迹或无法判断时为 false；isListening：属于听力大题或听力小题时设为 true，否则为 false。
 - quality：图片清晰为 clear，整体模糊为 blurry，只有部分页面为 partial。
 - 按题目在试卷上的阅读顺序输出。`;
 

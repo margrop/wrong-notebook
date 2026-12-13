@@ -274,6 +274,8 @@ function draftFromSplit(result: Awaited<ReturnType<typeof splitQuestionsForUser>
                 selected: source === 'image' ? question.text.trim().length > 0 && question.regions.length > 0 : question.text.trim().length > 0,
                 regions: question.regions,
                 hasFigure: question.hasFigure,
+                ...(question.hasMistakeMark ? { hasMistakeMark: true } : {}),
+                ...(question.isListening ? { isListening: true } : {}),
                 flags: question.flags,
             };
         }),
