@@ -403,9 +403,10 @@ test('[E2E-I15] 相册多选 5 张图片全部排队处理，不静默截断为 
     }));
     await page.getByTestId('album-input').setInputFiles(files);
 
+    const openDialog = page.locator('[role="dialog"][data-state="open"]');
     for (let i = 1; i <= 5; i += 1) {
-        await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
-        await page.getByRole('button', { name: /确认|Confirm/ }).click();
+        await expect(openDialog.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
+        await openDialog.getByRole('button', { name: /确认|Confirm/ }).click();
         await expect.poll(() => scenario.db.importTask.count({ where: { userId: scenario.user.id } }), { timeout: 30000 }).toBe(i);
     }
 });
