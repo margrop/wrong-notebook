@@ -9,8 +9,11 @@ const mocks = vi.hoisted(() => ({
     sessionRole: "admin" as "user" | "admin",
     adminOwnNotebookEnabled: false as boolean | undefined,
     viewingAs: null as { id: string; name: string; email: string } | null,
+    switchViewingAs: vi.fn(),
+    navigateAfterViewAsChange: vi.fn(),
     setAdminOwnNotebookEnabled: vi.fn().mockResolvedValue(undefined),
     apiGet: vi.fn().mockResolvedValue([]),
+    apiPost: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -26,7 +29,13 @@ vi.mock("next-auth/react", () => ({
     }),
 }));
 vi.mock("@/contexts/AdminViewAsContext", () => ({
-    useAdminViewAs: () => ({ viewingAs: mocks.viewingAs }),
+    useAdminViewAs: () => ({
+        viewingAs: mocks.viewingAs,
+        switchViewingAs: mocks.switchViewingAs,
+    }),
+}));
+vi.mock("@/lib/admin-view-as", () => ({
+    navigateAfterViewAsChange: mocks.navigateAfterViewAsChange,
 }));
 vi.mock("@/contexts/NavigationPreferencesContext", () => ({
     useNavigationPreferences: () => ({
@@ -38,10 +47,13 @@ vi.mock("@/contexts/NavigationPreferencesContext", () => ({
     }),
 }));
 vi.mock("@/lib/api-client", () => ({
-    apiClient: { get: mocks.apiGet, post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+    apiClient: { get: mocks.apiGet, post: mocks.apiPost, patch: vi.fn(), delete: vi.fn() },
 }));
 vi.mock("@/lib/frontend-logger", () => ({
     frontendLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
+}));
+vi.mock("@/lib/feedback", () => ({
+    toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 vi.mock("@/lib/hooks/use-mobile-viewport", () => ({
     useMobileViewport: () => false,
@@ -130,6 +142,13 @@ import { translations } from "@/lib/translations";
 let container: HTMLDivElement;
 let root: Root;
 
+function setInputValue(input: HTMLInputElement, value: string) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -137,8 +156,13 @@ beforeEach(() => {
     mocks.sessionRole = "admin";
     mocks.adminOwnNotebookEnabled = false;
     mocks.viewingAs = null;
+    mocks.switchViewingAs.mockReset().mockImplementation(async (id: string, fallback?: { id: string; name: string | null; email: string }) =>
+        fallback ?? { id, name: "大宝", email: "kid@example.test" },
+    );
+    mocks.navigateAfterViewAsChange.mockReset();
     mocks.setAdminOwnNotebookEnabled.mockClear();
-    mocks.apiGet.mockClear();
+    mocks.apiGet.mockReset().mockResolvedValue([]);
+    mocks.apiPost.mockReset();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -163,17 +187,120 @@ async function renderHome() {
 }
 
 describe("管理员关闭本人错题开关后的精简首页", () => {
-    it("管理员本人视角且开关关闭时展示精简首页，不渲染录题区和错题统计，也不请求个人错题接口", async () => {
+    it("管理员本人视角且开关关闭时展示精简首页与创建孩子引导，不渲染录题区和错题统计，也不请求个人错题接口", async () => {
         await renderHome();
 
         expect(container.textContent).toContain(translations.zh.home.adminHeroSubtitle);
         expect(container.textContent).toContain(translations.zh.home.adminOpenDashboard);
         expect(container.textContent).toContain(translations.zh.home.adminOpenBanks);
+        expect(container.textContent).toContain(translations.zh.home.adminCreateChild);
+        expect(container.querySelector('[data-testid="admin-home-child-guide"]')).not.toBeNull();
+        expect(container.textContent).toContain(translations.zh.home.adminChildGuideTitle);
         expect(container.textContent).not.toContain(translations.zh.home.heroSubtitle);
         expect(container.textContent).not.toContain(translations.zh.home.dueCount);
         expect(container.querySelector('[data-testid="upload-zone"]')).toBeNull();
         expect(container.querySelector('[data-testid="home-target-notebook"]')).toBeNull();
-        expect(mocks.apiGet).not.toHaveBeenCalled();
+        const getUrls = mocks.apiGet.mock.calls.map((call) => call[0]);
+        expect(getUrls).not.toContain("/api/notebooks");
+        expect(getUrls).not.toContain("/api/review/due?countOnly=true");
+    });
+
+    it("在精简首页点击创建孩子账号并提交后，展示创建成功引导并支持一键切换到孩子视角", async () => {
+        const created = {
+            id: "kid-1",
+            name: "大宝",
+            email: "kid1@example.test",
+            role: "user",
+            isActive: true,
+            createdAt: "2026-12-13T00:00:00.000Z",
+        };
+        mocks.apiPost.mockResolvedValueOnce(created);
+        mocks.apiGet
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([{ id: created.id, name: created.name, email: created.email }]);
+
+        await renderHome();
+
+        const guideCreateBtn = container.querySelector('[data-testid="admin-home-guide-create-btn"]') as HTMLButtonElement | null;
+        expect(guideCreateBtn).not.toBeNull();
+        await act(async () => {
+            guideCreateBtn!.click();
+        });
+
+        const nameInput = document.getElementById("create-user-name") as HTMLInputElement | null;
+        const emailInput = document.getElementById("create-user-email") as HTMLInputElement | null;
+        const passwordInput = document.getElementById("create-user-password") as HTMLInputElement | null;
+        expect(nameInput).not.toBeNull();
+        expect(emailInput).not.toBeNull();
+        expect(passwordInput).not.toBeNull();
+
+        await act(async () => {
+            setInputValue(nameInput!, "大宝");
+            setInputValue(emailInput!, "kid1@example.test");
+            setInputValue(passwordInput!, "secret123");
+        });
+
+        const submitButton = [...document.querySelectorAll("button")].find((button) =>
+            button.textContent?.includes(translations.zh.admin.createUserSubmit),
+        );
+        expect(submitButton).toBeDefined();
+
+        await act(async () => {
+            submitButton!.click();
+        });
+
+        expect(mocks.apiPost).toHaveBeenCalledWith("/api/admin/users", {
+            email: "kid1@example.test",
+            name: "大宝",
+            password: "secret123",
+        });
+
+        const banner = container.querySelector('[data-testid="admin-home-created-banner"]');
+        expect(banner).not.toBeNull();
+        expect(banner?.textContent).toContain("大宝");
+        expect(banner?.textContent).toContain("kid1@example.test");
+
+        const switchBtn = container.querySelector('[data-testid="admin-home-switch-created"]') as HTMLButtonElement | null;
+        expect(switchBtn).not.toBeNull();
+        await act(async () => {
+            switchBtn!.click();
+        });
+
+        expect(mocks.switchViewingAs).toHaveBeenCalledWith("kid-1", {
+            id: "kid-1",
+            name: "大宝",
+            email: "kid1@example.test",
+        });
+        expect(mocks.navigateAfterViewAsChange).toHaveBeenCalledWith("/");
+    });
+
+    it("已有孩子账号时展示快捷切换卡片而非空状态引导，点击孩子可直接切换视角", async () => {
+        mocks.apiGet.mockResolvedValueOnce([
+            { id: "stu-1", name: "小明", email: "xiaoming@example.test" },
+        ]);
+
+        await renderHome();
+
+        expect(container.querySelector('[data-testid="admin-home-child-guide"]')).toBeNull();
+        const quickSwitch = container.querySelector('[data-testid="admin-home-child-quick-switch"]');
+        expect(quickSwitch).not.toBeNull();
+        expect(quickSwitch?.textContent).toContain("小明");
+
+        const childButton = [...quickSwitch!.querySelectorAll("button")].find((button) =>
+            button.textContent?.includes("小明"),
+        );
+        expect(childButton).toBeDefined();
+
+        await act(async () => {
+            childButton!.click();
+        });
+
+        expect(mocks.switchViewingAs).toHaveBeenCalledWith("stu-1", {
+            id: "stu-1",
+            name: "小明",
+            email: "xiaoming@example.test",
+        });
+        expect(mocks.navigateAfterViewAsChange).toHaveBeenCalledWith("/");
     });
 
     it("在精简首页点击启用按钮后调用 setAdminOwnNotebookEnabled(true)", async () => {
