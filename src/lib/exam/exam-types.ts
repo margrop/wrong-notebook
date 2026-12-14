@@ -25,6 +25,8 @@ export interface ExamSelection {
     questionTypes?: string[];
     /** 题目来源（ErrorItem.source / BankQuestion.source）多选过滤；"__none__" 表示未设置来源；缺省/空数组不限制 */
     itemSources?: string[];
+    /** 真题库年级多选过滤（1–12，对应一年级到高三）；缺省或空数组不限制 */
+    grades?: number[];
     scope: ExamScope;
     count: number;
     pickRule?: ExamPickRule;

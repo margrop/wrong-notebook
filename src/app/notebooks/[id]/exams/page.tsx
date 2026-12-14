@@ -190,7 +190,7 @@ export default function NotebookExamsPage() {
                 </div>
             </section>
 
-            <ExamCreateDrawer open={showForm} onOpenChange={setShowForm} fixedSubjectId={notebook.id} />
+            <ExamCreateDrawer open={showForm} onOpenChange={setShowForm} fixedSubjectId={notebook.id} fixedSubjectStage={notebook.stage} />
 
             <Dialog open={reviewPaperOpen} onOpenChange={(open) => { if (!open && !creatingReviewPaper) setReviewPaperOpen(false); }}>
                 <DialogContent>

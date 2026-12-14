@@ -21,12 +21,14 @@ interface ExamCreateFormProps {
     onClose?: () => void;
     /** 指定时锁定当前错题本并隐藏错题本多选区 */
     fixedSubjectId?: string;
+    /** 锁定错题本时的学段，用于限定真题库年级筛选项 */
+    fixedSubjectStage?: string;
 }
 
 /** 新建试卷：选择错题本、范围、题量与难度 */
-export function ExamCreateForm({ onClose, fixedSubjectId }: ExamCreateFormProps) {
+export function ExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: ExamCreateFormProps) {
     const { t } = useLanguage();
-    const form = useExamCreateForm({ onClose, fixedSubjectId });
+    const form = useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage });
 
     return (
         <Card>
@@ -76,9 +78,13 @@ export function ExamCreateForm({ onClose, fixedSubjectId }: ExamCreateFormProps)
                         paperLevelIds={form.paperLevelIds}
                         paperGroups={form.paperGroups}
                         groupsLoading={form.groupsLoading}
+                        bankGrades={form.bankGrades}
+                        availableBankGrades={form.availableBankGrades}
                         onUpdatePreferences={form.updatePreferences}
                         onTagNamesChange={form.setTagNames}
                         onTogglePaperGroup={form.togglePaperGroup}
+                        onToggleBankGrade={form.toggleBankGrade}
+                        onClearBankGrades={form.clearBankGrades}
                     />
 
                     <ItemSourcesSection

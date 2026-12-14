@@ -65,9 +65,20 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         }
 
         if (source === BANK_EXAM_SOURCE) {
+            const grades = [...new Set(
+                searchParams
+                    .getAll("grades")
+                    .flatMap((value) => value.split(","))
+                    .map((value) => Number.parseInt(value.trim(), 10))
+                    .filter((grade) => Number.isInteger(grade) && grade >= 1 && grade <= 12)
+            )];
+            const bankWhere: Prisma.BankQuestionWhereInput = { OR: buildBankScopeConditions(notebooks) };
+            if (grades.length > 0) {
+                bankWhere.grade = { in: grades };
+            }
             const rows = await prisma.bankQuestion.groupBy({
                 by: ["source"],
-                where: { OR: buildBankScopeConditions(notebooks) },
+                where: bankWhere,
                 _count: { id: true },
             });
             return NextResponse.json(aggregateSourceRows(rows));

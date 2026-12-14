@@ -14,6 +14,9 @@ import { NO_ITEM_SOURCE } from "@/lib/exam/exam-types";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 import { useStoredValue } from "@/lib/hooks/use-stored-choice";
+import { K12_GRADE_NUMBERS, gradeNumbersForStage } from "@/lib/grade-options";
+import { getAccountGradeNumber } from "@/lib/question/question-grade";
+import type { QuestionGradeProfile } from "@/lib/question/question-grade";
 import { QUESTION_TYPES, QUESTION_TYPE_NAMES_EN, QUESTION_TYPE_NAMES_ZH, NO_QUESTION_TYPE } from "@/lib/question/question-type";
 import { buildQuestionTypeOptions } from "@/lib/question/custom-question-type";
 import type { ExamItemSourceOption } from "@/components/exam/exam-create-form/item-sources-section";
@@ -36,10 +39,12 @@ export interface UseExamCreateFormOptions {
     onClose?: () => void;
     /** 指定时锁定当前错题本，不再拉取全部错题本列表 */
     fixedSubjectId?: string;
+    /** 锁定错题本时的学段，用于限定真题库年级筛选项 */
+    fixedSubjectStage?: string;
 }
 
 /** 组卷表单的状态与提交逻辑：加载错题本、卷别与题型，维护本机偏好并创建试卷 */
-export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateFormOptions = {}) {
+export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: UseExamCreateFormOptions = {}) {
     const { t, language } = useLanguage();
     const router = useRouter();
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
@@ -49,6 +54,10 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
     const [paperLevelIds, setPaperLevelIds] = useState<string[]>([]);
     const [questionTypes, setQuestionTypes] = useState<string[]>([]);
     const [itemSources, setItemSources] = useState<string[]>([]);
+    const [userGradeProfile, setUserGradeProfile] = useState<QuestionGradeProfile | null>(null);
+    const [userGradeLoaded, setUserGradeLoaded] = useState(false);
+    // null 表示尚未手动修改，自动跟随账户当前年级；数组（含空数组）表示用户已显式选择
+    const [customBankGrades, setCustomBankGrades] = useState<number[] | null>(null);
     const [sourceData, setSourceData] = useState<{
         key: string | null;
         items: ExamItemSourceOption[];
@@ -76,9 +85,57 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
             .catch(() => setNotebooks([]));
     }, [fixedSubjectId]);
 
+    useEffect(() => {
+        if (source !== "question-bank" || userGradeLoaded) return;
+        let cancelled = false;
+        apiClient.get<QuestionGradeProfile>("/api/user")
+            .then((profile) => {
+                if (cancelled) return;
+                setUserGradeProfile(profile ?? null);
+                setUserGradeLoaded(true);
+            })
+            .catch(() => {
+                if (cancelled) return;
+                setUserGradeLoaded(true);
+            });
+        return () => { cancelled = true; };
+    }, [source, userGradeLoaded]);
+
+    const accountDefaultGrade = useMemo(
+        () => (userGradeProfile ? getAccountGradeNumber(userGradeProfile) : null),
+        [userGradeProfile],
+    );
+
+    const availableBankGrades = useMemo(() => {
+        const stages = fixedSubjectId
+            ? (fixedSubjectStage ? [fixedSubjectStage] : [])
+            : notebooks
+                .filter((notebook) => subjectIds.includes(notebook.id) && typeof notebook.stage === "string")
+                .map((notebook) => notebook.stage as string);
+        const fromStages = [...new Set(stages.flatMap((stage) => gradeNumbersForStage(stage)))].sort((a, b) => a - b);
+        if (fromStages.length > 0) return fromStages;
+        if (userGradeProfile?.educationStage) {
+            const fromProfile = gradeNumbersForStage(userGradeProfile.educationStage);
+            if (fromProfile.length > 0) return fromProfile;
+        }
+        return [...K12_GRADE_NUMBERS];
+    }, [fixedSubjectId, fixedSubjectStage, notebooks, subjectIds, userGradeProfile]);
+
+    const bankGrades = useMemo(() => {
+        if (customBankGrades !== null) {
+            return customBankGrades.filter((grade) => availableBankGrades.includes(grade));
+        }
+        if (accountDefaultGrade !== null && availableBankGrades.includes(accountDefaultGrade)) {
+            return [accountDefaultGrade];
+        }
+        return [];
+    }, [customBankGrades, accountDefaultGrade, availableBankGrades]);
+
+    const bankGradesParam = source === "question-bank" && bankGrades.length > 0 ? bankGrades.join(",") : "";
+
     const sourceRequestKey = useMemo(
-        () => (subjectIds.length > 0 ? `${source}:${[...subjectIds].sort().join(",")}` : null),
-        [source, subjectIds],
+        () => (subjectIds.length > 0 ? `${source}:${[...subjectIds].sort().join(",")}:${bankGradesParam}` : null),
+        [source, subjectIds, bankGradesParam],
     );
     const itemSourcesLoading = sourceRequestKey !== null && sourceData.key !== sourceRequestKey;
     const availableItemSources = useMemo(
@@ -94,6 +151,9 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
             subjectIds: subjectIds.join(","),
             source,
         });
+        if (bankGradesParam) {
+            params.set("grades", bankGradesParam);
+        }
         apiClient.get<{ items: ExamItemSourceOption[]; unsetCount: number }>(`/api/exams/sources?${params.toString()}`)
             .then((data) => {
                 if (cancelled) return;
@@ -110,7 +170,7 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
                 setSourceData({ key: sourceRequestKey, items: [], unsetCount: 0 });
             });
         return () => { cancelled = true; };
-    }, [source, sourceRequestKey, subjectIds]);
+    }, [bankGradesParam, source, sourceRequestKey, subjectIds]);
 
     const toggleNotebook = (id: string) => {
         setSubjectIds((prev) => {
@@ -134,6 +194,15 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
     };
 
     const clearItemSources = () => setItemSources([]);
+
+    const toggleBankGrade = (grade: number) => {
+        const next = bankGrades.includes(grade)
+            ? bankGrades.filter((value) => value !== grade)
+            : [...bankGrades, grade].sort((a, b) => a - b);
+        setCustomBankGrades(next);
+    };
+
+    const clearBankGrades = () => setCustomBankGrades([]);
 
     const togglePaperGroup = (id: string) => {
         setPaperLevelIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
@@ -175,6 +244,7 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
                     ? questionTypes.map((value) => (value === NO_QUESTION_TYPE ? "none" : value))
                     : undefined,
                 itemSources: itemSources.length > 0 ? itemSources : undefined,
+                grades: source === "question-bank" && bankGrades.length > 0 ? bankGrades : undefined,
                 scope,
                 pickRule,
                 count,
@@ -218,6 +288,8 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
         availableItemSources,
         unsetItemSourceCount,
         itemSourcesLoading,
+        bankGrades,
+        availableBankGrades,
         title,
         questionIdsText,
         parallel,
@@ -239,6 +311,8 @@ export function useExamCreateForm({ onClose, fixedSubjectId }: UseExamCreateForm
         toggleQuestionType,
         toggleItemSource,
         clearItemSources,
+        toggleBankGrade,
+        clearBankGrades,
         setTagNames,
         setQuestionIdsText,
         setParallel,
