@@ -100,6 +100,10 @@ export async function selectBankExamSourceItems(userId: string, selection: ExamS
     if (selection.difficulty && DIFFICULTY_STARS[selection.difficulty]) {
         where.difficultyStars = { in: DIFFICULTY_STARS[selection.difficulty] };
     }
+    const validGrades = [...new Set((selection.grades ?? []).filter((grade) => Number.isInteger(grade) && grade >= 1 && grade <= 12))];
+    if (validGrades.length > 0) {
+        where.grade = { in: validGrades };
+    }
 
     const andConditions: Prisma.BankQuestionWhereInput[] = [];
     const concreteTypes = (selection.questionTypes ?? []).filter(

@@ -37,6 +37,8 @@ const createSchema = z.object({
     questionTypes: z.array(z.string()).max(20).optional(),
     /** 按错题/题库来源多选过滤（精确匹配，"__none__" 表示未设置来源） */
     itemSources: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+    /** 真题库按年级多选过滤（1–12） */
+    grades: z.array(z.number().int().min(1).max(12)).max(12).optional(),
     scope: z.enum(EXAM_SCOPES),
     count: z.number().int().min(1).max(MAX_EXAM_QUESTIONS),
     pickRule: z.enum(EXAM_PICK_RULES).default(DEFAULT_EXAM_PICK_RULE),
@@ -144,7 +146,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
         if (!parsed.success) {
             return validationError("Invalid exam options", parsed.error.issues);
         }
-        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, scope, count, pickRule, difficulty, mode, language, lastResult, balanceByTag } = parsed.data;
+        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, grades, scope, count, pickRule, difficulty, mode, language, lastResult, balanceByTag } = parsed.data;
         const parallel = parsed.data.parallel;
         // 指定题号模式：按题号数量出题，题数输入被忽略
         const idEntries = parsed.data.questionIds ? parseQuestionIdEntries(parsed.data.questionIds) : [];
@@ -190,6 +192,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             paperLevelIds,
             questionTypes,
             itemSources,
+            grades,
             scope,
             count: idEntries.length > 0 ? idEntries.length : parallel ? count * 2 : count,
             pickRule,

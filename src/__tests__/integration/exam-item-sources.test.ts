@@ -87,9 +87,9 @@ describe("组卷按来源（source）筛选与可用来源查询（真实 SQLite
         });
         await prisma.bankQuestion.createMany({
             data: [
-                { id: "bq-1", bankId: "bank-1", externalId: "B1", stage: "junior_high", subjectKey: "math", text: "真题1", source: "2024海淀一模", questionType: "calculation" },
-                { id: "bq-2", bankId: "bank-1", externalId: "B2", stage: "junior_high", subjectKey: "math", text: "真题2", source: "2024海淀一模", questionType: "solution" },
-                { id: "bq-3", bankId: "bank-1", externalId: "B3", stage: "junior_high", subjectKey: "math", text: "真题3", source: null, questionType: "calculation" },
+                { id: "bq-1", bankId: "bank-1", externalId: "B1", stage: "junior_high", subjectKey: "math", grade: 7, text: "真题1", source: "2024海淀一模", questionType: "calculation" },
+                { id: "bq-2", bankId: "bank-1", externalId: "B2", stage: "junior_high", subjectKey: "math", grade: 8, text: "真题2", source: "2024海淀一模", questionType: "solution" },
+                { id: "bq-3", bankId: "bank-1", externalId: "B3", stage: "junior_high", subjectKey: "math", grade: 9, text: "真题3", source: null, questionType: "calculation" },
             ],
         });
     });
@@ -234,6 +234,49 @@ describe("组卷按来源（source）筛选与可用来源查询（真实 SQLite
             expect(explicitRes.status).toBe(201);
             const explicitBody = await explicitRes.json();
             expect(explicitBody.questionCount).toBe(1);
+        });
+
+        it("真题库模式支持按年级 grades 过滤来源与组卷选题", async () => {
+            const srcRes = await getSources("subjectIds=sub-own&source=question-bank&grades=7");
+            expect(srcRes.status).toBe(200);
+            expect(await srcRes.json()).toEqual({
+                items: [{ source: "2024海淀一模", count: 1 }],
+                unsetCount: 0,
+            });
+
+            const grade7Res = await CREATE_EXAM(createExam({
+                subjectIds: ["sub-own"], scope: "all", count: 10, mode: "original",
+                source: "question-bank",
+                grades: [7],
+            }));
+            expect(grade7Res.status).toBe(201);
+            const grade7Body = await grade7Res.json();
+            const grade7Paper = await prisma.examPaper.findUnique({
+                where: { id: grade7Body.id },
+                select: { questions: { select: { bankQuestionId: true } } },
+            });
+            expect(grade7Paper?.questions.map((q) => q.bankQuestionId)).toEqual(["bq-1"]);
+
+            const multiGradeRes = await CREATE_EXAM(createExam({
+                subjectIds: ["sub-own"], scope: "all", count: 10, mode: "original",
+                source: "question-bank",
+                grades: [7, 9],
+            }));
+            expect(multiGradeRes.status).toBe(201);
+            const multiGradeBody = await multiGradeRes.json();
+            const multiGradePaper = await prisma.examPaper.findUnique({
+                where: { id: multiGradeBody.id },
+                select: { questions: { select: { bankQuestionId: true } } },
+            });
+            expect(multiGradePaper?.questions.map((q) => q.bankQuestionId).sort()).toEqual(["bq-1", "bq-3"]);
+
+            const emptyGradeRes = await CREATE_EXAM(createExam({
+                subjectIds: ["sub-own"], scope: "all", count: 10, mode: "original",
+                source: "question-bank",
+                grades: [1],
+            }));
+            expect(emptyGradeRes.status).toBe(400);
+            expect((await emptyGradeRes.json()).message).toBe("NO_SOURCE_ITEMS");
         });
     });
 });

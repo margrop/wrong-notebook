@@ -2311,8 +2311,10 @@ export const en = {
             },
             sourceHints: {
                 "error-items": "Pick from the selected notebooks by scope, knowledge tags, paper level, question type and selection rules.",
-                "question-bank": "Pick from the shared question banks by the selected notebooks' stage and subject; knowledge tags, question type and difficulty narrow the pool further. Banks have no mastery or answer history, so scope and last attempt do not apply.",
+                "question-bank": "Pick from the shared question banks by the selected notebooks' stage and subject; grade, knowledge tags, question type and difficulty narrow the pool further. Banks have no mastery or answer history, so scope and last attempt do not apply.",
             },
+            bankGrades: "Grade",
+            allGrades: "All grades",
             noBankSource: "No questions in the question banks match these conditions.",
             createOriginal: "Create Original Exam",
             list: "My Exams",
