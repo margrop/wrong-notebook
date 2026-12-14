@@ -150,7 +150,7 @@ function matchRules(rules: readonly ModelLevelRule[], model: string): readonly T
 function inferModelLevels(provider: AiProviderId, model: string): readonly ThinkingLevel[] | undefined {
     if (provider === 'anthropic') return matchRules(ANTHROPIC_RULES, model);
     if (provider === 'gemini') return matchRules(GEMINI_RULES, model);
-    if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(MINIMAX_RULES, model);
+    if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(COMPATIBLE_RULES, model);
     if (provider === 'azure') return matchRules(OPENAI_RULES, model);
     // 多模型聚合网关（OpenAI / Responses / OpenRouter / 硅基流动 / 腾讯 TokenHub）同时识别各家模型名
     if (

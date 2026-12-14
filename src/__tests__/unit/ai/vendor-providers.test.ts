@@ -44,7 +44,7 @@ import { POST as testConnection } from '@/app/api/ai/test/route';
 
 // 各渠道的默认 OpenAI 兼容地址与模型
 const EXPECTED: Record<VendorProviderId, { baseUrl: string; model: string }> = {
-    minimax: { baseUrl: 'https://api.minimax.cn/v1', model: 'MiniMax-M4' },
+    minimax: { baseUrl: 'https://api.minimax.cn/v1', model: 'DeepSeek-Flash' },
     glm: { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-5.4' },
     deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
     kimi: { baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k3.1-pro' },

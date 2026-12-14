@@ -174,6 +174,7 @@ describe('模型思考能力', () => {
             source: 'model',
         });
         expect(resolveThinkingCapability('minimax', 'MiniMax-M3.1-Flash')).toEqual({ supported: true, levels: ['low', 'medium', 'high'], source: 'model' });
+        expect(resolveThinkingCapability('minimax-code', 'DeepSeek-Flash')).toEqual({ supported: true, levels: ['none', 'low', 'high', 'max'], source: 'model' });
         expect(resolveThinkingCapability('stepfun', 'step-5')).toEqual({
             supported: true,
             levels: ['low', 'medium', 'high', 'xhigh', 'max'],

@@ -438,9 +438,9 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 | 提供商 | 推荐方式 | 默认 Base URL | 默认模型 |
 | :--- | :--- | :--- | :--- |
-| MiniMax | [MiniMax 开放平台](https://platform.minimax.cn) | `https://api.minimax.cn/v1`（国际站 `https://api.minimax.io/v1`） | `MiniMax-M4` |
-| MiniMax Code OAuth | **免费账号**，网页登录，见[下文](#minimax-code-oauth) | 固定接口 | `MiniMax-M4` |
-| MiniMax Code OAuth（国际站） | **免费账号**，需海外网络，单独网页登录，见[下文](#minimax-code-oauth国际站) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M4` |
+| MiniMax | [MiniMax 开放平台](https://platform.minimax.cn) | `https://api.minimax.cn/v1`（国际站 `https://api.minimax.io/v1`） | `DeepSeek-Flash` |
+| MiniMax Code OAuth | **免费账号**，网页登录，见[下文](#minimax-code-oauth) | 固定接口 | `DeepSeek-Flash` |
+| MiniMax Code OAuth（国际站） | **免费账号**，需海外网络，单独网页登录，见[下文](#minimax-code-oauth国际站) | `https://agent.minimax.io/mavis/api/v1/llm` | `DeepSeek-Flash` |
 | 硅基流动 SiliconFlow（国内站） | 实名认证后有**免费文字模型**，见[下文](#硅基流动) | `https://api.siliconflow.cn/v1` | `THUDM/GLM-Z1-9B-0414` |
 | 硅基流动（国际站） | 新用户 **$1 赠金**，按量付费，见[下文](#硅基流动) | `https://api.siliconflow.com/v1` | `Qwen/Qwen3-VL-8B-Instruct` |
 | 智谱 GLM | [智谱开放平台](https://open.bigmodel.cn) | `https://open.bigmodel.cn/api/paas/v4`（国际站 `https://api.z.ai/api/paas/v4`） | `glm-5.4` |
@@ -474,7 +474,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 - **每天自动签到**：登录后应用每天自动签到，领取 MiniMax Code 的签到积分（连续签到奖励更多），不用手动打开客户端。
 - **消耗免费积分**：识题、解析、举一反三、判题等 AI 调用消耗的是账号的免费积分额度；剩余积分随时可在设置页查看。
-- **默认模型 `MiniMax-M4`**：支持原生多模态图片识别；也可选 `MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7` 等。
+- **默认模型 `DeepSeek-Flash`**：支持原生多模态图片识别；也可选 `MiniMax-M4`、`MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7` 等。
 
 使用方法：在“设置 → AI 设置”中选择 MiniMax Code OAuth，点击“网页登录”，在打开的 MiniMax 页面完成授权即可；设置页会显示登录状态、剩余积分和今天是否已自动签到。
 
@@ -485,7 +485,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 **与国内站分开登录**：国际站使用 `account.minimax.io` 和 `agent.minimax.io`，账号、积分与登录凭据都和国内站（`account.minimax.cn` / `agent.minimax.cn`）分开，不能互换使用。在「设置 → AI 设置」选择「MiniMax Code OAuth（国际站）」后单独网页登录，设置页同样显示登录状态、剩余积分和今日签到，并独立开关每日自动签到。
 
 - **需要海外网络**：从中国大陆访问 `account.minimax.io` 会被重定向到国内站，拿到的凭据在国际站接口无效；请通过海外网络或代理使用，并让服务端走同一网络（可用 `HTTPS_PROXY`）。
-- **固定接口与默认模型**：模型接口为 `https://agent.minimax.io/mavis/api/v1/llm`，默认模型同样是 `MiniMax-M4`；可选 `MiniMax-M3.1-Flash`、`MiniMax-M3` 等国际站模型，以设置页的模型提示为准。
+- **固定接口与默认模型**：模型接口为 `https://agent.minimax.io/mavis/api/v1/llm`，默认模型同样是 `DeepSeek-Flash`；可选 `MiniMax-M4`、`MiniMax-M3.1-Flash`、`MiniMax-M3` 等国际站模型，以设置页的模型提示为准。
 - **配置分开**：国际站模型和自动签到用 `MINIMAX_CODE_GLOBAL_MODEL`、`MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`，国内站继续用 `MINIMAX_CODE_MODEL`、`MINIMAX_CODE_AUTO_CHECKIN`。两个站的凭据都存放在 `minimax-code.json` 的不同区块中，互不影响。
 
 登录、签到和积分规则与国内站相同，也使用 MiniMax Code 桌面客户端的 OAuth 设备码授权，不是官方开放接口；MiniMax 可能随时调整或限制，请遵守其服务条款。
@@ -588,10 +588,10 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | 环境变量 | 描述 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `AI_PROVIDER` | AI 提供商 | `minimax` | 可选 `minimax`、`minimax-code`、`minimax-code-global`、`glm`、`deepseek`、`kimi`、`qwen`、`stepfun`、`mimo`、`hunyuan`、`qianfan`、`volcengine`、`volcengine-agent`、`volcengine-coding`、`volcengine-free`、`siliconflow`、`siliconflow-global`、`ollama`、`xai`、`openrouter`、`anthropic`、`azure`、`openai`、`openai-responses`、`gemini` |
-| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | 地址 `https://api.minimax.cn/v1`，模型 `MiniMax-M4` | 地址和模型可留空 |
-| `MINIMAX_CODE_MODEL` | MiniMax Code（国内站）模型 | `MiniMax-M4` | 账号在网页设置中登录，无需 API Key |
+| `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | 地址 `https://api.minimax.cn/v1`，模型 `DeepSeek-Flash` | 地址和模型可留空 |
+| `MINIMAX_CODE_MODEL` | MiniMax Code（国内站）模型 | `DeepSeek-Flash` | 账号在网页设置中登录，无需 API Key |
 | `MINIMAX_CODE_AUTO_CHECKIN` | MiniMax Code（国内站）每日自动签到 | `true` | 设为 `false` 关闭 |
-| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code（国际站）模型 | `MiniMax-M4` | 国际站单独网页登录，需海外网络 |
+| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code（国际站）模型 | `DeepSeek-Flash` | 国际站单独网页登录，需海外网络 |
 | `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN` | MiniMax Code（国际站）每日自动签到 | `true` | 设为 `false` 关闭 |
 | `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | 智谱 GLM | 地址 `https://open.bigmodel.cn/api/paas/v4`，模型 `glm-5.4` | 地址和模型可留空 |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | 地址 `https://api.deepseek.com`，模型 `deepseek-flash` | 地址和模型可留空 |
