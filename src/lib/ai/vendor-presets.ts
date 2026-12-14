@@ -23,7 +23,7 @@ export const VENDOR_PRESETS = {
         name: 'MiniMax',
         nameEn: 'MiniMax',
         baseUrl: 'https://api.minimax.cn/v1',
-        model: 'MiniMax-M4',
+        model: 'DeepSeek-Flash',
         envPrefix: 'MINIMAX',
         consoleUrl: 'https://platform.minimax.cn',
         docs: { cn: 'https://platform.minimax.cn/docs/api-reference/api-overview', intl: 'https://platform.minimax.io/docs/api-reference/api-overview', apiKey: 'https://platform.minimax.cn/docs/guides/quickstart-preparation', models: 'https://platform.minimax.cn/docs/guides/models-intro' },
