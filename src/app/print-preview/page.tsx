@@ -194,8 +194,12 @@ function PrintPreviewContent() {
                 </div>
             </div>
 
+            {options.compactLayout && (
+                <style media="print">{`@page { size: A4; margin: 1cm; }`}</style>
+            )}
+
             {/* Print Content */}
-            <div ref={contentRef} className="max-w-4xl mx-auto p-8 print:p-0">
+            <div ref={contentRef} className={`max-w-4xl mx-auto print:p-0 ${options.compactLayout ? "p-4 sm:p-6" : "p-8"}`}>
                 {selectedItems.map((item, index) => (
                     <PrintableQuestion
                         key={item.id}

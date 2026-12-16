@@ -1887,6 +1887,7 @@ export const zh = {
             answerPlacementEnd: "文末集中显示",
             answerSectionTitle: "答案与解析",
             showTags: "显示知识点",
+            compactLayout: "紧凑排版",
             printButton: "打印 / 保存 PDF",
             questionNumber: "题目 {num}",
             source: "来源 {id}",

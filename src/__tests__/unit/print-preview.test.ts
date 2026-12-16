@@ -146,4 +146,10 @@ describe('打印显示选项本地保存', () => {
         expect(parseStoredPrintOptions('{broken')).toEqual(DEFAULT_PRINT_OPTIONS);
         expect(parseStoredPrintOptions(null)).toEqual(DEFAULT_PRINT_OPTIONS);
     });
+
+    it('紧凑排版开关默认关闭，支持本地读取与非法值回退', () => {
+        expect(DEFAULT_PRINT_OPTIONS.compactLayout).toBe(false);
+        expect(parseStoredPrintOptions(JSON.stringify({ compactLayout: true })).compactLayout).toBe(true);
+        expect(parseStoredPrintOptions(JSON.stringify({ compactLayout: 'yes' })).compactLayout).toBe(false);
+    });
 });

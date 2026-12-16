@@ -16,9 +16,10 @@ export const DEFAULT_PRINT_OPTIONS: PrintDisplayOptions = {
     showTags: false,
     imageScale: 70,
     answerSpace: "auto",
+    compactLayout: false,
 };
 
-const BOOLEAN_KEYS = ["showQuestionText", "showOriginalImage", "showAnswers", "showAnalysis", "showTags"] as const;
+const BOOLEAN_KEYS = ["showQuestionText", "showOriginalImage", "showAnswers", "showAnalysis", "showTags", "compactLayout"] as const;
 
 /** 解析本地保存的显示选项；字段缺失或不合法时回退默认值 */
 export function parseStoredPrintOptions(raw: string | null): PrintDisplayOptions {
