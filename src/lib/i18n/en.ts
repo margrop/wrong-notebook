@@ -1888,6 +1888,7 @@ export const en = {
             answerPlacementEnd: "At the end (new page)",
             answerSectionTitle: "Answers & Analysis",
             showTags: "Show Tags",
+            compactLayout: "Compact Layout",
             printButton: "Print / Save PDF",
             questionNumber: "Question {num}",
             source: "Source {id}",
