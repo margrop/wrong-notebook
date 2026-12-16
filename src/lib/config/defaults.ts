@@ -76,8 +76,8 @@ export const DEFAULT_CONFIG: AppConfig = {
             model: process.env[`${prefix}_MODEL`],
         }];
     })),
-    // 识别与分析默认都跟随 aiProvider，不启用备用渠道
-    routing: { vision: '', text: '', fallback: '' },
+    // 识别与分析默认都跟随 aiProvider，不启用备用渠道；模型留空表示跟随渠道默认模型
+    routing: { vision: '', visionModel: '', text: '', textModel: '', fallback: '', fallbackModel: '' },
     prompts: {
         analyze: '',
         similar: '',
@@ -125,11 +125,14 @@ export function mergeTtsConfig(base: TtsConfig | undefined, override: TtsConfig 
     };
 }
 
-/** 渠道分工逐项合并，空字符串表示跟随默认渠道 */
+/** 渠道分工逐项合并，空字符串表示跟随默认渠道或默认模型 */
 export function mergeRoutingConfig(base: AppConfig['routing'], override: AppConfig['routing']): NonNullable<AppConfig['routing']> {
     return {
         vision: override?.vision ?? base?.vision ?? '',
+        visionModel: override?.visionModel ?? base?.visionModel ?? '',
         text: override?.text ?? base?.text ?? '',
+        textModel: override?.textModel ?? base?.textModel ?? '',
         fallback: override?.fallback ?? base?.fallback ?? '',
+        fallbackModel: override?.fallbackModel ?? base?.fallbackModel ?? '',
     };
 }
