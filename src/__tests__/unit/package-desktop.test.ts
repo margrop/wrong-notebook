@@ -215,4 +215,15 @@ describe('desktop locale text', () => {
             expect(text).not.toMatch(CJK);
         }
     });
+
+    it('服务进程因信号终止（退出码为 null）时展示信号名称而非 null', () => {
+        const zh = localeText.desktopText('zh-CN');
+        const en = localeText.desktopText('en-US');
+        const zhDetail = zh.serviceStoppedDetail as (code: number | null, log: string, signal?: string | null) => string;
+        const enDetail = en.serviceStoppedDetail as (code: number | null, log: string, signal?: string | null) => string;
+        expect(zhDetail(null, '/tmp/server.log', 'SIGSEGV')).toContain('信号 SIGSEGV');
+        expect(enDetail(null, '/tmp/server.log', 'SIGSEGV')).toContain('signal SIGSEGV');
+        expect(zhDetail(1, '/tmp/server.log', null)).toContain('退出码 1');
+        expect(enDetail(1, '/tmp/server.log', null)).toContain('exit code 1');
+    });
 });
