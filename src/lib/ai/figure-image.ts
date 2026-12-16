@@ -2,28 +2,14 @@ import "server-only";
 
 import { MAX_PREPARED_FIGURE_IMAGE_LENGTH } from "../figure-image";
 import { createLogger } from "../logger";
+import { loadSharp } from "../sharp";
+import type { Sharp } from "../sharp";
 import { figureBoxToRegion } from "./figure-box";
 import type { FigureBox } from "./figure-box";
 
 const logger = createLogger("ai:figure-image");
 
-type Sharp = typeof import("sharp").default;
-
-let sharpLoading: Promise<Sharp | null> | undefined;
-
-/**
- * 按需加载 sharp（Next.js 自带的图片处理库）。部分平台（如安卓单机版）没有对应的原生模块，
- * 加载失败时返回 null，调用方退回使用整张原图。
- */
-export function loadSharp(): Promise<Sharp | null> {
-    sharpLoading ??= import("sharp")
-        .then((mod) => mod.default)
-        .catch((error: unknown) => {
-            logger.warn({ error }, "sharp is unavailable, figure images are sent without cropping");
-            return null;
-        });
-    return sharpLoading;
-}
+export { loadSharp };
 
 /** 发给模型重绘的配图图片 */
 export interface PreparedFigureImage {
