@@ -408,8 +408,8 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 | Provider | Recommended setup | Default base URL | Default model |
 | :--- | :--- | :--- | :--- |
 | MiniMax | [MiniMax platform](https://platform.minimax.io) | `https://api.minimax.cn/v1` (international `https://api.minimax.io/v1`) | `DeepSeek-Flash` |
-| MiniMax Code OAuth | **Free account**, browser sign-in; see [below](#minimax-code-oauth) | Fixed endpoint | `DeepSeek-Flash` |
-| MiniMax Code OAuth (international) | **Free account**, overseas network required, separate browser sign-in; see [below](#minimax-code-oauth-international) | `https://agent.minimax.io/mavis/api/v1/llm` | `DeepSeek-Flash` |
+| MiniMax Code OAuth | **Free account**, browser sign-in; see [below](#minimax-code-oauth) | Fixed endpoint | `MiniMax-M3.1-Flash` |
+| MiniMax Code OAuth (international) | **Free account**, overseas network required, separate browser sign-in; see [below](#minimax-code-oauth-international) | `https://agent.minimax.io/mavis/api/v1/llm` | `MiniMax-M3.1-Flash` |
 | SiliconFlow (China site) | **Free text models** after identity verification; see [below](#siliconflow) | `https://api.siliconflow.cn/v1` | `THUDM/GLM-Z1-9B-0414` |
 | SiliconFlow (international) | **$1 credit** for new users, then pay-as-you-go; see [below](#siliconflow) | `https://api.siliconflow.com/v1` | `Qwen/Qwen3-VL-8B-Instruct` |
 | Zhipu GLM | [Z.ai platform](https://z.ai) | `https://open.bigmodel.cn/api/paas/v4` (international `https://api.z.ai/api/paas/v4`) | `glm-5.4` |
@@ -443,7 +443,7 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 
 - **Automatic daily check-in**: once signed in, the app checks in every day and collects the MiniMax Code check-in credits (streaks earn more), so you don't need to open the client.
 - **Uses free credits**: AI calls such as recognition, explanations, similar-question practice and grading use the account's free credits. The remaining credits are shown on the settings page.
-- **Default model `DeepSeek-Flash`**: natively multimodal with image input; `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7` and others are also available.
+- **Default model `MiniMax-M3.1-Flash`**: natively multimodal with image input; `DeepSeek-Flash`, `MiniMax-M4`, `MiniMax-M3`, `MiniMax-M2.7` and others are also available.
 
 To set it up, choose MiniMax Code OAuth in "Settings → AI Provider", click "Sign in with browser" and finish authorizing on the MiniMax page that opens. The settings page shows the login status, the remaining credits and whether today's check-in was done automatically.
 
@@ -454,7 +454,7 @@ The credentials are stored in `minimax-code.json` in the server's config directo
 **Signed in separately from the China site**: the international site uses `account.minimax.io` and `agent.minimax.io`; its account, credits and credentials are separate from the China site (`account.minimax.cn` / `agent.minimax.cn`) and cannot be exchanged. Choose "MiniMax Code OAuth (international)" under **Settings → AI Provider** and sign in on its own page. The settings page shows the login status, remaining credits and today's check-in, and toggles daily auto check-in independently.
 
 - **Overseas network required**: requests from mainland China to `account.minimax.io` are redirected to the China site, and the resulting credentials do not work on the international API. Use an overseas network or proxy, and make the server use the same route (for example via `HTTPS_PROXY`).
-- **Fixed endpoint and default model**: the model endpoint is `https://agent.minimax.io/mavis/api/v1/llm`, and the default model is again `DeepSeek-Flash`; `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3` and other international models are available, as shown by the model hint on the settings page.
+- **Fixed endpoint and default model**: the model endpoint is `https://agent.minimax.io/mavis/api/v1/llm`, and the default model is again `MiniMax-M3.1-Flash`; `DeepSeek-Flash`, `MiniMax-M4`, `MiniMax-M3` and other international models are available, as shown by the model hint on the settings page.
 - **Separate configuration**: the international model and auto check-in use `MINIMAX_CODE_GLOBAL_MODEL` and `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`; the China site keeps `MINIMAX_CODE_MODEL` and `MINIMAX_CODE_AUTO_CHECKIN`. Both credentials live in separate sections of `minimax-code.json` and do not affect each other.
 
 Login, check-in and credit rules are the same as on the China site. This channel also uses the MiniMax Code desktop client's OAuth device authorization rather than an official open API; MiniMax may change or restrict it at any time, so follow its terms of service.
@@ -558,9 +558,9 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | :--- | :--- | :--- | :--- |
 | `AI_PROVIDER` | AI provider | `minimax` | `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `anthropic`, `azure`, `openai`, `openai-responses` or `gemini` |
 | `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | URL `https://api.minimax.cn/v1`, model `DeepSeek-Flash` | URL and model are optional |
-| `MINIMAX_CODE_MODEL` | MiniMax Code (China site) model | `DeepSeek-Flash` | The account signs in from the web settings; no API key needed |
+| `MINIMAX_CODE_MODEL` | MiniMax Code (China site) model | `MiniMax-M3.1-Flash` | The account signs in from the web settings; no API key needed |
 | `MINIMAX_CODE_AUTO_CHECKIN` | MiniMax Code (China site) daily auto check-in | `true` | Set to `false` to turn it off |
-| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code (international) model | `DeepSeek-Flash` | Separate browser sign-in; overseas network required |
+| `MINIMAX_CODE_GLOBAL_MODEL` | MiniMax Code (international) model | `MiniMax-M3.1-Flash` | Separate browser sign-in; overseas network required |
 | `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN` | MiniMax Code (international) daily auto check-in | `true` | Set to `false` to turn it off |
 | `GLM_API_KEY` / `GLM_BASE_URL` / `GLM_MODEL` | Zhipu GLM | URL `https://open.bigmodel.cn/api/paas/v4`, model `glm-5.4` | URL and model are optional |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | DeepSeek | URL `https://api.deepseek.com`, model `deepseek-flash` | URL and model are optional |

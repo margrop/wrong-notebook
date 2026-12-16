@@ -16,8 +16,8 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 | Provider | Required | Endpoint and default model |
 | --- | --- | --- |
 | MiniMax | API key | Defaults to `https://api.minimax.cn/v1`; code default `DeepSeek-Flash` |
-| MiniMax Code OAuth | Sign in to a MiniMax Code account on the settings page | Fixed endpoint `https://agent.minimax.cn/mavis/api/v1/llm`; code default `DeepSeek-Flash` |
-| MiniMax Code OAuth (international) | Separate browser sign-in on the settings page; overseas network required | Fixed endpoint `https://agent.minimax.io/mavis/api/v1/llm`; code default `DeepSeek-Flash` |
+| MiniMax Code OAuth | Sign in to a MiniMax Code account on the settings page | Fixed endpoint `https://agent.minimax.cn/mavis/api/v1/llm`; code default `MiniMax-M3.1-Flash` |
+| MiniMax Code OAuth (international) | Separate browser sign-in on the settings page; overseas network required | Fixed endpoint `https://agent.minimax.io/mavis/api/v1/llm`; code default `MiniMax-M3.1-Flash` |
 | SiliconFlow (China site) | API key; free text models after registration and identity verification | Defaults to `https://api.siliconflow.cn/v1`; code default free model `THUDM/GLM-Z1-9B-0414` (text input only) |
 | SiliconFlow (international) | API key; separate account; $1 credit for new users | Defaults to `https://api.siliconflow.com/v1`; code default `Qwen/Qwen3-VL-8B-Instruct` (accepts images) |
 | Zhipu GLM | API key | Defaults to `https://open.bigmodel.cn/api/paas/v4`; code default `glm-5.4` |
@@ -76,7 +76,7 @@ The international site signs in separately from the China site: the account endp
 - **Overseas network required**: requests from mainland China to `account.minimax.io` are redirected to the China site, and the resulting credentials do not work on the international API. Use an overseas network or proxy, and make the server use the same route (for example `HTTPS_PROXY`).
 - **Sign-in and check-in**: choose "MiniMax Code OAuth (international)" under **Settings â†’ AI Provider** and sign in on its own page. The account area shows the login status, remaining credits and today's check-in, and daily auto check-in can be toggled independently.
 - **Separate configuration**: the international site uses `MINIMAX_CODE_GLOBAL_MODEL` and `MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`; the China site keeps `MINIMAX_CODE_MODEL` and `MINIMAX_CODE_AUTO_CHECKIN`. Both credentials live in separate sections of `minimax-code.json`.
-- **Default model**: `DeepSeek-Flash`; `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3` and other international models are also available, as shown by the model hint on the settings page.
+- **Default model**: `MiniMax-M3.1-Flash`; `DeepSeek-Flash`, `MiniMax-M4`, `MiniMax-M3` and other international models are also available, as shown by the model hint on the settings page.
 
 This channel also uses the MiniMax Code desktop client's OAuth device authorization rather than an official open API. MiniMax may change or restrict it at any time; follow its terms of service.
 
