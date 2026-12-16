@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 自定义题型管理：在内置题型之外新增、改名、填写提示词说明、停用或删除。
- * 说明会进入识别/重解/重标注提示词，题型名称会出现在各处的下拉与筛选。
+ * 自定义题型管理：在内置题型之外新增、改名、设置适用科目、填写提示词说明、停用或删除。
+ * 说明会进入识别/重解/重标注提示词；通用题型在所有科目中显示，指定科目的题型仅在该科目下显示。
  */
 
 import { useState } from "react";
@@ -17,19 +17,21 @@ import { apiClient } from "@/lib/api-client";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
+import { NOTEBOOK_SUBJECTS, SUBJECT_DISPLAY_NAMES, isNotebookSubject } from "@/lib/notebook-scope";
 import type { CustomQuestionTypeInfo } from "@/lib/question/custom-question-type";
 
 interface EditorDraft {
     nameZh: string;
     nameEn: string;
+    subjectKey: string;
     instructions: string;
 }
 
-const EMPTY_DRAFT: EditorDraft = { nameZh: "", nameEn: "", instructions: "" };
+const EMPTY_DRAFT: EditorDraft = { nameZh: "", nameEn: "", subjectKey: "", instructions: "" };
 
 /** 题型管理：列表 + 新增/编辑表单 */
 export function QuestionTypeSettings() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { types, loading, refresh } = useQuestionTypes();
     const [adding, setAdding] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -38,10 +40,23 @@ export function QuestionTypeSettings() {
     const [saving, setSaving] = useState(false);
 
     const labels = t.settings?.questionTypes;
+    const subjectLabels = (t.tags as { subjects?: Record<string, string> } | undefined)?.subjects;
+
+    const subjectDisplayName = (subjectKey: string | null | undefined): string => {
+        if (!subjectKey || !isNotebookSubject(subjectKey)) {
+            return labels?.subjectBadgeAll || (language === "zh" ? "通用" : "General");
+        }
+        return subjectLabels?.[subjectKey] || (language === "zh" ? SUBJECT_DISPLAY_NAMES[subjectKey] : subjectKey);
+    };
 
     const startEdit = (type: CustomQuestionTypeInfo) => {
         setEditingId(type.id);
-        setDraft({ nameZh: type.nameZh, nameEn: type.nameEn ?? "", instructions: type.instructions ?? "" });
+        setDraft({
+            nameZh: type.nameZh,
+            nameEn: type.nameEn ?? "",
+            subjectKey: type.subjectKey ?? "",
+            instructions: type.instructions ?? "",
+        });
     };
 
     const reset = () => {
@@ -57,6 +72,7 @@ export function QuestionTypeSettings() {
             await apiClient.post("/api/question-types", {
                 nameZh,
                 nameEn: draft.nameEn.trim() || null,
+                subjectKey: draft.subjectKey || null,
                 instructions: draft.instructions.trim() || null,
             });
             toast.success(labels?.saved || "Saved");
@@ -79,6 +95,7 @@ export function QuestionTypeSettings() {
             await apiClient.patch(`/api/question-types/${type.id}`, {
                 nameZh,
                 nameEn: draft.nameEn.trim() || null,
+                subjectKey: draft.subjectKey || null,
                 instructions: draft.instructions.trim() || null,
             });
             toast.success(labels?.saved || "Saved");
@@ -116,6 +133,27 @@ export function QuestionTypeSettings() {
         }
     };
 
+    const renderSubjectSelect = (id: string) => (
+        <div className="flex items-center gap-2">
+            <label htmlFor={id} className="text-xs text-muted-foreground whitespace-nowrap">
+                {labels?.subjectLabel || "Subject"}
+            </label>
+            <select
+                id={id}
+                value={draft.subjectKey}
+                onChange={(event) => setDraft({ ...draft, subjectKey: event.target.value })}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+                <option value="">{labels?.subjectAll || "General (All subjects)"}</option>
+                {NOTEBOOK_SUBJECTS.map((key) => (
+                    <option key={key} value={key}>
+                        {subjectLabels?.[key] || (language === "zh" ? SUBJECT_DISPLAY_NAMES[key] : key)}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+
     return (
         <Card>
             <CardHeader>
@@ -135,6 +173,7 @@ export function QuestionTypeSettings() {
                                     <div className="space-y-2">
                                         <Input value={draft.nameZh} onChange={(event) => setDraft({ ...draft, nameZh: event.target.value })} placeholder={labels?.nameZh || "Chinese name"} maxLength={30} />
                                         <Input value={draft.nameEn} onChange={(event) => setDraft({ ...draft, nameEn: event.target.value })} placeholder={labels?.nameEn || "English name (optional)"} maxLength={60} />
+                                        {renderSubjectSelect(`edit-subject-${type.id}`)}
                                         <Textarea value={draft.instructions} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} placeholder={labels?.instructionsPlaceholder || "How AI should recognize and explain this type"} maxLength={2000} rows={3} />
                                         <div className="flex gap-2">
                                             <Button size="sm" onClick={() => saveEdit(type)} disabled={saving}>{labels?.save || "Save"}</Button>
@@ -144,9 +183,10 @@ export function QuestionTypeSettings() {
                                 ) : (
                                     <>
                                         <div className="flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <span className="font-medium">{type.nameZh}</span>
                                                 {type.nameEn ? <span className="text-sm text-muted-foreground">{type.nameEn}</span> : null}
+                                                <Badge variant="secondary">{subjectDisplayName(type.subjectKey)}</Badge>
                                                 <Badge variant="outline">{type.key}</Badge>
                                                 {!type.isActive ? <Badge variant="outline">{labels?.inactive || "Inactive"}</Badge> : null}
                                             </div>
@@ -168,6 +208,7 @@ export function QuestionTypeSettings() {
                     <div className="space-y-2 rounded-md border p-3">
                         <Input value={draft.nameZh} onChange={(event) => setDraft({ ...draft, nameZh: event.target.value })} placeholder={labels?.nameZh || "Chinese name"} maxLength={30} />
                         <Input value={draft.nameEn} onChange={(event) => setDraft({ ...draft, nameEn: event.target.value })} placeholder={labels?.nameEn || "English name (optional)"} maxLength={60} />
+                        {renderSubjectSelect("new-question-type-subject")}
                         <Textarea value={draft.instructions} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} placeholder={labels?.instructionsPlaceholder || "How AI should recognize and explain this type"} maxLength={2000} rows={3} />
                         <div className="flex gap-2">
                             <Button size="sm" onClick={saveNew} disabled={saving}>{labels?.save || "Save"}</Button>

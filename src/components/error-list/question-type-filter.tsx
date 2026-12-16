@@ -21,6 +21,7 @@ export function QuestionTypeFilter({ value, onChange, subjectName }: QuestionTyp
         language,
         filterQuestionTypesForSubject(QUESTION_TYPES, subjectName, value),
         language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN,
+        { subject: subjectName, selected: value },
     );
 
     const toggle = (type: string) => {

@@ -42,7 +42,7 @@ function remove(id: string) {
 
 const stored = {
     id: 'type-1', userId: 'user-1', key: 'custom_1', nameZh: '七选五', nameEn: 'Seven Choose Five',
-    instructions: '从 A~G 中选五个填入 1~5。', order: 0, isActive: true,
+    subjectKey: 'english', instructions: '从 A~G 中选五个填入 1~5。', order: 0, isActive: true,
     createdAt: new Date(), updatedAt: new Date(),
 };
 
@@ -66,17 +66,17 @@ describe('/api/question-types', () => {
         expect(mocks.customQuestionType.findMany).toHaveBeenCalledWith({
             where: { userId: 'user-1' },
             orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-            select: { id: true, key: true, nameZh: true, nameEn: true, instructions: true, isActive: true },
+            select: { id: true, key: true, nameZh: true, nameEn: true, subjectKey: true, instructions: true, isActive: true },
         });
     });
 
     it('新建题型分配 custom_1 key 并写入名称、英文名与说明', async () => {
-        const response = await post({ nameZh: '七选五', nameEn: 'Seven Choose Five', instructions: '从 A~G 中选五个填入 1~5。' });
+        const response = await post({ nameZh: '七选五', nameEn: 'Seven Choose Five', subjectKey: 'english', instructions: '从 A~G 中选五个填入 1~5。' });
         expect(response.status).toBe(201);
         expect(mocks.customQuestionType.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
                 userId: 'user-1', key: 'custom_1', nameZh: '七选五', nameEn: 'Seven Choose Five',
-                instructions: '从 A~G 中选五个填入 1~5。', isActive: true, order: 0,
+                subjectKey: 'english', instructions: '从 A~G 中选五个填入 1~5。', isActive: true, order: 0,
             }),
         });
     });
@@ -91,15 +91,16 @@ describe('/api/question-types', () => {
     it('拒绝空名称或超长说明', async () => {
         expect((await post({ nameZh: '' })).status).toBe(400);
         expect((await post({ nameZh: '七选五', instructions: 'x'.repeat(2001) })).status).toBe(400);
+        expect((await post({ nameZh: '七选五', subjectKey: 'invalid_subject' })).status).toBe(400);
     });
 
     it('更新本人题型；修改名称时检查冲突', async () => {
         mocks.customQuestionType.findUnique.mockResolvedValue(stored);
-        const response = await patch('type-1', { nameZh: '七选五（新）', isActive: false });
+        const response = await patch('type-1', { nameZh: '七选五（新）', subjectKey: null, isActive: false });
         expect(response.status).toBe(200);
         expect(mocks.customQuestionType.update).toHaveBeenCalledWith({
             where: { id: 'type-1' },
-            data: expect.objectContaining({ nameZh: '七选五（新）', isActive: false }),
+            data: expect.objectContaining({ nameZh: '七选五（新）', subjectKey: null, isActive: false }),
         });
     });
 

@@ -196,6 +196,7 @@ model CustomQuestionType {
   key          String   // 稳定 key，如 custom_1；AI 输出与错题字段存此值
   nameZh       String   // 中文显示名，同一用户内唯一
   nameEn       String?  // 英文显示名，为空时界面英文沿用中文名
+  subjectKey   String?  // 适用学科（如 english / math）；为 null 表示通用题型，所有科目均显示
   instructions String?  // 自定义提示词：该题型的识别与讲解规范
   order        Int      @default(0)
   isActive     Boolean  @default(true) // 停用后不在下拉出现，历史题目仍显示名称
