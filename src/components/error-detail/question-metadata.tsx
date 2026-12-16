@@ -38,7 +38,11 @@ export function QuestionMetadata({ item, onChanged, readOnly = false }: Question
     const { groups } = usePaperGroups();
     const { types: customTypes } = useQuestionTypes();
     const builtinNames = language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN;
-    const typeOptions = buildQuestionTypeOptions(customTypes, language, QUESTION_TYPES, builtinNames);
+    const itemSubject = item.subject?.subjectKey ?? item.subject?.name ?? null;
+    const typeOptions = buildQuestionTypeOptions(customTypes, language, QUESTION_TYPES, builtinNames, {
+        subject: itemSubject,
+        selected: item.questionType ? [item.questionType] : [],
+    });
 
     const groupName = (id: string | null | undefined) => {
         if (!id) return notSet;

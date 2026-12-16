@@ -84,3 +84,38 @@ describe('试卷按自定义题型分大题', () => {
         expect(sections.map((section) => section.items[0].displayNumber)).toEqual([1, 2, 3]);
     });
 });
+
+describe('自定义题型按学科匹配', () => {
+    const scopedTypes: CustomQuestionTypeInfo[] = [
+        { id: 't-all', key: 'custom_1', nameZh: '易错专题', nameEn: null, subjectKey: null, instructions: '通用说明', isActive: true },
+        { id: 't-en', key: 'custom_2', nameZh: '英语七选五', nameEn: null, subjectKey: 'english', instructions: '英语说明', isActive: true },
+        { id: 't-math', key: 'custom_3', nameZh: '几何压轴', nameEn: null, subjectKey: 'math', instructions: '数学说明', isActive: true },
+        { id: 't-off', key: 'custom_4', nameZh: '停用英语题型', nameEn: null, subjectKey: 'english', instructions: null, isActive: false },
+    ];
+
+    it('指定学科时只显示通用题型与本学科题型，并保留已选中的题型', () => {
+        const englishOpts = buildQuestionTypeOptions(scopedTypes, 'zh', QUESTION_TYPES, QUESTION_TYPE_NAMES_ZH, { subject: '高一英语' });
+        const englishCustomKeys = englishOpts.slice(QUESTION_TYPES.length).map((o) => o.value);
+        expect(englishCustomKeys).toEqual(['custom_1', 'custom_2']);
+
+        const mathOpts = buildQuestionTypeOptions(scopedTypes, 'zh', QUESTION_TYPES, QUESTION_TYPE_NAMES_ZH, { subject: 'math', selected: ['custom_2'] });
+        const mathCustomKeys = mathOpts.slice(QUESTION_TYPES.length).map((o) => o.value);
+        expect(mathCustomKeys).toEqual(['custom_1', 'custom_2', 'custom_3']);
+    });
+
+    it('多学科（如跨科组卷）返回通用题型与所选各科题型的并集；无学科时返回全部启用题型', () => {
+        const multiOpts = buildQuestionTypeOptions(scopedTypes, 'zh', QUESTION_TYPES, QUESTION_TYPE_NAMES_ZH, { subjects: ['english', 'math'] });
+        expect(multiOpts.slice(QUESTION_TYPES.length).map((o) => o.value)).toEqual(['custom_1', 'custom_2', 'custom_3']);
+
+        const allOpts = buildQuestionTypeOptions(scopedTypes, 'zh', QUESTION_TYPES, QUESTION_TYPE_NAMES_ZH, { subject: null });
+        expect(allOpts.slice(QUESTION_TYPES.length).map((o) => o.value)).toEqual(['custom_1', 'custom_2', 'custom_3']);
+    });
+
+    it('AI 提示词传入学科时仅追加通用题型与本学科题型', () => {
+        const rules = buildQuestionTypeRules('基础规则', scopedTypes, 'zh', 'english');
+        expect(rules).toContain('custom_1（易错专题）');
+        expect(rules).toContain('custom_2（英语七选五）');
+        expect(rules).not.toContain('custom_3');
+        expect(rules).not.toContain('custom_4');
+    });
+});

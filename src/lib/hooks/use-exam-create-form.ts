@@ -209,14 +209,21 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
     };
 
     const { types: customTypes } = useQuestionTypes();
+    const selectedSubjects = useMemo(
+        () => notebooks
+            .filter((notebook) => subjectIds.includes(notebook.id))
+            .map((notebook) => notebook.subjectKey ?? notebook.name),
+        [notebooks, subjectIds],
+    );
     const typeOptions = useMemo<QuestionTypeOption[]>(
         () => buildQuestionTypeOptions(
             customTypes,
             language,
             QUESTION_TYPES,
             language === "zh" ? QUESTION_TYPE_NAMES_ZH : QUESTION_TYPE_NAMES_EN,
+            { subjects: selectedSubjects, selected: questionTypes },
         ),
-        [customTypes, language],
+        [customTypes, language, selectedSubjects, questionTypes],
     );
 
     const toggleQuestionType = (type: string) => {

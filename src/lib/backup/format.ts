@@ -329,6 +329,7 @@ export interface BackupCustomQuestionType {
     key: string;
     nameZh: string;
     nameEn: string | null;
+    subjectKey?: string | null;
     instructions: string | null;
     order: number;
     isActive: boolean;

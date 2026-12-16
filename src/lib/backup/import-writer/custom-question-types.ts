@@ -4,6 +4,7 @@
  * key 是错题 questionType 的引用值，优先按 key 复用；名称冲突时跳过，避免破坏已有题型。
  */
 
+import { isNotebookSubject } from "@/lib/notebook-scope";
 import { isCustomQuestionTypeKey } from "@/lib/question/custom-question-type";
 import type { ImportContext } from "./types";
 
@@ -31,6 +32,7 @@ export async function importCustomQuestionTypes(ctx: ImportContext): Promise<voi
                 key,
                 nameZh,
                 nameEn: typeof type.nameEn === "string" && type.nameEn.trim() ? type.nameEn.trim().slice(0, 60) : null,
+                subjectKey: isNotebookSubject(type.subjectKey) ? type.subjectKey : null,
                 instructions: typeof type.instructions === "string" && type.instructions.trim()
                     ? type.instructions.trim().slice(0, 2000)
                     : null,

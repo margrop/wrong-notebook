@@ -4,6 +4,7 @@ import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { notFound, validationError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
+import { NOTEBOOK_SUBJECTS } from "@/lib/notebook-scope";
 import {
     CustomQuestionTypeNameConflictError,
     deleteCustomQuestionType,
@@ -15,6 +16,7 @@ const logger = createLogger('api:question-types:id');
 const updateSchema = z.object({
     nameZh: z.string().trim().min(1).max(30).optional(),
     nameEn: z.string().trim().max(60).nullish(),
+    subjectKey: z.enum(NOTEBOOK_SUBJECTS).nullish(),
     instructions: z.string().max(2000).nullish(),
     isActive: z.boolean().optional(),
 });
