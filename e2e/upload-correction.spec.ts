@@ -1,10 +1,10 @@
 import { test, expect } from './support/fixtures';
-import { importImage } from './support/flows';
+import { importImage, openNotebookHeaderAction } from './support/flows';
 import { acceptConfirmDialog } from './helpers';
 
 test('没有卷别分组时也能首次校对保存，随后刷新并删除', async ({ page, scenario }) => {
     // 只有管理员账号在错题与错题本详情页保留删除入口
-    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin' } });
+    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { role: 'admin', adminOwnNotebookEnabled: true } });
     await scenario.db.paperGroup.deleteMany({ where: { userId: scenario.user.id } });
     const item = await importImage(page, scenario, true, async (correctionPage) => {
         // 桌面顶部保存栏；手机端底部固定保存栏
@@ -27,7 +27,7 @@ test('没有卷别分组时也能首次校对保存，随后刷新并删除', as
     await expect.poll(() => scenario.db.errorItem.count({ where: { id: item.id } })).toBe(0);
     await page.goto(`/notebooks/${scenario.book.id}`);
     await expect(page.getByText('共 0 道错题', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: /^(删除|Delete)$/ }).click();
+    await openNotebookHeaderAction(page, /^(删除|Delete)$/);
     await acceptConfirmDialog(page);
     await page.waitForURL('**/notebooks');
     expect(await scenario.db.subject.findUnique({ where: { id: scenario.book.id } })).toBeNull();

@@ -62,8 +62,14 @@ function isOfficialAnthropicHost(baseURL: string): boolean {
  *   anthropic-version 为 2023-06-01。SDK 1.x 改为以 Authorization: Bearer 发送 API Key，不少兼容网关只认 x-api-key。
  * authToken（OAuth 登录的渠道）始终以 Authorization: Bearer 发送。
  */
-export function createAnthropicClient(baseURL: string, apiKey?: string, authToken?: string, headers?: Record<string, string>): Anthropic {
-    const options = { baseURL, timeout: REQUEST_TIMEOUT_MS };
+export function createAnthropicClient(
+    baseURL: string,
+    apiKey?: string,
+    authToken?: string,
+    headers?: Record<string, string>,
+    fetchImpl?: typeof fetch,
+): Anthropic {
+    const options = { baseURL, timeout: REQUEST_TIMEOUT_MS, ...(fetchImpl ? { fetch: fetchImpl } : {}) };
     if (isOfficialAnthropicHost(baseURL)) {
         return apiKey
             ? new Anthropic({ ...options, apiKey, authToken: null })
@@ -82,7 +88,7 @@ function anthropicUsage(usage: Partial<Anthropic.Usage> | null | undefined): Com
     if (!usage) return undefined;
     const parts = [usage.input_tokens, usage.cache_creation_input_tokens, usage.cache_read_input_tokens]
         .filter((value): value is number => typeof value === 'number');
-    return compactUsage(parts.length > 0 ? parts.reduce((sum, value) => sum + value, 0) : undefined, usage.output_tokens);
+    return compactUsage(parts.length > 0 ? parts.reduce((sum, value) => sum + value, 0) : undefined, usage.output_tokens, usage.cache_read_input_tokens);
 }
 
 type AnthropicEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
@@ -122,7 +128,7 @@ export class AnthropicProvider extends BaseAIProvider {
     /** 思考等级；发送为 output_config.effort */
     private thinkingLevel?: ThinkingLevel;
 
-    constructor(config?: AIConfig) {
+    constructor(config?: AIConfig, fetchImpl?: typeof fetch) {
         super();
         const apiKey = config?.apiKey;
         const authToken = config?.authToken;
@@ -134,7 +140,7 @@ export class AnthropicProvider extends BaseAIProvider {
         this.baseURL = trimTrailingSlashes(config?.baseUrl || DEFAULT_ANTHROPIC_BASE_URL).replace(/\/v1$/, '');
         this.model = config?.model || DEFAULT_ANTHROPIC_MODEL;
         this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
-        this.client = createAnthropicClient(this.baseURL, apiKey, authToken, config?.headers);
+        this.client = createAnthropicClient(this.baseURL, apiKey, authToken, config?.headers, fetchImpl);
 
         logger.info({
             provider: 'Anthropic',

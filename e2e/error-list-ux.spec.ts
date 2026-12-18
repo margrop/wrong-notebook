@@ -74,7 +74,7 @@ test('错题列表跳页、位置恢复与常用筛选视图', async ({ page, sc
     await page.setViewportSize({ width: 390, height: 844 });
     // 手机端分页器仍可跳页，翻页按钮放大后保持可点；先清除上一步留下的筛选
     await page.getByRole('button', { name: '清除筛选' }).click();
-    await expect(page.getByText(`共 ${ITEM_COUNT} 道错题`).last()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`显示第 1-${PAGE_SIZE} 条，共 ${ITEM_COUNT} 条`)).toBeVisible({ timeout: 15000 });
     const mobileJump = page.locator('input[type="number"]').first();
     await expect(mobileJump).toBeVisible();
     expect(await mobileJump.getAttribute('inputMode')).toBe('numeric');
@@ -92,9 +92,9 @@ test('错题列表跳页、位置恢复与常用筛选视图', async ({ page, sc
     await search.fill(`${marker} 题目 1`);
     await page.getByRole('button', { name: '清空搜索' }).click();
     await expect(search).toHaveValue('');
-    await expect(page.getByText(`共 ${ITEM_COUNT} 道错题`).last()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`显示第 1-${PAGE_SIZE} 条，共 ${ITEM_COUNT} 条`)).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole('button', { name: '更多' }).click();
+    await page.locator('button[aria-label="更多"]:not([data-testid="notebook-header-more"])').click();
     await expect(page.getByRole('menuitem', { name: /打印/ })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: '多选' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -104,7 +104,7 @@ test('错题列表跳页、位置恢复与常用筛选视图', async ({ page, sc
     await expect(mobileSheet.getByRole('heading', { name: '筛选条件' })).toBeVisible();
     await mobileSheet.getByRole('button', { name: '清除筛选' }).click();
     await expect(mobileSheet).not.toBeVisible();
-    await expect(page.getByText(`共 ${ITEM_COUNT} 道错题`).last()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`显示第 1-${PAGE_SIZE} 条，共 ${ITEM_COUNT} 条`)).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: '筛选条件' }).click();
     await expect(mobileSheet).toBeVisible();
     await mobileSheet.getByRole('button', { name: '查看结果' }).click();

@@ -176,3 +176,51 @@ test('[E2E-F1-3] 解析错误提示：部分题目出错时只导入正常题；
     await expect(page.getByTestId('file-import-panel')).toBeVisible();
     await expect(page.getByText('选择题库文件，解析后按批次导入')).toBeVisible();
 });
+
+test('[E2E-F1-4] 粘贴 JSON 内容导入：保留 source、gradeSemester、subject 且不提示未导入字段', async ({ page, scenario }) => {
+    const marker = scenario.marker;
+    const payload = [
+        '```json',
+        JSON.stringify({
+            format: 'wrong-notebook-questions',
+            version: 1,
+            questions: [
+                {
+                    text: `已知等差数列前 3 项和为 12，求第 2 项。${marker}PASTE`,
+                    answer: '4',
+                    analysis: '等差中项等于前 3 项和除以 3。',
+                    subject: '数学',
+                    gradeSemester: '高二上',
+                    source: '2026 期中·高二数学',
+                    questionType: 'fill_blank',
+                    difficultyStars: 2,
+                },
+            ],
+        }),
+        '```',
+    ].join('\n');
+
+    await scenario.login(page);
+    await page.goto(`/?notebook=${scenario.book.id}`);
+    await page.getByRole('tab', { name: '导入题库文件', exact: true }).click();
+    await expect(page.getByTestId('file-import-paste-input')).toBeVisible();
+
+    await page.getByTestId('file-import-paste-input').fill(payload);
+    await page.getByTestId('file-import-paste-submit').click();
+
+    await expect(page.getByTestId('file-import-summary')).toContainText('共解析出 1 道题。');
+    await expect(page.getByTestId('file-import-summary')).not.toContainText('以下字段暂未导入');
+
+    await page.getByRole('button', { name: '导入 1 道题' }).click();
+    await expect(page).toHaveURL(/\/import-batches\/[a-f0-9]+$/);
+
+    await page.getByTestId('draft-analysis-none').click();
+    await page.getByRole('button', { name: /按原样导入 1 题/ }).click();
+    await expect.poll(() => scenario.db.errorItem.count({ where: { userId: scenario.user.id } }), { timeout: 30000 }).toBe(1);
+
+    const saved = await scenario.db.errorItem.findFirstOrThrow({ where: { userId: scenario.user.id } });
+    expect(saved.questionText).toContain(`${marker}PASTE`);
+    expect(saved.source).toBe('2026 期中·高二数学');
+    expect(saved.gradeSemester).toBe('高二上');
+    expect((await scenario.model()).calls).toHaveLength(0);
+});

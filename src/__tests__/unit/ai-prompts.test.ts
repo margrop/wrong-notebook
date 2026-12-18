@@ -282,6 +282,31 @@ describe('AI Prompts', () => {
             const prompt = generateSimilarQuestionPrompt('zh', originalQuestion, knowledgePoints);
             expect(prompt.toUpperCase()).toContain('MEDIUM');
         });
+
+        it('指定题型时注入对应题型规则并覆盖默认填空/解答约束', () => {
+            const single = generateSimilarQuestionPrompt('zh', originalQuestion, knowledgePoints, 'medium', { questionType: 'single_choice' });
+            expect(single).toContain('本次必须生成单选题');
+            expect(single).toContain('A、B、C、D');
+            expect(single).not.toContain('只能生成填空题或解答题');
+            expect(single.endsWith('analysis 说明选择理由。')).toBe(true);
+
+            const multiple = generateSimilarQuestionPrompt('zh', originalQuestion, knowledgePoints, 'medium', { questionType: 'multiple_choice' });
+            expect(multiple).toContain('本次必须生成多选题');
+            expect(multiple).not.toContain('只能生成填空题或解答题');
+
+            const trueFalse = generateSimilarQuestionPrompt('zh', originalQuestion, knowledgePoints, 'medium', { questionType: 'true_false' });
+            expect(trueFalse).toContain('本次必须生成判断题');
+            expect(trueFalse).toContain('answer_text 只写“正确”或“错误”');
+            expect(trueFalse).not.toContain('只能生成填空题或解答题');
+
+            const english = generateSimilarQuestionPrompt('en', originalQuestion, knowledgePoints, 'medium', { questionType: 'single_choice' });
+            expect(english).toContain('MUST be a single-choice question');
+        });
+
+        it('未指定题型时保持默认填空/解答规则', () => {
+            const prompt = generateSimilarQuestionPrompt('zh', originalQuestion, knowledgePoints, 'medium', { questionType: 'fill_blank' });
+            expect(prompt).toContain('只能生成填空题或解答题');
+        });
     });
 
     describe('generateReanswerPrompt', () => {

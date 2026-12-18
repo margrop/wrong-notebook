@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,10 +21,13 @@ interface AiProviderSettingsProps {
     loading: boolean;
     saving: boolean;
     onSave: () => void;
+    /** 默认折叠「渠道分工」进阶设置（如首次安装向导） */
+    defaultCollapseRouting?: boolean;
 }
 
 /** AI 渠道设置：选择渠道、填写对应配置、按识别/文本分工渠道、测试连接并保存 */
-export function AiProviderSettings({ config, setConfig, loading, saving, onSave }: AiProviderSettingsProps) {
+export function AiProviderSettings({ config, setConfig, loading, saving, onSave, defaultCollapseRouting = false }: AiProviderSettingsProps) {
+    const [routingExpanded, setRoutingExpanded] = useState(!defaultCollapseRouting);
     const { t, language } = useLanguage();
 
     if (loading) {
@@ -66,7 +70,23 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave 
 
             <ProviderConfigForm provider={config.aiProvider} config={config} setConfig={setConfig} />
 
-            <ChannelRoutingSettings config={config} setConfig={setConfig} />
+            {defaultCollapseRouting ? (
+                <div className="space-y-3">
+                    <button
+                        type="button"
+                        data-testid="toggle-channel-routing"
+                        aria-expanded={routingExpanded}
+                        onClick={() => setRoutingExpanded((prev) => !prev)}
+                        className="flex w-full items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-left text-sm font-medium text-muted-foreground hover:bg-muted/50"
+                    >
+                        <span>{t.settings?.ai?.routing?.advancedToggle || "Advanced: channel routing (optional)"}</span>
+                        {routingExpanded ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+                    </button>
+                    {routingExpanded && <ChannelRoutingSettings config={config} setConfig={setConfig} />}
+                </div>
+            ) : (
+                <ChannelRoutingSettings config={config} setConfig={setConfig} />
+            )}
 
             <AiConnectionTest
                 config={config}

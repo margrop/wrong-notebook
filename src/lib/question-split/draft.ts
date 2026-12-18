@@ -59,6 +59,10 @@ export const draftItemSchema = z.object({
     selected: z.boolean(),
     regions: z.array(draftRegionSchema).max(MAX_ITEM_REGIONS),
     hasFigure: z.boolean(),
+    /** 图片/多页分题识别到明显错题批改痕迹；旧草稿没有此字段 */
+    hasMistakeMark: z.boolean().optional(),
+    /** 图片/多页分题识别为听力题；旧草稿没有此字段 */
+    isListening: z.boolean().optional(),
     flags: z.array(z.enum(DRAFT_ITEM_FLAGS)).max(DRAFT_ITEM_FLAGS.length),
     /** 待确认的 AI 修正建议（只用于文字批次）；旧草稿没有此字段 */
     fix: draftTextFixSchema.nullish(),
@@ -74,6 +78,10 @@ export const draftItemSchema = z.object({
     questionType: z.string().max(200).nullish(),
     /** 学生的错误作答；旧草稿没有此字段 */
     wrongAnswer: z.string().max(MAX_DRAFT_TEXT_LENGTH).nullish(),
+    /** 学科名称（选填，题库文件自带时保留）；旧草稿没有此字段 */
+    subject: z.string().trim().max(100).nullish(),
+    /** 年级学期（选填，题库文件自带时保留）；旧草稿没有此字段 */
+    gradeSemester: z.string().trim().max(100).nullish(),
     /** 错题来源（选填）；旧草稿没有此字段 */
     source: z.string().trim().max(200).nullish(),
     /** 题目原图；旧草稿没有此字段 */

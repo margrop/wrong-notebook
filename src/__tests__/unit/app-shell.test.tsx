@@ -10,6 +10,16 @@ const mocks = vi.hoisted(() => ({
     apiGet: vi.fn().mockResolvedValue({ aiProvider: "minimax" }),
     confirmDialog: vi.fn(),
     sessionRole: "user" as "user" | "admin",
+    adminOwnNotebookEnabled: undefined as boolean | undefined,
+    viewingAs: null as { id: string; name: string; email: string } | null,
+    delegation: undefined as {
+        endpoint: string;
+        accountsUrl: string;
+        ownerLabel: string;
+        returnLabel: string;
+        target: { id: string; name: string | null; email: string } | null;
+    } | undefined,
+    hideOwnNotebook: false,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -27,11 +37,26 @@ vi.mock("@/lib/share-page", () => ({ shareCurrentPage: mocks.shareCurrentPage })
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.apiGet, post: vi.fn(), patch: vi.fn(), delete: vi.fn() } }));
 vi.mock("@/lib/frontend-logger", () => ({ frontendLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 vi.mock("@/lib/feedback", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() }, confirmDialog: mocks.confirmDialog }));
+vi.mock("@/lib/hooks/use-account-capabilities", () => ({
+    useAccountCapabilities: () => ({
+        capabilities: {
+            ...(mocks.delegation ? { viewAs: mocks.delegation } : {}),
+            ...(mocks.hideOwnNotebook ? { hideOwnNotebook: true } : {}),
+        },
+        loading: false,
+    }),
+}));
 vi.mock("@/lib/hooks/use-eula-gate", () => ({ useEulaGate: () => ({ pending: false, status: null, accept: vi.fn() }) }));
 vi.mock("@/lib/hooks/use-page-telemetry", () => ({ usePageTelemetry: vi.fn() }));
 vi.mock("@/lib/hooks/use-setup-redirect", () => ({ useSetupRedirect: vi.fn() }));
 vi.mock("@/lib/hooks/use-import-tasks", () => ({ useImportTaskList: () => ({ data: null }) }));
-vi.mock("@/contexts/MobileNavContext", () => ({ useMobileNav: () => ({ fourth: "exams" }) }));
+vi.mock("@/contexts/AdminViewAsContext", () => {
+    const useViewAs = () => ({ viewingAs: mocks.viewingAs, switchViewingAs: vi.fn(), exitViewingAs: vi.fn(), exiting: false });
+    return { useAdminViewAs: useViewAs, useAccountViewAs: useViewAs };
+});
+vi.mock("@/contexts/NavigationPreferencesContext", () => ({
+    useNavigationPreferences: () => ({ fourth: "exams", adminOwnNotebookEnabled: mocks.adminOwnNotebookEnabled }),
+}));
 vi.mock("@/contexts/ThemeContext", () => ({ useTheme: () => ({ preference: "system", theme: "light", setPreference: vi.fn() }) }));
 vi.mock("@/contexts/QuestionNumberingContext", () => ({ useQuestionNumbering: () => ({ numbering: "shortId", setNumbering: vi.fn() }) }));
 vi.mock("@/contexts/TimeZoneContext", () => ({ useTimeZone: () => ({ timeZone: "Asia/Shanghai", setTimeZone: vi.fn() }) }));
@@ -44,6 +69,7 @@ vi.mock("@/components/settings/question-type-settings", () => ({ QuestionTypeSet
 import { AppShell } from "@/components/app-shell";
 import { AccountLogoutSetting } from "@/components/settings/account-logout-setting";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { STUDENT_ADVANCED_TOOLS_STORAGE_KEY } from "@/lib/hooks/use-student-simple-mode";
 import { translations } from "@/lib/translations";
 
 let container: HTMLDivElement;
@@ -51,8 +77,13 @@ let root: Root;
 const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 
 beforeEach(() => {
+    localStorage.clear();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     mocks.sessionRole = "user";
+    mocks.adminOwnNotebookEnabled = undefined;
+    mocks.viewingAs = null;
+    mocks.delegation = undefined;
+    mocks.hideOwnNotebook = false;
     mocks.confirmDialog.mockResolvedValue(true);
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -195,7 +226,40 @@ describe("AppShell 顶栏与设置退出入口", () => {
         expect(document.querySelector('[role="dialog"][aria-label="在微信中分享"]')).toBeNull();
     });
 
-    it("打开设置并切换到账户标签页后可点击退出登录", async () => {
+    it("学生账号打开设置默认展示极简单页并可直接点击退出登录", async () => {
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <AppShell>
+                        <div>content</div>
+                    </AppShell>
+                </LanguageProvider>,
+            );
+        });
+
+        const settingsTrigger = [...container.querySelectorAll("button")].find((btn) => btn.textContent?.includes("设置"));
+        expect(settingsTrigger).toBeDefined();
+
+        await act(async () => {
+            settingsTrigger!.click();
+        });
+
+        expect(document.querySelector('[data-testid="student-simple-settings"]')).not.toBeNull();
+        expect(document.querySelectorAll('[role="tab"]').length).toBe(0);
+
+        const logoutButton = [...document.querySelectorAll('[role="dialog"] button')].find((btn) => btn.textContent?.includes("退出登录")) as HTMLButtonElement | undefined;
+        expect(logoutButton).toBeDefined();
+
+        await act(async () => {
+            logoutButton!.click();
+        });
+        await flush();
+        expect(mocks.confirmDialog).toHaveBeenCalledWith(translations.zh.app.logoutConfirm, { destructive: true });
+        expect(mocks.signOut).toHaveBeenCalledWith({ callbackUrl: "/login" });
+    });
+
+    it("管理员打开设置并切换到账户标签页后可点击退出登录", async () => {
+        mocks.sessionRole = "admin";
         await act(async () => {
             root.render(
                 <LanguageProvider>
@@ -288,5 +352,44 @@ describe("AppShell 顶栏与设置退出入口", () => {
             );
         });
         expect(container.querySelector('[data-testid="admin-account-switcher-trigger"]')).not.toBeNull();
+    });
+
+    it.each([
+        { role: "admin", delegation: false, hideOwn: false, enabled: undefined, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: true, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "admin", delegation: false, hideOwn: false, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: false, hideOwn: false, enabled: false, viewingStudent: false, advanced: true, expected: ["/", "/notebooks", "/stats"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: false, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: true, enabled: false, viewingStudent: false, advanced: false, expected: ["/", "/banks"], firstLabel: "首页", logoHref: "/" },
+        { role: "user", delegation: true, hideOwn: true, enabled: false, viewingStudent: true, advanced: false, expected: ["/", "/notebooks", "/stats", "/banks"], firstLabel: "录入", logoHref: "/" },
+    ] as const)("按当前身份显示桌面顶部与手机底部导航（$role / parent=$delegation / hideOwn=$hideOwn / $enabled / $viewingStudent / $advanced）", async ({ role, delegation, hideOwn, enabled, viewingStudent, advanced, expected, firstLabel, logoHref }) => {
+        mocks.sessionRole = role;
+        mocks.adminOwnNotebookEnabled = enabled;
+        mocks.hideOwnNotebook = hideOwn;
+        if (delegation) {
+            mocks.delegation = {
+                endpoint: "/api/parent/view-as",
+                accountsUrl: "/api/parent/children",
+                ownerLabel: "家长",
+                returnLabel: "返回家长账号",
+                target: viewingStudent ? { id: "child-1", name: "孩子", email: "child@example.test" } : null,
+            };
+        }
+        if (viewingStudent && role === "admin") mocks.viewingAs = { id: "student", name: "学生", email: "student@example.test" };
+        if (advanced) localStorage.setItem(STUDENT_ADVANCED_TOOLS_STORAGE_KEY, "true");
+
+        await act(async () => {
+            root.render(<LanguageProvider><AppShell>内容</AppShell></LanguageProvider>);
+        });
+
+        const [desktop, mobile] = container.querySelectorAll("nav");
+        const hrefs = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+        expect(hrefs(desktop)).toEqual([...expected]);
+        expect(hrefs(mobile)).toEqual([...expected]);
+        expect(desktop.querySelector("a")?.textContent?.trim()).toBe(firstLabel);
+        expect(mobile.querySelector("a")?.textContent?.trim()).toBe(firstLabel);
+        expect(container.querySelector("header a")?.getAttribute("href")).toBe(logoHref);
     });
 });

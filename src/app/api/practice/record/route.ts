@@ -14,6 +14,7 @@ import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questio
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
 import type { SubQuestion } from "@/lib/question/sub-questions";
 import type { SubQuestionResult } from "@/lib/question/sub-results";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 const logger = createLogger('api:practice:record');
 
@@ -164,6 +165,7 @@ async function handlePost(req: Request, { user }: AuthenticatedContext) {
                     },
                 });
             } else {
+                await syncErrorItemReviewSchedule(errorItemId).catch(() => undefined);
                 scheduleMasteryEvaluation([errorItemId]);
             }
         }

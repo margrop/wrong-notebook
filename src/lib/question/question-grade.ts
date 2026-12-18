@@ -1,6 +1,6 @@
 import { DEFAULT_TIME_ZONE } from '@/lib/date-time';
 import { calculateGrade } from '@/lib/grade-calculator';
-import { GRADE_NAMES, GRADE_SEMESTERS } from '@/lib/grade-options';
+import { GRADE_NAMES, GRADE_SEMESTERS, gradeNumberFromText } from '@/lib/grade-options';
 import type { GradeLevel } from '@/lib/ai/types';
 
 export const GRADE_RECOGNITION_MODES = ['fixed', 'ai'] as const;
@@ -55,4 +55,17 @@ export function needsQuestionGradeRecognition(
 ): boolean {
     return profile.gradeRecognitionMode === 'ai' && input.gradeSemester === undefined
         && input.recognizedGradeSemester === undefined && !!input.questionText?.trim();
+}
+
+/**
+ * 解析账户当前的 K12 年级编号（1–12，用于真题库组卷默认年级筛选）。
+ * 与 getFixedQuestionGrade 不同：即使账户将录题识别模式设为 AI，仍按固定年级或学段+入学年份推断当前年级。
+ */
+export function getAccountGradeNumber(profile: QuestionGradeProfile, timeZone = DEFAULT_TIME_ZONE): number | null {
+    if (profile.fixedGradeSemester) {
+        return gradeNumberFromText(profile.fixedGradeSemester);
+    }
+    if (!profile.educationStage || !profile.enrollmentYear) return null;
+    const computed = calculateGrade(profile.educationStage, profile.enrollmentYear, new Date(), 'zh', timeZone);
+    return gradeNumberFromText(computed);
 }

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { test, expect, type Page } from './support/fixtures';
-import { importImage } from './support/flows';
+import { importImage, openExamCreateDrawer } from './support/flows';
 import { ADMIN_PASSWORD } from './helpers';
 
 const PAGE_PHOTO = resolve('src/__tests__/fixtures/images/multi-question-page.jpg');
@@ -20,7 +20,7 @@ async function loginAdmin(page: Page) {
 
 test.use({ viewport: { width: 768, height: 1024 } });
 
-test('平板竖屏顶部 7 个导航入口、设置页签与筛选行均可达且不截断', async ({ page, scenario }) => {
+test('平板竖屏顶部导航入口、设置页签与筛选行均可达且不截断', async ({ page, scenario }) => {
     test.setTimeout(90000);
     await loginAdmin(page);
     for (const viewport of tabletViewports) {
@@ -29,7 +29,7 @@ test('平板竖屏顶部 7 个导航入口、设置页签与筛选行均可达�
         const topNav = page.locator('header nav');
         await expect(topNav).toBeVisible();
         const navLinks = topNav.locator('a');
-        await expect(navLinks).toHaveCount(7);
+        await expect(navLinks).toHaveCount(2);
         for (const link of await navLinks.all()) {
             await expect(link).toBeVisible();
             const box = await link.boundingBox();
@@ -69,9 +69,12 @@ test('平板竖屏顶部 7 个导航入口、设置页签与筛选行均可达�
         await page.setViewportSize(viewport);
         await page.goto(`/notebooks/${scenario.book.id}`);
         await expect(page.getByRole('heading', { name: scenario.book.name })).toBeVisible({ timeout: 15000 });
+        const studentNav = page.locator('header nav a');
+        await expect(studentNav).toHaveCount(3);
+        await page.getByTestId('desktop-filters-toggle').click();
         const filters = page.getByTestId('error-list-filters');
         await expect(filters).toBeVisible();
-        const filterRow = filters.locator(':scope > div').first();
+        const filterRow = filters.locator('.flex-wrap').first();
         expect(await filterRow.evaluate((element) => getComputedStyle(element).flexWrap)).toBe('wrap');
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
@@ -117,7 +120,7 @@ test('平板竖屏管理员用户表用卡片完整展示操作，宽屏表格�
     await expect(page.getByTestId('admin-user-table')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const cards = page.getByTestId('admin-user-cards');
-    await cards.locator(':scope > div > div').first().click();
+    await cards.locator(':scope > div > div > div').first().click();
     await expect(cards.getByRole('button', { name: '查看详情' }).first()).toBeVisible();
 
     await page.setViewportSize({ width: 1180, height: 820 });
@@ -155,7 +158,7 @@ test('平板组卷抽屉占满视口并可点击遮罩关闭', async ({ page, sc
     await scenario.login(page);
     for (const viewport of tabletViewports) {
         await page.setViewportSize(viewport);
-        await page.goto('/exams');
+        await openExamCreateDrawer(page, scenario.book.id);
         const drawer = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '生成试卷' }) });
         await expect(drawer).toBeVisible({ timeout: 15000 });
         // 等待 zoom-in-95 入场动画结束，再测量占满视口的高度

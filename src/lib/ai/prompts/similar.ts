@@ -11,6 +11,7 @@ import {
     replaceVariables,
 } from './shared';
 import type { PromptOptions } from './shared';
+import { normalizeQuestionType } from '../../question/question-type';
 
 export const DEFAULT_SIMILAR_TEMPLATE = `你是一位资深的K12教育题目生成专家，具备跨学科的题目创作能力。你的核心任务是**根据以下原题和知识点，举一反三生成高质量教学题目**，帮助学生巩固知识并拓展解题思路。
 ### 角色定义
@@ -82,14 +83,38 @@ ${reference}
 </figure_svg>`;
 }
 
-export const GENERATED_QUESTION_RULES = `【生成题目的必守规则（适用于举一反三和试卷生成）】
-- 只能生成填空题或解答题，题干直接给出条件和需要填写、计算、说明或证明的要求。
+const GENERATED_QUESTION_BASE_RULES = `【生成题目的必守规则（适用于举一反三和试卷生成）】
 - 题干中不得包含题号、编号标题或分值，例如“第 1 题”“1.”“（5 分）”“Question 1”“[5 marks]”。
-- 不得生成选择题、判断题或任何候选选项，包括 A/B/C/D、勾选框及作为选项的配图；圈码只用于小问序号，不得作为候选选项。
 - 多小问题目在每个小问前加 ①②③… 序号，单小问题目不编号；answer_text 与 analysis 按同一序号逐问对应。
+- answer_text 必须给出具体答案或结论；analysis 给出对应的解题过程。
+- 返回前检查题干，删除题号和分值，确认答案与题干一致且没有缺失的必要条件。`;
+
+/** 未指定题型时的默认约束：生成可独立作答的填空题或解答题 */
+const GENERATED_DEFAULT_TYPE_RULES = `- 只能生成填空题或解答题，题干直接给出条件和需要填写、计算、说明或证明的要求。
+- 不得生成选择题、判断题或任何候选选项，包括 A/B/C/D、勾选框及作为选项的配图；圈码只用于小问序号，不得作为候选选项。
 - 原题是选择题或判断题时，必须重新设计为可独立作答的填空题或解答题；把解题所需条件写入题干，不得只删除选项而留下“下列哪项正确”等依赖选项的问法。
-- answer_text 必须给出具体答案或结论，不能只给选项字母；analysis 给出对应的解题过程。
-- 返回前检查题干，删除题号和分值，确认没有选项、答案泄漏或缺失的必要条件。`;
+- answer_text 必须给出具体答案或结论，不能只给选项字母。`;
+
+export const GENERATED_QUESTION_RULES = `${GENERATED_QUESTION_BASE_RULES}\n${GENERATED_DEFAULT_TYPE_RULES}`;
+
+/** 按目标题型生成约束；单选题、多选题、判断题放开选项或判断写法，其他题型沿用默认约束 */
+export function generateGeneratedQuestionRules(questionType?: string | null, language: 'zh' | 'en' = 'zh'): string {
+  const type = normalizeQuestionType(questionType);
+  const rules = type === 'single_choice'
+    ? (language === 'zh'
+      ? `- 本次必须生成单选题：题干给出完整条件后，另起行列出 A、B、C、D 四个选项（每个选项独占一行，格式如“A. 选项内容”）；answer_text 写正确选项字母及选项内容（如“B. 4”）；analysis 说明选择理由。`
+      : `- This question MUST be a single-choice question: after the complete stem, list exactly four options A/B/C/D on separate lines (format "A. option text"); answer_text states the correct letter and its content (e.g. "B. 4"); analysis explains the choice.`)
+    : type === 'multiple_choice'
+      ? (language === 'zh'
+        ? `- 本次必须生成多选题：题干给出完整条件后，另起行列出 A、B、C、D 四个或更多选项（每个选项独占一行，格式如“A. 选项内容”）；answer_text 写出全部正确选项字母及选项内容；analysis 说明每个选项的判断理由。`
+        : `- This question MUST be a multiple-choice question: list four or more options A/B/C/D on separate lines; answer_text lists every correct letter and its content; analysis explains each option.`)
+      : type === 'true_false'
+        ? (language === 'zh'
+          ? `- 本次必须生成判断题：题干是可判断真假的完整陈述，可附带“判断正误”的作答要求；不得列 A/B/C/D 或圈码选项；answer_text 只写“正确”或“错误”；analysis 说明判断理由。`
+          : `- This question MUST be a true/false question: the stem is a complete statement to judge, optionally asking to mark true or false; do not list A/B/C/D options; answer_text is only "True" or "False"; analysis explains why.`)
+        : '';
+  return `${GENERATED_QUESTION_BASE_RULES}\n${rules || GENERATED_DEFAULT_TYPE_RULES}`;
+}
 
 export function generateSimilarQuestionPrompt(
   language: 'zh' | 'en',
@@ -125,6 +150,6 @@ export function generateSimilarQuestionPrompt(
     prompt, '必须基于输入的原题和知识点生成一道新题，按指定难度调整，不得直接复述原题。',
     generateOutputContract('similar'), langInstruction, LATEX_RULES,
     generateGradeInstruction(gradeSemester), difficultyInstruction,
-    generateSimilarFigureInstruction(options?.originalFigureSvg), GENERATED_QUESTION_RULES,
+    generateSimilarFigureInstruction(options?.originalFigureSvg), generateGeneratedQuestionRules(options?.questionType, language),
   ].filter(Boolean).join('\n\n');
 }

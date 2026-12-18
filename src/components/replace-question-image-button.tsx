@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ImageCropper } from "@/components/image-cropper";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -26,6 +26,7 @@ export function ReplaceQuestionImageButton({ errorItemId, hasImage, onDone }: Re
     const { t } = useLanguage();
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     // 已解码的原图与裁剪预览，关闭裁剪框或换图时释放
     const [prepared, setPrepared] = useState<PreparedImage | null>(null);
 
@@ -69,6 +70,24 @@ export function ReplaceQuestionImageButton({ errorItemId, hasImage, onDone }: Re
         }
     };
 
+    const handleDelete = async () => {
+        if (!hasImage || deleting || uploading) return;
+        if (!(await confirmDialog(t.replaceImage.deleteConfirm))) return;
+        setDeleting(true);
+        try {
+            const result = await apiClient.delete<{ originalImageUrl: string }>(`/api/error-items/${errorItemId}/image`);
+            onDone(result.originalImageUrl ?? "");
+            toast.success(t.replaceImage.deleteDone);
+        } catch (error) {
+            frontendLogger.error('[ReplaceImage]', 'Failed to delete original image', { error });
+            toast.error(t.replaceImage.deleteFailed);
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const busy = uploading || deleting;
+
     return (
         <>
             <input
@@ -90,10 +109,16 @@ export function ReplaceQuestionImageButton({ errorItemId, hasImage, onDone }: Re
                     onRegionsSelected={(regions) => void handleRegions(regions)}
                 />
             )}
-            <Button variant="outline" size="sm" onClick={handleClick} disabled={uploading} className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleClick} disabled={busy} className="flex items-center gap-2">
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
                 {uploading ? t.replaceImage.uploading : hasImage ? t.replaceImage.replace : t.replaceImage.add}
             </Button>
+            {hasImage && (
+                <Button variant="outline" size="sm" onClick={() => void handleDelete()} disabled={busy} className="flex items-center gap-2 text-destructive hover:text-destructive">
+                    {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                    {deleting ? t.replaceImage.deleting : t.replaceImage.delete}
+                </Button>
+            )}
         </>
     );
 }

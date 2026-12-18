@@ -20,12 +20,23 @@ export async function importImage(page: Page, scenario: Scenario, confirm: boole
     await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: confirm } });
     await scenario.control({ hold: true });
     await scenario.login(page);
-    await page.goto(confirm ? '/' : `/?notebook=${scenario.book.id}`);
-    await page.locator('input[type="file"]').first().setInputFiles(resolve('src/__tests__/fixtures/images/math_test.png'));
+    const viewport = page.viewportSize();
+    const isMobileViewport = Boolean(viewport && viewport.width < 768);
+    // 移动端首页强制静默自动入库，待校对流程走错题本内录题页
+    const targetUrl = isMobileViewport && confirm
+        ? `/notebooks/${scenario.book.id}/add`
+        : confirm ? '/' : `/?notebook=${scenario.book.id}`;
+    await page.goto(targetUrl);
+    if (isMobileViewport && !confirm) {
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
+    }
+    await page.getByTestId('camera-input').setInputFiles(resolve('src/__tests__/fixtures/images/math_test.png'));
     await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible();
     await page.getByRole('button', { name: /确认|Confirm/ }).click();
     await expect.poll(async () => (await scenario.model()).calls.filter((call) => call.operation === 'analysis').length).toBe(1);
-    await expect(page.getByRole('progressbar')).toBeVisible();
+    if (!(isMobileViewport && !confirm)) {
+        await expect(page.getByRole('progressbar')).toBeVisible();
+    }
     await scenario.control({ hold: false });
     if (confirm) {
         // 识别完成后状态卡提示待校对，由用户主动进入校对页
@@ -53,7 +64,7 @@ export async function importImage(page: Page, scenario: Scenario, confirm: boole
 
 export async function directEntry(page: Page, scenario: Scenario, question: string, group?: string, stay = false) {
     if (!stay) await page.goto(`/?notebook=${scenario.book.id}`);
-    if (!stay) await page.getByRole('tab', { name: '直接录入', exact: true }).click();
+    if (!stay) await page.getByRole('tab', { name: '手动填题（不走 AI）', exact: true }).click();
     await page.getByPlaceholder(/输入题目内容/).fill(question);
     await page.getByPlaceholder(/输入参考答案/).fill('参考答案');
     if (group) {
@@ -72,4 +83,23 @@ export async function openSettings(page: Page, tab = '通用') {
     const dialog = page.getByRole('dialog');
     if (await dialog.getByRole('tab', { name: tab, exact: true }).count()) await dialog.getByRole('tab', { name: tab, exact: true }).click();
     return dialog;
+}
+
+/** 打开错题列表工具栏「更多」菜单并进入多选模式（避开页头的 notebook-header-more 按钮） */
+export async function enterSelectMode(page: Page) {
+    await page.locator('button[aria-label="更多"]:not([data-testid="notebook-header-more"])').click();
+    await page.getByRole('menuitem', { name: '多选', exact: true }).click();
+}
+
+/** 打开错题本页头「更多」菜单并点击指定菜单项（如共享成员、删除、重命名） */
+export async function openNotebookHeaderAction(page: Page, name: string | RegExp) {
+    await page.getByTestId('notebook-header-more').click();
+    await page.getByRole('menuitem', { name, ...(typeof name === 'string' ? { exact: true } : {}) }).click();
+}
+
+/** 进入错题本组卷打印页并打开新建试卷抽屉 */
+export async function openExamCreateDrawer(page: Page, bookId?: string) {
+    await page.goto(bookId ? `/notebooks/${bookId}/exams` : '/exams');
+    await page.getByRole('button', { name: '新建试卷', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15000 });
 }

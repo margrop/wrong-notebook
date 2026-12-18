@@ -92,6 +92,9 @@ export class Scenario {
     }
 
     async login(page: Page, other = false) {
+        await page.addInitScript(() => {
+            window.localStorage.setItem('student-advanced-tools', 'true');
+        });
         const { csrfToken } = await (await page.request.get('/api/auth/csrf')).json();
         const response = await page.request.post('/api/auth/callback/credentials', { form: {
             csrfToken, email: (other ? this.otherUser : this.user).email, password: studentPassword, json: 'true',

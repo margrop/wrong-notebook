@@ -77,6 +77,9 @@ const structuredItemSchema = z.object({
     difficultyStars: z.number().int().min(1).max(5).nullish(),
     wrongAnswer: z.string().max(MAX_DRAFT_TEXT_LENGTH).nullish(),
     questionType: z.string().max(100).nullish(),
+    subject: z.string().trim().max(100).nullish(),
+    gradeSemester: z.string().trim().max(100).nullish(),
+    source: z.string().trim().max(200).nullish(),
     /** 题目原图 data URL（Word 内嵌图片或 JSON images 合成）；由草稿 schema 校验 */
     image: draftImageSchema.nullish(),
 }).strip();
@@ -271,6 +274,8 @@ function draftFromSplit(result: Awaited<ReturnType<typeof splitQuestionsForUser>
                 selected: source === 'image' ? question.text.trim().length > 0 && question.regions.length > 0 : question.text.trim().length > 0,
                 regions: question.regions,
                 hasFigure: question.hasFigure,
+                ...(question.hasMistakeMark ? { hasMistakeMark: true } : {}),
+                ...(question.isListening ? { isListening: true } : {}),
                 flags: question.flags,
             };
         }),
@@ -416,6 +421,9 @@ export async function createImportBatch(user: User, raw: unknown): Promise<Creat
                     difficultyStars: item.difficultyStars ?? null,
                     wrongAnswer: item.wrongAnswer?.slice(0, MAX_DRAFT_TEXT_LENGTH) || null,
                     questionType: normalizeQuestionType(item.questionType),
+                    subject: item.subject?.trim().slice(0, 100) || null,
+                    gradeSemester: item.gradeSemester?.trim().slice(0, 100) || null,
+                    source: item.source?.trim().slice(0, 200) || null,
                     image: item.image ?? null,
                 };
             }),
@@ -702,6 +710,7 @@ async function startWithDraftResults(
                         // 图片批次（扫描版 PDF）的裁片作为题目原图保存；文字批次用草稿中的原图
                         imageData: cropImages?.get(item.key)?.imageBase64 ?? item.image ?? '',
                         inputText: null,
+                        source: item.source?.trim() || null,
                         result: JSON.stringify(result),
                         batchId: batch.id,
                         batchItemKey: item.key,

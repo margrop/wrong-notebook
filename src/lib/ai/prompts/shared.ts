@@ -197,6 +197,8 @@ export interface PromptOptions {
   candidateTags?: CandidateTags;
   // 举一反三时原题的 SVG 配图，供 AI 参考重新画图
   originalFigureSvg?: string | null;
+  // 举一反三新题必须生成的题型 key；缺省按填空题/解答题生成
+  questionType?: string | null;
 }
 
 /**

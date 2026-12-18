@@ -337,6 +337,53 @@ describe('config module', () => {
             expect(result.prompts?.analyze).toBe('自定义提示词');
         });
 
+        it('应该保存并读取渠道分工的模型覆盖配置 (#310)', async () => {
+            mockNoConfigFile();
+            vi.mocked(fs.writeFileSync).mockImplementation(() => { });
+
+            const { updateAppConfig, getAppConfig } = await import('@/lib/config');
+            const saved = updateAppConfig({
+                aiProvider: 'siliconflow',
+                routing: {
+                    vision: '',
+                    visionModel: 'Qwen/Qwen3-VL-8B-Instruct',
+                    text: '',
+                    textModel: 'THUDM/GLM-Z1-9B-0414',
+                    fallback: 'deepseek',
+                    fallbackModel: 'deepseek-reasoner',
+                },
+            });
+
+            expect(saved.routing).toEqual({
+                vision: '',
+                visionModel: 'Qwen/Qwen3-VL-8B-Instruct',
+                text: '',
+                textModel: 'THUDM/GLM-Z1-9B-0414',
+                fallback: 'deepseek',
+                fallbackModel: 'deepseek-reasoner',
+            });
+
+            const writtenJson = vi.mocked(fs.writeFileSync).mock.calls[0][1] as string;
+            vi.mocked(fs.readFileSync).mockReturnValue(writtenJson);
+            const reloaded = getAppConfig();
+            expect(reloaded.routing).toEqual(saved.routing);
+
+            // 更新其他无关字段时应保留已保存的模型覆盖
+            const afterUnrelated = updateAppConfig({ allowRegistration: true });
+            expect(afterUnrelated.routing).toEqual(saved.routing);
+
+            // 显式传空字符串时可清空单个模型覆盖，回退为跟随渠道默认模型
+            const afterClear = updateAppConfig({ routing: { visionModel: '' } });
+            expect(afterClear.routing).toEqual({
+                vision: '',
+                visionModel: '',
+                text: '',
+                textModel: 'THUDM/GLM-Z1-9B-0414',
+                fallback: 'deepseek',
+                fallbackModel: 'deepseek-reasoner',
+            });
+        });
+
         it('应该更新注册开关', async () => {
             mockNoConfigFile();
             vi.mocked(fs.writeFileSync).mockImplementation(() => { });

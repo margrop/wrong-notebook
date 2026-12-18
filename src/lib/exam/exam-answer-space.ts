@@ -43,6 +43,9 @@ export const FILL_ANSWER_SPACE_MAX_PX = 320;
 export const SOLUTION_EXTRA_PER_PART_PX = 120;
 export const SOLUTION_MAX_PX = 560;
 
+/** 紧凑排版模式下自动留白上限（px）：避免单题过大导致整题被推到下一页产生大片空白 */
+export const COMPACT_AUTO_ANSWER_SPACE_MAX_PX = 120;
+
 /** 单题手动调整留白高度的范围与步进（px） */
 export const MIN_CUSTOM_ANSWER_SPACE_PX = 0;
 export const MAX_CUSTOM_ANSWER_SPACE_PX = 600;
@@ -68,6 +71,8 @@ export function normalizeCustomAnswerSpacePx(value: unknown): number | null {
 // 选项标记：行首、空白或括号/句读后的 A. / B．/ C: / D：，行首或两个以上空白/括号后的 A、，或括号包住的 (A) / （B）；
 // 不认普通文字中单个空格后的“A、B 两地”，避免把几何点名、地名当作选项
 const CHOICE_MARK = /(?:(?:^|[\s*+\-)）:：。？?；;，,_])([A-D])\s*[.．:：]|(?:^|\s{2,}|[)）:：。？?])([A-D])\s*、|[(（]([A-D])[)）])/gm;
+// 小学常见圈号选项：① / ② / ③ / ④（出现在行首或空白/句读后）
+const CIRCLED_CHOICE_MARK = /(?:^|[\s。？?：:；;，,])([①②③④])/gm;
 const JUDGMENT_HINT = /判断(?:下列|以下|正误|对错|题)|对的(?:打|画)|错的(?:打|画)|true\s*(?:or|\/)\s*false/i;
 // 填空标记：下划线（含 Markdown 转义）、LaTeX 横线/空白、全角/半角空括号、方括号或句末等号
 const FILL_MARK = /_{2,}|(?:\\_){2,}|\\underline|\\rule\b|\\hspace\b|（\s*）|【\s*】|\[\s+\]|(?<![A-Za-z0-9_])\(\s*\)|[=＝]\s*[。？?]?\s*$|填空/;
@@ -76,13 +81,54 @@ const SOLUTION_HINT = /求证|证明[：:，,]|写出(?:解题|计算|推导|推
 // 小问编号：全角（1）任意位置，半角 (1) 只认行首或句读之后，避免把 f(1) 当作小问
 const PART_MARK_FULL = /（\s*(\d{1,2})\s*）/g;
 const PART_MARK_HALF = /(?:^|[\n。；;：:？?！!]\s*)\(\s*(\d{1,2})\s*\)/g;
+const PART_SPLIT = /（\s*\d{1,2}\s*）|(?:^|[\n。；;：:？?！!]\s*)\(\s*\d{1,2}\s*\)/g;
+
+/** 已知标准题型 key 映射到作答留白分类；未知或自定义题型返回 null 交由题干推断 */
+function questionTypeToKind(questionType?: string | null): QuestionKind | null {
+    switch (questionType) {
+        case 'single_choice':
+        case 'multiple_choice':
+            return 'choice';
+        case 'true_false':
+            return 'judgment';
+        case 'fill_blank':
+            return 'fill';
+        case 'solution':
+        case 'calculation':
+        case 'proof':
+            return 'solution';
+        default:
+            return null;
+    }
+}
+
+/**
+ * 多小问纯填空判断：如“(1) ▲+▲=10 ▲=() (2) ★+★=20 ★=(___)”，
+ * 若每个小问都带填空标记且不含解答/证明要求，则按填空题留白而非大题 360px 留白。
+ */
+function areAllPartsFill(text: string): boolean {
+    const matches = Array.from(text.matchAll(PART_SPLIT));
+    if (matches.length < 2) return false;
+    const segments: string[] = [];
+    for (let i = 0; i < matches.length; i += 1) {
+        const start = (matches[i].index ?? 0) + matches[i][0].length;
+        const end = i + 1 < matches.length ? (matches[i + 1].index ?? text.length) : text.length;
+        segments.push(text.slice(start, end).trim());
+    }
+    return segments.every((segment) => segment.length > 0 && FILL_MARK.test(segment));
+}
 
 /** 根据题干文字推断题型；无法识别时按解答题处理 */
 export function detectQuestionKind(text: string): QuestionKind {
     const letters = new Set(Array.from(text.matchAll(CHOICE_MARK), (match) => match[1] ?? match[2] ?? match[3]));
     if (letters.has('A') && letters.has('B') && letters.has('C')) return 'choice';
+    const circled = new Set(Array.from(text.matchAll(CIRCLED_CHOICE_MARK), (match) => match[1]));
+    if (circled.has('①') && circled.has('②') && circled.has('③') && !SOLUTION_HINT.test(text)) return 'choice';
     if (JUDGMENT_HINT.test(text)) return 'judgment';
-    if (countQuestionParts(text) > 1 || SOLUTION_HINT.test(text)) return 'solution';
+    if (SOLUTION_HINT.test(text)) return 'solution';
+    if (countQuestionParts(text) > 1) {
+        return areAllPartsFill(text) ? 'fill' : 'solution';
+    }
     if (FILL_MARK.test(text)) return 'fill';
     return 'solution';
 }
@@ -132,14 +178,15 @@ function fillAnswerSpacePx(answerText?: string | null): number {
     );
 }
 
-/** 计算一道题下方的留白高度（px）；填空题可按答案文字宽度扩展 */
+/** 计算一道题下方的留白高度（px）；优先使用已知题型，填空题可按答案文字宽度扩展 */
 export function getAnswerSpacePx(
     mode: AnswerSpaceMode,
     questionText: string,
     answerText?: string | null,
+    questionType?: string | null,
 ): number {
     if (mode !== 'auto') return FIXED_ANSWER_SPACE_PX[mode];
-    const kind = detectQuestionKind(questionText);
+    const kind = questionTypeToKind(questionType) ?? detectQuestionKind(questionText);
     if (kind === 'fill') return fillAnswerSpacePx(answerText);
     if (kind !== 'solution') return AUTO_ANSWER_SPACE_PX[kind];
     const extra = (countQuestionParts(questionText) - 1) * SOLUTION_EXTRA_PER_PART_PX;
@@ -152,9 +199,12 @@ export function resolveQuestionAnswerSpacePx(
     questionText: string,
     customPx?: number | null,
     answerText?: string | null,
+    questionType?: string | null,
+    compact = false,
 ): number {
     if (typeof customPx === 'number' && Number.isFinite(customPx)) {
         return clampAnswerSpacePx(customPx);
     }
-    return getAnswerSpacePx(mode, questionText, answerText);
+    const px = getAnswerSpacePx(mode, questionText, answerText, questionType);
+    return compact && mode === 'auto' ? Math.min(COMPACT_AUTO_ANSWER_SPACE_MAX_PX, px) : px;
 }

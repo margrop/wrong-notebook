@@ -1,5 +1,6 @@
 import { test, expect } from './support/fixtures';
 import type { Scenario } from './support/fixtures';
+import { openExamCreateDrawer } from './support/flows';
 
 /** 生成 6 道测试错题：3 道单选题、2 道填空题、1 道未设题型 */
 async function createSixItems(scenario: Scenario) {
@@ -11,9 +12,8 @@ async function createSixItems(scenario: Scenario) {
 }
 
 /** 通过 UI 创建一份 6 题原题直出试卷，返回试卷 ID */
-async function createOriginalExam(page: import('./support/fixtures').Page, count: string) {
-    await page.goto('/exams');
-    await page.getByRole('checkbox', { name: /数学/ }).check();
+async function createOriginalExam(page: import('./support/fixtures').Page, bookId: string, count: string) {
+    await openExamCreateDrawer(page, bookId);
     await page.getByRole('button', { name: '原题', exact: true }).click();
     await page.locator('#exam-count').fill(count);
     await page.getByRole('button', { name: '创建原题试卷', exact: true }).click();
@@ -29,7 +29,8 @@ test.describe('E7 题型筛选与试卷分值', () => {
         const itemCards = page.locator('a[href^="/error-items/"] [data-slot="card"]');
         // 先看到 6 道
         await expect(itemCards).toHaveCount(6);
-        // 点「单选题」按钮
+        // 展开桌面筛选面板后点「单选题」按钮
+        await page.getByTestId('desktop-filters-toggle').click();
         await page.getByRole('button', { name: '单选题', exact: true }).click();
         await expect(itemCards).toHaveCount(3);
         // 再加选「未设置」
@@ -40,9 +41,8 @@ test.describe('E7 题型筛选与试卷分值', () => {
     test('[E2E-F7-2] 原题直出 + 同时生成 A/B 卷', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);
-        await page.goto('/exams');
-        // 组卷：选择错题本、原题模式、题数 3、同时生成 A/B 卷
-        await page.getByRole('checkbox', { name: /数学/ }).check();
+        // 组卷：当前错题本、原题模式、题数 3、同时生成 A/B 卷
+        await openExamCreateDrawer(page, scenario.book.id);
         await page.getByRole('button', { name: '原题', exact: true }).click();
         await page.locator('#exam-count').fill('3');
         await page.locator('#exam-parallel').click();
@@ -75,7 +75,7 @@ test.describe('E7 题型筛选与试卷分值', () => {
     test('[E2E-F7-3] 试卷详情设置每题分值与总分', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);
-        const id = await createOriginalExam(page, '3');
+        const id = await createOriginalExam(page, scenario.book.id, '3');
         // 设置每题 5 分
         const uniform = page.getByRole('spinbutton', { name: '每题统一分值', exact: true });
         await uniform.fill('5');
@@ -99,7 +99,7 @@ test.describe('E7 题型筛选与试卷分值', () => {
     test('[E2E-F7-4] 按题型分大题', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);
-        const id = await createOriginalExam(page, '6');
+        const id = await createOriginalExam(page, scenario.book.id, '6');
         // 通过 API 设置分值（UI 输入受 FIXME 中 HTML 验证 bug 影响）
         await page.request.patch(`/api/exams/${id}`, { data: { score: 5 } });
         // 打开按题型分大题（Radix Checkbox 用 click 切换）
@@ -123,7 +123,7 @@ test.describe('E7 题型筛选与试卷分值', () => {
     test('[E2E-F7-6] 打印定位二维码开关与题目区域保存', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);
-        const id = await createOriginalExam(page, '3');
+        const id = await createOriginalExam(page, scenario.book.id, '3');
         await page.goto(`/exams/${id}/print`);
         // 默认开启：每题一个二维码，编码试卷与题目 ID
         await expect(page.locator('.exam-qr-marker')).toHaveCount(3);
@@ -140,8 +140,7 @@ test.describe('E7 题型筛选与试卷分值', () => {
     test('[E2E-F7-5] 组卷时按题型筛选', async ({ page, scenario }) => {
         await createSixItems(scenario);
         await scenario.login(page);
-        await page.goto('/exams');
-        await page.getByRole('checkbox', { name: /数学/ }).check();
+        await openExamCreateDrawer(page, scenario.book.id);
         await page.getByRole('button', { name: '原题', exact: true }).click();
         // 只选填空题
         await page.getByRole('button', { name: '填空题', exact: true }).click();

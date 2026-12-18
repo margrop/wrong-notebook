@@ -105,7 +105,7 @@ describe('evaluateErrorItemMastery', () => {
         vi.clearAllMocks();
     });
 
-    it('AI 评估成功时保存 AI 概率并按阈值自动标记', async () => {
+    it('默认直接使用规则公式估算掌握度且不调用 AI', async () => {
         mocks.findUnique.mockResolvedValue({
             id: 'item-1',
             userId: 'user-1',
@@ -116,18 +116,23 @@ describe('evaluateErrorItemMastery', () => {
             tags: [{ name: '方程' }],
             practiceRecords: [record('correct', 'hard', 1), record('correct', 'hard', 2)],
         });
-        mocks.evaluateMastery.mockResolvedValue({ probability: 0.86, reason: '连续做对困难题' });
 
         await evaluateErrorItemMastery('item-1');
 
-        // 后台评估的用量记在错题所属用户名下，单独归为 mastery
-        expect(getAIService).toHaveBeenCalledWith({ userId: 'user-1', kind: 'mastery' });
-        const input = mocks.evaluateMastery.mock.calls[0][0];
-        expect(input.knowledgePoints).toEqual(['方程']);
-        expect(input.history).toHaveLength(2);
+        expect(getAIService).not.toHaveBeenCalled();
+        expect(mocks.evaluateMastery).not.toHaveBeenCalled();
+        const expected = computeRuleMastery([
+            { result: 'correct', difficulty: 'hard' },
+            { result: 'correct', difficulty: 'hard' },
+        ]);
         expect(mocks.update).toHaveBeenCalledWith({
             where: { id: 'item-1' },
-            data: expect.objectContaining({ masteryProbability: 0.86, masterySource: 'ai', masteryLevel: 2, masteryReason: '连续做对困难题' }),
+            data: expect.objectContaining({
+                masteryProbability: expected,
+                masterySource: 'rule',
+                masteryLevel: 2,
+                masteryReason: '共练习 2 次，做对 2 次（规则估算）',
+            }),
         });
     });
 
@@ -142,32 +147,14 @@ describe('evaluateErrorItemMastery', () => {
             tags: [],
             practiceRecords: [record('correct', 'hard', 1)],
         });
-        mocks.evaluateMastery.mockResolvedValue({ probability: 0.86, reason: '做对一次' });
 
         await evaluateErrorItemMastery('item-1');
 
+        expect(getAIService).not.toHaveBeenCalled();
         expect(mocks.update.mock.calls[0][0].data.masteryLevel).toBe(1);
     });
 
-    it('用户未同意 AI 数据授权时不调用 AI，按规则估算', async () => {
-        mocks.findUnique.mockResolvedValue({
-            id: 'item-1',
-            userId: 'user-1',
-            questionText: '题目',
-            mistakeStatus: null,
-            subjectId: null,
-            user: { masteryThreshold: 50, aiDataConsentAt: null },
-            tags: [],
-            practiceRecords: [record('correct', 'hard', 1)],
-        });
-
-        await evaluateErrorItemMastery('item-1');
-
-        expect(mocks.evaluateMastery).not.toHaveBeenCalled();
-        expect(mocks.update.mock.calls[0][0].data.masterySource).toBe('rule');
-    });
-
-    it('AI 失败时使用规则公式兜底', async () => {
+    it('做错记录按规则估算并保持复习中状态', async () => {
         mocks.findUnique.mockResolvedValue({
             id: 'item-1',
             userId: 'user-1',
@@ -178,10 +165,10 @@ describe('evaluateErrorItemMastery', () => {
             tags: [],
             practiceRecords: [record('wrong')],
         });
-        mocks.evaluateMastery.mockRejectedValue(new Error('AI_CONNECTION_FAILED'));
 
         await evaluateErrorItemMastery('item-1');
 
+        expect(getAIService).not.toHaveBeenCalled();
         const data = mocks.update.mock.calls[0][0].data;
         expect(data.masterySource).toBe('rule');
         expect(data.masteryLevel).toBe(1);

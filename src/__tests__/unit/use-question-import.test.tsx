@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
     saveParsedQuestion: vi.fn(),
     toastError: vi.fn(),
     toastSuccess: vi.fn(),
+    toastInfo: vi.fn(),
     createImportTask: vi.fn(),
     fetchImportTask: vi.fn(),
     markImportTaskRead: vi.fn(async () => undefined),
@@ -39,7 +40,7 @@ vi.mock('@/lib/image-pipeline', async (importOriginal) => ({
     prepareImage: pipeline.prepareImage,
     renderRegion: pipeline.renderRegion,
 }));
-vi.mock('@/lib/feedback', () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
+vi.mock('@/lib/feedback', () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess, info: mocks.toastInfo } }));
 vi.mock('@/lib/import/import-task-client', () => ({
     createImportTask: mocks.createImportTask,
     fetchImportTask: mocks.fetchImportTask,
@@ -272,5 +273,23 @@ describe('题目导入流程', () => {
         expect(flow.batchImages).toHaveLength(2);
         expect(flow.batchImages?.[0]).toMatchObject({ dataUrl: IMAGE, timings: { read: 12, convert: 800, crop: 30, compress: 120 } });
         expect(mocks.createImportTask).not.toHaveBeenCalled();
+    });
+
+    it('手机端开启 forceAutoImport 与 silentOnSuccess 时强制免确认直入，正常入库静默不弹卡片，失败时展示异常卡片', async () => {
+        mocks.confirmBeforeImport = true;
+        mocks.createImportTask.mockResolvedValueOnce(task({ status: 'analyzing', mode: 'auto' }));
+        mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'saved', mode: 'auto', errorItemId: 'saved-1', duplicate: false }));
+        await render({ forceAutoImport: true, silentOnSuccess: true });
+        await act(async () => {});
+
+        await chooseAndCrop();
+        expect(mocks.createImportTask).toHaveBeenCalledWith(expect.objectContaining({ mode: 'auto' }));
+        expect(mocks.toastInfo).toHaveBeenCalledWith(translations.zh.upload.mobileSilentSubmitted);
+        await flushTimers();
+        expect(flow.showPendingTaskCard).toBe(false);
+
+        mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'failed', mode: 'auto', error: 'AI_TIMEOUT' }));
+        await act(async () => { await flow.refreshPendingTask(); });
+        expect(flow.showPendingTaskCard).toBe(true);
     });
 });

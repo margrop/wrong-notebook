@@ -1,13 +1,14 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { getAIService } from "@/lib/ai";
 import type { DifficultyLevel } from "@/lib/ai/types";
 import { createLogger } from "@/lib/logger";
 import { runReservedTask, startBackgroundTask } from "@/lib/background-tasks";
 import { resolveNotebookScope, SUBJECT_DISPLAY_NAMES } from "@/lib/notebook-scope";
 import { getActiveCustomQuestionTypes } from "@/lib/question/custom-question-type-store";
-import { normalizeFigureSource } from "@/lib/figure-scale";
+import { normalizeQuestionType } from "@/lib/question/question-type";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { refreshPaperStatus } from "@/lib/exam/exam-status";
 import { ORIGINAL_SNAPSHOT_SELECT, snapshotOriginalQuestion } from "@/lib/exam/exam-results";
@@ -157,13 +158,15 @@ export async function regenerateExamQuestion(
         }
 
         const effectiveDifficulty = options?.difficulty ?? resolveQuestionDifficulty(question.difficulty, question.paper.difficulty);
+        const questionType = normalizeQuestionType(question.questionType ?? source.questionType);
         const generated = await wrap('exam', async () => (await getAIService({ userId, kind: 'exam' })).generateSimilarQuestion(
             source.questionText || '',
             parseTagNames(source),
             language,
             effectiveDifficulty as DifficultyLevel,
             source.gradeSemester,
-            source.figureSvg
+            source.figureSvg,
+            questionType
         ));
         // AI 生成耗时较长，期间可能已录入结果，写入时再次确认
         const { count } = await prisma.examQuestion.updateMany({
@@ -178,10 +181,8 @@ export async function regenerateExamQuestion(
                 figureSvg: generated.figureSvg ?? null,
                 figureImage: source.figureImage,
                 figureUploadImage: source.figureUploadImage,
-                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(source.figureSource, {
-                    image: source.figureImage,
-                    upload: source.figureUploadImage,
-                }),
+                figureSource: generated.figureSvg ? 'svg' : 'none',
+                ...(questionType ? { questionType } : {}),
                 printRegions: null,
                 qrMarkers: null,
                 error: null,
@@ -232,7 +233,7 @@ export async function regenerateExamQuestion(
         if (!result.answerText.trim() && !result.analysis.trim()) throw new Error('EMPTY_ANSWER');
 
         const data = { answerText: result.answerText, analysis: result.analysis };
-        await prisma.$transaction([
+        await runSerializedBatchTransaction(() => [
             prisma.examQuestion.update({ where: { id: questionId }, data }),
             // 已录入记录保存的是同一道题，解答快照一并更新
             prisma.practiceRecord.updateMany({ where: { examQuestionId: questionId }, data }),

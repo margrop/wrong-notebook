@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { MAX_PAPER_LEVEL_LENGTH } from "@/lib/constants/paper-level";
 import type { QuestionTypeFilterValue, TimeFilter } from "@/lib/error-list/error-list-filters";
 import { buildErrorListWhere, parseErrorListQueryParams } from "@/lib/error-list/error-list-query";
@@ -351,7 +352,7 @@ export async function updateQuestionsBatch(user: User, input: BatchUpdateQuestio
                 data.mistakeStatus = normalizeMistakeStatusForSave(mistakeStatus, item.wrongAnswerText);
             }
 
-            const updatedItem = await prisma.$transaction(async (tx) => {
+            const updatedItem = await runSerializedTransaction(async (tx) => {
                 if (knowledgePoints !== undefined) {
                     const tagNames = knowledgePoints ?? [];
                     const { subjectKey, tagSet } = inferTagScope(item.subject);

@@ -25,6 +25,9 @@ export interface StructuredQuestionItem {
     difficultyStars?: number | null;
     wrongAnswer?: string | null;
     questionType?: string | null;
+    subject?: string | null;
+    gradeSemester?: string | null;
+    source?: string | null;
     /** 题目原图 data URL（Word 内嵌图片或 JSON images 合成后） */
     image?: string | null;
 }
@@ -103,6 +106,9 @@ function normalizeItem(item: StructuredQuestionItem): Record<string, unknown> {
         difficultyStars: item.difficultyStars ?? undefined,
         wrongAnswer: trimmed(item.wrongAnswer),
         questionType: item.questionType?.trim() ? item.questionType.trim().slice(0, 100) : undefined,
+        subject: item.subject?.trim() ? item.subject.trim().slice(0, 100) : undefined,
+        gradeSemester: item.gradeSemester?.trim() ? item.gradeSemester.trim().slice(0, 100) : undefined,
+        source: item.source?.trim() ? item.source.trim().slice(0, 200) : undefined,
         image: item.image ?? undefined,
     };
 }

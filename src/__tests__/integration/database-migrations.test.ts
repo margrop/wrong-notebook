@@ -189,7 +189,7 @@ describe('真实 Prisma 数据库迁移', () => {
         }
         const beforeRelated = relatedTables.map((table) => rows(table).map((row) => {
             // 新增的用户偏好列：旧用户升级后按默认值补齐；AI 数据授权仍为空，识别默认改为先人工核对
-            if (table === 'User') return { ...row, aiDataConsentAt: row.aiDataConsentAt ?? null, confirmBeforeImport: 1, errorItemSeq: 999 + (seqCounts.get(String(row.id)) ?? 0), mobileNavFourth: row.mobileNavFourth ?? 'exams' };
+            if (table === 'User') return { ...row, aiDataConsentAt: row.aiDataConsentAt ?? null, confirmBeforeImport: 1, errorItemSeq: 999 + (seqCounts.get(String(row.id)) ?? 0), mobileNavFourth: row.mobileNavFourth ?? 'exams', adminOwnNotebookEnabled: 1 };
             if (table === 'Subject' || table === 'KnowledgeTag') return { ...row, tagSet: row.tagSet ?? 'default' };
             if (table === 'ExamQuestion') return { ...row, bankQuestionId: null, mode: null, difficulty: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', figureScale: row.figureScale ?? 100, figureAlign: row.figureAlign ?? 'center', answerSpacePx: null, score: null, questionType: null, printRegions: null, qrMarkers: null };
             if (table === 'ExamPaper') return { ...row, mode: row.mode ?? 'generate', groupByType: row.groupByType ?? 0 };
@@ -208,7 +208,7 @@ describe('真实 Prisma 数据库迁移', () => {
             expect(rows('ErrorItem').find((entry) => entry.id === item.id)).toEqual({
                 ...item, paperLevel: group?.id ?? null, figureScale: hasScale ? 65 : 100, figureAlign: 'center', answerSpacePx: null,
                 figureImage: null, figureUploadImage: null, figureSource: 'svg', analysisFigureSvg: null, seqNo: expectedSeqNo.get(String(item.id)),
-                subQuestions: null, normalizedHash: null, normalizedLength: null,
+                subQuestions: null, normalizedHash: null, normalizedLength: null, nextReviewAt: null, reviewStage: null, reviewTimeZone: null,
             });
         }
         expect(relatedTables.map(rows)).toEqual(beforeRelated);
@@ -267,7 +267,7 @@ describe('真实 Prisma 数据库迁移', () => {
                 VALUES ('existing-item', 'existing-user', 'original', 'custom-group', 175, '2026-10-01');
         `);
         interface LegacyRow { [key: string]: unknown; questionType?: unknown; }
-        const beforeItems = rows('ErrorItem').map((item) => ({ ...(item as LegacyRow), figureAlign: 'center', answerSpacePx: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', questionType: (item as LegacyRow).questionType ?? null, analysisFigureSvg: null, seqNo: 1000, subQuestions: null, normalizedHash: null, normalizedLength: null }));
+        const beforeItems = rows('ErrorItem').map((item) => ({ ...(item as LegacyRow), figureAlign: 'center', answerSpacePx: null, figureImage: null, figureUploadImage: null, figureSource: 'svg', questionType: (item as LegacyRow).questionType ?? null, analysisFigureSvg: null, seqNo: 1000, subQuestions: null, normalizedHash: null, normalizedLength: null, nextReviewAt: null, reviewStage: null, reviewTimeZone: null }));
         const beforeGroups = rows('PaperGroup');
         closeDatabase();
 
@@ -276,5 +276,23 @@ describe('真实 Prisma 数据库迁移', () => {
         expectConstraints();
         expect(rows('ErrorItem')).toEqual(beforeItems);
         expect(rows('PaperGroup')).toEqual(beforeGroups);
+    }, 120000);
+
+    it('升级迁移将存量管理员账号的 adminOwnNotebookEnabled 统一重置为 false', () => {
+        const disableMigration = '20261213000000_disable_existing_admin_own_notebook';
+        deploy(migrations.filter((name) => name < disableMigration));
+        openDatabase();
+        database!.exec(`
+            INSERT INTO "User" (id, email, password, role, adminOwnNotebookEnabled, updatedAt) VALUES
+                ('legacy-admin', 'legacy-admin@example.com', 'test-only', 'admin', 1, '2026-10-01'),
+                ('legacy-user', 'legacy-user@example.com', 'test-only', 'user', 1, '2026-10-01');
+        `);
+        closeDatabase();
+
+        deploy();
+        openDatabase();
+        const users = rows('User');
+        expect(users.find((user) => user.id === 'legacy-admin')?.adminOwnNotebookEnabled).toBe(0);
+        expect(users.find((user) => user.id === 'legacy-user')?.adminOwnNotebookEnabled).toBe(1);
     }, 120000);
 });

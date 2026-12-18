@@ -24,10 +24,17 @@ export interface AiAccessDenial {
     details?: Record<string, unknown>;
 }
 
-/** 为某个用户单独指定的 AI 配置：只支持 OpenAI 兼容接口 */
+/** 账号扩展覆盖支持的接口协议：默认 OpenAI Chat Completions，可选 Anthropic Messages 或 OpenAI Responses API */
+export type AiProviderOverrideProtocol = "openai" | "anthropic" | "openai-responses";
+
+/** 为某个用户单独指定的 AI 配置 */
 export interface AiProviderOverride {
     /** 记入用量的渠道名 */
     provider: string;
+    /** 接口协议，缺省为 openai（Chat Completions） */
+    protocol?: AiProviderOverrideProtocol;
+    /** 可选的服务端请求实现，供扩展限制出站网络访问。 */
+    fetch?: typeof fetch;
     baseUrl: string;
     apiKey: string;
     model: string;
@@ -35,10 +42,20 @@ export interface AiProviderOverride {
 
 /** 账号扩展能力：供下游托管版本动态控制前端入口可见性与透传只读元数据 */
 export interface UserAccountCapabilities {
+    /** 非管理员复用账号菜单和查看提示条，授权由服务端单独校验。 */
+    viewAs?: {
+        endpoint: string;
+        accountsUrl: string;
+        ownerLabel: string;
+        returnLabel: string;
+        target: { id: string; name: string | null; email: string } | null;
+    };
     /** 是否在前端隐藏系统/个人 AI 配置入口 */
     hideAiSettings?: boolean;
     /** 是否隐藏账号注销入口（例如受控子账号由主账号管理） */
     hideSelfDelete?: boolean;
+    /** 是否关闭本人错题录入与管理（例如家长账号仅保留首页与真题库，切换查看子女时仍显示完整导航） */
+    hideOwnNotebook?: boolean;
     /** 透传给扩展前端组件的只读元数据（如套餐名、角色标识） */
     meta?: Record<string, unknown>;
 }
@@ -56,5 +73,7 @@ export interface AiAccountProvider {
     /** 用户被删除后调用（自助注销、管理员删除、系统初始化）；出错只记日志 */
     onUserDeleted(userId: string): Promise<void>;
     /** 可选：返回当前用户的账号扩展能力与只读元数据；未实现时前端按默认能力展示 */
-    getCapabilities?(userId: string): Promise<UserAccountCapabilities>;
+    getCapabilities?(userId: string, request?: Request): Promise<UserAccountCapabilities>;
+    /** 校验当前请求的代理身份。无选择时返回 null，失效时返回 false，禁止回退到本人写入。 */
+    resolveActingUserId?(principalId: string, request: Request): Promise<string | null | false>;
 }

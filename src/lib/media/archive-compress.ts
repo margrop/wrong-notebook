@@ -1,8 +1,8 @@
 import "server-only";
 
-import sharp from "sharp";
 import { createLogger } from "@/lib/logger";
 import { getErrorMessage } from "@/lib/error-message";
+import { loadSharp } from "@/lib/sharp";
 import { normalizeAllowedMimeType } from "./refs";
 import type { AllowedMediaMimeType } from "./refs";
 
@@ -42,13 +42,13 @@ function parsePositiveInt(raw: string | undefined, fallback: number, min: number
  * - 未显式设置时：仅外部存储（s3）默认开启，inline 默认关闭以保持零回归。
  */
 export function shouldArchiveCompress(
-    storageKind: "inline" | "s3",
+    storageKind: "inline" | "s3" | "local",
     env: Record<string, string | undefined> = process.env
 ): boolean {
     const flag = env.MEDIA_ARCHIVE_COMPRESS?.trim().toLowerCase();
     if (flag === "false") return false;
     if (flag === "true") return true;
-    return storageKind === "s3";
+    return storageKind !== "inline";
 }
 
 /**
@@ -57,7 +57,7 @@ export function shouldArchiveCompress(
  * - 最长边限制默认 1280px（MEDIA_ARCHIVE_MAX_LONG_EDGE），不放大原图；
  * - 优先转为 WebP，质量默认 65（MEDIA_ARCHIVE_WEBP_QUALITY）；
  * - 仅在压缩后体积更小时采用压缩结果，否则保留原二进制；
- * - 解码失败时安全回退原二进制，不阻断入库。
+ * - sharp 不可用或解码失败时安全回退原二进制，不阻断入库。
  */
 export async function compressImageForArchive(
     buffer: Buffer,
@@ -71,6 +71,17 @@ export async function compressImageForArchive(
     }
 
     const originalBytes = buffer.byteLength;
+    const sharp = await loadSharp();
+    if (!sharp) {
+        return {
+            buffer,
+            mimeType: normalizedMime,
+            compressed: false,
+            originalBytes,
+            finalBytes: originalBytes,
+        };
+    }
+
     const maxLongEdge = options.maxLongEdge
         ?? parsePositiveInt(env.MEDIA_ARCHIVE_MAX_LONG_EDGE, DEFAULT_ARCHIVE_MAX_LONG_EDGE, 64, 8192);
     const webpQuality = options.webpQuality

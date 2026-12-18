@@ -17,12 +17,14 @@ import { resolveImageToDataUrl } from "@/lib/media/persist";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import type { SubQuestion } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, serializeSubResults } from "@/lib/question/sub-results";
 import type { SubQuestionResult } from "@/lib/question/sub-results";
 import type { PracticeResult } from "@/types/api";
 import type { User } from "@prisma/client";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 const logger = createLogger('exam-grading');
 
@@ -349,11 +351,12 @@ export async function gradeExamQuestions(input: GradeExamQuestionsInput): Promis
 
         const draft = mapExamGradingResult(grading, target.score, target.subQuestions, language);
         try {
-            const record = await prisma.$transaction(async (tx) => {
+            const record = await runSerializedTransaction(async (tx) => {
                 const created = await tx.practiceRecord.create({
                     data: buildAttemptData(target, draft, userId, difficulty),
                     select: { id: true },
                 });
+                if (target.errorItemId) await syncErrorItemReviewSchedule(target.errorItemId, undefined, tx);
                 await tx.examPaper.update({ where: { id: paperId }, data: { resultsRecordedAt: new Date() } });
                 return created;
             });

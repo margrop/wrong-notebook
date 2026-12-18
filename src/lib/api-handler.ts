@@ -57,7 +57,7 @@ type Handler<Context> = (req: Request, ctx: Context) => Promise<Response>;
 
 type AnyContext = Record<string, unknown>;
 
-async function resolveUser(): Promise<{ user: User; session: Session } | { error: Response }> {
+async function resolveUser(req?: Request, principalOnly = false): Promise<{ user: User; session: Session } | { error: Response }> {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
         return { error: unauthorized("Authentication required") };
@@ -97,6 +97,21 @@ async function resolveUser(): Promise<{ user: User; session: Session } | { error
         } catch {
             // 非请求上下文（如直接调用路由的测试）没有 cookie 存储，按管理员本人处理
         }
+    } else if (!principalOnly && req?.headers.get("cookie")) {
+        try {
+            const { aiAccountProvider } = await import("@wrong-notebook/ai-account");
+            const targetId = await aiAccountProvider.resolveActingUserId?.(principal.id, req);
+            if (targetId === false) return { error: forbidden("Invalid account selection") };
+            if (targetId && targetId !== principal.id) {
+                const target = await prisma.user.findUnique({ where: { id: targetId } });
+                if (!target?.isActive || target.role !== "user") {
+                    return { error: forbidden("Account unavailable") };
+                }
+                return { user: target, session: principalSession };
+            }
+        } catch {
+            return { error: forbidden("Could not verify account selection") };
+        }
     }
 
     return { user: principal, session: principalSession };
@@ -121,10 +136,10 @@ function eulaPendingFor(req: Request | undefined): boolean {
 function wrapWithAuth<Context extends AnyContext>(
     requireAdmin: boolean,
     handler: Handler<Context & AuthenticatedContext>,
-    options: AdminRouteOptions = {}
+    options: AdminRouteOptions & { principalOnly?: boolean } = {}
 ): (req?: Request, ctx?: Context) => Promise<Response> {
     return async (req?: Request, ctx?: Context): Promise<Response> => {
-        const resolved = await resolveUser();
+        const resolved = await resolveUser(req, options.principalOnly);
         if ("error" in resolved) {
             return resolved.error;
         }
@@ -150,9 +165,10 @@ function wrapWithAuth<Context extends AnyContext>(
  * req 与 ctx 参数可选，兼容测试中直接以 0 参或 1 参调用的情况。
  */
 export function withUser<Context extends AnyContext = AnyContext>(
-    handler: Handler<Context & AuthenticatedContext>
+    handler: Handler<Context & AuthenticatedContext>,
+    options?: { principalOnly?: boolean }
 ): (req?: Request, ctx?: Context) => Promise<Response> {
-    return wrapWithAuth(false, handler);
+    return wrapWithAuth(false, handler, options);
 }
 
 /**

@@ -105,4 +105,22 @@ describe('selectBankExamSourceItems', () => {
             { OR: [{ source: { in: ['2024海淀一模'] } }, { source: null }, { source: '' }] },
         ]);
     });
+
+    it('支持按年级 grades 过滤真题库，空数组或非法年级值不写入 grade 条件', async () => {
+        mocks.subjectFindMany.mockResolvedValue([{ stage: 'junior_high', subjectKey: 'math' }]);
+        mocks.bankFindMany.mockResolvedValue(candidates);
+
+        await selectBankExamSourceItems('user-1', {
+            ...selection,
+            grades: [7, 8, 7, 99, 0],
+        });
+        expect(mocks.bankFindMany.mock.calls[0][0].where.grade).toEqual({ in: [7, 8] });
+
+        mocks.bankFindMany.mockClear();
+        await selectBankExamSourceItems('user-1', {
+            ...selection,
+            grades: [],
+        });
+        expect(mocks.bankFindMany.mock.calls[0][0].where).not.toHaveProperty('grade');
+    });
 });

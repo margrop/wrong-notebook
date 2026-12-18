@@ -6,6 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 import { isAdmin } from "@/lib/auth-utils";
+import { cleanupOrphanMediaRefs } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:error-items:delete');
 
@@ -18,7 +19,12 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
         // Verify ownership before deletion
         const errorItem = await prisma.errorItem.findUnique({
             where: { id: id },
-            select: errorItemAccessSelect(user.id),
+            select: {
+                ...errorItemAccessSelect(user.id),
+                originalImageUrl: true,
+                figureImage: true,
+                figureUploadImage: true,
+            },
         });
 
         if (!errorItem) {
@@ -34,6 +40,12 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
         await prisma.errorItem.delete({
             where: { id: id },
         });
+
+        await cleanupOrphanMediaRefs([
+            errorItem.originalImageUrl,
+            errorItem.figureImage,
+            errorItem.figureUploadImage,
+        ]);
 
         return NextResponse.json({ message: "Deleted successfully" });
     } catch (error) {

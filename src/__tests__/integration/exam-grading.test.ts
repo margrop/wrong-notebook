@@ -5,8 +5,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mocks = vi.hoisted(() => {
     const tx = {
-        practiceRecord: { create: vi.fn() },
+        practiceRecord: { create: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         examPaper: { update: vi.fn() },
+        errorItem: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
     };
     return {
         tx,

@@ -1,26 +1,26 @@
+import { enterSelectMode } from './support/flows';
 import { test, expect } from './support/fixtures';
 
 /** 手机窄屏基础控件：录题方式文案完整、页头返回与标题同行 */
 test.describe('手机端基础控件', () => {
     test.use({ viewport: { width: 375, height: 667 } });
 
-    test('[E2E-M10] 首页 4 个录题方式在 375px 下文案不截断', async ({ page, scenario }) => {
+    test('[E2E-M10] 首页手机端拍照录题入口在 375px 下完整可见且不溢出', async ({ page, scenario }) => {
         test.setTimeout(90000);
         await scenario.login(page);
         await page.goto('/');
 
-        const tabs = page.getByRole('tab');
-        await expect(tabs).toHaveCount(4);
-        for (const tab of await tabs.all()) {
-            const box = await tab.boundingBox();
+        const zone = page.getByTestId('mobile-capture-zone');
+        await expect(zone).toBeVisible();
+        for (const testId of ['mobile-camera-cta', 'mobile-album-cta', 'mobile-archive-options']) {
+            const el = page.getByTestId(testId);
+            await expect(el).toBeVisible();
+            const box = await el.boundingBox();
             expect(box).not.toBeNull();
             expect(box!.x).toBeGreaterThanOrEqual(0);
-            expect(box!.x + box!.width).toBeLessThanOrEqual(375);
-            const label = tab.locator('span').last();
-            expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+            expect(box!.x + box!.width).toBeLessThanOrEqual(375 + 1);
         }
-        await expect(page.getByRole('tab', { name: '拍照上传' })).toBeVisible();
-        await expect(page.getByRole('tab', { name: '导入题库文件' })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
     test('[E2E-M12] 手机端多选栏保持单行且弹窗不超出视口', async ({ page, scenario }) => {
@@ -31,8 +31,7 @@ test.describe('手机端基础控件', () => {
         await page.goto(`/notebooks/${scenario.book.id}`);
         await expect(page.getByText(first.questionText!, { exact: false })).toBeVisible({ timeout: 15000 });
 
-        await page.getByRole('button', { name: '更多', exact: true }).first().click();
-        await page.getByRole('menuitem', { name: '多选', exact: true }).click();
+        await enterSelectMode(page);
         for (const item of [first, second]) {
             await page.locator('a', { hasText: item.questionText! }).locator('..').getByRole('checkbox').click();
         }

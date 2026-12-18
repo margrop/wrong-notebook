@@ -2,17 +2,24 @@ import "server-only";
 
 /**
  * 用户自定义题型的读写：分配稳定 key、维护名称唯一性，供 API、AI 提示词与备份导入使用。
- * 自定义题型按用户隔离；停用只影响新增下拉，历史题目的 key 仍可解析出名称。
+ * 自定义题型按用户隔离；支持绑定学科（subjectKey 为 null 表示通用题型）；
+ * 停用只影响新增下拉，历史题目的 key 仍可解析出名称。
  */
 
 import { prisma } from "@/lib/prisma";
-import { CUSTOM_QUESTION_TYPE_KEY_PATTERN, isCustomQuestionTypeKey } from "./custom-question-type";
+import { isNotebookSubject } from "@/lib/notebook-scope";
+import {
+    CUSTOM_QUESTION_TYPE_KEY_PATTERN,
+    isCustomQuestionTypeKey,
+    resolveCustomTypeSubjectKey,
+} from "./custom-question-type";
 import type { CustomQuestionTypeInfo } from "./custom-question-type";
 
-/** 自定义题型输入：key 由服务端分配，调用方只提供名称与说明 */
+/** 自定义题型输入：key 由服务端分配，调用方提供名称、适用学科与说明 */
 export interface CustomQuestionTypeInput {
     nameZh: string;
     nameEn?: string | null;
+    subjectKey?: string | null;
     instructions?: string | null;
     isActive?: boolean;
 }
@@ -28,19 +35,32 @@ export class CustomQuestionTypeNameConflictError extends Error {
     }
 }
 
+/** 规范化适用学科 key：合法学科原样保留，空值或非法值存为 null（通用题型） */
+export function normalizeCustomTypeSubjectKey(value: string | null | undefined): string | null {
+    const trimmed = value?.trim();
+    if (!trimmed) return null;
+    return isNotebookSubject(trimmed) ? trimmed : null;
+}
+
 /** 全部自定义题型，按用户设置顺序返回；activeOnly 用于下拉与提示词 */
 export async function listCustomQuestionTypes(userId: string, activeOnly = false): Promise<CustomQuestionTypeInfo[]> {
     const rows = await prisma.customQuestionType.findMany({
         where: { userId, ...(activeOnly ? { isActive: true } : {}) },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-        select: { id: true, key: true, nameZh: true, nameEn: true, instructions: true, isActive: true },
+        select: { id: true, key: true, nameZh: true, nameEn: true, subjectKey: true, instructions: true, isActive: true },
     });
     return rows;
 }
 
-/** 仅启用的自定义题型：AI 提示词与新增下拉使用 */
-export async function getActiveCustomQuestionTypes(userId: string): Promise<CustomQuestionTypeInfo[]> {
-    return listCustomQuestionTypes(userId, true);
+/** 仅启用的自定义题型：AI 提示词与新增下拉使用；传入 subject 时仅返回通用题型与匹配该学科的题型 */
+export async function getActiveCustomQuestionTypes(
+    userId: string,
+    subject?: string | null,
+): Promise<CustomQuestionTypeInfo[]> {
+    const all = await listCustomQuestionTypes(userId, true);
+    const targetSubject = resolveCustomTypeSubjectKey(subject);
+    if (!targetSubject) return all;
+    return all.filter((type) => !type.subjectKey || type.subjectKey === targetSubject);
 }
 
 /** 为当前用户分配下一个未使用的 key（custom_1、custom_2…），删除后不回收 */
@@ -93,6 +113,7 @@ export async function createCustomQuestionType(userId: string, input: CustomQues
             key,
             nameZh,
             nameEn,
+            subjectKey: normalizeCustomTypeSubjectKey(input.subjectKey),
             instructions: input.instructions?.trim() || null,
             isActive: input.isActive ?? true,
             order: (maxOrder._max.order ?? -1) + 1,
@@ -116,6 +137,7 @@ export async function updateCustomQuestionType(userId: string, id: string, input
         data: {
             ...(input.nameZh !== undefined ? { nameZh } : {}),
             ...(input.nameEn !== undefined ? { nameEn } : {}),
+            ...(input.subjectKey !== undefined ? { subjectKey: normalizeCustomTypeSubjectKey(input.subjectKey) } : {}),
             ...(input.instructions !== undefined ? { instructions: input.instructions?.trim() || null } : {}),
             ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
         },

@@ -105,4 +105,31 @@ describe('渠道分工设置', () => {
         expect(document.body.textContent).toContain('请在上方填写该渠道的设置');
         expect(container.querySelector('[data-testid="provider-form"]')).toBeNull();
     });
+
+    it('支持分别为图片识别、文本分析和备用渠道设置模型，并在预览中展示生效模型', async () => {
+        const onSet = vi.fn();
+        await render(
+            {
+                ...config,
+                routing: {
+                    vision: 'glm',
+                    visionModel: 'glm-4v-plus',
+                    text: 'deepseek',
+                    textModel: 'deepseek-chat',
+                    fallback: 'glm',
+                    fallbackModel: 'glm-4.5-air',
+                },
+            },
+            onSet,
+        );
+
+        expect(document.body.textContent).toContain('图片识别模型（可选）');
+        expect(document.body.textContent).toContain('文本分析模型（可选）');
+        expect(document.body.textContent).toContain('备用模型（可选）');
+        expect(document.body.textContent).toContain('智谱 GLM (glm-4v-plus) → 智谱 GLM (glm-4.5-air)');
+        expect(document.body.textContent).toContain('DeepSeek (deepseek-chat) → 智谱 GLM (glm-4.5-air)');
+
+        const visionModelInput = container.querySelector<HTMLInputElement>('#routing-vision-model');
+        expect(visionModelInput?.value).toBe('glm-4v-plus');
+    });
 });

@@ -1,11 +1,13 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { parseSubQuestions, splitSubQuestions } from "@/lib/question/sub-questions";
 import { deriveSubResultOutcome, missingSubQuestionIndexes, normalizeSubResults, serializeSubResults } from "@/lib/question/sub-results";
 import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
 import type { ExamMode } from "@/lib/exam/exam-types";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
 
 /** 作答结果录入与原题快照复制。 */
 
@@ -53,7 +55,7 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
     const questionMap = new Map(paper.questions.map((question) => [question.id, question]));
     const affected = new Set<string>();
 
-    await prisma.$transaction(async (tx) => {
+    await runSerializedTransaction(async (tx) => {
         for (const { questionId, result, subResults: rawSubResults, score } of results) {
             const question = questionMap.get(questionId);
             // 原题已删除的题目无法计入举一反三记录
@@ -110,6 +112,9 @@ export async function recordExamResults(paperId: string, userId: string, takenAt
         }
     });
 
+    for (const errorItemId of affected) {
+        await syncErrorItemReviewSchedule(errorItemId).catch(() => undefined);
+    }
     return [...affected];
 }
 

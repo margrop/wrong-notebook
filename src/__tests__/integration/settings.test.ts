@@ -89,7 +89,7 @@ describe('/api/settings', () => {
 
             expect(response.status).toBe(200);
             expect(data.aiProvider).toBe('gemini');
-            expect(Object.keys(data).filter((key) => !['aiProvider', 'timeouts', 'timeZone', 'questionNumbering', 'collapseAnswersForStudents'].includes(key))).toEqual([]);
+            expect(Object.keys(data).filter((key) => !['aiProvider', 'timeouts', 'timeZone', 'questionNumbering', 'collapseAnswersForStudents', 'studentFocusMode'].includes(key))).toEqual([]);
             expect(data.timeZone).toBe('Asia/Shanghai');
             expect(data.collapseAnswersForStudents).toBe(true);
             expect(data.figureReview).toBeUndefined();
@@ -633,6 +633,26 @@ describe('/api/settings', () => {
 
             expect((await post({ vision: 'glm', text: 'deepseek', fallback: '' })).status).toBe(200);
             expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith({ routing: { vision: 'glm', text: 'deepseek', fallback: '' } });
+
+            mocks.mockUpdateAppConfig.mockClear();
+            expect((await post({
+                vision: 'glm',
+                visionModel: ' glm-4v-plus ',
+                text: 'glm',
+                textModel: 'glm-4-flash',
+                fallback: 'deepseek',
+                fallbackModel: 'deepseek-reasoner',
+            })).status).toBe(200);
+            expect(mocks.mockUpdateAppConfig).toHaveBeenCalledWith({
+                routing: {
+                    vision: 'glm',
+                    visionModel: 'glm-4v-plus',
+                    text: 'glm',
+                    textModel: 'glm-4-flash',
+                    fallback: 'deepseek',
+                    fallbackModel: 'deepseek-reasoner',
+                },
+            });
 
             mocks.mockUpdateAppConfig.mockClear();
             for (const invalid of [{ vision: 'not-a-provider' }, { text: 42 }, { fallback: ['glm'] }, 'glm']) {

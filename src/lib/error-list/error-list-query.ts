@@ -8,6 +8,7 @@ import { isMasteryStatus, masteryStatusWhere } from "@/lib/mastery-status";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { TimeFilter, QuestionTypeFilterValue } from "@/lib/error-list/error-list-filters";
 import { QUESTION_TYPE_NONE, parseQuestionTypeFilter } from "@/lib/error-list/error-list-filters";
+import { searchErrorItemIdsByFts, type FtsRawQueryClient } from "@/lib/error-list/error-item-fts";
 
 /** 错题列表查询参数（解析自 URL searchParams） */
 export interface ErrorListQueryParams {
@@ -26,7 +27,7 @@ export interface ErrorListQueryParams {
 }
 
 /** buildErrorListWhere 依赖的数据库客户端接口，便于单测 mock */
-export interface ErrorListQueryDeps {
+export interface ErrorListQueryDeps extends FtsRawQueryClient {
     knowledgeTag: {
         findFirst(args: {
             where: { name: string; OR: ({ isSystem: boolean } | { userId: string })[] };
@@ -96,19 +97,32 @@ export async function buildErrorListWhere(
     const andConditions: Prisma.ErrorItemWhereInput[] = [];
 
     if (params.query) {
-        // 搜索条件：在题目、解析、知识点中任一匹配即可
-        andConditions.push({
-            OR: [
-                { questionText: { contains: params.query } },
-                { analysis: { contains: params.query } },
-                { wrongAnswerText: { contains: params.query } },
-                { mistakeAnalysis: { contains: params.query } },
-                { tags: { some: { name: { contains: params.query } } } },
-                { knowledgePoints: { contains: params.query } },
-                ...(isShortId(params.query.trim()) ? [{ shortId: params.query.trim() }] : []),
-                ...(parseSeqNoQuery(params.query) !== null ? [{ seqNo: parseSeqNoQuery(params.query) }] : []),
-            ]
-        });
+        // 优先走 SQLite FTS5 trigram 虚拟表索引，不满足条件或不可用时无感回退到 LIKE
+        const ftsIds = await searchErrorItemIdsByFts(deps, params.query);
+        if (ftsIds !== null) {
+            andConditions.push({
+                OR: [
+                    ...(ftsIds.length > 0 ? [{ id: { in: ftsIds } }] : []),
+                    { tags: { some: { name: { contains: params.query } } } },
+                    ...(isShortId(params.query.trim()) ? [{ shortId: params.query.trim() }] : []),
+                    ...(parseSeqNoQuery(params.query) !== null ? [{ seqNo: parseSeqNoQuery(params.query) }] : []),
+                ],
+            });
+        } else {
+            // 搜索条件：在题目、解析、知识点中任一匹配即可
+            andConditions.push({
+                OR: [
+                    { questionText: { contains: params.query } },
+                    { analysis: { contains: params.query } },
+                    { wrongAnswerText: { contains: params.query } },
+                    { mistakeAnalysis: { contains: params.query } },
+                    { tags: { some: { name: { contains: params.query } } } },
+                    { knowledgePoints: { contains: params.query } },
+                    ...(isShortId(params.query.trim()) ? [{ shortId: params.query.trim() }] : []),
+                    ...(parseSeqNoQuery(params.query) !== null ? [{ seqNo: parseSeqNoQuery(params.query) }] : []),
+                ]
+            });
+        }
     }
 
     // 复习状态筛选：new 待复习 / reviewing 复习中 / mastered 已掌握

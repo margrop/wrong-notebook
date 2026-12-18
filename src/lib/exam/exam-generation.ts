@@ -5,7 +5,7 @@ import { getAIService } from "@/lib/ai";
 import type { DifficultyLevel } from "@/lib/ai/types";
 import { createLogger } from "@/lib/logger";
 import { startBackgroundTask } from "@/lib/background-tasks";
-import { normalizeFigureSource } from "@/lib/figure-scale";
+import { normalizeQuestionType } from "@/lib/question/question-type";
 import { bankQuestionGradeSemester, composeBankQuestionText } from "@/lib/question-bank/import";
 import { parseTagNames } from "@/lib/exam/exam-selection";
 import { summarizePaperStatus } from "@/lib/exam/exam-status";
@@ -30,7 +30,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                     figureSvg: true,
                     figureImage: true,
                     figureUploadImage: true,
-                    figureSource: true,
+                    questionType: true,
                     tags: { select: { name: true } },
                 },
             },
@@ -43,7 +43,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
     let sourceFigureSvg: string | null = null;
     let figureImage: string | null = null;
     let figureUploadImage: string | null = null;
-    let figureSource: string = 'svg';
+    let sourceQuestionType: string | null = null;
     if (question?.errorItem) {
         sourceText = question.errorItem.questionText || '';
         tagNames = parseTagNames(question.errorItem);
@@ -51,7 +51,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
         sourceFigureSvg = question.errorItem.figureSvg;
         figureImage = question.errorItem.figureImage;
         figureUploadImage = question.errorItem.figureUploadImage;
-        figureSource = question.errorItem.figureSource;
+        sourceQuestionType = question.errorItem.questionType;
     } else if (question?.bankQuestionId) {
         const bankQuestion = await prisma.bankQuestion.findUnique({
             where: { id: question.bankQuestionId },
@@ -63,6 +63,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 grade: true,
                 semester: true,
                 figureSvg: true,
+                questionType: true,
             },
         });
         if (!bankQuestion) {
@@ -73,6 +74,7 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
         tagNames = parseTagNames({ tags: [], knowledgePoints: bankQuestion.knowledgePoints });
         gradeSemester = bankQuestionGradeSemester(bankQuestion);
         sourceFigureSvg = bankQuestion.figureSvg;
+        sourceQuestionType = bankQuestion.questionType;
     } else {
         await prisma.examQuestion.update({ where: { id: questionId }, data: { status: 'failed', error: 'SOURCE_DELETED' } });
         return;
@@ -80,13 +82,15 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
 
     try {
         const ai = await getAIService({ userId, kind: 'exam' });
+        const questionType = normalizeQuestionType(sourceQuestionType);
         const generated = await ai.generateSimilarQuestion(
             sourceText,
             tagNames,
             language,
             difficulty,
             gradeSemester,
-            sourceFigureSvg
+            sourceFigureSvg,
+            questionType
         );
         await prisma.examQuestion.update({
             where: { id: questionId },
@@ -96,13 +100,11 @@ async function generateQuestion(userId: string, questionId: string, difficulty: 
                 answerText: generated.answerText,
                 analysis: generated.analysis,
                 figureSvg: generated.figureSvg ?? null,
-                // 保留来源错题的原图与上传配图快照：AI 没画出新图时回退显示，也可在试卷中切换来源
+                // 保留来源错题的原图与上传配图快照供用户显式切换；但变式题未生成新图时默认不展示旧图，避免图文矛盾
                 figureImage,
                 figureUploadImage,
-                figureSource: generated.figureSvg ? 'svg' : normalizeFigureSource(figureSource, {
-                    image: figureImage,
-                    upload: figureUploadImage,
-                }),
+                figureSource: generated.figureSvg ? 'svg' : 'none',
+                ...(questionType ? { questionType } : {}),
                 error: null,
             },
         });

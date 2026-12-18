@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { compare, hash } from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { notFound, badRequest, forbidden, conflict, validationError, internalError } from "@/lib/api-errors";
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider";
+import { cleanupOrphanMediaRefs, collectUserMediaRefs } from "@/lib/media/lifecycle";
 import { createLogger } from "@/lib/logger";
 import { isDefaultAdminPassword, DEFAULT_ADMIN_PASSWORD } from "@/lib/default-admin";
 import { syncMasteryLevels } from "@/lib/mastery";
@@ -33,6 +35,7 @@ const userUpdateSchema = z.object({
     enableSvgAnimation: z.boolean().optional(),
     themePreference: z.enum(THEME_PREFERENCES).optional(),
     mobileNavFourth: z.enum(MOBILE_NAV_FOURTH_OPTIONS).optional(),
+    adminOwnNotebookEnabled: z.boolean().optional(),
     questionDuplicateThreshold: z.number().min(1).max(100).multipleOf(0.01).optional(),
     masteryThreshold: z.number().int().min(MIN_MASTERY_THRESHOLD).max(MAX_MASTERY_THRESHOLD).optional(),
 });
@@ -41,7 +44,7 @@ const userUpdateSchema = z.object({
  * GET /api/user
  * 获取当前用户资料；账号停用或不存在时返回 401，view-as 模式下返回目标账号资料
  */
-export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext) => {
+export const GET = withUser(async (_req: Request, { user, session }: AuthenticatedContext) => {
     try {
         const profile = await prisma.user.findUnique({
             where: { id: user.id },
@@ -57,6 +60,7 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
                 enableSvgAnimation: true,
                 themePreference: true,
                 mobileNavFourth: true,
+                adminOwnNotebookEnabled: user.role === 'admin' && user.id === session.user.id,
                 questionDuplicateThreshold: true,
                 masteryThreshold: true,
                 aiDataConsentAt: true,
@@ -80,14 +84,20 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
 async function handlePatch(req: Request, { session, user }: AuthenticatedContext) {
     try {
         const body = await req.json();
-        const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
+        const { name, email, password, currentPassword, educationStage, enrollmentYear, gradeRecognitionMode, fixedGradeSemester, confirmBeforeImport, enableGeogebra, enableSvgAnimation, themePreference, mobileNavFourth, adminOwnNotebookEnabled, questionDuplicateThreshold, masteryThreshold } = userUpdateSchema.parse(body);
 
         // 管理员以他人身份查看（view-as）时，普通偏好可按目标账号更新，但账号凭据不能误改
-        if (session.user.id !== user.id && (email || (password && password.length > 0))) {
+        const emailChanged = Boolean(email && email.trim() && email.trim() !== user.email);
+        if (session.user.id !== user.id && (emailChanged || (password && password.length > 0))) {
             return forbidden("Cannot modify credentials while viewing another account");
         }
 
         const updateData: Prisma.UserUpdateInput = {};
+        const ownAdminProfile = user.role === 'admin' && user.id === session.user.id;
+        if (adminOwnNotebookEnabled !== undefined) {
+            if (!ownAdminProfile) return forbidden("Only administrators can change their own notebook navigation");
+            updateData.adminOwnNotebookEnabled = adminOwnNotebookEnabled;
+        }
         if (gradeRecognitionMode !== undefined) updateData.gradeRecognitionMode = gradeRecognitionMode;
         if (fixedGradeSemester !== undefined) updateData.fixedGradeSemester = fixedGradeSemester;
 
@@ -152,7 +162,7 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
             updateData.password = await hash(password, 10);
         }
 
-        const updatedUser = await prisma.$transaction(async (tx) => {
+        const updatedUser = await runSerializedTransaction(async (tx) => {
             const updated = await tx.user.update({
                 where: { id: user.id },
                 data: updateData,
@@ -169,6 +179,7 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
                     enableSvgAnimation: true,
                     themePreference: true,
                     mobileNavFourth: true,
+                    adminOwnNotebookEnabled: ownAdminProfile,
                     questionDuplicateThreshold: true,
                     masteryThreshold: true,
                 }
@@ -232,7 +243,9 @@ async function handleDelete(req: Request, { user, session }: AuthenticatedContex
         return badRequest("Incorrect password");
     }
 
+    const userMediaRefs = await collectUserMediaRefs(user.id).catch(() => [] as string[]);
     await prisma.user.delete({ where: { id: user.id } });
+    await cleanupOrphanMediaRefs(userMediaRefs);
     logger.info({ userId: user.id }, 'User deleted own account');
     await notifyAiAccountUsersDeleted([user.id]);
 

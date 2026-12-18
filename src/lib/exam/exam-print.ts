@@ -34,15 +34,21 @@ function escapeHtml(value: string): string {
     return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 }
 
-/** 将页面上已渲染好的试卷 HTML 包装成可离线打开的独立文档 */
-export function buildExamHtmlDocument(title: string, bodyHtml: string, lang: string = 'zh-CN'): string {
+/**
+ * 将页面上已渲染好的试卷 HTML 包装成可离线打开的独立文档。
+ * katexCss 提供时内嵌样式与字体（含 MathML 的公式只显示一层）；缺省回退外链 CDN 样式。
+ */
+export function buildExamHtmlDocument(title: string, bodyHtml: string, lang: string = 'zh-CN', katexCss?: string): string {
+    const katexStyle = katexCss
+        ? `<style>${katexCss}</style>`
+        : `<link rel="stylesheet" href="${KATEX_CSS_URL}">`;
     return `<!doctype html>
 <html lang="${escapeHtml(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<link rel="stylesheet" href="${KATEX_CSS_URL}">
+${katexStyle}
 <style>body { margin: 0; background: #fff; }${EXAM_PRINT_CSS}</style>
 </head>
 <body>

@@ -8,6 +8,7 @@ vi.mock('@/lib/ai', () => ({ getAIService: vi.fn() }));
 
 import { buildSourceWhere, pickLeastPracticed, sampleItems, snapshotOriginalQuestion, summarizePaperStatus, EXAM_MODES, NO_ITEM_SOURCE } from '@/lib/exam/exam';
 import { buildExamHtmlDocument, examFileName, KATEX_CSS_URL } from '@/lib/exam/exam-print';
+import { KATEX_INLINE_CSS, KATEX_INLINE_VERSION } from '@/lib/exam/katex-inline-css';
 import { regionFromPoints } from '@/lib/image-crop';
 
 describe('buildSourceWhere', () => {
@@ -220,17 +221,31 @@ describe('snapshotOriginalQuestion', () => {
 });
 
 describe('exam-print', () => {
-    it('导出文档包含 KaTeX 样式并转义标题', () => {
-        const html = buildExamHtmlDocument('<数学> & 物理', '<div class="exam-sheet">内容</div>');
+    it('导出文档内嵌 KaTeX 样式与字体并转义标题', () => {
+        const html = buildExamHtmlDocument('<数学> & 物理', '<div class="exam-sheet">内容</div>', 'zh-CN', KATEX_INLINE_CSS);
         expect(html.startsWith('<!doctype html>')).toBe(true);
-        expect(html).toContain(KATEX_CSS_URL);
+        expect(html).toContain('<style>');
+        expect(html).toContain('.katex-mathml');
+        expect(html).toContain('@font-face');
+        expect(html).toContain('data:font/woff2;base64,');
+        expect(html).not.toContain('url(fonts/');
+        expect(html).not.toContain(KATEX_CSS_URL);
         expect(html).toContain('<title>&lt;数学&gt; &amp; 物理</title>');
         expect(html).toContain('<div class="exam-sheet">内容</div>');
+    });
+
+    it('未提供内嵌样式时回退外链 KaTeX 样式', () => {
+        const html = buildExamHtmlDocument('试卷', '<div class="exam-sheet">内容</div>');
+        expect(html).toContain(`<link rel="stylesheet" href="${KATEX_CSS_URL}">`);
+        expect(html).not.toContain('@font-face');
     });
 
     it('KaTeX 样式版本与安装的 katex 一致，避免类名前缀不匹配', async () => {
         const { version } = (await import('katex')).default;
         expect(KATEX_CSS_URL).toContain(`katex@${version}/`);
+        expect(KATEX_INLINE_VERSION).toBe(version);
+        expect(KATEX_INLINE_CSS).toContain('.katex-mathml');
+        expect(KATEX_INLINE_CSS).not.toContain('url(fonts/');
     });
 
     it('文件名去掉非法字符', () => {

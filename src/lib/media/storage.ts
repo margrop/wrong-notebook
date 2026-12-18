@@ -1,6 +1,7 @@
 import "server-only";
 
 import { InlineDataUrlStorage } from "./inline-storage";
+import { LocalMediaStorage, loadLocalMediaConfigFromEnv } from "./local-storage";
 import { S3MediaStorage, loadS3ConfigFromEnv } from "./s3-storage";
 
 export {
@@ -31,7 +32,7 @@ export interface MediaPutResult {
 }
 
 export interface MediaStorage {
-    readonly kind: "inline" | "s3";
+    readonly kind: "inline" | "s3" | "local";
     put(buffer: Buffer, mimeType: string): Promise<MediaPutResult>;
     get(ref: string): Promise<{ buffer: Buffer; mimeType: string } | null>;
     getSignedReadUrl(ref: string, ttlSeconds?: number): Promise<string | null>;
@@ -46,15 +47,15 @@ let testOverrideStorage: MediaStorage | null = null;
 /**
  * 解析当前配置的媒体存储驱动名称（默认 inline）。
  */
-export function resolveMediaStorageDriver(env: NodeJS.ProcessEnv = process.env): "inline" | "s3" {
+export function resolveMediaStorageDriver(env: NodeJS.ProcessEnv = process.env): "inline" | "s3" | "local" {
     const raw = env.MEDIA_STORAGE_DRIVER?.trim().toLowerCase() ?? "";
     if (!raw || raw === "inline") {
         return "inline";
     }
-    if (raw === "s3") {
-        return "s3";
+    if (raw === "s3" || raw === "local") {
+        return raw;
     }
-    throw new Error(`Unsupported MEDIA_STORAGE_DRIVER: "${raw}". Expected "inline" or "s3".`);
+    throw new Error(`Unsupported MEDIA_STORAGE_DRIVER: "${raw}". Expected "inline", "local", or "s3".`);
 }
 
 /**
@@ -66,17 +67,20 @@ export function getMediaStorage(): MediaStorage {
     }
 
     const driver = resolveMediaStorageDriver();
-    if (cachedStorage && cachedDriverKey === driver) {
+    const cacheKey = driver === "local" ? `local:${process.env.MEDIA_LOCAL_DIR ?? ""}` : driver;
+    if (cachedStorage && cachedDriverKey === cacheKey) {
         return cachedStorage;
     }
 
     const storage: MediaStorage =
         driver === "s3"
             ? new S3MediaStorage(loadS3ConfigFromEnv())
-            : new InlineDataUrlStorage();
+            : driver === "local"
+                ? new LocalMediaStorage(loadLocalMediaConfigFromEnv())
+                : new InlineDataUrlStorage();
 
     cachedStorage = storage;
-    cachedDriverKey = driver;
+    cachedDriverKey = cacheKey;
     return storage;
 }
 

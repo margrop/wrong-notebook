@@ -16,6 +16,11 @@ const launcher = require('../../../packaging/runtime/launcher.js') as {
     sqliteUrl: (file: string) => string;
     ensureSecret: (dataDir: string) => string;
     startupHint: (host: string, port: string) => string;
+    resolveCacheEnv: (dataDir: string, baseEnv?: Record<string, string | undefined>) => {
+        CACHE_DIR: string;
+        XDG_CACHE_HOME: string;
+    };
+    useBundledEngines: (env: Record<string, string | undefined>, appDir?: string) => void;
 };
 const binSource = path.resolve(__dirname, '../../../packaging/npm/bin/wrong-notebook.js');
 const launcherSource = path.resolve(__dirname, '../../../packaging/runtime/launcher.js');
@@ -118,5 +123,59 @@ describe('package launcher', () => {
         const buildScript = fs.readFileSync(path.resolve(__dirname, '../../../scripts/package/build.mjs'), 'utf8');
         const match = /files:\s*\[([^\]]+)\]/.exec(buildScript);
         expect(match?.[1]).toContain("'dist-scripts'");
+    });
+
+    it('将 Prisma 缓存目录指向可写数据目录，避免只读安装目录报 EPERM', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'launcher-cache-'));
+        try {
+            const cacheEnv = launcher.resolveCacheEnv(dir, {});
+            const expectedCacheDir = path.join(dir, '.cache');
+            expect(cacheEnv.CACHE_DIR).toBe(expectedCacheDir);
+            expect(cacheEnv.XDG_CACHE_HOME).toBe(expectedCacheDir);
+            expect(fs.existsSync(expectedCacheDir)).toBe(true);
+
+            // find-cache-dir 会忽略 true/false/1/0 并回退到只读 cwd，需兜底为数据目录
+            expect(launcher.resolveCacheEnv(dir, { CACHE_DIR: 'true' }).CACHE_DIR).toBe(expectedCacheDir);
+            expect(launcher.resolveCacheEnv(dir, { CACHE_DIR: '1' }).CACHE_DIR).toBe(expectedCacheDir);
+
+            // 显式指定有效路径时保持用户配置
+            const custom = launcher.resolveCacheEnv(dir, {
+                CACHE_DIR: '/custom/cache',
+                XDG_CACHE_HOME: '/custom/xdg',
+            });
+            expect(custom).toEqual({ CACHE_DIR: '/custom/cache', XDG_CACHE_HOME: '/custom/xdg' });
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('自动绑定随包附带的 Prisma 查询引擎与 schema 引擎', () => {
+        const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'launcher-engines-'));
+        try {
+            const clientDir = path.join(appDir, 'node_modules', '.prisma', 'client');
+            const enginesDir = path.join(appDir, 'node_modules', '@prisma', 'engines');
+            fs.mkdirSync(clientDir, { recursive: true });
+            fs.mkdirSync(enginesDir, { recursive: true });
+            fs.writeFileSync(path.join(clientDir, 'index.js'), 'module.exports = {};');
+            fs.writeFileSync(path.join(clientDir, 'query_engine-windows.dll.node'), '');
+            fs.writeFileSync(path.join(enginesDir, 'package.json'), JSON.stringify({ name: '@prisma/engines' }));
+            fs.writeFileSync(path.join(enginesDir, 'schema-engine-windows.exe'), '');
+
+            const env: Record<string, string | undefined> = {};
+            launcher.useBundledEngines(env, appDir);
+            expect(env.PRISMA_QUERY_ENGINE_LIBRARY).toBe(path.join(clientDir, 'query_engine-windows.dll.node'));
+            expect(env.PRISMA_SCHEMA_ENGINE_BINARY).toBe(path.join(enginesDir, 'schema-engine-windows.exe'));
+
+            // 已显式配置时不覆盖
+            const preset: Record<string, string | undefined> = {
+                PRISMA_QUERY_ENGINE_LIBRARY: '/custom/query.node',
+                PRISMA_SCHEMA_ENGINE_BINARY: '/custom/schema-engine',
+            };
+            launcher.useBundledEngines(preset, appDir);
+            expect(preset.PRISMA_QUERY_ENGINE_LIBRARY).toBe('/custom/query.node');
+            expect(preset.PRISMA_SCHEMA_ENGINE_BINARY).toBe('/custom/schema-engine');
+        } finally {
+            fs.rmSync(appDir, { recursive: true, force: true });
+        }
     });
 });

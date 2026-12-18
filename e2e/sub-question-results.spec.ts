@@ -1,5 +1,6 @@
 import { test, expect } from './support/fixtures';
 import { questionCard } from './support/exam-flows';
+import { openExamCreateDrawer } from './support/flows';
 
 /** 原题直出试卷的多小问题目：逐问标记结果、得分汇总后写入整题记录 */
 test('[E2E-M06] 试卷逐小问录入结果与得分汇总', async ({ page, scenario }) => {
@@ -13,8 +14,7 @@ test('[E2E-M06] 试卷逐小问录入结果与得分汇总', async ({ page, scen
     });
 
     await scenario.login(page);
-    await page.goto('/exams');
-    await page.getByRole('checkbox', { name: /数学/ }).check();
+    await openExamCreateDrawer(page, scenario.book.id);
     await page.getByRole('button', { name: '原题', exact: true }).click();
     await page.locator('#exam-count').fill('1');
     await page.getByRole('button', { name: '创建原题试卷', exact: true }).click();

@@ -59,6 +59,7 @@ export async function analyzeQuestionForUser(input: QuestionAnalysisInput): Prom
     let userGrade: GradeLevel | null = null;
     let userGradeSemester: string | null = null;
     let subjectChinese: string | null = null;
+    let scopeSubject: string | null = null;
     let candidateTags: CandidateTags | undefined;
     let notebookName: string | null = null;
     let gradeProfile: QuestionGradeProfile | null = null;
@@ -88,6 +89,7 @@ export async function analyzeQuestionForUser(input: QuestionAnalysisInput): Prom
                 if (notebook && (await getNotebookRole(user.id, input.subjectId))) {
                     notebookName = notebook.name;
                     const scope = resolveNotebookScope(notebook);
+                    scopeSubject = scope.subject;
                     subjectChinese = scope.subject ? SUBJECT_DISPLAY_NAMES[scope.subject] : null;
                     candidateTags = await getNotebookCandidateTags(scope, notebook.tagSet || 'default', user.id);
                     logger.debug({ scope, tagSet: notebook.tagSet, candidateTagCount: candidateTags?.tags.length }, 'Notebook scope resolved');
@@ -101,7 +103,7 @@ export async function analyzeQuestionForUser(input: QuestionAnalysisInput): Prom
 
     logger.info({ userGrade, userGradeSemester, subject: subjectChinese, hasReferenceText: !!input.referenceText?.trim() }, 'Calling AI service for image analysis');
     const aiService = await getAIService({ userId: input.userId, kind: 'analyze' });
-    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId);
+    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId, scopeSubject);
     const analysisResult = await trackBackgroundTask(
         { userId: input.userId, kind: 'analyze', subject: notebookName, link: input.link ?? null },
         () => trackAnalyze(() => aiService.analyzeImage(base64, mimeType, input.language, userGrade, subjectChinese, userGradeSemester, candidateTags, input.referenceText ?? null, customQuestionTypes))
@@ -159,6 +161,7 @@ export async function analyzeQuestionTextForUser(input: QuestionTextAnalysisInpu
     });
     let candidateTags: CandidateTags | undefined;
     let notebookName: string | null = null;
+    let reanswerSubject: string | null = null;
     if (input.subjectId && await getNotebookRole(input.userId, input.subjectId)) {
         const notebook = await prisma.subject.findUnique({
             where: { id: input.subjectId },
@@ -166,11 +169,13 @@ export async function analyzeQuestionTextForUser(input: QuestionTextAnalysisInpu
         });
         if (notebook) {
             notebookName = notebook.name;
-            candidateTags = await getNotebookCandidateTags(resolveNotebookScope(notebook), notebook.tagSet || 'default', input.userId);
+            const scope = resolveNotebookScope(notebook);
+            reanswerSubject = scope.subject;
+            candidateTags = await getNotebookCandidateTags(scope, notebook.tagSet || 'default', input.userId);
         }
     }
     const fixedGrade = user ? getFixedQuestionGrade(user, getAppTimeZone()) : null;
-    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId);
+    const customQuestionTypes = await getActiveCustomQuestionTypes(input.userId, reanswerSubject);
     const result = await trackBackgroundTask(
         { userId: input.userId, kind: 'reanswer', subject: notebookName ?? describeQuestion({ questionText: input.questionText }), link: input.link ?? null },
         async () => (await getAIService({ userId: input.userId, kind: 'reanswer' })).reanswerQuestion(input.questionText, input.language, notebookName, undefined, fixedGrade ?? undefined, candidateTags, { customQuestionTypes }),

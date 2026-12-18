@@ -28,6 +28,7 @@ export async function recordAiCompletion(scope: AiCallScope, provider: string, e
                 provider,
                 model: event.model?.slice(0, 200) ?? null,
                 inputTokens: event.usage?.inputTokens ?? null,
+                cachedInputTokens: event.usage?.cachedInputTokens ?? null,
                 outputTokens: event.usage?.outputTokens ?? null,
                 requestId: event.requestId?.slice(0, 200) ?? null,
                 durationMs: Math.max(0, Math.round(event.durationMs)),

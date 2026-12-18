@@ -167,4 +167,66 @@ describe("组卷表单来源多选", () => {
         });
         expect(onClear).toHaveBeenCalledTimes(1);
     });
+
+    it("切换到真题库时默认跟随账户年级，支持多选年级或清空为不限", async () => {
+        mocks.get.mockImplementation(async (url: string) => {
+            if (url === "/api/notebooks") {
+                return [{ id: "sub-1", name: "初中数学", stage: "junior_high", _count: { errorItems: 4 } }];
+            }
+            if (url === "/api/user") {
+                return { educationStage: "junior_high", fixedGradeSemester: "初一上", gradeRecognitionMode: "fixed" };
+            }
+            if (url.startsWith("/api/exams/sources")) {
+                return { items: [{ source: "2024海淀期中", count: 3 }], unsetCount: 0 };
+            }
+            return {};
+        });
+        mocks.post.mockResolvedValue({ id: "paper-bank-1", title: "初中数学", requestedCount: 10, questionCount: 3 });
+
+        await act(async () => {
+            root.render(
+                <LanguageProvider>
+                    <ExamCreateForm />
+                </LanguageProvider>
+            );
+        });
+        await flush();
+
+        const bankBtn = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "真题库");
+        expect(bankBtn).toBeTruthy();
+        await act(async () => {
+            bankBtn!.click();
+        });
+        await flush();
+
+        expect(mocks.get).toHaveBeenCalledWith("/api/user");
+        expect(mocks.get).toHaveBeenCalledWith("/api/exams/sources?subjectIds=sub-1&source=question-bank&grades=7");
+
+        const gradeContainer = container.querySelector('[data-testid="exam-bank-grades"]');
+        expect(gradeContainer).toBeTruthy();
+        const gradeButtons = Array.from(gradeContainer!.querySelectorAll("button"));
+        expect(gradeButtons.map((b) => b.textContent)).toEqual(["不限", "初一", "初二", "初三"]);
+
+        // 再多选初二并提交，校验 grades: [7, 8]
+        const grade8Btn = gradeButtons.find((b) => b.textContent === "初二")!;
+        await act(async () => {
+            grade8Btn.click();
+        });
+        await flush();
+
+        const form = container.querySelector("form")!;
+        await act(async () => {
+            form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        });
+        await flush();
+
+        expect(mocks.post).toHaveBeenCalledWith(
+            "/api/exams",
+            expect.objectContaining({
+                subjectIds: ["sub-1"],
+                source: "question-bank",
+                grades: [7, 8],
+            })
+        );
+    });
 });

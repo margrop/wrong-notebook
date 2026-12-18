@@ -113,10 +113,14 @@ async function startServer() {
         serverError = error;
         log.write(`[desktop] 服务进程启动失败：${error.message}\n`);
     });
-    server.on('exit', (code) => {
-        log.write(`[desktop] 服务进程退出，退出码 ${code}\n`);
+    server.on('exit', (code, signal) => {
+        const reason = signal ? `信号 ${signal}` : `退出码 ${code}`;
+        log.write(`[desktop] 服务进程退出，${reason}\n`);
         if (!quitting) {
-            dialog.showErrorBox(localeText.serviceStoppedTitle, localeText.serviceStoppedDetail(code, logFile));
+            dialog.showErrorBox(
+                localeText.serviceStoppedTitle,
+                localeText.serviceStoppedDetail(code, logFile, signal),
+            );
             app.quit();
         }
     });

@@ -45,15 +45,17 @@ interface HiddenFileInputsProps {
     albumInput: RefObject<HTMLInputElement | null>;
     fileInput: RefObject<HTMLInputElement | null>;
     handlePicked: (event: ChangeEvent<HTMLInputElement>) => void;
+    /** 是否允许相册/文件一次多选（未传多图回调时关闭多选） */
+    allowMultiple?: boolean;
 }
 
 /** 隐藏的文件选择器始终存在，桌面端「从文件选择」也可用 */
-export function HiddenFileInputs({ cameraInput, albumInput, fileInput, handlePicked }: HiddenFileInputsProps) {
+export function HiddenFileInputs({ cameraInput, albumInput, fileInput, handlePicked, allowMultiple = true }: HiddenFileInputsProps) {
     return (
         <>
             <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePicked} data-testid="camera-input" />
-            <input ref={albumInput} type="file" accept="image/*" multiple className="hidden" onChange={handlePicked} data-testid="album-input" />
-            <input ref={fileInput} type="file" multiple className="hidden" onChange={handlePicked} data-testid="file-input" />
+            <input ref={albumInput} type="file" accept="image/*" multiple={allowMultiple} className="hidden" onChange={handlePicked} data-testid="album-input" />
+            <input ref={fileInput} type="file" multiple={allowMultiple} className="hidden" onChange={handlePicked} data-testid="file-input" />
         </>
     );
 }

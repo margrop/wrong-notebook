@@ -38,12 +38,12 @@ export function PrintItemPicker({ items, selectedIds, selectedCount, printNumber
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                     type="button"
-                    className="flex items-center gap-1 text-sm font-medium hover:text-primary"
+                    className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-sm font-medium hover:border-primary/50 hover:text-primary"
                     aria-expanded={expanded}
                     onClick={() => setExpanded((value) => !value)}
                 >
-                    {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    {t.printPreview.selectItems} ({selectedCount}/{items.length})
+                    {expanded ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+                    <span>{t.printPreview.selectItems} ({selectedCount}/{items.length})</span>
                 </button>
                 <div className="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" onClick={() => apply("select")}>
@@ -84,7 +84,7 @@ export function PrintItemPicker({ items, selectedIds, selectedCount, printNumber
                                         onChange={() => onToggle(item.id)}
                                         className="mt-0.5 rounded border-gray-300 text-primary focus:ring-primary"
                                     />
-                                    <span className="line-clamp-2">
+                                    <span translate="no" className="notranslate line-clamp-2">
                                         {/* 题号与打印稿一致；未选中的题目不编号 */}
                                         {printNumber !== undefined && (
                                             <span className="font-semibold">

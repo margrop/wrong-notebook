@@ -105,7 +105,7 @@ export async function createExamPaperFromSources(args: CreateExamPaperFromSource
             errorItemId: fromBank ? null : source.id,
             bankQuestionId: fromBank ? source.id : null,
             sourceShortId: source.shortId ?? source.id.slice(0, 6),
-            questionType: source.questionType,
+            questionType: normalizeQuestionType(source.questionType),
         }));
     }
     const paper = await prisma.examPaper.create({

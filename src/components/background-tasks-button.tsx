@@ -46,7 +46,7 @@ export function BackgroundTasksButton() {
         });
     }, [hidden]);
 
-    if (hidden) return null;
+    if (hidden || (tasks.length === 0 && !open)) return null;
 
     const runningCount = tasks.filter((task) => task.status === "running").length;
     const hasFinished = tasks.some((task) => task.status !== "running");
@@ -89,6 +89,17 @@ export function BackgroundTasksButton() {
                         <DialogTitle>{t.backgroundTasks.title}</DialogTitle>
                         <DialogDescription>{t.backgroundTasks.description}</DialogDescription>
                     </DialogHeader>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                        <span>{t.backgroundTasks.importTasksHint}</span>
+                        <Link
+                            href="/import-tasks"
+                            className="shrink-0 font-medium text-primary hover:underline"
+                            onClick={() => setOpen(false)}
+                        >
+                            {t.backgroundTasks.goToImportTasks}
+                        </Link>
+                    </div>
 
                     {tasks.length === 0 ? (
                         <p className="py-6 text-center text-sm text-muted-foreground">{t.backgroundTasks.empty}</p>

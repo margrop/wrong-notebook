@@ -21,7 +21,9 @@ const DialogOverlay = React.forwardRef<
     <DialogPrimitive.Overlay
         ref={ref}
         className={cn(
-            "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            // z-[49] 低于 DialogContent 的 z-50，避免弹窗快速关闭并重开时（如多图连续裁剪）
+            // Radix Portal 后挂载的遮罩层在 DOM 顺序上盖住弹窗内容导致无法点击
+            "fixed inset-0 z-[49] bg-black/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             className
         )}
         {...props}

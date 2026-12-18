@@ -44,6 +44,8 @@ export interface TargetSubjectContext {
     importSubjectId?: string | null;
     /** 题目来源（选填），写入识别结果与错题 */
     source?: string | null;
+    /** 强制直接入库（例如手机端拍照），向服务端显式传 mode: "auto" */
+    forceAutoImport?: boolean;
 }
 
 /**
@@ -107,6 +109,7 @@ export function buildCreateTaskParams(
         clientTimings: image.timings,
         imageInfo: image.info,
         source: ctx.source?.trim() || undefined,
+        ...(ctx.forceAutoImport ? { mode: "auto" as const } : {}),
     };
 }
 

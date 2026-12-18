@@ -14,6 +14,7 @@ for (const profile of viewports) {
             await scenario.login(page);
             await page.goto(`/notebooks/${scenario.book.id}/add`);
             await page.locator('input[type="file"]').first().setInputFiles(PAGE_PHOTO);
+            if (profile.isMobile) await page.getByTestId('cropper-mobile-tools-toggle').click();
             await page.getByRole('button', { name: '自动分题' }).click();
             if (profile.isMobile) {
                 await expect(page.getByText(/AI 自动找出每道题及其位置/)).toBeHidden();
@@ -149,6 +150,7 @@ for (const profile of viewports) {
             await scenario.login(page);
             await page.goto(`/notebooks/${scenario.book.id}/add`);
             await page.locator('input[type="file"]').first().setInputFiles(PAGE_PHOTO);
+            if (profile.isMobile) await page.getByTestId('cropper-mobile-tools-toggle').click();
             await page.getByRole('button', { name: '自动分题' }).click();
             await page.getByRole('button', { name: '自动识别题目' }).click();
             await expect(page.getByTestId('draft-summary')).toHaveText(/识别出 3 题/, { timeout: 20000 });

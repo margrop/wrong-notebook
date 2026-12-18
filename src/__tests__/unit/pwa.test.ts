@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('next-auth/jwt', () => ({ getToken: vi.fn() }));
@@ -39,5 +40,48 @@ describe('PWA', () => {
         expect(sw).toContain("'/offline.html'");
         expect(fs.existsSync(path.join(publicDir, 'offline.html'))).toBe(true);
         expect(sw).not.toMatch(/['"]\/api\//);
+    });
+
+    it('在线时更新已有缓存的图标，断网时返回更新后的图标', async () => {
+        const origin = 'https://wrong-notebook.test';
+        const request = new Request(`${origin}/icons/icon.png`);
+        let cachedIcon = new Response('旧图标');
+        const updatedIcon = new Response('新图标');
+        Object.defineProperty(updatedIcon, 'type', { value: 'basic' });
+        const fetchIcon = vi.fn()
+            .mockResolvedValueOnce(updatedIcon)
+            .mockRejectedValueOnce(new TypeError('网络已断开'));
+        type FetchListener = (event: {
+            request: Request;
+            respondWith: (response: Promise<Response>) => void;
+        }) => void;
+        const listeners = new Map<string, FetchListener>();
+
+        runInNewContext(fs.readFileSync(path.join(publicDir, 'sw.js'), 'utf8'), {
+            self: { location: { origin }, addEventListener: listeners.set.bind(listeners) },
+            URL,
+            fetch: fetchIcon,
+            caches: {
+                match: async () => cachedIcon.clone(),
+                open: async () => ({
+                    put: async (_request: Request, response: Response) => { cachedIcon = response; },
+                    keys: async () => [request],
+                }),
+            },
+        });
+
+        const handleFetch = listeners.get('fetch');
+        if (!handleFetch) throw new Error('Service Worker 未注册请求处理器');
+        const requestIcon = () => {
+            const respondWith = vi.fn<(response: Promise<Response>) => void>();
+            handleFetch({ request, respondWith });
+            expect(respondWith).toHaveBeenCalledOnce();
+            const [[response]] = respondWith.mock.calls;
+            return response;
+        };
+
+        expect(await (await requestIcon()).text()).toBe('新图标');
+        expect(fetchIcon).toHaveBeenCalledWith(request, { cache: 'no-cache' });
+        expect(await (await requestIcon()).text()).toBe('新图标');
     });
 });

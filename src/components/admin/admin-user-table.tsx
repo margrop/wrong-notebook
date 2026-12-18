@@ -1,20 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye, UserRoundCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { formatDateTime } from "@/lib/date-time";
 import type { AdminUserStats } from "@/types/api";
 
-/** 管理员仪表盘的用户列表：可展开查看每个用户的使用统计 */
+/** 管理员仪表盘的用户列表：桌面端与移动端均支持一键切换学生视角，移动端首层展示核心指标 */
 export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; onViewDetail: (userId: string) => void }) {
     const { timeZone } = useTimeZone()
     const { t } = useLanguage()
+    const { switchViewingAs, exiting } = useAdminViewAs()
     const [expandedId, setExpandedId] = useState<string | null>(null)
+
+    const canSwitchTo = (user: AdminUserStats) => user.role !== "admin" && user.isActive;
+    const switchLabel = t.admin?.viewAs?.switch || "Switch view";
 
     return (
         <div className="space-y-3">
@@ -63,14 +68,29 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                                     {formatDateTime(user.createdAt, 'yyyy-MM-dd', timeZone)}
                                 </td>
                                 <td className="p-3 text-center">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => onViewDetail(user.id)}
-                                        title={t.admin?.dashboard?.viewDetail || "View Detail"}
-                                    >
-                                        <Eye className="h-4 w-4" />
-                                    </Button>
+                                    <div className="inline-flex items-center gap-1">
+                                        {canSwitchTo(user) && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                disabled={exiting}
+                                                data-testid={`switch-view-as-desktop-${user.id}`}
+                                                onClick={() => void switchViewingAs(user.id)}
+                                                title={switchLabel}
+                                            >
+                                                <UserRoundCheck className="h-4 w-4 mr-1" />
+                                                {switchLabel}
+                                            </Button>
+                                        )}
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => onViewDetail(user.id)}
+                                            title={t.admin?.dashboard?.viewDetail || "View Detail"}
+                                        >
+                                            <Eye className="h-4 w-4" />
+                                        </Button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
@@ -78,7 +98,7 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                 </table>
             </div>
 
-            {/* 移动端卡片（含 768~1023px 平板竖屏） */}
+            {/* 移动端卡片（含 768~1023px 平板竖屏）：首层展示待复习/近7天新增/掌握率三项核心指标 */}
             <div className="lg:hidden space-y-3" data-testid="admin-user-cards">
                 {users.map((user) => (
                     <Card key={user.id} className="border-0 shadow-sm">
@@ -107,6 +127,41 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                                     )}
                                 </div>
                             </div>
+
+                            {/* 首层核心学习指标，无需展开即可直接查看 */}
+                            <div className="mt-3 pt-3 border-t grid grid-cols-3 gap-3 text-center" data-testid={`mobile-core-metrics-${user.id}`}>
+                                <div>
+                                    <div className="text-lg font-bold text-red-500">{user.dueReviewCount}</div>
+                                    <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.masteryNew || "To Review"}</div>
+                                </div>
+                                <div>
+                                    <div className="text-lg font-bold text-orange-600 dark:text-orange-400">+{user.recentErrorCount}</div>
+                                    <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.recent7Days || "Last 7 Days"}</div>
+                                </div>
+                                <div>
+                                    <div className="text-lg font-bold">{user.masteryRate}%</div>
+                                    <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.masteryRate || "Mastery Rate"}</div>
+                                </div>
+                            </div>
+
+                            {canSwitchTo(user) && (
+                                <div className="mt-3 flex justify-end">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={exiting}
+                                        data-testid={`switch-view-as-mobile-${user.id}`}
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            void switchViewingAs(user.id);
+                                        }}
+                                    >
+                                        <UserRoundCheck className="h-4 w-4 mr-1" />
+                                        {switchLabel}
+                                    </Button>
+                                </div>
+                            )}
+
                             {expandedId === user.id && (
                                 <div className="mt-3 pt-3 border-t grid grid-cols-3 gap-3 text-center">
                                     <div>
@@ -120,22 +175,6 @@ export function UserTable({ users, onViewDetail }: { users: AdminUserStats[]; on
                                     <div>
                                         <div className="text-lg font-bold text-green-500">{user.practiceCount}</div>
                                         <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.practice || "Practice"}</div>
-                                    </div>
-                                </div>
-                            )}
-                            {expandedId === user.id && (
-                                <div className="mt-2 grid grid-cols-3 gap-3 text-center">
-                                    <div>
-                                        <div className="text-lg font-bold text-orange-600 dark:text-orange-400">+{user.recentErrorCount}</div>
-                                        <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.recent7Days || "Last 7 Days"}</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-lg font-bold">{user.masteryRate}%</div>
-                                        <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.masteryRate || "Mastery Rate"}</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-lg font-bold text-red-500">{user.dueReviewCount}</div>
-                                        <div className="text-xs text-muted-foreground">{t.admin?.dashboard?.masteryNew || "To Review"}</div>
                                     </div>
                                 </div>
                             )}

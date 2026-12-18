@@ -89,7 +89,7 @@ describe('/api/admin/users', () => {
             ];
             mocks.mockPrismaUser.findMany.mockResolvedValue(mockUsers);
             mocks.mockAiUsage.groupBy.mockResolvedValue([{ userId: 'user-1', _count: { _all: 7 } }]);
-            mocks.mockAiCompletion.groupBy.mockResolvedValue([{ userId: 'user-1', _sum: { inputTokens: 1200, outputTokens: null } }]);
+            mocks.mockAiCompletion.groupBy.mockResolvedValue([{ userId: 'user-1', _sum: { inputTokens: 1200, cachedInputTokens: 800, outputTokens: null } }]);
 
             const response = await GET();
             const data = await response.json();
@@ -101,8 +101,8 @@ describe('/api/admin/users', () => {
             expect(data.map((user: { aiUsageToday: number }) => user.aiUsageToday)).toEqual([7, 0]);
             expect(mocks.mockAiUsage.groupBy).toHaveBeenCalledWith(expect.objectContaining({ by: ['userId'] }));
             // 附带今日 token 用量，缺失的合计按 0 处理
-            expect(data.map((user: { aiTokensToday: unknown }) => user.aiTokensToday)).toEqual([{ input: 1200, output: 0 }, { input: 0, output: 0 }]);
-            expect(mocks.mockAiCompletion.groupBy).toHaveBeenCalledWith(expect.objectContaining({ by: ['userId'], _sum: { inputTokens: true, outputTokens: true } }));
+            expect(data.map((user: { aiTokensToday: unknown }) => user.aiTokensToday)).toEqual([{ input: 1200, cached: 800, output: 0 }, { input: 0, cached: 0, output: 0 }]);
+            expect(mocks.mockAiCompletion.groupBy).toHaveBeenCalledWith(expect.objectContaining({ by: ['userId'], _sum: { inputTokens: true, cachedInputTokens: true, outputTokens: true } }));
         });
 
         it('scope=switchable 时仅返回启用的非管理员精简字段，不触发统计聚合', async () => {

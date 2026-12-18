@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildConnectionTestRequest, buildProviderTestRequest, routedProviders } from '@/lib/ai/connection-test';
+import { buildConnectionTestRequest, buildProviderTestRequest, routedProviders, routedTargets } from '@/lib/ai/connection-test';
 import type { AppConfig } from '@/types/api';
 
 describe('设置页连接测试请求', () => {
@@ -81,6 +81,22 @@ describe('连接测试覆盖用到的渠道', () => {
     it('按渠道生成测试请求，未配置的渠道返回错误码', () => {
         const config: AppConfig = { aiProvider: 'deepseek', deepseek: { apiKey: 'k1' }, glm: { apiKey: 'k2' } };
         expect(buildProviderTestRequest(config, 'glm', 'zh')).toMatchObject({ ok: true, body: { provider: 'glm', apiKey: 'k2' } });
+        expect(buildProviderTestRequest(config, 'glm', 'zh', 'glm-4v-plus')).toMatchObject({
+            ok: true,
+            body: { provider: 'glm', apiKey: 'k2', model: 'glm-4v-plus' },
+        });
         expect(buildProviderTestRequest(config, 'kimi', 'zh')).toEqual({ ok: false, error: 'API_KEY_REQUIRED' });
+    });
+
+    it('同一渠道在图片与文本指定不同模型时，routedTargets 拆分为独立测试目标', () => {
+        const config: AppConfig = {
+            aiProvider: 'glm',
+            glm: { apiKey: 'k2', model: 'glm-5.4' },
+            routing: { vision: 'glm', visionModel: 'glm-4v-plus', text: 'glm', textModel: 'glm-4-flash' },
+        };
+        expect(routedTargets(config)).toEqual([
+            { provider: 'glm', model: 'glm-4v-plus' },
+            { provider: 'glm', model: 'glm-4-flash' },
+        ]);
     });
 });

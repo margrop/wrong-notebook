@@ -73,8 +73,8 @@ export function generateAnalyzeRequest(language: 'zh' | 'en', grade?: GradeLevel
         { subject, gradeSemester, tagOptions: inputOptions(options), ...(trimmed ? { referenceText: trimmed } : {}) },
     );
     if (!trimmed) return request;
-    // 参考文字说明加在系统提示词的最前面，让模型先确立「以图为准」的优先级
-    return { ...request, system: `${REFERENCE_TEXT_INSTRUCTION_ZH}\n\n${request.system}` };
+    // 参考文字说明追加在系统提示词末尾，保持前段静态规则前缀一致以提高提示词缓存命中率
+    return { ...request, system: `${request.system}\n\n${REFERENCE_TEXT_INSTRUCTION_ZH}` };
 }
 
 export function generateSimilarQuestionRequest(language: 'zh' | 'en', originalQuestion: string, knowledgePoints: string[], difficulty: 'easy' | 'medium' | 'hard' | 'harder' = 'medium', options: PromptOptions = {}, gradeSemester?: string | null): PromptRequest {

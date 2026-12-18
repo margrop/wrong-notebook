@@ -1,3 +1,4 @@
+import { openExamCreateDrawer, openNotebookHeaderAction } from './support/flows';
 import { test, expect } from './support/fixtures';
 import type { BrowserContext, Page } from '@playwright/test';
 import { acceptConfirmDialog } from './helpers';
@@ -16,7 +17,7 @@ test.describe('错题本共享与权限', () => {
         await page.goto(`/notebooks/${scenario.book.id}`);
         await expect(page.getByText(questionText)).toBeVisible();
         await expect(page.getByRole('dialog')).toHaveCount(0);
-        await page.getByRole('button', { name: '共享成员', exact: true }).click();
+        await openNotebookHeaderAction(page, /^共享/);
         const membersDialog = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '共享成员' }) });
         await expect(membersDialog).toBeVisible();
 
@@ -44,7 +45,7 @@ test.describe('错题本共享与权限', () => {
             // 3. 成员进入共享错题本：能看到题目，但只读模式下没有「多选」「添加错题」按钮
             await memberPage.goto(`/notebooks/${scenario.book.id}`);
             await expect(memberPage.getByText(questionText)).toBeVisible();
-            await memberPage.getByRole('button', { name: '共享成员', exact: true }).click();
+            await openNotebookHeaderAction(memberPage, /^共享/);
             const memberDialog = memberPage.getByRole('dialog').filter({ has: memberPage.getByRole('heading', { name: '共享成员' }) });
             await expect(memberDialog.getByText('只读成员可以查看题目，但不能修改')).toBeVisible();
             await expect(memberDialog.getByRole('button', { name: '退出共享', exact: true })).toBeVisible();
@@ -64,15 +65,16 @@ test.describe('错题本共享与权限', () => {
 
             // 4. 所有者刷新后看到成员已生效，将权限升级为「可编辑」
             await page.reload();
-            await expect(page.getByText('共享（1）')).toBeVisible();
-            await page.getByRole('button', { name: '共享成员', exact: true }).click();
+            await openNotebookHeaderAction(page, '共享（1）');
             await expect(membersDialog.getByText('已生效')).toBeVisible();
             const memberRow = membersDialog.locator('div', { hasText: 'E2E 学生 B' }).filter({ has: page.getByRole('button', { name: '移除' }) }).last();
             await memberRow.getByLabel('权限').selectOption('edit');
 
             // 5. 成员刷新后获得编辑权限：可见「多选」和「添加错题」
             await memberPage.reload();
-            await expect(memberPage.getByRole('button', { name: '多选', exact: true })).toBeVisible();
+            await memberPage.locator('button[aria-label="更多"]:not([data-testid="notebook-header-more"])').click();
+            await expect(memberPage.getByRole('menuitem', { name: '多选', exact: true })).toBeVisible();
+            await memberPage.keyboard.press('Escape');
             await expect(memberPage.getByRole('button', { name: '添加错题' })).toBeVisible();
 
             // 6. 所有者移除成员，成员失去访问权限
@@ -96,7 +98,7 @@ test.describe('错题本共享与权限', () => {
         // 所有者邀请学生 B
         await scenario.login(page, false);
         await page.goto(`/notebooks/${scenario.book.id}`);
-        await page.getByRole('button', { name: '共享成员', exact: true }).click();
+        await openNotebookHeaderAction(page, /^共享/);
         const membersDialog = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '共享成员' }) });
         await expect(membersDialog).toBeVisible();
         await membersDialog.locator('#share-email').fill(scenario.otherUser.email);
@@ -118,7 +120,7 @@ test.describe('错题本共享与权限', () => {
 
             // 所有者重新邀请，成员接受
             await page.reload();
-            await page.getByRole('button', { name: '共享成员', exact: true }).click();
+            await openNotebookHeaderAction(page, /^共享/);
             await expect(membersDialog).toBeVisible();
             await membersDialog.locator('#share-email').fill(scenario.otherUser.email);
             await membersDialog.locator('#share-email').press('Enter');
@@ -128,9 +130,8 @@ test.describe('错题本共享与权限', () => {
             await memberPage.getByRole('button', { name: '接受', exact: true }).click();
             await expect(memberPage.getByText('共享邀请')).toHaveCount(0);
 
-            // 成员在 /exams 使用共享错题本创建原题试卷（含 2 题的共享数学本，选择器带所属人名称）
-            await memberPage.goto('/exams');
-            await memberPage.getByRole('checkbox', { name: '数学 E2E 学生 A 2' }).check();
+            // 成员在共享错题本的组卷页创建原题试卷（含 2 题的共享数学本）
+            await openExamCreateDrawer(memberPage, scenario.book.id);
             await memberPage.getByRole('button', { name: '原题', exact: true }).click();
             await memberPage.locator('#exam-count').fill('2');
             await memberPage.getByRole('button', { name: '创建原题试卷', exact: true }).click();

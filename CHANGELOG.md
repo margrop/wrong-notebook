@@ -3,6 +3,71 @@
 本文件记录各正式版的改动，由 `scripts/changelog.sh` 根据提交信息生成，请勿手动编辑。
 预览版（`v年.月.日-n`）的改动见 [GitHub Releases](https://github.com/margrop/wrong-notebook/releases)，并归入其后的正式版。
 
+## [2026.12.13](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.13) - 2026-12-13
+
+### ✨ 新功能
+- 支持账号扩展传输层、代理视角与顶栏外壳扩展 (#294)
+- support per-role model selection in channel routing (#265) (#292)
+- add optional student focus / anti-misclick mode (#260) (#286)
+- add MediaRefIndex authorization and orphan media GC (#241) (#291)
+- split general settings into common/advanced and upgrade timezone picker (#250) (#284)
+- add local filesystem storage driver to avoid SQLite bloat (#240) (#287)
+- add one-click copy weekly learning report (#259) (#285)
+- filter question types by subject and support persisted collapsible filter panel (#242) (#282)
+- clarify AI text input vs non-AI manual entry copy on home page (#245) (#281)
+- add quick exam preset templates to ExamCreateForm (#253) (#280)
+- add interactive priority and per-user round-robin scheduling to AI concurrency queue (#244) (#278)
+- add quick view-as switching and default mobile core metrics in /admin (#254) (#277)
+- collapse channel routing by default in setup wizard AI step (#249) (#276)
+- hide empty BackgroundTasksButton and link to Import Tasks (#257) (#275)
+- support deleting uploaded original image on error items (#221) (#274)
+- add paperLevel dropdown to batch edit dialog (#262) (#273)
+- fallback on 5xx/connection errors with short cooldown circuit breaker (#243) (#271)
+- default adminOwnNotebookEnabled to false (#264) (#269)
+- 优化移动端拍照静默入库、收敛错题本操作并新增学生极简模式 (#267)
+- 增加管理员个人错题导航开关
+- 支持同一份试卷内单题原题与变式双向切换
+- 优化纸质复习流程，支持多选打印、答案文末集中显示与今日复习一键组卷
+- 识别任务与批次中支持放弃任意状态的单个任务
+- 图片存档二次压缩与全链路接入 MediaStorage（含导入导出与离线迁移）
+- 优化共享错题本在列表与选择器中的所属人标识展示
+- 预留账号扩展能力接口与设置/导航可见性扩展点
+- 新增错题本创建后钩子 NotebookCreateHook 扩展点
+- 抽象媒体存储接口 MediaStorage 并支持 S3 兼容对象存储
+- 默认开启 SQLite WAL 模式与 busy_timeout 并发调优
+- 补充 Mistral 与国内新推理模型思考等级规则及参数兼容
+- 补充常见模型输出上限并更新 Azure 默认显示模型
+- 新增百度千帆（ERNIE）渠道预设与输出上限配置
+- 新增腾讯混元（TokenHub）渠道预设与输出上限配置
+- 新增小米 MiMo 渠道预设与输出上限配置
+- 新增 OpenRouter 渠道预设并支持多模型家族思考等级推断
+- 新增 xAI Grok 渠道预设并适配 grok-4.* 参数与思考等级
+- 组卷新增题目来源（source）多选条件
+- 扩展多档位思考等级、按模型能力匹配及参数兼容处理
+- 页头新增管理员 view-as 身份切换菜单
+
+### 🛠 修复
+- resolve lint, TypeScript, and integration test failures on main (#293)
+- resolve TypeScript errors and test failures after batch PR merges (#288)
+- enforce db-write-queue for all business transactions (#251) (#283)
+- do not auto-display original figure on generated variant without new SVG (#237) (#272)
+- enforce auth and tagSet isolation on /api/tags/suggestions (#248) (#268)
+- mock errorItem and practiceRecord in notebooks integration test (#266)
+- harden admin/student view-as switching and session cleanup (#263)
+- 试卷离线 HTML 内嵌 KaTeX 样式与字体
+- 组卷按所选题型生成举一反三题目
+- 修复升级后继续显示旧图标
+- 固定 Windows 桌面端 NSIS 工具集为 0.0.0 以绕过 makensis.cmd 参数解析失败
+- 修复列表与引用块内多行块公式、转义定界符及中文加粗渲染
+- 修复 SQLite WAL 单连接校验与共享错题本选择器 E2E 用例
+- 修复 MediaStorage 接入后的 TypeScript 类型检查与构建失败问题
+- 迁移桌面端打包配置至 electron-builder v27
+- 更新 truncation 单测中的未收录示例模型名
+- 修复单测中证书校验禁用与文件竞争告警
+- 显式禁用 WebView 内容协议访问
+
+**完整变更**：https://github.com/margrop/wrong-notebook/compare/v2026.12.5...v2026.12.13
+
 ## [2026.12.5](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.5) - 2026-12-05
 
 ### ✨ 新功能

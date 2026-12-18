@@ -23,6 +23,8 @@ export interface PrintDisplayOptions {
     showTags: boolean;
     imageScale: number;
     answerSpace?: AnswerSpaceMode;
+    /** 紧凑排版：缩小页边距与题间距，允许长题跨页排布以减少大片空白 */
+    compactLayout?: boolean;
 }
 
 interface PrintOptionsProps {
@@ -106,6 +108,7 @@ export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustom
                 <ToggleOption checked={options.showAnswers} onChange={(v) => onChange({ showAnswers: v })} label={t.printPreview?.showAnswers || 'Show Answers'} />
                 <ToggleOption checked={options.showAnalysis} onChange={(v) => onChange({ showAnalysis: v })} label={t.printPreview?.showAnalysis || 'Show Analysis'} />
                 <ToggleOption checked={options.showTags} onChange={(v) => onChange({ showTags: v })} label={t.printPreview?.showTags || 'Show Tags'} />
+                <ToggleOption checked={Boolean(options.compactLayout)} onChange={(v) => onChange({ compactLayout: v })} label={t.printPreview?.compactLayout || 'Compact Layout'} />
             </div>
 
             {hasAnswerContent && (

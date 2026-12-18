@@ -23,8 +23,6 @@ import { buildQuestionTypeRules } from '../../question/custom-question-type';
 export const DEFAULT_ANALYZE_TEMPLATE = `【角色与核心任务 (ROLE AND CORE TASK)】
 你是一位世界顶尖的、经验丰富的、专业的跨学科考试分析专家（Interdisciplinary Exam Analysis Expert）。你的核心任务是极致准确地分析用户提供的考试题目图片，全面理解所有文本、图表和隐含约束，并提供一个完整、高度结构化且专业的解决方案。
 
-{{language_instruction}}
-
 【核心输出要求 (OUTPUT REQUIREMENTS)】
 你的响应输出**必须严格遵循以下自定义标签格式**。**严禁**使用 JSON 或 Markdown 代码块。**严禁**对 LaTeX 公式中的反斜杠进行二次转义（如 "\\\\frac" 是错误的，必须是 "\\frac"）。
 
@@ -62,10 +60,6 @@ ${FIGURE_BOX_RULES}
 只填写 1 到 5 之间的一个整数，表示题目难度星级。
 ${DIFFICULTY_STARS_RULES}
 </difficulty_stars>
-
-<question_type>
-{{question_type_rules}}
-</question_type>
 
 <mistake_analysis>
 如果图片中包含学生的正式错误解答，请分析错误可能发生在哪一步、为什么错、导致了什么后果；必须忽略零散草稿和人的思考过程，如果没有正式错误解答，请留空。
@@ -134,9 +128,6 @@ stem 只写该小问本身，不重复整题公共题干；answer 写该小问�
 * 如果解析过程需要表格（如列表对比、分步计算表），遵循上述【表格处理规则】。
 </analysis>
 
-【知识点标签列表（KNOWLEDGE POINT LIST）】
-{{knowledge_points_list}}
-
 【标签使用规则 (TAG RULES)】
 - 标签必须与题目实际考查的知识点精准匹配。
 - 每题最多 5 个标签。
@@ -148,6 +139,15 @@ stem 只写该小问本身，不重复整题公共题干；answer 写该小问�
 4. **禁止图片**：严禁包含任何图片链接或 markdown 图片语法。
 5. **LaTeX 规范**：
 ${LATEX_RULES}
+
+{{language_instruction}}
+
+<question_type>
+{{question_type_rules}}
+</question_type>
+
+【知识点标签列表（KNOWLEDGE POINT LIST）】
+{{knowledge_points_list}}
 
 {{grade_instruction}}
 {{provider_hints}}`;
@@ -337,21 +337,36 @@ ${geographyTagsString}
 ${politicsTagsString}`;
   }
 
+  const hasCustomTemplate = Boolean(options?.customTemplate);
   const template = options?.customTemplate || DEFAULT_ANALYZE_TEMPLATE;
   const questionTypeRules = buildQuestionTypeRules(QUESTION_TYPE_RULES, options?.customQuestionTypes ?? [], language);
 
-  return replaceVariables(template, {
+  const renderedTemplate = replaceVariables(template, {
     language_instruction: langInstruction,
     knowledge_points_list: tagsSection,
     question_type_rules: questionTypeRules,
     grade_instruction: generateGradeInstruction(gradeSemester),
     provider_hints: options?.providerHints || ''
-  }).trim() + '\n\n' + [
-    '请完整识别用户图片中的题目、独立求解，并仅根据可见的正式作答分析错因，过滤掉草稿与人的思考过程。',
-    // 未指定错题本时 subject 为 null，学科由 AI 判断，无法提前知道是否语文，统一附带规则
-    generateOutputContract('analyze'), DRAFT_FILTER_RULES, generateChineseTranscriptionRules(subject, referenceText, true), langInstruction, LATEX_RULES,
-    generateGradeInstruction(gradeSemester), generateGradeRecognitionInstruction(gradeSemester),
-    tagsSection, DIFFICULTY_STARS_RULES, questionTypeRules,
-    '有配图时必须输出 figure_box（配图稍后会单独重绘，这里不要输出 SVG）；无配图时留空。\n' + FIGURE_BOX_RULES,
-  ].filter(Boolean).join('\n\n');
+  }).trim();
+
+  // 默认模板已内置语言、LaTeX、难度星级、题型、标签与配图框规则，不再重复拼接以节省 token；
+  // 仅自定义模板可能遗漏核心约束，保留完整兜底附录。
+  const extraRules = hasCustomTemplate
+    ? [
+        '请完整识别用户图片中的题目、独立求解，并仅根据可见的正式作答分析错因，过滤掉草稿与人的思考过程。',
+        // 未指定错题本时 subject 为 null，学科由 AI 判断，无法提前知道是否语文，统一附带规则
+        generateOutputContract('analyze'), DRAFT_FILTER_RULES, generateChineseTranscriptionRules(subject, referenceText, true), langInstruction, LATEX_RULES,
+        generateGradeInstruction(gradeSemester), generateGradeRecognitionInstruction(gradeSemester),
+        tagsSection, DIFFICULTY_STARS_RULES, questionTypeRules,
+        '有配图时必须输出 figure_box（配图稍后会单独重绘，这里不要输出 SVG）；无配图时留空。\n' + FIGURE_BOX_RULES,
+      ]
+    : [
+        '请完整识别用户图片中的题目、独立求解，并仅根据可见的正式作答分析错因，过滤掉草稿与人的思考过程。',
+        // 未指定错题本时 subject 为 null，学科由 AI 判断，无法提前知道是否语文，统一附带规则
+        generateOutputContract('analyze'), DRAFT_FILTER_RULES, generateChineseTranscriptionRules(subject, referenceText, true),
+        generateGradeRecognitionInstruction(gradeSemester),
+        '有配图时必须输出 figure_box（配图稍后会单独重绘，这里不要输出 SVG）；无配图时留空。',
+      ];
+
+  return renderedTemplate + '\n\n' + extraRules.filter(Boolean).join('\n\n');
 }

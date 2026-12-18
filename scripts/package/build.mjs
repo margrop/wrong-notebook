@@ -146,6 +146,48 @@ function pruneBundle() {
     prunePrismaRuntime(path.join(BUNDLE, 'node_modules'));
 }
 
+/**
+ * sharp 在 Windows 下把 libvips-*.dll、glib-2.0 等动态库放在 @img/sharp-win32-<arch>/lib；
+ * Next.js standalone 只追踪 .node 入口而遗漏同目录 DLL，打包前完整复制本机 @img 目录。
+ */
+export function syncNativeImgPackages(srcNodeModules, destNodeModules) {
+    const srcImg = path.join(srcNodeModules, '@img');
+    if (!fs.existsSync(srcImg)) return false;
+    const destImg = path.join(destNodeModules, '@img');
+    rm(destImg);
+    copy(srcImg, destImg);
+    return true;
+}
+
+/** 校验服务端 bundle 中的 sharp 原生运行时，避免 Windows 缺少 libvips DLL 导致运行时 500 */
+export function verifySharpRuntime(serverRoot, platform = process.platform) {
+    const imgDir = path.join(serverRoot, 'node_modules', '@img');
+    if (!fs.existsSync(imgDir)) {
+        throw new Error(`${serverRoot} 缺少 sharp 原生依赖目录：node_modules/@img`);
+    }
+    const entries = fs.readdirSync(imgDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+    if (platform === 'win32') {
+        const winPkgs = entries.filter((name) => name.startsWith('sharp-win32-'));
+        if (winPkgs.length === 0) {
+            throw new Error(`${serverRoot} 缺少 Windows sharp 原生包：node_modules/@img/sharp-win32-*`);
+        }
+        for (const pkg of winPkgs) {
+            const libDir = path.join(imgDir, pkg, 'lib');
+            const libFiles = fs.existsSync(libDir) ? fs.readdirSync(libDir) : [];
+            if (!libFiles.some((file) => /^sharp-.*\.node$/i.test(file))) {
+                throw new Error(`${serverRoot} 缺少 sharp 原生模块：node_modules/@img/${pkg}/lib/sharp-*.node`);
+            }
+            if (!libFiles.some((file) => /^libvips.*\.dll$/i.test(file))) {
+                throw new Error(`${serverRoot} 缺少 sharp 运行时动态库：node_modules/@img/${pkg}/lib/libvips*.dll`);
+            }
+        }
+        return;
+    }
+    if (!entries.some((name) => name.startsWith('sharp-'))) {
+        throw new Error(`${serverRoot} 缺少 sharp 原生包：node_modules/@img/sharp-*`);
+    }
+}
+
 function buildBundle() {
     rm(WORK);
     fs.mkdirSync(WORK, { recursive: true });
@@ -190,6 +232,8 @@ function buildBundle() {
     for (const dir of ['.prisma', 'prisma', '@prisma']) {
         copy(path.join(ROOT, 'node_modules', dir), path.join(BUNDLE, 'node_modules', dir));
     }
+    syncNativeImgPackages(path.join(ROOT, 'node_modules'), path.join(BUNDLE, 'node_modules'));
+    verifySharpRuntime(BUNDLE);
     pruneBundle();
     fs.copyFileSync(path.join(PACKAGING, 'runtime', 'launcher.js'), path.join(BUNDLE, 'launcher.js'));
     // MIT 许可证要求随软件分发许可证文本，npm、桌面版和飞牛OS 安装包都基于此目录
@@ -261,7 +305,7 @@ function buildDesktop() {
 }
 
 /** electron-builder 的文件过滤规则较多，打包后确认桌面壳与服务端关键文件确实进入安装包 */
-export function verifyDesktopOutput(releaseDir) {
+export function verifyDesktopOutput(releaseDir, platform = process.platform) {
     const serverRequired = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
     const desktopPkg = readJson(path.join(PACKAGING, 'desktop', 'package.json'));
     const rawFiles = desktopPkg.build?.fileOptions?.files ?? desktopPkg.build?.files;
@@ -292,6 +336,7 @@ export function verifyDesktopOutput(releaseDir) {
     for (const root of roots) {
         const missingServer = serverRequired.filter((file) => !fs.existsSync(path.join(root, file)));
         if (missingServer.length > 0) throw new Error(`${root} 缺少文件：${missingServer.join(', ')}`);
+        verifySharpRuntime(root, platform);
         const appRoot = path.join(path.dirname(root), 'app');
         const missingApp = appRequired.filter((file) => !fs.existsSync(path.join(appRoot, file)));
         if (missingApp.length > 0) throw new Error(`${appRoot} 缺少文件：${missingApp.join(', ')}`);

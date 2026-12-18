@@ -13,6 +13,24 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/db-write-queue.ts",
+      "src/lib/tags/seed/**",
+      "src/__tests__/**",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "CallExpression[callee.property.name='$transaction']",
+          message:
+            "禁止在业务代码中直接调用 prisma.$transaction，请使用 @/lib/db-write-queue 中的 runSerializedTransaction 或 runSerializedBatchTransaction，避免 SQLite 写锁争用。",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -15,9 +15,9 @@ AI 设置、连接测试、模型列表与提示词设置只向管理员开放�
 
 | 提供商 | 必需参数 | 地址与默认模型 |
 | --- | --- | --- |
-| MiniMax | API Key | 默认 `https://api.minimax.cn/v1`；代码默认 `MiniMax-M4` |
-| MiniMax Code OAuth | 在设置页网页登录 MiniMax Code 账号 | 固定接口 `https://agent.minimax.cn/mavis/api/v1/llm`；代码默认 `MiniMax-M4` |
-| MiniMax Code OAuth（国际站） | 在设置页单独网页登录；需海外网络 | 固定接口 `https://agent.minimax.io/mavis/api/v1/llm`；代码默认 `MiniMax-M4` |
+| MiniMax | API Key | 默认 `https://api.minimax.cn/v1`；代码默认 `DeepSeek-Flash` |
+| MiniMax Code OAuth | 在设置页网页登录 MiniMax Code 账号 | 固定接口 `https://agent.minimax.cn/mavis/api/v1/llm`；代码默认 `MiniMax-M3.1-Flash` |
+| MiniMax Code OAuth（国际站） | 在设置页单独网页登录；需海外网络 | 固定接口 `https://agent.minimax.io/mavis/api/v1/llm`；代码默认 `MiniMax-M3.1-Flash` |
 | 硅基流动 SiliconFlow（国内站） | API Key；注册并实名认证后有免费文字模型 | 默认 `https://api.siliconflow.cn/v1`；代码默认免费模型 `THUDM/GLM-Z1-9B-0414`（仅文字输入） |
 | 硅基流动（国际站） | API Key；独立账号，新用户有 $1 赠金 | 默认 `https://api.siliconflow.com/v1`；代码默认 `Qwen/Qwen3-VL-8B-Instruct`（支持图片输入） |
 | 智谱 GLM | API Key | 默认 `https://open.bigmodel.cn/api/paas/v4`；代码默认 `glm-5.4` |
@@ -76,7 +76,7 @@ MiniMax Code OAuth 用 MiniMax Code 账号登录后调用模型，不需要 API 
 - **需海外网络**：从中国大陆访问 `account.minimax.io` 会被重定向到国内站，得到的凭据在国际站接口无效；请通过海外网络或代理使用，并让服务端走同一网络（如 `HTTPS_PROXY`）。
 - **登录与签到**：在“设置 → AI 设置”选择「MiniMax Code OAuth（国际站）」后单独网页登录，账号区域同样显示登录状态、剩余积分和今日签到，可独立开关每日自动签到。
 - **配置分开**：国际站的模型和自动签到使用 `MINIMAX_CODE_GLOBAL_MODEL`、`MINIMAX_CODE_GLOBAL_AUTO_CHECKIN`；国内站仍用 `MINIMAX_CODE_MODEL`、`MINIMAX_CODE_AUTO_CHECKIN`。两个站的凭据存放在 `minimax-code.json` 的不同区块中。
-- **默认模型**：`MiniMax-M4`；也可选 `MiniMax-M3.1-Flash`、`MiniMax-M3` 等国际站模型，以设置页的模型提示为准。
+- **默认模型**：`MiniMax-M3.1-Flash`；也可选 `DeepSeek-Flash`、`MiniMax-M4`、`MiniMax-M3` 等国际站模型，以设置页的模型提示为准。
 
 该渠道同样使用 MiniMax Code 桌面客户端的 OAuth 设备码授权，不是官方开放接口；MiniMax 可能随时调整或限制，请遵守其服务条款。
 
@@ -159,7 +159,7 @@ SVG 配图与动画由语言模型输出代码生成，不调用图片生成接�
 
 ## 提示词与生成规则
 
-管理员可在“提示词”页自定义识别、解题和举一反三模板，适合按孩子的年级、薄弱点和习惯调整讲解方式与语气。默认模板可用“复制”取走，改好后用“用剪贴板替换”整体覆盖，也可“恢复默认”。模板中的 `{{变量}}` 会被替换为每道题的数据，遗漏时页面会列出；应用仍会补齐输出协议、语言、年级、知识点和生成题型规则。应用对生成题目还有统一约束：举一反三和试卷新题使用填空题或解答题，题目内容不含题号、分值和选择题选项。
+管理员可在“提示词”页自定义识别、解题和举一反三模板，适合按孩子的年级、薄弱点和习惯调整讲解方式与语气。默认模板可用“复制”取走，改好后用“用剪贴板替换”整体覆盖，也可“恢复默认”。模板中的 `{{变量}}` 会被替换为每道题的数据，遗漏时页面会列出；应用仍会补齐输出协议、语言、年级、知识点和生成题型规则。应用对生成题目还有统一约束：试卷新题按所选/来源题型生成，单选、多选、判断题保留选项或判断写法，其他题型使用填空题或解答题；题目内容不含题号和分值。
 
 ## 渠道分工与备用渠道
 

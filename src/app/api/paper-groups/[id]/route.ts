@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { notFound, badRequest, validationError } from "@/lib/api-errors";
@@ -90,7 +91,7 @@ async function handleDelete(
         }
 
         // 迁移（或清空）与删除同一事务提交：任一失败都不会留下指向已删除分组的题目
-        await prisma.$transaction(async (tx) => {
+        await runSerializedTransaction(async (tx) => {
             await tx.errorItem.updateMany({
                 where: { paperLevel: id, userId: user.id },
                 data: { paperLevel: clear ? null : migrateTo },

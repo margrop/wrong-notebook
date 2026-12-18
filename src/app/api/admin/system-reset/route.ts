@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
-import { prisma } from "@/lib/prisma";
+import { runSerializedTransaction } from "@/lib/db-write-queue";
 import { internalError } from "@/lib/api-errors";
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider";
 import { createLogger } from "@/lib/logger";
+import { cleanupOrphanMediaRefs, collectAllExternalMediaRefs } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:admin:system-reset');
 
@@ -20,8 +21,9 @@ async function handlePost(_req: Request, { session }: AuthenticatedContext) {
     try {
         logger.info({ email: session.user.email }, 'System reset initiated');
 
+        const mediaRefsToClean = await collectAllExternalMediaRefs();
         const deletedUserIds: string[] = [];
-        await prisma.$transaction(async (tx) => {
+        await runSerializedTransaction(async (tx) => {
             await tx.practiceRecord.deleteMany({});
             await tx.practiceQuestion.deleteMany({});
             await tx.examPaper.deleteMany({});
@@ -34,6 +36,7 @@ async function handlePost(_req: Request, { session }: AuthenticatedContext) {
             await tx.customQuestionType.deleteMany({});
             await tx.errorItem.deleteMany({});
             await tx.subject.deleteMany({});
+            await tx.mediaRefIndex.deleteMany({});
             await tx.knowledgeTag.deleteMany({
                 where: {
                     isSystem: false,
@@ -49,6 +52,7 @@ async function handlePost(_req: Request, { session }: AuthenticatedContext) {
             }
         });
         await notifyAiAccountUsersDeleted(deletedUserIds);
+        await cleanupOrphanMediaRefs(mediaRefsToClean);
 
         logger.info('System reset completed successfully');
         return NextResponse.json({ success: true, message: "System reset complete" });

@@ -126,6 +126,7 @@ beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     pendingItems.clear();
     mocks.currentId = "e1";
+    mocks.session = { status: "authenticated", data: { user: { role: "user" } } };
     mocks.get.mockImplementation((url: string) => {
         if (url === "/api/user") return Promise.resolve({ educationStage: "junior_high" });
         if (url === "/api/settings") return Promise.resolve({});
@@ -175,6 +176,7 @@ describe("错题详情连续切题竞态", () => {
     });
 
     it("答案与解析卡片都提供重新生成按钮", async () => {
+        mocks.session = { status: "authenticated", data: { user: { role: "admin" } } };
         await renderPage();
         pendingItems.get("e1")!.resolve(makeItem("e1"));
         await flush();

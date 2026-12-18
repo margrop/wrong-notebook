@@ -143,6 +143,23 @@ describe('/api/user', () => {
 
             expect(response.status).toBe(200);
             expect(data.email).toBe('child@example.com');
+            expect(mocks.mockPrismaUser.findUnique.mock.lastCall?.[0].select.adminOwnNotebookEnabled).toBe(false);
+        });
+
+        it('管理员本人可以读取错题导航开关', async () => {
+            const { getServerSession } = await import('next-auth');
+            vi.mocked(getServerSession).mockResolvedValueOnce({
+                user: { id: 'admin-1', email: 'admin@localhost', role: 'admin' },
+                expires: '2099-01-01',
+            });
+            mocks.mockPrismaUser.findUnique.mockResolvedValueOnce({ ...defaultDbUser, id: 'admin-1', role: 'admin' });
+            mocks.mockPrismaUser.findUnique.mockResolvedValueOnce({ adminOwnNotebookEnabled: false });
+
+            const response = await GET();
+
+            expect(response.status).toBe(200);
+            expect(await response.json()).toMatchObject({ adminOwnNotebookEnabled: false });
+            expect(mocks.mockPrismaUser.findUnique.mock.lastCall?.[0].select.adminOwnNotebookEnabled).toBe(true);
         });
     });
 
@@ -231,6 +248,41 @@ describe('/api/user', () => {
             }));
 
             expect(response.status).toBeGreaterThanOrEqual(400);
+            expect(mocks.mockPrismaUser.update).not.toHaveBeenCalled();
+        });
+
+        it.each([true, false])('管理员本人可以将错题导航设为 %s', async (adminOwnNotebookEnabled) => {
+            const { getServerSession } = await import('next-auth');
+            vi.mocked(getServerSession).mockResolvedValueOnce({
+                user: { id: 'admin-1', email: 'admin@localhost', role: 'admin' },
+                expires: '2099-01-01',
+            });
+            mocks.mockPrismaUser.update.mockResolvedValue({ adminOwnNotebookEnabled });
+            const response = await PATCH(new Request('http://localhost/api/user', {
+                method: 'PATCH', body: JSON.stringify({ adminOwnNotebookEnabled }),
+            }));
+
+            expect(response.status).toBe(200);
+            expect(await response.json()).toMatchObject({ adminOwnNotebookEnabled });
+            expect(mocks.mockPrismaUser.update).toHaveBeenCalledWith(expect.objectContaining({
+                where: { id: 'admin-1' }, data: { adminOwnNotebookEnabled },
+            }));
+        });
+
+        it.each(['user', 'admin'])('普通用户或处于代看身份的管理员不能设置错题导航（%s）', async (role) => {
+            const { getServerSession } = await import('next-auth');
+            const id = role === 'admin' ? 'admin-1' : defaultDbUser.id;
+            vi.mocked(getServerSession).mockResolvedValueOnce({
+                user: { id, email: role === 'admin' ? 'admin@localhost' : defaultDbUser.email, role },
+                expires: '2099-01-01',
+            });
+            if (role === 'admin') mocks.cookieValue = viewTarget.id;
+
+            const response = await PATCH(new Request('http://localhost/api/user', {
+                method: 'PATCH', body: JSON.stringify({ adminOwnNotebookEnabled: false }),
+            }));
+
+            expect(response.status).toBe(403);
             expect(mocks.mockPrismaUser.update).not.toHaveBeenCalled();
         });
 

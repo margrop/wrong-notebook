@@ -229,7 +229,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { enumerateDevices: async () => [{ kind: 'videoinput', deviceId: '', groupId: '', label: '' }] } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         const sources = page.getByTestId('image-sources');
         await expect(sources).toBeVisible();
         // 整页截图会临时改变触屏模拟，这里只截可视区域
@@ -264,7 +264,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { enumerateDevices: async () => [] } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         let opened = false;
         page.on('filechooser', () => { opened = true; });
         await page.getByTestId('image-sources').getByRole('button', { name: '拍照' }).click();
@@ -281,7 +281,7 @@ test.describe('手机拍照、相册与文件入口', () => {
             } });
         });
         await scenario.login(page);
-        await page.goto('/');
+        await page.goto(`/notebooks/${scenario.book.id}/add`);
         const [chooser] = await Promise.all([
             page.waitForEvent('filechooser'),
             page.getByTestId('image-sources').getByRole('button', { name: '拍照' }).click(),
@@ -296,6 +296,7 @@ test.describe('手机拍照、相册与文件入口', () => {
         await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: true } });
         await scenario.login(page);
         await page.goto('/');
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
         await (await homeFileInput(page)).setInputFiles(fixture('math_test.png'));
         const cropper = page.getByRole('dialog');
         await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
@@ -323,6 +324,7 @@ test.describe('手机拍照、相册与文件入口', () => {
         await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: true } });
         await scenario.login(page);
         await page.goto('/');
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
         await (await homeFileInput(page)).setInputFiles({ name: 'tall.png', mimeType: 'image/png', buffer: grayPng(600, 2000) });
         await expect(page.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
         await assertBottomCropHandle(page);
@@ -387,4 +389,24 @@ test('[E2E-I09] 一道题分在两张纸上：第一段暂存后选第二张，�
     expect(decoded).toMatchObject({ width: 600, height: 816 });
     expect(isWhite(decoded.colors[0])).toBe(true);
     await expect(page.getByTestId('question-parts')).toHaveCount(0);
+});
+
+test('[E2E-I15] 相册多选 5 张图片全部排队处理，不静默截断为 1 张或 4 张', async ({ page, scenario }) => {
+    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: false } });
+    await scenario.login(page);
+    await page.goto(`/?notebook=${scenario.book.id}`);
+
+    const files = Array.from({ length: 5 }, (_, idx) => ({
+        name: `multi-${idx + 1}.png`,
+        mimeType: 'image/png',
+        buffer: grayPng(300, 200),
+    }));
+    await page.getByTestId('album-input').setInputFiles(files);
+
+    const openDialog = page.locator('[role="dialog"][data-state="open"]');
+    for (let i = 1; i <= 5; i += 1) {
+        await expect(openDialog.getByRole('heading', { name: /裁剪|Crop/ })).toBeVisible({ timeout: 30000 });
+        await openDialog.getByRole('button', { name: /确认|Confirm/ }).click();
+        await expect.poll(() => scenario.db.importTask.count({ where: { userId: scenario.user.id } }), { timeout: 30000 }).toBe(i);
+    }
 });

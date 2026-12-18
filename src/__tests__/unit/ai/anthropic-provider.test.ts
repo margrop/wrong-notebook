@@ -391,7 +391,7 @@ describe('AnthropicProvider 用量与请求 ID', () => {
         expect(observer).toHaveBeenCalledWith(expect.objectContaining({
             task: 'grading',
             status: 'succeeded',
-            usage: { inputTokens: 420, outputTokens: 50 },
+            usage: { inputTokens: 420, outputTokens: 50, cachedInputTokens: 300 },
             model: 'claude-sonnet-5-5-20261001',
             requestId: 'req_abc',
         }));

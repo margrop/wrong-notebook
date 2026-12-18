@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement, useEffect } from "react";
+import { act, createElement, useEffect, type ChangeEvent } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -15,6 +15,7 @@ import {
     extractImageFromPasteEvent,
     isClipboardReadSupported,
     isScreenshotSupported,
+    MAX_MULTI_UPLOAD_IMAGES,
     useUploadZone,
 } from "@/lib/hooks/use-upload-files";
 import { LanguageProvider, loadEnTranslations } from "@/contexts/LanguageContext";
@@ -253,5 +254,106 @@ describe("useUploadZone 屏幕截图轨道释放", () => {
         expect(feedbackMocks.toast.error).toHaveBeenLastCalledWith(
             "Screenshot failed: The captured video has no valid dimensions",
         );
+    });
+});
+
+describe("useUploadZone 多图选择与截断提示 (#300)", () => {
+    let container: HTMLDivElement;
+    let root: Root | null = null;
+
+    function makeFiles(count: number): File[] {
+        return Array.from({ length: count }, (_, idx) => new File(["x"], `photo-${idx + 1}.png`, { type: "image/png" }));
+    }
+
+    beforeEach(() => {
+        feedbackMocks.toast.warning.mockReset();
+        localStorage.clear();
+        container = document.createElement("div");
+        document.body.appendChild(container);
+    });
+
+    afterEach(async () => {
+        if (root) {
+            await act(async () => root!.unmount());
+            root = null;
+        }
+        container.remove();
+        localStorage.clear();
+    });
+
+    it("有多图回调时选择 6 张全部透传，不再静默截断为 4 张", async () => {
+        const onImageSelect = vi.fn();
+        const onImagesSelect = vi.fn();
+        let capturedHandlePicked: ((event: ChangeEvent<HTMLInputElement>) => void) | null = null;
+
+        function Harness() {
+            const { handlePicked } = useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing: false });
+            capturedHandlePicked = handlePicked;
+            return null;
+        }
+
+        await act(async () => {
+            root = createRoot(container);
+            root.render(createElement(LanguageProvider, null, createElement(Harness)));
+        });
+
+        const files = makeFiles(6);
+        await act(async () => {
+            capturedHandlePicked!({ target: { files, value: "fake" } } as unknown as ChangeEvent<HTMLInputElement>);
+        });
+
+        expect(onImagesSelect).toHaveBeenCalledTimes(1);
+        expect(onImagesSelect).toHaveBeenCalledWith(files);
+        expect(feedbackMocks.toast.warning).not.toHaveBeenCalled();
+    });
+
+    it("超出多图上限时明确提示截断数量，不静默丢弃", async () => {
+        const onImagesSelect = vi.fn();
+        let capturedHandlePicked: ((event: ChangeEvent<HTMLInputElement>) => void) | null = null;
+
+        function Harness() {
+            const { handlePicked } = useUploadZone({ onImageSelect: vi.fn(), onImagesSelect, isAnalyzing: false });
+            capturedHandlePicked = handlePicked;
+            return null;
+        }
+
+        await act(async () => {
+            root = createRoot(container);
+            root.render(createElement(LanguageProvider, null, createElement(Harness)));
+        });
+
+        const files = makeFiles(MAX_MULTI_UPLOAD_IMAGES + 3);
+        await act(async () => {
+            capturedHandlePicked!({ target: { files, value: "fake" } } as unknown as ChangeEvent<HTMLInputElement>);
+        });
+
+        expect(onImagesSelect).toHaveBeenCalledTimes(1);
+        expect(onImagesSelect.mock.calls[0][0]).toHaveLength(MAX_MULTI_UPLOAD_IMAGES);
+        expect(feedbackMocks.toast.warning).toHaveBeenCalledTimes(1);
+    });
+
+    it("未传多图回调时选中多张会明确提示仅处理第 1 张", async () => {
+        const onImageSelect = vi.fn();
+        let capturedHandlePicked: ((event: ChangeEvent<HTMLInputElement>) => void) | null = null;
+
+        function Harness() {
+            const { handlePicked } = useUploadZone({ onImageSelect, isAnalyzing: false });
+            capturedHandlePicked = handlePicked;
+            return null;
+        }
+
+        await act(async () => {
+            root = createRoot(container);
+            root.render(createElement(LanguageProvider, null, createElement(Harness)));
+        });
+
+        const files = makeFiles(3);
+        await act(async () => {
+            capturedHandlePicked!({ target: { files, value: "fake" } } as unknown as ChangeEvent<HTMLInputElement>);
+        });
+
+        expect(onImageSelect).toHaveBeenCalledTimes(1);
+        expect(onImageSelect).toHaveBeenCalledWith(files[0]);
+        expect(feedbackMocks.toast.warning).toHaveBeenCalledTimes(1);
     });
 });
