@@ -749,6 +749,16 @@ E2E 启动器会在系统临时目录复制应用和依赖、执行正式迁移�
 
 欢迎提交 Issue 和 Pull Request，请先阅读[贡献指南](CONTRIBUTING.md)和[行为准则](CODE_OF_CONDUCT.md)。提问和反馈方式见[获取帮助](SUPPORT.md)，安全漏洞请按[安全策略](SECURITY.md)私下报告。各正式版的改动见[更新日志](CHANGELOG.md)。
 
+## 🙏 鸣谢
+
+感谢每一位提交过 Pull Request、反馈 Bug、提出功能建议或分享使用体验的社区成员！
+
+<a href="https://github.com/margrop/wrong-notebook/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="小马错题本代码贡献者头像墙">
+</a>
+
+完整的代码贡献者与 Issue 反馈鸣谢名单见 [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)。
+
 ## ☕ 支持项目
 
 如果小马错题本帮你节省了整理错题和复习的时间，欢迎用支付宝请作者喝杯咖啡，或帮忙分担测试不同 AI 模型识题、解题效果的 Token 费用。感谢你的支持！
