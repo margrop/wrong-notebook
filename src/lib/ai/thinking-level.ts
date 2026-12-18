@@ -343,22 +343,42 @@ export type OpenAICompatibleThinkingParams =
  * - 腾讯混元 / TokenHub 官方地址的 Hy3/Hy4 关闭思考时映射为 `reasoning_effort: 'no_think'`；
  * - 其余兼容接口或聚合网关发送规范化后的 `reasoning_effort`。
  */
+function parseEndpointHostname(baseURL: string): string | null {
+    const trimmed = baseURL.trim();
+    if (!trimmed) return null;
+    try {
+        return new URL(trimmed).hostname.toLowerCase();
+    } catch {
+        try {
+            return new URL(`https://${trimmed}`).hostname.toLowerCase();
+        } catch {
+            return null;
+        }
+    }
+}
+
+function isEndpointDomain(hostname: string | null, domain: string): boolean {
+    return hostname !== null && (hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
 export function openAICompatibleThinkingParams(
     baseURL: string,
     model: string,
     level: ThinkingLevel | undefined,
 ): OpenAICompatibleThinkingParams {
     if (!level) return {};
-    const lowerUrl = baseURL.toLowerCase();
+    const hostname = parseEndpointHostname(baseURL);
     const isNativeBinaryThinking =
-        (lowerUrl.includes('xiaomimimo.com') && /(^|\/)mimo-v2(\.\d+)?(-|$|\/)/i.test(model)) ||
-        (lowerUrl.includes('longcat.chat') && /(^|\/)longcat/i.test(model));
+        (isEndpointDomain(hostname, 'xiaomimimo.com') && /(^|\/)mimo-v2(\.\d+)?(-|$|\/)/i.test(model)) ||
+        (isEndpointDomain(hostname, 'longcat.chat') && /(^|\/)longcat/i.test(model));
     if (isNativeBinaryThinking) {
         return { thinking: { type: level === 'none' ? 'disabled' : 'enabled' } };
     }
     const effort = normalizeOpenAICompatibleEffort(model, level);
     if (!effort) return {};
-    const isTencentEndpoint = lowerUrl.includes('tencentmaas.com') || lowerUrl.includes('hunyuan.cloud.tencent.com');
+    const isTencentEndpoint =
+        isEndpointDomain(hostname, 'tencentmaas.com') ||
+        isEndpointDomain(hostname, 'hunyuan.cloud.tencent.com');
     if (isTencentEndpoint && /(^|\/)hy[34](-|$)/i.test(model) && effort === 'none') {
         return { reasoning_effort: 'no_think' };
     }
