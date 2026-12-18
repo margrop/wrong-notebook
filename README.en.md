@@ -718,6 +718,16 @@ You can also follow the author on X at [@MargropMe](https://x.com/MargropMe) for
 
 Issues and pull requests are welcome. Please read the [contributing guide](CONTRIBUTING.md) (Chinese) and the [code of conduct](CODE_OF_CONDUCT.md). For questions and bug reports, see [getting help](SUPPORT.md). Report security vulnerabilities privately as described in the [security policy](SECURITY.md). See the [changelog](CHANGELOG.md) (Chinese) for changes in each stable release.
 
+## 🙏 Acknowledgments
+
+Thank you to everyone who has contributed pull requests, reported bugs, suggested features, or shared feedback!
+
+<a href="https://github.com/margrop/wrong-notebook/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=margrop/wrong-notebook" alt="PonyNote code contributors">
+</a>
+
+See [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) for the full list of code contributors and issue reporters.
+
 ## ☕ Support the project
 
 If PonyNote saves you time organizing and reviewing mistakes, you can use Alipay to buy the author a coffee or help pay for the tokens used to test how different AI models recognize and solve questions. Thanks for your support!
