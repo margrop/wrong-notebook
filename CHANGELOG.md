@@ -3,6 +3,39 @@
 本文件记录各正式版的改动，由 `scripts/changelog.sh` 根据提交信息生成，请勿手动编辑。
 预览版（`v年.月.日-n`）的改动见 [GitHub Releases](https://github.com/margrop/wrong-notebook/releases)，并归入其后的正式版。
 
+## [2026.12.18](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.18) - 2026-12-18
+
+### ✨ 新功能
+- 支持自定义题型按适用学科过滤（通用 + 本科目） (#324)
+- 优化打印留白识别并新增紧凑排版模式以减少 PDF 空白 (#235) (#323)
+- 真题库组卷支持按年级过滤并默认跟随账户年级 (#316) (#317)
+
+### 🛠 修复
+- 修复 gzip 导出中途读取失败时进程崩溃和响应挂起 (#231)
+- 修复 CodeQL 安全扫描告警（ReDoS、URL 域名校验与测试证书读取） (#328)
+- preserve channel routing model overrides when merging config (#310) (#322)
+- 规避 Linux Electron 下加载 sharp 导致服务进程崩溃 (#319) (#321)
+
+**完整变更**：https://github.com/margrop/wrong-notebook/compare/v2026.12.14...v2026.12.18
+
+## [2026.12.14](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.14) - 2026-12-14
+
+### ✨ 新功能
+- 管理员精简首页增加快速创建孩子账号引导与快捷切换入口 (#315)
+- 分题增加疑错题与听力题标记及草稿快捷筛选按钮 (#314)
+- 账号扩展覆盖配置支持 Anthropic 与 Responses API 协议及自定义 fetch (#311)
+- 精简错题本手机端顶部空间与同行图标筛选 (#305)
+- 精简管理员首页、限制真题库导航入口并迁移存量管理员开关 (#302)
+
+### 🛠 修复
+- 降低 DialogOverlay 层级至 z-[49] 避免连续弹窗时遮罩盖住内容 (#312)
+- 管理员或家长关闭本人错题时在导航栏增加「首页」入口 (#309)
+- 禁止浏览器自动翻译英语题目并支持手机端勾选部分题目打印 (#308)
+- 修复多图选择静默截断及题库导入字段丢弃/剪贴板粘贴问题 (#300, #304) (#306)
+- redirect Prisma cache to dataDir and bundle full @img runtime (#301)
+
+**完整变更**：https://github.com/margrop/wrong-notebook/compare/v2026.12.13...v2026.12.14
+
 ## [2026.12.13](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.13) - 2026-12-13
 
 ### ✨ 新功能
