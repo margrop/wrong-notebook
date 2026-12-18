@@ -18,6 +18,7 @@ const children: ChildProcess[] = [];
 const servers: (http.Server | net.Server)[] = [];
 const tempDirs: string[] = [];
 let certDir: string;
+let certPem: string;
 let receivedHeaders: http.IncomingHttpHeaders[] = [];
 
 function stopChild(child: ChildProcess): Promise<void> {
@@ -49,11 +50,12 @@ beforeEach(() => {
     const result = spawnSync('openssl', [
         'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
         '-keyout', path.join(certDir, 'key.pem'),
-        '-out', path.join(certDir, 'cert.pem'),
         '-days', '1', '-subj', '/CN=localhost',
         '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',
     ], { encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(0);
+    certPem = result.stdout;
+    fs.writeFileSync(path.join(certDir, 'cert.pem'), certPem, 'utf8');
     receivedHeaders = [];
 });
 
@@ -99,7 +101,7 @@ function requestHttps(port: number, request: { path: string; method?: string; bo
         port,
         path: request.path,
         method: request.method ?? 'GET',
-        ca: fs.readFileSync(path.join(certDir, 'cert.pem')),
+        ca: certPem,
         headers: request.body ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(request.body) } : {},
     }, (res) => {
         let body = '';

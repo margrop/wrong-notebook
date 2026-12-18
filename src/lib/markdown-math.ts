@@ -53,6 +53,26 @@ export function separateChoiceOptions(text: string, lineBreak: '\n' | '\n\n' = '
     return result;
 }
 
+/** 去掉闭合 $$ 前面原有的缩进或引用前缀（如 "\n  "、"\n> "），还原时按所在容器统一补齐 */
+function stripTrailingContainerPrefixLines(text: string): string {
+    let end = text.length;
+    while (end > 0) {
+        const lineStart = text.lastIndexOf('\n', end - 1);
+        if (lineStart === -1) break;
+        let isPrefixOnly = true;
+        for (let i = lineStart + 1; i < end; i++) {
+            const ch = text[i];
+            if (ch !== ' ' && ch !== '\t' && ch !== '>') {
+                isPrefixOnly = false;
+                break;
+            }
+        }
+        if (!isPrefixOnly) break;
+        end = lineStart;
+    }
+    return text.slice(0, end);
+}
+
 /** 统一公式定界符：\[…\] → $$…$$，\(…\) → $…$，并还原被二次转义的命令 */
 function normalizeMathSegment(segment: string): string {
     let math = segment;
@@ -64,12 +84,12 @@ function normalizeMathSegment(segment: string): string {
     math = math.replace(DOUBLE_ESCAPED_COMMAND, '\\');
     // remark-math 要求多行 $$ 块级公式的起止定界符各自独占一行
     if (math.startsWith('$$') && math.includes('\n')) {
-        const inner = math
-            .slice(2, -2)
-            .replace(/\r\n/g, '\n')
-            .replace(/^[ \t]*\n/, '')
-            // 去掉闭合 $$ 前面原有的缩进或引用前缀（如 "\n  "、"\n> "），还原时按所在容器统一补齐
-            .replace(/(?:\n(?:[ \t]*>[ \t]?|[ \t])*)+$/, '');
+        const inner = stripTrailingContainerPrefixLines(
+            math
+                .slice(2, -2)
+                .replace(/\r\n/g, '\n')
+                .replace(/^[ \t]*\n/, ''),
+        );
         math = `$$\n${inner}\n$$`;
     }
     return math;
