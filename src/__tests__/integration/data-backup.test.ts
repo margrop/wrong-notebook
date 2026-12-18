@@ -1216,6 +1216,18 @@ describe('数据导出后再导入（真实 SQLite）', () => {
         expect((await imported.json()).stats).toMatchObject({ errorItemsCreated: 2 });
     });
 
+    it('gzip 导出中途读取失败时，响应流报错而不是挂起或让进程崩溃', async () => {
+        const failure = new Error('database went away mid-export');
+        const findMany = vi.spyOn(database.errorItem, 'findMany').mockRejectedValueOnce(failure);
+        try {
+            const response = await EXPORT(new Request('http://localhost/api/export?compress=gzip'));
+            expect(response.status).toBe(200);
+            await expect(response.arrayBuffer()).rejects.toThrow('database went away mid-export');
+        } finally {
+            findMany.mockRestore();
+        }
+    });
+
     it('导入体积上限放宽到 256MB：78MB 备份不再被拒绝，超出上限返回明确提示', async () => {
         const backup = { version: 14, user: { email: mocks.session.user.email }, errorItems: [] };
         const post = (contentLength: number) => IMPORT(new Request('http://localhost/api/import', {
