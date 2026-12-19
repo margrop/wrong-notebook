@@ -49,9 +49,14 @@ export function buildSourceWhere(userId: string, selection: ExamSelection, maste
         subjectId: { in: selection.subjectIds },
         shortId: { not: null },
     };
-    // 未掌握包括待复习和复习中
+    // 未掌握包括待复习和复习中（显式按 new/reviewing 取 OR，避免 SQLite 中 NOT 作用于可空列 masterySource 时漏掉 NULL 行）
     if (selection.scope === 'unmastered') {
-        where.NOT = masteryStatusWhere('mastered', masteryThreshold);
+        where.AND = [{
+            OR: [
+                masteryStatusWhere('new', masteryThreshold),
+                masteryStatusWhere('reviewing', masteryThreshold),
+            ],
+        }];
     } else if (selection.scope === 'mastered') {
         where.AND = [masteryStatusWhere('mastered', masteryThreshold)];
     }

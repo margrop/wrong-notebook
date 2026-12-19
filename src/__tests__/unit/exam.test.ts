@@ -17,7 +17,12 @@ describe('buildSourceWhere', () => {
 
     it('未掌握范围选待复习和复习中的题', () => {
         const where = buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'unmastered', count: 5 });
-        expect(where).toMatchObject({ userId: 'u1', subjectId: { in: ['s1'] }, NOT: MASTERED, shortId: { not: null } });
+        expect(where).toMatchObject({
+            userId: 'u1',
+            subjectId: { in: ['s1'] },
+            AND: [{ OR: [masteryStatusWhere('new', 50), masteryStatusWhere('reviewing', 50)] }],
+            shortId: { not: null },
+        });
     });
 
     it('原题直出要求题干非空，其他模式不加该条件', () => {
