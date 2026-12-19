@@ -169,7 +169,8 @@ describe('识别导入任务', () => {
         const saved = await confirm(task.id, { questionText: '校对后的题目：求解 x + 2 = 5' });
         expect(saved.status).toBe(201);
         const body = await saved.json();
-        expect(body.importTask).toMatchObject({ status: 'saved', errorItemId: body.id, notebookName: '数学' });
+        expect(body.importTask).toMatchObject({ status: 'saved', errorItemId: body.id, notebookName: '数学', unread: false });
+        expect((await (await LIST()).json()).unreadCount).toBe(0);
         const item = await database.errorItem.findUniqueOrThrow({ where: { id: body.id } });
         expect(item).toMatchObject({ questionText: '校对后的题目：求解 x + 2 = 5', originalImageUrl: IMAGE, subjectId: 'math', userId: 'user-1', source: '期中数学试卷' });
 
