@@ -625,6 +625,33 @@ describe('请求材料边界与标签约束回归', () => {
     });
 });
 
+describe('OpenAI Provider 请求头', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('OpenCode Go 网关自动发送稳定的会话请求头', () => {
+        const readSessionHeader = () => {
+            const options = clientOptions.mock.calls.at(-1)?.[0] as { defaultHeaders?: Record<string, string> };
+            return options.defaultHeaders?.['x-opencode-session'];
+        };
+
+        new OpenAIProvider({ apiKey: 'test-key', model: 'deepseek-v4.1-flash', baseUrl: 'https://opencode.ai/zen/go/v1' });
+        const first = readSessionHeader();
+        new OpenAIProvider({ apiKey: 'test-key', model: 'deepseek-v4.1-flash', baseUrl: 'https://opencode.ai/zen/go/v1' });
+        const second = readSessionHeader();
+
+        expect(first).toMatch(/^[0-9a-f-]{36}$/);
+        // 同一进程内的多个客户端实例共用同一个会话 ID
+        expect(second).toBe(first);
+    });
+
+    it('其他 OpenAI 兼容渠道不带会话请求头', () => {
+        new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' });
+        const headers = clientOptions.mock.calls.at(-1)?.[0]?.defaultHeaders as Record<string, string>;
+
+        expect(headers['x-opencode-session']).toBeUndefined();
+    });
+});
+
 describe('OpenAI Provider 用量与请求 ID', () => {
     beforeEach(() => {
         vi.clearAllMocks();
