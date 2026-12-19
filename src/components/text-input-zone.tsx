@@ -108,14 +108,14 @@ export function TextInputZone({ onSubmit, isAnalyzing, defaultNotebookName, onCr
 
     return (
         <Card className="rounded-2xl">
-            <CardContent className="space-y-4 p-6">
+            <CardContent className="space-y-4 p-4 sm:p-6">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                     <PenLine className="h-5 w-5" />
                     <span className="text-sm font-medium">{t.app?.textInputHint || "Enter question text"}</span>
                 </div>
 
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <Label htmlFor="question-text">{t.editor?.question || "Question Text"}</Label>
                         <ImportFileButton
                             types={IMPORT_FILE_TYPES}
