@@ -12,7 +12,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const [serverDir, outFile] = process.argv.slice(2);
-const email = (process.env.WN_ADMIN_EMAIL || '').trim();
+const email = (process.env.WN_ADMIN_EMAIL || '').trim().toLowerCase();
 const password = process.env.WN_ADMIN_PASSWORD || '';
 const eulaVersion = (process.env.WN_EULA_ACCEPTED || '').trim();
 
@@ -21,7 +21,7 @@ if (!serverDir || !outFile) {
     process.exit(2);
 }
 // 与服务端初始化接口的校验一致
-if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+if (email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email)) {
     console.error('管理员邮箱格式不正确');
     process.exit(1);
 }
