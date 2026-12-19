@@ -65,6 +65,7 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
                     shortId: true,
                     questionText: true,
                     masteryProbability: true,
+                    masterySource: true,
                     subject: { select: { name: true } },
                     _count: { select: { practiceRecords: { where: { result: { not: null } } } } },
                 },
@@ -91,7 +92,7 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
             preview: truncateQuestionPreview(item.questionText),
             wrongCount: groups.find(g => g.errorItemId === item.id)?._count.id ?? 0,
             lastWrongAt: formatDateTime(lastWrongAtMap.get(item.id) ?? now, 'yyyy-MM-dd', timeZone),
-            masteryStatus: masteryStatusOf(item._count.practiceRecords, item.masteryProbability, masteryThreshold),
+            masteryStatus: masteryStatusOf(item._count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource),
         }));
 
         // 保持出错次数降序

@@ -612,7 +612,7 @@ describe('/api/stats', () => {
             expect(data.count).toBe(5);
             expect(data.masteryResetCount).toBe(2);
             expect(mocks.mockPrismaErrorItem.updateMany).toHaveBeenCalledWith({
-                where: { id: { in: ['e1', 'e2'] } },
+                where: { id: { in: ['e1', 'e2'] }, OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }] },
                 data: {
                     masteryLevel: 0,
                     masteryProbability: null,
@@ -639,7 +639,7 @@ describe('/api/stats', () => {
             expect(response.status).toBe(200);
             expect(data.masteryResetCount).toBe(1);
             expect(mocks.mockPrismaErrorItem.updateMany).toHaveBeenCalledWith({
-                where: { id: { in: ['e1'] } },
+                where: { id: { in: ['e1'] }, OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }] },
                 data: expect.objectContaining({ masteryLevel: 0 }),
             });
             expect(mocks.scheduleMasteryEvaluation).toHaveBeenCalledWith(['e2']);

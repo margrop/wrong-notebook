@@ -2,6 +2,7 @@
  * 掌握概率计算单元测试
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { masteryStatusWhere } from '@/lib/mastery-status';
 
 const mocks = vi.hoisted(() => ({
     findUnique: vi.fn(),
@@ -217,14 +218,15 @@ describe('countByMasteryStatus', () => {
         mocks.findUsers.mockResolvedValue([{ masteryThreshold: 50 }, { masteryThreshold: 80 }]);
         mocks.count.mockImplementation(async ({ where }: { where: { AND: [unknown, { user: { masteryThreshold: number } }, Record<string, unknown>] } }) => {
             const [, { user }, condition] = where.AND;
-            if ('none' in (condition.practiceRecords as object)) return 1;
-            if ('OR' in condition) return user.masteryThreshold === 80 ? 3 : 2;
+            const json = JSON.stringify(condition);
+            if (json.includes('"none"')) return 1;
+            if (json.includes('"lt"')) return user.masteryThreshold === 80 ? 3 : 2;
             return user.masteryThreshold === 80 ? 5 : 4;
         });
 
         await expect(countByMasteryStatus({ userId: 'u1' })).resolves.toEqual({ new: 2, reviewing: 5, mastered: 9 });
         const conditions = mocks.count.mock.calls.map(([args]) => args.where.AND);
-        expect(conditions).toContainEqual([{ userId: 'u1' }, { user: { masteryThreshold: 80 } }, expect.objectContaining({ masteryProbability: { gte: 0.8 } })]);
-        expect(conditions).toContainEqual([{ userId: 'u1' }, { user: { masteryThreshold: 50 } }, expect.objectContaining({ masteryProbability: { gte: 0.5 } })]);
+        expect(conditions).toContainEqual([{ userId: 'u1' }, { user: { masteryThreshold: 80 } }, masteryStatusWhere('mastered', 80)]);
+        expect(conditions).toContainEqual([{ userId: 'u1' }, { user: { masteryThreshold: 50 } }, masteryStatusWhere('mastered', 50)]);
     });
 });

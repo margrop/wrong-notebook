@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, FileQuestion, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileQuestion, Loader2, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import { GeogebraSection } from "@/components/error-detail/geogebra-section";
 import { ImageViewer } from "@/components/error-detail/image-viewer";
@@ -74,8 +74,10 @@ function ErrorDetailContent() {
     // 学生端答案与解析默认折叠；管理员视角始终展开
     const [collapseAnswers, setCollapseAnswers] = useState(false);
     const [studentFocusMode, setStudentFocusMode] = useState(false);
-    // 复习状态由举一反三记录和掌握概率决定，随掌握面板的数据更新
+    // 复习状态由手动标熟、举一反三记录和掌握概率共同决定，随掌握面板或一键标熟同步更新
     const [masteryStatus, setMasteryStatus] = useState<MasteryStatus | null>(null);
+    const [togglingMastered, setTogglingMastered] = useState(false);
+    const [masteryRefreshKey, setMasteryRefreshKey] = useState(0);
     const [savingDifficulty, setSavingDifficulty] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [queuePosition, setQueuePosition] = useState<ReviewQueuePosition | null>(null);
@@ -252,6 +254,27 @@ function ErrorDetailContent() {
         }
     };
 
+    const handleToggleMastered = async () => {
+        if (!item || togglingMastered) return;
+        const nextMastered = item.masterySource !== "manual";
+        setTogglingMastered(true);
+        try {
+            const result = await apiClient.patch<{
+                masteryStatus: MasteryStatus;
+                masteryLevel: number;
+                masterySource: string | null;
+            }>(`/api/error-items/${item.id}/mastery`, { mastered: nextMastered });
+            setMasteryStatus(result.masteryStatus);
+            setItem((prev) => prev ? { ...prev, masteryLevel: result.masteryLevel, masterySource: result.masterySource } : prev);
+            setMasteryRefreshKey((k) => k + 1);
+            toast.success(nextMastered ? t.mastery.markedMasteredToast : t.mastery.unmarkedMasteredToast);
+        } catch {
+            toast.error(t.mastery.toggleMasteredFailed);
+        } finally {
+            setTogglingMastered(false);
+        }
+    };
+
     if (loading) return <PageLoading label={t.common.loading} />;
     if (!item) return <EmptyState icon={FileQuestion} title={t.detail.notFound || "Item not found"} className="m-4 md:m-8" />;
 
@@ -287,6 +310,22 @@ function ErrorDetailContent() {
                             </Button>
                         </Link>
                         {masteryStatus && <MasteryStatusBadge status={masteryStatus} className="h-8 self-center px-3" />}
+                        {!readOnly && (item.masterySource === "manual" || masteryStatus !== "mastered") && (
+                            <Button
+                                variant={item.masterySource === "manual" ? "secondary" : "outline"}
+                                size="sm"
+                                onClick={handleToggleMastered}
+                                disabled={togglingMastered}
+                                data-testid="toggle-mastered-button"
+                            >
+                                {togglingMastered
+                                    ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                                    : item.masterySource === "manual"
+                                        ? <RotateCcw className="mr-1.5 h-4 w-4" />
+                                        : <CheckCircle2 className="mr-1.5 h-4 w-4" />}
+                                {item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                            </Button>
+                        )}
                         {!readOnly && (isAdmin || item.role === "owner") && (
                             <Button variant="ghost" size="sm" onClick={deleteItem} disabled={deleting} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40">
                                 {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
@@ -360,7 +399,7 @@ function ErrorDetailContent() {
                             emptyText={t.detail?.noMistakeAnalysis || "No mistake analysis yet."}
                             readOnly={readOnly}
                         />
-                        <MasteryPanel errorItemId={item.id} subQuestions={item.subQuestions} onMasteryStatusChange={setMasteryStatus} />
+                        <MasteryPanel errorItemId={item.id} subQuestions={item.subQuestions} refreshKey={masteryRefreshKey} onMasteryStatusChange={setMasteryStatus} />
                     </div>
                 </div>
 

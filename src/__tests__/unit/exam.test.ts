@@ -2,6 +2,7 @@
  * 错题试卷逻辑与打印导出单元测试
  */
 import { describe, it, expect, vi } from 'vitest';
+import { masteryStatusWhere } from '@/lib/mastery-status';
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }));
 vi.mock('@/lib/ai', () => ({ getAIService: vi.fn() }));
@@ -12,11 +13,16 @@ import { KATEX_INLINE_CSS, KATEX_INLINE_VERSION } from '@/lib/exam/katex-inline-
 import { regionFromPoints } from '@/lib/image-crop';
 
 describe('buildSourceWhere', () => {
-    const MASTERED = { practiceRecords: { some: { result: { not: null } } }, masteryProbability: { gte: 0.5 } };
+    const MASTERED = masteryStatusWhere('mastered', 50);
 
     it('未掌握范围选待复习和复习中的题', () => {
         const where = buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'unmastered', count: 5 });
-        expect(where).toMatchObject({ userId: 'u1', subjectId: { in: ['s1'] }, NOT: MASTERED, shortId: { not: null } });
+        expect(where).toMatchObject({
+            userId: 'u1',
+            subjectId: { in: ['s1'] },
+            AND: [{ OR: [masteryStatusWhere('new', 50), masteryStatusWhere('reviewing', 50)] }],
+            shortId: { not: null },
+        });
     });
 
     it('原题直出要求题干非空，其他模式不加该条件', () => {
@@ -32,7 +38,7 @@ describe('buildSourceWhere', () => {
 
     it('按用户的已掌握阈值划分掌握范围', () => {
         const where = buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'mastered', count: 5 }, 80);
-        expect(where.AND).toEqual([{ ...MASTERED, masteryProbability: { gte: 0.8 } }]);
+        expect(where.AND).toEqual([masteryStatusWhere('mastered', 80)]);
     });
 
     it('全部范围不限制掌握状态', () => {

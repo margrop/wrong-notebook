@@ -48,7 +48,10 @@ export const DELETE = withUser(async (_req: Request, { user }: AuthenticatedCont
 
             if (resetIds.length > 0) {
                 await tx.errorItem.updateMany({
-                    where: { id: { in: resetIds } },
+                    where: {
+                        id: { in: resetIds },
+                        OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }],
+                    },
                     data: {
                         masteryLevel: 0,
                         masteryProbability: null,

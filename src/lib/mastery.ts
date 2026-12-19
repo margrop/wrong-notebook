@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { createLogger } from "@/lib/logger";
-import { DEFAULT_MASTERY_THRESHOLD, isMastered, masteryLevelOf, masteryStatusWhere } from "@/lib/mastery-status";
+import { DEFAULT_MASTERY_THRESHOLD, isMastered, masteryLevelOf, masteryStatusOf, masteryStatusWhere, PRACTICE_RECORD_COUNT } from "@/lib/mastery-status";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { Prisma } from "@prisma/client";
 import type { MasteryHistoryEntry, PracticeResult } from "@/lib/ai/types";
@@ -69,12 +69,13 @@ export function syncMasteryLevels(client: Prisma.TransactionClient, userId: stri
 /**
  * 重新评估一道错题的掌握概率：按练习历史（对错、难度、时间衰减）使用规则公式计算，避免每题额外调用 AI
  */
-export async function evaluateErrorItemMastery(errorItemId: string): Promise<void> {
+export async function evaluateErrorItemMastery(errorItemId: string, options?: { force?: boolean }): Promise<void> {
     const item = await prisma.errorItem.findUnique({
         where: { id: errorItemId },
         select: {
             id: true,
             userId: true,
+            masterySource: true,
             questionText: true,
             mistakeStatus: true,
             subjectId: true,
@@ -95,6 +96,10 @@ export async function evaluateErrorItemMastery(errorItemId: string): Promise<voi
         },
     });
     if (!item) {
+        return;
+    }
+    // 手动标熟的题目默认保留标熟状态；仅在用户主动「取消标熟」时强制按练习记录重算
+    if (item.masterySource === 'manual' && !options?.force) {
         return;
     }
 
@@ -138,6 +143,75 @@ export async function evaluateErrorItemMastery(errorItemId: string): Promise<voi
         },
     });
     logger.info({ errorItemId, probability, source }, 'Mastery evaluated');
+}
+
+export interface ManualMasteredResult {
+    masteryStatus: MasteryStatus;
+    masteryLevel: number;
+    masteryProbability: number | null;
+    masteryReason: string | null;
+    masterySource: string | null;
+    masteryEvaluatedAt: Date | null;
+}
+
+/**
+ * 手动切换错题「标熟 / 取消标熟」状态（不删除原题、不改动练习记录）：
+ * - 标熟：直接标记为 masterySource='manual'、masteryLevel=2、masteryProbability=1
+ * - 取消标熟：按现有作答记录强制重算掌握度（无记录时恢复为待复习 new）
+ */
+export async function setManualMastered(errorItemId: string, mastered: boolean): Promise<ManualMasteredResult | null> {
+    const existing = await prisma.errorItem.findUnique({
+        where: { id: errorItemId },
+        select: { id: true, user: { select: { masteryThreshold: true } } },
+    });
+    if (!existing) {
+        return null;
+    }
+
+    if (mastered) {
+        const evaluatedAt = new Date();
+        const updated = await prisma.errorItem.update({
+            where: { id: errorItemId },
+            data: {
+                masteryLevel: masteryLevelOf('mastered'),
+                masteryProbability: 1,
+                masteryReason: null,
+                masterySource: 'manual',
+                masteryEvaluatedAt: evaluatedAt,
+            },
+            select: {
+                masteryLevel: true,
+                masteryProbability: true,
+                masteryReason: true,
+                masterySource: true,
+                masteryEvaluatedAt: true,
+            },
+        });
+        logger.info({ errorItemId, mastered: true }, 'Error item manually marked as mastered');
+        return { ...updated, masteryStatus: 'mastered' };
+    }
+
+    await evaluateErrorItemMastery(errorItemId, { force: true });
+    const updated = await prisma.errorItem.findUnique({
+        where: { id: errorItemId },
+        select: {
+            masteryLevel: true,
+            masteryProbability: true,
+            masteryReason: true,
+            masterySource: true,
+            masteryEvaluatedAt: true,
+            _count: PRACTICE_RECORD_COUNT,
+        },
+    });
+    if (!updated) {
+        return null;
+    }
+    const { _count, ...fields } = updated;
+    logger.info({ errorItemId, mastered: false }, 'Error item manual mastered cleared');
+    return {
+        ...fields,
+        masteryStatus: masteryStatusOf(_count.practiceRecords, fields.masteryProbability, existing.user.masteryThreshold, fields.masterySource),
+    };
 }
 
 /** 按复习状态统计错题数量；不同用户的阈值可能不同，按阈值分组统计后汇总 */
