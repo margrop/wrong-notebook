@@ -43,6 +43,11 @@ describe('InitializeForm 更换令牌入口', () => {
 
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+        vi.stubGlobal('ResizeObserver', class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        });
         container = document.createElement('div');
         document.body.appendChild(container);
         root = createRoot(container);
