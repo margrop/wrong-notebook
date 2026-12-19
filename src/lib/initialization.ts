@@ -56,12 +56,30 @@ async function createPresetAdmin(): Promise<boolean> {
     return true;
 }
 
+/** 历史版本通过安装向导写入的管理员邮箱可能含大写字母，导致与登录的小写查询不一致；启动时自动归并小写 */
+async function normalizeLegacyUppercaseEmails(): Promise<void> {
+    const users = await prisma.user.findMany({ select: { id: true, email: true } });
+    const existingEmails = new Set(users.map((u) => u.email));
+    for (const user of users) {
+        const lower = user.email.trim().toLowerCase();
+        if (lower === user.email) continue;
+        if (existingEmails.has(lower)) {
+            logger.warn({ userId: user.id, email: user.email }, "Skipped normalizing uppercase email because lowercase email already exists");
+            continue;
+        }
+        await prisma.user.update({ where: { id: user.id }, data: { email: lower } });
+        existingEmails.add(lower);
+        logger.info({ userId: user.id, email: lower }, "Normalized legacy uppercase user email to lowercase");
+    }
+}
+
 /**
  * 服务启动时调用：尚未初始化时，优先使用安装程序预设的管理员；
  * 没有预设时生成令牌并在日志中打印初始化链接。已初始化时删除残留的令牌和预设文件
  */
 export async function announceSetupLink(): Promise<void> {
     try {
+        await normalizeLegacyUppercaseEmails();
         if (await isInitialized()) {
             removeSetupToken();
             removeInitialAdmin();
