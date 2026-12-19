@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ScanText } from "lucide-react";
 import { ImportBatchCard } from "@/components/import-batch/import-batch-card";
@@ -15,6 +15,9 @@ import { IMPORT_TASK_FILTERS, filterImportCenter } from "@/lib/import/import-tas
 import type { ImportTaskFilter } from "@/lib/import/import-task-filter";
 import { useImportTaskActions } from "@/lib/hooks/use-import-task-actions";
 import { useImportTaskList } from "@/lib/hooks/use-import-tasks";
+import { frontendLogger } from "@/lib/frontend-logger";
+import { markImportBatchRead } from "@/lib/import/import-batch-client";
+import { markImportTaskRead } from "@/lib/import/import-task-client";
 import { useSimpleListReturnPosition } from "@/lib/hooks/use-list-return-position";
 import { useNow } from "@/lib/hooks/use-now";
 import { writeReviewQueue } from "@/lib/navigation/review-queue";
@@ -29,6 +32,32 @@ export default function ImportTasksPage() {
     const actions = useImportTaskActions(refresh);
     const now = useNow((data?.activeCount ?? 0) > 0);
     const [filter, setFilter] = useState<ImportTaskFilter>("all");
+    const markedReadRef = useRef<Set<string>>(new Set());
+
+    // 打开列表页即视为已查看已保存的任务与全部完成的批次（待校对/失败/待确认仍保留未读提示）
+    useEffect(() => {
+        if (!data) return;
+        for (const task of data.tasks) {
+            if (task.status !== "saved" || !task.unread) continue;
+            const key = `task:${task.id}`;
+            if (markedReadRef.current.has(key)) continue;
+            markedReadRef.current.add(key);
+            markImportTaskRead(task.id).catch((error: unknown) => {
+                markedReadRef.current.delete(key);
+                frontendLogger.warn("[ImportTasks]", "Mark saved task read failed", { error });
+            });
+        }
+        for (const batch of data.batches ?? []) {
+            if (batch.phase !== "done" || !batch.unread) continue;
+            const key = `batch:${batch.id}`;
+            if (markedReadRef.current.has(key)) continue;
+            markedReadRef.current.add(key);
+            markImportBatchRead(batch.id).catch((error: unknown) => {
+                markedReadRef.current.delete(key);
+                frontendLogger.warn("[ImportTasks]", "Mark done batch read failed", { error });
+            });
+        }
+    }, [data]);
     const restoreFilter = useCallback((savedFilter: string) => {
         if ((IMPORT_TASK_FILTERS as readonly string[]).includes(savedFilter)) {
             setFilter(savedFilter as ImportTaskFilter);

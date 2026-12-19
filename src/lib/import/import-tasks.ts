@@ -282,7 +282,7 @@ type SaveOutcome =
  * 把任务结果写入错题（任务须已被本进程抢占为 saving）。成功时标记 saved 并清空图片；
  * 失败时：自动入库任务标记 failed（保留结果，可重试保存），校对任务退回 review（保留草稿）。
  */
-async function saveTask(task: ImportTask, user: User, input: unknown): Promise<SaveOutcome> {
+async function saveTask(task: ImportTask, user: User, input: unknown, options: { markRead?: boolean } = {}): Promise<SaveOutcome> {
     const started = Date.now();
     const parsed = importSchema.safeParse(input);
     const result: SaveQuestionResult = parsed.success
@@ -290,11 +290,12 @@ async function saveTask(task: ImportTask, user: User, input: unknown): Promise<S
             origin: 'import-task',
             // 与错题写入同一事务：任务已不在保存中（被丢弃或判为中断）时整笔回滚，不留下未关联的错题
             afterWrite: async (tx, saved) => {
+                const now = new Date();
                 const linked = await tx.importTask.updateMany({
                     where: { id: task.id, status: 'saving' },
                     data: {
                         status: 'saved', errorItemId: saved.id, duplicate: saved.duplicate, error: null,
-                        imageData: '', finishedAt: new Date(), readAt: null,
+                        imageData: '', finishedAt: now, readAt: options.markRead ? now : null,
                         timings: mergeTimings(task.timings, { server: { save: Date.now() - started } }),
                     },
                 });
@@ -756,7 +757,7 @@ export async function confirmImportTask(user: User, id: string, raw: unknown): P
         return current ? busyOrDone(current) : notFound('IMPORT_TASK_NOT_FOUND');
     }
     try {
-        const outcome = await saveTask(task, user, { ...parsed.data, source: parsed.data.source ?? task.source, subjectId, originalImageUrl: task.imageData });
+        const outcome = await saveTask(task, user, { ...parsed.data, source: parsed.data.source ?? task.source, subjectId, originalImageUrl: task.imageData }, { markRead: true });
         if (!outcome.ok) return questionSaveFailureToResponse(outcome.failure);
         const saved = await prisma.importTask.findUniqueOrThrow({ where: { id }, include: withItem });
         return NextResponse.json({ ...outcome.body, importTask: toSummary(saved) }, { status: outcome.status });
