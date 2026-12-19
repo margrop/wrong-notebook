@@ -385,7 +385,7 @@ describe('buildErrorListWhere', () => {
         const and = where.AND as Prisma.ErrorItemWhereInput[];
         expect(and).toHaveLength(2);
         expect(and[0].OR).toBeDefined(); // query
-        expect(and[1].practiceRecords).toBeDefined(); // mastery
+        expect(and[1]).toEqual(masteryStatusWhere('new', 50)); // mastery
     });
 
     it('组合：subjectId + tag + paperLevel + timeRange', async () => {
