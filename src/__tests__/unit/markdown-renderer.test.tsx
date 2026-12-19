@@ -221,3 +221,26 @@ describe('作答横线', () => {
         expect(lines[1]).not.toContain('writing-line');
     });
 });
+
+describe('填空下划线渲染', () => {
+    it('带括号与不带括号的多处连续下划线均原样保留，不触发加粗', () => {
+        const withParens = '一个平行四边形沿（____）剪开，可以得到两个（____）的三角形。所以两个（____）的三角形可以拼成一个平行四边形。';
+        const html1 = renderToStaticMarkup(<MarkdownRenderer content={withParens} />);
+        expect(html1).not.toContain('<strong');
+        expect(html1.match(/（____）/g)).toHaveLength(3);
+
+        const withoutParens = '____的四边形叫做平行四边形。平行四边形的特征有____、____、____和____。伸缩门利用的就是平行四边形____的特点。';
+        const html2 = renderToStaticMarkup(<MarkdownRenderer content={withoutParens} />);
+        expect(html2).not.toContain('<strong');
+        expect(html2.match(/____/g)).toHaveLength(6);
+    });
+
+    it('保留代码块内下划线、数学公式下标与常规双下划线加粗', () => {
+        const codeAndMath = '变量名 `foo____bar` 和公式 $a_{1}$ 与 __重点__';
+        const html = renderToStaticMarkup(<MarkdownRenderer content={codeAndMath} />);
+        expect(html).toContain('foo____bar');
+        expect(html).not.toContain('\\_');
+        expect(countFormulas(codeAndMath)).toBe(1);
+        expect(html).toContain('<strong class="font-bold">重点</strong>');
+    });
+});
