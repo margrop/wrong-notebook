@@ -414,6 +414,8 @@ export const zh = {
             mobileAutoArchive: "自动按学科归档",
             mobileArchiveOptions: "归档与来源",
             mobileSilentSubmitted: "已提交后台识别，完成后自动入库",
+            mobileFileImport: "导入文件",
+            mobileBackToCapture: "返回拍照录题",
             album: "相册",
             albumDesc: "从手机相册选择照片",
             file: "从文件选择",

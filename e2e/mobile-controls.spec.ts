@@ -12,7 +12,7 @@ test.describe('手机端基础控件', () => {
 
         const zone = page.getByTestId('mobile-capture-zone');
         await expect(zone).toBeVisible();
-        for (const testId of ['mobile-camera-cta', 'mobile-album-cta', 'mobile-archive-options']) {
+        for (const testId of ['mobile-camera-cta', 'mobile-album-cta', 'mobile-file-import-cta', 'mobile-archive-options']) {
             const el = page.getByTestId(testId);
             await expect(el).toBeVisible();
             const box = await el.boundingBox();
@@ -20,7 +20,21 @@ test.describe('手机端基础控件', () => {
             expect(box!.x).toBeGreaterThanOrEqual(0);
             expect(box!.x + box!.width).toBeLessThanOrEqual(375 + 1);
         }
+        // 导入文件入口与相册按钮平齐
+        const albumBox = (await page.getByTestId('mobile-album-cta').boundingBox())!;
+        const fileImportBox = (await page.getByTestId('mobile-file-import-cta').boundingBox())!;
+        expect(Math.abs(albumBox.y - fileImportBox.y)).toBeLessThan(8);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+        // 点击弱化的导入文件入口可切换到文件导入面板，且支持返回拍照录题
+        await page.getByTestId('mobile-file-import-cta').click();
+        await expect(page.getByTestId('file-import-panel')).toBeVisible();
+        await expect(page.getByTestId('mobile-capture-zone')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+        await page.getByTestId('mobile-back-to-capture').click();
+        await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
+        await expect(page.getByTestId('file-import-panel')).toHaveCount(0);
     });
 
     test('[E2E-M12] 手机端多选栏保持单行且弹窗不超出视口', async ({ page, scenario }) => {

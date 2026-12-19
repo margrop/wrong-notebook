@@ -3,7 +3,7 @@
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Camera, ChevronDown, ChevronUp, FileUp, PenLine, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, ChevronDown, ChevronUp, FileUp, PenLine, Sparkles } from "lucide-react";
 import { AdminHomeView } from "@/components/admin/admin-home-view";
 import { BatchImportPanel } from "@/components/batch-import-panel";
 import { CorrectionEditor } from "@/components/correction-editor";
@@ -65,9 +65,10 @@ function HomeContent() {
     const initialNotebookId = searchParams.get("notebook");
     const [notebooks, setNotebooks] = useState<Notebook[]>([]);
     const [dueCount, setDueCount] = useState<number | null>(null);
-    // 记住上次的录入方式；手机端固定仅保留拍照录入
+    // 记住上次的录入方式；手机端默认拍照录入，并允许通过弱化入口临时切到文件导入
     const [inputMode, setInputMode] = useStoredChoice<HomeInputMode>(INPUT_MODE_STORAGE_KEY, HOME_INPUT_MODES, "image");
-    const activeInputMode: HomeInputMode = isMobile ? "image" : inputMode;
+    const [mobileFileImportOpen, setMobileFileImportOpen] = useState(false);
+    const activeInputMode: HomeInputMode = isMobile ? (mobileFileImportOpen ? "file" : "image") : inputMode;
     // 拍照录入的错题来源，随任务保存
     const [photoSource, setPhotoSource] = useState("");
     // 拍照与文字录入的目标错题本；空值表示按学科自动归档，URL 带 notebook 时预选
@@ -155,6 +156,7 @@ function HomeContent() {
                             )}
 
                             {isMobile ? (
+                                activeInputMode === "image" && (
                                 <div className="flex flex-col items-center gap-3" data-testid="mobile-archive-options">
                                     <Button
                                         type="button"
@@ -191,6 +193,7 @@ function HomeContent() {
                                         </div>
                                     )}
                                 </div>
+                                )
                             ) : (activeInputMode === "image" || activeInputMode === "text") && (
                                 <div className="space-y-2" data-testid="home-target-notebook">
                                     <Label>{t.notebooks?.selector?.targetLabel || "Target notebook"}</Label>
@@ -227,6 +230,7 @@ function HomeContent() {
                                         source={photoSource}
                                         onSourceChange={isMobile ? undefined : setPhotoSource}
                                         mobileCaptureOnly={isMobile}
+                                        onOpenFileImport={isMobile ? () => setMobileFileImportOpen(true) : undefined}
                                     />
                                 </>
                             ) : activeInputMode === "text" ? (
@@ -239,7 +243,24 @@ function HomeContent() {
                                     onSwitchToFileImport={() => setInputMode("file")}
                                 />
                             ) : activeInputMode === "file" ? (
-                                <FileImportPanel defaultNotebookId={targetNotebookId || undefined} />
+                                <div className="space-y-3">
+                                    {isMobile && (
+                                        <div className="flex items-center">
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => setMobileFileImportOpen(false)}
+                                                className="-ml-2 text-muted-foreground hover:text-foreground"
+                                                data-testid="mobile-back-to-capture"
+                                            >
+                                                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                                                {t.upload.mobileBackToCapture}
+                                            </Button>
+                                        </div>
+                                    )}
+                                    <FileImportPanel defaultNotebookId={targetNotebookId || undefined} />
+                                </div>
                             ) : (
                                 <DirectTextEditor
                                     onSubmit={handleDirectSave}

@@ -33,7 +33,7 @@ export function FileImportPanel({ defaultNotebookId }: FileImportPanelProps) {
 
     return (
         <Card className="rounded-2xl" data-testid="file-import-panel">
-            <CardContent className="space-y-4 p-6">
+            <CardContent className="space-y-4 p-4 sm:p-6">
                 <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                     <FileText className="h-5 w-5" />
                     <span className="text-sm font-medium">{t.fileImport.title}</span>
