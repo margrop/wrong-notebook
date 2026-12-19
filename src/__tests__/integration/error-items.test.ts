@@ -3,6 +3,7 @@
  * 测试错题创建、获取、更新等接口
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { masteryStatusWhere } from '@/lib/mastery-status';
 
 // Use vi.hoisted to ensure mocks are initialized before module imports
 const mocks = vi.hoisted(() => ({
@@ -1224,13 +1225,10 @@ describe('/api/error-items', () => {
         });
 
         it.each([
-            ['new', { practiceRecords: { none: { result: { not: null } } } }],
-            ['reviewing', {
-                practiceRecords: { some: { result: { not: null } } },
-                OR: [{ masteryProbability: null }, { masteryProbability: { lt: 0.5 } }],
-            }],
-            ['mastered', { practiceRecords: { some: { result: { not: null } } }, masteryProbability: { gte: 0.5 } }],
-        ])('应该支持按复习状态 %s 筛选', async (status, condition) => {
+            ['new', masteryStatusWhere('new', 50)],
+            ['reviewing', masteryStatusWhere('reviewing', 50)],
+            ['mastered', masteryStatusWhere('mastered', 50)],
+        ] as const)('应该支持按复习状态 %s 筛选', async (status, condition) => {
             mocks.mockPrismaErrorItem.count.mockResolvedValue(0);
             mocks.mockPrismaErrorItem.findMany.mockResolvedValue([]);
 

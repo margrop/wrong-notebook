@@ -1,10 +1,10 @@
 import type { Prisma } from "@prisma/client";
 
 /**
- * 错题的复习状态，由举一反三记录与掌握概率推导：
- * - new（待复习）：还没有举一反三记录
- * - reviewing（复习中）：有记录，掌握概率低于阈值或尚未评估
- * - mastered（已掌握）：有记录，掌握概率达到阈值
+ * 错题的复习状态，由手动标熟与举一反三记录/掌握概率共同推导：
+ * - new（待复习）：未手动标熟，且还没有举一反三记录
+ * - reviewing（复习中）：未手动标熟，有记录但掌握概率低于阈值或尚未评估
+ * - mastered（已掌握）：手动标熟，或有记录且掌握概率达到阈值
  */
 export type MasteryStatus = 'new' | 'reviewing' | 'mastered';
 
@@ -30,18 +30,35 @@ export function isMasteryStatus(value: unknown): value is MasteryStatus {
 
 // 只有录入了结果的记录才算举一反三记录
 const HAS_PRACTICE_RECORDS: Prisma.ErrorItemWhereInput = { practiceRecords: { some: { result: { not: null } } } };
+// SQLite 中 `!= 'manual'` 不匹配 NULL，需显式包含 null
+const NOT_MANUALLY_MASTERED: Prisma.ErrorItemWhereInput = {
+    OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }],
+};
 
 /** 查询某一复习状态的错题条件，合并到其他条件时放进 AND；threshold 为错题所属用户的已掌握阈值 */
 export function masteryStatusWhere(status: MasteryStatus, threshold = DEFAULT_MASTERY_THRESHOLD): Prisma.ErrorItemWhereInput {
     if (status === 'new') {
-        return { practiceRecords: { none: { result: { not: null } } } };
+        return {
+            AND: [
+                NOT_MANUALLY_MASTERED,
+                { practiceRecords: { none: { result: { not: null } } } },
+            ],
+        };
     }
     if (status === 'mastered') {
-        return { ...HAS_PRACTICE_RECORDS, masteryProbability: { gte: probabilityOf(threshold) } };
+        return {
+            OR: [
+                { masterySource: 'manual' },
+                { ...HAS_PRACTICE_RECORDS, masteryProbability: { gte: probabilityOf(threshold) } },
+            ],
+        };
     }
     return {
-        ...HAS_PRACTICE_RECORDS,
-        OR: [{ masteryProbability: null }, { masteryProbability: { lt: probabilityOf(threshold) } }],
+        AND: [
+            NOT_MANUALLY_MASTERED,
+            HAS_PRACTICE_RECORDS,
+            { OR: [{ masteryProbability: null }, { masteryProbability: { lt: probabilityOf(threshold) } }] },
+        ],
     };
 }
 
@@ -50,7 +67,15 @@ export const PRACTICE_RECORD_COUNT = {
     select: { practiceRecords: { where: { result: { not: null } } } },
 } satisfies Prisma.ErrorItemCountOutputTypeDefaultArgs;
 
-export function masteryStatusOf(practiceRecordCount: number, masteryProbability: number | null | undefined, threshold = DEFAULT_MASTERY_THRESHOLD): MasteryStatus {
+export function masteryStatusOf(
+    practiceRecordCount: number,
+    masteryProbability: number | null | undefined,
+    threshold = DEFAULT_MASTERY_THRESHOLD,
+    masterySource?: string | null,
+): MasteryStatus {
+    if (masterySource === 'manual') {
+        return 'mastered';
+    }
     if (practiceRecordCount === 0) {
         return 'new';
     }

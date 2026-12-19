@@ -11,6 +11,7 @@ export const ERROR_ITEM_LIST_SELECT = {
     knowledgePoints: true,
     difficultyStars: true,
     masteryProbability: true,
+    masterySource: true,
     createdAt: true,
     updatedAt: true,
     hasFigure: true,

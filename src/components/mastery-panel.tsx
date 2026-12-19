@@ -22,6 +22,8 @@ interface MasteryPanelProps {
     errorItemId: string;
     /** 错题的小问 JSON；多小问题目手动录入时按问标记结果 */
     subQuestions?: string | null;
+    /** 外部切换手动标熟状态后递增，触发面板同步刷新 */
+    refreshKey?: number;
     /** 复习状态加载或被后台评估更新后回调，用于同步页面上的状态标签 */
     onMasteryStatusChange?: (status: MasteryStatus) => void;
 }
@@ -35,7 +37,7 @@ export const RESULT_BADGE_CLASS: Record<string, string> = {
     not_attempted: "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900",
 };
 
-export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange }: MasteryPanelProps) {
+export function MasteryPanel({ errorItemId, subQuestions, refreshKey = 0, onMasteryStatusChange }: MasteryPanelProps) {
     const { timeZone } = useTimeZone();
     const { t } = useLanguage();
     const [data, setData] = useState<PracticeHistoryResponse | null>(null);
@@ -63,7 +65,7 @@ export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange 
             // 切题或卸载后让尚未返回的记录请求失效
             loadSeq.current += 1;
         };
-    }, [load]);
+    }, [load, refreshKey]);
 
     // 新增或删除记录后重新加载，并重新开始等待后台评估
     const reload = () => {
@@ -118,7 +120,7 @@ export function MasteryPanel({ errorItemId, subQuestions, onMasteryStatusChange 
                             <span className="text-3xl font-bold">{percent}%</span>
                             <span className="flex items-center gap-2 text-xs text-muted-foreground">
                                 {isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                                <Badge variant="outline">{data.masterySource === "ai" ? t.mastery.aiEvaluated : t.mastery.estimated}</Badge>
+                                <Badge variant="outline">{data.masterySource === "manual" ? t.mastery.manualMarked : data.masterySource === "ai" ? t.mastery.aiEvaluated : t.mastery.estimated}</Badge>
                             </span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-muted overflow-hidden">

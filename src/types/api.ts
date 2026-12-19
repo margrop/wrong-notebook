@@ -144,7 +144,7 @@ export interface ErrorItem {
     masteryStatus?: MasteryStatus;
     masteryProbability?: number | null;
     masteryReason?: string | null;
-    masterySource?: 'ai' | 'rule' | string | null;
+    masterySource?: 'ai' | 'rule' | 'manual' | string | null;
     masteryEvaluatedAt?: string | null;
     gradeSemester?: string | null;
     paperLevel?: string | null;
@@ -168,7 +168,7 @@ export interface ErrorItem {
 /** 列表卡片数据；不包含原图、解答和动画等详情字段。 */
 export type ErrorItemSummary = Pick<ErrorItem,
     'id' | 'shortId' | 'seqNo' | 'questionText' | 'mistakeStatus' | 'knowledgePoints' |
-    'difficultyStars' | 'masteryStatus' | 'masteryProbability' | 'createdAt' | 'updatedAt' |
+    'difficultyStars' | 'masteryStatus' | 'masteryProbability' | 'masterySource' | 'createdAt' | 'updatedAt' |
     'hasFigure' | 'questionType'
 > & { tags?: Pick<Tag, 'name'>[] };
 

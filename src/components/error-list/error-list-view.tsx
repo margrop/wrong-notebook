@@ -13,6 +13,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LoadErrorState } from "@/components/ui/load-error-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { apiClient } from "@/lib/api-client";
+import { toast } from "@/lib/feedback";
 import { DEFERRED_RENDER_THRESHOLD } from "@/lib/constants/pagination";
 import { buildErrorListParams } from "@/lib/error-list/error-list-filters";
 import type { ErrorListFilters } from "@/lib/error-list/error-list-filters";
@@ -67,6 +69,16 @@ export function ErrorListView({
         handleBatchDelete, handleDeleteRetry, handleSelectAll, handleBatchMoved, handleBatchEdited,
     } = batch;
     const deferRender = items.length > DEFERRED_RENDER_THRESHOLD;
+
+    const handleToggleMastered = async (itemId: string, mastered: boolean) => {
+        try {
+            await apiClient.patch(`/api/error-items/${itemId}/mastery`, { mastered });
+            toast.success(mastered ? t.mastery.markedMasteredToast : t.mastery.unmarkedMasteredToast);
+            await fetchItems();
+        } catch {
+            toast.error(t.mastery.toggleMasteredFailed);
+        }
+    };
 
     const quickMasteryOptions: { value: ErrorListFilters["mastery"]; label: string }[] = [
         { value: "all", label: t.filter.all },
@@ -212,6 +224,7 @@ export function ErrorListView({
                             selectedTag={selectedTag}
                             onTagClick={(tag) => setSelectedTag(selectedTag === tag ? null : tag)}
                             onOpenDetail={handleOpenDetail}
+                            onToggleMastered={!readOnly ? handleToggleMastered : undefined}
                             highlighted={highlightedId === item.id}
                         />
                     </div>

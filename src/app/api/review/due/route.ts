@@ -27,6 +27,7 @@ const REVIEW_DUE_SELECT = {
     figureAlign: true,
     subQuestions: true,
     masteryProbability: true,
+    masterySource: true,
     createdAt: true,
     updatedAt: true,
     hasFigure: true,
@@ -92,7 +93,7 @@ async function handleGet(req: Request, { user }: AuthenticatedContext) {
                 return [{
                     ...item,
                     hasOriginalImage: imageIds.has(id),
-                    masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold),
+                    masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource),
                     reviewStage: plan.stage,
                     nextReviewAt: plan.nextReviewAt,
                 }];

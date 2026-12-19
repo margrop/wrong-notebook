@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { DifficultyStars } from "@/components/difficulty-stars";
 import { QuestionSummary } from "@/components/error-list/question-summary";
@@ -33,18 +34,21 @@ interface ErrorItemCardProps {
     onTagClick: (tag: string) => void;
     /** 点击进入详情页前触发，用于同步记录锚点与连续核对队列 */
     onOpenDetail?: (itemId: string) => void;
+    /** 一键标熟/取消标熟；只读错题本不传入 */
+    onToggleMastered?: (itemId: string, mastered: boolean) => Promise<void>;
     /** 返回列表后刚定位到的卡片高亮提示 */
     highlighted?: boolean;
 }
 
 /** 错题列表中的一张卡片：移动端聚焦题干与核心标签，隐藏无图占位与次要元数据 */
-export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, selectedTag, onTagClick, onOpenDetail, highlighted = false }: ErrorItemCardProps) {
+export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, selectedTag, onTagClick, onOpenDetail, onToggleMastered, highlighted = false }: ErrorItemCardProps) {
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo()(item);
     const { timeZone } = useTimeZone();
     const { types: customTypes } = useQuestionTypes();
     const [tagsExpanded, setTagsExpanded] = useState(false);
     const [imageFailed, setImageFailed] = useState(false);
+    const [togglingMastered, setTogglingMastered] = useState(false);
     const tags = getItemTags(item);
     const hiddenCount = tags.length - VISIBLE_TAGS;
     const status = item.masteryStatus ?? "new";
@@ -82,7 +86,37 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                 <Card className={`flex h-full flex-col cursor-pointer gap-1.5 rounded-2xl border-l-4 pt-3 sm:gap-2 sm:pt-4 transition-all duration-200 hover:-translate-y-1 hover:bg-muted/60 hover:shadow-lg ${MASTERY_STATUS_BORDER[status]} ${selectMode && selected ? "ring-2 ring-primary" : highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:border-y-foreground/25 hover:border-r-foreground/25"}`}>
                     <CardHeader className="pb-0">
                         <div className={`flex justify-between items-start ${selectMode ? "pl-7" : ""}`}>
-                            <MasteryStatusBadge status={status} />
+                            <div className="flex items-center gap-1.5">
+                                <MasteryStatusBadge status={status} />
+                                {!selectMode && onToggleMastered && (item.masterySource === "manual" || status !== "mastered") && (
+                                    <button
+                                        type="button"
+                                        disabled={togglingMastered}
+                                        data-testid="card-toggle-mastered"
+                                        title={item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                                        aria-label={item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                                        onClick={async (e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            if (togglingMastered) return;
+                                            setTogglingMastered(true);
+                                            try {
+                                                await onToggleMastered(item.id, item.masterySource !== "manual");
+                                            } finally {
+                                                setTogglingMastered(false);
+                                            }
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-background/80 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:bg-muted hover:text-foreground disabled:opacity-50"
+                                    >
+                                        {togglingMastered
+                                            ? <Loader2 className="h-3 w-3 animate-spin" />
+                                            : item.masterySource === "manual"
+                                                ? <RotateCcw className="h-3 w-3" />
+                                                : <CheckCircle2 className="h-3 w-3" />}
+                                        <span>{item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}</span>
+                                    </button>
+                                )}
+                            </div>
                             <span className="flex items-center gap-2 text-xs text-muted-foreground">
                                 {typeof item.masteryProbability === "number" && (
                                     <span className="hidden sm:inline" title={t.mastery.probability}>{Math.round(item.masteryProbability * 100)}%</span>

@@ -3,6 +3,7 @@
  * 测试分析统计接口
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { masteryStatusWhere } from '@/lib/mastery-status';
 
 // Use vi.hoisted to ensure mocks are initialized before module imports
 const mocks = vi.hoisted(() => ({
@@ -461,26 +462,20 @@ describe('/api/analytics', () => {
 
             // 验证 4 次 count 调用分别对应 totalErrors、new、reviewing、mastered
             expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledTimes(4);
-            // newCount 查询条件：practiceRecords none
+            // newCount 查询条件：未手动标熟且无作答记录
             expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledWith({
-                where: { AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, { practiceRecords: { none: { result: { not: null } } } }] },
+                where: { AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, masteryStatusWhere('new', 50)] },
             });
-            // reviewingCount 查询条件：有记录但掌握概率低于阈值或为 null
+            // reviewingCount 查询条件：未手动标熟、有记录但掌握概率低于阈值或为 null
             expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledWith({
                 where: {
-                    AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, {
-                        practiceRecords: { some: { result: { not: null } } },
-                        OR: [{ masteryProbability: null }, { masteryProbability: { lt: 0.5 } }],
-                    }],
+                    AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, masteryStatusWhere('reviewing', 50)],
                 },
             });
-            // masteredCount 查询条件：有记录且掌握概率达到阈值
+            // masteredCount 查询条件：手动标熟，或有记录且掌握概率达到阈值
             expect(mocks.mockPrismaErrorItem.count).toHaveBeenCalledWith({
                 where: {
-                    AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, {
-                        practiceRecords: { some: { result: { not: null } } },
-                        masteryProbability: { gte: 0.5 },
-                    }],
+                    AND: [{ ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } }, masteryStatusWhere('mastered', 50)],
                 },
             });
         });
@@ -635,10 +630,7 @@ describe('/api/analytics', () => {
                     ...ACCESS_WHERE,
                     subjectId: 'sub-1',
                     masteryEvaluatedAt: { gte: expect.any(Date) },
-                    AND: [{
-                        practiceRecords: { some: { result: { not: null } } },
-                        masteryProbability: { gte: 0.5 },
-                    }],
+                    AND: [masteryStatusWhere('mastered', 50)],
                 },
                 select: { id: true, masteryEvaluatedAt: true },
                 take: 500,
@@ -795,7 +787,7 @@ describe('/api/analytics', () => {
                 where: {
                     AND: [
                         { ...ACCESS_WHERE, createdAt: { gte: expect.any(Date) } },
-                        { practiceRecords: { some: { result: { not: null } } }, masteryProbability: { gte: 0.5 } },
+                        masteryStatusWhere('mastered', 50),
                     ],
                 },
                 _count: { id: true },

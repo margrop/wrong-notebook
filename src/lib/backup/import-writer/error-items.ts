@@ -197,7 +197,7 @@ export async function importErrorItems(ctx: ImportContext): Promise<void> {
                 ...(item.masteryProbability !== null && item.masteryEvaluatedAt ? {
                     masteryProbability: item.masteryProbability,
                     masteryReason: raw.masteryReason ?? null,
-                    masterySource: raw.masterySource === 'ai' || raw.masterySource === 'rule' ? raw.masterySource : null,
+                    masterySource: raw.masterySource === 'ai' || raw.masterySource === 'rule' || raw.masterySource === 'manual' ? raw.masterySource : null,
                     masteryEvaluatedAt: item.masteryEvaluatedAt,
                 } : {}),
                 createdAt: item.createdAt,

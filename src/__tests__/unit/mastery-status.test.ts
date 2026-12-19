@@ -7,6 +7,12 @@ describe('masteryStatusOf', () => {
         expect(masteryStatusOf(0, 0.9)).toBe('new');
     });
 
+    it('手动标熟时无论有无练习记录与阈值均为已掌握', () => {
+        expect(masteryStatusOf(0, null, 50, 'manual')).toBe('mastered');
+        expect(masteryStatusOf(0, 1, 100, 'manual')).toBe('mastered');
+        expect(masteryStatusOf(2, 0.2, 80, 'manual')).toBe('mastered');
+    });
+
     it('有记录且掌握概率低于 50% 时为复习中', () => {
         expect(masteryStatusOf(1, 0.49)).toBe('reviewing');
         // 新记录尚未评估完成时按复习中处理
@@ -28,11 +34,31 @@ describe('masteryStatusOf', () => {
 });
 
 describe('masteryStatusWhere', () => {
-    it('默认以 50% 为界，传入阈值时换算为 0~1 的概率', () => {
-        expect(masteryStatusWhere('mastered')).toMatchObject({ masteryProbability: { gte: 0.5 } });
-        expect(masteryStatusWhere('mastered', 80)).toMatchObject({ masteryProbability: { gte: 0.8 } });
-        expect(masteryStatusWhere('reviewing', 80)).toMatchObject({
-            OR: [{ masteryProbability: null }, { masteryProbability: { lt: 0.8 } }],
+    it('默认以 50% 为界，传入阈值时换算为 0~1 的概率，并支持手动标熟', () => {
+        expect(masteryStatusWhere('mastered')).toEqual({
+            OR: [
+                { masterySource: 'manual' },
+                { practiceRecords: { some: { result: { not: null } } }, masteryProbability: { gte: 0.5 } },
+            ],
+        });
+        expect(masteryStatusWhere('mastered', 80)).toEqual({
+            OR: [
+                { masterySource: 'manual' },
+                { practiceRecords: { some: { result: { not: null } } }, masteryProbability: { gte: 0.8 } },
+            ],
+        });
+        expect(masteryStatusWhere('reviewing', 80)).toEqual({
+            AND: [
+                { OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }] },
+                { practiceRecords: { some: { result: { not: null } } } },
+                { OR: [{ masteryProbability: null }, { masteryProbability: { lt: 0.8 } }] },
+            ],
+        });
+        expect(masteryStatusWhere('new')).toEqual({
+            AND: [
+                { OR: [{ masterySource: null }, { masterySource: { not: 'manual' } }] },
+                { practiceRecords: { none: { result: { not: null } } } },
+            ],
         });
     });
 });

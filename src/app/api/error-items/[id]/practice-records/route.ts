@@ -63,7 +63,7 @@ export const GET = withUser(async (_req: Request, { user, params }: RouteContext
         const { userId: _userId, subjectId: _subjectId, subject: _subject, practiceRecords, ...mastery } = item;
         return NextResponse.json({
             ...mastery,
-            masteryStatus: masteryStatusOf(practiceRecords.length, mastery.masteryProbability, user.masteryThreshold),
+            masteryStatus: masteryStatusOf(practiceRecords.length, mastery.masteryProbability, user.masteryThreshold, mastery.masterySource),
             masteryThreshold: user.masteryThreshold,
             records: practiceRecords.map(({ examQuestion, ...record }) => ({
                 ...record,
