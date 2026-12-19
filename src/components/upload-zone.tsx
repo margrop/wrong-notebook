@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Images } from "lucide-react";
+import { Camera, FileUp, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,8 +18,10 @@ interface UploadZoneProps {
     /** 错题来源（选填） */
     source?: string;
     onSourceChange?: (source: string) => void;
-    /** 手机端极简拍照模式：仅保留主拍照按钮与轻量相册入口，隐藏拖拽区与桌面工具 */
+    /** 手机端极简拍照模式：仅保留主拍照按钮与轻量相册/文件导入入口，隐藏拖拽区与桌面工具 */
     mobileCaptureOnly?: boolean;
+    /** 手机端点击弱化的「导入文件」入口时切换到题库文件导入面板 */
+    onOpenFileImport?: () => void;
 }
 
 export function UploadZone({
@@ -29,6 +31,7 @@ export function UploadZone({
     source = "",
     onSourceChange,
     mobileCaptureOnly = false,
+    onOpenFileImport,
 }: UploadZoneProps) {
     const { t } = useLanguage();
     const zone = useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing });
@@ -55,18 +58,34 @@ export function UploadZone({
                     <span className="text-lg font-semibold">{t.upload.mobileCameraCta}</span>
                     <span className="text-xs font-normal opacity-90">{t.upload.mobileCameraHint}</span>
                 </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={zone.isAnalyzing}
-                    onClick={() => zone.openSource("album")}
-                    className="rounded-full px-5"
-                    data-testid="mobile-album-cta"
-                >
-                    <Images className="mr-1.5 h-4 w-4" />
-                    {t.upload.album}
-                </Button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={zone.isAnalyzing}
+                        onClick={() => zone.openSource("album")}
+                        className="rounded-full px-5"
+                        data-testid="mobile-album-cta"
+                    >
+                        <Images className="mr-1.5 h-4 w-4" />
+                        {t.upload.album}
+                    </Button>
+                    {onOpenFileImport && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={zone.isAnalyzing}
+                            onClick={onOpenFileImport}
+                            className="rounded-full px-4 text-muted-foreground hover:text-foreground"
+                            data-testid="mobile-file-import-cta"
+                        >
+                            <FileUp className="mr-1.5 h-4 w-4" />
+                            {t.upload.mobileFileImport}
+                        </Button>
+                    )}
+                </div>
             </div>
         );
     }

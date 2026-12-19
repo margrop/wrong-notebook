@@ -414,6 +414,8 @@ export const en = {
             mobileAutoArchive: "Auto-archive by subject",
             mobileArchiveOptions: "Notebook & source",
             mobileSilentSubmitted: "Submitted for background import",
+            mobileFileImport: "Import file",
+            mobileBackToCapture: "Back to camera",
             album: "Photo album",
             albumDesc: "Choose from your photos",
             file: "Choose file",
