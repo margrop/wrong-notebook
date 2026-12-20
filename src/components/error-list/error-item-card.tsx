@@ -88,20 +88,20 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                         <div className={`flex justify-between items-start ${selectMode ? "pl-7" : ""}`}>
                             <div className="flex items-center gap-1.5">
                                 <MasteryStatusBadge status={status} />
-                                {!selectMode && onToggleMastered && (item.masterySource === "manual" || status !== "mastered") && (
+                                {!selectMode && onToggleMastered && ((item.masterySource === "manual" && status === "mastered") || status !== "mastered") && (
                                     <button
                                         type="button"
                                         disabled={togglingMastered}
                                         data-testid="card-toggle-mastered"
-                                        title={item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
-                                        aria-label={item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                                        title={item.masterySource === "manual" && status === "mastered" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                                        aria-label={item.masterySource === "manual" && status === "mastered" ? t.mastery.unmarkMastered : t.mastery.markMastered}
                                         onClick={async (e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
                                             if (togglingMastered) return;
                                             setTogglingMastered(true);
                                             try {
-                                                await onToggleMastered(item.id, item.masterySource !== "manual");
+                                                await onToggleMastered(item.id, !(item.masterySource === "manual" && status === "mastered"));
                                             } finally {
                                                 setTogglingMastered(false);
                                             }
@@ -110,10 +110,10 @@ export function ErrorItemCard({ item, selectMode, selected, onToggleSelect, sele
                                     >
                                         {togglingMastered
                                             ? <Loader2 className="h-3 w-3 animate-spin" />
-                                            : item.masterySource === "manual"
+                                            : item.masterySource === "manual" && status === "mastered"
                                                 ? <RotateCcw className="h-3 w-3" />
                                                 : <CheckCircle2 className="h-3 w-3" />}
-                                        <span>{item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}</span>
+                                        <span>{item.masterySource === "manual" && status === "mastered" ? t.mastery.unmarkMastered : t.mastery.markMastered}</span>
                                     </button>
                                 )}
                             </div>

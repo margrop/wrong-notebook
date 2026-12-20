@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { createLogger } from "@/lib/logger";
-import { DEFAULT_MASTERY_THRESHOLD, isMastered, masteryLevelOf, masteryStatusOf, masteryStatusWhere, PRACTICE_RECORD_COUNT } from "@/lib/mastery-status";
+import { DEFAULT_MASTERY_THRESHOLD, isMastered, manualMasteryUpdateData, masteryLevelOf, masteryStatusOf, masteryStatusWhere, PRACTICE_RECORD_COUNT } from "@/lib/mastery-status";
 import type { MasteryStatus } from "@/lib/mastery-status";
 import type { Prisma } from "@prisma/client";
 import type { MasteryHistoryEntry, PracticeResult } from "@/lib/ai/types";
@@ -172,13 +172,7 @@ export async function setManualMastered(errorItemId: string, mastered: boolean):
         const evaluatedAt = new Date();
         const updated = await prisma.errorItem.update({
             where: { id: errorItemId },
-            data: {
-                masteryLevel: masteryLevelOf('mastered'),
-                masteryProbability: 1,
-                masteryReason: null,
-                masterySource: 'manual',
-                masteryEvaluatedAt: evaluatedAt,
-            },
+            data: manualMasteryUpdateData('mastered', evaluatedAt),
             select: {
                 masteryLevel: true,
                 masteryProbability: true,
@@ -210,7 +204,7 @@ export async function setManualMastered(errorItemId: string, mastered: boolean):
     logger.info({ errorItemId, mastered: false }, 'Error item manual mastered cleared');
     return {
         ...fields,
-        masteryStatus: masteryStatusOf(_count.practiceRecords, fields.masteryProbability, existing.user.masteryThreshold, fields.masterySource),
+        masteryStatus: masteryStatusOf(_count.practiceRecords, fields.masteryProbability, existing.user.masteryThreshold, fields.masterySource, fields.masteryLevel),
     };
 }
 

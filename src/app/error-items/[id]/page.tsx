@@ -256,7 +256,7 @@ function ErrorDetailContent() {
 
     const handleToggleMastered = async () => {
         if (!item || togglingMastered) return;
-        const nextMastered = item.masterySource !== "manual";
+        const nextMastered = !(item.masterySource === "manual" && masteryStatus === "mastered");
         setTogglingMastered(true);
         try {
             const result = await apiClient.patch<{
@@ -310,9 +310,9 @@ function ErrorDetailContent() {
                             </Button>
                         </Link>
                         {masteryStatus && <MasteryStatusBadge status={masteryStatus} className="h-8 self-center px-3" />}
-                        {!readOnly && (item.masterySource === "manual" || masteryStatus !== "mastered") && (
+                        {!readOnly && ((item.masterySource === "manual" && masteryStatus === "mastered") || masteryStatus !== "mastered") && (
                             <Button
-                                variant={item.masterySource === "manual" ? "secondary" : "outline"}
+                                variant={item.masterySource === "manual" && masteryStatus === "mastered" ? "secondary" : "outline"}
                                 size="sm"
                                 onClick={handleToggleMastered}
                                 disabled={togglingMastered}
@@ -320,10 +320,10 @@ function ErrorDetailContent() {
                             >
                                 {togglingMastered
                                     ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                                    : item.masterySource === "manual"
+                                    : item.masterySource === "manual" && masteryStatus === "mastered"
                                         ? <RotateCcw className="mr-1.5 h-4 w-4" />
                                         : <CheckCircle2 className="mr-1.5 h-4 w-4" />}
-                                {item.masterySource === "manual" ? t.mastery.unmarkMastered : t.mastery.markMastered}
+                                {item.masterySource === "manual" && masteryStatus === "mastered" ? t.mastery.unmarkMastered : t.mastery.markMastered}
                             </Button>
                         )}
                         {!readOnly && (isAdmin || item.role === "owner") && (

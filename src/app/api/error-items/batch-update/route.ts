@@ -9,6 +9,7 @@ import { createLogger } from "@/lib/logger";
 import { batchUpdateSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
 import { inferTagScope, resolveOrCreateTags } from "@/lib/tags/tag-resolver";
+import { manualMasteryUpdateData } from "@/lib/mastery-status";
 import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
 
 const logger = createLogger('api:error-items:batch-update');
@@ -22,9 +23,9 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
     try {
         const parsed = batchUpdateSchema.safeParse(await req.json().catch(() => null));
         if (!parsed.success) {
-            return validationError("ids must be a non-empty array of at most 100 strings, and source, gradeSemester or knowledgePoints is required", parsed.error.issues);
+            return validationError("ids must be a non-empty array of at most 100 strings, and at least one updatable field is required", parsed.error.issues);
         }
-        const { ids, source, gradeSemester, paperLevel, knowledgePoints } = parsed.data;
+        const { ids, source, gradeSemester, paperLevel, knowledgePoints, masteryStatus } = parsed.data;
 
         // 标签按每道题所属错题本的学科与体系写入，因此同时读取标签上下文
         const access = await getNotebookAccessSets(user.id);
@@ -53,6 +54,9 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                 }
             }
             data.paperLevel = paperLevel;
+        }
+        if (masteryStatus !== undefined) {
+            Object.assign(data, manualMasteryUpdateData(masteryStatus));
         }
 
         let updated = 0;

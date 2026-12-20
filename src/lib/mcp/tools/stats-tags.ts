@@ -144,6 +144,7 @@ export async function listDueReviews(userId: string, input: ListDueReviewsInput)
             id: true,
             shortId: true,
             questionText: true,
+            masteryLevel: true,
             masteryProbability: true,
             masterySource: true,
             createdAt: true,
@@ -161,7 +162,7 @@ export async function listDueReviews(userId: string, input: ListDueReviewsInput)
             const { _count, ...item } = found;
             return [{
                 ...item,
-                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource),
+                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource, item.masteryLevel),
                 reviewStage: plan.stage,
                 nextReviewAt: plan.nextReviewAt,
             }];

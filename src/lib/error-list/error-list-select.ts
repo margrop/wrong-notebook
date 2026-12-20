@@ -10,6 +10,7 @@ export const ERROR_ITEM_LIST_SELECT = {
     mistakeStatus: true,
     knowledgePoints: true,
     difficultyStars: true,
+    masteryLevel: true,
     masteryProbability: true,
     masterySource: true,
     createdAt: true,

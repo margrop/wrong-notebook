@@ -80,7 +80,7 @@ export async function listQuestions(user: User, input: ListQuestionsInput) {
     return {
         items: items.map(({ _count, ...item }) => ({
             ...item,
-            masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource),
+            masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource, item.masteryLevel),
         })),
         total,
         page: query.page,
@@ -109,6 +109,7 @@ export async function getQuestion(userId: string, masteryThreshold: number, inpu
         source: true,
         gradeSemester: true,
         difficultyStars: true,
+        masteryLevel: true,
         masteryProbability: true,
         masterySource: true,
         masteryReason: true,
@@ -139,7 +140,7 @@ export async function getQuestion(userId: string, masteryThreshold: number, inpu
         ...rest,
         subject: subject ? { id: subject.id, name: subject.name } : null,
         practiceRecordCount: _count.practiceRecords,
-        masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource),
+        masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, masteryThreshold, item.masterySource, item.masteryLevel),
     };
 }
 
