@@ -1860,6 +1860,7 @@ export const en = {
                 title: "Login to PonyNote",
                 failed: "Login failed, please check your credentials",
                 tooManyAttempts: "Too many failed attempts. Please try again in 15 minutes.",
+                cookieBlocked: "Sign-in succeeded, but the browser did not save the session cookie. Check that HTTP/HTTPS matches NEXTAUTH_URL and that cookies are enabled.",
                 error: "An error occurred, please try again",
                 loggingIn: "Logging in...",
                 action: "Login",

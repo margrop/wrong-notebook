@@ -17,6 +17,7 @@ import { THEME_PREFERENCES } from "@/lib/theme";
 import { GRADE_RECOGNITION_MODES } from "@/lib/question/question-grade";
 import { GRADE_SEMESTERS } from "@/lib/grade-options";
 import { MOBILE_NAV_FOURTH_OPTIONS } from "@/lib/mobile-nav";
+import { loginAccountLimiter } from "@/lib/rate-limit";
 
 const logger = createLogger('api:user');
 
@@ -190,6 +191,16 @@ async function handlePatch(req: Request, { session, user }: AuthenticatedContext
             }
             return updated;
         });
+
+        if (password && password.length > 0) {
+            // 改密成功后立即解除该账号的登录失败锁定，避免旧密码试错阻塞新密码登录
+            const newAccountKey = updatedUser.email.trim().toLowerCase();
+            const oldAccountKey = user.email.trim().toLowerCase();
+            loginAccountLimiter.reset(newAccountKey);
+            if (oldAccountKey !== newAccountKey) {
+                loginAccountLimiter.reset(oldAccountKey);
+            }
+        }
 
         const { id: _id, ...profile } = updatedUser;
         return NextResponse.json(profile);

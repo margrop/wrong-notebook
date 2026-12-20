@@ -1859,6 +1859,7 @@ export const zh = {
                 title: "登录到错题本",
                 failed: "登录失败，请检查邮箱和密码",
                 tooManyAttempts: "密码错误次数过多，请 15 分钟后再试",
+                cookieBlocked: "登录校验已通过，但浏览器未保存登录 Cookie。请检查访问地址的 HTTP/HTTPS 协议与 NEXTAUTH_URL 配置是否一致，或确认未禁用 Cookie。",
                 error: "发生错误，请重试",
                 loggingIn: "登录中...",
                 action: "登录",

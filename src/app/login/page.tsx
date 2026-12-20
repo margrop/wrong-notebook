@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuthShell } from "@/components/auth-shell";
 import { SetupGuide } from "@/components/initialize/setup-guide";
@@ -62,12 +63,19 @@ export default function LoginPage() {
 
             if (result?.error === TOO_MANY_ATTEMPTS) {
                 setError(t.auth?.login?.tooManyAttempts || 'Too many failed attempts, please try again later');
-            } else if (result?.error) {
+            } else if (result?.error || result?.ok === false) {
                 setError(t.auth?.login?.failed || 'Login failed');
             } else {
                 // 管理员登录后直接进入管理后台；学生仍落在学习首页
                 const session = await getSession();
-                router.push(session?.user?.role === "admin" ? "/admin" : "/");
+                if (!session?.user) {
+                    setError(
+                        t.auth?.login?.cookieBlocked
+                        || 'Sign-in succeeded, but the browser did not save the session cookie. Check HTTP/HTTPS and NEXTAUTH_URL settings, or allow cookies.',
+                    );
+                    return;
+                }
+                router.push(session.user.role === "admin" ? "/admin" : "/");
                 router.refresh();
             }
         } catch {
@@ -105,6 +113,10 @@ export default function LoginPage() {
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
+                                autoComplete="email"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                spellCheck={false}
                                 required
                             />
                         </div>
@@ -112,12 +124,15 @@ export default function LoginPage() {
                             <label htmlFor="password" className="text-sm font-medium">
                                 {t.auth?.password || 'Password'}
                             </label>
-                            <Input
+                            <PasswordInput
                                 id="password"
                                 name="password"
-                                type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="current-password"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                spellCheck={false}
                                 required
                             />
                         </div>
