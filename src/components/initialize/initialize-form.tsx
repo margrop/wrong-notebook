@@ -16,10 +16,12 @@ interface InitializeFormProps {
     token: string;
     /** 已有管理员（链接过期或他人已完成初始化）时回调，页面改为提示登录 */
     onAlreadyInitialized: () => void;
+    /** 允许返回重新输入/粘贴初始化令牌 */
+    onChangeToken?: () => void;
 }
 
 /** 用一次性初始化链接创建第一个管理员，成功后自动登录并进入安装向导 */
-export function InitializeForm({ token, onAlreadyInitialized }: InitializeFormProps) {
+export function InitializeForm({ token, onAlreadyInitialized, onChangeToken }: InitializeFormProps) {
     const { t } = useLanguage();
     const texts = t.auth.initialize;
     const router = useRouter();
@@ -107,6 +109,21 @@ export function InitializeForm({ token, onAlreadyInitialized }: InitializeFormPr
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {submitting ? texts.submitting : texts.submit}
             </Button>
+            {onChangeToken && (
+                <div className="text-center">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={onChangeToken}
+                        disabled={submitting}
+                        className="text-muted-foreground hover:text-foreground"
+                        data-testid="change-setup-token"
+                    >
+                        {texts.changeToken}
+                    </Button>
+                </div>
+            )}
         </form>
     );
 }

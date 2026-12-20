@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSession, signIn } from "next-auth/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,12 +32,16 @@ export default function LoginPage() {
             const res = await fetch("/api/register/status");
             const data = await res.json();
             setAllowRegistration(data.allowRegistration === true);
-            setInitialized(data.initialized !== false);
+            const isInit = data.initialized !== false;
+            setInitialized(isInit);
+            if (!isInit) {
+                router.replace("/initialize");
+            }
         } catch (error) {
             frontendLogger.error('[Login]', 'Failed to check registration status', { error });
             setAllowRegistration(false); // 无法确认时按关闭处理，不显示可能打不开的注册入口
         }
-    }, []);
+    }, [router]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面时获取是否开放注册
@@ -81,7 +86,14 @@ export default function LoginPage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {!initialized && <SetupGuide />}
+                    {!initialized ? (
+                        <div className="space-y-4">
+                            <SetupGuide />
+                            <Button asChild size="lg" className="w-full" data-testid="go-initialize-button">
+                                <Link href="/initialize">{t.auth.initialize.goInitialize}</Link>
+                            </Button>
+                        </div>
+                    ) : (
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="email" className="text-sm font-medium">
@@ -119,6 +131,7 @@ export default function LoginPage() {
                         </Button>
                         <LoginHelp allowRegistration={allowRegistration} />
                     </form>
+                    )}
                 </CardContent>
             </Card>
         </AuthShell>
