@@ -437,7 +437,7 @@ export default function ExamDetailPage() {
                             {t.exam.print}
                         </Button>
                     ) : (
-                        <Link href={buildExamPrintHref(paper.id, buildExamDetailHref(paper.id, returnTo))}>
+                        <Link href={buildExamPrintHref(paper.id, returnTo ? buildExamDetailHref(paper.id, returnTo) : undefined)}>
                             <Button variant="outline" size="sm">
                                 <Printer className="mr-2 h-4 w-4" />
                                 {t.exam.print}
