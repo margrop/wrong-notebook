@@ -719,6 +719,8 @@ export interface ExamPaperDetail {
     requestedCount: number;
     /** 是否按题型分大题显示与打印 */
     groupByType: boolean;
+    /** 来源错题本 ID 列表（JSON 数组） */
+    subjectIds?: string;
     resultsRecordedAt: string | null;
     createdAt: string;
     questions: ExamQuestionDetail[];

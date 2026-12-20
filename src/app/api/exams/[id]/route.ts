@@ -50,6 +50,11 @@ const updateGroupByTypeSchema = z.object({
     groupByType: z.boolean(),
 }).strict();
 
+/** 修改试卷名称；与其他更新分支互斥 */
+const updateTitleSchema = z.object({
+    title: z.string().trim().min(1).max(100),
+}).strict();
+
 /** 打印定位区域片段：页号从 1 开始，坐标归一化到 0～1 */
 const printRegionFragmentSchema = z.object({
     page: z.number().int().min(1),
@@ -164,6 +169,23 @@ export const PATCH = withUser(async (
 
     try {
         const body: unknown = await req.json().catch(() => ({}));
+
+        // 修改试卷名称：请求体含 title 时走此分支（与其他分支互斥，多余字段视为非法）
+        if (typeof body === 'object' && body !== null && 'title' in body) {
+            const titleParsed = updateTitleSchema.safeParse(body);
+            if (!titleParsed.success) {
+                return validationError("Invalid exam paper update", titleParsed.error.issues);
+            }
+            const paper = await prisma.examPaper.findUnique({ where: { id }, select: { userId: true } });
+            if (!paper || paper.userId !== user.id) {
+                return notFound("Exam paper not found");
+            }
+            await prisma.examPaper.update({
+                where: { id },
+                data: { title: titleParsed.data.title },
+            });
+            return NextResponse.json({ title: titleParsed.data.title });
+        }
 
         // 按题型分大题开关：请求体含 groupByType 时走此分支（与其他分支互斥，多余字段视为非法）
         if (typeof body === 'object' && body !== null && 'groupByType' in body) {

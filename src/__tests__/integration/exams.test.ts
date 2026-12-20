@@ -753,6 +753,29 @@ describe('/api/exams', () => {
             expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', { groupByType: true }), params('p1'))).status).toBe(404);
             expect(mocks.examPaper.update).not.toHaveBeenCalled();
         });
+
+        it('支持修改试卷名称（去除首尾空白、拒绝空标题与超长标题、校验归属）', async () => {
+            mocks.examPaper.findUnique.mockResolvedValue({ userId: 'user-1' });
+            mocks.examPaper.update.mockResolvedValue({});
+
+            const ok = await UPDATE_SCALE(json('http://localhost', 'PATCH', { title: '  期中数学巩固卷  ' }), params('p1'));
+            expect(ok.status).toBe(200);
+            expect(await ok.json()).toEqual({ title: '期中数学巩固卷' });
+            expect(mocks.examPaper.update).toHaveBeenCalledWith({
+                where: { id: 'p1' },
+                data: { title: '期中数学巩固卷' },
+            });
+
+            mocks.examPaper.update.mockClear();
+            for (const body of [{ title: '   ' }, { title: '' }, { title: 'a'.repeat(101) }, { title: '新卷', score: 2 }]) {
+                expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', body), params('p1'))).status).toBe(400);
+            }
+            expect(mocks.examPaper.update).not.toHaveBeenCalled();
+
+            mocks.examPaper.findUnique.mockResolvedValueOnce({ userId: 'other' });
+            expect((await UPDATE_SCALE(json('http://localhost', 'PATCH', { title: '他人试卷' }), params('p1'))).status).toBe(404);
+            expect(mocks.examPaper.update).not.toHaveBeenCalled();
+        });
     });
 
     describe('创建试卷时快照题型', () => {
