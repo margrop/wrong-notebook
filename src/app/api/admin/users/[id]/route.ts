@@ -7,6 +7,7 @@ import { badRequest, notFound, internalError } from "@/lib/api-errors"
 import { notifyAiAccountUsersDeleted } from "@/lib/ai/account-provider"
 import { createLogger } from "@/lib/logger"
 import { adminUserUpdateSchema } from "@/lib/schemas/admin"
+import { loginAccountLimiter } from "@/lib/rate-limit"
 
 const logger = createLogger('api:admin:users:id');
 
@@ -70,6 +71,11 @@ async function handlePatch(req: Request, { session, params }: RouteContext & Aut
             data,
             select: PUBLIC_USER_SELECT,
         })
+
+        if (password !== undefined) {
+            // 管理员重置密码后立即解除该账号的登录失败锁定
+            loginAccountLimiter.reset(user.email.trim().toLowerCase())
+        }
 
         return NextResponse.json(user)
     } catch (error) {

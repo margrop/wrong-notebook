@@ -831,6 +831,44 @@ describe('/api/user', () => {
             const updateCall = mocks.mockPrismaUser.update.mock.calls[0][0];
             expect(updateCall.data.password).toBe('hashed_newUserPassword123');
         });
+
+        it('用户修改密码成功后应该解除该账号的登录失败锁定', async () => {
+            const { loginAccountLimiter } = await import('@/lib/rate-limit');
+            const email = 'user@example.com';
+            loginAccountLimiter.reset(email);
+            for (let i = 0; i < 5; i += 1) {
+                loginAccountLimiter.hit(email);
+            }
+            expect(loginAccountLimiter.retryAfter(email)).toBeGreaterThan(0);
+
+            const { getServerSession } = await import('next-auth');
+            vi.mocked(getServerSession).mockResolvedValue({
+                user: {
+                    email,
+                    name: 'Normal User',
+                    role: 'user',
+                },
+                expires: '2025-12-31',
+            });
+
+            mocks.mockPrismaUser.update.mockResolvedValue({
+                name: 'Normal User',
+                email,
+                educationStage: 'junior_high',
+                enrollmentYear: 2024,
+            });
+
+            const request = new Request('http://localhost/api/user', {
+                method: 'PATCH',
+                body: JSON.stringify({ password: 'newUserPassword456', currentPassword: 'secret1' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request);
+
+            expect(response.status).toBe(200);
+            expect(loginAccountLimiter.retryAfter(email)).toBe(0);
+        });
     });
 
     describe('管理员特有功能', () => {

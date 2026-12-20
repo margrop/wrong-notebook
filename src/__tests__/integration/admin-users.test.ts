@@ -375,6 +375,36 @@ describe('/api/admin/users', () => {
             expect(compareSync('new-pass-146', updateCall.data.password)).toBe(true);
         });
 
+        it('管理员重置密码后应该立即解除该账号的登录失败锁定', async () => {
+            const { loginAccountLimiter } = await import('@/lib/rate-limit');
+            const email = 'locked-student@example.com';
+            loginAccountLimiter.reset(email);
+            for (let i = 0; i < 5; i += 1) {
+                loginAccountLimiter.hit(email);
+            }
+            expect(loginAccountLimiter.retryAfter(email)).toBeGreaterThan(0);
+
+            const targetUser = {
+                id: 'target-user-id',
+                email,
+                role: 'user',
+            };
+            mocks.mockPrismaUser.findUnique.mockImplementation(async ({ where }: { where: { id?: string } }) =>
+                where.id === 'admin-id' ? mocks.adminDbUser : targetUser);
+            mocks.mockPrismaUser.update.mockResolvedValue({ ...targetUser, role: 'user' });
+
+            const request = new Request('http://localhost/api/admin/users/target-user-id', {
+                method: 'PATCH',
+                body: JSON.stringify({ password: 'new-pass-reset' }),
+                headers: { 'Content-Type': 'application/json' },
+            });
+
+            const response = await PATCH(request, { params: Promise.resolve({ id: 'target-user-id' }) });
+
+            expect(response.status).toBe(200);
+            expect(loginAccountLimiter.retryAfter(email)).toBe(0);
+        });
+
         it('应该阻止修改自己的角色', async () => {
             const request = new Request('http://localhost/api/admin/users/admin-id', {
                 method: 'PATCH',
