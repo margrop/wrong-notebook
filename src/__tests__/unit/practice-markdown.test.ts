@@ -26,15 +26,9 @@ describe('practice-markdown', () => {
         expect(md).toContain('- **难度**：困难');
         expect(md).toContain('- **知识点**：一元二次方程、因式分解');
         expect(md).toContain('- **来源原题**：#1008');
-        expect(md).toContain('## 题目
-
-已知 $x^2 - 5x + 6 = 0$，求 $x$ 的值。');
-        expect(md).toContain('## 答案
-
-$x = 2$ 或 $x = 3$');
-        expect(md).toContain('## 解析
-
-因式分解得 $(x - 2)(x - 3) = 0$。');
+        expect(md).toContain('## 题目\n\n已知 $x^2 - 5x + 6 = 0$，求 $x$ 的值。');
+        expect(md).toContain('## 答案\n\n$x = 2$ 或 $x = 3$');
+        expect(md).toContain('## 解析\n\n因式分解得 $(x - 2)(x - 3) = 0$。');
     });
 
     it('支持英文格式并在原错题已删除时回退到变式题学科', () => {

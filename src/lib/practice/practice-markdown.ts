@@ -53,24 +53,14 @@ export function formatPracticeQuestionMarkdown(
 
     const sections = [
         title,
-        metaLines.join("
-"),
-        `${questionHeading}
-
-${detail.questionText.trim()}`,
-        `${answerHeading}
-
-${detail.answerText.trim()}`,
+        metaLines.join("\n"),
+        `${questionHeading}\n\n${detail.questionText.trim()}`,
+        `${answerHeading}\n\n${detail.answerText.trim()}`,
     ];
     if (detail.analysis.trim()) {
-        sections.push(`${analysisHeading}
-
-${detail.analysis.trim()}`);
+        sections.push(`${analysisHeading}\n\n${detail.analysis.trim()}`);
     }
-    return sections.join("
-
-") + "
-";
+    return sections.join("\n\n") + "\n";
 }
 
 /** 生成导出 Markdown 的安全文件名 */
