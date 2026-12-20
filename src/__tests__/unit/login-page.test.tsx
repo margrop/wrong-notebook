@@ -75,12 +75,12 @@ describe('LoginPage', () => {
 
         expect(emailInput?.getAttribute('autocapitalize')).toBe('none');
         expect(emailInput?.getAttribute('autocorrect')).toBe('off');
-        expect(emailInput?.spellcheck).toBe(false);
+        expect(emailInput?.getAttribute('spellcheck')).toBe('false');
 
         expect(passwordInput?.type).toBe('password');
         expect(passwordInput?.getAttribute('autocapitalize')).toBe('none');
         expect(passwordInput?.getAttribute('autocorrect')).toBe('off');
-        expect(passwordInput?.spellcheck).toBe(false);
+        expect(passwordInput?.getAttribute('spellcheck')).toBe('false');
 
         const toggleButton = container.querySelector<HTMLButtonElement>('button[aria-label="显示密码"]');
         expect(toggleButton).not.toBeNull();
