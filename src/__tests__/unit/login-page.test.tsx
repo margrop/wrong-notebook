@@ -82,12 +82,14 @@ describe('LoginPage', () => {
         expect(passwordInput?.getAttribute('autocorrect')).toBe('off');
         expect(passwordInput?.getAttribute('spellcheck')).toBe('false');
 
-        const toggleButton = container.querySelector<HTMLButtonElement>('button[aria-label="显示密码"]');
+        const toggleButton = passwordInput?.parentElement?.querySelector<HTMLButtonElement>('button[type="button"]');
         expect(toggleButton).not.toBeNull();
+        expect(toggleButton?.getAttribute('aria-label')).toBe('显示');
         await act(async () => {
             toggleButton?.click();
         });
         expect(passwordInput?.type).toBe('text');
+        expect(toggleButton?.getAttribute('aria-label')).toBe('隐藏');
     });
 
     it('signIn 无报错但 getSession 为空时提示 Cookie 未保存，不触发跳转死循环', async () => {
