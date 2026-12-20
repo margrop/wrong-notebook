@@ -12,6 +12,9 @@ export type ExamPickRule = typeof EXAM_PICK_RULES[number];
 /** 按上次作答结果筛选：any 不限 / correct 上次答对 / wrong 上次答错（未作答不算任一） */
 export const EXAM_LAST_RESULTS = ['any', 'correct', 'wrong'] as const;
 export type ExamLastResult = typeof EXAM_LAST_RESULTS[number];
+/** 变式题（提升页）作答状态筛选：all 不限 / unattempted 未作答 / attempted 已作答 / wrong 上次答错 / correct 上次答对 */
+export const EXAM_PRACTICE_STATUSES = ['all', 'unattempted', 'attempted', 'wrong', 'correct'] as const;
+export type ExamPracticeStatus = typeof EXAM_PRACTICE_STATUSES[number];
 export const DEFAULT_EXAM_PICK_RULE: ExamPickRule = 'least_practiced';
 export const MAX_EXAM_QUESTIONS = 50;
 /** 错题/题库来源多选中的「未设置」占位值（与真实来源文本区分） */
@@ -32,6 +35,8 @@ export interface ExamSelection {
     pickRule?: ExamPickRule;
     /** 只抽上次答对或答错的题；未作答的题不参与 */
     lastResult?: ExamLastResult;
+    /** 变式题（提升页）作答状态过滤 */
+    practiceStatus?: ExamPracticeStatus;
     /** 按所选知识点均衡分配题数，避免单一标签占满整卷 */
     balanceByTag?: boolean;
     /** 原题直出模式要求题目必须有题干文字 */

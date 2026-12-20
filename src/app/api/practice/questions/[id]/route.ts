@@ -34,6 +34,7 @@ export const GET = withUser(async (_req: Request, { user, params }: Authenticate
                         seqNo: true,
                         questionText: true,
                         subject: { select: { id: true, name: true } },
+                        tags: { select: { name: true } },
                     },
                 },
                 attempts: {

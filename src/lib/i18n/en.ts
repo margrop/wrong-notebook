@@ -937,6 +937,11 @@ export const en = {
                 deleteConfirm: "Delete this practice question? Its attempt records stay and still count toward the original question's mastery.",
                 deleteSuccess: "Practice question deleted",
                 deleteFailed: "Failed to delete the practice question. Please try again.",
+                copyMarkdown: "Copy Markdown",
+                copiedMarkdown: "Copied",
+                copyMarkdownSuccess: "Copied Markdown + LaTeX text",
+                copyMarkdownFailed: "Failed to copy to clipboard",
+                exportMarkdown: "Export Markdown",
             },
             // practiceProblem: "Practice Problem", // Moved to app
             // yourAnswer: "Your Answer", // Moved to app
@@ -2330,14 +2335,24 @@ export const en = {
             sources: {
                 "error-items": "Notebooks",
                 "question-bank": "Question bank",
+                "practice-questions": "Practice Variants",
             },
             sourceHints: {
                 "error-items": "Pick from the selected notebooks by scope, knowledge tags, paper level, question type and selection rules.",
                 "question-bank": "Pick from the shared question banks by the selected notebooks' stage and subject; grade, knowledge tags, question type and difficulty narrow the pool further. Banks have no mastery or answer history, so scope and last attempt do not apply.",
+                "practice-questions": "Use saved variant questions from Practice directly (no AI quota consumed). Filter by notebook, knowledge tags, difficulty, and attempt status, with printing, A/B parallel papers, and answer grading.",
             },
             bankGrades: "Grade",
             allGrades: "All grades",
             noBankSource: "No questions in the question banks match these conditions.",
+            noPracticeSource: "No saved practice variants match these conditions.",
+            practiceStatusLabel: "Attempt status",
+            practiceStatuses: {
+                all: "Any",
+                unattempted: "Unattempted",
+                wrong: "Last wrong",
+                correct: "Last correct",
+            },
             createOriginal: "Create Original Exam",
             list: "My Exams",
             empty: "No exams yet.",

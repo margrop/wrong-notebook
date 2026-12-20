@@ -3,9 +3,10 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { badRequest, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources, summarizePaperModes } from "@/lib/exam/exam";
+import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_PRACTICE_STATUSES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources, summarizePaperModes } from "@/lib/exam/exam";
 import type { CreateExamPaperFromSourcesArgs, ExamMode } from "@/lib/exam/exam";
 import { splitParallelSources } from "@/lib/exam/exam-parallel";
+import { PRACTICE_QUESTIONS_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
 import { DEFAULT_EXAM_SOURCE, getExamSourceProvider } from "@/lib/exam/exam-sources";
 import { parseQuestionIdEntries } from "@/lib/exam/exam-question-ids";
 import { getAppTimeZone } from "@/lib/config";
@@ -43,6 +44,7 @@ const createSchema = z.object({
     count: z.number().int().min(1).max(MAX_EXAM_QUESTIONS),
     pickRule: z.enum(EXAM_PICK_RULES).default(DEFAULT_EXAM_PICK_RULE),
     lastResult: z.enum(EXAM_LAST_RESULTS).default('any'),
+    practiceStatus: z.enum(EXAM_PRACTICE_STATUSES).default('all'),
     balanceByTag: z.boolean().default(false),
     difficulty: z.enum(EXAM_DIFFICULTIES).optional(),
     mode: z.enum(EXAM_MODES).default('generate'),
@@ -146,12 +148,14 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
         if (!parsed.success) {
             return validationError("Invalid exam options", parsed.error.issues);
         }
-        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, grades, scope, count, pickRule, difficulty, mode, language, lastResult, balanceByTag } = parsed.data;
+        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, grades, scope, count, pickRule, difficulty, language, lastResult, practiceStatus, balanceByTag } = parsed.data;
         const parallel = parsed.data.parallel;
         // 指定题号模式：按题号数量出题，题数输入被忽略
         const idEntries = parsed.data.questionIds ? parseQuestionIdEntries(parsed.data.questionIds) : [];
         const requestedCount = idEntries.length > 0 ? idEntries.length : count;
         const source = parsed.data.source ?? DEFAULT_EXAM_SOURCE;
+        // 变式题（提升页）默认直接出题，不重新调用 AI 生成
+        const mode: ExamMode = source === PRACTICE_QUESTIONS_EXAM_SOURCE ? 'original' : parsed.data.mode;
         const provider = getExamSourceProvider(source);
         if (!provider) {
             return validationError("Unknown exam source", [{ code: 'invalid_source', path: ['source'], message: `Unknown exam source: ${source}` }]);
@@ -198,9 +202,10 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             pickRule,
             requireQuestionText: mode === 'original',
             source,
-            // 真题库按难度星级筛选仅在举一反三模式生效；原题直出不按难度限制
-            difficulty: mode === 'generate' ? difficulty : undefined,
+            // 真题库按难度星级筛选在举一反三模式生效；变式题来源始终支持按变式难度筛选
+            difficulty: (mode === 'generate' || source === PRACTICE_QUESTIONS_EXAM_SOURCE) ? difficulty : undefined,
             lastResult,
+            practiceStatus,
             balanceByTag,
             questionIds: parsed.data.questionIds,
         });

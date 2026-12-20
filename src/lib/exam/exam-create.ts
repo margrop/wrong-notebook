@@ -5,7 +5,7 @@ import { createLogger } from "@/lib/logger";
 import { DEFAULT_FIGURE_ALIGN, DEFAULT_FIGURE_SCALE, normalizeFigureSource } from "@/lib/figure-scale";
 import { composeBankQuestionText } from "@/lib/question-bank/import";
 import { normalizeQuestionType } from "@/lib/question/question-type";
-import { BANK_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
+import { BANK_EXAM_SOURCE, PRACTICE_QUESTIONS_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
 import { generateExamPaper } from "@/lib/exam/exam-generation";
 import { ORIGINAL_SNAPSHOT_SELECT, snapshotOriginalQuestion } from "@/lib/exam/exam-results";
 import type { ExamMode, ExamScope } from "@/lib/exam/exam-types";
@@ -41,6 +41,7 @@ export interface CreateExamPaperFromSourcesArgs {
 export async function createExamPaperFromSources(args: CreateExamPaperFromSourcesArgs) {
     const { userId, mode, title, scope, difficulty, requestedCount, subjectIdsJson, tagNamesJson, sourceKey, sources, language } = args;
     const fromBank = sourceKey === BANK_EXAM_SOURCE;
+    const fromPractice = sourceKey === PRACTICE_QUESTIONS_EXAM_SOURCE;
     let questionsCreate;
     let status: string | undefined;
     let difficultyValue: string = difficulty;
@@ -79,6 +80,43 @@ export async function createExamPaperFromSources(args: CreateExamPaperFromSource
                 figureAlign: DEFAULT_FIGURE_ALIGN,
                 answerSpacePx: null,
                 questionType: normalizeQuestionType(item.questionType),
+                status: 'ready' as const,
+            }));
+        } else if (fromPractice) {
+            // 提升页变式题直出：不消耗 AI 额度，直接使用已保存的变式题内容，并保留 errorItemId 以便作答回填
+            const practiceItems = await prisma.practiceQuestion.findMany({
+                where: { id: { in: sources.map((s) => s.id) } },
+                select: {
+                    id: true,
+                    errorItemId: true,
+                    difficulty: true,
+                    questionText: true,
+                    answerText: true,
+                    analysis: true,
+                    figureSvg: true,
+                    errorItem: { select: { shortId: true, questionType: true } },
+                },
+            });
+            const practiceMap = new Map(practiceItems.map((item) => [item.id, item]));
+            const orderedPracticeItems = sources.map((s) => practiceMap.get(s.id)!).filter(Boolean);
+            questionsCreate = orderedPracticeItems.map((item, index) => ({
+                order: index + 1,
+                errorItemId: item.errorItemId,
+                bankQuestionId: null,
+                sourceShortId: item.errorItem?.shortId ?? item.id.slice(0, 6),
+                mode: 'original',
+                difficulty: item.difficulty,
+                questionText: item.questionText,
+                answerText: item.answerText,
+                analysis: item.analysis,
+                figureSvg: item.figureSvg,
+                figureImage: null,
+                figureUploadImage: null,
+                figureSource: normalizeFigureSource('svg', { svg: item.figureSvg }),
+                figureScale: DEFAULT_FIGURE_SCALE,
+                figureAlign: DEFAULT_FIGURE_ALIGN,
+                answerSpacePx: null,
+                questionType: normalizeQuestionType(item.errorItem?.questionType ?? null),
                 status: 'ready' as const,
             }));
         } else {
