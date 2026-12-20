@@ -37,6 +37,7 @@ export const ERROR_ITEM_PRINT_SELECT = {
     figureScale: true,
     figureAlign: true,
     answerSpacePx: true,
+    subjectId: true,
     gradeSemester: true,
     paperLevel: true,
     subject: { select: { name: true } },

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
+import { buildExamDetailHref } from "@/lib/exam/exam-navigation";
 import {
     EXAM_FORM_PREFERENCES_STORAGE_KEY,
     parseExamFormPreferences,
@@ -274,7 +275,7 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
                 setNotice(t.exam.parallelQuotaExceeded);
             }
             onClose?.();
-            router.push(`/exams/${paper.id}`);
+            router.push(buildExamDetailHref(paper.id, fixedSubjectId ? `/notebooks/${fixedSubjectId}/exams` : null));
         } catch (err) {
             const apiError = err as { data?: { message?: string } }; // apiClient 抛出的错误对象可能带 data.message
             const message = apiError?.data?.message;

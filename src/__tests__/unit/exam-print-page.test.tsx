@@ -13,7 +13,7 @@ import { translations } from "@/lib/translations";
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: mocks.get, patch: vi.fn() } }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "paper-1" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "paper-1" }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/ui/back-button", () => ({
     BackButton: ({ fallbackUrl }: { fallbackUrl: string }) => <a href={fallbackUrl}>返回试卷</a>,
 }));

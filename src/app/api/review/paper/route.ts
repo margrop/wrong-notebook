@@ -46,7 +46,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         const subjectIds = Array.from(
             new Set(selected.map((entry) => entry.subjectId).filter((id): id is string => Boolean(id))),
         );
-        const dateLabel = formatDateTime(new Date(), "yyyy-MM-dd", timeZone);
+        const dateLabel = formatDateTime(new Date(), "yyyy-MM-dd HH:mm", timeZone);
         const defaultTitle = language === "en" ? `Today's Review ${dateLabel}` : `今日复习 ${dateLabel}`;
         const title = parsed.data.title || defaultTitle;
 

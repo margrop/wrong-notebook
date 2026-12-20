@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { answeredDateToISOString, formatDateTime } from "@/lib/date-time";
-import { ClipboardCheck, ImagePlus, Loader2, Printer, RotateCcw, Save, Sparkles, Trash2 } from "lucide-react";
+import { Check, ClipboardCheck, ImagePlus, Loader2, Pencil, Printer, RotateCcw, Save, Sparkles, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { apiClient, ApiError } from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
 import { formatExamScore, summarizeExamScores } from "@/lib/exam/exam-score";
+import { buildExamDetailHref, buildExamPrintHref, resolveExamBackUrl } from "@/lib/exam/exam-navigation";
 import { summarizePaperModes } from "@/lib/exam/exam-types";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
@@ -36,6 +37,8 @@ export default function ExamDetailPage() {
     const { timeZone } = useTimeZone();
     const params = useParams();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const returnTo = searchParams.get("returnTo");
     const { t, language } = useLanguage();
     const { data: session } = useSession();
     // 管理员视角不受学生端折叠设置限制
@@ -51,6 +54,9 @@ export default function ExamDetailPage() {
     const [deleting, setDeleting] = useState(false);
     const [retrying, setRetrying] = useState(false);
     const [savingGroupByType, setSavingGroupByType] = useState(false);
+    const [editingTitle, setEditingTitle] = useState(false);
+    const [titleDraft, setTitleDraft] = useState("");
+    const [savingTitle, setSavingTitle] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [uniformPreview, setUniformPreview] = useState<{ scale: number | null; align: FigureAlign | null }>({ scale: null, align: null });
     const [answerUploadOpen, setAnswerUploadOpen] = useState(false);
@@ -80,7 +86,16 @@ export default function ExamDetailPage() {
         return () => clearTimeout(timer);
     }, [paper, load]);
 
-    if (notFound) return <div className="p-8 text-center">{t.exam.notFound}</div>;
+    const backUrl = resolveExamBackUrl(paper?.subjectIds, returnTo);
+
+    if (notFound) {
+        return (
+            <div className="mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
+                <p>{t.exam.notFound}</p>
+                <BackButton fallbackUrl={backUrl} />
+            </div>
+        );
+    }
     if (!paper) return <PageLoading label={t.common.loading} />;
 
     const readyCount = paper.questions.filter((question) => question.status === "ready").length;
@@ -213,7 +228,7 @@ export default function ExamDetailPage() {
         setDeleting(true);
         try {
             await apiClient.delete(`/api/exams/${paper.id}`);
-            router.push("/exams");
+            router.push(backUrl);
         } catch (error) {
             toast.error(getApiErrorMessage(error) || t.exam.deleteFailed);
         } finally {
@@ -274,6 +289,39 @@ export default function ExamDetailPage() {
         }
     };
 
+    const startEditTitle = () => {
+        setTitleDraft(paper.title);
+        setEditingTitle(true);
+    };
+
+    const cancelEditTitle = () => {
+        setEditingTitle(false);
+        setTitleDraft("");
+    };
+
+    const saveTitle = async () => {
+        if (savingTitle) return;
+        const trimmed = titleDraft.trim();
+        if (!trimmed) {
+            toast.error(t.exam.titleEmpty);
+            return;
+        }
+        if (trimmed === paper.title) {
+            setEditingTitle(false);
+            return;
+        }
+        setSavingTitle(true);
+        try {
+            const res = await apiClient.patch<{ title: string }>(`/api/exams/${paper.id}`, { title: trimmed });
+            setPaper((prev) => (prev ? { ...prev, title: res.title } : prev));
+            setEditingTitle(false);
+        } catch (error) {
+            toast.error(getApiErrorMessage(error) || t.exam.saveTitleFailed);
+        } finally {
+            setSavingTitle(false);
+        }
+    };
+
     const readyScoreSummary = summarizeExamScores(
         paper.questions.filter((question) => question.status === "ready").map((question) => question.score ?? null)
     );
@@ -282,9 +330,71 @@ export default function ExamDetailPage() {
         <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
             <div className="space-y-6 pb-24">
                 <div className="flex items-start gap-3">
-                    <BackButton fallbackUrl="/exams" className="-ml-2 shrink-0" />
+                    <BackButton fallbackUrl={backUrl} className="-ml-2 shrink-0" />
                     <div className="flex-1 min-w-0 space-y-2">
-                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight break-words">{paper.title}</h1>
+                        {editingTitle ? (
+                            <form
+                                className="flex items-center gap-1.5"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    void saveTitle();
+                                }}
+                            >
+                                <Input
+                                    value={titleDraft}
+                                    onChange={(event) => setTitleDraft(event.target.value)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Escape") {
+                                            event.preventDefault();
+                                            cancelEditTitle();
+                                        }
+                                    }}
+                                    placeholder={t.exam.titlePlaceholder}
+                                    maxLength={100}
+                                    disabled={savingTitle}
+                                    autoFocus
+                                    className="h-9 max-w-xl text-base font-semibold"
+                                    data-testid="exam-title-input"
+                                />
+                                <Button
+                                    type="submit"
+                                    size="icon"
+                                    variant="ghost"
+                                    disabled={savingTitle}
+                                    aria-label={t.common.save}
+                                    data-testid="exam-save-title"
+                                >
+                                    {savingTitle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="ghost"
+                                    disabled={savingTitle}
+                                    onClick={cancelEditTitle}
+                                    aria-label={t.common.cancel}
+                                    data-testid="exam-cancel-title"
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </form>
+                        ) : (
+                            <div className="flex items-center gap-1.5">
+                                <h1 className="text-xl sm:text-2xl font-bold tracking-tight break-words">{paper.title}</h1>
+                                <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="ghost"
+                                    onClick={startEditTitle}
+                                    className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+                                    aria-label={t.exam.editTitle}
+                                    title={t.exam.editTitle}
+                                    data-testid="exam-edit-title"
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        )}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <ExamStatusBadge status={paper.status} gradedCount={gradedCount} totalCount={readyCount} />
                             {(() => {
@@ -327,7 +437,7 @@ export default function ExamDetailPage() {
                             {t.exam.print}
                         </Button>
                     ) : (
-                        <Link href={`/exams/${paper.id}/print`}>
+                        <Link href={buildExamPrintHref(paper.id, returnTo ? buildExamDetailHref(paper.id, returnTo) : undefined)}>
                             <Button variant="outline" size="sm">
                                 <Printer className="mr-2 h-4 w-4" />
                                 {t.exam.print}

@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense, useCallback, useMemo, useRef } from "rea
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
+import { resolvePrintPreviewBackUrl } from "@/lib/exam/exam-navigation";
 import { PrintItemPicker } from "@/components/print-preview/print-item-picker";
 import { PrintOptions, type PrintDisplayOptions } from "@/components/print-preview/print-options";
 import { PrintableAnswerSection } from "@/components/print-preview/printable-answer-section";
@@ -160,7 +161,7 @@ function PrintPreviewContent() {
             <div className="print:hidden sticky top-0 z-10 bg-background border-b p-3 sm:p-4 shadow-sm">
                 <div className="max-w-6xl mx-auto space-y-3">
                     <div className="flex items-center gap-3">
-                        <BackButton fallbackUrl="/notebooks" />
+                        <BackButton fallbackUrl={resolvePrintPreviewBackUrl(searchParams.get("subjectId"), items)} />
                         <h1 className="text-lg sm:text-xl font-bold flex-1">
                             {t.printPreview?.title || 'Print Preview'} ({countLabel} {t.notebooks?.items || 'items'})
                         </h1>

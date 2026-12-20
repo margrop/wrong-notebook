@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +12,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { apiClient } from "@/lib/api-client";
 import { EXAM_PRINT_CSS, buildExamHtmlDocument, examFileName } from "@/lib/exam/exam-print";
+import { sanitizeReturnTo } from "@/lib/exam/exam-navigation";
 import { KATEX_INLINE_CSS } from "@/lib/exam/katex-inline-css";
 import {
     ANSWER_SPACE_STORAGE_KEY,
@@ -33,6 +34,8 @@ const EMPTY_QUESTIONS: ExamPaperDetail["questions"] = [];
 
 export default function ExamPrintPage() {
     const params = useParams();
+    const searchParams = useSearchParams();
+    const printBackUrl = sanitizeReturnTo(searchParams.get("returnTo")) ?? `/exams/${params.id}`;
     const { t, language } = useLanguage();
     const [paper, setPaper] = useState<ExamPaperDetail | null>(null);
     const [loadError, setLoadError] = useState(false);
@@ -142,7 +145,7 @@ export default function ExamPrintPage() {
                     <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
                         <p className="font-semibold">{t.exam.printLoadFailed}</p>
                         <p className="text-sm text-muted-foreground">{t.exam.printLoadFailedHint}</p>
-                        <BackButton fallbackUrl={`/exams/${params.id}`} />
+                        <BackButton fallbackUrl={printBackUrl} />
                     </div>
                 </main>
             );
@@ -195,7 +198,7 @@ export default function ExamPrintPage() {
             <style>{EXAM_PRINT_CSS}</style>
             <div className="print:hidden sticky top-0 z-10 border-b bg-background p-3 shadow-sm">
                 <div className="max-w-4xl mx-auto flex flex-wrap items-center gap-3">
-                    <BackButton fallbackUrl={`/exams/${paper.id}`} />
+                    <BackButton fallbackUrl={printBackUrl} />
                     <span className="font-semibold">{t.exam.printTitle}</span>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox checked={includeAnswers === "1"} onCheckedChange={(value) => setIncludeAnswers(value === true ? "1" : "0")} />

@@ -29,7 +29,7 @@ for (const profile of viewports) {
             await page.reload();
             await expect(questionCard(page, a.shortId!).getByRole('spinbutton', { name: '配图显示比例', exact: true })).toHaveValue('50');
             expect(await scenario.db.errorItem.findUniqueOrThrow({ where: { id: a.id } })).toMatchObject({ figureScale: 100, figureAlign: 'center' });
-            await page.locator(`a[href="/exams/${id}/print"]`).click();
+            await page.locator(`a[href^="/exams/${id}/print"]`).click();
             await page.emulateMedia({ media: 'print' });
             questions = await scenario.db.examQuestion.findMany({ where: { paperId: id }, orderBy: { order: 'asc' } });
             const printed = page.getByRole('img', { name: '题目配图', exact: true });

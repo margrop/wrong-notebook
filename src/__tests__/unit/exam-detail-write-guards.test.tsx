@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
     useParams: () => ({ id: "paper-1" }),
     useRouter: () => ({ push: mocks.push }),
+    useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { role: "admin" } } }) }));
 vi.mock("@/lib/api-client", () => ({
