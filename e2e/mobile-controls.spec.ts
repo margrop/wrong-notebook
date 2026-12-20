@@ -5,14 +5,25 @@ import { test, expect } from './support/fixtures';
 test.describe('手机端基础控件', () => {
     test.use({ viewport: { width: 375, height: 667 } });
 
-    test('[E2E-M10] 首页手机端拍照录题入口在 375px 下完整可见且不溢出', async ({ page, scenario }) => {
+    test('[E2E-M10] 首页手机端 4 个录题入口在 375px 下完整可见且可切换不溢出', async ({ page, scenario }) => {
         test.setTimeout(90000);
         await scenario.login(page);
         await page.goto('/');
 
+        const tabs = page.getByRole('tablist').getByRole('tab');
+        await expect(tabs).toHaveCount(4);
+        for (let i = 0; i < 4; i++) {
+            const tab = tabs.nth(i);
+            await expect(tab).toBeVisible();
+            const box = await tab.boundingBox();
+            expect(box).not.toBeNull();
+            expect(box!.x).toBeGreaterThanOrEqual(0);
+            expect(box!.x + box!.width).toBeLessThanOrEqual(375 + 1);
+        }
+
         const zone = page.getByTestId('mobile-capture-zone');
         await expect(zone).toBeVisible();
-        for (const testId of ['mobile-camera-cta', 'mobile-album-cta', 'mobile-file-import-cta', 'mobile-archive-options']) {
+        for (const testId of ['mobile-camera-cta', 'mobile-album-cta', 'mobile-archive-options']) {
             const el = page.getByTestId(testId);
             await expect(el).toBeVisible();
             const box = await el.boundingBox();
@@ -20,21 +31,27 @@ test.describe('手机端基础控件', () => {
             expect(box!.x).toBeGreaterThanOrEqual(0);
             expect(box!.x + box!.width).toBeLessThanOrEqual(375 + 1);
         }
-        // 导入文件入口与相册按钮平齐
-        const albumBox = (await page.getByTestId('mobile-album-cta').boundingBox())!;
-        const fileImportBox = (await page.getByTestId('mobile-file-import-cta').boundingBox())!;
-        expect(Math.abs(albumBox.y - fileImportBox.y)).toBeLessThan(8);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-        // 点击弱化的导入文件入口可切换到文件导入面板，且支持返回拍照录题
-        await page.getByTestId('mobile-file-import-cta').click();
+        // 切换到文字录入，目标错题本折叠选项保持可用
+        await tabs.nth(1).click();
+        await expect(page.locator('#question-text')).toBeVisible();
+        await expect(page.getByTestId('mobile-archive-options')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+        // 切换到文件导入
+        await tabs.nth(2).click();
         await expect(page.getByTestId('file-import-panel')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+        // 切换到手动录入
+        await tabs.nth(3).click();
         await expect(page.getByTestId('mobile-capture-zone')).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-        await page.getByTestId('mobile-back-to-capture').click();
+        // 切回拍照录入
+        await tabs.nth(0).click();
         await expect(page.getByTestId('mobile-capture-zone')).toBeVisible();
-        await expect(page.getByTestId('file-import-panel')).toHaveCount(0);
     });
 
     test('[E2E-M12] 手机端多选栏保持单行且弹窗不超出视口', async ({ page, scenario }) => {
