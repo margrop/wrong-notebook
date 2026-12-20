@@ -111,7 +111,7 @@ function normalizeText(text: string): string {
         .replace(/\n\s+([①-⑳])/g, '\n$1')
         .replace(/\n\s+(\d+\))/g, '\n$1')
         .replace(/\s*###PRESERVE_BREAK###\s*/g, '\n\n');
-    return normalizeBoldDelimiters(normalized);
+    return escapeInlineBlankUnderscores(normalizeBoldDelimiters(normalized));
 }
 
 /** 只由公式符号组成的整行（不含中文、全角标点和 Markdown 标记） */
@@ -186,6 +186,63 @@ function normalizeBoldDelimiters(text: string): string {
         /\*\*([^\n]+?[：:，,；;。.！!？?）)])\*\*(?=[\u4e00-\u9fffA-Za-z0-9])/g,
         '**$1** ',
     );
+}
+
+
+/** 转义单行中非行内代码区域的连续 3+ 下划线（填空横线），避免被解析为 Markdown 加粗/斜体 */
+function escapeLineBlankUnderscores(line: string): string {
+    let result = '';
+    let i = 0;
+    while (i < line.length) {
+        // 跳过行内代码 `...`（兼容多反引号定界）
+        if (line[i] === '`') {
+            let tickEnd = i;
+            while (tickEnd < line.length && line[tickEnd] === '`') tickEnd++;
+            const fence = line.slice(i, tickEnd);
+            const closeIdx = line.indexOf(fence, tickEnd);
+            if (closeIdx !== -1) {
+                result += line.slice(i, closeIdx + fence.length);
+                i = closeIdx + fence.length;
+                continue;
+            }
+            result += fence;
+            i = tickEnd;
+            continue;
+        }
+        // 跳过已转义字符（如 \_）
+        if (line[i] === '\\' && i + 1 < line.length) {
+            result += line.slice(i, i + 2);
+            i += 2;
+            continue;
+        }
+        if (line[i] === '_') {
+            let runEnd = i;
+            while (runEnd < line.length && line[runEnd] === '_') runEnd++;
+            const runLen = runEnd - i;
+            result += runLen >= 3 ? '\\_'.repeat(runLen) : line.slice(i, runEnd);
+            i = runEnd;
+            continue;
+        }
+        result += line[i];
+        i++;
+    }
+    return result;
+}
+
+/** 保护行内填空下划线（如 ____），保留独占一行的作答横线（<hr class="writing-line">）与代码块 */
+function escapeInlineBlankUnderscores(text: string): string {
+    let inFence = false;
+    return text.split('\n').map((line) => {
+        const trimmed = line.trim();
+        if (/^```/.test(trimmed)) {
+            inFence = !inFence;
+            return line;
+        }
+        if (inFence || /^_[_ \t]*$/.test(trimmed)) {
+            return line;
+        }
+        return escapeLineBlankUnderscores(line);
+    }).join('\n');
 }
 
 /** 一个公式片段：source 为统一定界符后的源码（$…$ 或 $$…$$） */
