@@ -9,7 +9,8 @@ test('[E2E-P06] 深色模式下打印预览外层跟随主题且打印时恢复�
     const id = await createExam(page, scenario);
     await expect.poll(async () => (await scenario.db.examPaper.findUniqueOrThrow({ where: { id } })).status).toBe('ready');
 
-    // 本地主题偏好为深色，首屏脚本与 ThemeProvider 都会给 html 加 dark
+    // 同步设置账号与本地主题偏好为深色，避免 ThemeProvider 拉取 /api/user 时用默认 system 覆盖本地缓存
+    await scenario.db.user.update({ where: { id: scenario.user.id }, data: { themePreference: 'dark' } });
     await page.addInitScript(() => localStorage.setItem('app-theme', 'dark'));
     await page.goto(`/exams/${id}/print`);
     await expect(page.locator('html')).toHaveClass(/dark/);
