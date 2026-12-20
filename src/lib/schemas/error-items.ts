@@ -72,7 +72,7 @@ export const batchMoveSchema = z.object({
     subjectId: z.string().min(1),
 });
 
-/** POST /api/error-items/batch-update 请求体：至少修改来源、年级学期或知识点标签之一 */
+/** POST /api/error-items/batch-update 请求体：至少修改来源、年级学期、卷等级、知识点标签或掌握状态之一 */
 export const batchUpdateSchema = z.object({
     ids: z.array(z.string().min(1)).min(1).max(100),
     source: z.string().trim().max(200).nullable().optional(),
@@ -80,9 +80,16 @@ export const batchUpdateSchema = z.object({
     paperLevel: z.string().trim().min(1).max(200).nullable().optional(),
     /** 知识点标签名；传入时替换所选错题的全部标签，空数组表示清空 */
     knowledgePoints: z.array(z.string().trim().min(1).max(200)).max(50).nullable().optional(),
+    /** 手动批量修改复习状态：待复习 / 复习中 / 已掌握 */
+    masteryStatus: z.enum(["new", "reviewing", "mastered"]).optional(),
 }).refine(
-    (value) => value.source !== undefined || value.gradeSemester !== undefined || value.paperLevel !== undefined || value.knowledgePoints !== undefined,
-    { message: "source, gradeSemester, paperLevel or knowledgePoints is required" },
+    (value) =>
+        value.source !== undefined ||
+        value.gradeSemester !== undefined ||
+        value.paperLevel !== undefined ||
+        value.knowledgePoints !== undefined ||
+        value.masteryStatus !== undefined,
+    { message: "source, gradeSemester, paperLevel, knowledgePoints or masteryStatus is required" },
 );
 
 /** POST /api/error-items/:id/geogebra 请求体（所有字段可选，后端从 DB fallback） */

@@ -48,7 +48,7 @@ export const GET = withUser(async (req: Request, { user }: AuthenticatedContext)
         return NextResponse.json({
             items: items.map(({ _count, ...item }) => ({
                 ...item,
-                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource),
+                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource, item.masteryLevel),
             })),
             total,
             page: params.page,
@@ -94,7 +94,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
         return NextResponse.json({
             items: ordered.map(({ _count, ...item }) => ({
                 ...item,
-                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource),
+                masteryStatus: masteryStatusOf(_count.practiceRecords, item.masteryProbability, user.masteryThreshold, item.masterySource, item.masteryLevel),
             })),
             total: ordered.length,
             page: 1,

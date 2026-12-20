@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TagInput } from "@/components/tag-input";
 import { GradeSemesterSelect } from "@/components/grade-semester-select";
 import { PaperGroupSelect } from "@/components/paper-group-select";
@@ -17,6 +18,7 @@ import { toast } from "@/lib/feedback";
 import { getApiErrorMessage } from "@/lib/error-message";
 import { frontendLogger } from "@/lib/frontend-logger";
 import type { BatchChunkResult, BatchRunSummary } from "@/lib/error-list/batch-operation";
+import type { MasteryStatus } from "@/lib/mastery-status";
 
 interface BatchEditDialogProps {
     ids: string[];
@@ -37,6 +39,8 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
     const [paperLevel, setPaperLevel] = useState("");
     const [changeTags, setChangeTags] = useState(false);
     const [tags, setTags] = useState<string[]>([]);
+    const [changeMasteryStatus, setChangeMasteryStatus] = useState(false);
+    const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>("reviewing");
     const runner = useBatchRunner();
     const saving = runner.state.running;
 
@@ -45,10 +49,12 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
         setChangeGrade(false);
         setChangePaperLevel(false);
         setChangeTags(false);
+        setChangeMasteryStatus(false);
         setSource("");
         setGradeSemester("");
         setPaperLevel("");
         setTags([]);
+        setMasteryStatus("reviewing");
     };
 
     /** 汇总结果：失败或取消时保留对话框与进度，便于重试；全部成功才关闭 */
@@ -71,7 +77,7 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
     };
 
     const handleSave = async () => {
-        if (!changeSource && !changeGrade && !changePaperLevel && !changeTags) {
+        if (!changeSource && !changeGrade && !changePaperLevel && !changeTags && !changeMasteryStatus) {
             toast.error(t.notebook.batchEditNothing);
             return;
         }
@@ -80,6 +86,7 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
             ...(changeGrade ? { gradeSemester: gradeSemester || null } : {}),
             ...(changePaperLevel ? { paperLevel: paperLevel || null } : {}),
             ...(changeTags ? { knowledgePoints: tags } : {}),
+            ...(changeMasteryStatus ? { masteryStatus } : {}),
         };
         try {
             const summary = await runner.run(ids, (chunk, signal) => apiClient.post<BatchChunkResult>(
@@ -112,6 +119,27 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
                     <DialogDescription>{t.notebook.batchEditDescription}</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                        <label className="flex items-center gap-2 text-sm font-medium">
+                            <Checkbox checked={changeMasteryStatus} onCheckedChange={(checked) => setChangeMasteryStatus(checked === true)} />
+                            {t.notebook.batchEditMasteryStatus}
+                        </label>
+                        <Select
+                            value={masteryStatus}
+                            onValueChange={(value) => setMasteryStatus(value as MasteryStatus)}
+                            disabled={!changeMasteryStatus || saving}
+                        >
+                            <SelectTrigger id="batch-edit-mastery-status">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="new">{t.notebook.review}</SelectItem>
+                                <SelectItem value="reviewing">{t.notebook.reviewing}</SelectItem>
+                                <SelectItem value="mastered">{t.notebook.mastered}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <p className="text-xs text-muted-foreground">{t.notebook.batchEditMasteryStatusHint}</p>
+                    </div>
                     <div className="space-y-2">
                         <label className="flex items-center gap-2 text-sm font-medium">
                             <Checkbox checked={changeSource} onCheckedChange={(checked) => setChangeSource(checked === true)} />
@@ -176,7 +204,7 @@ export function BatchEditDialog({ ids, open, onOpenChange, onEdited }: BatchEdit
                     <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                         {t.common.cancel}
                     </Button>
-                    <Button onClick={handleSave} disabled={saving || (!changeSource && !changeGrade && !changePaperLevel && !changeTags)}>
+                    <Button onClick={handleSave} disabled={saving || (!changeSource && !changeGrade && !changePaperLevel && !changeTags && !changeMasteryStatus)}>
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                         {saving ? t.notebook.batchEditSaving : t.notebook.batchEditConfirm}
                     </Button>
