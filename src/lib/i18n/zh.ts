@@ -937,6 +937,11 @@ export const zh = {
                 deleteConfirm: "确定删除这道历史练习题？作答记录会保留，仍计入原题掌握情况。",
                 deleteSuccess: "已删除历史练习题",
                 deleteFailed: "删除历史练习题失败，请重试。",
+                copyMarkdown: "复制 Markdown",
+                copiedMarkdown: "已复制",
+                copyMarkdownSuccess: "已复制 Markdown + LaTeX 文本",
+                copyMarkdownFailed: "复制失败，请手动复制",
+                exportMarkdown: "导出 Markdown",
             },
             // practiceProblem: "练习题", // Moved to app
             // yourAnswer: "你的答案", // Moved to app
@@ -2329,14 +2334,24 @@ export const zh = {
             sources: {
                 "error-items": "错题本",
                 "question-bank": "真题库",
+                "practice-questions": "变式题（提升页）",
             },
             sourceHints: {
                 "error-items": "从所选错题本按范围、知识点、卷别、题型与抽题规则选题。",
                 "question-bank": "从全站共享真题库按所选错题本的学段与学科选题；年级、知识点、题型与难度可进一步筛选。真题库没有掌握度与作答记录，范围与上次作答结果不适用。",
+                "practice-questions": "直接选用「提升」页已生成的变式题组卷（不重新调用 AI），支持按错题本、知识点、难度与作答状态筛选，并支持打印、A/B 平行卷与作答回填。",
             },
             bankGrades: "年级",
             allGrades: "不限",
             noBankSource: "真题库里没有符合条件的题目。",
+            noPracticeSource: "提升页里没有符合条件的变式题。",
+            practiceStatusLabel: "作答状态",
+            practiceStatuses: {
+                all: "不限",
+                unattempted: "未作答",
+                wrong: "上次答错",
+                correct: "上次答对",
+            },
             createOriginal: "创建原题试卷",
             list: "我的试卷",
             empty: "还没有试卷。",

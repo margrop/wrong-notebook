@@ -534,6 +534,7 @@ export interface PracticeQuestionSummary {
         seqNo: number | null;
         questionText: string | null;
         subject: { id: string; name: string } | null;
+        tags?: { name: string }[];
     } | null;
     attemptCount: number;
     lastAttempt: { id: string; result: string | null; isCorrect: boolean | null; createdAt: string } | null;

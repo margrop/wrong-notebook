@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, History } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,9 @@ import { QuestionFigure } from "@/components/question-figure";
 import { PracticeFeedback } from "@/components/practice/practice-feedback";
 import { PracticeResultCard } from "@/components/practice-result-card";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { toast } from "@/lib/feedback";
 import { usePracticeQuestionSession } from "@/lib/hooks/use-practice-question-session";
+import { buildPracticeMarkdownFilename, formatPracticeQuestionMarkdown } from "@/lib/practice/practice-markdown";
 
 interface PracticeQuestionDetailViewProps {
     questionId: string;
@@ -22,6 +25,34 @@ export function PracticeQuestionDetailView({ questionId }: PracticeQuestionDetai
     const { t, language } = useLanguage();
     const session = usePracticeQuestionSession(questionId);
     const { detail, question } = session;
+    const [copiedMd, setCopiedMd] = useState(false);
+
+    const handleCopyMarkdown = async () => {
+        if (!detail) return;
+        const markdown = formatPracticeQuestionMarkdown(detail, { language: language === "en" ? "en" : "zh" });
+        try {
+            await navigator.clipboard.writeText(markdown);
+            setCopiedMd(true);
+            toast.success(t.practice.history?.copyMarkdownSuccess || "Copied Markdown");
+            window.setTimeout(() => setCopiedMd(false), 2000);
+        } catch {
+            toast.error(t.practice.history?.copyMarkdownFailed || "Failed to copy");
+        }
+    };
+
+    const handleExportMarkdown = () => {
+        if (!detail) return;
+        const markdown = formatPracticeQuestionMarkdown(detail, { language: language === "en" ? "en" : "zh" });
+        const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = buildPracticeMarkdownFilename(detail);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    };
 
     if (session.loading) {
         return (
@@ -40,11 +71,21 @@ export function PracticeQuestionDetailView({ questionId }: PracticeQuestionDetai
                 <Button variant="ghost" asChild>
                     <Link href="/practice"><ArrowLeft className="mr-2 h-4 w-4" />{t.practice.history?.back || "Back to practice history"}</Link>
                 </Button>
-                {detail.errorItem && (
-                    <Link href={`/error-items/${detail.errorItem.id}`} className="text-sm text-primary hover:underline">
-                        {t.practice.history?.viewOriginal || "View original question"}
-                    </Link>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" variant="outline" size="sm" onClick={() => void handleCopyMarkdown()} data-testid="copy-practice-markdown">
+                        {copiedMd ? <Check className="mr-1.5 h-4 w-4" /> : <Copy className="mr-1.5 h-4 w-4" />}
+                        {copiedMd ? (t.practice.history?.copiedMarkdown || "Copied") : (t.practice.history?.copyMarkdown || "Copy Markdown")}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={handleExportMarkdown} data-testid="export-practice-markdown">
+                        <Download className="mr-1.5 h-4 w-4" />
+                        {t.practice.history?.exportMarkdown || "Export Markdown"}
+                    </Button>
+                    {detail.errorItem && (
+                        <Link href={`/error-items/${detail.errorItem.id}`} className="text-sm text-primary hover:underline">
+                            {t.practice.history?.viewOriginal || "View original question"}
+                        </Link>
+                    )}
+                </div>
             </div>
 
             <Card className="border-primary/50 shadow-lg">

@@ -44,12 +44,16 @@ export function SourceSection({
         <>
             <div className="space-y-2">
                 <Label>{t.exam.sourceTypeLabel}</Label>
-                <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:max-w-sm">
+                <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1 sm:max-w-md">
                     {SOURCES.map((value) => (
                         <button
                             key={value}
                             type="button"
-                            onClick={() => onUpdatePreferences({ source: value })}
+                            onClick={() => onUpdatePreferences(
+                                value === "practice-questions"
+                                    ? { source: value, mode: "original" }
+                                    : { source: value }
+                            )}
                             className={`rounded px-2 py-1.5 text-sm transition-colors ${source === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
                         >
                             {t.exam.sources[value]}

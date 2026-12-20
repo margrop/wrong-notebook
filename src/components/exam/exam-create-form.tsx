@@ -87,23 +87,27 @@ export function ExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: E
                         onClearBankGrades={form.clearBankGrades}
                     />
 
-                    <ItemSourcesSection
-                        hasSelectedNotebooks={form.subjectIds.length > 0}
-                        availableSources={form.availableItemSources}
-                        unsetCount={form.unsetItemSourceCount}
-                        selectedSources={form.itemSources}
-                        loading={form.itemSourcesLoading}
-                        onToggle={form.toggleItemSource}
-                        onClear={form.clearItemSources}
-                    />
+                    {form.source !== "practice-questions" && (
+                        <>
+                            <ItemSourcesSection
+                                hasSelectedNotebooks={form.subjectIds.length > 0}
+                                availableSources={form.availableItemSources}
+                                unsetCount={form.unsetItemSourceCount}
+                                selectedSources={form.itemSources}
+                                loading={form.itemSourcesLoading}
+                                onToggle={form.toggleItemSource}
+                                onClear={form.clearItemSources}
+                            />
 
-                    <QuestionTypesSection
-                        questionTypes={form.questionTypes}
-                        typeOptions={form.typeOptions}
-                        onToggle={form.toggleQuestionType}
-                    />
+                            <QuestionTypesSection
+                                questionTypes={form.questionTypes}
+                                typeOptions={form.typeOptions}
+                                onToggle={form.toggleQuestionType}
+                            />
 
-                    <ExamModeToggle value={form.mode} onChange={(value) => form.updatePreferences({ mode: value })} />
+                            <ExamModeToggle value={form.mode} onChange={(value) => form.updatePreferences({ mode: value })} />
+                        </>
+                    )}
 
                     <RangeSection
                         mode={form.mode}
@@ -111,6 +115,8 @@ export function ExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: E
                         scope={form.scope}
                         count={form.count}
                         difficulty={form.difficulty}
+                        practiceDifficulty={form.practiceDifficulty}
+                        practiceStatus={form.practiceStatus}
                         onUpdatePreferences={form.updatePreferences}
                     />
 
@@ -138,7 +144,7 @@ export function ExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: E
                     <div className="sticky bottom-0 z-10 -mx-4 border-t bg-card/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:static sm:m-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
                         <Button type="submit" disabled={form.submitting} className="w-full sm:w-auto">
                             {form.submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                            {form.submitting ? t.exam.creating : form.mode === "original" ? t.exam.createOriginal : t.exam.generate}
+                            {form.submitting ? t.exam.creating : (form.mode === "original" || form.source === "practice-questions") ? t.exam.createOriginal : t.exam.generate}
                         </Button>
                     </div>
                 </form>

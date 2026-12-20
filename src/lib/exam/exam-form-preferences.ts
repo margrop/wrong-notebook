@@ -11,6 +11,9 @@ export const EXAM_FORM_PICK_RULES: readonly ExamPickRule[] = ["least_practiced",
 export const EXAM_FORM_MODES: readonly ExamMode[] = ["generate", "original"];
 export const EXAM_FORM_DIFFICULTIES = ["easy", "medium", "hard", "harder"] as const;
 export const EXAM_FORM_LAST_RESULTS = ["any", "correct", "wrong"] as const;
+export const EXAM_FORM_PRACTICE_STATUSES = ["all", "unattempted", "wrong", "correct"] as const;
+export type ExamFormPracticeStatus = typeof EXAM_FORM_PRACTICE_STATUSES[number];
+export type ExamFormPracticeDifficulty = "" | ExamFormDifficulty;
 export type ExamFormLastResult = typeof EXAM_FORM_LAST_RESULTS[number];
 export type ExamFormDifficulty = typeof EXAM_FORM_DIFFICULTIES[number];
 export const EXAM_FORM_MAX_COUNT = 50;
@@ -23,6 +26,8 @@ export interface ExamFormPreferences {
     count: number;
     difficulty: ExamFormDifficulty;
     lastResult: ExamFormLastResult;
+    practiceDifficulty: ExamFormPracticeDifficulty;
+    practiceStatus: ExamFormPracticeStatus;
     balanceByTag: boolean;
 }
 
@@ -34,6 +39,8 @@ export const DEFAULT_EXAM_FORM_PREFERENCES: ExamFormPreferences = {
     count: 10,
     difficulty: "medium",
     lastResult: "any",
+    practiceDifficulty: "",
+    practiceStatus: "all",
     balanceByTag: false,
 };
 
@@ -66,6 +73,10 @@ export function parseExamFormPreferences(raw: string | null): ExamFormPreference
         count: typeof stored.count === "number" && Number.isFinite(stored.count) ? clampExamCount(stored.count) : defaults.count,
         difficulty: pick(EXAM_FORM_DIFFICULTIES, stored.difficulty, defaults.difficulty),
         lastResult: pick(EXAM_FORM_LAST_RESULTS, stored.lastResult, defaults.lastResult),
+        practiceDifficulty: stored.practiceDifficulty === ""
+            ? ""
+            : pick(EXAM_FORM_DIFFICULTIES, stored.practiceDifficulty, "" as ExamFormDifficulty) as ExamFormPracticeDifficulty,
+        practiceStatus: pick(EXAM_FORM_PRACTICE_STATUSES, stored.practiceStatus, defaults.practiceStatus),
         balanceByTag: typeof stored.balanceByTag === "boolean" ? stored.balanceByTag : defaults.balanceByTag,
     };
 }
