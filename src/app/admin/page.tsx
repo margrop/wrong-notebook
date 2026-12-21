@@ -7,6 +7,7 @@ import { Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminUpdateBanner } from "@/components/admin/admin-update-banner";
 import { OverviewCards, DailyTrendChart, SubjectDistributionChart, MasteryDistributionCard } from "@/components/admin/dashboard-charts";
 import { UserTable } from "@/components/admin/admin-user-table";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -68,6 +69,8 @@ export default function AdminPage() {
                 title={t.admin?.dashboard?.title || "Admin Dashboard"}
                 description={t.admin?.dashboard?.subtitle || "View all users and error statistics"}
             />
+
+            <AdminUpdateBanner />
 
             {/* Overview Cards */}
             <OverviewCards data={data} t={t} />
