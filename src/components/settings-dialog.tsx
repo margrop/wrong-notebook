@@ -278,7 +278,7 @@ export function SettingsDialog() {
                     </TabsContent>
 
                     <TabsContent value="about" className="space-y-4 py-4">
-                        <AboutSettings />
+                        <AboutSettings isAdmin={isAdmin} />
                     </TabsContent>
                 </Tabs>
                 )}
