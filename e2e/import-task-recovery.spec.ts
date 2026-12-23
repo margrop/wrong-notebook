@@ -152,10 +152,10 @@ test('[E2E-T04] 框选 5 题先全部落库，模型排队时关闭页面后仍�
     await scenario.control({ hold: false });
     await expect.poll(async () => {
         maxInflight = Math.max(maxInflight, (await scenario.model()).inflight);
-        return scenario.db.importTask.count({ where: { userId: scenario.user.id, status: 'saved' } });
+        return scenario.db.importTask.count({ where: { userId: scenario.user.id, status: 'review' } });
     }, { timeout: 30000 }).toBe(5);
     expect(maxInflight).toBeLessThanOrEqual(2);
     expect((await scenario.model()).calls.filter((call) => call.operation === 'analysis')).toHaveLength(5);
     const tasks = await scenario.db.importTask.findMany({ where: { userId: scenario.user.id } });
-    expect(tasks.every((task) => task.mode === 'auto' && task.targetSubjectId === scenario.book.id)).toBe(true);
+    expect(tasks.every((task) => task.mode === 'review' && task.targetSubjectId === scenario.book.id)).toBe(true);
 });
