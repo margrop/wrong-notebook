@@ -177,6 +177,8 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 
 容器内的 `localhost` 指容器自身；AI 服务在其他主机或容器时，需要使用容器可访问的地址。需要代理时，可通过 `HTTP_PROXY` / `HTTPS_PROXY` 配置服务端网络。
 
+本机服务（`localhost`、`127.0.0.1`、`[::1]`）默认直连。其他主机可通过 `NO_PROXY=ai.lan,example.org:11434` 指定直连，重启服务后生效。
+
 API Key 保存在服务端配置中。备份 `config/` 时应妥善保存，反馈问题时只提供经过脱敏的配置、日志和错误信息。
 
 实现入口：[配置读取](https://github.com/margrop/wrong-notebook/tree/main/src/lib/config) · [提供商选择](https://github.com/margrop/wrong-notebook/blob/main/src/lib/ai/index.ts) · [提示词](https://github.com/margrop/wrong-notebook/tree/main/src/lib/ai/prompts)。

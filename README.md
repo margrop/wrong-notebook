@@ -576,6 +576,7 @@ GeoGebra 的文字、不等式和标签参数按共用命令清单校验，重�
 | `LOG_LEVEL` | 日志级别 | 开发 `debug` / 生产 `info` | 可选 `trace`、`debug`、`info`、`warn`、`error`、`fatal`，详见 [日志指南](doc/LOGGING_GUIDE.md) |
 | `DEBUG_DB` | SQL 日志 | `false` | 为 `true` 时输出数据库查询日志 |
 | `HTTP_PROXY` / `HTTPS_PROXY` | 代理 | 无 | 访问 AI 服务时使用的代理 |
+| `NO_PROXY` / `no_proxy` | 额外直连地址 | 默认直连 `localhost`、`127.0.0.1`、`[::1]` | 逗号分隔，如 `ai.lan,example.org:11434`。小写优先，`*` 全部直连 |
 | `TELEMETRY_DISABLED` | 关闭匿名遥测 | `false` | 为 `true` 时强制关闭本地记录、错误回报与外发，设置界面只读，适合演示站和内网合规场景 |
 | `UPDATE_CHECK_DISABLED` | 关闭新版本提醒 | `false` | 为 `true` 时关闭管理后台与「关于」页的新版本检测（适合云端版、演示站和离线内网） |
 | `ALLOW_REGISTRATION` | 允许注册 | `false` | 为 `true` 时默认开放注册；管理员在「设置 → 用户管理」中保存的开关优先 |
