@@ -48,6 +48,21 @@ describe('buildSourceWhere', () => {
         expect(where).not.toHaveProperty('tags');
     });
 
+    it('按掌握状态多选筛选（待复习 / 复习中 / 已掌握）', () => {
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'all', masteryStatuses: ['new'], count: 5 }).AND)
+            .toEqual([masteryStatusWhere('new', 50)]);
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'all', masteryStatuses: ['reviewing'], count: 5 }).AND)
+            .toEqual([masteryStatusWhere('reviewing', 50)]);
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'all', masteryStatuses: ['new', 'reviewing'], count: 5 }).AND)
+            .toEqual([{ OR: [masteryStatusWhere('new', 50), masteryStatusWhere('reviewing', 50)] }]);
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'all', masteryStatuses: ['new', 'mastered'], count: 5 }, 70).AND)
+            .toEqual([{ OR: [masteryStatusWhere('new', 70), masteryStatusWhere('mastered', 70)] }]);
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'unmastered', masteryStatuses: [], count: 5 }))
+            .not.toHaveProperty('AND');
+        expect(buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'unmastered', masteryStatuses: ['new', 'reviewing', 'mastered'], count: 5 }))
+            .not.toHaveProperty('AND');
+    });
+
     it('按题型多选过滤：只选具体题型时按 in 过滤', () => {
         const where = buildSourceWhere('u1', { subjectIds: ['s1'], scope: 'all', count: 5, questionTypes: ['single_choice', 'solution'] });
         expect(where.AND).toEqual([{ OR: [{ questionType: { in: ['single_choice', 'solution'] } }] }]);

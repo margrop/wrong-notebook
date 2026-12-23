@@ -11,7 +11,8 @@ import {
     serializeExamFormPreferences,
 } from "@/lib/exam/exam-form-preferences";
 import { splitQuestionIdInput } from "@/lib/exam/exam-question-ids";
-import { NO_ITEM_SOURCE } from "@/lib/exam/exam-types";
+import { NO_ITEM_SOURCE, deriveScopeFromMasteryStatuses } from "@/lib/exam/exam-types";
+import type { MasteryStatus } from "@/lib/mastery-status";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import { useQuestionTypes } from "@/lib/hooks/use-question-types";
 import { useStoredValue } from "@/lib/hooks/use-stored-choice";
@@ -66,7 +67,7 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
     }>({ key: null, items: [], unsetCount: 0 });
     // 出题方式、范围、题数、难度、抽题规则记住上次的选择
     const [preferences, savePreferences] = useStoredValue(EXAM_FORM_PREFERENCES_STORAGE_KEY, parseExamFormPreferences, serializeExamFormPreferences);
-    const { source, scope, pickRule, count, difficulty, mode, lastResult, practiceDifficulty, practiceStatus, balanceByTag } = preferences;
+    const { source, scope, masteryStatuses, pickRule, count, difficulty, mode, lastResult, practiceDifficulty, practiceStatus, balanceByTag } = preferences;
     const updatePreferences = (patch: Partial<ExamFormPreferences>) => savePreferences({ ...preferences, ...patch });
     const [title, setTitle] = useState("");
     const [questionIdsText, setQuestionIdsText] = useState("");
@@ -190,6 +191,16 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
         }
     };
 
+    const toggleMasteryStatus = (status: MasteryStatus) => {
+        const next = masteryStatuses.includes(status)
+            ? masteryStatuses.filter((item) => item !== status)
+            : [...masteryStatuses, status];
+        updatePreferences({
+            masteryStatuses: next,
+            scope: deriveScopeFromMasteryStatuses(next),
+        });
+    };
+
     const toggleItemSource = (value: string) => {
         setItemSources((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
     };
@@ -253,7 +264,8 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
                     : undefined,
                 itemSources: itemSources.length > 0 ? itemSources : undefined,
                 grades: source === "question-bank" && bankGrades.length > 0 ? bankGrades : undefined,
-                scope,
+                scope: deriveScopeFromMasteryStatuses(masteryStatuses),
+                masteryStatuses: source === "error-items" ? masteryStatuses : undefined,
                 pickRule,
                 count,
                 lastResult: source === "practice-questions" ? "any" : lastResult,
@@ -313,6 +325,8 @@ export function useExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }
         notice,
         source,
         scope,
+        masteryStatuses,
+        toggleMasteryStatus,
         pickRule,
         count,
         difficulty,

@@ -2389,6 +2389,7 @@ export const en = {
             tags: "Knowledge tags (optional)",
             tagsPlaceholder: "Only pick questions with these tags",
             scope: "Questions",
+            masteryStatusesHint: "Multi-select; leave empty or select all to include every status.",
             scopes: {
                 unmastered: "Not mastered",
                 mastered: "Mastered",

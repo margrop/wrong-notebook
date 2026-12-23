@@ -112,11 +112,12 @@ export function ExamCreateForm({ onClose, fixedSubjectId, fixedSubjectStage }: E
                     <RangeSection
                         mode={form.mode}
                         source={form.source}
-                        scope={form.scope}
+                        masteryStatuses={form.masteryStatuses}
                         count={form.count}
                         difficulty={form.difficulty}
                         practiceDifficulty={form.practiceDifficulty}
                         practiceStatus={form.practiceStatus}
+                        onToggleMasteryStatus={form.toggleMasteryStatus}
                         onUpdatePreferences={form.updatePreferences}
                     />
 

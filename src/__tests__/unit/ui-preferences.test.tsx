@@ -93,14 +93,18 @@ describe('parseExamFormPreferences', () => {
     });
 
     it('保存后能完整还原', () => {
-        const preferences = { mode: 'original', source: 'practice-questions', scope: 'all', pickRule: 'random', count: 25, difficulty: 'harder', lastResult: 'wrong', practiceDifficulty: 'hard', practiceStatus: 'wrong', balanceByTag: true } as const;
+        const preferences = { mode: 'original', source: 'practice-questions', scope: 'all', masteryStatuses: [] as ('new' | 'reviewing' | 'mastered')[], pickRule: 'random', count: 25, difficulty: 'harder', lastResult: 'wrong', practiceDifficulty: 'hard', practiceStatus: 'wrong', balanceByTag: true } as const;
         expect(parseExamFormPreferences(serializeExamFormPreferences(preferences))).toEqual(preferences);
         expect(parseExamFormPreferences(JSON.stringify({ source: 'magic' })).source).toBe(DEFAULT_EXAM_FORM_PREFERENCES.source);
     });
 
     it('不合法的字段逐项回退，题数限制在 1–50', () => {
         const parsed = parseExamFormPreferences(JSON.stringify({ mode: 'magic', scope: 'mastered', count: 999, difficulty: 3 }));
-        expect(parsed).toEqual({ ...DEFAULT_EXAM_FORM_PREFERENCES, scope: 'mastered', count: 50 });
+        expect(parsed).toEqual({ ...DEFAULT_EXAM_FORM_PREFERENCES, scope: 'mastered', masteryStatuses: ['mastered'], count: 50 });
+        expect(parseExamFormPreferences(JSON.stringify({ masteryStatuses: ['reviewing', 'invalid', 'new'] }))).toMatchObject({
+            scope: 'unmastered',
+            masteryStatuses: ['new', 'reviewing'],
+        });
         expect(parseExamFormPreferences(JSON.stringify({ count: -3 })).count).toBe(1);
         expect(parseExamFormPreferences(JSON.stringify({ count: 'NaN' })).count).toBe(DEFAULT_EXAM_FORM_PREFERENCES.count);
     });
