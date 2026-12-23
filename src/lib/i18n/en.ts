@@ -2753,6 +2753,12 @@ export const en = {
             },
         },
         markdownEditor: {
+            formula: "Edit formula",
+            chooseFormula: "Choose a formula to edit or insert a new one.",
+            editHint: "Select a position and use the math keyboard below.",
+            insert: "Insert formula",
+            invalid: "Check for missing or unsupported symbols before confirming.",
+            loadFailed: "Could not load the formula editor. Switch to Source to edit.",
             modeLabel: "Editor view",
             source: "Source",
             preview: "Preview",

@@ -56,3 +56,24 @@ describe('MarkdownEditor 源代码/预览切换', () => {
         expect(container.querySelector('textarea')).not.toBeNull();
     });
 });
+
+describe('公式编辑入口', () => {
+    it('选择已有公式时可以取消，原文保持不变', async () => {
+        const value = '求 $x$ 与 $y$';
+        await act(async () => root.render(<LanguageProvider><Harness initial={value} /></LanguageProvider>));
+        const edit = container.querySelector<HTMLButtonElement>('button:not([role="tab"])')!;
+        expect(edit.textContent).toContain(zh.formula);
+        await act(async () => edit.click());
+        const dialog = document.querySelector('[role="dialog"]')!;
+        expect(dialog.querySelectorAll('.katex')).toHaveLength(2);
+        expect(dialog.textContent).toContain(zh.insert);
+        await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+        expect(document.querySelector('[role="dialog"]')).toBeNull();
+        expect(container.querySelector('textarea')?.value).toBe(value);
+    });
+
+    it('只读编辑器不提供公式修改入口', async () => {
+        await act(async () => root.render(<LanguageProvider><MarkdownEditor readOnly value="$x$" onChange={vi.fn()} /></LanguageProvider>));
+        expect(container.textContent).not.toContain(zh.formula);
+    });
+});

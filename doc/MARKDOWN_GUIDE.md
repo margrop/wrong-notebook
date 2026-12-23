@@ -9,6 +9,7 @@
   "remark-math": "解析数学公式",
   "remark-gfm": "支持 GitHub 风格 Markdown（表格、删除线等）",
   "rehype-katex": "渲染 LaTeX 数学公式",
+  "mathlive": "本地可视化公式编辑与数学键盘",
   "katex": "KaTeX 核心库"
 }
 ```
@@ -18,6 +19,10 @@
   - 自动渲染 Markdown 内容
   - 支持数学公式（LaTeX）
   - 自定义样式（标题、列表、表格、代码块等）
+
+- **FormulaDialog** (`/src/components/formula-editor/formula-dialog.tsx`)
+  - 点击预览中的公式或使用「公式编辑」，修改后按原文位置写回 LaTeX。
+  - 仅打开编辑器时加载 MathLive，复用 KaTeX 字体，禁用音效；不支持的语法可用源代码编辑。
 
 ### 3. **更新的 AI Prompt**
 AI 现在会生成包含 Markdown 格式的内容：

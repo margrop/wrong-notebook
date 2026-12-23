@@ -339,3 +339,42 @@ export function prepareMarkdownMath(content: string | null | undefined): string 
     const { masked, segments } = extractMathSegments(content);
     return restoreMathSegments(normalizeText(masked), segments);
 }
+
+/** 保留原文偏移，替换时不重排其他公式、选项或 Markdown。 */
+export interface FormulaRange {
+    start: number;
+    end: number;
+    tex: string;
+    display: boolean;
+}
+
+export function editableFormulas(source: string): FormulaRange[] {
+    const result: FormulaRange[] = [];
+    // 跳过行内代码与围栏代码，保留字符数以便映射回原文。
+    const masked = source.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[ \t]*$|^~{3,}[^\n]*\n[\s\S]*?^~{3,}[ \t]*$|`+[^`\n]*`+/gm,
+        code => code.replace(/[^\n]/g, ' '));
+    for (const match of masked.matchAll(MATH_SEGMENT)) {
+        const raw = match[0];
+        if (raw !== source.slice(match.index, match.index + raw.length)) continue;
+        const normalized = normalizeMathSegment(raw);
+        const display = normalized.startsWith('$$');
+        const width = display || raw.startsWith('\\(') ? 2 : 1;
+        result.push({
+            start: match.index + width,
+            end: match.index + raw.length - width,
+            tex: normalized.slice(display ? 2 : 1, display ? -2 : -1).trim(),
+            display,
+        });
+    }
+    return result;
+}
+
+export function applyFormula(source: string, range: FormulaRange, tex: string): string {
+    const before = source.slice(0, range.start);
+    const after = source.slice(range.end);
+    if (range.start !== range.end) return before + tex + after;
+    // 避免相邻的两个行内定界符合并成块公式。
+    const left = before.endsWith('$') ? ' ' : '';
+    const right = after.startsWith('$') ? ' ' : '';
+    return before + left + '$' + tex + '$' + right + after;
+}
