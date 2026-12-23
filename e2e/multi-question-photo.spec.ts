@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { expect, test } from './support/fixtures';
 import { batchOf, calls, expectNoHorizontalOverflow, expectNotCovered, saveShot } from './support/batch-flows';
-import { saveCorrectionToNotebook, viewports } from './support/flows';
+import { editCorrectionQuestion, saveCorrectionToNotebook, viewports } from './support/flows';
 
 const PAGE_PHOTO = resolve('src/__tests__/fixtures/images/multi-question-page.jpg');
 
@@ -90,7 +90,7 @@ test('[E2E-B04] 照片批次开启人工确认：逐题校对后回到本批，�
 
     await page.getByTestId('batch-task').first().getByRole('link', { name: '校对' }).click();
     await expect(page).toHaveURL(/\/import-tasks\/[a-f0-9]+$/);
-    const question = page.locator('textarea').first();
+    const question = await editCorrectionQuestion(page);
     await question.fill(`校对后的第 1 题 ${scenario.marker}`);
     await saveCorrectionToNotebook(page);
     // 校对保存后回到本批题目
