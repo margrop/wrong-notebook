@@ -43,7 +43,7 @@ When one question spans two or more sheets, frame the first part in single-quest
 
 The crop preview uses a thumbnail; after you confirm, the crop is taken from the original. A single image is limited by a 4096 px long edge, about 4.9 megapixels and 1.5 MB together and is saved as WebP when the browser supports encoding it (JPEG fallback), with quality at 0.8 or above, so small text, formulas and figures stay sharp; joined parts of one question use a wider 8192 px long edge, about 24 megapixels and 4 MB so two portrait pages are not shrunk until the text is unreadable. Enter a **question source** on the upload area before taking the photo; it is saved with the recognition task and written into the question after review or direct import, and can be edited on the details page.
 
-**Review before import** is on by default: recognition results open on the review page for checking and editing before saving; turn it off in "Settings → General" to save directly. The AI may misread numbers, symbols and figure relationships, so check against the original before saving.
+**Review before import** is on by default: recognition results open on the review page for checking and editing before saving; turn it off in "Settings → General" to save directly. The AI may misread numbers, symbols and figure relationships, so check against the original before saving. The review page opens the question, answer, explanation, student work and mistake analysis in preview mode. Select Source or double-click a preview to edit that field.
 
 ### Import question files
 
