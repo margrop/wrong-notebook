@@ -545,6 +545,7 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `LOG_LEVEL` | Log level | `debug` in development / `info` in production | `trace`, `debug`, `info`, `warn`, `error` or `fatal`; see [LOGGING_GUIDE.md](doc/LOGGING_GUIDE.md) (Chinese) |
 | `DEBUG_DB` | SQL logs | `false` | When `true`, logs database queries |
 | `HTTP_PROXY` / `HTTPS_PROXY` | Proxy | None | Proxy for requests to AI services |
+| `NO_PROXY` / `no_proxy` | Additional proxy exclusions | Always bypass `localhost`, `127.0.0.1`, `[::1]` | Comma-separated hosts such as `ai.lan,example.org:11434`. Lowercase takes precedence. Use `*` to bypass all proxies. |
 | `TELEMETRY_DISABLED` | Disable anonymous telemetry | `false` | When `true`, forces local recording, error reporting and forwarding off and makes the settings read-only; suitable for demo sites and restricted networks |
 | `UPDATE_CHECK_DISABLED` | Disable update checks | `false` | Set to `true` to disable admin update notifications in the dashboard and About tab (useful for hosted, demo, or air-gapped deployments) |
 | `ALLOW_REGISTRATION` | Allow sign-ups | `false` | When `true`, registration is open by default; the switch saved by an admin under **Settings → User Management** takes precedence |

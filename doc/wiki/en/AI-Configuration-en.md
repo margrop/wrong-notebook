@@ -177,6 +177,8 @@ Knowledge points are chosen from the tag library matching the notebook's school 
 
 `localhost` inside a container refers to the container itself. When the AI service runs on another host or container, use an address reachable from the container. If a proxy is needed, configure the server network with `HTTP_PROXY` / `HTTPS_PROXY`.
 
+Local services on `localhost`, `127.0.0.1` and `[::1]` bypass the proxy by default. Set `NO_PROXY=ai.lan,example.org:11434` for additional hosts and restart the server.
+
 API keys are stored in the server configuration. Keep backups of `config/` safe, and only share redacted configuration, logs and error messages when reporting problems.
 
 Code entry points: [configuration](https://github.com/margrop/wrong-notebook/tree/main/src/lib/config) · [provider selection](https://github.com/margrop/wrong-notebook/blob/main/src/lib/ai/index.ts) · [prompts](https://github.com/margrop/wrong-notebook/tree/main/src/lib/ai/prompts).
