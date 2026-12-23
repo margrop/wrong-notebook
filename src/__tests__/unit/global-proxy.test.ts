@@ -91,6 +91,7 @@ describe('setupGlobalProxy', () => {
         process.env.ALL_PROXY = 'http://all.example:1080';
         setupGlobalProxy();
         expect(http.setGlobalProxyFromEnv).toHaveBeenCalledWith({
+            NODE_ENV: process.env.NODE_ENV,
             HTTP_PROXY: process.env.ALL_PROXY,
             HTTPS_PROXY: process.env.ALL_PROXY,
             NO_PROXY: 'localhost,127.0.0.1,[::1],::1',

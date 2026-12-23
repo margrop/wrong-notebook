@@ -35,6 +35,7 @@ export function setupGlobalProxy() {
         // 新版 Node 能正确解析原生 HTTP 请求中的 IPv6 字面量。此调用会重置 fetch，须先执行。
         if (typeof http.setGlobalProxyFromEnv === 'function') {
             http.setGlobalProxyFromEnv({
+                NODE_ENV: process.env.NODE_ENV,
                 HTTP_PROXY: targetHttpProxy,
                 HTTPS_PROXY: targetHttpsProxy,
                 NO_PROXY: legacyNoProxy === '*' ? '*' : legacyNoProxy + ',::1',
