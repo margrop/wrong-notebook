@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 
@@ -24,10 +25,19 @@ const request = z.object({
     })).min(1),
 });
 
+const turn = z.object({
+    type: z.literal('turn.completed'),
+    usage: z.object({
+        input_tokens: z.int().nonnegative(),
+        cached_input_tokens: z.int().nonnegative().optional(),
+        output_tokens: z.int().nonnegative(),
+    }),
+});
+
 async function complete(messages, signal) {
     const dir = await mkdtemp(join(tmpdir(), 'wrong-notebook-'));
     try {
-        const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
+        const args = ['exec', '--json', '--ignore-user-config', '--ignore-rules', '--ephemeral',
             '--skip-git-repo-check', '--sandbox', 'read-only', '--disable', 'shell_tool',
             '--disable', 'unified_exec', '--disable', 'multi_agent', '-c', 'web_search="disabled"',
             '--output-last-message', 'answer.txt'];
@@ -52,6 +62,7 @@ async function complete(messages, signal) {
             }
         }
         signal.throwIfAborted();
+        let usage;
         await new Promise((resolve, reject) => {
             // 只传递 CLI 登录及联网需要的环境变量，避免继承应用密钥。
             const env = {};
@@ -60,7 +71,21 @@ async function complete(messages, signal) {
                 if (process.env[name]) env[name] = process.env[name];
             }
             const child = spawn('codex', [...args, '-'], {
-                cwd: dir, detached: true, env, stdio: ['pipe', 'ignore', 'ignore'],
+                cwd: dir, detached: true, env, stdio: ['pipe', 'pipe', 'ignore'],
+            });
+            // 仅提取最终用量，不保存 CLI 事件里的题目和回答。
+            createInterface({ input: child.stdout }).on('line', line => {
+                let event;
+                try { event = JSON.parse(line); } catch { return; }
+                const parsed = turn.safeParse(event);
+                if (!parsed.success) return;
+                const { input_tokens, cached_input_tokens, output_tokens } = parsed.data.usage;
+                usage = {
+                    prompt_tokens: input_tokens,
+                    completion_tokens: output_tokens,
+                    total_tokens: input_tokens + output_tokens,
+                    prompt_tokens_details: { cached_tokens: cached_input_tokens },
+                };
             });
             const stop = () => {
                 if (!child.pid) return;
@@ -78,7 +103,7 @@ async function complete(messages, signal) {
         });
         const text = (await readFile(join(dir, 'answer.txt'), 'utf8')).trim();
         if (!text) throw new Error('Empty Codex response');
-        return text;
+        return { content: text, usage };
     } finally {
         await rm(dir, { recursive: true, force: true });
     }
@@ -87,6 +112,12 @@ async function complete(messages, signal) {
 export function createBridge(key) {
     if (!key || key.trim().length < 24) throw new Error('请提供至少 24 位的随机口令');
     let active = 0;
+    const waiting = new Set();
+    function release() {
+        const next = waiting.values().next().value;
+        if (next) next();
+        else active--;
+    }
     return createServer(async (req, res) => {
         const send = (status, payload) => {
             res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -94,10 +125,28 @@ export function createBridge(key) {
         };
         if (req.headers.authorization !== 'Bearer ' + key) return send(401, 'Unauthorized');
         if (req.method !== 'POST' || req.url !== '/v1/chat/completions') return send(404, 'Not found');
-        if (active >= 2) return send(429, 'Codex busy');
-        active++;
         const controller = new AbortController();
         res.on('close', () => controller.abort());
+        // 排队时不读取大图。按到达顺序移交执行名额，断开的请求直接移出队列。
+        if (active < 2) {
+            active++;
+        } else {
+            if (waiting.size >= 8) return send(503, 'Codex busy');
+            const acquired = await new Promise(resolve => {
+                const start = () => {
+                    waiting.delete(start);
+                    controller.signal.removeEventListener('abort', cancel);
+                    resolve(true);
+                };
+                const cancel = () => {
+                    waiting.delete(start);
+                    resolve(false);
+                };
+                waiting.add(start);
+                controller.signal.addEventListener('abort', cancel, { once: true });
+            });
+            if (!acquired) return;
+        }
         try {
             const chunks = [];
             let size = 0;
@@ -109,15 +158,15 @@ export function createBridge(key) {
             const parsed = request.safeParse(JSON.parse(Buffer.concat(chunks).toString()));
             if (!parsed.success) return send(400, 'Expected non-streaming codex messages with text or inline images');
             const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(180_000)]);
-            const content = await complete(parsed.data.messages, signal);
-            send(200, { model: 'codex', choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content } }] });
+            const { content, usage } = await complete(parsed.data.messages, signal);
+            send(200, { model: 'codex', usage, choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content } }] });
         } catch (error) {
             if (!res.destroyed) {
                 if (error instanceof SyntaxError) send(400, 'Invalid JSON');
                 else send(502, 'Codex CLI failed. Check CLI version and login.');
             }
         } finally {
-            active--;
+            release();
         }
     });
 }

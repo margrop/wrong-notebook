@@ -404,7 +404,7 @@ The application always supplies the output contract, field languages, grade scop
 
 ### Supported AI providers
 
-Trusted single-user Linux/macOS source installations can use the [local Codex CLI bridge](doc/wiki/en/AI-Configuration-en.md#local-codex-cli-optional) for text and images. The bridge creates a private key file on first use and reuses it on restart.
+Trusted single-user Linux/macOS source installations can use the [local Codex CLI bridge](doc/wiki/en/AI-Configuration-en.md#local-codex-cli-optional) for text and images. The bridge creates a private key file on first use and reuses it on restart. The bridge runs two requests at a time and queues up to eight more. When the CLI reports token counts, the bridge returns them to the app for daily usage tracking.
 
 The official Chinese model channels call each vendor's OpenAI-compatible API, so only an API key is required; when the base URL and model are left empty, the defaults below are used. For the international site, change the base URL to its address. Local Ollama also connects through the OpenAI-compatible API; enter `ollama` as the API key (the local server requires a non-empty value but ignores it).
 

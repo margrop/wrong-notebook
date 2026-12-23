@@ -22,7 +22,7 @@ node --env-file=.env scripts/codex-bridge.mjs
 
 首次启动在 `CONFIG_DIR`（默认 `./config`）中生成权限为 `600` 的 `codex-bridge.key`，重启自动复用。可用 `--key-file /path/to/private.key` 指定文件。未指定参数时，来自管道或重定向的非空口令优先于默认文件。已有口令可预先保存到该文件并执行 `chmod 600`，避免更换口令。请勿将口令提交到版本库。
 
-在 AI 设置中选择 OpenAI / Compatible（Chat Completions），API Key 填口令文件中的值，Base URL 填 `http://127.0.0.1:39301/v1`，手动填写模型 `codex`，测试并保存。仅在更换口令后需要同步更新 API Key。桥接使用 CLI 登录账号的默认模型，忽略个人配置，不提供模型列表。支持文本和内嵌 PNG、JPEG、WebP，单次请求上限 32 MiB，同时最多处理两个请求。
+在 AI 设置中选择 OpenAI / Compatible（Chat Completions），API Key 填口令文件中的值，Base URL 填 `http://127.0.0.1:39301/v1`，手动填写模型 `codex`，测试并保存。仅在更换口令后需要同步更新 API Key。桥接使用 CLI 登录账号的默认模型，忽略个人配置，不提供模型列表。支持文本和内嵌 PNG、JPEG、WebP，单次请求上限 32 MiB。桥接最多同时处理 2 个请求，另可排队 8 个。CLI 返回用量时，桥接将输入、缓存命中和输出 token 数交给错题本统计。
 
 题目和图片会发送给 Codex，消耗登录账号额度。请使用独立低权限系统账号，不要向其他用户开放错题本或转发桥接端口。CLI 只读模式仍可能读取该账号有权限访问的文件。
 

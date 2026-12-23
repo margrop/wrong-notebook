@@ -394,7 +394,7 @@ DSM 7.2 及以上使用 **Container Manager**（旧版为 Docker 套件）。建
 
 4. **启动服务**：开发模式运行 `npm run dev`，访问 `http://localhost:3000`。若需本地生产构建启动，因 `next.config.ts` 默认开启了 `output: 'standalone'`（供 Docker 与桌面/安装包复用），执行 `npm run build` 后请使用 `node .next/standalone/server.js` 启动（直接运行 `npm start` 会提示与 `standalone` 不兼容）。
 
-可信的单用户 Linux/macOS 源码部署也可通过[本机 Codex CLI 桥接](doc/wiki/AI-Configuration.md#本机-codex-cli可选)处理文字和图片，首次启动自动生成口令，重启时复用。
+可信的单用户 Linux/macOS 源码部署也可通过[本机 Codex CLI 桥接](doc/wiki/AI-Configuration.md#本机-codex-cli可选)处理文字和图片，首次启动自动生成口令，重启时复用。桥接最多同时处理 2 个请求，另可排队 8 个。CLI 返回用量时，桥接将输入、缓存命中和输出 token 数交给错题本统计。
 
 ### 方式四：从源码构建镜像
 

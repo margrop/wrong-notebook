@@ -23,6 +23,8 @@ set -eu
 test "$1" = exec
 test "$(cat | tail -1)" = '[Image 1]'
 test "$(cat 1.png)" = test
+sleep 0.1
+echo '{"type":"turn.completed","usage":{"input_tokens":123,"cached_input_tokens":40,"output_tokens":16}}'
 pwd > answer.txt
 `, { mode: 0o700 });
     process.env.PATH = dir + ':' + path;
@@ -38,7 +40,13 @@ pwd > answer.txt
     assert.equal((await send('hello')).status, 502);
     const res = await send(image('data:image/png;base64,dGVzdA=='));
     assert.equal(res.status, 200);
-    const { choices } = await res.json();
+    const { choices, usage } = await res.json();
+    assert.deepEqual(usage, {
+        prompt_tokens: 123, completion_tokens: 16, total_tokens: 139,
+        prompt_tokens_details: { cached_tokens: 40 },
+    });
+    const batch = await Promise.all(Array.from({ length: 5 }, () => send(image('data:image/png;base64,dGVzdA=='))));
+    assert.deepEqual(batch.map(response => response.status), [200, 200, 200, 200, 200]);
     assert.equal(choices[0].message.role, 'assistant');
     assert.equal(existsSync(choices[0].message.content), false);
 });
