@@ -64,6 +64,7 @@ export class FigureService {
         }
         try {
             const figure = await this.drawFigure(imageBase64, mimeType, parsed.questionText, { box, deadlineAt });
+            if (!figure.hasFigure) return { ...parsed, hasFigure: false, figureSvg: null, figureImage: null };
             if (figure.figureSvg) return { ...parsed, figureSvg: figure.figureSvg, figureImage: figure.figureImage };
             logger.warn({ provider: this.client.getProviderName(), hasBox: !!box }, 'Figure redraw returned no valid SVG');
         } catch (error) {
@@ -121,6 +122,7 @@ export class FigureService {
         });
         logger.debug({ rawResponse: text }, 'Figure SVG AI raw response');
         const figure = parseFigure(extractTag(text, "has_figure"), extractTag(text, "figure_svg"));
+        if (!figure.hasFigure) return { hasFigure: false, figureSvg: null, figureImage: null };
         if (!figure.figureSvg) return { ...figure, figureImage };
         const figureSvg = await this.ensureValidFigureSvg(figure.figureSvg, options.deadlineAt);
         if (!figureSvg || getAppConfig().figureReview !== true) return { ...figure, figureSvg, figureImage };

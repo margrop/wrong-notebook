@@ -46,6 +46,11 @@ export const updateErrorItemSchema = z.object({
         { message: "figureAlign must be left, center, or right" },
     ),
     figureSource: z.enum(["svg", "image", "upload"]).optional(),
+    /** 允许显式清空配图字段，不接受通过通用更新接口写入未清洗的配图数据 */
+    hasFigure: z.boolean().optional(),
+    figureSvg: z.null().optional(),
+    figureImage: z.null().optional(),
+    figureUploadImage: z.null().optional(),
     /** 并发编辑保护：客户端读取时的 updatedAt；服务端已更新则返回 409 */
     expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
     /** 人工修正后的小问列表；null 表示恢复为整题（旧单问题目） */

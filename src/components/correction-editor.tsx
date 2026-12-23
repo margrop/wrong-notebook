@@ -13,6 +13,7 @@ import { TagInput } from "@/components/tag-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTimeZone } from "@/contexts/TimeZoneContext";
 import { apiClient } from "@/lib/api-client";
@@ -78,8 +79,38 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
         if ('gradeSemester' in fields) gradeEdited.current = true;
         setData(prev => ({ ...prev, ...fields }));
     };
+    const [savedFigure, setSavedFigure] = useState<{ figureSvg: string | null; figureImage: string | null } | null>(() => (
+        initialData.hasFigure || initialData.figureSvg || initialData.figureImage
+            ? { figureSvg: initialData.figureSvg ?? null, figureImage: initialData.figureImage ?? null }
+            : null
+    ));
     // 配图工具在渲染期接收更新函数；不读取 gradeEdited ref，避免渲染期访问 ref
-    const updateFigure = (fields: Partial<CorrectionDraft>) => setData(prev => ({ ...prev, ...fields }));
+    const updateFigure = (fields: Partial<CorrectionDraft>) => {
+        if (fields.hasFigure || fields.figureSvg || fields.figureImage) {
+            setSavedFigure((prev) => ({
+                figureSvg: fields.figureSvg !== undefined ? (fields.figureSvg ?? null) : (prev?.figureSvg ?? null),
+                figureImage: fields.figureImage !== undefined ? (fields.figureImage ?? null) : (prev?.figureImage ?? null),
+            }));
+        }
+        setData(prev => ({ ...prev, ...fields }));
+    };
+    const hasCurrentFigure = Boolean(data.hasFigure || data.figureSvg || data.figureImage);
+    const showNoFigureSwitch = hasCurrentFigure || savedFigure !== null;
+    const toggleNoFigure = (noFigure: boolean) => {
+        if (noFigure) {
+            if (data.figureSvg || data.figureImage) {
+                setSavedFigure({ figureSvg: data.figureSvg ?? null, figureImage: data.figureImage ?? null });
+            }
+            setData(prev => ({ ...prev, hasFigure: false, figureSvg: null, figureImage: null }));
+            return;
+        }
+        setData(prev => ({
+            ...prev,
+            hasFigure: Boolean(savedFigure?.figureSvg || savedFigure?.figureImage),
+            figureSvg: savedFigure?.figureSvg ?? null,
+            figureImage: savedFigure?.figureImage ?? null,
+        }));
+    };
     // 显示按星级建议的分组；未手工选卷时，保存由服务端按最新分组状态决定。
     const { groups: paperGroups } = usePaperGroups();
     const defaultPaperLevelKey = getDefaultPaperLevelKey(data.difficultyStars);
@@ -297,7 +328,30 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
 
                 {/* 右侧：预览区 */}
                 <div id="correction-preview-pane" className={cn(tabletPane === "edit" && "hidden lg:block")}>
-                    <PreviewPanel data={data} figureTools={figureTools?.(data, updateFigure)}>
+                    <PreviewPanel
+                        data={data}
+                        figureTools={(
+                            <>
+                                {showNoFigureSwitch && (
+                                    <div className="mt-3 flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+                                        <div>
+                                            <Label htmlFor="correction-no-figure-switch" className="cursor-pointer font-normal">
+                                                {t.figure.noFigureToggle}
+                                            </Label>
+                                            <p className="text-xs text-muted-foreground">{t.figure.noFigureToggleHint}</p>
+                                        </div>
+                                        <Switch
+                                            id="correction-no-figure-switch"
+                                            checked={!hasCurrentFigure}
+                                            onCheckedChange={toggleNoFigure}
+                                            aria-label={t.figure.noFigureToggle}
+                                        />
+                                    </div>
+                                )}
+                                {figureTools?.(data, updateFigure)}
+                            </>
+                        )}
+                    >
                         {geogebraEnabled && <GeogebraDraft data={data} onChange={update} />}
                     </PreviewPanel>
                 </div>

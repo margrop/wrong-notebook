@@ -2623,6 +2623,12 @@ export const en = {
             failed: "Failed to generate the figure",
             noImage: "No original image to draw the figure from",
             remove: "Remove Figure",
+            removeConfirm: "Remove this question's figure? This clears the AI redraw, cropped original, and uploaded figure.",
+            removing: "Removing figure…",
+            removeDone: "Figure removed",
+            removeFailed: "Failed to remove figure",
+            noFigureToggle: "No figure for this question",
+            noFigureToggleHint: "When enabled, AI-generated or cropped figures will not be saved",
         },
         svgAnimation: {
             title: "SVG Animated Explanation",

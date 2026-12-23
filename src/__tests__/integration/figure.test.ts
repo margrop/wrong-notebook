@@ -18,7 +18,7 @@ vi.mock('@/lib/db-write-queue', () => ({ serializeWrite: (fn: () => Promise<unkn
 vi.mock('next-auth', () => ({ getServerSession: vi.fn(() => Promise.resolve(mocks.session)) }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
 
-import { POST } from '@/app/api/error-items/[id]/figure/route';
+import { DELETE, POST } from '@/app/api/error-items/[id]/figure/route';
 import { getAIService } from '@/lib/ai';
 import { resetBackgroundTasksForTest } from '@/lib/background-tasks';
 
@@ -67,12 +67,30 @@ describe('POST /api/error-items/:id/figure', () => {
         expect(mocks.generateFigureSvg).not.toHaveBeenCalled();
     });
 
-    it('AI 判断没有配图时清除旧配图', async () => {
+    it('AI 判断没有配图时清除旧配图并复位 figureSource', async () => {
         mocks.generateFigureSvg.mockResolvedValue({ hasFigure: false, figureSvg: null });
 
         await call();
 
-        expect(mocks.errorItem.update).toHaveBeenCalledWith(expect.objectContaining({ data: { hasFigure: false, figureSvg: null } }));
+        expect(mocks.errorItem.update).toHaveBeenCalledWith(expect.objectContaining({
+            data: { hasFigure: false, figureSvg: null, figureImage: null, figureSource: 'svg' },
+        }));
+    });
+
+    it('AI 判断没有配图但存在手动上传配图时保留上传来源', async () => {
+        mocks.errorItem.findUnique.mockResolvedValueOnce({
+            userId: 'user-1',
+            originalImageUrl: 'data:image/png;base64,QUJD',
+            questionText: '如图',
+            figureUploadImage: 'data:image/png;base64,upload',
+        });
+        mocks.generateFigureSvg.mockResolvedValue({ hasFigure: false, figureSvg: null });
+
+        await call();
+
+        expect(mocks.errorItem.update).toHaveBeenCalledWith(expect.objectContaining({
+            data: { hasFigure: true, figureSvg: null, figureImage: null, figureSource: 'upload' },
+        }));
     });
 
     it('未登录 401，他人题目 404，没有原图 400，均不调用 AI', async () => {
@@ -138,5 +156,50 @@ describe('POST /api/error-items/:id/figure', () => {
         // 预占已 cancel，可再次发起
         expect((await call()).status).toBe(200);
         expect(mocks.generateFigureSvg).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('DELETE /api/error-items/:id/figure', () => {
+    const callDelete = () => DELETE(new Request('http://localhost', { method: 'DELETE' }), { params: Promise.resolve({ id: 'e1' }) });
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.session = { user: { email: 'user@example.com' }, expires: '2099-01-01' };
+        mocks.user.findUnique.mockResolvedValue({ id: 'user-1' });
+        mocks.errorItem.findUnique.mockResolvedValue({ userId: 'user-1' });
+        mocks.errorItem.update.mockImplementation(async ({ data }) => data);
+    });
+
+    it('清空全部配图字段并复位 figureSource，纯文字题也可移除', async () => {
+        const response = await callDelete();
+
+        expect(response.status).toBe(200);
+        expect(mocks.errorItem.update).toHaveBeenCalledWith(expect.objectContaining({
+            where: { id: 'e1' },
+            data: {
+                hasFigure: false,
+                figureSvg: null,
+                figureImage: null,
+                figureUploadImage: null,
+                figureSource: 'svg',
+            },
+        }));
+        expect(await response.json()).toEqual({
+            hasFigure: false,
+            figureSvg: null,
+            figureImage: null,
+            figureUploadImage: null,
+            figureSource: 'svg',
+        });
+    });
+
+    it('未登录返回 401，他人题目返回 404', async () => {
+        mocks.session = null;
+        expect((await callDelete()).status).toBe(401);
+
+        mocks.session = { user: { email: 'user@example.com' }, expires: '2099-01-01' };
+        mocks.errorItem.findUnique.mockResolvedValueOnce({ userId: 'other-user' });
+        expect((await callDelete()).status).toBe(404);
+        expect(mocks.errorItem.update).not.toHaveBeenCalled();
     });
 });

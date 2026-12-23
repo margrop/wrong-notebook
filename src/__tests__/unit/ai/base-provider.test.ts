@@ -167,6 +167,15 @@ describe('BaseAIProvider', () => {
                 expect(result.figureSvg).toBe(legacy);
             });
 
+            it('重绘明确判定无配图时清除旧 SVG 与裁剪原配图，避免旧图残留', async () => {
+                const legacy = `<svg ${NS}><circle r="3"/></svg>`;
+                provider.completeText
+                    .mockResolvedValueOnce(`${analyzed}<figure_svg>${legacy}</figure_svg>`)
+                    .mockResolvedValueOnce('<has_figure>false</has_figure><figure_svg></figure_svg>');
+                const result = await provider.analyzeImage('QUJD');
+                expect(result).toMatchObject({ hasFigure: false, figureSvg: null, figureImage: null });
+            });
+
             it('Vercel 上识别后剩余时间不足时跳过重绘', async () => {
                 vi.stubEnv('VERCEL', '1');
                 vi.useFakeTimers({ toFake: ['Date'] });

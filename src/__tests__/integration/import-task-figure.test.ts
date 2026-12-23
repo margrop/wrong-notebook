@@ -110,6 +110,24 @@ describe('POST /api/import-tasks/:id/figure', () => {
         expect(mocks.generateFigureSvg).not.toHaveBeenCalled();
     });
 
+    it('AI 判断无配图时同时清除待校对结果中的旧 figureSvg 与 figureImage', async () => {
+        mocks.importTask.findFirst.mockResolvedValue(reviewTask({
+            result: JSON.stringify({ ...parsed, hasFigure: true, figureSvg: svg, figureImage: 'data:image/png;base64,QUJD' }),
+        }));
+        mocks.generateFigureSvg.mockResolvedValue({ hasFigure: false, figureSvg: null, figureImage: null });
+
+        const response = await call();
+
+        expect(response.status).toBe(200);
+        const update = mocks.importTask.updateMany.mock.calls[0][0];
+        expect(JSON.parse(update.data.result)).toMatchObject({
+            hasFigure: false,
+            figureSvg: null,
+            figureImage: null,
+        });
+        expect(await response.json()).toEqual({ hasFigure: false, figureSvg: null, figureImage: null });
+    });
+
     it('非法配图裁剪数据返回 400，不读取任务也不调用 AI', async () => {
         const response = await call({ imageBase64: 'data:text/plain;base64,hello' });
 

@@ -293,16 +293,23 @@ export async function redrawFigureForMcp(user: User, input: RedrawFigureMcpInput
     const meta = { kind: 'figure' as const, subject: describeQuestion(item), target: `error-item:${item.id}:figure` };
     const operation = async () => {
         const figure = await (await getAIService({ userId: user.id, kind: 'figure' })).generateFigureSvg(image.base64, image.mimeType, item.questionText);
-        const persistedFigureImage = figure.figureImage
+        const persistedFigureImage = figure.hasFigure && figure.figureImage
             ? await persistOptionalImageValue(figure.figureImage)
             : undefined;
         await prisma.errorItem.update({
             where: { id: item.id },
-            data: {
-                hasFigure: figure.hasFigure,
-                figureSvg: figure.figureSvg,
-                ...(persistedFigureImage ? { figureImage: persistedFigureImage } : {}),
-            },
+            data: figure.hasFigure
+                ? {
+                    hasFigure: true,
+                    figureSvg: figure.figureSvg,
+                    ...(persistedFigureImage ? { figureImage: persistedFigureImage } : {}),
+                }
+                : {
+                    hasFigure: false,
+                    figureSvg: null,
+                    figureImage: null,
+                    figureSource: 'svg',
+                },
         });
         return {
             errorItemId: item.id,

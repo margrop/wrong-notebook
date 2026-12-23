@@ -8,6 +8,7 @@ import { RegenerateFigureButton } from "@/components/regenerate-figure-button";
 import { ReplaceQuestionImageButton } from "@/components/replace-question-image-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { apiClient } from "@/lib/api-client";
 import { EditButton, SaveCancelButtons, SectionHeader } from "./edit-controls";
 import { CropFromOriginalImageButton } from "./crop-from-original-image-button";
 import { FigureScaleEditor } from "./figure-scale-editor";
@@ -41,6 +42,10 @@ export function QuestionCard({ item, educationStage, saveFields, onUpdate, reloa
         logLabel: 'question',
     });
     const questionTextRef = useRef<HTMLTextAreaElement>(null);
+    const removeFigure = async () => {
+        const updated = await apiClient.delete<Partial<ErrorItemDetail>>(`/api/error-items/${item.id}/figure`);
+        onUpdate(updated);
+    };
 
     return (
         <Card>
@@ -64,6 +69,7 @@ export function QuestionCard({ item, educationStage, saveFields, onUpdate, reloa
                         align={item.figureAlign}
                         onSave={(figureScale, figureAlign) => saveFields({ figureScale, figureAlign })}
                         onSaveSource={(figureSource) => saveFields({ figureSource })}
+                        onRemove={removeFigure}
                         readOnly={readOnly}
                     />
                 </>}
