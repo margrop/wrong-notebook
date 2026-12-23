@@ -10,7 +10,7 @@ import { getErrorMessage } from '../error-message';
 import { isMaxTokensUnsupportedError } from './model-output-limits';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
-import { normalizeThinkingLevel, openAICompatibleThinkingParams } from './thinking-level';
+import { isEndpointDomain, normalizeThinkingLevel, openAICompatibleThinkingParams, parseEndpointHostname } from './thinking-level';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
@@ -69,7 +69,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         this.apiKey = apiKey;
         this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
         this.isLongCat = this.baseURL.includes('longcat.chat');
-        this.isOpenCode = this.baseURL.includes('opencode.ai');
+        this.isOpenCode = isEndpointDomain(parseEndpointHostname(this.baseURL), 'opencode.ai');
         this.openai = this.createClient(config);
 
         logger.info({

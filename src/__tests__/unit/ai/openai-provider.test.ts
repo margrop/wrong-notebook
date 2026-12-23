@@ -644,6 +644,24 @@ describe('OpenAI Provider 请求头', () => {
         expect(second).toBe(first);
     });
 
+    it('OpenCode 子域名同样发送会话请求头，伪造域名或路径不带会话请求头', () => {
+        const readSessionHeader = () => {
+            const options = clientOptions.mock.calls.at(-1)?.[0] as { defaultHeaders?: Record<string, string> };
+            return options.defaultHeaders?.['x-opencode-session'];
+        };
+
+        new OpenAIProvider({ apiKey: 'test-key', model: 'deepseek-v4.1-flash', baseUrl: 'https://api.opencode.ai/v1' });
+        expect(readSessionHeader()).toMatch(/^[0-9a-f-]{36}$/);
+
+        for (const baseUrl of [
+            'https://evil-opencode.ai/v1',
+            'https://example.com/opencode.ai/v1',
+        ]) {
+            new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o', baseUrl });
+            expect(readSessionHeader()).toBeUndefined();
+        }
+    });
+
     it('其他 OpenAI 兼容渠道不带会话请求头', () => {
         new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' });
         const headers = clientOptions.mock.calls.at(-1)?.[0]?.defaultHeaders as Record<string, string>;
