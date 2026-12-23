@@ -118,4 +118,18 @@ describe("批量导入面板卸载", () => {
 
         expect(mocks.markImportTaskRead).toHaveBeenCalledWith("task-1");
     });
+
+    it("创建任务不强制 mode=auto，服务端返回待校对时展示校对入口且不标已读", async () => {
+        mocks.createImportTask.mockResolvedValue({ ...taskDetail("analyzing"), mode: "review" });
+        mocks.fetchImportTask.mockResolvedValue({ ...taskDetail("review"), mode: "review", hasResult: true });
+        mount();
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+
+        expect(mocks.createImportTask).toHaveBeenCalledWith(expect.not.objectContaining({ mode: "auto" }));
+        expect(mocks.markImportTaskRead).not.toHaveBeenCalled();
+        const link = container.querySelector('a[href="/import-tasks/task-1"]');
+        expect(link).not.toBeNull();
+    });
 });

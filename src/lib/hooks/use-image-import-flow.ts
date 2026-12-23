@@ -124,7 +124,7 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
             deps.setPendingTaskId(task.id);
             deps.setTask(task);
             if (silentOnSuccess) {
-                toast.info(t.upload.mobileSilentSubmitted);
+                toast.info(task.mode === "review" ? t.upload.mobileReviewSubmitted : t.upload.mobileSilentSubmitted);
             }
         } catch (error) {
             frontendLogger.error(logPrefix, 'Upload failed', { errorDuration: Date.now() - startTime, error: getErrorMessage(error) });

@@ -8,6 +8,7 @@ import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { useQuestionImport } from '@/lib/hooks/use-question-import';
+import { USER_PREFERENCE_CHANGED_EVENT } from '@/components/settings/user-preference-switch';
 import { translations } from '@/lib/translations';
 
 const mocks = vi.hoisted(() => ({
@@ -291,5 +292,34 @@ describe('题目导入流程', () => {
         mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'failed', mode: 'auto', error: 'AI_TIMEOUT' }));
         await act(async () => { await flow.refreshPendingTask(); });
         expect(flow.showPendingTaskCard).toBe(true);
+    });
+
+    it('手机端开启人工确认且仅启用 silentOnSuccess 时不强制自动入库，提示校对并展示待校对卡片', async () => {
+        mocks.confirmBeforeImport = true;
+        mocks.createImportTask.mockResolvedValueOnce(task({ status: 'analyzing', mode: 'review' }));
+        mocks.fetchImportTask.mockResolvedValueOnce(task({ status: 'review', mode: 'review', result: parsed, hasResult: true, unread: true }));
+        await render({ silentOnSuccess: true });
+        await act(async () => {});
+
+        await chooseAndCrop();
+        expect(mocks.createImportTask).toHaveBeenCalledWith(expect.not.objectContaining({ mode: 'auto' }));
+        expect(mocks.toastInfo).toHaveBeenCalledWith(translations.zh.upload.mobileReviewSubmitted);
+        await flushTimers();
+        expect(flow.showPendingTaskCard).toBe(true);
+        expect(flow.pendingTask?.status).toBe('review');
+    });
+
+    it('设置弹窗内切换导入前人工确认偏好时，当前录入页无需刷新立即同步生效', async () => {
+        mocks.confirmBeforeImport = false;
+        await render();
+        await act(async () => {});
+        expect(flow.confirmBeforeImport).toBe(false);
+
+        await act(async () => {
+            window.dispatchEvent(new CustomEvent(USER_PREFERENCE_CHANGED_EVENT, {
+                detail: { field: 'confirmBeforeImport', value: true },
+            }));
+        });
+        expect(flow.confirmBeforeImport).toBe(true);
     });
 });
