@@ -130,6 +130,13 @@ export default function ExamDetailPage() {
 
     const saveResults = async () => {
         if (!draft || selectedCount === 0) return;
+        const ungradedCount = recordable.length - selectedCount;
+        if (ungradedCount > 0) {
+            const confirmed = await confirmDialog(
+                t.exam.ungradedSaveConfirm.replace("{count}", String(ungradedCount)),
+            );
+            if (!confirmed) return;
+        }
         setSaving(true);
         setMessage(null);
         try {
