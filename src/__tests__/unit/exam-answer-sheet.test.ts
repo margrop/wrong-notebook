@@ -28,14 +28,14 @@ describe("exam-answer-sheet", () => {
         expect(resolveAnswerSheetStatus(baseQuestion, undefined, false)).toBe("pending");
         expect(resolveAnswerSheetStatus({
             ...baseQuestion,
-            attempts: [{ id: "a1", result: "wrong", isCorrect: false, takenAt: "2026-12-23T00:00:00Z" }],
+            attempts: [{ id: "a1", result: "wrong", createdAt: "2026-12-23T00:00:00Z" }],
         }, undefined, false)).toBe("wrong");
     });
 
     it("多小问录入模式下汇总各小问状态", () => {
         const multi = {
             ...baseQuestion,
-            subQuestions: [{ index: 1, prompt: "1" }, { index: 2, prompt: "2" }],
+            subQuestions: [{ index: 1, stem: "1", answer: "a" }, { index: 2, stem: "2", answer: "b" }],
         };
         expect(resolveAnswerSheetStatus(multi, { subResults: [{ index: 1, result: "correct", score: "", wrongAnswerText: "", mistakeAnalysis: "" }, { index: 2, result: null, score: "", wrongAnswerText: "", mistakeAnalysis: "" }] }, true)).toBe("pending");
         expect(resolveAnswerSheetStatus(multi, { subResults: [{ index: 1, result: "correct", score: "", wrongAnswerText: "", mistakeAnalysis: "" }, { index: 2, result: "wrong", score: "", wrongAnswerText: "", mistakeAnalysis: "" }] }, true)).toBe("wrong");
