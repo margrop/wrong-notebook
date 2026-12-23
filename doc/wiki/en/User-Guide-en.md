@@ -210,4 +210,6 @@ Display: $$\frac{a}{b}$$ or \[\frac{a}{b}\]
 
 While editing you can switch between source and preview. For complex tables and formulas, see the [Markdown guide](https://github.com/margrop/wrong-notebook/blob/main/doc/MARKDOWN_GUIDE.md) and the [table recognition notes](https://github.com/margrop/wrong-notebook/blob/main/doc/TABLE_RECOGNITION.md).
 
+Choose **Edit formula** in a review or question details editor to select an existing formula or insert one. You can also click a formula in the editor preview. Select a denominator, exponent or other part and use the math keyboard to change it. Confirm to apply or cancel to keep the original. In Source mode, place the cursor outside a formula to set the insertion point. Use Source for unsupported commands. Editing uses local assets and no AI calls.
+
 Next: [Practice and Exams](Practice-and-Exams-en).

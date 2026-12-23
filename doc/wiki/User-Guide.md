@@ -206,4 +206,6 @@ CSV 文件自动识别逗号、分号、制表符分隔符；编码支持 UTF-8�
 
 编辑时可在源代码与预览间切换。复杂表格和公式的写法见 [Markdown 指南](https://github.com/margrop/wrong-notebook/blob/main/doc/MARKDOWN_GUIDE.md)与[表格识别说明](https://github.com/margrop/wrong-notebook/blob/main/doc/TABLE_RECOGNITION.md)。
 
+在校对页或错题详情的编辑框中点击「公式编辑」，可按顺序选取已有公式，或插入新公式。也可以在编辑框的预览里直接点击公式。选中分母、指数等需要修改的位置，用数学键盘输入并确认。取消会保留原文。源码模式可将光标放在公式外指定插入位置。特殊命令或无法识别的公式仍可切换到「源代码」修改。编辑器按需加载本地资源，不调用 AI。
+
 下一步：[练习与组卷](Practice-and-Exams)。

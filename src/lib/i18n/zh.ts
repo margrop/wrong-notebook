@@ -2752,6 +2752,12 @@ export const zh = {
             },
         },
         markdownEditor: {
+            formula: "公式编辑",
+            chooseFormula: "选择要修改的公式，或插入新公式。",
+            editHint: "点选要修改的位置，使用下方数学键盘输入。",
+            insert: "插入公式",
+            invalid: "公式未完成或不支持，请检查后再确认。",
+            loadFailed: "公式编辑器加载失败，请使用源代码编辑。",
             modeLabel: "编辑视图",
             source: "源代码",
             preview: "预览",
