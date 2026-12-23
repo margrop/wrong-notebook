@@ -11,6 +11,20 @@
 
 AI 设置、连接测试、模型列表与提示词设置只向管理员开放。「OpenAI / Compatible」（Chat Completions）支持最多 10 个实例，通过当前激活实例决定实际使用的配置。Responses API 使用独立的配置。
 
+## 本机 Codex CLI（可选）
+
+仅适用于 Linux 或 macOS 上可信的单用户源码部署。安装支持 `--ignore-user-config` 的 Codex CLI（已验证 0.177.4），在项目目录另开 Bash 终端，输入一串自行生成的随机口令（至少 24 位字母和数字），保持进程运行。
+
+```bash
+codex login
+read -rsp 'Bridge API Key: ' bridge_key
+printf '%s' "$bridge_key" | node scripts/codex-bridge.mjs
+```
+
+在 AI 设置中选择 OpenAI / Compatible（Chat Completions），API Key 填相同口令，Base URL 填 `http://127.0.0.1:39301/v1`，手动填写模型 `codex`，测试并保存。桥接使用 CLI 登录账号的默认模型，忽略个人配置，不提供模型列表。支持文本和内嵌 PNG、JPEG、WebP，单次请求上限 32 MiB，同时最多处理两个请求。
+
+题目和图片会发送给 Codex，消耗登录账号额度。请使用独立低权限系统账号，不要向其他用户开放错题本或转发桥接端口。CLI 只读模式仍可能读取该账号有权限访问的文件。
+
 ## 提供商参数
 
 | 提供商 | 必需参数 | 地址与默认模型 |
