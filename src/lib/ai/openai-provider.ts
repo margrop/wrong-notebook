@@ -10,10 +10,13 @@ import { getErrorMessage } from '../error-message';
 import { isMaxTokensUnsupportedError } from './model-output-limits';
 import { AI_OUTPUT_TRUNCATED, withModelOutputLimit } from './truncation';
 import { isAIErrorCode, parseErrorCode } from './error-classification';
-import { normalizeThinkingLevel, openAICompatibleThinkingParams } from './thinking-level';
+import { isEndpointDomain, normalizeThinkingLevel, openAICompatibleThinkingParams, parseEndpointHostname } from './thinking-level';
 import type { ThinkingLevel } from './thinking-level';
 
 const logger = createLogger('ai:openai');
+
+/** OpenCode Go 网关要求的会话 ID：进程内保持稳定，便于网关路由与提示词缓存 */
+const OPEN_CODE_SESSION_ID = globalThis.crypto.randomUUID();
 
 export const DEFAULT_OPENAI_MODEL = 'gpt-6.2-sol';
 
@@ -50,6 +53,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     /** 思考等级；发送为 reasoning_effort */
     protected thinkingLevel?: ThinkingLevel;
     private isLongCat: boolean;
+    private isOpenCode: boolean;
 
     constructor(config?: AIConfig, private readonly requestFetch?: typeof fetch) {
         super();
@@ -65,6 +69,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         this.apiKey = apiKey;
         this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
         this.isLongCat = this.baseURL.includes('longcat.chat');
+        this.isOpenCode = isEndpointDomain(parseEndpointHostname(this.baseURL), 'opencode.ai');
         this.openai = this.createClient(config);
 
         logger.info({
@@ -76,13 +81,16 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
 
     /** 创建 SDK 客户端；Azure 等子类可覆盖以使用其他 OpenAI 兼容客户端 */
     protected createClient(config: AIConfig): OpenAI {
+        const defaultHeaders: Record<string, string> = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        };
+        // OpenCode Go 网关缺少会话请求头会直接返回 400，必须随每次请求发送稳定的会话 ID
+        if (this.isOpenCode) defaultHeaders['x-opencode-session'] = OPEN_CODE_SESSION_ID;
         return new OpenAI({
             apiKey: this.apiKey,
             ...(this.requestFetch ? { fetch: this.requestFetch } : {}),
             baseURL: config?.baseUrl || undefined,
-            defaultHeaders: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            },
+            defaultHeaders,
         });
     }
 

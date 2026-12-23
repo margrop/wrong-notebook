@@ -436,6 +436,8 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 
 > **Compatible APIs**: in Settings → AI Provider, select “OpenAI / Compatible” for Chat Completions, “OpenAI Responses API (compatible)” for Responses, or “Anthropic / Compatible” for Anthropic Messages. For a Responses gateway, enter its base URL (for example, `https://api.example.com/v1`); the app appends `/responses`. Enter the provider's full model ID and choose a model that accepts images if you need image recognition. Thinking output from reasoning models is ignored.
 
+> **OpenCode Go**: in Settings → AI Provider, select “OpenAI / Compatible”, set Base URL to the OpenCode Go gateway (for example, `https://opencode.ai/zen/go/v1`), and enter a full model ID supported by the gateway. When the base URL contains `opencode.ai`, the app automatically sends a process-stable `x-opencode-session` header; the gateway returns 400 when the header is missing.
+
 > **Local Ollama**: pull a vision-capable model first (for example `ollama pull qwen3-vl:8b`), then choose Ollama under **Settings → AI Provider**; leave the model empty to use the default. The app calls it from the server, so under Docker `localhost` points at the container: set the base URL to the host's LAN address (for example `http://192.168.1.10:11434/v1`) and set `OLLAMA_HOST=0.0.0.0` so Ollama listens beyond localhost. Smaller models recognize faster, but accuracy depends on the chosen model's vision ability.
 
 #### MiniMax Code OAuth

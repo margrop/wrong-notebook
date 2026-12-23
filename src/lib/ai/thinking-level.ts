@@ -343,7 +343,7 @@ export type OpenAICompatibleThinkingParams =
  * - 腾讯混元 / TokenHub 官方地址的 Hy3/Hy4 关闭思考时映射为 `reasoning_effort: 'no_think'`；
  * - 其余兼容接口或聚合网关发送规范化后的 `reasoning_effort`。
  */
-function parseEndpointHostname(baseURL: string): string | null {
+export function parseEndpointHostname(baseURL: string): string | null {
     const trimmed = baseURL.trim();
     if (!trimmed) return null;
     try {
@@ -357,7 +357,7 @@ function parseEndpointHostname(baseURL: string): string | null {
     }
 }
 
-function isEndpointDomain(hostname: string | null, domain: string): boolean {
+export function isEndpointDomain(hostname: string | null, domain: string): boolean {
     return hostname !== null && (hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
