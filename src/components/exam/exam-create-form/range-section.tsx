@@ -41,16 +41,16 @@ export function RangeSection({
     const difficultyLabels = t.practice.difficulty as Record<string, string>;
     const isPracticeSource = source === "practice-questions";
     const masteryLabels: Record<MasteryStatus, string> = {
-        new: t.errorList.filter.review,
-        reviewing: t.errorList.filter.reviewing,
-        mastered: t.errorList.filter.mastered,
+        new: t.filter.review,
+        reviewing: t.filter.reviewing,
+        mastered: t.filter.mastered,
     };
     return (
         <div className="space-y-4">
         <div className={`grid gap-4 ${mode === "generate" || isPracticeSource ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {source === "error-items" && (
                 <div className="space-y-2" data-testid="exam-mastery-status-filter">
-                    <Label>{t.errorList.filter.masteryStatus}</Label>
+                    <Label>{t.filter.masteryStatus}</Label>
                     <div className="flex flex-wrap gap-2">
                         {MASTERY_STATUS_OPTIONS.map((status) => {
                             const selected = masteryStatuses.includes(status);
