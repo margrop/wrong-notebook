@@ -61,6 +61,7 @@ vi.mock("@/lib/hooks/use-mobile-viewport", () => ({
 vi.mock("@/lib/hooks/use-question-import", () => ({
     MAX_QUESTION_PARTS: 4,
     useQuestionImport: () => ({
+        confirmBeforeImport: false,
         step: "upload",
         analysisStep: "idle",
         completedStages: [],

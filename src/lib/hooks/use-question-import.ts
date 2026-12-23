@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { fetchConfirmBeforeImport } from "@/lib/import/question-import";
+import { USER_PREFERENCE_CHANGED_EVENT } from "@/components/settings/user-preference-switch";
 import type { ProgressStatus } from "@/components/ui/progress-feedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useImageImportFlow } from "@/lib/hooks/use-image-import-flow";
@@ -87,6 +88,18 @@ export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId
             .catch(err => frontendLogger.error(logPrefix, 'Failed to fetch config', { error: err }));
     }, [logPrefix]);
 
+    // 设置弹窗内切换「导入前人工确认」后立即同步到当前录入页，无需刷新页面
+    useEffect(() => {
+        const onPreferenceChanged = (event: Event) => {
+            const detail = (event as CustomEvent<{ field?: string; value?: unknown }>).detail;
+            if (detail?.field === "confirmBeforeImport" && typeof detail.value === "boolean") {
+                setConfirmBeforeImport(detail.value);
+            }
+        };
+        window.addEventListener(USER_PREFERENCE_CHANGED_EVENT, onPreferenceChanged);
+        return () => window.removeEventListener(USER_PREFERENCE_CHANGED_EVENT, onPreferenceChanged);
+    }, []);
+
     // 保留按阶段计时的超时兜底，进度估值和已用时间由提示组件统一维护。
     useEffect(() => {
         if (analysisStep === 'idle') return;
@@ -112,6 +125,7 @@ export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId
     };
 
     return {
+        confirmBeforeImport: effectiveConfirmBeforeImport,
         step: textFlow.step, cancelReview: textFlow.cancelReview,
         saveError: saver.saveError, dismissSaveError: saver.dismissSaveError,
         analysisStep, setAnalysisStep, isBusy: analysisStep !== 'idle',

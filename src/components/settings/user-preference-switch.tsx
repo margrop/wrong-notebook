@@ -8,7 +8,9 @@ import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import type { UserProfile } from "@/types/api";
 
-type BooleanPreference = "confirmBeforeImport" | "enableGeogebra" | "enableSvgAnimation";
+export type BooleanPreference = "confirmBeforeImport" | "enableGeogebra" | "enableSvgAnimation";
+
+export const USER_PREFERENCE_CHANGED_EVENT = "user-preference-changed";
 
 interface UserPreferenceSwitchProps {
     field: BooleanPreference;
@@ -37,6 +39,9 @@ export function UserPreferenceSwitch({ field, label, description }: UserPreferen
         setSaving(true);
         try {
             await apiClient.patch("/api/user", { [field]: value });
+            if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent(USER_PREFERENCE_CHANGED_EVENT, { detail: { field, value } }));
+            }
             setMessage(t.importFlow.preferenceSaved);
         } catch (error) {
             setChecked(!value);

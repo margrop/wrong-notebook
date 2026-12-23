@@ -23,7 +23,7 @@ interface BatchImportPanelProps {
     onClose: () => void;
 }
 
-type ItemStatus = "pending" | "uploading" | "analyzing" | "saving" | "success" | "failed";
+type ItemStatus = "pending" | "uploading" | "analyzing" | "saving" | "review" | "success" | "failed";
 
 interface BatchItem {
     status: ItemStatus;
@@ -149,7 +149,6 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
                     subjectId,
                     source: source?.trim() || undefined,
                     targetSubjectId: subjectId,
-                    mode: "auto",
                     clientTimings: image.timings,
                     imageInfo: image.info,
                 });
@@ -176,6 +175,10 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
             );
             // 组件已卸载：保留服务端任务的未读状态，由识别任务页展示
             if (!task || cancelledRef.current) return;
+            if (task.status === "review") {
+                updateItem(index, { status: "review" });
+                return;
+            }
             if (task.status !== "saved" || !task.errorItemId) throw { data: { message: task.error || "QUESTION_SAVE_FAILED" } };
             markImportTaskRead(taskId).catch(() => undefined);
             updateItem(index, {
@@ -205,7 +208,7 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
         runAll(images.map((_, index) => index));
     }, [images, runAll]);
 
-    const done = items.filter((item) => item.status === "success").length;
+    const done = items.filter((item) => item.status === "success" || item.status === "review").length;
     const failedIndexes = items.flatMap((item, index) => (item.status === "failed" ? [index] : []));
     const running = items.some((item) => item.status === "pending" || item.status === "uploading" || item.status === "analyzing" || item.status === "saving");
     // 全部上传后即可离开：识别与入库在服务端继续，结果在「识别任务」中查看
@@ -236,6 +239,11 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
                             <div className="min-w-0 flex-1 space-y-1 text-sm">
                                 <div className="font-medium">{t.batchImport.question.replace("{index}", String(index + 1))}</div>
                                 <StatusLine item={item} />
+                                {item.status === "review" && item.taskId && (
+                                    <Link href={`/import-tasks/${item.taskId}`} className="block truncate text-xs text-primary hover:underline">
+                                        {t.importTasks.continueReview}
+                                    </Link>
+                                )}
                                 {item.status === "success" && item.imported && (
                                     <Link href={`/error-items/${item.imported.id}`} className="block truncate text-xs text-primary hover:underline">
                                         {item.imported.notebookName} · {questionNoOf(item.imported)}
@@ -273,6 +281,9 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
 function StatusLine({ item }: { item: BatchItem }) {
     const { t } = useLanguage();
     const label = t.batchImport.status[item.status];
+    if (item.status === "review") {
+        return <span className="flex items-start gap-1 text-amber-700 dark:text-amber-300"><CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />{label}</span>;
+    }
     if (item.status === "success") {
         return <span className="flex items-start gap-1 text-green-700 dark:text-green-300"><CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />{item.imported?.duplicate ? t.importFlow.duplicate : label}</span>;
     }

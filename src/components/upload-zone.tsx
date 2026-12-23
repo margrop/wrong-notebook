@@ -22,6 +22,8 @@ interface UploadZoneProps {
     mobileCaptureOnly?: boolean;
     /** 手机端点击弱化的「导入文件」入口时切换到题库文件导入面板 */
     onOpenFileImport?: () => void;
+    /** 是否开启「导入前人工确认」，用于调整手机端拍照提示文案 */
+    confirmBeforeImport?: boolean;
 }
 
 export function UploadZone({
@@ -32,6 +34,7 @@ export function UploadZone({
     onSourceChange,
     mobileCaptureOnly = false,
     onOpenFileImport,
+    confirmBeforeImport = false,
 }: UploadZoneProps) {
     const { t } = useLanguage();
     const zone = useUploadZone({ onImageSelect, onImagesSelect, isAnalyzing });
@@ -56,7 +59,7 @@ export function UploadZone({
                 >
                     <Camera className="h-10 w-10" />
                     <span className="text-lg font-semibold">{t.upload.mobileCameraCta}</span>
-                    <span className="text-xs font-normal opacity-90">{t.upload.mobileCameraHint}</span>
+                    <span className="text-xs font-normal opacity-90">{confirmBeforeImport ? t.upload.mobileCameraHintReview : t.upload.mobileCameraHint}</span>
                 </Button>
                 <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <Button

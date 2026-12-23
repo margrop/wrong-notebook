@@ -81,7 +81,6 @@ function HomeContent() {
         importSubjectId: targetNotebookId,
         textNotebook: targetNotebook && { id: targetNotebook.id, name: targetNotebook.name },
         source: photoSource.trim() || null,
-        forceAutoImport: isMobile,
         silentOnSuccess: isMobile,
     });
 
@@ -229,6 +228,7 @@ function HomeContent() {
                                         source={photoSource}
                                         onSourceChange={isMobile ? undefined : setPhotoSource}
                                         mobileCaptureOnly={isMobile}
+                                        confirmBeforeImport={flow.confirmBeforeImport}
                                     />
                                 </>
                             ) : activeInputMode === "text" ? (
