@@ -9,7 +9,7 @@
 | macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip` | 本地自签名（ad-hoc），未经 Apple 公证；首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
 | Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb` | x86_64 与 arm64 |
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
-| 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` | 套件中心手动安装；内置镜像的 Docker 套件，需 Container Manager |
+| 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` 或套件源 `https://www.ponynote.com/spk/` | 支持添加套件源在线安装/升级或手动安装；内置镜像的 Docker 套件，需 Container Manager |
 | 威联通 QTS | `WrongNotebook-QNAP-<版本>-x86_64.qpkg` / `-arm64.qpkg` | App Center 手动安装；内置镜像的 Docker 套件，需 Container Station |
 | 安卓手机 | `WrongNotebook-Android-Phone-<版本>.apk` | 单机版，内置服务端，无需部署服务器；锁定竖屏 |
 | 安卓平板 | `WrongNotebook-Android-Tablet-<版本>.apk` | 单机版，内置服务端，无需部署服务器；横竖屏自动旋转 |
@@ -61,7 +61,9 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 ### 群晖 DSM
 
 1. 先在套件中心安装 **Container Manager**（20.10.23-1432 及以上）。
-2. 套件中心 →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD）或 `-arm64.spk`（64 位 ARM）；需要 DSM 7.2.1 及以上，不依赖 NAS 的 Node.js。
+2. 安装方式任选其一（需要 DSM 7.2.1 及以上，不依赖 NAS 的 Node.js）：
+   - **套件源在线安装（推荐）**：打开 **套件中心 → 设置 → 套件来源 → 新增**，名称填「小马错题本」，位置填 `https://www.ponynote.com/spk/`，确认后在左侧「社群」分类安装，后续新版本可直接在线升级。
+   - **手动安装**：套件中心 →「手动安装」，按 NAS 的处理器选择 `WrongNotebook-Synology-<版本>-x86_64.spk`（Intel / AMD）或 `-arm64.spk`（64 位 ARM）。
 3. 套件在 Container Manager 中创建项目 `wrong-notebook`，加载内置的 `ghcr.io/margrop/wrong-notebook:<版本>` 镜像并映射主机端口 `39300` → 容器 `3000`；安装时无需联网拉取镜像。
 4. 从 DSM 主菜单的「小马错题本」图标或 `http://<NAS>:39300` 进入应用，首次启动按页面提示设置管理员。升级套件会按新镜像重建容器并保留数据；卸载套件会移除容器和镜像，保留数据目录，重装后可继续使用。
 
