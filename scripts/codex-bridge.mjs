@@ -1,10 +1,13 @@
 // 仅供可信的本机单用户使用，按需启动，独立于 Next.js 进程。
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { constants, fstatSync } from 'node:fs';
+import { mkdir, open, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { z } from 'zod';
 
 const image = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -82,7 +85,7 @@ async function complete(messages, signal) {
 }
 
 export function createBridge(key) {
-    if (!key || key.trim().length < 24) throw new Error('请通过标准输入提供至少 24 位的随机口令');
+    if (!key || key.trim().length < 24) throw new Error('请提供至少 24 位的随机口令');
     let active = 0;
     return createServer(async (req, res) => {
         const send = (status, payload) => {
@@ -119,11 +122,46 @@ export function createBridge(key) {
     });
 }
 
+// 独占创建，避免覆盖已有口令。遇到空文件或权限错误时保留原文件并报错。
+export async function loadBridgeKey(file) {
+    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+    const key = randomBytes(32).toString('hex');
+    try {
+        await writeFile(file, key + '\n', { flag: 'wx', mode: 0o600 });
+        return key;
+    } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+    }
+    const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+        const stat = await handle.stat();
+        if (!stat.isFile() || (stat.mode & 0o077) || stat.size > 4096) {
+            throw new Error('请使用仅当前用户可读写的普通口令文件（chmod 600）');
+        }
+        const saved = (await handle.readFile('utf8')).trim();
+        if (saved.length < 24) throw new Error('已有口令不足 24 位，请检查口令文件');
+        return saved;
+    } finally {
+        await handle.close();
+    }
+}
+
+async function startupKey() {
+    const { values } = parseArgs({ options: { 'key-file': { type: 'string' } } });
+    if (values['key-file']) return loadBridgeKey(values['key-file']);
+    // 兼容旧的管道和文件重定向，后台启动时 /dev/null 不应阻止使用口令文件。
+    const stdin = fstatSync(0);
+    if (stdin.isFIFO() || stdin.isFile() || stdin.isSocket()) {
+        let input = '';
+        for await (const chunk of process.stdin) input += chunk;
+        if (input.trim()) return input.trim();
+    }
+    return loadBridgeKey(join(process.env.CONFIG_DIR || 'config', 'codex-bridge.key'));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (process.platform === 'win32') throw new Error('请在 Linux 或 macOS 运行');
-    let input = '';
-    for await (const chunk of process.stdin) input += chunk;
-    const key = input.trim();
+    const key = await startupKey();
     createBridge(key).listen(39301, '127.0.0.1', () => {
         process.stderr.write('Codex CLI bridge listening on http://127.0.0.1:39301/v1\n');
     });

@@ -53,6 +53,7 @@ next-env.d.ts
 
 # App config (contains secrets)
 /config/app-config.json
+/config/codex-bridge.key
 /config/minimax-code.json
 /config/background-tasks.json
 /config/tts-cache/

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { createBridge } from './codex-bridge.mjs';
+import { createBridge, loadBridgeKey } from './codex-bridge.mjs';
 
 test('本机桥接只接受授权的 Chat Completions 请求', { skip: process.platform === 'win32' }, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'bridge-test-'));
@@ -41,4 +41,23 @@ pwd > answer.txt
     const { choices } = await res.json();
     assert.equal(choices[0].message.role, 'assistant');
     assert.equal(existsSync(choices[0].message.content), false);
+});
+
+test('首次启动生成私有口令，重启复用，异常文件不会被覆盖', { skip: process.platform === 'win32' }, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'bridge-key-test-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const file = join(dir, 'config', 'codex-bridge.key');
+    const first = await loadBridgeKey(file);
+    assert.match(first, /^[a-f0-9]{64}$/);
+    assert.equal((await stat(file)).mode & 0o777, 0o600);
+    assert.equal(await loadBridgeKey(file), first);
+    const link = join(dir, 'link');
+    await symlink(file, link);
+    await assert.rejects(loadBridgeKey(link));
+    await chmod(file, 0o644);
+    await assert.rejects(loadBridgeKey(file), /chmod 600/);
+    await chmod(file, 0o600);
+    await writeFile(file, '');
+    await assert.rejects(loadBridgeKey(file), /不足/);
+    assert.equal((await stat(file)).size, 0);
 });

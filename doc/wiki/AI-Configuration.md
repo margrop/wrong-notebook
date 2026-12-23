@@ -13,15 +13,16 @@ AI 设置、连接测试、模型列表与提示词设置只向管理员开放�
 
 ## 本机 Codex CLI（可选）
 
-仅适用于 Linux 或 macOS 上可信的单用户源码部署。安装支持 `--ignore-user-config` 的 Codex CLI（已验证 0.177.4），在项目目录另开 Bash 终端，输入一串自行生成的随机口令（至少 24 位字母和数字），保持进程运行。
+仅适用于 Linux 或 macOS 上可信的单用户源码部署。安装支持 `--ignore-user-config` 的 Codex CLI（已验证 0.177.4），在项目目录另开终端，保持进程运行。
 
 ```bash
 codex login
-read -rsp 'Bridge API Key: ' bridge_key
-printf '%s' "$bridge_key" | node scripts/codex-bridge.mjs
+node --env-file=.env scripts/codex-bridge.mjs
 ```
 
-在 AI 设置中选择 OpenAI / Compatible（Chat Completions），API Key 填相同口令，Base URL 填 `http://127.0.0.1:39301/v1`，手动填写模型 `codex`，测试并保存。桥接使用 CLI 登录账号的默认模型，忽略个人配置，不提供模型列表。支持文本和内嵌 PNG、JPEG、WebP，单次请求上限 32 MiB，同时最多处理两个请求。
+首次启动在 `CONFIG_DIR`（默认 `./config`）中生成权限为 `600` 的 `codex-bridge.key`，重启自动复用。可用 `--key-file /path/to/private.key` 指定文件。未指定参数时，来自管道或重定向的非空口令优先于默认文件。已有口令可预先保存到该文件并执行 `chmod 600`，避免更换口令。请勿将口令提交到版本库。
+
+在 AI 设置中选择 OpenAI / Compatible（Chat Completions），API Key 填口令文件中的值，Base URL 填 `http://127.0.0.1:39301/v1`，手动填写模型 `codex`，测试并保存。仅在更换口令后需要同步更新 API Key。桥接使用 CLI 登录账号的默认模型，忽略个人配置，不提供模型列表。支持文本和内嵌 PNG、JPEG、WebP，单次请求上限 32 MiB，同时最多处理两个请求。
 
 题目和图片会发送给 Codex，消耗登录账号额度。请使用独立低权限系统账号，不要向其他用户开放错题本或转发桥接端口。CLI 只读模式仍可能读取该账号有权限访问的文件。
 

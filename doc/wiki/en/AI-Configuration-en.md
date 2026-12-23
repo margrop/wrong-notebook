@@ -13,15 +13,16 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 
 ## Local Codex CLI (optional)
 
-For trusted single-user source installations on Linux or macOS only. Install a Codex CLI version supporting `--ignore-user-config` (tested with 0.177.4). In a separate Bash terminal in the project directory, enter a random passphrase of at least 24 alphanumeric characters and leave the process running.
+For trusted single-user source installations on Linux or macOS only. Install a Codex CLI version supporting `--ignore-user-config` (tested with 0.177.4). In a separate terminal in the project directory, run the following and leave the process running.
 
 ```bash
 codex login
-read -rsp 'Bridge API Key: ' bridge_key
-printf '%s' "$bridge_key" | node scripts/codex-bridge.mjs
+node --env-file=.env scripts/codex-bridge.mjs
 ```
 
-In AI settings, select OpenAI / Compatible (Chat Completions). Use the same passphrase as the API key, set the base URL to `http://127.0.0.1:39301/v1`, enter `codex` manually as the model, test and save. The bridge uses the CLI account's default model, ignores personal configuration and provides no model list. It accepts text and inline PNG, JPEG or WebP images, up to 32 MiB per request and two concurrent requests.
+The first start creates `codex-bridge.key` with mode `600` in `CONFIG_DIR` (default `./config`). Restarts reuse it. Pass `--key-file /path/to/private.key` to select a different file. Without this option, a nonempty piped or redirected passphrase takes precedence over the default file. To keep an existing passphrase, save it in the file before startup and set permissions with `chmod 600`. Keep the file out of version control.
+
+In AI settings, select OpenAI / Compatible (Chat Completions). Use the file contents as the API key, set the base URL to `http://127.0.0.1:39301/v1`, enter `codex` manually as the model, test and save. Update the API key only when rotating the passphrase. The bridge uses the CLI account's default model, ignores personal configuration and provides no model list. It accepts text and inline PNG, JPEG or WebP images, up to 32 MiB per request and two concurrent requests.
 
 Questions and images go to Codex and count against the signed-in account's quota. Run under a dedicated low-privilege OS account. Do not share the notebook or forward the bridge port. Read-only mode may still allow access to files readable by that account.
 
