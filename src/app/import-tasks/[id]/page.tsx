@@ -116,7 +116,11 @@ export default function ImportTaskPage() {
     // 后台重绘配图结束后重新读取任务结果，更新编辑器中的配图
     const reloadFigure = async () => {
         const detail = await fetchImportTask(id);
-        return { hasFigure: detail.result?.hasFigure === true, figureSvg: detail.result?.figureSvg ?? null };
+        return {
+            hasFigure: detail.result?.hasFigure === true,
+            figureSvg: detail.result?.figureSvg ?? null,
+            figureImage: detail.result?.figureImage ?? null,
+        };
     };
     const save = async (data: ReviewedQuestion) => {
         const subjectId = task.targetSubjectId ?? data.subjectId ?? null;
@@ -183,6 +187,7 @@ export default function ImportTaskPage() {
                             target={`import-task:${id}:figure`}
                             reload={reloadFigure}
                             hasFigure={Boolean(draft.hasFigure || draft.figureSvg || draft.figureImage)}
+                            showRemove={false}
                             onChange={(figure) => update(figure)}
                         />
                     )}

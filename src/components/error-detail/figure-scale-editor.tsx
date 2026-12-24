@@ -2,11 +2,12 @@
 
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
+import { Trash2 } from "lucide-react";
 import { QuestionFigure } from "@/components/question-figure";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { toast } from "@/lib/feedback";
+import { confirmDialog, toast } from "@/lib/feedback";
 import {
     DEFAULT_FIGURE_SCALE,
     FIGURE_ALIGNS,
@@ -37,6 +38,8 @@ interface FigureScaleEditorProps {
     onSave: (scale: number, align: FigureAlign) => Promise<void>;
     /** 切换显示来源时保存；为空时不显示切换按钮 */
     onSaveSource?: (source: FigureSource) => Promise<void>;
+    /** 移除全部配图（清空 AI 重绘、裁剪原图与上传配图）；为空时不显示移除按钮 */
+    onRemove?: () => Promise<void>;
     /** 共享只读成员：只显示配图，不显示比例/位置/来源调整控件 */
     readOnly?: boolean;
 }
@@ -53,6 +56,7 @@ export function FigureScaleEditor({
     previewAlignOverride,
     onSave,
     onSaveSource,
+    onRemove,
     readOnly = false,
 }: FigureScaleEditorProps) {
     const { t } = useLanguage();
@@ -64,6 +68,7 @@ export function FigureScaleEditor({
     const [saving, setSaving] = useState(false);
     const [draftSource, setDraftSource] = useState<FigureSource | null>(null);
     const [savingSource, setSavingSource] = useState(false);
+    const [removing, setRemoving] = useState(false);
     const value = draft ?? String(savedScale);
     const valid = value.trim() !== '' && isValidFigureScale(Number(value));
     const previewScale = valid ? Number(value) : savedScale;
@@ -111,6 +116,21 @@ export function FigureScaleEditor({
             toast.error(t.common.messages.saveFailed);
         } finally {
             setSavingSource(false);
+        }
+    };
+
+    const remove = async () => {
+        if (!onRemove || removing) return;
+        if (!(await confirmDialog(t.figure.removeConfirm, { destructive: true }))) return;
+        setRemoving(true);
+        try {
+            await onRemove();
+            toast.success(t.figure.removeDone);
+        } catch (error) {
+            frontendLogger.error('[FigureScale]', '移除配图失败', { error });
+            toast.error(t.figure.removeFailed);
+        } finally {
+            setRemoving(false);
         }
     };
 
@@ -179,13 +199,26 @@ export function FigureScaleEditor({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            disabled={saving}
+                            disabled={saving || removing}
                             onClick={() => {
                                 setDraft(null);
                                 setDraftAlign(null);
                             }}
                         >
                             {t.common.cancel}
+                        </Button>
+                    )}
+                    {onRemove && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={saving || savingSource || removing}
+                            onClick={() => { void remove(); }}
+                            className="text-destructive hover:text-destructive"
+                        >
+                            <Trash2 className="mr-1 h-3.5 w-3.5" />
+                            {removing ? t.figure.removing : t.figure.remove}
                         </Button>
                     )}
                 </div>

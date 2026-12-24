@@ -9,7 +9,7 @@ import { createLogger } from "@/lib/logger";
 import { resolveOrCreateTags, inferTagScope } from "@/lib/tags/tag-resolver";
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
 import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
-import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
+import { isValidFigureAlign, isValidFigureScale, normalizeFigureSource } from "@/lib/figure-scale";
 import { errorItemTagListSchema, updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
 import { questionTextFingerprint } from "@/lib/question/question-fingerprint";
@@ -73,7 +73,7 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return validationError("Invalid request body", parsed.error.issues);
         }
         const { knowledgePoints, gradeSemester, paperLevel, questionText, answerText, analysis, subjectId,  wrongAnswerText, mistakeAnalysis, mistakeStatus, geogebraCommands, difficultyStars, questionType, source, subQuestions, expectedUpdatedAt } = parsed.data;
-        const { figureScale, figureAlign, figureSource } = parsed.data;
+        const { figureScale, figureAlign, figureSource, hasFigure, figureSvg, figureImage, figureUploadImage } = parsed.data;
         // 字符串形式的标签 JSON 先解析并按数组上限校验，避免非法 JSON 返回 500 或超大数组进入事务
         let tagNames: string[] | undefined;
         if (knowledgePoints !== undefined) {
@@ -143,6 +143,25 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         if (figureScale !== undefined) updateData.figureScale = figureScale;
         if (figureAlign !== undefined) updateData.figureAlign = figureAlign;
         if (figureSource !== undefined) updateData.figureSource = figureSource;
+        if (hasFigure !== undefined) updateData.hasFigure = hasFigure;
+        if (figureSvg === null) updateData.figureSvg = null;
+        if (figureImage === null) updateData.figureImage = null;
+        if (figureUploadImage === null) updateData.figureUploadImage = null;
+        if (figureSvg === null || figureImage === null || figureUploadImage === null) {
+            const nextFigureSvg = figureSvg === null ? null : errorItem.figureSvg;
+            const nextFigureImage = figureImage === null ? null : errorItem.figureImage;
+            const nextFigureUploadImage = figureUploadImage === null ? null : errorItem.figureUploadImage;
+            if (hasFigure === undefined && !nextFigureSvg && !nextFigureImage && !nextFigureUploadImage) {
+                updateData.hasFigure = false;
+            }
+            if (figureSource === undefined) {
+                updateData.figureSource = normalizeFigureSource(errorItem.figureSource, {
+                    svg: nextFigureSvg,
+                    image: nextFigureImage,
+                    upload: nextFigureUploadImage,
+                });
+            }
+        }
         if (gradeSemester !== undefined) updateData.gradeSemester = gradeSemester;
         if (paperLevel !== undefined) {
             if (paperLevel !== null) {

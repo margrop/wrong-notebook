@@ -690,8 +690,8 @@ export async function getImportTaskFigureSource(user: Pick<User, 'id'>, id: stri
 export async function updateImportTaskFigure(
     userId: string,
     id: string,
-    figure: { hasFigure: boolean; figureSvg: string | null },
-): Promise<{ hasFigure: boolean; figureSvg: string | null } | null> {
+    figure: { hasFigure: boolean; figureSvg: string | null; figureImage?: string | null },
+): Promise<{ hasFigure: boolean; figureSvg: string | null; figureImage?: string | null } | null> {
     return serializeWrite(async () => {
         const task = await prisma.importTask.findFirst({
             where: { id, userId, status: 'review' },
@@ -699,11 +699,22 @@ export async function updateImportTaskFigure(
         });
         if (!task) return null;
         const result = parseJson<Record<string, unknown>>(task.result, {});
+        const nextFigure: { hasFigure: boolean; figureSvg: string | null; figureImage?: string | null } = figure.hasFigure
+            ? {
+                hasFigure: true,
+                figureSvg: figure.figureSvg,
+                ...(figure.figureImage !== undefined ? { figureImage: figure.figureImage } : {}),
+            }
+            : {
+                hasFigure: false,
+                figureSvg: null,
+                figureImage: null,
+            };
         const updated = await prisma.importTask.updateMany({
             where: { id, userId, status: 'review' },
-            data: { result: JSON.stringify({ ...result, hasFigure: figure.hasFigure, figureSvg: figure.figureSvg }) },
+            data: { result: JSON.stringify({ ...result, ...nextFigure }) },
         });
-        return updated.count > 0 ? figure : null;
+        return updated.count > 0 ? nextFigure : null;
     });
 }
 

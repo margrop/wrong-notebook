@@ -86,7 +86,7 @@ import { POST } from '@/app/api/error-items/route';
 import { GET as GET_ITEM, PUT } from '@/app/api/error-items/[id]/route';
 import { GET as GET_LIST } from '@/app/api/error-items/list/route';
 import { PATCH as PATCH_NOTES } from '@/app/api/error-items/[id]/notes/route';
-import { PUT as PUT_FIGURE_IMAGE } from '@/app/api/error-items/[id]/figure-image/route';
+import { DELETE as DELETE_FIGURE_IMAGE, PUT as PUT_FIGURE_IMAGE } from '@/app/api/error-items/[id]/figure-image/route';
 import { DELETE as DELETE_ITEM } from '@/app/api/error-items/[id]/delete/route';
 import { getServerSession } from 'next-auth';
 import { calculateGrade } from '@/lib/grade-calculator';
@@ -1367,6 +1367,67 @@ describe('/api/error-items', () => {
             const response = await PUT_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
                 method: 'PUT',
                 body: JSON.stringify({ imageDataUrl: upload }),
+            }), { params: Promise.resolve({ id: 'e1' }) });
+            expect(response.status).toBe(404);
+            expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('DELETE /api/error-items/[id]/figure-image (删除上传配图)', () => {
+        it('无其他配图时清空上传配图并复位为无配图', async () => {
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({
+                userId: 'user-123',
+                figureSvg: null,
+                figureImage: null,
+                figureSource: 'upload',
+            });
+            mocks.mockPrismaErrorItem.update.mockResolvedValue({
+                hasFigure: false,
+                figureUploadImage: null,
+                figureSource: 'svg',
+            });
+
+            const response = await DELETE_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'DELETE',
+            }), { params: Promise.resolve({ id: 'e1' }) });
+
+            expect(response.status).toBe(200);
+            expect(mocks.mockPrismaErrorItem.update.mock.calls[0][0].data).toEqual({
+                figureUploadImage: null,
+                figureSource: 'svg',
+                hasFigure: false,
+            });
+        });
+
+        it('仍有裁剪原配图时删除上传配图并回退到 image 来源', async () => {
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({
+                userId: 'user-123',
+                figureSvg: null,
+                figureImage: 'data:image/png;base64,QUJD',
+                figureSource: 'upload',
+            });
+            mocks.mockPrismaErrorItem.update.mockResolvedValue({
+                hasFigure: true,
+                figureUploadImage: null,
+                figureSource: 'image',
+            });
+
+            const response = await DELETE_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'DELETE',
+            }), { params: Promise.resolve({ id: 'e1' }) });
+
+            expect(response.status).toBe(200);
+            expect(mocks.mockPrismaErrorItem.update.mock.calls[0][0].data).toEqual({
+                figureUploadImage: null,
+                figureSource: 'image',
+                hasFigure: true,
+            });
+        });
+
+        it('不能删除其他用户题目的上传配图', async () => {
+            mocks.mockPrismaErrorItem.findUnique.mockResolvedValue({ userId: 'other-user' });
+            const response = await DELETE_FIGURE_IMAGE(new Request('http://localhost/api/error-items/e1/figure-image', {
+                method: 'DELETE',
             }), { params: Promise.resolve({ id: 'e1' }) });
             expect(response.status).toBe(404);
             expect(mocks.mockPrismaErrorItem.update).not.toHaveBeenCalled();

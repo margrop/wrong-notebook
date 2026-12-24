@@ -36,7 +36,7 @@ async function handlePost(
         if (!parsedBody.success) return badRequest("INVALID_IMAGE");
         const item = await prisma.errorItem.findUnique({
             where: { id },
-            select: { ...errorItemAccessSelect(user.id), shortId: true, originalImageUrl: true, questionText: true },
+            select: { ...errorItemAccessSelect(user.id), shortId: true, originalImageUrl: true, questionText: true, figureUploadImage: true },
         });
         if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
@@ -74,13 +74,25 @@ async function handlePost(
         const updated = await runReservedTask(handle, async () => {
             const ai = await getAIService({ userId: user.id, kind: 'figure' });
             const figure = await ai.generateFigureSvg(imageBase64, mimeType, item.questionText);
-            const persistedFigureImage = figure.figureImage
+            const persistedFigureImage = figure.hasFigure && figure.figureImage
                 ? await persistOptionalImageValue(figure.figureImage)
                 : undefined;
+            const updateData = figure.hasFigure
+                ? {
+                    hasFigure: true,
+                    figureSvg: figure.figureSvg,
+                    ...(persistedFigureImage ? { figureImage: persistedFigureImage } : {}),
+                }
+                : {
+                    hasFigure: Boolean(item.figureUploadImage),
+                    figureSvg: null,
+                    figureImage: null,
+                    figureSource: item.figureUploadImage ? 'upload' : 'svg',
+                };
             return prisma.errorItem.update({
                 where: { id },
-                data: { hasFigure: figure.hasFigure, figureSvg: figure.figureSvg, ...(persistedFigureImage ? { figureImage: persistedFigureImage } : {}) },
-                select: { hasFigure: true, figureSvg: true, figureImage: true },
+                data: updateData,
+                select: { hasFigure: true, figureSvg: true, figureImage: true, figureSource: true },
             });
         });
 
@@ -99,3 +111,49 @@ async function handlePost(
 
 /** 耗时 AI 请求：浏览器中断连接后，前端可通过 /api/requests/:id 取回响应 */
 export const POST = withRecoverableResponse(withUser(handlePost));
+
+/**
+ * DELETE /api/error-items/:id/figure
+ * 清空错题的全部配图（AI 重绘 SVG、裁剪原配图、手动上传配图），并将 figureSource 复位为 'svg'。
+ */
+export const DELETE = withUser(async (
+    _req: Request,
+    { user, params }: RouteContext & AuthenticatedContext
+) => {
+    const { id } = await params;
+
+    try {
+        const item = await prisma.errorItem.findUnique({
+            where: { id },
+            select: errorItemAccessSelect(user.id),
+        });
+        if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
+            return notFound("Item not found");
+        }
+
+        const updated = await prisma.errorItem.update({
+            where: { id },
+            data: {
+                hasFigure: false,
+                figureSvg: null,
+                figureImage: null,
+                figureUploadImage: null,
+                figureSource: 'svg',
+            },
+            select: {
+                hasFigure: true,
+                figureSvg: true,
+                figureImage: true,
+                figureUploadImage: true,
+                figureSource: true,
+                updatedAt: true,
+            },
+        });
+
+        logger.info({ errorItemId: id }, 'Figure cleared');
+        return NextResponse.json(updated);
+    } catch (error) {
+        logger.error({ error }, 'Error clearing figure');
+        return internalError("Failed to clear figure");
+    }
+});

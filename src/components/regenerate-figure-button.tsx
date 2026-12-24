@@ -14,7 +14,7 @@ import type { ImageRegion } from "@/lib/image-crop";
 import { ImageDecodeError, prepareImage, renderRegion } from "@/lib/image-pipeline";
 import type { PreparedImage } from "@/lib/image-pipeline";
 
-type FigureResult = { hasFigure: boolean; figureSvg: string | null };
+type FigureResult = { hasFigure: boolean; figureSvg: string | null; figureImage?: string | null; figureSource?: string };
 
 interface RegenerateFigureCommonProps {
     /** 当前题目原图；提供时先框选配图区域再交给 AI */
@@ -48,7 +48,12 @@ export function RegenerateFigureButton({
     const target = targetProp ?? `error-item:${errorItemId}:figure`;
     const defaultReload = useCallback(async () => {
         const item = await apiClient.get<FigureResult>(`/api/error-items/${errorItemId}`);
-        return { hasFigure: item.hasFigure, figureSvg: item.figureSvg };
+        return {
+            hasFigure: item.hasFigure,
+            figureSvg: item.figureSvg,
+            ...(item.figureImage !== undefined ? { figureImage: item.figureImage } : {}),
+            ...(item.figureSource !== undefined ? { figureSource: item.figureSource } : {}),
+        };
     }, [errorItemId]);
     const reloadFigure = reloadProp ?? defaultReload;
     const { running: taskRunning, refresh } = useRunningTask(target);

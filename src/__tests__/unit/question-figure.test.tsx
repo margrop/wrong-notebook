@@ -168,6 +168,21 @@ describe('题目配图', () => {
         expect(uploadMarkup).toContain('AI 重绘');
         expect(uploadMarkup).toContain('原图');
         expect(uploadMarkup).toContain('上传配图');
+        expect(uploadMarkup).not.toContain('移除配图');
+
+        const removableMarkup = renderToStaticMarkup(
+            <LanguageProvider>
+                <FigureScaleEditor svg={svg} onSave={vi.fn()} onRemove={vi.fn()} />
+            </LanguageProvider>,
+        );
+        expect(removableMarkup).toContain('移除配图');
+
+        const readOnlyMarkup = renderToStaticMarkup(
+            <LanguageProvider>
+                <FigureScaleEditor svg={svg} onSave={vi.fn()} onRemove={vi.fn()} readOnly />
+            </LanguageProvider>,
+        );
+        expect(readOnlyMarkup).not.toContain('移除配图');
 
         const emptyBar = renderToStaticMarkup(
             <LanguageProvider>
