@@ -72,8 +72,50 @@ describe('公式编辑入口', () => {
         expect(container.querySelector('textarea')?.value).toBe(value);
     });
 
-    it('只读编辑器不提供公式修改入口', async () => {
+    it('只读编辑器不提供公式修改入口和符号快捷栏', async () => {
         await act(async () => root.render(<LanguageProvider><MarkdownEditor readOnly value="$x$" onChange={vi.fn()} /></LanguageProvider>));
         expect(container.textContent).not.toContain(zh.formula);
+        expect(container.querySelector('[role="toolbar"]')).toBeNull();
+    });
+});
+
+describe('常用数学符号快捷工具栏与实时预览', () => {
+    it('点击快捷符号按钮按光标位置插入片段，支持展开更多符号', async () => {
+        await act(async () => root.render(<LanguageProvider><Harness initial="已知 " /></LanguageProvider>));
+        const textarea = container.querySelector('textarea')!;
+        textarea.setSelectionRange(3, 3);
+
+        const fracBtn = container.querySelector<HTMLButtonElement>(`button[aria-label="${zh.snippets.fraction}"]`)!;
+        await act(async () => fracBtn.click());
+        expect(container.querySelector('textarea')?.value).toBe('已知 $\\frac{}{}$');
+
+        // 展开「更多符号」并插入 ≤
+        const moreBtn = [...container.querySelectorAll<HTMLButtonElement>('[role="toolbar"] button')]
+            .find((b) => b.textContent?.includes(zh.moreSymbols))!;
+        await act(async () => moreBtn.click());
+
+        const leBtn = container.querySelector<HTMLButtonElement>(`button[aria-label="${zh.snippets.le}"]`)!;
+        const updatedTextarea = container.querySelector('textarea')!;
+        updatedTextarea.setSelectionRange(updatedTextarea.value.length, updatedTextarea.value.length);
+        await act(async () => leBtn.click());
+        expect(container.querySelector('textarea')?.value).toBe('已知 $\\frac{}{}$ $\\le$');
+    });
+
+    it('源码模式下提供可折叠的底部实时预览区并渲染 KaTeX', async () => {
+        await act(async () => root.render(<LanguageProvider><Harness initial={'计算 $\\sqrt{9}$'} /></LanguageProvider>));
+
+        const livePreview = container.querySelector('[data-testid="markdown-live-preview"]')!;
+        expect(livePreview.querySelector('.katex')).not.toBeNull();
+
+        const toggleBtn = livePreview.querySelector<HTMLButtonElement>('button')!;
+        expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+
+        await act(async () => toggleBtn.click());
+        expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+        expect(livePreview.querySelector('.katex')).toBeNull();
+
+        await act(async () => toggleBtn.click());
+        expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+        expect(livePreview.querySelector('.katex')).not.toBeNull();
     });
 });
