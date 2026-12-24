@@ -51,7 +51,7 @@ export function RegenerateFigureButton({
         return {
             hasFigure: item.hasFigure,
             figureSvg: item.figureSvg,
-            figureImage: item.figureImage ?? null,
+            ...(item.figureImage !== undefined ? { figureImage: item.figureImage } : {}),
             ...(item.figureSource !== undefined ? { figureSource: item.figureSource } : {}),
         };
     }, [errorItemId]);
