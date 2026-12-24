@@ -76,7 +76,7 @@ General settings cover review before importing (on by default, check the result 
 <details>
 <summary><strong>Question details: formulas, difficulty stars, knowledge points and paper info</strong></summary>
 
-Each question shows its text, knowledge points, grade, term and paper level. Click **Edit grade/semester** to change the grade or term; the review page also provides a selector. You can check the original photo and start practicing similar questions from here.
+Each question shows its text, knowledge points, grade, term and paper level. Click **Edit grade/semester** to change the grade or term; the review page also provides a selector. You can check the original photo and start practicing similar questions from here. The review page opens the question, answer, explanation, student work and mistake analysis in preview mode. Select Source or double-click a preview to edit that field.
 
 ![An English linear-equation question with formulas, difficulty stars, knowledge points, grade and term](doc/screenshots/en/question-detail.png)
 

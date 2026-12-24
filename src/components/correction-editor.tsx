@@ -268,17 +268,20 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
                     <div className="space-y-2">
                         <Label>{t.editor.question}</Label>
                         <MarkdownEditor
+                            defaultMode="preview"
                             value={data.questionText}
                             onChange={(questionText) => update({ questionText })}
                             textareaRef={questionTextRef}
                             className="min-h-[150px] font-mono text-base md:text-sm"
                             placeholder={markdownPlaceholder}
-                        />
-                        <PinyinToolbar
-                            value={data.questionText}
-                            onChange={(questionText) => update({ questionText })}
-                            textareaRef={questionTextRef}
-                            subject={tagSubject}
+                            sourceTools={(
+                                <PinyinToolbar
+                                    value={data.questionText}
+                                    onChange={(questionText) => update({ questionText })}
+                                    textareaRef={questionTextRef}
+                                    subject={tagSubject}
+                                />
+                            )}
                         />
                         <Button
                             variant="default"
@@ -315,12 +318,12 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
 
                     <div className="space-y-2">
                         <Label>{t.editor.answer}</Label>
-                        <MarkdownEditor value={data.answerText} onChange={(answerText) => update({ answerText })} className="min-h-[100px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
+                        <MarkdownEditor defaultMode="preview" value={data.answerText} onChange={(answerText) => update({ answerText })} className="min-h-[100px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
                     </div>
 
                     <div className="space-y-2">
                         <Label>{t.editor.analysis}</Label>
-                        <MarkdownEditor value={data.analysis} onChange={(analysis) => update({ analysis })} className="min-h-[200px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
+                        <MarkdownEditor defaultMode="preview" value={data.analysis} onChange={(analysis) => update({ analysis })} className="min-h-[200px] font-mono text-base md:text-sm" placeholder={markdownPlaceholder} />
                     </div>
 
                     <MistakeFields data={data} onChange={update} />

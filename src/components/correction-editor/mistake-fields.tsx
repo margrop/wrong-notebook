@@ -39,6 +39,7 @@ export function MistakeFields({ data, onChange }: MistakeFieldsProps) {
                 <div className="space-y-2">
                     <Label>{t.editor.wrongAnswerText || "Wrong Answer / Work"}</Label>
                     <MarkdownEditor
+                        defaultMode="preview"
                         value={data.wrongAnswerText || ""}
                         onChange={(value) => onChange({ wrongAnswerText: value, mistakeStatus: value.trim() ? "wrong_attempt" : data.mistakeStatus })}
                         className="min-h-[100px] font-mono text-base md:text-sm"
@@ -48,6 +49,7 @@ export function MistakeFields({ data, onChange }: MistakeFieldsProps) {
                 <div className="space-y-2">
                     <Label>{t.editor.mistakeAnalysis || "Mistake Cause Analysis"}</Label>
                     <MarkdownEditor
+                        defaultMode="preview"
                         value={data.mistakeAnalysis || ""}
                         onChange={(value) => onChange({ mistakeAnalysis: value })}
                         className="min-h-[140px] font-mono text-base md:text-sm"

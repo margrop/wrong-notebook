@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { Page, TestInfo } from '@playwright/test';
 import { test } from './support/fixtures';
 import type { Scenario } from './support/fixtures';
-import { saveCorrectionToNotebook, viewports } from './support/flows';
+import { editCorrectionQuestion, saveCorrectionToNotebook, viewports } from './support/flows';
 
 async function upload(page: Page, scenario: Scenario, path = '/') {
     await scenario.control({ hold: true });
@@ -56,7 +56,7 @@ for (const profile of viewports) {
             await snap(page, testInfo, `${profile.name}-list`);
             await card.getByRole('button', { name: '继续校对' }).click();
             await expect(page).toHaveURL(/\/import-tasks\/[a-f0-9]+$/);
-            const question = page.locator('textarea').first();
+            const question = await editCorrectionQuestion(page);
             await expect(question).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
             const reviewUrl = page.url();
 
@@ -64,7 +64,8 @@ for (const profile of viewports) {
             const other = await context.newPage();
             await scenario.guardPage(other);
             await other.goto(reviewUrl);
-            await expect(other.locator('textarea').first()).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
+            const otherQuestion = await editCorrectionQuestion(other);
+            await expect(otherQuestion).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
             await other.close();
             expect(await analysisCalls(scenario)).toBe(1);
 
@@ -115,7 +116,7 @@ for (const profile of viewports) {
             expect((await scenario.db.importTask.findFirstOrThrow({ where: { userId: scenario.user.id } })).readAt).toBeNull();
             await pending.getByRole('button', { name: '继续校对' }).click();
             await expect(page).toHaveURL(/\/import-tasks\/[a-f0-9]+$/);
-            await expect(page.locator('textarea').first()).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
+            await expect(await editCorrectionQuestion(page)).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
             await expect.poll(async () => (await scenario.db.importTask.findFirstOrThrow({ where: { userId: scenario.user.id } })).readAt).not.toBeNull();
         });
     });

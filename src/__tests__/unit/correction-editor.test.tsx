@@ -75,6 +75,22 @@ const selectPaper = (value: string) => act(async () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
 });
 
+it('校对页五个字段默认预览，只有选中的字段切换到源代码', async () => {
+    await renderEditor();
+    const pane = container.querySelector('#correction-edit-pane')!;
+    const selected = () => Array.from(pane.querySelectorAll('[role="tab"][aria-selected="true"]'), tab => tab.textContent);
+    const { preview, source } = translations.zh.markdownEditor;
+    expect(selected()).toEqual(Array(5).fill(preview));
+    const pinyin = () => pane.textContent?.includes(translations.zh.pinyinToolbar.title);
+    expect(pinyin()).toBe(false);
+    await clickButton(source);
+    expect(pinyin()).toBe(true);
+    expect(selected()).toEqual([source, preview, preview, preview, preview]);
+    expect(pane.querySelector('textarea')?.value).toBe('求和');
+    await act(async () => pane.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click());
+    expect(selected()).toEqual(Array(5).fill(preview));
+});
+
 describe('校对页的默认卷别与手工覆盖', () => {
     it('保留题目已有的年级，允许选择其他年级后保存', async () => {
         await renderEditor({ gradeSemester: '四年级上' });

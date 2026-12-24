@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ComponentProps, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { Code2, Eye } from "lucide-react";
 import { FormulaDialog } from "@/components/formula-editor/formula-dialog";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 type EditorMode = "source" | "preview";
 
 interface MarkdownEditorProps extends Omit<ComponentProps<"textarea">, "value" | "onChange"> {
+    defaultMode?: EditorMode;
+    sourceTools?: ReactNode;
     value: string;
     onChange: (value: string) => void;
     /** 外部拼音工具等需要按光标位置插入内容时传入 */
@@ -24,9 +26,9 @@ interface MarkdownEditorProps extends Omit<ComponentProps<"textarea">, "value" |
  * 支持 Markdown 与 LaTeX 的编辑框：可在「源代码」和「预览」之间切换，
  * 预览与题目页面使用同一个渲染器，所见即最终显示效果。
  */
-export function MarkdownEditor({ value, onChange, className, textareaRef, ...textareaProps }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, className, textareaRef, sourceTools, defaultMode = "source", ...textareaProps }: MarkdownEditorProps) {
     const { t } = useLanguage();
-    const [mode, setMode] = useState<EditorMode>("source");
+    const [mode, setMode] = useState<EditorMode>(defaultMode);
     const panelId = useId();
 
     const tabs: { mode: EditorMode; label: string; icon: typeof Code2 }[] = [
@@ -118,6 +120,7 @@ export function MarkdownEditor({ value, onChange, className, textareaRef, ...tex
                     </div>
                 )}
             </div>
+            {mode === "source" && sourceTools}
         </div>
     );
 }

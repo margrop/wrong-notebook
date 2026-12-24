@@ -16,6 +16,17 @@ export async function saveCorrectionToNotebook(page: Page) {
     await saveButton.click();
 }
 
+/** 校对页字段默认显示预览；切到题目的源代码后再输入 */
+export async function editCorrectionQuestion(page: Page) {
+    const pane = page.locator('#correction-edit-pane');
+    const paneToggle = page.getByRole('tablist', { name: /编辑与预览切换|Edit and preview panes/ });
+    if (await paneToggle.isVisible()) {
+        await paneToggle.getByRole('tab', { name: /^(编辑|Edit)$/ }).click();
+    }
+    await pane.getByRole('tab', { name: /源代码|Source/ }).first().click();
+    return pane.locator('textarea').first();
+}
+
 export async function importImage(page: Page, scenario: Scenario, confirm: boolean, onCorrection?: (page: Page) => Promise<void>) {
     await scenario.db.user.update({ where: { id: scenario.user.id }, data: { confirmBeforeImport: confirm } });
     await scenario.control({ hold: true });
@@ -43,7 +54,7 @@ export async function importImage(page: Page, scenario: Scenario, confirm: boole
         await page.getByTestId('pending-import-task').getByRole('button', { name: '继续校对' }).click();
         await expect(page.getByRole('heading', { level: 2 })).toContainText(/校对|Review|Correct/);
         if (onCorrection) await onCorrection(page);
-        const question = page.locator('textarea').first();
+        const question = await editCorrectionQuestion(page);
         await expect(question).toHaveValue(`求解方程 x + 2 = 5。${scenario.marker}`);
         await question.fill(`校对后的方程 x + 2 = 5。${scenario.marker}`);
         await expect(page.getByText('一元一次方程', { exact: true }).first()).toBeVisible();
