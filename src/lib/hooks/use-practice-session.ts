@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/lib/error-message";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { toast } from "@/lib/feedback";
 import { useRunningTask } from "@/lib/hooks/use-running-task";
+import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import type { ParsedQuestion } from "@/lib/ai/types";
 import type { LastPractice } from "@/lib/last-practice";
 import type { AppConfig, PracticeResult } from "@/types/api";
@@ -15,7 +16,25 @@ import type { AppConfig, PracticeResult } from "@/types/api";
 export type PracticeDifficulty = "easy" | "medium" | "hard" | "harder";
 export type PracticeSource = 'ai' | 'bank' | 'bankVariant';
 
+export const PRACTICE_SOURCE_STORAGE_KEY = "practice-source";
+export const PRACTICE_DIFFICULTY_STORAGE_KEY = "practice-difficulty";
+
+const PRACTICE_SOURCES: readonly PracticeSource[] = ['ai', 'bank', 'bankVariant'];
+const PRACTICE_DIFFICULTIES: readonly PracticeDifficulty[] = ["easy", "medium", "hard", "harder"];
+
 const DEFAULT_TIMEOUT = 180000;
+
+type ItemChoice = {
+    source?: PracticeSource;
+    difficulty?: PracticeDifficulty;
+};
+
+type ItemChoices = Record<string, ItemChoice>;
+
+/** 更新指定错题的来源/难度覆盖，未给出的字段沿用该错题已有的值 */
+function mergeItemChoice(choices: ItemChoices, errorItemId: string, patch: ItemChoice): ItemChoices {
+    return { ...choices, [errorItemId]: { ...choices[errorItemId], ...patch } };
+}
 
 /** AI 错误码对应的提示，未知错误用默认文案 */
 const AI_ERROR_KEYS = [
@@ -44,9 +63,19 @@ export function usePracticeSession(errorItemId: string | null) {
     const [grading, setGrading] = useState(false);
     const [gradeReason, setGradeReason] = useState<string | null>(null);
     const [gradeFailed, setGradeFailed] = useState(false);
-    const [difficulty, setDifficulty] = useState<PracticeDifficulty>("medium");
+    // 浏览器记住的默认来源与难度，供没有练习记录的错题使用
+    const [savedDifficulty, saveDifficulty] = useStoredChoice<PracticeDifficulty>(
+        PRACTICE_DIFFICULTY_STORAGE_KEY, PRACTICE_DIFFICULTIES, "medium",
+    );
+    const [savedSource, saveSource] = useStoredChoice<PracticeSource>(
+        PRACTICE_SOURCE_STORAGE_KEY, PRACTICE_SOURCES, "ai",
+    );
+    // 每道错题自己的覆盖值：上次生成的练习优先于浏览器默认值
+    const [itemChoices, setItemChoices] = useState<ItemChoices>({});
+    const currentChoice = errorItemId ? itemChoices[errorItemId] : undefined;
+    const difficulty = currentChoice?.difficulty ?? savedDifficulty;
     // 出题来源：ai 按错题生成变式题，bank 从真题库按知识点选题，bankVariant 先选题库题目再生成变式题
-    const [source, setSource] = useState<PracticeSource>('ai');
+    const source = currentChoice?.source ?? savedSource;
     // 生成当前题目时使用的难度（下拉框改动后不影响已生成题目的记录）
     const [generatedDifficulty, setGeneratedDifficulty] = useState<string>("medium");
     // 每生成一道新题递增，用于重置结果卡片
@@ -55,6 +84,18 @@ export function usePracticeSession(errorItemId: string | null) {
     // 当前题目的生成时间；读取暂存题目期间不显示生成按钮，避免闪烁
     const [generatedAt, setGeneratedAt] = useState<string | null>(null);
     const [loadingCached, setLoadingCached] = useState(true);
+
+    const setDifficulty = (value: PracticeDifficulty) => {
+        saveDifficulty(value);
+        if (!errorItemId) return;
+        setItemChoices(prev => mergeItemChoice(prev, errorItemId, { difficulty: value }));
+    };
+
+    const setSource = (value: PracticeSource) => {
+        saveSource(value);
+        if (!errorItemId) return;
+        setItemChoices(prev => mergeItemChoice(prev, errorItemId, { source: value }));
+    };
 
     useEffect(() => {
         apiClient.get<AppConfig>("/api/settings")
@@ -81,8 +122,10 @@ export function usePracticeSession(errorItemId: string | null) {
                     requiresImage: false,
                     figureSvg: practice.figureSvg ?? null,
                 });
-                setDifficulty(practice.difficulty);
-                setSource(practice.source ?? 'ai');
+                setItemChoices(prev => mergeItemChoice(prev, errorItemId, {
+                    difficulty: practice.difficulty,
+                    source: practice.source ?? 'ai',
+                }));
                 setGeneratedDifficulty(practice.difficulty);
                 setGeneratedAt(practice.generatedAt);
             })
@@ -125,8 +168,10 @@ export function usePracticeSession(errorItemId: string | null) {
                         requiresImage: false,
                         figureSvg: practice.figureSvg ?? null,
                     });
-                    setDifficulty(practice.difficulty);
-                    setSource(practice.source ?? 'ai');
+                    setItemChoices(prev => mergeItemChoice(prev, errorItemId, {
+                        difficulty: practice.difficulty,
+                        source: practice.source ?? 'ai',
+                    }));
                     setGeneratedAt(practice.generatedAt);
                 })
                 .catch(err => frontendLogger.warn('[Practice]', 'Failed to reload last practice question', { error: err }));

@@ -8,7 +8,11 @@ import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { translations } from '@/lib/translations';
-import { usePracticeSession } from '@/lib/hooks/use-practice-session';
+import {
+    PRACTICE_DIFFICULTY_STORAGE_KEY,
+    PRACTICE_SOURCE_STORAGE_KEY,
+    usePracticeSession,
+} from '@/lib/hooks/use-practice-session';
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
@@ -31,7 +35,7 @@ vi.mock('@/lib/frontend-logger', () => ({ frontendLogger: { info: vi.fn(), warn:
 type Session = ReturnType<typeof usePracticeSession>;
 
 const generated = { questionText: '3 + 4 = ?', answerText: '7', analysis: '加法', subject: '数学', knowledgePoints: [], generatedAt: '2026-10-31T00:00:00Z' };
-const lastPractice = { questionText: '上次的题', answerText: '5', analysis: '上次解析', subject: '数学', difficulty: 'hard', generatedAt: '2026-10-30T00:00:00Z' };
+const lastPractice = { questionText: '上次的题', answerText: '5', analysis: '上次解析', subject: '数学', difficulty: 'hard', source: 'bankVariant', generatedAt: '2026-10-30T00:00:00Z' };
 
 let root: Root;
 let container: HTMLDivElement;
@@ -60,6 +64,7 @@ function mockGet(practice: unknown = null) {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     mockGet();
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     container = document.createElement('div');
@@ -84,6 +89,79 @@ describe('usePracticeSession', () => {
         expect(session.generatedDifficulty).toBe('hard');
         expect(session.generatedAt).toBe(lastPractice.generatedAt);
         expect(session.loadingCached).toBe(false);
+    });
+
+    it('选择来源和难度后写入浏览器，新进入另一道错题时沿用', async () => {
+        await render();
+        await act(async () => {
+            session.setSource('bank');
+            session.setDifficulty('easy');
+        });
+        expect(localStorage.getItem(PRACTICE_SOURCE_STORAGE_KEY)).toBe('bank');
+        expect(localStorage.getItem(PRACTICE_DIFFICULTY_STORAGE_KEY)).toBe('easy');
+
+        await act(async () => root.unmount());
+        root = createRoot(container);
+        mocks.post.mockResolvedValueOnce(generated);
+        await render('item-2');
+
+        expect(session.source).toBe('bank');
+        expect(session.difficulty).toBe('easy');
+        await act(async () => session.generateQuestion());
+        expect(mocks.post).toHaveBeenCalledWith('/api/practice/generate',
+            { errorItemId: 'item-2', language: expect.any(String), difficulty: 'easy', source: 'bank' },
+            { timeout: 60000, recoverable: true });
+    });
+
+    it('查看有练习记录的错题不覆盖浏览器默认值，无记录的另一道错题沿用默认值', async () => {
+        localStorage.setItem(PRACTICE_SOURCE_STORAGE_KEY, 'bank');
+        localStorage.setItem(PRACTICE_DIFFICULTY_STORAGE_KEY, 'easy');
+        mockGet(lastPractice);
+        await render('item-1');
+
+        expect(session.source).toBe('bankVariant');
+        expect(session.difficulty).toBe('hard');
+        expect(localStorage.getItem(PRACTICE_SOURCE_STORAGE_KEY)).toBe('bank');
+        expect(localStorage.getItem(PRACTICE_DIFFICULTY_STORAGE_KEY)).toBe('easy');
+
+        await act(async () => root.unmount());
+        root = createRoot(container);
+        mockGet();
+        await render('item-2');
+
+        expect(session.source).toBe('bank');
+        expect(session.difficulty).toBe('easy');
+    });
+
+    it('保存的来源或难度不合法时回退默认值', async () => {
+        localStorage.setItem(PRACTICE_SOURCE_STORAGE_KEY, 'not-a-source');
+        localStorage.setItem(PRACTICE_DIFFICULTY_STORAGE_KEY, 'not-a-difficulty');
+        await render();
+
+        expect(session.source).toBe('ai');
+        expect(session.difficulty).toBe('medium');
+    });
+
+    it('查看上次练习后修改来源，保留该错题上次的难度', async () => {
+        localStorage.setItem(PRACTICE_DIFFICULTY_STORAGE_KEY, 'easy');
+        mockGet(lastPractice);
+        await render();
+
+        await act(async () => session.setSource('ai'));
+
+        expect(session.source).toBe('ai');
+        expect(session.difficulty).toBe('hard');
+        expect(localStorage.getItem(PRACTICE_DIFFICULTY_STORAGE_KEY)).toBe('easy');
+    });
+
+    it('查看上次练习后修改难度，保留该错题上次的来源', async () => {
+        mockGet(lastPractice);
+        await render();
+
+        await act(async () => session.setDifficulty('easy'));
+
+        expect(session.difficulty).toBe('easy');
+        expect(session.source).toBe('bankVariant');
     });
 
     it('没有错题 ID 时不读取上次练习', async () => {
