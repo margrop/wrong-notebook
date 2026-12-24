@@ -24,12 +24,14 @@ interface ImageCropperToolbarProps {
     onClearRegions: () => void;
     partCount: number;
     onAddPart?: () => void;
+    onAddFromAlbum?: () => void;
+    editingPart?: boolean;
     onCancel: () => void;
     onMultiConfirm: () => void;
     onConfirm: () => void;
 }
 
-/** 裁剪弹窗底部：手机端默认折叠模式与擦除工具，仅保留取消与确认入库 */
+/** 裁剪弹窗底部：手机端默认折叠模式与擦除工具，单题模式常驻继续拍摄 */
 export function ImageCropperToolbar({
     mode,
     modes,
@@ -46,6 +48,8 @@ export function ImageCropperToolbar({
     onClearRegions,
     partCount,
     onAddPart,
+    onAddFromAlbum,
+    editingPart,
     onCancel,
     onMultiConfirm,
     onConfirm,
@@ -53,7 +57,7 @@ export function ImageCropperToolbar({
     const { t } = useLanguage();
     const [showMobileTools, setShowMobileTools] = useState(false);
     const hasExtraTools = modes.length > 1 || (eraseEnabled && mode !== "multi") || (mode === "single" && Boolean(onAddPart));
-    const toolsVisibleClass = showMobileTools || erasing || mode !== "single" || partCount > 0 ? "block" : "hidden sm:block";
+    const toolsVisibleClass = showMobileTools || erasing || mode !== "single" ? "block" : "hidden sm:block";
 
     const modeLabel: Record<CropMode, string> = { single: t.batchImport.singleMode, auto: t.batchImport.autoMode, multi: t.batchImport.multiMode };
     const brushLabel: Record<BrushSize, string> = { thin: t.common.cropper.brushThin, medium: t.common.cropper.brushMedium, thick: t.common.cropper.brushThick };
@@ -81,6 +85,9 @@ export function ImageCropperToolbar({
                             </button>
                         ))}
                     </div>
+                )}
+                {mode === "single" && onAddFromAlbum && (
+                    <Button variant="outline" size="sm" onClick={onAddFromAlbum}>{t.upload.parts.album}</Button>
                 )}
                 {eraseEnabled && mode !== "multi" && (
                     <div className="flex flex-wrap items-center gap-2">
@@ -154,23 +161,25 @@ export function ImageCropperToolbar({
                             {t.batchImport.start.replace("{count}", String(regionCount))}
                         </Button>
                     ) : (
-                        <>
+                        <div className={mode === "single" && onAddPart ? "grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto" : "contents"}>
                             {mode === "single" && onAddPart && (
                                 <Button
                                     variant="secondary"
-                                    className={`${showMobileTools || partCount > 0 ? "inline-flex" : "hidden sm:inline-flex"} h-8 sm:h-9`}
+                                    className="h-9 px-3"
                                     onClick={onAddPart}
                                     data-testid="crop-add-part"
                                 >
                                     {t.upload.parts.addNext}
                                 </Button>
                             )}
-                            <Button className="h-8 sm:h-9" onClick={onConfirm}>
+                            <Button className="h-9 px-2 max-sm:text-xs" onClick={onConfirm}>
                                 {mode === "auto" ? t.batchImport.autoStart
+                                    : editingPart ? t.upload.parts.save
                                     : partCount > 0 ? t.upload.parts.confirm.replace("{count}", String(partCount + 1))
+                                    : onAddPart ? t.upload.parts.recognize
                                     : (t.common.confirm || "Confirm")}
                             </Button>
-                        </>
+                        </div>
                     )}
                 </div>
             </div>

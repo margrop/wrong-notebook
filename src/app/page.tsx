@@ -10,7 +10,7 @@ import { CorrectionEditor } from "@/components/correction-editor";
 import { DirectTextEditor } from "@/components/direct-text-editor";
 import { FileImportPanel } from "@/components/file-import/file-import-panel";
 import { HomeHero } from "@/components/home-hero";
-import { ImageCropper } from "@/components/image-cropper";
+import { ImportCropper } from "@/components/import-cropper";
 import { ImportResultBanner } from "@/components/import-result-banner";
 import { NotebookSelector } from "@/components/notebook-selector";
 import { PendingImportTask } from "@/components/import-tasks/pending-import-task";
@@ -31,7 +31,7 @@ import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
 import { useMobileViewport } from "@/lib/hooks/use-mobile-viewport";
-import { MAX_QUESTION_PARTS, useQuestionImport } from "@/lib/hooks/use-question-import";
+import { useQuestionImport } from "@/lib/hooks/use-question-import";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import { HOME_INPUT_MODES, INPUT_MODE_STORAGE_KEY } from "@/lib/ui-preferences";
 import type { HomeInputMode } from "@/lib/ui-preferences";
@@ -215,7 +215,7 @@ function HomeContent() {
                                 <>
                                     {flow.parts.length > 0 && (
                                         <QuestionPartsBar
-                                            parts={flow.parts.map((part) => part.dataUrl)}
+                                            {...flow.partControls}
                                             busy={flow.isBusy}
                                             onFinish={() => void flow.finishParts()}
                                             onDiscard={flow.discardParts}
@@ -254,18 +254,7 @@ function HomeContent() {
                     </>
                 )}
 
-                {flow.croppingImage && (
-                    <ImageCropper
-                        imageSrc={flow.croppingImage}
-                        open={flow.isCropperOpen}
-                        onClose={flow.closeCropper}
-                        onRegionsSelected={flow.cropRegions}
-                        allowMulti={flow.parts.length === 0}
-                        onAutoSplit={flow.parts.length === 0 ? flow.autoSplitImage : undefined}
-                        onAddPart={flow.parts.length < MAX_QUESTION_PARTS - 1 ? flow.addPart : undefined}
-                        partCount={flow.parts.length}
-                    />
-                )}
+                <ImportCropper flow={flow} />
 
                 {flow.step === "review" && flow.parsedData && (
                     <CorrectionEditor

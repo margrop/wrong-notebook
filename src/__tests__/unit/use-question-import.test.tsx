@@ -108,6 +108,47 @@ afterEach(async () => {
 });
 
 describe('题目导入流程', () => {
+    it('快速连拍等待正面暂存后再解码背面，重裁或移除正面不关闭背面', async () => {
+        await render();
+        const front = new File(['front'], 'front.jpg');
+        const back = new File(['back'], 'back.jpg');
+        await act(async () => { await flow.selectImage(front); });
+        pipeline.prepareImage.mockResolvedValueOnce({ ...prepared, previewUrl: 'blob:back' });
+        await act(async () => {
+            void flow.addPart(FULL[0]);
+            await flow.continueFile(back);
+        });
+        expect(flow.partControls.parts).toEqual([IMAGE]);
+        expect(flow.croppingImage).toBe('blob:back');
+        await act(async () => flow.partControls.onEdit(0));
+        expect(flow.partEditor?.file).toBe(front);
+        await act(async () => flow.partEditor?.onSave({ ...flow.parts[0], dataUrl: 'recropped' }));
+        expect(flow.partControls.parts).toEqual(['recropped']);
+        await act(async () => flow.partControls.onRemove(0));
+        expect(flow.parts).toHaveLength(0);
+        expect(flow.croppingImage).toBe('blob:back');
+        expect(flow.isCropperOpen).toBe(true);
+        expect(mocks.createImportTask).not.toHaveBeenCalled();
+    });
+
+    it('取消续拍保留暂存，下一张裁剪失败时不覆盖原图', async () => {
+        await render();
+        await act(async () => { await flow.selectImage(new File(['front'], 'front.jpg')); });
+        await act(async () => { await flow.addPart(FULL[0]); });
+        expect(flow.isCropperOpen).toBe(false);
+        expect(flow.parts).toHaveLength(1);
+        await act(async () => { await flow.selectImage(new File(['back'], 'back.jpg')); });
+        pipeline.renderRegion.mockRejectedValueOnce(new Error('crop failed'));
+        await act(async () => {
+            void flow.addPart(FULL[0]);
+            await flow.continueFile(new File(['other'], 'other.jpg'));
+        });
+        expect(pipeline.prepareImage).toHaveBeenCalledTimes(2);
+        expect(flow.isCropperOpen).toBe(true);
+        expect(flow.parts).toHaveLength(1);
+        expect(mocks.createImportTask).not.toHaveBeenCalled();
+    });
+
     it('未开启人工确认时上传后创建服务端任务，不再遮挡页面；服务端入库后状态卡显示已保存，不自动标记已读', async () => {
         mocks.createImportTask.mockResolvedValueOnce(task());
         mocks.fetchImportTask.mockResolvedValue(task({ status: 'saved', errorItemId: 'saved', errorItemShortId: 'AbC234', notebookName: '数学', unread: true }));

@@ -9,6 +9,8 @@ import "react-image-crop/dist/ReactCrop.css";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ImageCropperToolbar } from "@/components/image-cropper-toolbar";
+import { QuestionPartThumbnails } from "@/components/question-part-thumbnails";
+import type { PartControls } from "@/components/question-part-thumbnails";
 import { RegionSelector } from "@/components/region-selector";
 import { ZoomControls } from "@/components/zoom-controls";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -45,19 +47,34 @@ interface ImageCropperProps {
     allowMulti?: boolean;
     /** 提供时显示「自动分题」模式：返回所框的试卷区域（相对坐标），由 AI 识别其中的每道题 */
     onAutoSplit?: (region: ImageRegion) => void;
-    /** 单题模式下提供「下一段在另一张」：返回这一段的区域，由调用方暂存后继续选下一张 */
+    /** 单题模式下提供「继续拍摄」：返回这一段的区域，由调用方暂存后继续选下一张 */
     onAddPart?: (region: ImageRegion) => void;
     /** 已暂存的段数：大于 0 时本张是后续段，确认后与前面各段拼成一题 */
     partCount?: number;
+    onContinueFile?: (file: File) => void;
+    partControls?: PartControls;
+    editingPart?: boolean;
     /** 提供「擦除做题痕迹」画笔，裁剪结果一并擦除；默认提供 */
     eraseEnabled?: boolean;
 }
 
-export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiCropComplete, onRegionsSelected, allowMulti = true, onAutoSplit, onAddPart, partCount = 0, eraseEnabled = true }: ImageCropperProps) {
+export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiCropComplete, onRegionsSelected, allowMulti = true, onAutoSplit, onAddPart, partCount = 0, onContinueFile, partControls, editingPart, eraseEnabled = true }: ImageCropperProps) {
     const { t } = useLanguage();
     const { rotation, rotatedSrc, rotate: rotatePreview } = useCropRotationPreview(imageSrc);
     // 始终保存百分比坐标，缩放改变图片显示尺寸后仍然准确
     const [crop, setCrop] = useState<Crop>();
+    const camera = useRef<HTMLInputElement>(null);
+    const album = useRef<HTMLInputElement>(null);
+    const pickNext = (input: HTMLInputElement | null) => {
+        // 在点击事件内唤起相机，异步裁剪完成后浏览器可能已撤销用户激活。
+        input?.click();
+        onAddPart?.(selectedRegion());
+    };
+    const acceptFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) onContinueFile?.(file);
+    };
     const imgRef = useRef<HTMLImageElement>(null);
     // 记住上次选的模式；本裁剪框不提供该模式（如已有暂存分段时没有自动分题）时用单题裁剪
     const [savedMode, saveMode] = useStoredChoice<CropMode>(CROP_MODE_STORAGE_KEY, CROP_MODES, "single");
@@ -162,6 +179,12 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
 
     return (
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+            {onContinueFile && (
+                <>
+                    <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={acceptFile} data-testid="continue-camera" />
+                    <input hidden ref={album} type="file" accept="image/*" onChange={acceptFile} data-testid="continue-album" />
+                </>
+            )}
             <DialogContent className="max-w-3xl lg:max-w-5xl h-[90vh] flex flex-col p-0 gap-0">
                 <DialogHeader className="p-4 border-b shrink-0">
                     <DialogTitle>{t.common.cropper?.title || "Crop Image"}</DialogTitle>
@@ -195,11 +218,16 @@ export function ImageCropper({ imageSrc, open, onClose, onCropComplete, onMultiC
                     <div className="absolute right-3 top-3"><ZoomControls zoom={zoom} onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={resetZoom} /></div>
                 </div>
 
+                {partControls && partCount > 0 && (
+                    <div className="shrink-0 px-3 py-1"><QuestionPartThumbnails {...partControls} current={rotatedSrc} /></div>
+                )}
                 <ImageCropperToolbar
                     mode={mode} modes={modes} onModeChange={setMode} eraseEnabled={eraseEnabled} erasing={erasing} onToggleErase={toggleErasing}
                     brushSize={brushSize} onBrushSizeChange={setBrushSize} strokeCount={strokes.length} onUndoErase={() => setStrokes(strokes.slice(0, -1))}
                     onClearErase={() => setStrokes([])} regionCount={regions.length} onClearRegions={() => setRegions([])} partCount={partCount}
-                    onAddPart={onAddPart ? () => onAddPart(selectedRegion()) : undefined} onCancel={onClose} onMultiConfirm={handleMultiConfirm} onConfirm={handleConfirm}
+                    onAddPart={onAddPart ? () => pickNext(camera.current) : undefined}
+                    onAddFromAlbum={onAddPart && onContinueFile ? () => pickNext(album.current) : undefined}
+                    editingPart={editingPart} onCancel={onClose} onMultiConfirm={handleMultiConfirm} onConfirm={handleConfirm}
                 />
             </DialogContent>
         </Dialog>
