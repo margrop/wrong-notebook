@@ -2388,6 +2388,7 @@ export const zh = {
             tags: "知识点（可选）",
             tagsPlaceholder: "只抽取带这些知识点的题目",
             scope: "题目范围",
+            masteryStatusesHint: "可多选；不选或全选表示不限制掌握状态。",
             scopes: {
                 unmastered: "未掌握",
                 mastered: "已掌握",

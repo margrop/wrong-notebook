@@ -1,6 +1,35 @@
 /** 组卷共享的常量与类型定义，供 exam.ts 与各子模块引用。 */
+import { MASTERY_STATUSES } from '@/lib/mastery-status';
+import type { MasteryStatus } from '@/lib/mastery-status';
+
 export const EXAM_SCOPES = ['unmastered', 'mastered', 'all'] as const;
 export type ExamScope = typeof EXAM_SCOPES[number];
+
+/** 去重并按固定顺序（待复习 / 复习中 / 已掌握）规范化掌握状态列表 */
+export function normalizeMasteryStatuses(statuses: readonly MasteryStatus[]): MasteryStatus[] {
+    const selected = new Set(statuses);
+    return MASTERY_STATUSES.filter((status) => selected.has(status));
+}
+
+/** 根据传入的掌握状态多选或旧版 scope 解析出有效过滤状态；返回空数组表示不限制（全部） */
+export function resolveMasteryStatuses(scope: ExamScope, masteryStatuses?: readonly MasteryStatus[]): MasteryStatus[] {
+    if (masteryStatuses !== undefined) {
+        const normalized = normalizeMasteryStatuses(masteryStatuses);
+        return normalized.length === MASTERY_STATUSES.length ? [] : normalized;
+    }
+    if (scope === 'unmastered') return ['new', 'reviewing'];
+    if (scope === 'mastered') return ['mastered'];
+    return [];
+}
+
+/** 由掌握状态多选回推兼容用的旧版 scope 字段 */
+export function deriveScopeFromMasteryStatuses(masteryStatuses: readonly MasteryStatus[]): ExamScope {
+    const normalized = normalizeMasteryStatuses(masteryStatuses);
+    if (normalized.length === 0 || normalized.length === MASTERY_STATUSES.length) return 'all';
+    if (normalized.length === 1 && normalized[0] === 'mastered') return 'mastered';
+    if (normalized.every((status) => status === 'new' || status === 'reviewing')) return 'unmastered';
+    return 'all';
+}
 export const EXAM_DIFFICULTIES = ['easy', 'medium', 'hard', 'harder'] as const;
 export type ExamDifficulty = typeof EXAM_DIFFICULTIES[number];
 /** 组卷模式：generate 举一反三新题（默认）/ original 原题直出 */
@@ -31,6 +60,8 @@ export interface ExamSelection {
     /** 真题库年级多选过滤（1–12，对应一年级到高三）；缺省或空数组不限制 */
     grades?: number[];
     scope: ExamScope;
+    /** 掌握状态多选过滤（待复习 / 复习中 / 已掌握）；空数组表示不限制，缺省时回退 scope */
+    masteryStatuses?: MasteryStatus[];
     count: number;
     pickRule?: ExamPickRule;
     /** 只抽上次答对或答错的题；未作答的题不参与 */

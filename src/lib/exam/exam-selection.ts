@@ -3,10 +3,10 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { getMasteryThreshold } from "@/lib/mastery";
-import { DEFAULT_MASTERY_THRESHOLD, masteryStatusWhere } from "@/lib/mastery-status";
+import { DEFAULT_MASTERY_THRESHOLD, MASTERY_STATUSES, masteryStatusWhere } from "@/lib/mastery-status";
 import { QUESTION_TYPES } from "@/lib/question/question-type";
 import { orderByQuestionIds, parseQuestionIdEntries, questionIdQueryParts } from "@/lib/exam/exam-question-ids";
-import { DEFAULT_EXAM_PICK_RULE, NO_ITEM_SOURCE } from "@/lib/exam/exam-types";
+import { DEFAULT_EXAM_PICK_RULE, NO_ITEM_SOURCE, resolveMasteryStatuses } from "@/lib/exam/exam-types";
 import type { ExamPickRule, ExamSelection } from "@/lib/exam/exam-types";
 
 /** 组卷抽题条件构造与原题选择。 */
@@ -49,16 +49,14 @@ export function buildSourceWhere(userId: string, selection: ExamSelection, maste
         subjectId: { in: selection.subjectIds },
         shortId: { not: null },
     };
-    // 未掌握包括待复习和复习中（显式按 new/reviewing 取 OR，避免 SQLite 中 NOT 作用于可空列 masterySource 时漏掉 NULL 行）
-    if (selection.scope === 'unmastered') {
+    // 与错题本复用同一套复习状态条件（显式按选中的状态取 OR，避免 SQLite 中 NOT 作用于可空列 masterySource 时漏掉 NULL 行）
+    const masteryStatuses = resolveMasteryStatuses(selection.scope, selection.masteryStatuses);
+    if (masteryStatuses.length === 1) {
+        where.AND = [masteryStatusWhere(masteryStatuses[0], masteryThreshold)];
+    } else if (masteryStatuses.length > 1 && masteryStatuses.length < MASTERY_STATUSES.length) {
         where.AND = [{
-            OR: [
-                masteryStatusWhere('new', masteryThreshold),
-                masteryStatusWhere('reviewing', masteryThreshold),
-            ],
+            OR: masteryStatuses.map((status) => masteryStatusWhere(status, masteryThreshold)),
         }];
-    } else if (selection.scope === 'mastered') {
-        where.AND = [masteryStatusWhere('mastered', masteryThreshold)];
     }
     if (selection.tagNames && selection.tagNames.length > 0) {
         where.tags = { some: { name: { in: selection.tagNames } } };

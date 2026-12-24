@@ -5,21 +5,23 @@ import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
     EXAM_FORM_DIFFICULTIES as DIFFICULTIES,
+    EXAM_FORM_MASTERY_STATUSES as MASTERY_STATUS_OPTIONS,
     EXAM_FORM_MAX_COUNT,
     EXAM_FORM_PRACTICE_STATUSES as PRACTICE_STATUSES,
-    EXAM_FORM_SCOPES as SCOPES,
     clampExamCount,
 } from "@/lib/exam/exam-form-preferences";
 import type { ExamFormDifficulty, ExamFormPracticeDifficulty, ExamFormPreferences } from "@/lib/exam/exam-form-preferences";
+import type { MasteryStatus } from "@/lib/mastery-status";
 
 interface RangeSectionProps {
     mode: ExamFormPreferences["mode"];
     source: ExamFormPreferences["source"];
-    scope: ExamFormPreferences["scope"];
+    masteryStatuses: MasteryStatus[];
     count: number;
     difficulty: ExamFormDifficulty;
     practiceDifficulty: ExamFormPracticeDifficulty;
     practiceStatus: ExamFormPreferences["practiceStatus"];
+    onToggleMasteryStatus: (status: MasteryStatus) => void;
     onUpdatePreferences: (patch: Partial<ExamFormPreferences>) => void;
 }
 
@@ -27,34 +29,50 @@ interface RangeSectionProps {
 export function RangeSection({
     mode,
     source,
-    scope,
+    masteryStatuses,
     count,
     difficulty,
     practiceDifficulty,
     practiceStatus,
+    onToggleMasteryStatus,
     onUpdatePreferences,
 }: RangeSectionProps) {
     const { t } = useLanguage();
     const difficultyLabels = t.practice.difficulty as Record<string, string>;
     const isPracticeSource = source === "practice-questions";
+    const masteryLabels: Record<MasteryStatus, string> = {
+        new: t.filter.review,
+        reviewing: t.filter.reviewing,
+        mastered: t.filter.mastered,
+    };
     return (
         <div className="space-y-4">
         <div className={`grid gap-4 ${mode === "generate" || isPracticeSource ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {source === "error-items" && (
-                <div className="space-y-2">
-                    <Label>{t.exam.scope}</Label>
-                    <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
-                        {SCOPES.map((value) => (
-                            <button
-                                key={value}
-                                type="button"
-                                onClick={() => onUpdatePreferences({ scope: value })}
-                                className={`rounded px-2 py-1.5 text-sm transition-colors ${scope === value ? "bg-background shadow-sm font-medium" : "text-muted-foreground"}`}
-                            >
-                                {t.exam.scopes[value]}
-                            </button>
-                        ))}
+                <div className="space-y-2" data-testid="exam-mastery-status-filter">
+                    <Label>{t.filter.masteryStatus}</Label>
+                    <div className="flex flex-wrap gap-2">
+                        {MASTERY_STATUS_OPTIONS.map((status) => {
+                            const selected = masteryStatuses.includes(status);
+                            return (
+                                <button
+                                    key={status}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    data-testid={`exam-mastery-${status}`}
+                                    onClick={() => onToggleMasteryStatus(status)}
+                                    className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                                        selected
+                                            ? "border-primary bg-primary text-primary-foreground"
+                                            : "border-input bg-background hover:bg-muted"
+                                    }`}
+                                >
+                                    {masteryLabels[status]}
+                                </button>
+                            );
+                        })}
                     </div>
+                    <p className="text-xs text-muted-foreground">{t.exam.masteryStatusesHint}</p>
                 </div>
             )}
             <div className="space-y-2">

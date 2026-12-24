@@ -8,8 +8,10 @@ import { getAppTimeZone } from "@/lib/config";
 import { formatDateTime } from "@/lib/date-time";
 import { PRACTICE_RESULTS, scheduleMasteryEvaluation } from "@/lib/mastery";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
+import type { MasteryStatus } from "@/lib/mastery-status";
 import {
     createExamPaperFromSources,
+    deriveScopeFromMasteryStatuses,
     generateExamPaper,
     isPaperGenerating,
     recordExamResults,
@@ -27,6 +29,7 @@ export interface CreateExamInput {
     questionTypes?: string[];
     itemSources?: string[];
     scope: ExamScope;
+    masteryStatuses?: MasteryStatus[];
     count: number;
     pickRule?: ExamPickRule;
     lastResult?: ExamLastResult;
@@ -95,7 +98,8 @@ export async function createExam(user: User, input: CreateExamInput): Promise<Cr
         paperLevelIds: input.paperLevelIds,
         questionTypes: input.questionTypes,
         itemSources: input.itemSources,
-        scope: input.scope,
+        scope: input.masteryStatuses !== undefined ? deriveScopeFromMasteryStatuses(input.masteryStatuses) : input.scope,
+        masteryStatuses: input.masteryStatuses,
         count: idEntries.length > 0 ? idEntries.length : parallel ? input.count * 2 : input.count,
         pickRule: input.pickRule,
         requireQuestionText: mode === 'original',
@@ -115,7 +119,7 @@ export async function createExam(user: User, input: CreateExamInput): Promise<Cr
         userId: user.id,
         mode,
         title,
-        scope: input.scope,
+        scope: input.masteryStatuses !== undefined ? deriveScopeFromMasteryStatuses(input.masteryStatuses) : input.scope,
         difficulty: input.difficulty ?? 'medium',
         requestedCount,
         subjectIdsJson: JSON.stringify(notebooks.map((notebook) => notebook.id)),

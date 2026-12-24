@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { badRequest, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
-import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_PRACTICE_STATUSES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources, summarizePaperModes } from "@/lib/exam/exam";
+import { DEFAULT_EXAM_PICK_RULE, EXAM_DIFFICULTIES, EXAM_LAST_RESULTS, EXAM_MODES, EXAM_PICK_RULES, EXAM_PRACTICE_STATUSES, EXAM_SCOPES, MAX_EXAM_QUESTIONS, createExamPaperFromSources, deriveScopeFromMasteryStatuses, summarizePaperModes } from "@/lib/exam/exam";
+import { MASTERY_STATUSES } from "@/lib/mastery-status";
 import type { CreateExamPaperFromSourcesArgs, ExamMode } from "@/lib/exam/exam";
 import { splitParallelSources } from "@/lib/exam/exam-parallel";
 import { PRACTICE_QUESTIONS_EXAM_SOURCE } from "@/lib/exam/exam-source-keys";
@@ -40,7 +41,9 @@ const createSchema = z.object({
     itemSources: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
     /** 真题库按年级多选过滤（1–12） */
     grades: z.array(z.number().int().min(1).max(12)).max(12).optional(),
-    scope: z.enum(EXAM_SCOPES),
+    scope: z.enum(EXAM_SCOPES).default('unmastered'),
+    /** 按错题本复习状态多选过滤（new / reviewing / mastered）；传入时优先于 scope */
+    masteryStatuses: z.array(z.enum(MASTERY_STATUSES)).max(MASTERY_STATUSES.length).optional(),
     count: z.number().int().min(1).max(MAX_EXAM_QUESTIONS),
     pickRule: z.enum(EXAM_PICK_RULES).default(DEFAULT_EXAM_PICK_RULE),
     lastResult: z.enum(EXAM_LAST_RESULTS).default('any'),
@@ -148,7 +151,8 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
         if (!parsed.success) {
             return validationError("Invalid exam options", parsed.error.issues);
         }
-        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, grades, scope, count, pickRule, difficulty, language, lastResult, practiceStatus, balanceByTag } = parsed.data;
+        const { subjectIds, tagNames, paperLevelIds, questionTypes, itemSources, grades, scope, masteryStatuses, count, pickRule, difficulty, language, lastResult, practiceStatus, balanceByTag } = parsed.data;
+        const effectiveScope = masteryStatuses !== undefined ? deriveScopeFromMasteryStatuses(masteryStatuses) : scope;
         const parallel = parsed.data.parallel;
         // 指定题号模式：按题号数量出题，题数输入被忽略
         const idEntries = parsed.data.questionIds ? parseQuestionIdEntries(parsed.data.questionIds) : [];
@@ -197,7 +201,8 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             questionTypes,
             itemSources,
             grades,
-            scope,
+            scope: effectiveScope,
+            masteryStatuses,
             count: idEntries.length > 0 ? idEntries.length : parallel ? count * 2 : count,
             pickRule,
             requireQuestionText: mode === 'original',
@@ -220,7 +225,7 @@ async function createExam(req: Request, { user }: AuthenticatedContext): Promise
             userId: user.id,
             mode,
             title,
-            scope,
+            scope: effectiveScope,
             difficulty: difficulty ?? 'medium',
             requestedCount,
             subjectIdsJson: JSON.stringify(notebooks.map((notebook) => notebook.id)),
