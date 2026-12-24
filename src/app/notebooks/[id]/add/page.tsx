@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Camera, Sparkles } from "lucide-react";
 import { BatchImportPanel } from "@/components/batch-import-panel";
 import { CorrectionEditor } from "@/components/correction-editor";
-import { ImageCropper } from "@/components/image-cropper";
+import { ImportCropper } from "@/components/import-cropper";
 import { ImportResultBanner } from "@/components/import-result-banner";
 import { PendingImportTask } from "@/components/import-tasks/pending-import-task";
 import { QuestionPartsBar } from "@/components/question-parts-bar";
@@ -19,7 +19,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
-import { MAX_QUESTION_PARTS, useQuestionImport } from "@/lib/hooks/use-question-import";
+import { useQuestionImport } from "@/lib/hooks/use-question-import";
 import { useStoredChoice } from "@/lib/hooks/use-stored-choice";
 import { INPUT_MODE_STORAGE_KEY, NOTEBOOK_INPUT_MODES } from "@/lib/ui-preferences";
 import type { NotebookInputMode } from "@/lib/ui-preferences";
@@ -106,7 +106,7 @@ export default function AddErrorPage() {
                             <>
                                 {flow.parts.length > 0 && (
                                     <QuestionPartsBar
-                                        parts={flow.parts.map((part) => part.dataUrl)}
+                                        {...flow.partControls}
                                         busy={flow.isBusy}
                                         onFinish={() => void flow.finishParts()}
                                         onDiscard={flow.discardParts}
@@ -138,16 +138,7 @@ export default function AddErrorPage() {
                 )}
             </div>
 
-            <ImageCropper
-                imageSrc={flow.croppingImage || ""}
-                open={flow.isCropperOpen}
-                onClose={flow.closeCropper}
-                onRegionsSelected={flow.cropRegions}
-                allowMulti={flow.parts.length === 0}
-                onAutoSplit={flow.parts.length === 0 ? flow.autoSplitImage : undefined}
-                onAddPart={flow.parts.length < MAX_QUESTION_PARTS - 1 ? flow.addPart : undefined}
-                partCount={flow.parts.length}
-            />
+            <ImportCropper flow={flow} />
         </main>
     );
 }

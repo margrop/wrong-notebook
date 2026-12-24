@@ -25,6 +25,9 @@ import type { ProgressStatus } from "@/components/ui/progress-feedback";
 import type { ImportTaskDetail } from "@/lib/import/import-task-types";
 import type { Translations } from "@/lib/translations";
 
+type Photo = { prepared: PreparedImage; original: File };
+type QuestionPart = BatchImage & { original: File };
+
 export interface ImageFlowDeps {
     logPrefix: string;
     t: Translations;
@@ -55,13 +58,15 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
     const [croppingImage, setCroppingImage] = useState<string | null>(null);
     const [isCropperOpen, setIsCropperOpen] = useState(false);
     const [batchImages, setBatchImages] = useState<BatchImage[] | null>(null);
-    const [parts, setParts] = useState<BatchImage[]>([]);
+    const [parts, setParts] = useState<QuestionPart[]>([]);
+    const [editingPart, setEditingPart] = useState<QuestionPart | null>(null);
+    const savingPart = useRef<Promise<boolean> | null>(null);
     const [completedStages, setCompletedStages] = useState<ReturnType<typeof buildStageList>>([]);
-    const preparedRef = useRef<PreparedImage | null>(null);
+    const preparedRef = useRef<Photo | null>(null);
 
     const pendingImagesRef = useRef<File[]>([]);
     // 离开页面时释放解码后的原图与预览图；只在卸载时执行，重新渲染不能释放（裁剪还要用原图）
-    useEffect(() => () => preparedRef.current?.dispose(), []);
+    useEffect(() => () => preparedRef.current?.prepared.dispose(), []);
 
     const targetCtx = { fixedSubjectId, confirmBeforeImport, forceAutoImport, importSubjectId, source };
 
@@ -76,8 +81,8 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
         deps.setAnalysisStep('reading');
         try {
             const prepared = await prepareImage(file, () => deps.setAnalysisStep('converting'));
-            preparedRef.current?.dispose();
-            preparedRef.current = prepared;
+            preparedRef.current?.prepared.dispose();
+            preparedRef.current = { prepared, original: file };
             frontendLogger.info(logPrefix, 'Image decoded', {
                 format: prepared.format, sourceType: prepared.sourceType, sourceBytes: prepared.sourceBytes,
                 width: prepared.width, height: prepared.height, decoder: prepared.decoder, ...prepared.timings,
@@ -97,8 +102,6 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
             deps.setAnalysisStep('idle');
         }
     };
-
-    /** 上传已处理好的图片，创建服务端识别任务；上传完成即关闭遮罩 */
 
     /** 一次选择多张图片时排队：第一张照常裁剪，上传完成后继续下一张 */
     const drainPendingImages = async () => {
@@ -154,27 +157,51 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
         await uploadImage(image);
     };
 
-    /** 「下一段在另一张」：框选的这一段暂存起来，回到选图继续拍下一张 */
-    const addPart = async (region: ImageRegion) => {
-        const prepared = preparedRef.current;
-        if (!prepared || parts.length >= MAX_QUESTION_PARTS - 1) return;
+    const savePart = async ({ prepared, original }: Photo, region: ImageRegion) => {
         setIsCropperOpen(false);
         deps.setAnalysisStep('compressing');
         try {
             const [image] = await renderRegions(prepared, [region]);
-            setParts((current) => [...current, image]);
-            toast.info(t.upload.parts.added.replace("{n}", String(parts.length + 1)));
+            setParts((current) => [...current, { ...image, original }]);
+            return true;
         } catch (error) {
             frontendLogger.error(logPrefix, 'Crop part failed', { error: getErrorMessage(error) });
             toast.error(getAnalysisErrorMessage(error, t));
+            setIsCropperOpen(true);
+            return false;
         } finally {
             deps.setAnalysisStep('idle');
         }
     };
 
+    // 选择器必须在点击时打开，快速返回的照片要等前一张裁剪完成才能替换原图。
+    const addPart = (region: ImageRegion) => {
+        const photo = preparedRef.current;
+        if (!photo || parts.length >= MAX_QUESTION_PARTS - 1) return;
+        savingPart.current = savePart(photo, region);
+        return savingPart.current;
+    };
+    const continueFile = async (file: File) => {
+        if (await savingPart.current) await selectImage(file);
+    };
+    const partControls = {
+        parts: parts.map((part) => part.dataUrl),
+        onEdit: (index: number) => setEditingPart(parts[index]),
+        onRemove: (index: number) => setParts((current) => current.filter((_, i) => i !== index)),
+    };
+    const partEditor = editingPart && {
+        file: editingPart.original,
+        onClose: () => setEditingPart(null),
+        onSave: (image: BatchImage) => {
+            setParts((current) => current.map((part) =>
+                part === editingPart ? { ...image, original: part.original } : part));
+            setEditingPart(null);
+        },
+    };
+
     /** 裁剪完成：单题直接上传（有暂存的段时与其拼成一题），多题进入批量导入 */
     const cropRegions = async (regions: ImageRegion[], multi: boolean) => {
-        const prepared = preparedRef.current;
+        const prepared = preparedRef.current?.prepared;
         if (!prepared || regions.length === 0) return;
         setIsCropperOpen(false);
         setCompletedStages(buildStageList(prepared.timings, t));
@@ -205,7 +232,7 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
 
     /** 照片自动分题：按所选区域从原图裁剪压缩，上传整页图并在后台由模型分题，进入批次页等待结果 */
     const autoSplitImage = async (region: ImageRegion) => {
-        const prepared = preparedRef.current;
+        const prepared = preparedRef.current?.prepared;
         if (!prepared) return;
         setIsCropperOpen(false);
         setCompletedStages(buildStageList(prepared.timings, t));
@@ -234,7 +261,7 @@ export function useImageImportFlow(deps: ImageFlowDeps) {
     return {
         croppingImage, isCropperOpen, setIsCropperOpen,
         batchImages, setBatchImages,
-        parts, setParts,
+        parts, partControls, partEditor, continueFile,
         completedStages,
         preparedRef,
         selectImage, selectImages, cropRegions, addPart,
