@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ExamAnswerSheet } from "@/components/exam/exam-answer-sheet";
 import { ExamQuestionCard } from "@/components/exam/exam-question-card";
 import { ExamScoreBar } from "@/components/exam/exam-score-bar";
+import { resolveAnswerSheetStatus } from "@/lib/exam/exam-answer-sheet";
+import type { AnswerSheetSection } from "@/lib/exam/exam-answer-sheet";
 import { groupExamQuestions } from "@/lib/exam/exam-sections";
 import type { ExamSection, ExamSectionItem } from "@/lib/exam/exam-sections";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -76,8 +80,10 @@ function GroupedQuestions({
     onSaveFigureSource,
     onSaveScore,
     defaultShowAnswer,
+    highlightedQuestionId,
 }: Omit<ExamDetailQuestionsProps, "groupByType" | "groupByTypeSaving" | "questions" | "onSaveUniformScore" | "onSaveGroupByType"> & {
     sections: ExamSection<ExamQuestionDetail>[];
+    highlightedQuestionId: string | null;
 }) {
     const renderQuestion = (item: ExamSectionItem<ExamQuestionDetail>) => (
         <ExamQuestionCard
@@ -99,6 +105,7 @@ function GroupedQuestions({
             onSaveFigureSource={onSaveFigureSource}
             onSaveScore={onSaveScore}
             defaultShowAnswer={defaultShowAnswer}
+            highlighted={highlightedQuestionId === item.question.id}
         />
     );
     return (
@@ -140,65 +147,116 @@ export function ExamDetailQuestions({
     const sections = groupByType
         ? groupExamQuestions(questions, language, customTypes)
         : null;
+    const isEditing = draft !== null;
+    const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
+    const [highlightedQuestionId, setHighlightedQuestionId] = useState<string | null>(null);
+    const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => () => {
+        if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    }, []);
+
+    const handleJump = (questionId: string) => {
+        setActiveQuestionId(questionId);
+        setHighlightedQuestionId(questionId);
+        if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+        highlightTimerRef.current = setTimeout(() => {
+            setHighlightedQuestionId((current) => (current === questionId ? null : current));
+        }, 1800);
+        const element = document.getElementById(`exam-question-${questionId}`);
+        element?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    const answerSheetSections: AnswerSheetSection[] = sections
+        ? sections.map((section) => ({
+            title: section.title,
+            items: section.items.map((item) => ({
+                id: item.question.id,
+                displayNumber: item.displayNumber,
+                status: resolveAnswerSheetStatus(item.question, draft?.[item.question.id], isEditing),
+            })),
+        }))
+        : [{
+            title: "",
+            items: questions.map((question) => ({
+                id: question.id,
+                displayNumber: question.order,
+                status: resolveAnswerSheetStatus(question, draft?.[question.id], isEditing),
+            })),
+        }];
 
     return (
-        <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <ExamScoreBar
-                    scores={questions.map((question) => question.score ?? null)}
-                    disabled={Boolean(draft)}
-                    onSave={onSaveUniformScore}
-                />
-                <label className="flex items-center gap-2 text-sm" title={t.exam.groupByTypeHint}>
-                    <Checkbox
-                        checked={groupByType}
-                        disabled={Boolean(draft) || groupByTypeSaving}
-                        onCheckedChange={(value) => void onSaveGroupByType(value === true)}
+        <div className="space-y-4 lg:flex lg:items-start lg:gap-6 lg:space-y-0">
+            {questions.length > 0 && (
+                <div className="lg:order-2 lg:w-64 lg:shrink-0">
+                    <ExamAnswerSheet
+                        sections={answerSheetSections}
+                        activeQuestionId={activeQuestionId}
+                        isEditing={isEditing}
+                        onJump={handleJump}
                     />
-                    {t.exam.groupByType}
-                </label>
-            </div>
-            {sections ? (
-                <GroupedQuestions
-                    paperId={paperId}
-                    paperMode={paperMode}
-                    paperDifficulty={paperDifficulty}
-                    sections={sections}
-                    draft={draft}
-                    onResultChange={onResultChange}
-                    onSubResultChange={onSubResultChange}
-                    onDeleteAttempt={onDeleteAttempt}
-                    onUpdateAttempt={onUpdateAttempt}
-                    onRegenerated={onRegenerated}
-                    uniformPreview={uniformPreview}
-                    onSaveFigureScale={onSaveFigureScale}
-                    onSaveFigureSource={onSaveFigureSource}
-                    onSaveScore={onSaveScore}
-                    defaultShowAnswer={defaultShowAnswer}
-                />
-            ) : (
-                questions.map((question) => (
-                    <ExamQuestionCard
-                        key={question.id}
+                </div>
+            )}
+            <div className="min-w-0 flex-1 space-y-3 lg:order-1">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <ExamScoreBar
+                        scores={questions.map((question) => question.score ?? null)}
+                        disabled={Boolean(draft)}
+                        onSave={onSaveUniformScore}
+                    />
+                    <label className="flex items-center gap-2 text-sm" title={t.exam.groupByTypeHint}>
+                        <Checkbox
+                            checked={groupByType}
+                            disabled={Boolean(draft) || groupByTypeSaving}
+                            onCheckedChange={(value) => void onSaveGroupByType(value === true)}
+                        />
+                        {t.exam.groupByType}
+                    </label>
+                </div>
+                {sections ? (
+                    <GroupedQuestions
                         paperId={paperId}
                         paperMode={paperMode}
                         paperDifficulty={paperDifficulty}
-                        question={question}
-                        editingResult={draft ? draft[question.id] ?? null : undefined}
-                        onResultChange={(result) => onResultChange(question.id, result)}
-                        onSubResultChange={(value) => onSubResultChange(question.id, value)}
+                        sections={sections}
+                        draft={draft}
+                        onResultChange={onResultChange}
+                        onSubResultChange={onSubResultChange}
                         onDeleteAttempt={onDeleteAttempt}
                         onUpdateAttempt={onUpdateAttempt}
                         onRegenerated={onRegenerated}
-                        previewFigureScale={uniformPreview.scale}
-                        previewFigureAlign={uniformPreview.align}
+                        uniformPreview={uniformPreview}
                         onSaveFigureScale={onSaveFigureScale}
                         onSaveFigureSource={onSaveFigureSource}
                         onSaveScore={onSaveScore}
                         defaultShowAnswer={defaultShowAnswer}
+                        highlightedQuestionId={highlightedQuestionId}
                     />
-                ))
-            )}
+                ) : (
+                    questions.map((question) => (
+                        <ExamQuestionCard
+                            key={question.id}
+                            paperId={paperId}
+                            paperMode={paperMode}
+                            paperDifficulty={paperDifficulty}
+                            question={question}
+                            editingResult={draft ? draft[question.id] ?? null : undefined}
+                            onResultChange={(result) => onResultChange(question.id, result)}
+                            onSubResultChange={(value) => onSubResultChange(question.id, value)}
+                            onDeleteAttempt={onDeleteAttempt}
+                            onUpdateAttempt={onUpdateAttempt}
+                            onRegenerated={onRegenerated}
+                            previewFigureScale={uniformPreview.scale}
+                            previewFigureAlign={uniformPreview.align}
+                            onSaveFigureScale={onSaveFigureScale}
+                            onSaveFigureSource={onSaveFigureSource}
+                            onSaveScore={onSaveScore}
+                            defaultShowAnswer={defaultShowAnswer}
+                            highlighted={highlightedQuestionId === question.id}
+                        />
+                    ))
+                )}
+            </div>
         </div>
     );
 }

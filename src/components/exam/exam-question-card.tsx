@@ -22,6 +22,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useQuestionNo } from "@/contexts/QuestionNumberingContext";
 import { stripFigureDescriptions } from "@/lib/question/question-similarity";
 import { resolveQuestionDifficulty, resolveQuestionMode } from "@/lib/exam/exam-types";
+import { cn } from "@/lib/utils";
 import type { FigureAlign, FigureSource } from "@/lib/figure-scale";
 import type { ExamAttemptPatch } from "@/components/exam/exam-attempt-list";
 import type { ExamResultDraft, SubQuestionResultDraft } from "@/components/sub-question-result-editor";
@@ -61,6 +62,8 @@ interface ExamQuestionCardProps {
     onSaveScore?: (questionId: string, score: number | null) => Promise<void>;
     /** 答案与解析初始展开（管理员视角不受限） */
     defaultShowAnswer?: boolean;
+    /** 答题卡跳转后短暂高亮 */
+    highlighted?: boolean;
 }
 
 export function ExamQuestionCard({
@@ -81,6 +84,7 @@ export function ExamQuestionCard({
     onSaveFigureSource,
     onSaveScore,
     defaultShowAnswer = false,
+    highlighted = false,
 }: ExamQuestionCardProps) {
     const { t, language } = useLanguage();
     const questionNo = useQuestionNo();
@@ -129,7 +133,13 @@ export function ExamQuestionCard({
     };
 
     return (
-        <Card>
+        <Card
+            id={`exam-question-${question.id}`}
+            className={cn(
+                "scroll-mt-24 transition-shadow",
+                highlighted && "ring-2 ring-primary ring-offset-2",
+            )}
+        >
             <CardContent className="space-y-3 pt-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="font-semibold">{displayNumber ?? question.order}.</span>
