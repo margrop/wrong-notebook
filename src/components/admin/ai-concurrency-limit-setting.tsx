@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,22 +16,10 @@ import type { AppConfig } from "@/types/api";
 /** 管理员设置：同一模型同时进行的 AI 调用上限，超出的调用排队 */
 export function AiConcurrencyLimitSetting() {
     const { t } = useLanguage();
-    const [value, setValue] = useState(String(DEFAULT_LIMIT));
+    const { data: configData } = useApiQuery<AppConfig>("/api/settings", { staleTime: 0 });
+    const [draftValue, setDraftValue] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
-
-    const fetchConfig = useCallback(async () => {
-        try {
-            const data = await apiClient.get<AppConfig>("/api/settings");
-            setValue(String(data.aiConcurrencyLimit ?? DEFAULT_LIMIT));
-        } catch (error) {
-            frontendLogger.error('[AiConcurrencyLimitSetting]', 'Failed to fetch config', { error });
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面时加载当前设置
-        fetchConfig();
-    }, [fetchConfig]);
+    const value = draftValue ?? String(configData?.aiConcurrencyLimit ?? DEFAULT_LIMIT);
 
     const parsed = Number(value);
     const valid = value.trim() !== "" && isValidConcurrencyLimit(parsed);
@@ -64,7 +53,7 @@ export function AiConcurrencyLimitSetting() {
                     step={1}
                     inputMode="numeric"
                     value={value}
-                    onChange={(e) => setValue(e.target.value)}
+                    onChange={(e) => setDraftValue(e.target.value)}
                     aria-invalid={!valid}
                     className="w-24"
                 />

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useState } from "react";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -25,30 +26,25 @@ export default function NotebooksPage() {
     const router = useRouter();
     const { t } = useLanguage(); // Use hook
     usePageTitle(t.notebooks.title);
-    const [notebooks, setNotebooks] = useState<Notebook[]>([]);
-    const [invitations, setInvitations] = useState<NotebookInvitation[]>([]);
-    const [loading, setLoading] = useState(true);
     const [dialogOpen, setDialogOpen] = useState(false);
+    const {
+        data: notebooksData,
+        isLoading: notebooksLoading,
+        refetch: refetchNotebooks,
+    } = useApiQuery<Notebook[]>("/api/notebooks", { staleTime: 0 });
+    const {
+        data: invitationsData,
+        isLoading: invitationsLoading,
+        refetch: refetchInvitations,
+    } = useApiQuery<{ invitations: NotebookInvitation[] }>("/api/notebooks/invitations", { staleTime: 0 });
+
+    const notebooks = notebooksData ?? [];
+    const invitations = invitationsData?.invitations ?? [];
+    const loading = notebooksLoading || invitationsLoading;
 
     const fetchNotebooks = useCallback(async () => {
-        try {
-            const [data, invitationData] = await Promise.all([
-                apiClient.get<Notebook[]>("/api/notebooks"),
-                apiClient.get<{ invitations: NotebookInvitation[] }>("/api/notebooks/invitations"),
-            ]);
-            setNotebooks(data);
-            setInvitations(invitationData.invitations);
-        } catch (error) {
-            frontendLogger.error('[Notebooks]', 'Failed to fetch notebooks', { error });
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
-        fetchNotebooks();
-    }, [fetchNotebooks]);
+        await Promise.all([refetchNotebooks(), refetchInvitations()]);
+    }, [refetchInvitations, refetchNotebooks]);
 
     const handleCreate = async (input: CreateNotebookInput) => {
         try {

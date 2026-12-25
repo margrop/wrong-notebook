@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { BookOpen, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -18,22 +19,9 @@ const IMPORT_TIMEOUT_MS = 5 * 60 * 1000;
 export function CnmTagImportSettings() {
     const { t } = useLanguage();
     const text = t.admin.cnmTags;
-    const [status, setStatus] = useState<CnmStatus | null>(null);
+    const { data: status, mutate: mutateStatus } = useApiQuery<CnmStatus>(API_URL, { staleTime: 0 });
     const [busy, setBusy] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
-
-    const refresh = useCallback(async () => {
-        try {
-            setStatus(await apiClient.get<CnmStatus>(API_URL));
-        } catch (error) {
-            frontendLogger.warn('[CnmTagImportSettings]', 'Failed to load status', { error });
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：打开面板时加载已导入数量
-        refresh();
-    }, [refresh]);
 
     const handleFile = async (file: File | undefined) => {
         if (!file) return;
@@ -47,7 +35,7 @@ export function CnmTagImportSettings() {
                 return;
             }
             const data = await apiClient.post<{ result: CnmImportResult; status: CnmStatus }>(API_URL, { topics }, { timeout: IMPORT_TIMEOUT_MS });
-            setStatus(data.status);
+            await mutateStatus(data.status);
             toast.success(text.imported
                 .replace('{created}', String(data.result.created))
                 .replace('{skipped}', String(data.result.skipped)));

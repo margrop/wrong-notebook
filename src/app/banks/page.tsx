@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useSession } from "next-auth/react";
 import { LibraryBig, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,6 @@ import { SharedBankPicker } from "@/components/banks/shared-bank-picker";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { apiClient } from "@/lib/api-client";
-import { frontendLogger } from "@/lib/frontend-logger";
 import { usePageTitle } from "@/lib/page-title";
 import type { QuestionBankSummary } from "@/lib/question-bank/types";
 import type { Notebook } from "@/types/api";
@@ -29,12 +28,20 @@ export default function BanksPage() {
     usePageTitle(t.banks.title);
     const { data: session } = useSession();
     const isAdmin = session?.user?.role === "admin";
-    const [banks, setBanks] = useState<QuestionBankSummary[]>([]);
-    const [notebooks, setNotebooks] = useState<Notebook[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const detailRef = useRef<HTMLElement>(null);
-    const [loading, setLoading] = useState(true);
-    const [loadError, setLoadError] = useState(false);
+
+    const {
+        data: banksResponse,
+        error: banksError,
+        isLoading: loading,
+        refetch: refetchBanks,
+    } = useApiQuery<{ banks: QuestionBankSummary[] }>("/api/question-banks", { staleTime: 0 });
+    const { data: notebooksData } = useApiQuery<Notebook[]>("/api/notebooks", { staleTime: 0 });
+
+    const banks = banksResponse?.banks ?? [];
+    const notebooks = notebooksData ?? [];
+    const loadError = Boolean(banksError && !banksResponse);
 
     useEffect(() => {
         if (!selectedId) return;
@@ -45,32 +52,12 @@ export default function BanksPage() {
     }, [selectedId]);
 
     const fetchBanks = useCallback(async () => {
-        setLoadError(false);
-        try {
-            const data = await apiClient.get<{ banks: QuestionBankSummary[] }>("/api/question-banks");
-            setBanks(data.banks);
-        } catch (error) {
-            frontendLogger.error('[Banks]', 'Failed to fetch question banks', { error });
-            setLoadError(true);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+        await refetchBanks();
+    }, [refetchBanks]);
 
     const retryLoadBanks = () => {
-        setLoading(true);
-        void fetchBanks();
+        void refetchBanks();
     };
-
-    useEffect(() => {
-        void Promise.all([
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面时读取题库
-            fetchBanks(),
-            apiClient.get<Notebook[]>("/api/notebooks").then(setNotebooks).catch((error) => {
-                frontendLogger.error('[Banks]', 'Failed to fetch notebooks', { error });
-            }),
-        ]);
-    }, [fetchBanks]);
 
     return (
         <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 md:px-8 md:py-8">
