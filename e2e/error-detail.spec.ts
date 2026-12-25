@@ -157,7 +157,7 @@ test('从原题图片截取时可擦除做题痕迹，更新后的图片落库',
     await page.getByRole('button', { name: /完成擦除|Done erasing/ }).click();
     await page.getByRole('button', { name: /确认|Confirm/ }).click();
 
-    await expect.poll(async () => (await (await page.request.get(`/api/error-items/${item.id}`)).json()).originalImageUrl !== originalImageUrl).toBe(true);
+    await expect.poll(async () => (await (await page.request.get(`/api/error-items/${item.id}`)).json()).originalImageUrl !== item.originalImageUrl).toBe(true);
     const updated = await (await page.request.get(`/api/error-items/${item.id}`)).json();
     const { colors } = await inspectJpeg(page, updated.originalImageUrl, [[0.9, 0.05], [0.1, 0.05]]);
     expect(isWhite(colors[0]), `擦除处应为白色：${colors[0]}`).toBe(true);

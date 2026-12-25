@@ -16,18 +16,29 @@ import type { PreparedImage } from "@/lib/image-pipeline";
 
 const DATA_IMAGE_URL = /^data:(image\/(?:png|jpe?g|webp|gif));base64,([\s\S]+)$/;
 
-/** 把已保存的原图 data URL 还原为 Blob，供裁剪时解码原图分辨率 */
-function blobFromDataUrl(dataUrl: string): Blob | null {
-    const match = dataUrl.match(DATA_IMAGE_URL);
-    if (!match) return null;
-    try {
-        const binary = atob(match[2]);
-        const bytes = new Uint8Array(binary.length);
-        for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-        return new Blob([bytes], { type: match[1] });
-    } catch {
-        return null;
+/** 把已保存的原图 data URL 或外部媒体 URL 还原为 Blob，供裁剪时解码原图分辨率 */
+async function blobFromImageUrl(imageUrl: string): Promise<Blob | null> {
+    const match = imageUrl.match(DATA_IMAGE_URL);
+    if (match) {
+        try {
+            const binary = atob(match[2]);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+            return new Blob([bytes], { type: match[1] });
+        } catch {
+            return null;
+        }
     }
+    if (imageUrl.startsWith("/") || imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+        try {
+            const response = await fetch(imageUrl, { credentials: "same-origin" });
+            if (!response.ok) return null;
+            return await response.blob();
+        } catch {
+            return null;
+        }
+    }
+    return null;
 }
 
 interface CropFromOriginalImageButtonProps {
@@ -56,7 +67,7 @@ export function CropFromOriginalImageButton({ errorItemId, imageUrl, onDone }: C
 
     const handleClick = async () => {
         if (!(await confirmDialog(t.replaceImage.cropConfirm))) return;
-        const blob = blobFromDataUrl(imageUrl);
+        const blob = await blobFromImageUrl(imageUrl);
         if (!blob) {
             toast.error(t.replaceImage.cropNoImage);
             return;
