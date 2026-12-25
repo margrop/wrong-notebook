@@ -82,7 +82,7 @@ class FrontendLogger {
     }, FLUSH_DELAY_MS);
   }
 
-  private flush() {
+  private flush(keepalive = false) {
     // 清除定时器
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
@@ -97,15 +97,21 @@ class FrontendLogger {
     this.buffer = [];
 
     // 异步发送，不阻塞主线程
-    this.sendBatch(logs);
+    this.sendBatch(logs, keepalive);
   }
 
-  private async sendBatch(logs: LogEntry[]) {
+  private async sendBatch(logs: LogEntry[], keepalive = false) {
     try {
+      const payload = JSON.stringify({ logs });
+      if (keepalive && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const sent = navigator.sendBeacon('/api/logs/frontend', new Blob([payload], { type: 'application/json' }));
+        if (sent) return;
+      }
       fetch('/api/logs/frontend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ logs }),
+        body: payload,
+        ...(keepalive ? { keepalive: true } : {}),
       }).catch((err) => {
         // Silently fail - don't disrupt user experience
         console.warn('Failed to send logs to backend:', err);
@@ -115,10 +121,24 @@ class FrontendLogger {
     }
   }
 
+  private shouldReportInfo(options: LogOptions): boolean {
+    if (options.sendToBackend === false) return false;
+    if (options.sendToBackend === true) return true;
+    // 生产环境默认仅上报 warn/error，避免 info 噪音；显式开启本地调试标记时允许上报
+    if (process.env.NODE_ENV === 'production') {
+      try {
+        return typeof window !== 'undefined' && window.localStorage?.getItem('wrong_notebook_debug_logs') === '1';
+      } catch {
+        return false;
+      }
+    }
+    return true;
+  }
+
   info(prefix: string, message: string, context?: Record<string, unknown>, options: LogOptions = {}) {
     console.log(`${prefix} ${message}`, context || '');
 
-    if (options.sendToBackend !== false) {
+    if (this.shouldReportInfo(options)) {
       this.addToBuffer('info', prefix, message, context);
     }
   }
@@ -142,8 +162,8 @@ class FrontendLogger {
   /**
    * 立即刷新缓冲区（用于页面卸载等场景）
    */
-  forceFlush() {
-    this.flush();
+  forceFlush(keepalive = false) {
+    this.flush(keepalive);
   }
 }
 
@@ -179,11 +199,25 @@ export function installGlobalErrorLogging(): () => void {
     });
     trackError({ kind: 'client', scope: '[GlobalError]', error: reason });
   };
+  const onPageHide = () => frontendLogger.forceFlush(true);
+  const onVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      frontendLogger.forceFlush(true);
+    }
+  };
   window.addEventListener('error', onError);
   window.addEventListener('unhandledrejection', onRejection);
+  window.addEventListener('pagehide', onPageHide);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
   return () => {
     window.removeEventListener('error', onError);
     window.removeEventListener('unhandledrejection', onRejection);
+    window.removeEventListener('pagehide', onPageHide);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
     globalHandlersInstalled = false;
   };
 }

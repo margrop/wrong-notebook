@@ -1,0 +1,15 @@
+{
+  "compile": [
+    "scripts/rebuild-system-tags.ts",
+    "scripts/seed-chinese-primary.ts",
+    "scripts/seed-university-grades.ts"
+  ],
+  "seedAdmin": "scripts/seed-admin.js",
+  "startupSeed": [
+    "seed-chinese-primary.js",
+    "seed-university-grades.js"
+  ],
+  "upgradeScripts": [
+    "rebuild-system-tags.js"
+  ]
+}

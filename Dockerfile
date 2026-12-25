@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.npm \
 FROM deps AS db-builder
 ENV DATABASE_URL="file:/app/prisma/dev.db"
 COPY prisma ./prisma
-COPY scripts/rebuild-system-tags.ts scripts/seed-chinese-primary.ts scripts/seed-university-grades.ts scripts/seed-admin.js ./scripts/
+COPY scripts/runtime-scripts.manifest.json scripts/rebuild-system-tags.ts scripts/seed-chinese-primary.ts scripts/seed-university-grades.ts scripts/seed-admin.js ./scripts/
 COPY src/lib/tags/data ./src/lib/tags/data
 COPY src/lib/tags/seed/seed-chinese-tags.ts src/lib/tags/seed/rebuild.ts src/lib/tags/seed/university-grades.ts ./src/lib/tags/seed/
 COPY src/lib/error-message.ts src/lib/logger.ts src/lib/debug-log.ts ./src/lib/
@@ -96,6 +96,7 @@ RUN --mount=type=bind,from=deps,source=/app/node_modules,target=/tmp/deps \
 COPY --from=db-builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=db-builder --chown=nextjs:nodejs /app/dist-scripts ./dist-scripts
 COPY --from=db-builder --chown=nextjs:nodejs /app/scripts/seed-admin.js ./dist-scripts/scripts/seed-admin.js
+COPY --from=db-builder --chown=nextjs:nodejs /app/scripts/runtime-scripts.manifest.json ./dist-scripts/scripts/runtime-scripts.manifest.json
 
 # Copy static assets and entrypoint scripts; /app/config 由运行时挂载，构建时只留空目录
 COPY public ./public
