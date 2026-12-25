@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { CheckCircle2, Download, Loader2, Upload } from "lucide-react";
 import { gunzipSync } from "fflate";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
@@ -41,6 +42,7 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
     const [exporting, setExporting] = useState(false);
     const [importing, setImporting] = useState(false);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [importSummary, setImportSummary] = useState<string | null>(null);
     // 防重复 target：与服务端 reserveBackgroundTask 的 target 约定一致
     const importTarget = `user:${userId}:data-import`;
     const { running: importRunning, refresh: refreshImportTask } = useRunningTask(importTarget);
@@ -116,9 +118,9 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
             const url = all ? '/api/import?all=true' : merging ? '/api/import?merge=true' : '/api/import';
             // 直接上传选中文件：压缩文件按原字节发送，服务端按 gzip 魔数自动解压
             const { stats } = await apiClient.postRaw<{ stats: ImportStats }>(url, selectedFile, { timeout: 300000 });
-            toast.success(formatImportResult(stats, t));
+            const summary = formatImportResult(stats, t);
             setSelectedFile(null);
-            window.location.reload();
+            setImportSummary(summary);
         } catch (error) {
             if (error instanceof ApiError && error.status === 409 && (error.data as { code?: string })?.code === "TASK_ALREADY_RUNNING") {
                 toast.info(t.errors.TASK_ALREADY_RUNNING);
@@ -138,17 +140,20 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
 
     return (
         <div className="p-4 border border-blue-200 dark:border-blue-900 rounded-lg bg-blue-50 dark:bg-blue-950/40">
-            <h4 className="text-sm font-bold text-blue-900 dark:text-blue-200 mb-3">
+            <h4 className="text-sm font-bold text-blue-900 dark:text-blue-200 mb-2">
                 {t.settings?.dataManagement || "Data Management"}
             </h4>
+            <p data-testid="data-storage-hint" className="text-xs leading-relaxed text-blue-800/90 dark:text-blue-200/90 mb-4 rounded-md bg-blue-100/70 dark:bg-blue-900/30 px-3 py-2">
+                {t.settings.dataStorageHint}
+            </p>
 
             {/* Export */}
             <div className="mb-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="text-sm text-blue-800 dark:text-blue-200 font-medium">
                         {t.settings?.exportData || "Export Data"}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 max-w-full">
                         <Button
                             variant="outline"
                             size="sm"
@@ -180,11 +185,11 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
 
             {/* Import */}
             <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="text-sm text-blue-800 dark:text-blue-200 font-medium">
                         {t.settings?.importData || "Import Data"}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 max-w-full">
                         <input
                             type="file"
                             accept=".json"
@@ -201,7 +206,7 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
                             className="bg-blue-100 dark:bg-blue-900/40 hover:bg-blue-200 dark:hover:bg-blue-900/60 text-blue-900 dark:text-blue-200 border-blue-300 dark:border-blue-800"
                         >
                             {spinnerOr(importDisabled, <Upload className="mr-2 h-4 w-4" />)}
-                            {selectedFile?.name || t.settings?.selectFile || "Select File"}
+                            <span className="max-w-[180px] truncate">{selectedFile?.name || t.settings?.selectFile || "Select File"}</span>
                         </Button>
                         {selectedFile && (
                             <Button
@@ -233,6 +238,29 @@ export function DataBackupSettings({ isAdmin, userId, userEmail }: DataBackupSet
                     {t.settings?.importDataDesc || "Import data from JSON file. Existing data will be skipped."}
                 </p>
             </div>
+
+            <Dialog open={importSummary !== null} onOpenChange={(open) => { if (!open) setImportSummary(null); }}>
+                <DialogContent className="sm:max-w-md" data-testid="import-result-dialog">
+                    <DialogHeader>
+                        <DialogTitle>{t.settings.importResultTitle}</DialogTitle>
+                        <DialogDescription className="pt-1 text-foreground">
+                            {importSummary}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            data-testid="import-result-confirm"
+                            onClick={() => {
+                                setImportSummary(null);
+                                window.location.reload();
+                            }}
+                        >
+                            {t.settings.importResultConfirm}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

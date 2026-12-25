@@ -54,10 +54,12 @@ test('[E2E-M07] 其他账号备份合并到当前账号并在同邮箱空账号�
         await settings.locator('input[type="file"]').setInputFiles(file);
         await settings.getByRole('button', { name: '导入数据', exact: true }).click();
         const merged = foreign.waitForResponse((response) => response.url().includes('/api/import') && response.request().method() === 'POST');
-        // 导入成功后页面会自动刷新，等待本次刷新完成再关闭页面。
-        const foreignReloaded = foreign.waitForEvent('load');
+        // 导入成功后展示结果摘要弹窗，点击确认按钮后刷新页面。
         await acceptConfirmDialog(foreign);
         expect((await merged).ok()).toBeTruthy();
+        await expect(foreign.getByTestId('import-result-dialog')).toBeVisible();
+        const foreignReloaded = foreign.waitForEvent('load');
+        await foreign.getByTestId('import-result-confirm').click();
         await foreignReloaded;
         const mergedItems = await scenario.db.errorItem.findMany({ where: { userId: scenario.otherUser.id } });
         expect(mergedItems).toHaveLength(2);
@@ -75,10 +77,12 @@ test('[E2E-M07] 其他账号备份合并到当前账号并在同邮箱空账号�
     await settings.locator('input[type="file"]').setInputFiles(file);
     await settings.getByRole('button', { name: '导入数据', exact: true }).click();
     const imported = receiver.waitForResponse((response) => response.url().includes('/api/import') && response.request().method() === 'POST');
-    // 导入成功后页面会自动刷新，等待本次刷新完成再进行后续导航。
-    const reloaded = receiver.waitForEvent('load');
+    // 导入成功后展示结果摘要弹窗，点击确认按钮后刷新页面。
     await acceptConfirmDialog(receiver);
     expect((await imported).ok()).toBeTruthy();
+    await expect(receiver.getByTestId('import-result-dialog')).toBeVisible();
+    const reloaded = receiver.waitForEvent('load');
+    await receiver.getByTestId('import-result-confirm').click();
     await reloaded;
         await expect.poll(() => scenario.db.errorItem.count({ where: { userId: scenario.user.id } })).toBe(2);
         const restored = await scenario.db.errorItem.findMany({ where: { userId: scenario.user.id }, include: { tags: { include: { parent: true } }, subject: true } });
