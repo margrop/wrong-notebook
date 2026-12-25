@@ -18,6 +18,9 @@ vi.mock('@/contexts/QuestionNumberingContext', () => ({
 vi.mock('@/contexts/TimeZoneContext', () => ({
     useTimeZone: () => ({ timeZone: 'Asia/Shanghai' }),
 }));
+vi.mock('@/contexts/ThemeContext', () => ({
+    useTheme: () => ({ preference: 'system', setPreference: vi.fn() }),
+}));
 vi.mock('@/components/settings/admin-own-notebook-setting', () => ({ AdminOwnNotebookSetting: () => <div data-testid="admin-own-notebook" /> }));
 vi.mock('@/components/settings/duplicate-threshold-setting', () => ({ DuplicateThresholdSetting: () => <div data-testid="duplicate-threshold" /> }));
 vi.mock('@/components/settings/geogebra-preference-setting', () => ({ GeogebraPreferenceSetting: () => <div data-testid="geogebra-setting" /> }));
@@ -83,5 +86,17 @@ describe('GeneralSettings & TimeZoneSetting (#250)', () => {
         const input = container.querySelector('#app-time-zone') as HTMLInputElement | null;
         expect(input).not.toBeNull();
         expect(input!.value).toBe('Europe/Berlin');
+    });
+
+    it('shows theme selector in common preferences and hides admin-only global fields for non-admins (#386)', async () => {
+        const config = { timeZone: 'Asia/Shanghai', timeouts: { analyze: 180000 } } as unknown as AppConfig;
+        await act(async () => {
+            root.render(<GeneralSettings config={config} setConfig={vi.fn()} isAdmin={false} disabled={false} />);
+        });
+
+        expect(container.querySelector('[data-testid="general-theme-select"]')).not.toBeNull();
+        expect(container.querySelector('[data-testid="question-numbering"]')).toBeNull();
+        expect(container.querySelector('#collapse-answers-for-students')).toBeNull();
+        expect(container.querySelector('#student-focus-mode')).toBeNull();
     });
 });

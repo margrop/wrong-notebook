@@ -1234,6 +1234,8 @@ export const en = {
                 advancedSettingsHint: "Time zone, AI timeout, figure self-check, GeoGebra, and thresholds",
                 timeZoneCustomOption: "Custom IANA time zone...",
                 timeZoneCustomPlaceholder: "Enter IANA time zone, e.g. Europe/Berlin",
+                unsavedChangesHint: "You have unsaved global setting changes",
+                resetChanges: "Reset",
             },
             tabs: {
                 general: "General",

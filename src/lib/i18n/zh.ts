@@ -1234,6 +1234,8 @@ export const zh = {
                 advancedSettingsHint: "时区、AI 超时、配图校正、GeoGebra 与判重/掌握阈值等进阶参数",
                 timeZoneCustomOption: "自定义 IANA 时区...",
                 timeZoneCustomPlaceholder: "输入 IANA 时区，例如 Europe/Berlin",
+                unsavedChangesHint: "有未保存的全局设置更改",
+                resetChanges: "还原",
             },
             tabs: {
                 general: "通用",
