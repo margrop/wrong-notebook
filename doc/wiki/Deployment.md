@@ -232,9 +232,9 @@ Dockerfile 在镜像内执行 Vitest、脚本语法检查和生产构建，并�
 | 平台 | 安装方式 | 默认数据目录 |
 | --- | --- | --- |
 | npm | `npm install -g wrong-notebook`，再运行 `wrong-notebook --port 3000`（需要 Node.js 22.15 或更新版本） | `~/.wrong-notebook` |
-| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` 或免安装的 `Portable` 版 | `%APPDATA%\WrongNotebook\data` |
-| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）或 `-x64.dmg`（Intel） | `~/Library/Application Support/WrongNotebook/data` |
-| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` 或 `.deb` | `~/.config/WrongNotebook/data` |
+| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe`、免安装 `Portable` 版，或 Scoop（`scoop bucket add margrop https://github.com/margrop/scoop-bucket && scoop install margrop/wrong-notebook`）/ WinGet（`winget install margrop.WrongNotebook`） | `%APPDATA%\WrongNotebook\data` |
+| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）或 `-x64.dmg`（Intel），或 Homebrew（`brew install --cask --no-quarantine margrop/tap/wrong-notebook`） | `~/Library/Application Support/WrongNotebook/data` |
+| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage`、`.deb`，或 Debian / Ubuntu APT 源（`https://www.ponynote.com/apt` 安装 `wrong-notebook-desktop`） | `~/.config/WrongNotebook/data` |
 | 飞牛OS | 先在应用中心安装 Node.js v24，再手动安装 `WrongNotebook-FnOS-<版本>-x86.fpk` 或 `-arm.fpk`，在安装向导中设置管理员邮箱和密码 | 应用数据目录 `@appdata/com.margrop.wrongnotebook` |
 | 安卓手机 / 平板（单机版） | 安装 `WrongNotebook-Android-Phone-<版本>.apk` 或 `WrongNotebook-Android-Tablet-<版本>.apk` | App 私有目录，卸载时删除 |
 | 安卓手机 / 平板（客户端） | 安装 `WrongNotebook-Android-Client-Phone-<版本>.apk` 或 `-Client-Tablet-<版本>.apk`，首次打开填写服务器地址 | 不保存数据，连接已部署的服务器 |
