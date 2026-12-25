@@ -137,6 +137,7 @@ function HomeContent() {
                                 itemCount={totalItems}
                                 dueCount={dueCount}
                                 targetNotebook={targetNotebook?.name}
+                                notebooks={notebooks}
                             />
                         )}
 

@@ -414,6 +414,30 @@ export function ReviewSession({ onClose, limit, initialItemId, subjectId }: Revi
                                         <label htmlFor="review-wrong-reason" className="text-sm font-medium">
                                             {t.review.sessionReason}
                                         </label>
+                                        <div className="flex flex-wrap gap-1.5" data-testid="review-quick-reasons">
+                                            {t.review.quickReasons.map((chip) => (
+                                                <Button
+                                                    key={chip}
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={saving}
+                                                    data-testid="quick-reason-chip"
+                                                    className="h-7 rounded-full px-2.5 text-xs"
+                                                    onClick={() => {
+                                                        setReason((prev) => {
+                                                            const trimmed = prev.trim();
+                                                            if (!trimmed) return chip;
+                                                            if (trimmed.includes(chip)) return prev;
+                                                            const sep = language === "zh" ? "、" : ", ";
+                                                            return `${trimmed}${sep}${chip}`;
+                                                        });
+                                                    }}
+                                                >
+                                                    {chip}
+                                                </Button>
+                                            ))}
+                                        </div>
                                         <Textarea
                                             id="review-wrong-reason"
                                             value={reason}
