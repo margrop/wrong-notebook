@@ -3,6 +3,9 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { createLogger } from "@/lib/logger";
 import { getErrorMessage } from "@/lib/error-message";
+import { isSqliteDatabaseUrl, normalizeSqliteDatabaseUrl } from "@/lib/sqlite-url";
+
+export { isSqliteDatabaseUrl, normalizeSqliteDatabaseUrl };
 
 const logger = createLogger("sqlite:pragmas");
 
@@ -40,14 +43,6 @@ export function resolveSqliteBusyTimeoutMs(override?: number, envValue = process
         }
     }
     return DEFAULT_SQLITE_BUSY_TIMEOUT_MS;
-}
-
-/**
- * 判断连接字符串是否为 SQLite 文件连接（以 file: 开头）。
- */
-export function isSqliteDatabaseUrl(databaseUrl?: string): boolean {
-    if (!databaseUrl) return false;
-    return databaseUrl.trim().toLowerCase().startsWith("file:");
 }
 
 /**

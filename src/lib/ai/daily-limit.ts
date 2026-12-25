@@ -4,7 +4,7 @@ import { getAppConfig, getAppTimeZone } from "@/lib/config";
 import { getDayRange } from "@/lib/date-time";
 import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
-import { runSerializedTransaction } from "@/lib/db-write-queue";
+import { runSerializedTransaction, serializeWrite } from "@/lib/db-write-queue";
 import type { AiAccessDenial, AiAuthorizeScope } from "./account";
 import type { AiUsageKind } from "@/lib/ai-quota";
 import { parseErrorCode } from "./error-classification";
@@ -46,7 +46,7 @@ export async function reserveDailyAiUsage(
     const limit = getAppConfig().aiDailyLimit ?? 0;
     if (limit <= 0 || user.role === 'admin') {
         try {
-            await prisma.aiUsage.create({ data: { userId: user.id, kind } });
+            await serializeWrite(() => prisma.aiUsage.create({ data: { userId: user.id, kind } }));
         } catch (error) {
             logger.error({ error, userId: user.id, kind }, 'Failed to record AI usage');
         }

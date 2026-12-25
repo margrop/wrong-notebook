@@ -631,6 +631,9 @@ describe('/api/exams', () => {
 
             expect(response.status).toBe(200);
             expect(await response.json()).toEqual({ updated: 1 });
+            expect(mocks.transaction).toHaveBeenCalledTimes(1);
+            expect(Array.isArray(mocks.transaction.mock.calls[0][0])).toBe(true);
+            expect(mocks.transaction.mock.calls[0][0]).toHaveLength(2);
             expect(mocks.examQuestion.updateMany).toHaveBeenNthCalledWith(1, {
                 where: { id: 'q1', paperId: 'p1' },
                 data: { printRegions: JSON.stringify(fragments) },

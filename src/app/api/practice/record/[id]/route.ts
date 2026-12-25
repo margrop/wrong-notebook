@@ -6,6 +6,8 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { internalError, notFound, validationError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { scheduleMasteryEvaluation } from "@/lib/mastery";
+import { syncErrorItemReviewSchedule } from "@/lib/review-due";
+import { serializeWrite } from "@/lib/db-write-queue";
 import { getWritableErrorItemIds } from "@/lib/notebook-access";
 import { MAX_SUB_RESULT_TEXT_LENGTH } from "@/lib/question/sub-results";
 
@@ -49,18 +51,21 @@ export const PATCH = withUser<RouteContext>(async (req, ctx) => {
         const result = parsed.data.result;
         const score = parsed.data.score;
         const comment = parsed.data.comment;
-        await prisma.practiceRecord.update({
+        await serializeWrite(() => prisma.practiceRecord.update({
             where: { id },
             data: {
                 ...(result !== undefined ? { result, isCorrect: result === 'correct' } : {}),
                 ...(score !== undefined ? { score: score === null ? null : Math.round(score * 10) / 10 } : {}),
                 ...(comment !== undefined ? { mistakeAnalysis: comment === null ? null : comment.trim() || null } : {}),
             },
-        });
+        }));
         if (record.errorItemId) {
-            // 只读或被移除成员改删自己的练习记录时不得覆写他人错题的掌握度
+            // 只读或被移除成员改删自己的练习记录时不得覆写他人错题的掌握度与复习索引
             const writableIds = await getWritableErrorItemIds(user.id, [record.errorItemId]);
-            if (writableIds.length > 0) scheduleMasteryEvaluation(writableIds);
+            if (writableIds.length > 0) {
+                scheduleMasteryEvaluation(writableIds);
+                await syncErrorItemReviewSchedule(record.errorItemId).catch(() => undefined);
+            }
         }
 
         return NextResponse.json({ success: true });
@@ -86,11 +91,14 @@ async function handleDelete(
         return notFound("Practice record not found");
     }
 
-    await prisma.practiceRecord.delete({ where: { id } });
+    await serializeWrite(() => prisma.practiceRecord.delete({ where: { id } }));
     if (record.errorItemId) {
-        // 只读或被移除成员删除自己的练习记录时不得覆写他人错题的掌握度
+        // 只读或被移除成员删除自己的练习记录时不得覆写他人错题的掌握度与复习索引
         const writableIds = await getWritableErrorItemIds(user.id, [record.errorItemId]);
-        if (writableIds.length > 0) scheduleMasteryEvaluation(writableIds);
+        if (writableIds.length > 0) {
+            scheduleMasteryEvaluation(writableIds);
+            await syncErrorItemReviewSchedule(record.errorItemId).catch(() => undefined);
+        }
     }
 
     return NextResponse.json({ success: true });

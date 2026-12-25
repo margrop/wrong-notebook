@@ -25,6 +25,7 @@ import {
     DEFAULT_SQLITE_BUSY_TIMEOUT_MS,
     ensureSqlitePragmas,
     isSqliteDatabaseUrl,
+    normalizeSqliteDatabaseUrl,
     resetSqlitePragmasForTest,
     resolveSqliteBusyTimeoutMs,
 } from "@/lib/sqlite-pragmas";
@@ -42,6 +43,16 @@ describe("sqlite-pragmas", () => {
 
     afterEach(() => {
         process.env = { ...originalEnv };
+    });
+
+    it("为 SQLite 连接默认补齐 connection_limit=1 且不覆盖显式配置", () => {
+        expect(normalizeSqliteDatabaseUrl("file:./dev.db")).toBe("file:./dev.db?connection_limit=1");
+        expect(normalizeSqliteDatabaseUrl("file:./dev.db?mode=rwc")).toBe("file:./dev.db?mode=rwc&connection_limit=1");
+        expect(normalizeSqliteDatabaseUrl("file:./dev.db?connection_limit=4")).toBe("file:./dev.db?connection_limit=4");
+        expect(normalizeSqliteDatabaseUrl("file:./dev.db?mode=rwc&CONNECTION_LIMIT=2")).toBe("file:./dev.db?mode=rwc&CONNECTION_LIMIT=2");
+        expect(normalizeSqliteDatabaseUrl("postgresql://user:pass@localhost/db")).toBe("postgresql://user:pass@localhost/db");
+        expect(normalizeSqliteDatabaseUrl("")).toBe("");
+        expect(normalizeSqliteDatabaseUrl(undefined)).toBeUndefined();
     });
 
     it("正确判断 SQLite 连接字符串", () => {
