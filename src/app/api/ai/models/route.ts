@@ -66,10 +66,13 @@ function extractModelName(modelId: string): string {
 }
 
 async function fetchGeminiModels(apiKey: string, baseUrl: string): Promise<ModelInfo[]> {
-    const url = `${baseUrl}/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const url = `${baseUrl}/v1beta/models`;
 
     const response = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+        },
         signal: AbortSignal.timeout(MODELS_REQUEST_TIMEOUT_MS),
         redirect: 'error',
     });

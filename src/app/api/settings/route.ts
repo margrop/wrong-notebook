@@ -15,6 +15,8 @@ import { THINKING_LEVELS } from "@/lib/ai/thinking-level";
 import { CLOUD_TTS_PROVIDERS, TTS_MODES } from "@/lib/tts/constants";
 import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
 import { TEACHING_RULES } from "@/lib/ai/teaching-rules/manifest";
+import { normalizeHttpBaseUrl } from "@/lib/utils";
+import { assertSafeExternalUrl } from "@/lib/outbound-url";
 
 const logger = createLogger('api:settings');
 
@@ -211,6 +213,50 @@ async function handlePost(req: Request) {
         )) {
             return badRequest('INVALID_AI_THINKING_LEVEL');
         }
+        // 统一校验所有 AI 渠道与云端语音出站地址，拦截云元数据等不安全目标
+        const outboundUrls: string[] = [];
+        if (typeof body.gemini?.baseUrl === 'string' && body.gemini.baseUrl.trim()) {
+            outboundUrls.push(body.gemini.baseUrl.trim());
+        }
+        if (typeof body.anthropic?.baseUrl === 'string' && body.anthropic.baseUrl.trim()) {
+            outboundUrls.push(body.anthropic.baseUrl.trim());
+        }
+        if (typeof body.azure?.endpoint === 'string' && body.azure.endpoint.trim()) {
+            outboundUrls.push(body.azure.endpoint.trim());
+        }
+        if (typeof body['openai-responses']?.baseUrl === 'string' && body['openai-responses'].baseUrl.trim()) {
+            outboundUrls.push(body['openai-responses'].baseUrl.trim());
+        }
+        if (Array.isArray(body.openai?.instances)) {
+            for (const instance of body.openai.instances as OpenAIInstance[]) {
+                if (typeof instance.baseUrl === 'string' && instance.baseUrl.trim()) {
+                    outboundUrls.push(instance.baseUrl.trim());
+                }
+            }
+        }
+        for (const id of VENDOR_PROVIDER_IDS) {
+            const vendor = body[id] as { baseUrl?: unknown } | undefined;
+            if (typeof vendor?.baseUrl === 'string' && vendor.baseUrl.trim()) {
+                outboundUrls.push(vendor.baseUrl.trim());
+            }
+        }
+        if (body.tts) {
+            for (const id of CLOUD_TTS_PROVIDERS) {
+                const endpoint = body.tts[id]?.endpoint;
+                if (typeof endpoint === 'string' && endpoint.trim()) {
+                    outboundUrls.push(endpoint.trim());
+                }
+            }
+        }
+        for (const rawUrl of outboundUrls) {
+            try {
+                const normalizedUrl = normalizeHttpBaseUrl(rawUrl);
+                await assertSafeExternalUrl(normalizedUrl, { allowPrivateAddresses: true });
+            } catch {
+                return badRequest('UNSAFE_OUTBOUND_URL');
+            }
+        }
+
         const currentConfig = getAppConfig();
 
         // Don't save masked keys if they somehow get sent back (for Gemini)
