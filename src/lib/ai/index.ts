@@ -18,7 +18,6 @@ import type { AiCallScope } from "./usage";
 import type { AiAccountProvider, AiProviderOverride } from "./account";
 import { getAiAccountProvider } from "./account-provider";
 import { isMeteredAiUsageKind, isRefundableUpstreamError, refundDailyAiUsage } from './daily-limit';
-import { AI_USAGE_KINDS, type AiUsageKind } from "../ai-quota";
 
 export * from "./types";
 export type { LLMClient, CompletionRequest, CompletionTask, CompletionImage } from "./llm-client";
