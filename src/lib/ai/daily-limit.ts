@@ -10,6 +10,24 @@ import type { AiUsageKind } from "@/lib/ai-quota";
 import { parseErrorCode } from "./error-classification";
 
 const logger = createLogger('ai:daily-limit');
+const METERED_USAGE_KIND_MAP: Record<AiUsageKind, true> = {
+    analyze: true,
+    split: true,
+    reanswer: true,
+    practice: true,
+    grade: true,
+    figure: true,
+    latex: true,
+    geogebra: true,
+    animation: true,
+    exam: true,
+    retag: true,
+};
+
+export function isMeteredAiUsageKind(kind: string): kind is AiUsageKind {
+    return Object.prototype.hasOwnProperty.call(METERED_USAGE_KIND_MAP, kind);
+}
+
 
 /** 用户在应用时区的今天已发起的 AI 调用次数 */
 export async function countTodayAiUsage(userId: string, now = new Date()): Promise<number> {

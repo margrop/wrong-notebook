@@ -17,7 +17,7 @@ import type { CompletionObserver } from "./completion";
 import type { AiCallScope } from "./usage";
 import type { AiAccountProvider, AiProviderOverride } from "./account";
 import { getAiAccountProvider } from "./account-provider";
-import { isRefundableUpstreamError, refundDailyAiUsage } from "./daily-limit";
+import { isMeteredAiUsageKind, isRefundableUpstreamError, refundDailyAiUsage } from './daily-limit';
 import { AI_USAGE_KINDS, type AiUsageKind } from "../ai-quota";
 
 export * from "./types";
@@ -121,12 +121,10 @@ export function resetFallbackCooldowns(): void {
  * 未指定单独配置时按渠道分工选择识别/文本渠道与模型，主渠道额度用完或凭据失效时改用备用渠道。
  */
 
-const METERED_USAGE_KINDS = new Set<string>(AI_USAGE_KINDS);
-
 /** 当最终 AI 调用（含备用渠道降级后）仍因上游 5xx/超时失败时，自动退还本次预占的每日额度 */
 function wrapWithUpstreamQuotaRefund(service: AIService, scope: AiCallScope): AIService {
-    if (!scope.userId || !METERED_USAGE_KINDS.has(scope.kind)) return service;
-    const usageKind = scope.kind as AiUsageKind;
+    if (!scope.userId || !isMeteredAiUsageKind(scope.kind)) return service;
+    const usageKind = scope.kind;
     return new Proxy(service, {
         get(target, prop, receiver) {
             const value = Reflect.get(target, prop, receiver);
