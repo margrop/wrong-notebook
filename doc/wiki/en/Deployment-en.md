@@ -232,9 +232,9 @@ Every release on [Releases](https://github.com/margrop/wrong-notebook/releases) 
 | Platform | Installation | Default data directory |
 | --- | --- | --- |
 | npm | `npm install -g wrong-notebook`, then run `wrong-notebook --port 3000` (requires Node.js 22.15 or later) | `~/.wrong-notebook` |
-| Windows | `WrongNotebook-Win-Setup-<version>-x64.exe` or the install-free `Portable` build | `%APPDATA%\WrongNotebook\data` |
-| macOS | `WrongNotebook-Mac-<version>-arm64.dmg` (Apple silicon) or `-x64.dmg` (Intel) | `~/Library/Application Support/WrongNotebook/data` |
-| Linux | `WrongNotebook-Linux-<version>-<arch>.AppImage` or `.deb` | `~/.config/WrongNotebook/data` |
+| Windows | `WrongNotebook-Win-Setup-<version>-x64.exe`, the install-free `Portable` build, Scoop (`scoop bucket add margrop https://github.com/margrop/scoop-bucket && scoop install margrop/wrong-notebook`), or WinGet (`winget install margrop.WrongNotebook`) | `%APPDATA%\WrongNotebook\data` |
+| macOS | `WrongNotebook-Mac-<version>-arm64.dmg` (Apple silicon), `-x64.dmg` (Intel), or Homebrew (`brew install --cask --no-quarantine margrop/tap/wrong-notebook`) | `~/Library/Application Support/WrongNotebook/data` |
+| Linux | `WrongNotebook-Linux-<version>-<arch>.AppImage`, `.deb`, or Debian / Ubuntu APT repository (`https://www.ponynote.com/apt`, package `wrong-notebook-desktop`) | `~/.config/WrongNotebook/data` |
 | fnOS | Install Node.js v24 from the app center first, then install `WrongNotebook-FnOS-<version>-x86.fpk` or `-arm.fpk` manually and set the admin email and password in the install wizard | App data directory `@appdata/com.margrop.wrongnotebook` |
 | Android phone / tablet (standalone) | Install `WrongNotebook-Android-Phone-<version>.apk` or `WrongNotebook-Android-Tablet-<version>.apk` | App-private directory, removed on uninstall |
 | Android phone / tablet (client) | Install `WrongNotebook-Android-Client-Phone-<version>.apk` or `-Client-Tablet-<version>.apk` and enter the server address on first launch | Stores no data; connects to a deployed server |

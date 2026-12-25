@@ -7,7 +7,7 @@
 | npm | `npm install -g wrong-notebook` | 需要 Node.js 22.15 及以上，适合服务器或已有 Node 环境 |
 | Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe`，或通过 Scoop（`margrop/scoop-bucket`）/ WinGet（`margrop.WrongNotebook`） | 安装版 / 免安装版 |
 | macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip`，或通过 Homebrew：`brew install --cask --no-quarantine margrop/tap/wrong-notebook` | 本地自签名（ad-hoc），未经 Apple 公证；手动安装首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
-| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb` | x86_64 与 arm64 |
+| Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb`，Debian / Ubuntu 也可通过 APT 源 `https://www.ponynote.com/apt` 安装 `wrong-notebook-desktop` | x86_64 与 arm64 |
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
 | 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` 或套件源 `https://www.ponynote.com/spk/` | 支持添加套件源在线安装/升级或手动安装；内置镜像的 Docker 套件，需 Container Manager |
 | 威联通 QTS | `WrongNotebook-QNAP-<版本>-x86_64.qpkg` / `-arm64.qpkg` | App Center 手动安装；内置镜像的 Docker 套件，需 Container Station |
@@ -60,6 +60,12 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
   brew upgrade --cask --no-quarantine wrong-notebook
   ```
 - macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.sign.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
+- Debian / Ubuntu 桌面版也可通过官方 APT 源在线安装与升级（仅同步正式版，索引托管在 `www.ponynote.com/apt`，`.deb` 下载重定向至 GitHub Releases）：
+  ```bash
+  curl -fsSL https://www.ponynote.com/apt/wrong-notebook.asc | sudo gpg --dearmor -o /usr/share/keyrings/wrong-notebook.gpg
+  echo "deb [signed-by=/usr/share/keyrings/wrong-notebook.gpg] https://www.ponynote.com/apt stable main" | sudo tee /etc/apt/sources.list.d/wrong-notebook.list
+  sudo apt update && sudo apt install wrong-notebook-desktop
+  ```
 - Linux 的 Prisma 引擎需要 OpenSSL 3（Ubuntu 22.04、Debian 12 及更新版本）。
 - `.deb` 安装包声明了 Electron 运行依赖（`libnss3`、`libgtk-3-0`、`libxss1`、`libgbm1`、`xdg-utils` 与 `libasound2 | libasound2t64`），安装时由包管理器补齐；AppImage 不自带这些库，需系统已安装。
 - Ubuntu 24.04 及更新版本默认通过 AppArmor 限制非特权用户命名空间，AppImage 启动可能报沙箱错误。优先安装 `.deb`；仍要用 AppImage 时，可临时执行 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`，或在 `/etc/sysctl.d/99-wrong-notebook.conf` 写入 `kernel.apparmor_restrict_unprivileged_userns=0` 后重启生效。
@@ -217,6 +223,8 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `HOMEBREW_TAP_DEPLOY_KEY` | 具备 `margrop/homebrew-tap` 读写权限的 SSH Deploy Key 私钥；未配置时仅输出警告并跳过，不影响主发布 |
 | `SCOOP_BUCKET_DEPLOY_KEY` | 具备 `margrop/scoop-bucket` 读写权限的 SSH Deploy Key 私钥；由 `scoop` Job 按 `SHA256SUMS.txt` 自动更新 `bucket/wrong-notebook.json` |
 | `WINGET_TOKEN` | 具备 `public_repo` 权限的 GitHub PAT；`margrop.WrongNotebook` 首次合入 `microsoft/winget-pkgs` 后，由 `winget` Job 自动提交新版本升级 PR（可用 `scripts/package/winget-manifest.mjs` 生成首次上架清单） |
+| `APT_GPG_PRIVATE_KEY_BASE64` | APT 源签名用 GPG 私钥的 Base64，对应公钥位于官网仓库 `apt/wrong-notebook.asc` |
+| `PAGES_DEPLOY_KEY` | 具备 `margrop/wrong-notebook-github-pages` 读写权限的 SSH Deploy Key 私钥，由 `apt` Job 自动更新官网仓库 `apt/` 索引 |
 
 ## 目录结构
 
@@ -226,6 +234,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `scripts/package/homebrew-cask.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Homebrew Cask 定义 |
 | `scripts/package/scoop-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Scoop 清单 |
 | `scripts/package/winget-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 WinGet 多文件 YAML 清单 |
+| `scripts/package/apt-repo.mjs` | 根据 `.deb` 安装包生成 Debian/Ubuntu APT 源 `Packages`、`Packages.gz` 与 `Release` |
 | `packaging/runtime/launcher.js` | 各安装包共用的启动器 |
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |

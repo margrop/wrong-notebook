@@ -232,7 +232,7 @@ See the Windows [Code signing policy](doc/CODE_SIGNING.en.md) and [privacy polic
 > codesign --force --deep --sign - /Applications/WrongNotebook.app
 > ```
 
-Or install via CLI (Homebrew on macOS, Scoop / WinGet on Windows, or npm with Node.js 22.15+):
+Or install via CLI (Homebrew on macOS, Scoop / WinGet on Windows, APT on Debian / Ubuntu, or npm with Node.js 22.15+):
 
 ```bash
 # macOS (Homebrew desktop app)
@@ -244,6 +244,11 @@ scoop install margrop/wrong-notebook
 
 # Windows (WinGet installer)
 winget install margrop.WrongNotebook
+
+# Debian / Ubuntu (APT repository)
+curl -fsSL https://www.ponynote.com/apt/wrong-notebook.asc | sudo gpg --dearmor -o /usr/share/keyrings/wrong-notebook.gpg
+echo "deb [signed-by=/usr/share/keyrings/wrong-notebook.gpg] https://www.ponynote.com/apt stable main" | sudo tee /etc/apt/sources.list.d/wrong-notebook.list
+sudo apt update && sudo apt install wrong-notebook-desktop
 
 # npm (cross-platform server)
 npm install -g wrong-notebook
