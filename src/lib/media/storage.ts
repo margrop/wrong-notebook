@@ -45,14 +45,17 @@ let cachedDriverKey: string | null = null;
 let testOverrideStorage: MediaStorage | null = null;
 
 /**
- * 解析当前配置的媒体存储驱动名称（默认 inline）。
+ * 解析当前配置的媒体存储驱动名称：
+ * - 显式指定 MEDIA_STORAGE_DRIVER 时按配置生效；
+ * - 未指定时，自托管生产环境（非 Vercel Serverless）默认使用 local 文件系统外部存储，
+ *   测试、开发环境与 Vercel 默认使用 inline。
  */
 export function resolveMediaStorageDriver(env: NodeJS.ProcessEnv = process.env): "inline" | "s3" | "local" {
     const raw = env.MEDIA_STORAGE_DRIVER?.trim().toLowerCase() ?? "";
-    if (!raw || raw === "inline") {
-        return "inline";
+    if (!raw) {
+        return env.NODE_ENV === "production" && !env.VERCEL ? "local" : "inline";
     }
-    if (raw === "s3" || raw === "local") {
+    if (raw === "inline" || raw === "s3" || raw === "local") {
         return raw;
     }
     throw new Error(`Unsupported MEDIA_STORAGE_DRIVER: "${raw}". Expected "inline", "local", or "s3".`);

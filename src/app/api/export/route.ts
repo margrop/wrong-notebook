@@ -12,7 +12,18 @@ import { formatDateTime } from "@/lib/date-time";
 import { normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
 import { normalizeCustomAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 import { normalizeExamScore } from "@/lib/exam/exam-score";
+import { createHash } from "node:crypto";
 import { resolveImageToDataUrl } from "@/lib/media/persist";
+import { getMediaStorage } from "@/lib/media/storage";
+import {
+    formatMediaRef,
+    isDataUrl,
+    isMediaRef,
+    MIME_TO_EXT,
+    normalizeAllowedMimeType,
+    parseDataUrl,
+} from "@/lib/media/refs";
+import { buildBackupZipArchive } from "@/lib/backup/zip-archive";
 import { exportSpeeches } from "@/lib/tts/speech-cache";
 import type { AnimationNarrationSource } from "@/lib/tts/speech-cache";
 import { sortTagsByParent } from "@/lib/tags/tag-hierarchy";
@@ -50,6 +61,8 @@ async function* paginate<T extends { id: string }>(
 interface BackupStreamSource {
     exportAll: boolean;
     userId: string;
+    includeMedia: boolean;
+    mediaFiles?: Map<string, Uint8Array>;
     user: BackupFile['user'];
     subjects: unknown[];
     notebookShares: unknown[];
@@ -60,12 +73,47 @@ interface BackupStreamSource {
     extensions: unknown;
 }
 
+async function resolveExportImage(
+    value: string | null | undefined,
+    includeMedia: boolean,
+    mediaFiles?: Map<string, Uint8Array>,
+): Promise<string | null> {
+    if (!value) return null;
+    if (!includeMedia) return null;
+    if (mediaFiles) {
+        if (isMediaRef(value)) {
+            if (!mediaFiles.has(value)) {
+                const stored = await getMediaStorage().get(value);
+                if (stored) {
+                    mediaFiles.set(value, new Uint8Array(stored.buffer));
+                }
+            }
+            return value;
+        }
+        if (isDataUrl(value)) {
+            const parsed = parseDataUrl(value);
+            const normalizedMime = parsed ? normalizeAllowedMimeType(parsed.mimeType) : null;
+            if (parsed && normalizedMime) {
+                const buf = Buffer.from(parsed.base64, "base64");
+                const hash = createHash("sha256").update(buf).digest("hex");
+                const ref = formatMediaRef(hash, MIME_TO_EXT[normalizedMime]);
+                if (!mediaFiles.has(ref)) {
+                    mediaFiles.set(ref, new Uint8Array(buf));
+                }
+                return ref;
+            }
+        }
+        return value;
+    }
+    return resolveImageToDataUrl(value);
+}
+
 /**
  * 流式写出备份 JSON：每批序列化后立即交给压缩流，避免整份数据在内存中多次膨胀；
  * 大字段表（错题、练习、试卷、题库）按 id 游标分批读取。
  */
 async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<string> {
-    const { exportAll, userId } = source;
+    const { exportAll, userId, includeMedia, mediaFiles } = source;
     const userFilter = exportAll ? {} : { userId };
     // 个人备份包含自有错题本中的全部题目（成员录入的题 userId 不同，仍归属该错题本）；
     // 无错题本的历史题目才按创建者归属，被移除的共享成员不得带走所有者错题本中的题目
@@ -111,9 +159,9 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
             if (item.svgAnimation) animations.push({ language: 'zh', svg: item.svgAnimation });
             if (item.svgAnimationEn) animations.push({ language: 'en', svg: item.svgAnimationEn });
             const [resolvedOriginal, resolvedFigure, resolvedFigureUpload] = await Promise.all([
-                resolveImageToDataUrl(item.originalImageUrl),
-                resolveImageToDataUrl(item.figureImage),
-                resolveImageToDataUrl(item.figureUploadImage),
+                resolveExportImage(item.originalImageUrl, includeMedia, mediaFiles),
+                resolveExportImage(item.figureImage, includeMedia, mediaFiles),
+                resolveExportImage(item.figureUploadImage, includeMedia, mediaFiles),
             ]);
             const mapped = {
                 ...item,
@@ -156,7 +204,7 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     }), EXPORT_PRACTICE_RECORD_BATCH_SIZE)) {
         for (const row of batch) {
-            const resolvedOriginal = await resolveImageToDataUrl(row.originalImageUrl);
+            const resolvedOriginal = await resolveExportImage(row.originalImageUrl, includeMedia, mediaFiles);
             yield `${first ? '' : ','}${JSON.stringify({ ...row, originalImageUrl: resolvedOriginal })}`;
             first = false;
         }
@@ -198,8 +246,8 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
         for (const paper of batch) {
             const mappedQuestions = await Promise.all(paper.questions.map(async (question) => ({
                 ...question,
-                figureImage: await resolveImageToDataUrl(question.figureImage),
-                figureUploadImage: await resolveImageToDataUrl(question.figureUploadImage),
+                figureImage: await resolveExportImage(question.figureImage, includeMedia, mediaFiles),
+                figureUploadImage: await resolveExportImage(question.figureUploadImage, includeMedia, mediaFiles),
                 figureScale: normalizeFigureScale(question.figureScale),
                 figureAlign: normalizeFigureAlign(question.figureAlign),
                 answerSpacePx: normalizeCustomAnswerSpacePx(question.answerSpacePx),
@@ -207,10 +255,10 @@ async function* streamBackupData(source: BackupStreamSource): AsyncGenerator<str
             })));
             const mappedAnswerSheets = await Promise.all(paper.answerSheets.map(async ({ userId: _sheetUserId, paperId: _sheetPaperId, crops, ...sheet }) => ({
                 ...sheet,
-                image: (await resolveImageToDataUrl(sheet.image)) ?? sheet.image,
+                image: (await resolveExportImage(sheet.image, includeMedia, mediaFiles)) ?? (includeMedia ? sheet.image : ''),
                 crops: await Promise.all(crops.map(async ({ sheetId: _cropSheetId, ...crop }) => ({
                     ...crop,
-                    image: (await resolveImageToDataUrl(crop.image)) ?? crop.image,
+                    image: (await resolveExportImage(crop.image, includeMedia, mediaFiles)) ?? (includeMedia ? crop.image : ''),
                 }))),
             })));
             const mapped = {
@@ -282,6 +330,8 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
     const exportAll = searchParams.get('all') === 'true';
     // 备份含题目原图与云端语音，网页导出默认请求 gzip 压缩，导入时自动解压
     const compress = searchParams.get('compress') === 'gzip';
+    const format = searchParams.get('format') === 'zip' ? 'zip' : 'json';
+    const includeMedia = searchParams.get('includeMedia') !== 'false';
 
     // 只有管理员可以导出全部数据
     if (exportAll && session.user.role !== 'admin') {
@@ -335,9 +385,12 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
         // fork 项目注册的扩展数据（上游为空对象），导出文件版本 7 起携带
         const extensions = await collectExtensions({ userIds: exportAll ? null : [user.id] });
 
+        const mediaFiles = format === 'zip' ? new Map<string, Uint8Array>() : undefined;
         const source: BackupStreamSource = {
             exportAll,
             userId: user.id,
+            includeMedia,
+            mediaFiles,
             user: {
                 id: user.id,
                 email: user.email,
@@ -376,6 +429,23 @@ export const GET = withUser(async (req: Request, { user, session }: Authenticate
         };
 
         const dateStr = formatDateTime(new Date(), 'yyyy-MM-dd', getAppTimeZone());
+        if (format === 'zip') {
+            const jsonParts: Buffer[] = [];
+            for await (const chunk of streamBackupData(source)) {
+                jsonParts.push(Buffer.from(chunk, 'utf8'));
+            }
+            const zipBytes = buildBackupZipArchive(Buffer.concat(jsonParts), mediaFiles ?? new Map());
+            const zipFilename = exportAll
+                ? `wrong-notebook-export-all-${dateStr}.zip`
+                : `wrong-notebook-export-${dateStr}.zip`;
+            return new NextResponse(Buffer.from(zipBytes), {
+                headers: {
+                    'Content-Type': 'application/zip',
+                    'Content-Disposition': `attachment; filename="${zipFilename}"`,
+                },
+            });
+        }
+
         const filename = exportAll
             ? `wrong-notebook-export-all-${dateStr}.json`
             : `wrong-notebook-export-${dateStr}.json`;
