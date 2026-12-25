@@ -14,6 +14,7 @@ import { reanswerSchema } from "@/lib/schemas/error-items";
 import { trackReanswer } from "@/lib/telemetry/events";
 import { canWriteNotebook, resolveErrorItemRole, subjectAccessSelect } from "@/lib/notebook-access";
 import { resolveImageToDataUrl } from "@/lib/media/persist";
+import { createSseResponse, wantsSseStream } from "@/lib/ai/sse";
 
 const logger = createLogger('api:error-items:reanswer');
 
@@ -81,6 +82,36 @@ async function handlePost(
         }
 
         const customQuestionTypes = await getActiveCustomQuestionTypes(user.id);
+        const knowledgePoints = item.tags?.map((tag) => tag.name) ?? [];
+
+        if (wantsSseStream(req)) {
+            return createSseResponse(req, async (emit) => {
+                emit.status('generating');
+                const result = await runReservedTask(handle, async () =>
+                    trackReanswer(async () => (await getAIService({ userId: user.id, kind: 'reanswer' })).reanswerQuestion(
+                        questionText,
+                        language,
+                        subject,
+                        image,
+                        item.gradeSemester,
+                        undefined,
+                        { questionType: item.questionType, knowledgePoints, customQuestionTypes, onDelta: emit.delta, signal: req.signal },
+                    ))
+                );
+                if (!result.answerText.trim() && !result.analysis.trim()) {
+                    emit.error('EMPTY_ANSWER');
+                    return;
+                }
+                const updated = await prisma.errorItem.update({
+                    where: { id },
+                    data: { answerText: result.answerText, analysis: result.analysis },
+                    select: { answerText: true, analysis: true },
+                });
+                logger.info({ errorItemId: id, hasImage: !!image, answerLength: updated.answerText?.length ?? 0, analysisLength: updated.analysis?.length ?? 0 }, 'Answer regenerated (SSE)');
+                emit.result(updated);
+            });
+        }
+
         const result = await runReservedTask(handle, async () =>
             trackReanswer(async () => (await getAIService({ userId: user.id, kind: 'reanswer' })).reanswerQuestion(
                 questionText,
@@ -89,7 +120,7 @@ async function handlePost(
                 image,
                 item.gradeSemester,
                 undefined,
-                { questionType: item.questionType, knowledgePoints: item.tags?.map((tag) => tag.name) ?? [], customQuestionTypes },
+                { questionType: item.questionType, knowledgePoints, customQuestionTypes },
             ))
         );
         if (!result.answerText.trim() && !result.analysis.trim()) {

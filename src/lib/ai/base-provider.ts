@@ -23,6 +23,8 @@ export abstract class BaseAIProvider implements LLMClient, AIService {
     protected abstract readonly providerName: string;
     /** 发送一次补全，返回正文及 token 用量、实际模型和请求 ID */
     protected abstract complete(request: CompletionRequest): Promise<CompletionResult>;
+    /** 可选流式补全：逐步通过 onDelta 推送文本片段，结束时返回完整文本与 token 用量 */
+    protected completeStream?(request: CompletionRequest, onDelta: (chunk: string) => void): Promise<CompletionResult>;
     /** 配置的模型名，服务商未返回实际模型时用于记录 */
     protected abstract readonly configuredModel: string;
 
@@ -96,22 +98,46 @@ export abstract class BaseAIProvider implements LLMClient, AIService {
         return execute();
     }
 
-    /** 在总时限内完成补全；到期时中止请求（含 SDK 内部重试），按 AI_TIMEOUT_ERROR 失败 */
+    /** 在总时限内完成补全；到期时中止请求按 AI_TIMEOUT_ERROR 失败，外部取消则中止并透传取消 */
     private async completeBeforeDeadline(request: CompletionRequest): Promise<CompletionResult> {
+        const externalSignal = request.signal;
+        if (externalSignal?.aborted) {
+            throw new Error('AI_ABORTED', { cause: externalSignal.reason });
+        }
         const deadlineMs = request.deadlineAt === undefined
             ? aiCallDeadlineMs()
             : Math.min(aiCallDeadlineMs(), request.deadlineAt - Date.now());
         if (deadlineMs <= 0) throw new Error('AI_TIMEOUT_ERROR');
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(new Error('AI_TIMEOUT_ERROR')), deadlineMs);
+        let timedOut = false;
+        const onExternalAbort = () => controller.abort(externalSignal?.reason ?? new Error('AI_ABORTED'));
+        externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+        const timer = setTimeout(() => {
+            timedOut = true;
+            controller.abort(new Error('AI_TIMEOUT_ERROR'));
+        }, deadlineMs);
         try {
-            return await this.complete({ ...request, signal: controller.signal });
+            const reqWithSignal: CompletionRequest = { ...request, signal: controller.signal };
+            if (request.onDelta && typeof this.completeStream === 'function') {
+                return await this.completeStream(reqWithSignal, request.onDelta);
+            }
+            const result = await this.complete(reqWithSignal);
+            if (request.onDelta && result.text) {
+                request.onDelta(result.text);
+            }
+            return result;
         } catch (error) {
-            if (!controller.signal.aborted) throw error;
-            logger.warn({ provider: this.providerName, task: request.task, deadlineMs }, 'AI request exceeded deadline');
-            throw new Error('AI_TIMEOUT_ERROR', { cause: error });
+            if (timedOut) {
+                logger.warn({ provider: this.providerName, task: request.task, deadlineMs }, 'AI request exceeded deadline');
+                throw new Error('AI_TIMEOUT_ERROR', { cause: error });
+            }
+            if (externalSignal?.aborted) {
+                throw new Error('AI_ABORTED', { cause: error });
+            }
+            throw error;
         } finally {
             clearTimeout(timer);
+            externalSignal?.removeEventListener('abort', onExternalAbort);
         }
     }
 
