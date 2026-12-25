@@ -96,7 +96,72 @@ describe('runWithModelConcurrency', () => {
         block.resolve();
         await Promise.all(runs);
     });
+
+    it('排队期间到达 deadlineAt 立即退队释放内存，不占用后续槽位', async () => {
+        mocks.config = { aiConcurrencyLimit: 1 };
+        const block = deferred();
+        const ran: string[] = [];
+
+        const p1 = runWithModelConcurrency('timeout-key', async () => {
+            ran.push('p1');
+            await block.promise;
+            return 'p1';
+        });
+        const p2 = runWithModelConcurrency('timeout-key', async () => {
+            ran.push('p2');
+            return 'p2';
+        }, { deadlineAt: Date.now() + 30 });
+
+        expect(getModelConcurrencyState('timeout-key')).toEqual({ active: 1, waiting: 1 });
+        await expect(p2).rejects.toThrow('AI_TIMEOUT_ERROR');
+        expect(getModelConcurrencyState('timeout-key')).toEqual({ active: 1, waiting: 0 });
+
+        block.resolve();
+        await expect(p1).resolves.toBe('p1');
+        expect(ran).toEqual(['p1']);
+        expect(getModelConcurrencyState('timeout-key')).toEqual({ active: 0, waiting: 0 });
+    });
+
+    it('排队期间触发 AbortSignal 立即退队，不执行任务', async () => {
+        mocks.config = { aiConcurrencyLimit: 1 };
+        const block = deferred();
+        const ac = new AbortController();
+        const ran: string[] = [];
+
+        const p1 = runWithModelConcurrency('abort-key', async () => {
+            ran.push('p1');
+            await block.promise;
+        });
+        const p2 = runWithModelConcurrency('abort-key', async () => {
+            ran.push('p2');
+        }, { signal: ac.signal });
+
+        expect(getModelConcurrencyState('abort-key')).toEqual({ active: 1, waiting: 1 });
+        ac.abort();
+        await expect(p2).rejects.toThrow();
+        expect(getModelConcurrencyState('abort-key')).toEqual({ active: 1, waiting: 0 });
+
+        block.resolve();
+        await p1;
+        expect(ran).toEqual(['p1']);
+    });
+
+    it('超过 maxQueueSize 上限时直接拒绝新排队请求', async () => {
+        mocks.config = { aiConcurrencyLimit: 1 };
+        const block = deferred();
+
+        const p1 = runWithModelConcurrency('cap-key', () => block.promise);
+        const p2 = runWithModelConcurrency('cap-key', async () => 'p2', { maxQueueSize: 1 });
+        const p3 = runWithModelConcurrency('cap-key', async () => 'p3', { maxQueueSize: 1 });
+
+        await expect(p3).rejects.toThrow('AI_SERVICE_UNAVAILABLE');
+        block.resolve();
+        await p1;
+        await expect(p2).resolves.toBe('p2');
+    });
 });
+
+
 
 describe('limitModelConcurrency', () => {
     it('包装后的方法受并发限制，内部互相调用不重复排队', async () => {

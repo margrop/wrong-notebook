@@ -87,7 +87,11 @@ export abstract class BaseAIProvider implements LLMClient, AIService {
         };
 
         if (this.concurrency) {
-            return runWithModelConcurrency(this.concurrency.key, execute, this.concurrency.options);
+            return runWithModelConcurrency(this.concurrency.key, execute, {
+                ...this.concurrency.options,
+                deadlineAt: request.deadlineAt,
+                signal: request.signal,
+            });
         }
         return execute();
     }
