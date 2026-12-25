@@ -7,6 +7,7 @@ import {
     claimCheckin,
     fetchCheckinStatus,
     fetchCredits,
+    MINIMAX_CODE_DESKTOP_HEADERS,
     MiniMaxCodeAuthError,
     pollDeviceLogin,
     refreshTokens,
@@ -159,13 +160,18 @@ describe('积分与签到', () => {
         expect(fetchMock.mock.calls[0][0]).toContain('/minimax-cloud/api/v1/signin/status?timezone_offset=28800');
     });
 
-    it('领取签到奖励，区分新签到和重复签到', async () => {
+    it('领取签到奖励，携带桌面端浏览器请求头，并区分新签到、重复签到与拒绝响应', async () => {
         fetchMock.mockResolvedValueOnce(jsonResponse(200, { base_resp: { status_code: 0 }, data: { claim_result: 1, points: 1200, day_no: 3 } }));
         await expect(claimCheckin('cn', 'tok')).resolves.toEqual({ status: 'checked-in', points: 1200, streakDays: 3 });
         expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+        expect(fetchMock.mock.calls[0][1].headers).toMatchObject(MINIMAX_CODE_DESKTOP_HEADERS);
+        expect(fetchMock.mock.calls[0][1].headers['User-Agent']).toContain('Mozilla/5.0');
 
         fetchMock.mockResolvedValueOnce(jsonResponse(200, { base_resp: { status_code: 0 }, data: { claim_result: 2 } }));
         await expect(claimCheckin('cn', 'tok', { checkedToday: false, streakDays: 4, points: 800, bonusPoints: 400 }))
             .resolves.toEqual({ status: 'already', points: 1200, streakDays: 4 });
+
+        fetchMock.mockResolvedValueOnce(jsonResponse(200, { base_resp: { status_code: 0 }, data: { claim_result: 0 } }));
+        await expect(claimCheckin('cn', 'tok')).rejects.toThrow('claim_result=0');
     });
 });

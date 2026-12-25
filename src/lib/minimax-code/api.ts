@@ -26,6 +26,15 @@ const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 const SIGNIN_QUERY = 'timezone_offset=28800&is_desktop=1&client=desktop';
 const REQUEST_TIMEOUT_MS = 20_000;
 
+/**
+ * 官方 MiniMax Code 桌面端请求头。
+ * 服务端自 2026-12-17 起按浏览器 UA 判定签到请求，非浏览器 UA 会返回合成假成功响应而不入账。
+ */
+export const MINIMAX_CODE_DESKTOP_HEADERS = {
+    'User-Agent': 'MiniMaxAgent Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MiniMax/3.1.27 Chrome/148.0.7778.280 Safari/537.36',
+    'x-mavis-desktop-channel': 'desktop',
+} as const;
+
 /** 凭据失效（401 或刷新被拒），需要重新登录 */
 export class MiniMaxCodeAuthError extends Error {
     constructor(message: string) {
@@ -115,7 +124,12 @@ function expiresAtFrom(expiresIn: unknown): string {
 async function callAgentApi<T extends BaseResp>(site: MiniMaxCodeSite, token: string, path: string, init: RequestInit = {}): Promise<T> {
     const res = await request(`${MINIMAX_CODE_SITES[site].agentBase}${path}`, {
         ...init,
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...init.headers },
+        headers: {
+            ...MINIMAX_CODE_DESKTOP_HEADERS,
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+            ...init.headers,
+        },
     });
     if (res.status === 401) throw new MiniMaxCodeAuthError('MiniMax Code token rejected (401)');
     if (!res.ok) throw new Error(`MiniMax Code request failed: HTTP ${res.status}`);
@@ -244,8 +258,11 @@ export async function claimCheckin(site: MiniMaxCodeSite, token: string, today?:
         site, token, `/minimax-cloud/api/v1/signin/claim?${SIGNIN_QUERY}`, { method: 'POST' },
     );
     const result = data.data || {};
+    if (result.claim_result !== 1 && result.claim_result !== 2) {
+        throw new Error(`MiniMax Code check-in rejected (claim_result=${String(result.claim_result ?? 'unknown')})`);
+    }
     return {
-        // claim_result 2 表示今天已经领过
+        // claim_result 1 表示本次领取成功，2 表示今天已经领过
         status: result.claim_result === 2 ? 'already' : 'checked-in',
         points: Number(result.points) || (today ? today.points + today.bonusPoints : 0),
         streakDays: result.day_no || today?.streakDays || 0,
