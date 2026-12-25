@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { batchMoveSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
 import { canWriteNotebook, getNotebookAccessSets, getNotebookRole, writableErrorItemWhere } from "@/lib/notebook-access";
+import { updateErrorItemsMediaRefSubject } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:error-items:batch-move');
 
@@ -43,6 +44,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                 data: { subjectId },
             });
             movedCount = result.count;
+            await updateErrorItemsMediaRefSubject(ownedIds, subjectId);
         }
 
         logger.info({ userId: user.id, subjectId, movedCount, failedCount: failed.length }, 'Batch move completed');

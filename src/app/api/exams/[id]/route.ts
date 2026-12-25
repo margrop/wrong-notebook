@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { notFound, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
+import { cleanupOrphanMediaRefs, deleteEntityMediaRefs } from "@/lib/media/lifecycle";
 import { generateExamPaper, isPaperGenerating, resolveQuestionMode } from "@/lib/exam/exam";
 import type { ExamMode } from "@/lib/exam/exam";
 import { FIGURE_ALIGNS, MAX_FIGURE_SCALE, MIN_FIGURE_SCALE, normalizeFigureAlign, normalizeFigureScale } from "@/lib/figure-scale";
@@ -308,12 +309,39 @@ export const DELETE = withUser(async (
     const { id } = await params;
 
     try {
-        const paper = await prisma.examPaper.findUnique({ where: { id }, select: { userId: true } });
+        const paper = await prisma.examPaper.findUnique({
+            where: { id },
+            select: {
+                userId: true,
+                questions: { select: { id: true, figureImage: true, figureUploadImage: true } },
+                answerSheets: {
+                    select: {
+                        id: true,
+                        image: true,
+                        crops: { select: { id: true, image: true } },
+                    },
+                },
+            },
+        });
         if (!paper || paper.userId !== user.id) {
             return notFound("Exam paper not found");
         }
 
+        const questionIds = (paper.questions ?? []).map((q) => q.id);
+        const sheetIds = (paper.answerSheets ?? []).map((s) => s.id);
+        const cropIds = (paper.answerSheets ?? []).flatMap((s) => (s.crops ?? []).map((c) => c.id));
+        const candidateRefs = [
+            ...(paper.questions ?? []).flatMap((q) => [q.figureImage, q.figureUploadImage]),
+            ...(paper.answerSheets ?? []).flatMap((s) => [s.image, ...(s.crops ?? []).map((c) => c.image)]),
+        ];
+
         await prisma.examPaper.delete({ where: { id } });
+        await Promise.all([
+            deleteEntityMediaRefs("exam_question", questionIds),
+            deleteEntityMediaRefs("exam_answer_sheet", sheetIds),
+            deleteEntityMediaRefs("exam_answer_crop", cropIds),
+        ]);
+        await cleanupOrphanMediaRefs(candidateRefs);
         return NextResponse.json({ success: true });
     } catch (error) {
         logger.error({ error }, 'Error deleting exam paper');

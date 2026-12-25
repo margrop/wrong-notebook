@@ -9,6 +9,7 @@ import { MAX_UPLOADED_FIGURE_LENGTH, sanitizeUploadedFigureImage } from "@/lib/f
 import { normalizeFigureSource } from "@/lib/figure-scale";
 import { canWriteNotebook, errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 import { persistImageValue, toClientMediaUrl } from "@/lib/media/persist";
+import { cleanupOrphanMediaRefs, syncEntityMediaRefs } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:error-items:figure-image');
 
@@ -36,7 +37,15 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             return badRequest("INVALID_IMAGE");
         }
 
-        const item = await prisma.errorItem.findUnique({ where: { id }, select: errorItemAccessSelect(user.id) });
+        const item = await prisma.errorItem.findUnique({
+            where: { id },
+            select: {
+                ...errorItemAccessSelect(user.id),
+                originalImageUrl: true,
+                figureImage: true,
+                figureUploadImage: true,
+            },
+        });
         if (!item || !canWriteNotebook(resolveErrorItemRole(user.id, item))) {
             return notFound("Item not found");
         }
@@ -47,6 +56,16 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
             data: { figureUploadImage: persistedImage, figureSource: 'upload', hasFigure: true },
             select: { figureUploadImage: true, figureSource: true },
         });
+        await syncEntityMediaRefs({
+            entity: "error_item",
+            entityId: id,
+            userId: item.userId,
+            subjectId: item.subjectId,
+            mediaRefs: [item.originalImageUrl, item.figureImage, persistedImage],
+        });
+        if (item.figureUploadImage && item.figureUploadImage !== persistedImage) {
+            await cleanupOrphanMediaRefs([item.figureUploadImage]);
+        }
 
         logger.info({ errorItemId: id, imageLength: persistedImage.length }, 'Uploaded figure saved');
         return NextResponse.json({
@@ -71,8 +90,10 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
             where: { id },
             select: {
                 ...errorItemAccessSelect(user.id),
+                originalImageUrl: true,
                 figureSvg: true,
                 figureImage: true,
+                figureUploadImage: true,
                 figureSource: true,
             },
         });
@@ -100,6 +121,16 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
             },
         });
 
+        await syncEntityMediaRefs({
+            entity: "error_item",
+            entityId: id,
+            userId: item.userId,
+            subjectId: item.subjectId,
+            mediaRefs: [item.originalImageUrl, item.figureImage],
+        });
+        if (item.figureUploadImage) {
+            await cleanupOrphanMediaRefs([item.figureUploadImage]);
+        }
         logger.info({ errorItemId: id, nextSource, nextHasFigure }, 'Uploaded figure removed');
         return NextResponse.json(updated);
     } catch (error) {
