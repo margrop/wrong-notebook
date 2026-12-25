@@ -6,7 +6,7 @@ import type { AuthenticatedContext } from "@/lib/api-handler";
 import { createLogger } from "@/lib/logger";
 import { errorItemAccessSelect, resolveErrorItemRole } from "@/lib/notebook-access";
 import { isAdmin } from "@/lib/auth-utils";
-import { cleanupOrphanMediaRefs } from "@/lib/media/lifecycle";
+import { cleanupOrphanMediaRefs, deleteEntityMediaRefs } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:error-items:delete');
 
@@ -40,6 +40,7 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
         await prisma.errorItem.delete({
             where: { id: id },
         });
+        await deleteEntityMediaRefs("error_item", [id]);
 
         await cleanupOrphanMediaRefs([
             errorItem.originalImageUrl,

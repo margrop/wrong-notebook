@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { runSerializedTransaction } from "@/lib/db-write-queue";
+import { cleanupOrphanMediaRefs, syncEntityMediaRefs } from "@/lib/media/lifecycle";
 import type { Prisma } from "@prisma/client";
 import { forbidden, notFound, badRequest, validationError, conflict, internalError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
@@ -249,14 +250,33 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
 
             }
 
-            return tx.errorItem.update({
+            const result = await tx.errorItem.update({
                 where: { id },
                 data: updateData,
                 include: { tags: true },
             });
+            if (subjectId !== undefined || figureImage === null || figureUploadImage === null) {
+                await syncEntityMediaRefs(
+                    {
+                        entity: "error_item",
+                        entityId: result.id,
+                        userId: result.userId,
+                        subjectId: result.subjectId,
+                        mediaRefs: [result.originalImageUrl, result.figureImage, result.figureUploadImage],
+                    },
+                    tx,
+                );
+            }
+            return result;
         });
 
         if (!updated) return conflict("ITEM_UPDATED_BY_OTHER");
+        if (figureImage === null || figureUploadImage === null) {
+            await cleanupOrphanMediaRefs([
+                figureImage === null ? errorItem.figureImage : null,
+                figureUploadImage === null ? errorItem.figureUploadImage : null,
+            ]);
+        }
         return NextResponse.json(updated);
     } catch (error) {
         logger.error({ error }, 'Error updating item');

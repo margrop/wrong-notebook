@@ -8,6 +8,7 @@ import { batchDeleteSchema } from "@/lib/schemas/error-items";
 import { buildBatchResults } from "@/lib/error-list/batch-operation";
 import { getNotebookAccessSets, writableErrorItemWhere } from "@/lib/notebook-access";
 import { isAdmin } from "@/lib/auth-utils";
+import { deleteEntityMediaRefs } from "@/lib/media/lifecycle";
 
 const logger = createLogger('api:error-items:batch-delete');
 
@@ -54,6 +55,7 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
                 },
             });
             deletedCount = result.count;
+            await deleteEntityMediaRefs("error_item", ownedIds);
         }
 
         logger.info({ deletedCount, requestedCount: ids.length, failedCount: unauthorizedIds.length }, 'Batch delete completed');
