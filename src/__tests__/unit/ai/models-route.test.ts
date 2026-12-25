@@ -89,12 +89,15 @@ describe('POST /api/ai/models - 地址校验', () => {
         expect(body.error).toMatch(/base URL/i);
     });
 
-    it('Gemini 的 API Key 在查询参数中编码', async () => {
+    it('Gemini 的 API Key 通过 x-goog-api-key 请求头传递，不拼接在 URL 查询参数中', async () => {
         mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ models: [] }) });
 
         await POST(makeRequest({ provider: 'gemini', apiKey: 'a&b=c' }));
 
-        expect(mockFetch.mock.calls[0][0]).toBe('https://generativelanguage.googleapis.com/v1beta/models?key=a%26b%3Dc');
+        expect(mockFetch.mock.calls[0][0]).toBe('https://generativelanguage.googleapis.com/v1beta/models');
+        expect(mockFetch.mock.calls[0][1]).toMatchObject({
+            headers: expect.objectContaining({ 'x-goog-api-key': 'a&b=c' }),
+        });
     });
 
     it('允许本地 Ollama 的环回地址，请求带超时与禁止重定向', async () => {
@@ -299,8 +302,10 @@ describe('POST /api/ai/models - Gemini provider', () => {
         await POST(req);
 
         expect(mockFetch).toHaveBeenCalledWith(
-            'https://custom.google.com/v1beta/models?key=my-key',
-            expect.any(Object)
+            'https://custom.google.com/v1beta/models',
+            expect.objectContaining({
+                headers: expect.objectContaining({ 'x-goog-api-key': 'my-key' }),
+            })
         );
     });
 

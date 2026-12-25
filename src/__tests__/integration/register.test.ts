@@ -39,6 +39,7 @@ vi.mock('bcryptjs', () => ({
 import { POST } from '@/app/api/register/route';
 import { GET as GET_STATUS } from '@/app/api/register/status/route';
 import { registerIpLimiter } from '@/lib/rate-limit';
+import { hash } from 'bcryptjs';
 
 describe('/api/register', () => {
     beforeEach(() => {
@@ -325,4 +326,42 @@ describe('/api/register', () => {
             expect(data.allowRegistration).toBe(false);
         });
     });
-});
+
+        it('应该使用 bcrypt cost 12 加密密码并校验学段枚举与入学年份范围', async () => {
+            const validUserData = {
+                email: 'newuser@example.com',
+                password: 'password123',
+                name: 'New User',
+                educationStage: 'junior_high',
+                enrollmentYear: 2024,
+            };
+            mocks.mockPrismaUser.findUnique.mockResolvedValue(null);
+            mocks.mockPrismaUser.create.mockResolvedValue({
+                id: 'new-user-id',
+                ...validUserData,
+                password: 'hashed_password123',
+            });
+
+            const okRes = await POST(new Request('http://localhost/api/register', {
+                method: 'POST',
+                body: JSON.stringify(validUserData),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+            expect(okRes.status).toBe(201);
+            expect(hash).toHaveBeenCalledWith('password123', 12);
+
+            const badStageRes = await POST(new Request('http://localhost/api/register', {
+                method: 'POST',
+                body: JSON.stringify({ ...validUserData, educationStage: 'phd_invalid' }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+            expect(badStageRes.status).toBe(400);
+
+            const badYearRes = await POST(new Request('http://localhost/api/register', {
+                method: 'POST',
+                body: JSON.stringify({ ...validUserData, enrollmentYear: 1800 }),
+                headers: { 'Content-Type': 'application/json' },
+            }));
+            expect(badYearRes.status).toBe(400);
+        });
+    });

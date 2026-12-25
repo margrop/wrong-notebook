@@ -209,7 +209,7 @@ describe('/api/stats/repeated-mistakes', () => {
         await GET(makeRequest('http://localhost/api/stats/repeated-mistakes?subjectId=other-sub'));
 
         const call = mocks.mockPrismaPracticeRecord.groupBy.mock.calls[0][0];
-        expect(call.where.errorItem).toBeUndefined();
+        expect(call.where.errorItem?.subjectId).toBeUndefined();
     });
 
     it('应该处理数据库错误', async () => {
@@ -221,5 +221,22 @@ describe('/api/stats/repeated-mistakes', () => {
 
         expect(response.status).toBe(500);
         expect(data.message).toBe('Failed to fetch repeated mistakes');
+    });
+
+    it('查询高频错题时叠加共享权限边界，避免移出共享本后泄露题干', async () => {
+        mocks.mockPrismaSubject.findFirst.mockResolvedValue(null);
+        mocks.mockPrismaPracticeRecord.groupBy
+            .mockResolvedValueOnce([{ errorItemId: 'item-1', _count: { id: 3 } }])
+            .mockResolvedValueOnce([{ errorItemId: 'item-1', _max: { createdAt: new Date('2026-11-03T10:00:00Z') } }]);
+        mocks.mockPrismaErrorItem.findMany.mockResolvedValue([]);
+
+        const response = await GET(makeRequest('http://localhost/api/stats/repeated-mistakes'));
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data.items).toEqual([]);
+        const findManyArg = mocks.mockPrismaErrorItem.findMany.mock.calls[0][0];
+        expect(findManyArg.where.OR).toBeDefined();
+        expect(JSON.stringify(findManyArg.where)).toContain('shares');
     });
 });

@@ -53,6 +53,9 @@ vi.mock('next-auth', () => ({ getServerSession: mockGetServerSession }));
 vi.mock('@/lib/auth', () => ({ authOptions: {} }));
 vi.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: mockUserFindUnique } } }));
 
+const mockDnsLookup = vi.hoisted(() => vi.fn().mockResolvedValue([{ address: '93.184.216.34', family: 4 }]));
+vi.mock('node:dns/promises', () => ({ lookup: mockDnsLookup }));
+
 // Import after mocks
 import { GET, POST } from '@/app/api/settings/route';
 import type { AppConfig } from '@/lib/config';
@@ -65,6 +68,7 @@ const userDbUser = { id: 'user-1', email: 'user@localhost', name: 'User', role: 
 describe('/api/settings', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        mockDnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
         mockGetServerSession.mockResolvedValue(adminSession);
         mockUserFindUnique.mockResolvedValue(adminDbUser);
     });
@@ -693,5 +697,17 @@ describe('/api/settings', () => {
             expect(response.status).toBe(500);
             expect(data.message).toBe('Failed to update settings');
         });
+    });
+
+    it('保存 AI 渠道配置时拒绝云元数据地址', async () => {
+        const response = await POST(new Request('http://localhost/api/settings', {
+            method: 'POST',
+            body: JSON.stringify({
+                gemini: { baseUrl: 'http://169.254.169.254/v1', model: 'gemini-2.5-flash' },
+            }),
+        }));
+
+        expect(response.status).toBe(400);
+        expect(mocks.mockUpdateAppConfig).not.toHaveBeenCalled();
     });
 });

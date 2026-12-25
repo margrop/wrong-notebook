@@ -110,4 +110,13 @@ describe('POST /api/ai/test', () => {
         expect(data).toMatchObject({ success: false, visionError: 'AI_AUTH_ERROR', textError: 'AI_AUTH_ERROR' });
         expect(mocks.analyzeImage).not.toHaveBeenCalled();
     });
+
+    it.each(['http://169.254.169.254/latest/meta-data/', 'http://[fd00:ec2::254]'])('拒绝云元数据地址 %s，返回 400 且不调用 AI', async (baseUrl) => {
+        mocks.getServerSession.mockResolvedValue({ user: { id: 'a1', email: 'admin@localhost', role: 'admin' }, expires: '2099-01-01' });
+        mocks.userFindUnique.mockResolvedValue({ id: 'a1', role: 'admin' });
+
+        const response = await POST(makeRequest({ provider: 'anthropic', apiKey: 'k', baseUrl }));
+        expect(response.status).toBe(400);
+        expect(mocks.analyzeImage).not.toHaveBeenCalled();
+    });
 });

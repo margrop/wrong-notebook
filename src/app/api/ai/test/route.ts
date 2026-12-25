@@ -13,6 +13,8 @@ import type { AITestResponse } from '@/lib/ai/connection-test';
 import { parseErrorCode } from '@/lib/ai/error-classification';
 import { createLogger } from '@/lib/logger';
 import { getErrorDetail } from '@/lib/error-message';
+import { normalizeHttpBaseUrl } from '@/lib/utils';
+import { assertSafeExternalUrl } from '@/lib/outbound-url';
 
 const logger = createLogger('api:ai:test');
 
@@ -31,6 +33,17 @@ async function handlePost(request: Request) {
 
         if (!apiKey && provider !== 'minimax-code' && provider !== 'minimax-code-global' && !(isVendorProvider(provider) && hasDefaultApiKey(provider))) {
             return NextResponse.json({ error: 'Missing provider or apiKey' }, { status: 400 });
+        }
+
+        const outboundTarget = provider === 'azure' ? endpoint : baseUrl;
+        if (outboundTarget && outboundTarget.trim()) {
+            try {
+                const normalizedUrl = normalizeHttpBaseUrl(outboundTarget.trim());
+                await assertSafeExternalUrl(normalizedUrl, { allowPrivateAddresses: true });
+            } catch (urlError) {
+                const message = urlError instanceof Error ? urlError.message : 'Invalid outbound URL';
+                return NextResponse.json({ error: message }, { status: 400 });
+            }
         }
 
         logger.info({ provider, model, baseUrl: baseUrl || endpoint }, 'AI 连接测试开始');

@@ -11,8 +11,11 @@ const userSchema = z.object({
     email: z.string().trim().toLowerCase().max(254).regex(/^[^\s@]+@[^\s@]+$/, "Invalid email format"),
     password: z.string().min(6).max(128),
     name: z.string().trim().min(1).max(100),
-    educationStage: z.string().optional(),
-    enrollmentYear: z.number().optional(),
+    educationStage: z.preprocess(
+        (val) => (val === '' ? undefined : val),
+        z.enum(["primary", "junior_high", "senior_high", "university"]).optional()
+    ),
+    enrollmentYear: z.number().int().min(1990).max(2100).optional(),
 })
 
 export async function POST(req: Request) {
@@ -50,7 +53,7 @@ export async function POST(req: Request) {
             )
         }
 
-        const hashedPassword = await hash(password, 10)
+        const hashedPassword = await hash(password, 12)
         const newUser = await prisma.user.create({
             data: {
                 email,
