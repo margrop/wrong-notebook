@@ -72,6 +72,38 @@ describe('公式编辑入口', () => {
         expect(container.querySelector('textarea')?.value).toBe(value);
     });
 
+    it('光标位于公式内部时点击顶部公式编辑仍展示选择列表、高亮当前光标处，且进入编辑后可返回列表', async () => {
+        const value = '求 $x+1$ 与 $y+2$';
+        await act(async () => root.render(<LanguageProvider><Harness initial={value} /></LanguageProvider>));
+        const textarea = container.querySelector('textarea')!;
+        // 将光标落在 $x+1$ 内部
+        textarea.setSelectionRange(4, 4);
+
+        const edit = container.querySelector<HTMLButtonElement>('button:not([role="tab"])')!;
+        await act(async () => edit.click());
+        const dialog = document.querySelector('[role="dialog"]')!;
+        expect(dialog.querySelectorAll('.katex')).toHaveLength(2);
+        expect(dialog.textContent).toContain(zh.atCursor);
+
+        // 点击第 1 个公式进入编辑态，应出现「返回公式列表」按钮
+        const formulaBtn = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.querySelector('.katex'))!;
+        await act(async () => formulaBtn.click());
+        const backBtn = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === zh.backToList)!;
+        expect(backBtn).toBeDefined();
+
+        // 点击「返回公式列表」回到选择列表
+        await act(async () => backBtn.click());
+        expect(dialog.querySelectorAll('.katex')).toHaveLength(2);
+    });
+
+    it('内容无公式时点击公式编辑显示新建提示', async () => {
+        await act(async () => root.render(<LanguageProvider><Harness initial="纯文本题目" /></LanguageProvider>));
+        const edit = container.querySelector<HTMLButtonElement>('button:not([role="tab"])')!;
+        await act(async () => edit.click());
+        const dialog = document.querySelector('[role="dialog"]')!;
+        expect(dialog.textContent).toContain(zh.emptyInsertHint);
+    });
+
     it('只读编辑器不提供公式修改入口和符号快捷栏', async () => {
         await act(async () => root.render(<LanguageProvider><MarkdownEditor readOnly value="$x$" onChange={vi.fn()} /></LanguageProvider>));
         expect(container.textContent).not.toContain(zh.formula);

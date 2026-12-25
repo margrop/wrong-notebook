@@ -50,6 +50,7 @@ export function MarkdownEditor({ value, onChange, className, textareaRef, source
     const [editing, setEditing] = useState<{
         source: string;
         formulas: FormulaRange[];
+        activeFormula: FormulaRange | null;
         initial: FormulaRange | null;
         insertion: FormulaRange;
     } | null>(null);
@@ -63,15 +64,22 @@ export function MarkdownEditor({ value, onChange, className, textareaRef, source
         const panel = document.getElementById(panelId);
         const cursor = getTextarea()?.selectionStart ?? value.length;
         const formulas = editableFormulas(value);
-        const current = formulas.find(f => f.start <= cursor && cursor <= f.end);
+        const current = formulas.find(f => f.start <= cursor && cursor <= f.end) ?? null;
         // 按原始位置回写，避免同名公式被同时替换。无法确认映射时展示列表。
         const nodes = Array.from(panel?.querySelectorAll(".katex") ?? []);
         const matches = clicked && nodes.length === formulas.length && nodes.every((node, i) =>
             node.querySelector("annotation")?.textContent?.trim() === formulas[i].tex);
-        const selected = clicked && matches ? formulas[nodes.indexOf(clicked)] : current;
+        // 仅在预览区直接点击具体公式时跳过列表；点击顶部「公式编辑」按钮时有公式统一先展示选择列表。
+        const selected = clicked && matches ? formulas[nodes.indexOf(clicked)] : null;
         const offset = cursor;
         const insertion = { start: offset, end: offset, tex: "", display: false };
-        setEditing({ source: value, formulas, insertion, initial: selected ?? (formulas.length ? null : insertion) });
+        setEditing({
+            source: value,
+            formulas,
+            activeFormula: current,
+            insertion,
+            initial: selected ?? (formulas.length ? null : insertion),
+        });
     }
 
     function handleInsertSnippet(snippet: MathSnippet) {
@@ -117,6 +125,7 @@ export function MarkdownEditor({ value, onChange, className, textareaRef, source
                 {editing && editing.source === value && canEdit && (
                     <FormulaDialog
                         formulas={editing.formulas}
+                        activeFormula={editing.activeFormula}
                         initial={editing.initial}
                         insertion={editing.insertion}
                         onClose={() => setEditing(null)}

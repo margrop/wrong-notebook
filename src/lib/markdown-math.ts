@@ -348,25 +348,110 @@ export interface FormulaRange {
     display: boolean;
 }
 
+/** 将指定区间替换为空格（保留换行与字符偏移），用于跳过已识别公式或代码块 */
+function maskRanges(text: string, ranges: Array<{ start: number; end: number }>): string {
+    if (ranges.length === 0) return text;
+    const chars = Array.from(text);
+    for (const { start, end } of ranges) {
+        for (let i = start; i < end && i < chars.length; i++) {
+            if (chars[i] !== '\n') chars[i] = ' ';
+        }
+    }
+    return chars.join('');
+}
+
 export function editableFormulas(source: string): FormulaRange[] {
     const result: FormulaRange[] = [];
+    const occupied: Array<{ start: number; end: number }> = [];
     // 跳过行内代码与围栏代码，保留字符数以便映射回原文。
-    const masked = source.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[ \t]*$|^~{3,}[^\n]*\n[\s\S]*?^~{3,}[ \t]*$|`+[^`\n]*`+/gm,
+    const codeMasked = source.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[ \t]*$|^~{3,}[^\n]*\n[\s\S]*?^~{3,}[ \t]*$|`+[^`\n]*`+/gm,
         code => code.replace(/[^\n]/g, ' '));
-    for (const match of masked.matchAll(MATH_SEGMENT)) {
+
+    // 1. 标准定界符公式：$$…$$、\[…\]、\(…\)、$…$
+    for (const match of codeMasked.matchAll(MATH_SEGMENT)) {
         const raw = match[0];
-        if (raw !== source.slice(match.index, match.index + raw.length)) continue;
+        const index = match.index ?? 0;
+        if (raw !== source.slice(index, index + raw.length)) continue;
         const normalized = normalizeMathSegment(raw);
         const display = normalized.startsWith('$$');
         const width = display || raw.startsWith('\\(') ? 2 : 1;
         result.push({
-            start: match.index + width,
-            end: match.index + raw.length - width,
+            start: index + width,
+            end: index + raw.length - width,
             tex: normalized.slice(display ? 2 : 1, display ? -2 : -1).trim(),
             display,
         });
+        occupied.push({ start: index, end: index + raw.length });
     }
-    return result;
+
+    // 2. 被转义的块级公式 \$\$…\$\$ 与行内公式 \$…\$（与 prepareMarkdownMath 识别规则对齐）
+    let remaining = maskRanges(codeMasked, occupied);
+    const escapedRanges: Array<{ start: number; end: number }> = [];
+    for (const match of remaining.matchAll(/\\\$\\\$[\s\S]+?\\\$\\\$/g)) {
+        const raw = match[0];
+        const index = match.index ?? 0;
+        const body = raw.slice(4, -4);
+        result.push({
+            start: index + 4,
+            end: index + raw.length - 4,
+            tex: body.replace(DOUBLE_ESCAPED_COMMAND, '\\').trim(),
+            display: true,
+        });
+        escapedRanges.push({ start: index, end: index + raw.length });
+    }
+    remaining = maskRanges(remaining, escapedRanges);
+
+    const escapedDollars = Array.from(remaining.matchAll(/\\\$/g), (m) => m.index ?? 0);
+    const inlineEscapedRanges: Array<{ start: number; end: number }> = [];
+    let dollarIdx = 0;
+    while (dollarIdx + 1 < escapedDollars.length) {
+        const open = escapedDollars[dollarIdx];
+        const close = escapedDollars[dollarIdx + 1];
+        const body = remaining.slice(open + 2, close);
+        if (!body.includes('\n') && isMathFormulaBody(body)) {
+            result.push({
+                start: open + 2,
+                end: close,
+                tex: body.replace(DOUBLE_ESCAPED_COMMAND, '\\').trim(),
+                display: false,
+            });
+            inlineEscapedRanges.push({ start: open, end: close + 2 });
+            dollarIdx += 2;
+        } else {
+            dollarIdx += 1;
+        }
+    }
+    remaining = maskRanges(remaining, inlineEscapedRanges);
+
+    // 3. 整行裸 LaTeX 公式（与 wrapBareLatexLines 对齐）
+    let lineOffset = 0;
+    for (const line of remaining.split('\n')) {
+        const trimmed = line.trim();
+        const rawLine = source.slice(lineOffset, lineOffset + line.length);
+        const hasOccupiedOnLine = occupied.some((r) => r.start < lineOffset + line.length && r.end > lineOffset)
+            || escapedRanges.some((r) => r.start < lineOffset + line.length && r.end > lineOffset)
+            || inlineEscapedRanges.some((r) => r.start < lineOffset + line.length && r.end > lineOffset);
+        if (
+            !hasOccupiedOnLine
+            && trimmed
+            && rawLine === line
+            && !/^(?:[-*+]\s|\d+[.)]\s|>)/.test(trimmed)
+            && BARE_LATEX_COMMAND.test(trimmed)
+            && !CJK_OR_FULLWIDTH.test(trimmed)
+            && MATH_ONLY_LINE.test(trimmed)
+        ) {
+            const leading = line.length - line.trimStart().length;
+            result.push({
+                start: lineOffset + leading,
+                end: lineOffset + leading + trimmed.length,
+                tex: trimmed.replace(DOUBLE_ESCAPED_COMMAND, '\\'),
+                display: false,
+            });
+        }
+        lineOffset += line.length + 1;
+    }
+
+    return result.sort((a, b) => a.start - b.start);
 }
 
 export function applyFormula(source: string, range: FormulaRange, tex: string): string {
