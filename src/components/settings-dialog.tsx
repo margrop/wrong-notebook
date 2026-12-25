@@ -28,6 +28,7 @@ import { DeleteAccountSettings } from "@/components/settings/delete-account-sett
 import { AiConsentSetting } from "@/components/settings/ai-consent-setting";
 import { DataBackupSettings } from "@/components/settings/data-backup-settings";
 import { DebugLogSettings } from "@/components/settings/debug-log-settings";
+import { ConfigProvenanceSettings } from "@/components/settings/config-provenance-settings";
 import { GeneralSettings } from "@/components/settings/general-settings";
 import { PaperGroupSettings } from "@/components/settings/paper-group-settings";
 import { QuestionTypeSettings } from "@/components/settings/question-type-settings";
@@ -266,6 +267,7 @@ export function SettingsDialog() {
                             </Button>
                             <TelemetrySettings />
                             <DebugLogSettings />
+                            <ConfigProvenanceSettings />
                             <CnmTagImportSettings />
                             <div className="border-t pt-4">
                                 <UserManagement />

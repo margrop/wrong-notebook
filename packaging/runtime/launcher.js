@@ -240,7 +240,15 @@ function prepare(options = {}) {
         throw new Error('数据库迁移失败，已停止启动');
     }
     // 增量补齐语文课程与大学年级根节点，保留已有标签和题目关联
-    for (const script of ['seed-chinese-primary.js', 'seed-university-grades.js']) {
+    let startupSeeds = ['seed-chinese-primary.js', 'seed-university-grades.js'];
+    try {
+        const manifestFile = path.join(APP_DIR, 'dist-scripts', 'scripts', 'runtime-scripts.manifest.json');
+        if (fs.existsSync(manifestFile)) {
+            const parsed = JSON.parse(fs.readFileSync(manifestFile, 'utf-8'));
+            if (Array.isArray(parsed.startupSeed) && parsed.startupSeed.length > 0) startupSeeds = parsed.startupSeed;
+        }
+    } catch { /* fallback to default startupSeeds */ }
+    for (const script of startupSeeds) {
         const seeded = spawnSync(process.execPath, [path.join(APP_DIR, 'dist-scripts', 'scripts', script)], {
             cwd: APP_DIR,
             env,

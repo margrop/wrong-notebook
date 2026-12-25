@@ -101,8 +101,9 @@ function buildSeedDatabase() {
     const seedDb = path.join(WORK, 'seed.db');
     const scriptsOut = path.join(WORK, 'dist-scripts');
     const env = { DATABASE_URL: `file:${seedDb.split(path.sep).join('/')}` };
+    const runtimeScriptsManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/runtime-scripts.manifest.json'), 'utf-8'));
     runNodeBin('typescript/bin/tsc', [
-        'scripts/rebuild-system-tags.ts', 'scripts/seed-chinese-primary.ts', 'scripts/seed-university-grades.ts', '--outDir', scriptsOut,
+        ...runtimeScriptsManifest.compile, '--outDir', scriptsOut,
         '--esModuleInterop', '--resolveJsonModule', '--skipLibCheck', '--module', 'commonjs', '--target', 'ES2022',
     ]);
     runNodeBin('prisma/build/index.js', ['migrate', 'deploy'], { env });
@@ -306,7 +307,8 @@ function buildDesktop() {
 
 /** electron-builder 的文件过滤规则较多，打包后确认桌面壳与服务端关键文件确实进入安装包 */
 export function verifyDesktopOutput(releaseDir, platform = process.platform) {
-    const serverRequired = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', 'dist-scripts/scripts/seed-chinese-primary.js', 'dist-scripts/scripts/seed-university-grades.js'];
+    const manifestForCheck = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/runtime-scripts.manifest.json'), 'utf-8'));
+    const serverRequired = ['launcher.js', 'server.js', '.next/BUILD_ID', 'node_modules/.prisma/client/index.js', 'prisma/seed.db', ...manifestForCheck.startupSeed.map((s) => `dist-scripts/scripts/${s}`)];
     const desktopPkg = readJson(path.join(PACKAGING, 'desktop', 'package.json'));
     const rawFiles = desktopPkg.build?.fileOptions?.files ?? desktopPkg.build?.files;
     const declaredFiles = Array.isArray(rawFiles) ? rawFiles : [];
