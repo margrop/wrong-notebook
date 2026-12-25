@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { applyOverrides } from '@/lib/i18n/apply-overrides';
+import { TRANSLATION_OVERRIDES } from '@/lib/i18n/overrides';
 import { zh } from '@/lib/i18n/zh';
 import { frontendLogger } from '@/lib/frontend-logger';
 import type { Translations, Language } from '@/lib/translations';
@@ -53,8 +55,9 @@ let loadedEnTranslations: Translations | null = null;
 export function loadEnTranslations(): Promise<Translations> {
     if (!enTranslationPromise) {
         enTranslationPromise = import('@/lib/i18n/en').then((mod) => {
-            loadedEnTranslations = mod.en;
-            return mod.en;
+            const merged = applyOverrides(mod.en, TRANSLATION_OVERRIDES.en);
+            loadedEnTranslations = merged;
+            return merged;
         }).catch((error) => {
             enTranslationPromise = null;
             throw error;
@@ -87,7 +90,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         }
     }, [language, enTranslations]);
 
-    const handleSetLanguage = (lang: Language) => {
+    const handleSetLanguage = useCallback((lang: Language) => {
         memoryLanguage = lang;
         try {
             localStorage.setItem(STORAGE_KEY, lang);
@@ -98,16 +101,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             frontendLogger.warn('[LanguageContext]', 'Failed to persist language, using in-memory fallback', { error });
         }
         languageListeners.forEach((listener) => listener());
-    };
+    }, []);
 
-    // 英文文案尚未加载完成时先回退到中文，避免整页闪白
-    const t = language === 'en' && enTranslations ? enTranslations : zh;
+    // 英文文案尚未加载完成时先回退到中文，避免整页闪白；统一经由 applyOverrides 合并定制文案
+    const mergedZh = useMemo(() => applyOverrides(zh, TRANSLATION_OVERRIDES.zh), []);
+    const t = language === 'en' && enTranslations ? enTranslations : mergedZh;
 
-    const value = {
+    const value = useMemo(() => ({
         language,
         setLanguage: handleSetLanguage,
         t,
-    };
+    }), [language, handleSetLanguage, t]);
 
     return (
         <LanguageContext.Provider value={value}>

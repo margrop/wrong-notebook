@@ -85,8 +85,38 @@ export async function recoverResponse<T>(requestId: string, deadline: number, or
     throw new ApiError(408, 'Request Timeout', { message: 'AI_TIMEOUT_ERROR' });
 }
 
+function combineAbortSignals(
+    timeoutSignal: AbortSignal,
+    callerSignal?: AbortSignal | null,
+): { signal: AbortSignal; cleanup: () => void } {
+    if (!callerSignal) {
+        return { signal: timeoutSignal, cleanup: () => {} };
+    }
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any === 'function') {
+        return { signal: AbortSignal.any([timeoutSignal, callerSignal]), cleanup: () => {} };
+    }
+    const relay = new AbortController();
+    const onTimeout = () => relay.abort(timeoutSignal.reason);
+    const onCaller = () => relay.abort(callerSignal.reason);
+    if (timeoutSignal.aborted) {
+        onTimeout();
+    } else if (callerSignal.aborted) {
+        onCaller();
+    } else {
+        timeoutSignal.addEventListener('abort', onTimeout, { once: true });
+        callerSignal.addEventListener('abort', onCaller, { once: true });
+    }
+    return {
+        signal: relay.signal,
+        cleanup: () => {
+            timeoutSignal.removeEventListener('abort', onTimeout);
+            callerSignal.removeEventListener('abort', onCaller);
+        },
+    };
+}
+
 async function request<T>(url: string, options: RequestOptions = {}): Promise<T> {
-    const { params, headers, timeout = 60000, recoverable, requestId: callerRequestId, ...rest } = options;
+    const { params, headers, timeout = 60000, recoverable, requestId: callerRequestId, signal: callerSignal, ...rest } = options;
     const requestId = recoverable ? (callerRequestId ?? createRequestId()) : null;
     const startedAt = Date.now();
 
@@ -100,21 +130,27 @@ async function request<T>(url: string, options: RequestOptions = {}): Promise<T>
         'Content-Type': 'application/json',
     };
 
-    // 创建 AbortController 用于超时控制
+    // 创建 AbortController 用于超时控制，并与调用方传入的 signal 合并
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, timeout);
+    const { signal: combinedSignal, cleanup: cleanupSignal } = combineAbortSignals(controller.signal, callerSignal);
 
     try {
         const res = await fetch(finalUrl, {
+            ...rest,
             headers: {
                 ...defaultHeaders,
                 ...(requestId ? { 'X-Request-Id': requestId } : {}),
                 ...headers,
             },
-            signal: controller.signal,
-            ...rest,
+            signal: combinedSignal,
         });
         clearTimeout(timeoutId);
+        cleanupSignal();
 
         if (!res.ok) {
             let errorData;
@@ -145,6 +181,15 @@ async function request<T>(url: string, options: RequestOptions = {}): Promise<T>
         }
     } catch (error) {
         clearTimeout(timeoutId);
+        cleanupSignal();
+        if (timedOut) {
+            throw new ApiError(408, 'Request Timeout', {
+                message: 'AI_TIMEOUT_ERROR'
+            });
+        }
+        if (callerSignal?.aborted) {
+            throw error;
+        }
         if (error instanceof Error && error.name === 'AbortError') {
             throw new ApiError(408, 'Request Timeout', {
                 message: 'AI_TIMEOUT_ERROR'

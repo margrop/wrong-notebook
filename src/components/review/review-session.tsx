@@ -64,6 +64,11 @@ export function ReviewSession({ onClose, limit, initialItemId, subjectId }: Revi
     // 多小问题目的逐问结果草稿；单问题目保持整题按钮
     const [subDraft, setSubDraft] = useState<SubQuestionResultDraft[]>([]);
 
+    const sessionLoadFailedRef = useRef(t.review.sessionLoadFailed);
+    useEffect(() => {
+        sessionLoadFailedRef.current = t.review.sessionLoadFailed;
+    }, [t.review.sessionLoadFailed]);
+
     // 顺序模式先加载第一页，翻到页尾时再取下一页，避免进入时循环拉取全部到期题
     const load = useCallback(async () => {
         setLoading(true);
@@ -100,11 +105,11 @@ export function ReviewSession({ onClose, limit, initialItemId, subjectId }: Revi
             setCompleted(selectedItems.length === 0);
         } catch (error) {
             frontendLogger.error('[ReviewSession]', 'Failed to load due reviews', { error });
-            setLoadError(t.review.sessionLoadFailed);
+            setLoadError(sessionLoadFailedRef.current);
         } finally {
             setLoading(false);
         }
-    }, [initialItemId, limit, subjectId, t.review.sessionLoadFailed]);
+    }, [initialItemId, limit, subjectId]);
 
     /** 取下一页并追加；失败时保留当前题，供用户重试 */
     const loadMore = useCallback(async (): Promise<boolean> => {
@@ -123,12 +128,12 @@ export function ReviewSession({ onClose, limit, initialItemId, subjectId }: Revi
             return true;
         } catch (error) {
             frontendLogger.error('[ReviewSession]', 'Failed to load next review page', { error });
-            setNextLoadError(t.review.sessionLoadFailed);
+            setNextLoadError(sessionLoadFailedRef.current);
             return false;
         } finally {
             setLoadingMore(false);
         }
-    }, [subjectId, t.review.sessionLoadFailed]);
+    }, [subjectId]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入顺序模式时加载第一页

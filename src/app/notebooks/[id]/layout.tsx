@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -58,18 +58,23 @@ export default function NotebookWorkspaceLayout({ children }: { children: React.
 
     usePageTitle(t.notebooks.title, notebook?.name);
 
+    const notFoundMsgRef = useRef(t.notebooks?.notFound || "Notebook not found");
+    useEffect(() => {
+        notFoundMsgRef.current = t.notebooks?.notFound || "Notebook not found";
+    }, [t.notebooks?.notFound]);
+
     const fetchNotebook = useCallback(async (id: string) => {
         try {
             const data = await apiClient.get<Notebook>(`/api/notebooks/${id}`);
             setNotebook(data);
         } catch (error) {
             frontendLogger.error("[NotebookDetail]", "Failed to fetch notebook", { error });
-            toast.error(t.notebooks?.notFound || "Notebook not found");
+            toast.error(notFoundMsgRef.current);
             router.push("/notebooks");
         } finally {
             setLoading(false);
         }
-    }, [router, t]);
+    }, [router]);
 
     useEffect(() => {
         if (isAddPage || !notebookId) return;
