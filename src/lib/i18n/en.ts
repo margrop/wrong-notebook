@@ -1094,6 +1094,15 @@ export const en = {
                 success: "Password changed",
                 failed: "Failed to change password",
             },
+            usage: {
+                title: "Who will mainly use this?",
+                desc: "Choose your primary setup. You can change this anytime in Settings.",
+                selfTitle: "Just for myself (Student / Self-learner)",
+                selfDesc: "Go straight to the learning home to record and review questions with your own notebook enabled.",
+                familyTitle: "Managing for children (Parent / Teacher)",
+                familyDesc: "Keep the admin management flow to create student accounts and switch views.",
+                saveFailed: "Failed to save usage preference. Please try again.",
+            },
             ai: {
                 title: "Set up an AI provider",
                 desc: "Question recognition, answers and tagging all rely on AI. MiniMax Code (sign in on the web, free daily credits) is a good start; you can also enter an API key for another provider and change it later in Settings → AI.",

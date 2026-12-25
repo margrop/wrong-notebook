@@ -1094,6 +1094,15 @@ export const zh = {
                 success: "密码已修改",
                 failed: "修改密码失败",
             },
+            usage: {
+                title: "主要谁来使用？",
+                desc: "选择你的主要使用方式，之后随时可在「设置」中调整。",
+                selfTitle: "我自己使用（学生/自学者）",
+                selfDesc: "直接进入个人学习首页录题与复习，自动开启本人错题本功能。",
+                familyTitle: "帮孩子管理错题（家长/老师）",
+                familyDesc: "保留管理后台流程，方便创建学生账号并切换视角查看学习进度。",
+                saveFailed: "保存使用方式失败，请重试",
+            },
             ai: {
                 title: "配置 AI 渠道",
                 desc: "题目识别、解答和打标签都依赖 AI。推荐先用 MiniMax Code（网页登录，每天有免费积分），也可以填写其他服务的 API Key，之后可在「设置 → AI」中修改。",

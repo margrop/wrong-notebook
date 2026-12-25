@@ -16,8 +16,11 @@ test('管理员可从设置重新打开安装向导，跳过各步骤后回到�
     await page.getByRole('button', { name: /重新运行安装向导|Run setup wizard again/ }).click();
     await page.waitForURL('**/setup');
 
-    // 密码已不是默认值，向导从 AI 渠道开始，共 2 步
-    await expect(page.getByText(/第 1 \/ 2 步|Step 1 of 2/)).toBeVisible();
+    // 密码已不是默认值，向导从使用方式分流开始，共 3 步
+    await expect(page.getByText(/第 1 \/ 3 步|Step 1 of 3/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /主要谁来使用|Who will mainly use this/ })).toBeVisible();
+    await page.getByRole('button', { name: /^(跳过|Skip)$/ }).click();
+
     await expect(page.getByRole('heading', { name: /配置 AI 渠道|Set up an AI provider/ })).toBeVisible();
     await page.getByRole('button', { name: /^(跳过|Skip)$/ }).click();
 
