@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,6 @@ import { Loader2, AlertCircle } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
 import { RegisterRequest } from "@/types/api";
 import { toast } from "@/lib/feedback";
-import { frontendLogger } from "@/lib/frontend-logger";
 import { getApiErrorMessage } from "@/lib/error-message";
 
 export default function RegisterPage() {
@@ -32,23 +32,15 @@ export default function RegisterPage() {
     const [enrollmentYear, setEnrollmentYear] = useState(() => formatDateTime(new Date(), 'yyyy', timeZone));
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [allowRegistration, setAllowRegistration] = useState<boolean | null>(null);
-
-    const checkRegistrationStatus = useCallback(async () => {
-        try {
-            const res = await fetch("/api/register/status");
-            const data = await res.json();
-            setAllowRegistration(data.allowRegistration);
-        } catch (error) {
-            frontendLogger.error('[Register]', 'Failed to check registration status', { error });
-            setAllowRegistration(false); // 无法确认时按关闭处理，提交时服务端仍会校验
-        }
-    }, []);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
-        checkRegistrationStatus();
-    }, [checkRegistrationStatus]);
+    const { data: regStatus, error: regStatusError } = useApiQuery<{ allowRegistration: boolean }>(
+        "/api/register/status",
+        { staleTime: 0 },
+    );
+    const allowRegistration: boolean | null = regStatus
+        ? Boolean(regStatus.allowRegistration)
+        : regStatusError
+            ? false
+            : null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
