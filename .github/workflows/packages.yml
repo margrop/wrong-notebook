@@ -759,3 +759,98 @@ jobs:
           git add Casks/wrong-notebook.rb
           git commit -m "chore: 更新 wrong-notebook 至 v${VERSION}"
           git push origin HEAD:main
+
+  scoop:
+    name: Update Scoop Bucket
+    needs: [release]
+    # 仅正式版标签（不含 -）自动同步到 margrop/scoop-bucket；未配置 SCOOP_BUCKET_DEPLOY_KEY 时跳过而不阻断主发布
+    if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check Scoop Bucket deploy key
+        id: key-check
+        env:
+          SCOOP_BUCKET_DEPLOY_KEY: ${{ secrets.SCOOP_BUCKET_DEPLOY_KEY }}
+        run: |
+          if [ -z "$SCOOP_BUCKET_DEPLOY_KEY" ]; then
+            echo "::warning::未配置 SCOOP_BUCKET_DEPLOY_KEY，跳过更新 margrop/scoop-bucket（见 doc/INSTALL_PACKAGES.md）"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.key-check.outputs.enabled == 'true'
+        with:
+          path: repo
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.key-check.outputs.enabled == 'true'
+        with:
+          repository: margrop/scoop-bucket
+          ssh-key: ${{ secrets.SCOOP_BUCKET_DEPLOY_KEY }}
+          path: bucket
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.key-check.outputs.enabled == 'true'
+        with:
+          node-version: '24'
+
+      - name: Download release checksums and update Scoop manifest
+        if: steps.key-check.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'SHA256SUMS.txt' --dir .
+          node repo/scripts/package/scoop-manifest.mjs \
+            --version "$VERSION" \
+            --checksums SHA256SUMS.txt \
+            --output bucket/bucket/wrong-notebook.json
+
+      - name: Commit and push bucket update
+        if: steps.key-check.outputs.enabled == 'true'
+        working-directory: bucket
+        run: |
+          if git diff --quiet bucket/wrong-notebook.json; then
+            echo "Scoop 清单无变化，跳过推送"
+            exit 0
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/wrong-notebook.json
+          git commit -m "chore: 更新 wrong-notebook 至 v${VERSION}"
+          git push origin HEAD:main
+
+  winget:
+    name: Update WinGet Package
+    needs: [release]
+    # 仅正式版标签（不含 -）向 microsoft/winget-pkgs 提升级 PR；未配置 WINGET_TOKEN 时跳过而不阻断主发布
+    if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check WinGet token
+        id: token-check
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "$WINGET_TOKEN" ]; then
+            echo "::warning::未配置 WINGET_TOKEN，跳过向 microsoft/winget-pkgs 提交更新（见 doc/INSTALL_PACKAGES.md）"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to WinGet
+        if: steps.token-check.outputs.enabled == 'true'
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: margrop.WrongNotebook
+          installers-regex: 'WrongNotebook-Win-Setup-.*-x64\.exe$'
+          release-tag: ${{ github.ref_name }}
+          token: ${{ secrets.WINGET_TOKEN }}

@@ -232,11 +232,18 @@ See the Windows [Code signing policy](doc/CODE_SIGNING.en.md) and [privacy polic
 > codesign --force --deep --sign - /Applications/WrongNotebook.app
 > ```
 
-Or install via CLI (Homebrew on macOS, or npm with Node.js 22.15+):
+Or install via CLI (Homebrew on macOS, Scoop / WinGet on Windows, or npm with Node.js 22.15+):
 
 ```bash
 # macOS (Homebrew desktop app)
 brew install --cask --no-quarantine margrop/tap/wrong-notebook
+
+# Windows (Scoop portable app)
+scoop bucket add margrop https://github.com/margrop/scoop-bucket
+scoop install margrop/wrong-notebook
+
+# Windows (WinGet installer)
+winget install margrop.WrongNotebook
 
 # npm (cross-platform server)
 npm install -g wrong-notebook

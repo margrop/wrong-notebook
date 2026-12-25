@@ -265,11 +265,18 @@ Windows 的 [Code signing policy（代码签名政策）](doc/CODE_SIGNING.md)�
 > codesign --force --deep --sign - /Applications/WrongNotebook.app
 > ```
 
-也可以通过命令行安装（macOS Homebrew 或 npm，后者需 Node.js 22 及以上）：
+也可以通过命令行安装（macOS Homebrew、Windows Scoop / WinGet 或 npm，后者需 Node.js 22 及以上）：
 
 ```bash
 # macOS（Homebrew 桌面版）
 brew install --cask --no-quarantine margrop/tap/wrong-notebook
+
+# Windows（Scoop 免安装版）
+scoop bucket add margrop https://github.com/margrop/scoop-bucket
+scoop install margrop/wrong-notebook
+
+# Windows（WinGet 安装版）
+winget install margrop.WrongNotebook
 
 # npm（跨平台服务端）
 npm install -g wrong-notebook

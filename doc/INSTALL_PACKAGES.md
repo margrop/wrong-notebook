@@ -5,7 +5,7 @@
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | npm | `npm install -g wrong-notebook` | 需要 Node.js 22.15 及以上，适合服务器或已有 Node 环境 |
-| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe` | 安装版 / 免安装版 |
+| Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe`，或通过 Scoop（`margrop/scoop-bucket`）/ WinGet（`margrop.WrongNotebook`） | 安装版 / 免安装版 |
 | macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip`，或通过 Homebrew：`brew install --cask --no-quarantine margrop/tap/wrong-notebook` | 本地自签名（ad-hoc），未经 Apple 公证；手动安装首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
 | Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb` | x86_64 与 arm64 |
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
@@ -44,6 +44,15 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 - 服务只监听 `127.0.0.1`，默认端口 39300，被占用时自动顺延。
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
+- Windows 桌面版也可通过 Scoop（免安装版）或 WinGet（安装版，仅同步正式版）安装和升级：
+  ```powershell
+  # Scoop
+  scoop bucket add margrop https://github.com/margrop/scoop-bucket
+  scoop install margrop/wrong-notebook
+
+  # WinGet（首次上架 microsoft/winget-pkgs 合并后可用）
+  winget install margrop.WrongNotebook
+  ```
 - 当前 Windows 安装包仍未签名，可能出现 SmartScreen 提示，选择「仍要运行」。项目已通过 SignPath Foundation 审核，正在用测试证书接入，取得生产证书后按 [Windows 签名配置](WINDOWS_SIGNING.md)启用；实际签名范围和职责见 [Code signing policy](CODE_SIGNING.md)，数据处理见[隐私说明](PRIVACY.md)。
 - macOS 桌面版也可通过自建 Homebrew Tap 安装或升级（仅同步正式版）：
   ```bash
@@ -206,6 +215,8 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | Secret | 说明 |
 | --- | --- |
 | `HOMEBREW_TAP_DEPLOY_KEY` | 具备 `margrop/homebrew-tap` 读写权限的 SSH Deploy Key 私钥；未配置时仅输出警告并跳过，不影响主发布 |
+| `SCOOP_BUCKET_DEPLOY_KEY` | 具备 `margrop/scoop-bucket` 读写权限的 SSH Deploy Key 私钥；由 `scoop` Job 按 `SHA256SUMS.txt` 自动更新 `bucket/wrong-notebook.json` |
+| `WINGET_TOKEN` | 具备 `public_repo` 权限的 GitHub PAT；`margrop.WrongNotebook` 首次合入 `microsoft/winget-pkgs` 后，由 `winget` Job 自动提交新版本升级 PR（可用 `scripts/package/winget-manifest.mjs` 生成首次上架清单） |
 
 ## 目录结构
 
@@ -213,6 +224,8 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | --- | --- |
 | `scripts/package/build.mjs` | 构建脚本 |
 | `scripts/package/homebrew-cask.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Homebrew Cask 定义 |
+| `scripts/package/scoop-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Scoop 清单 |
+| `scripts/package/winget-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 WinGet 多文件 YAML 清单 |
 | `packaging/runtime/launcher.js` | 各安装包共用的启动器 |
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |
