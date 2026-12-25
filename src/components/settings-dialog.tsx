@@ -83,11 +83,15 @@ export function SettingsDialog() {
     const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(false);
     const [config, setConfig] = useState<AppConfig>({ aiProvider: 'minimax' });
+    const [savedConfig, setSavedConfig] = useState<AppConfig | null>(null);
+    const [activeTab, setActiveTab] = useState<string>("general");
 
     const fetchSettings = useCallback(async () => {
         setLoading(true);
         try {
-            setConfig(await apiClient.get<AppConfig>("/api/settings"));
+            const fetched = await apiClient.get<AppConfig>("/api/settings");
+            setConfig(fetched);
+            setSavedConfig(fetched);
         } catch (error) {
             frontendLogger.error('[SettingsDialog]', 'Failed to fetch settings', { error });
         } finally {
@@ -113,6 +117,7 @@ export function SettingsDialog() {
         try {
             const updated = await apiClient.post<AppConfig>("/api/settings", config);
             setConfig(updated);
+            setSavedConfig(updated);
             setTimeZone(updated.timeZone || DEFAULT_TIME_ZONE);
             setNumbering(isQuestionNumbering(updated.questionNumbering) ? updated.questionNumbering : DEFAULT_QUESTION_NUMBERING);
             toast.success(t.settings?.messages?.saved || "Settings saved");
@@ -133,6 +138,8 @@ export function SettingsDialog() {
             {label}
         </Button>
     );
+
+    const hasUnsavedChanges = isAdmin && !loading && savedConfig !== null && JSON.stringify(config) !== JSON.stringify(savedConfig);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -161,7 +168,7 @@ export function SettingsDialog() {
                         onAdvancedToolsChange={setAdvancedToolsEnabled}
                     />
                 ) : (
-                <Tabs defaultValue="general" className="w-full min-w-0">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0">
                     <TabsList className="sticky top-0 z-10 flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto bg-card py-1 sm:flex-wrap sm:overflow-visible lg:justify-center">
                         <SettingsTab value="general" icon={<Languages className="h-4 w-4" />} label={t.settings?.tabs?.general || "General"} />
                         <SettingsTab value="account" icon={<User className="h-4 w-4" />} label={t.settings?.tabs?.account || "Account"} />
@@ -196,7 +203,7 @@ export function SettingsDialog() {
                         )}
                         <PaperGroupSettings />
                         <QuestionTypeSettings />
-                        {isAdmin && saveButton(t.settings?.save || "Save Settings", "general")}
+                        {isAdmin && !hasUnsavedChanges && saveButton(t.settings?.save || "Save Settings", "general")}
                     </TabsContent>
 
                     <TabsContent value="account" className="space-y-4 py-4">
@@ -280,6 +287,38 @@ export function SettingsDialog() {
                     <TabsContent value="about" className="space-y-4 py-4">
                         <AboutSettings isAdmin={isAdmin} />
                     </TabsContent>
+                    {hasUnsavedChanges && (
+                        <div
+                            data-testid="settings-unsaved-bar"
+                            className="sticky bottom-0 z-20 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/95 px-4 py-3 shadow-md backdrop-blur"
+                        >
+                            <span className="text-sm font-medium text-foreground">
+                                {t.settings.general.unsavedChangesHint}
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={saving}
+                                    onClick={() => setConfig(savedConfig)}
+                                >
+                                    {t.settings.general.resetChanges}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={saving}
+                                    onClick={() => handleSaveSettings(
+                                        activeTab === "ai" ? "ai" : activeTab === "prompts" ? "prompts" : "general"
+                                    )}
+                                >
+                                    {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                                    {t.settings?.save || "Save Settings"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </Tabs>
                 )}
             </DialogContent>
