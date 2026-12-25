@@ -66,7 +66,7 @@ export default function LoginPage() {
             } else if (result?.error || result?.ok === false) {
                 setError(t.auth?.login?.failed || 'Login failed');
             } else {
-                // 管理员登录后直接进入管理后台；学生仍落在学习首页
+                // 管理员开启本人错题本时直接进入学习首页，否则进入管理后台；学生落在学习首页
                 const session = await getSession();
                 if (!session?.user) {
                     setError(
@@ -75,7 +75,22 @@ export default function LoginPage() {
                     );
                     return;
                 }
-                router.push(session.user.role === "admin" ? "/admin" : "/");
+                let targetPath = "/";
+                if (session.user.role === "admin") {
+                    targetPath = "/admin";
+                    try {
+                        const userRes = await fetch("/api/user");
+                        if (userRes.ok) {
+                            const userData = await userRes.json() as { adminOwnNotebookEnabled?: boolean };
+                            if (userData.adminOwnNotebookEnabled === true) {
+                                targetPath = "/";
+                            }
+                        }
+                    } catch {
+                        // 查询失败时回退到默认管理后台路径
+                    }
+                }
+                router.push(targetPath);
                 router.refresh();
             }
         } catch {
