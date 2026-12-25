@@ -27,14 +27,14 @@ export function QuestionPartThumbnails({ parts, onEdit, onRemove, busy, current 
                 {parts.map((url, index) => (
                     <li key={index} className="shrink-0">
                         <button type="button" disabled={busy} onClick={() => setPreview(index)} className="rounded border p-1 hover:border-primary">
-                            <img src={url} alt="" className="h-10 w-12 bg-white object-contain sm:h-14 sm:w-20" />
+                            <img src={url} alt="" loading="lazy" decoding="async" className="h-10 w-12 bg-white object-contain sm:h-14 sm:w-20" />
                             {label(index)}
                         </button>
                     </li>
                 ))}
                 {current && (
                     <li className="shrink-0 rounded border border-primary p-1 text-center text-primary">
-                        <img src={current} alt="" className="h-10 w-12 bg-white object-contain sm:h-14 sm:w-20" />
+                        <img src={current} alt="" loading="lazy" decoding="async" className="h-10 w-12 bg-white object-contain sm:h-14 sm:w-20" />
                         {t.upload.parts.current}
                     </li>
                 )}

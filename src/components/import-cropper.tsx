@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import { ImageCropper } from "@/components/image-cropper";
+import dynamic from "next/dynamic";
+
+const ImageCropper = dynamic(() => import("@/components/image-cropper").then((m) => m.ImageCropper), { ssr: false });
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getErrorMessage } from "@/lib/error-message";

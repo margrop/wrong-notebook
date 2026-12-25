@@ -230,7 +230,7 @@ export function ExamAnswerUploadDialog({ paper, open, onClose, onChanged }: Exam
                     <div className="space-y-2">
                         {sheets.map((sheet) => (
                             <div key={sheet.id} className="flex items-center gap-3 rounded-md border p-2">
-                                <img src={sheet.image} alt={messages.pageLabel.replace("{page}", String(sheet.page))} className="h-16 w-16 shrink-0 rounded border object-cover" />
+                                <img src={sheet.image} alt={messages.pageLabel.replace("{page}", String(sheet.page))} loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded border object-cover" />
                                 <div className="min-w-0 flex-1">
                                     <p className="text-sm font-medium">{messages.pageLabel.replace("{page}", String(sheet.page))}</p>
                                     <p className="text-xs text-muted-foreground">{messages.pageCrops.replace("{count}", String(sheet.crops.length))}</p>

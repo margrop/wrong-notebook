@@ -13,7 +13,9 @@ import { StatCard } from "./stat-card";
 import { StatsEmpty, StatsError } from "./stats-state";
 import { WeakTagsCard } from "./weak-tags-card";
 import { MasteryProgressBar } from "./mastery-progress-bar";
-import { WrongAnswerCharts } from "./wrong-answer-charts";
+import dynamic from "next/dynamic";
+
+const WrongAnswerCharts = dynamic(() => import("./wrong-answer-charts").then((m) => m.WrongAnswerCharts), { ssr: false });
 
 interface WrongAnswerStatsProps {
     url: string;

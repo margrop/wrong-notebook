@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BackButton } from "@/components/ui/back-button";
 import { PageLoading } from "@/components/ui/page-loading";
-import { ExamAnswerUploadDialog } from "@/components/exam/exam-answer-upload-dialog";
+import dynamic from "next/dynamic";
+
+const ExamAnswerUploadDialog = dynamic(() => import("@/components/exam/exam-answer-upload-dialog").then((m) => m.ExamAnswerUploadDialog), { ssr: false });
 import { ExamFigureScaleBar } from "@/components/exam/exam-figure-scale-bar";
 import { ExamStatusBadge } from "@/components/exam/exam-status-badge";
 import { ExamDetailQuestions } from "./exam-detail-questions";

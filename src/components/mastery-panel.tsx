@@ -206,7 +206,7 @@ export function MasteryPanel({ errorItemId, subQuestions, refreshKey = 0, onMast
                                             )}
                                             {record.originalImageUrl && (
                                                 // 作答图片可能来自上传的数据 URL，按原始比例显示。
-                                                <img src={record.originalImageUrl} alt={t.editor.wrongAnswerText} className="max-h-96 max-w-full rounded object-contain" />
+                                                <img src={record.originalImageUrl} alt={t.editor.wrongAnswerText} loading="lazy" decoding="async" className="max-h-96 max-w-full rounded object-contain" />
                                             )}
                                             {record.answerText && (
                                                 <div className="border-t pt-2">

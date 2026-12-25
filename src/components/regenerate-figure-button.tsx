@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Shapes } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ImageCropper } from "@/components/image-cropper";
+import dynamic from "next/dynamic";
+
+const ImageCropper = dynamic(() => import("@/components/image-cropper").then((m) => m.ImageCropper), { ssr: false });
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { toast } from "@/lib/feedback";
