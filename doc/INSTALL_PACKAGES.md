@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | npm | `npm install -g wrong-notebook` | 需要 Node.js 22.15 及以上，适合服务器或已有 Node 环境 |
 | Windows | `WrongNotebook-Win-Setup-<版本>-x64.exe` / `WrongNotebook-Win-Portable-<版本>-x64.exe` | 安装版 / 免安装版 |
-| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip` | 本地自签名（ad-hoc），未经 Apple 公证；首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
+| macOS | `WrongNotebook-Mac-<版本>-arm64.dmg`（Apple 芯片）/ `-x64.dmg`（Intel），另有同名 `.zip`，或通过 Homebrew：`brew install --cask --no-quarantine margrop/tap/wrong-notebook` | 本地自签名（ad-hoc），未经 Apple 公证；手动安装首次打开需到「系统设置 → 隐私与安全性」点击「仍要打开」 |
 | Linux | `WrongNotebook-Linux-<版本>-<架构>.AppImage` / `.deb` | x86_64 与 arm64 |
 | 飞牛OS | `WrongNotebook-FnOS-<版本>-x86.fpk` / `-arm.fpk` | 在应用中心手动安装，依赖应用中心的 Node.js v24 |
 | 群晖 DSM | `WrongNotebook-Synology-<版本>-x86_64.spk` / `-arm64.spk` 或套件源 `https://www.ponynote.com/spk/` | 支持添加套件源在线安装/升级或手动安装；内置镜像的 Docker 套件，需 Container Manager |
@@ -45,6 +45,11 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
 - 当前 Windows 安装包仍未签名，可能出现 SmartScreen 提示，选择「仍要运行」。项目已通过 SignPath Foundation 审核，正在用测试证书接入，取得生产证书后按 [Windows 签名配置](WINDOWS_SIGNING.md)启用；实际签名范围和职责见 [Code signing policy](CODE_SIGNING.md)，数据处理见[隐私说明](PRIVACY.md)。
+- macOS 桌面版也可通过自建 Homebrew Tap 安装或升级（仅同步正式版）：
+  ```bash
+  brew install --cask --no-quarantine margrop/tap/wrong-notebook
+  brew upgrade --cask --no-quarantine wrong-notebook
+  ```
 - macOS 安装包在打包时做了 ad-hoc 签名（`packaging/desktop/package.json` 中 `mac.sign.identity` 为 `-`，并关闭 hardened runtime），整个 `.app` 能通过 `codesign --verify --deep --strict`，但未经 Apple 公证，Gatekeeper 仍会拦截首次打开。在「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示「已损坏」（旧版本安装包常见），执行 `xattr -cr /Applications/WrongNotebook.app` 和 `codesign --force --deep --sign - /Applications/WrongNotebook.app`（移除隔离属性并在本机重新自签名）。
 - Linux 的 Prisma 引擎需要 OpenSSL 3（Ubuntu 22.04、Debian 12 及更新版本）。
 - `.deb` 安装包声明了 Electron 运行依赖（`libnss3`、`libgtk-3-0`、`libxss1`、`libgbm1`、`xdg-utils` 与 `libasound2 | libasound2t64`），安装时由包管理器补齐；AppImage 不自带这些库，需系统已安装。
@@ -196,11 +201,18 @@ versionCode 由版本号换算（`scripts/package/android-version.mjs`）：预�
 
 npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OIDC）发布，不需要 `NPM_TOKEN`。npmjs.com 上 `wrong-notebook` 包的 Settings → Trusted Publisher 已登记 GitHub Actions：`margrop/wrong-notebook`、工作流 `packages.yml`；重命名该工作流文件时需同步修改登记。带 `-` 的预发布标签发布到 npm 的 `next` 标签。npm 发布在独立的 Job 中，失败不影响安装包上传到 Release。
 
+正式版（标签不含 `-`）上传到 Release 后，`packages.yml` 中的 `homebrew` Job 会运行 `scripts/package/homebrew-cask.mjs`，按 `SHA256SUMS.txt` 自动更新 [margrop/homebrew-tap](https://github.com/margrop/homebrew-tap) 的 `Casks/wrong-notebook.rb`。需要在 `margrop/homebrew-tap` 添加具备写入权限的 Deploy Key，并将对应私钥存入本仓库 Settings → Secrets and variables → Actions：
+
+| Secret | 说明 |
+| --- | --- |
+| `HOMEBREW_TAP_DEPLOY_KEY` | 具备 `margrop/homebrew-tap` 读写权限的 SSH Deploy Key 私钥；未配置时仅输出警告并跳过，不影响主发布 |
+
 ## 目录结构
 
 | 路径 | 说明 |
 | --- | --- |
 | `scripts/package/build.mjs` | 构建脚本 |
+| `scripts/package/homebrew-cask.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 Homebrew Cask 定义 |
 | `packaging/runtime/launcher.js` | 各安装包共用的启动器 |
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |
