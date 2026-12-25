@@ -265,9 +265,13 @@ Windows 的 [Code signing policy（代码签名政策）](doc/CODE_SIGNING.md)�
 > codesign --force --deep --sign - /Applications/WrongNotebook.app
 > ```
 
-也可以通过 npm 安装（Node.js 22 及以上）：
+也可以通过命令行安装（macOS Homebrew 或 npm，后者需 Node.js 22 及以上）：
 
 ```bash
+# macOS（Homebrew 桌面版）
+brew install --cask --no-quarantine margrop/tap/wrong-notebook
+
+# npm（跨平台服务端）
 npm install -g wrong-notebook
 wrong-notebook --port 3000
 ```

@@ -232,9 +232,13 @@ See the Windows [Code signing policy](doc/CODE_SIGNING.en.md) and [privacy polic
 > codesign --force --deep --sign - /Applications/WrongNotebook.app
 > ```
 
-Or install with npm:
+Or install via CLI (Homebrew on macOS, or npm with Node.js 22.15+):
 
 ```bash
+# macOS (Homebrew desktop app)
+brew install --cask --no-quarantine margrop/tap/wrong-notebook
+
+# npm (cross-platform server)
 npm install -g wrong-notebook
 wrong-notebook --port 3000
 ```
