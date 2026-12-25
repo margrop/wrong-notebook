@@ -14,11 +14,13 @@ import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
 import { normalizeBackupForImport } from "@/lib/backup/import-parser";
 import { persistBackupMedia } from "@/lib/backup/persist-media";
 import {
-    BATCH_IMPORT_THRESHOLD,
     importBackupData,
-    importBackupDataInBatches,
     scheduleImportMasteryEvaluation,
 } from "@/lib/backup/import-writer";
+import {
+    BATCH_IMPORT_THRESHOLD,
+    importBackupDataInBatches,
+} from "@/lib/backup/import-writer/batched";
 import type { ImportStats } from "@/lib/backup/import-writer";
 import { cleanupOrphanMediaRefs } from "@/lib/media/lifecycle";
 import { readRequestBodyBuffer, RequestBodyTooLargeError } from "@/lib/request-body";
@@ -109,7 +111,7 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
             let persistedMediaRefs: string[] = [];
             try {
                 // 事务外完成备份图片持久化（local/s3 模式下写入对象存储并去重，inline 模式下零开销跳过）
-                persistedMediaRefs = await persistBackupMedia(normalized);
+                persistedMediaRefs = (await persistBackupMedia(normalized)) ?? [];
                 const { stats, masteryIds } = useBatched
                     ? await importBackupDataInBatches({
                         user,

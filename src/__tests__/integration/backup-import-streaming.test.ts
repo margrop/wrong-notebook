@@ -34,8 +34,14 @@ vi.mock('@/lib/backup/import-writer', async (importOriginal) => {
     return {
         ...actual,
         importBackupData: mocks.importBackupData,
-        importBackupDataInBatches: mocks.importBackupDataInBatches,
         scheduleImportMasteryEvaluation: vi.fn(),
+    };
+});
+vi.mock('@/lib/backup/import-writer/batched', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/lib/backup/import-writer/batched')>();
+    return {
+        ...actual,
+        importBackupDataInBatches: mocks.importBackupDataInBatches,
     };
 });
 vi.mock('@/lib/tts/speech-cache', () => ({
