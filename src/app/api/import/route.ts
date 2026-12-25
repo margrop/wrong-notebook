@@ -10,6 +10,8 @@ import { findRunningTask, reserveBackgroundTask } from "@/lib/background-tasks";
 import type { BackgroundTaskHandle } from "@/lib/background-tasks";
 import { importSpeeches } from "@/lib/tts/speech-cache";
 import { parseBackupFile } from "@/lib/backup/format";
+import { migrateBackupToCanonical } from "@/lib/backup/migrations";
+import { isZipBuffer, unpackBackupZipArchive } from "@/lib/backup/zip-archive";
 import { MAX_BACKUP_IMPORT_BYTES } from "@/lib/backup/limits";
 import { normalizeBackupForImport } from "@/lib/backup/import-parser";
 import { persistBackupMedia } from "@/lib/backup/persist-media";
@@ -54,33 +56,45 @@ export const POST = withUser(async (req: Request, { user, session }: Authenticat
             throw error;
         }
 
-        const gzipped = raw.length > 1 && raw[0] === 0x1f && raw[1] === 0x8b;
-        let decompressed: Buffer;
-        if (gzipped) {
+        let rawBody: unknown;
+        if (isZipBuffer(raw)) {
             try {
-                // 异步解压避免阻塞事件循环，同时限制最大输出体积防压缩炸弹
-                decompressed = await gunzipAsync(raw, { maxOutputLength: MAX_BACKUP_IMPORT_BYTES });
+                rawBody = unpackBackupZipArchive(raw, MAX_BACKUP_IMPORT_BYTES);
             } catch (error) {
                 if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE') {
                     return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
                 }
-                logger.warn({ error, userId: user.id }, 'Invalid gzip backup');
-                return badRequest("Invalid gzip backup file");
+                logger.warn({ error, userId: user.id }, 'Invalid zip backup');
+                return badRequest("Invalid zip backup file");
             }
         } else {
-            decompressed = raw;
-        }
-        if (decompressed.length > MAX_BACKUP_IMPORT_BYTES) {
-            return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
-        }
+            const gzipped = raw.length > 1 && raw[0] === 0x1f && raw[1] === 0x8b;
+            let decompressed: Buffer;
+            if (gzipped) {
+                try {
+                    // 异步解压避免阻塞事件循环，同时限制最大输出体积防压缩炸弹
+                    decompressed = await gunzipAsync(raw, { maxOutputLength: MAX_BACKUP_IMPORT_BYTES });
+                } catch (error) {
+                    if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE') {
+                        return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
+                    }
+                    logger.warn({ error, userId: user.id }, 'Invalid gzip backup');
+                    return badRequest("Invalid gzip backup file");
+                }
+            } else {
+                decompressed = raw;
+            }
+            if (decompressed.length > MAX_BACKUP_IMPORT_BYTES) {
+                return badRequest(`Import file too large after decompression (max ${MAX_BACKUP_IMPORT_BYTES / (1024 * 1024)}MB)`);
+            }
 
-        let rawBody: unknown;
-        try {
-            rawBody = JSON.parse(decompressed.toString('utf8'));
-        } catch {
-            return badRequest("Invalid JSON in backup file");
+            try {
+                rawBody = JSON.parse(decompressed.toString('utf8'));
+            } catch {
+                return badRequest("Invalid JSON in backup file");
+            }
         }
-        const parsed = parseBackupFile(rawBody);
+        const parsed = parseBackupFile(migrateBackupToCanonical(rawBody));
         if (!parsed.success) {
             return badRequest("Invalid import data format");
         }

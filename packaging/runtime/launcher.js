@@ -214,6 +214,8 @@ function prepare(options = {}) {
         NEXT_TELEMETRY_DISABLED: '1',
         DATABASE_URL: sqliteUrl(dbFile),
         CONFIG_DIR: configDir,
+        MEDIA_STORAGE_DRIVER: process.env.MEDIA_STORAGE_DRIVER || 'local',
+        MEDIA_LOCAL_DIR: process.env.MEDIA_LOCAL_DIR || path.join(dataDir, 'media'),
         NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || ensureSecret(dataDir),
         AUTH_TRUST_HOST: process.env.AUTH_TRUST_HOST || 'true',
         PRESERVE_EXISTING_DATA: 'true',

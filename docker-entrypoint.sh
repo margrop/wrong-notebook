@@ -5,6 +5,8 @@ set -e
 SOURCE_DB="/app/prisma/dev.db"
 TARGET_DB="/app/data/dev.db"
 SEED_MARKER="/app/data/.seed_completed"
+export MEDIA_STORAGE_DRIVER="${MEDIA_STORAGE_DRIVER:-local}"
+export MEDIA_LOCAL_DIR="${MEDIA_LOCAL_DIR:-/app/data/media}"
 VERSION_FILE="/app/data/.app_version"
 # Use local Prisma CLI from node_modules
 PRISMA_BIN="node /app/node_modules/prisma/build/index.js"
