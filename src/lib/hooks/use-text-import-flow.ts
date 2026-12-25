@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ParsedQuestion } from "@/lib/ai";
 import { getAnalysisErrorMessage } from "@/lib/question/analysis-error";
@@ -48,6 +48,8 @@ export function useTextImportFlow(deps: TextFlowDeps) {
     const [parsedData, setParsedData] = useState<ParsedQuestion | null>(null);
     const [currentImage, setCurrentImage] = useState<string | null>(null);
     const [lastImported, setLastImported] = useState<ImportedQuestion | null>(null);
+    const [canCancelText, setCanCancelText] = useState(false);
+    const textAbortRef = useRef<AbortController | null>(null);
 
     const targetCtx = { fixedSubjectId, confirmBeforeImport, importSubjectId };
 
@@ -66,24 +68,41 @@ export function useTextImportFlow(deps: TextFlowDeps) {
         setStep("review");
     };
 
+    /** 取消进行中的文字 AI 解题，保留输入框内原文字 */
+    const cancelTextAnalysis = () => {
+        textAbortRef.current?.abort();
+    };
+
     /** 文字题目由 AI 解答后导入 */
     const submitText = async (questionText: string) => {
         deps.clearSaveError();
         const startTime = Date.now();
+        const controller = new AbortController();
+        textAbortRef.current = controller;
+        setCanCancelText(true);
         frontendLogger.info(logPrefix, 'Starting text-based analysis', { textLength: questionText.length });
         try {
             deps.setAnalysisStep('analyzing');
             const result = await apiClient.post<ReanswerResponse>("/api/reanswer",
                 buildTextReanswerBody({ questionText, language, textNotebook }),
-                { timeout: aiTimeout, recoverable: true });
+                { timeout: aiTimeout, recoverable: true, signal: controller.signal });
 
+            if (controller.signal.aborted) return;
             deps.setAnalysisStep('processing');
             await handleTextParsed(parseReanswerResponse(result, questionText));
             frontendLogger.info(logPrefix, 'Text analysis completed', { totalDuration: Date.now() - startTime });
         } catch (error) {
+            if (controller.signal.aborted) {
+                frontendLogger.info(logPrefix, 'Text analysis cancelled by user', { duration: Date.now() - startTime });
+                return;
+            }
             frontendLogger.error(logPrefix, 'Text analysis failed', { errorDuration: Date.now() - startTime, error: getErrorMessage(error) });
             toast.error(getAnalysisErrorMessage(error, t));
         } finally {
+            if (textAbortRef.current === controller) {
+                textAbortRef.current = null;
+            }
+            setCanCancelText(false);
             deps.setAnalysisStep('idle');
         }
     };
@@ -151,6 +170,7 @@ export function useTextImportFlow(deps: TextFlowDeps) {
         currentImage, setCurrentImage,
         lastImported, dismissImported,
         creatingBatch,
+        canCancelText, cancelTextAnalysis,
         submitText, createTextBatch,
     };
 }

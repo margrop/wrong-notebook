@@ -1,12 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { TagSuggestionsResponse } from "@/types/api";
+
+const SUGGESTION_DEBOUNCE_MS = 200;
 
 interface TagInputProps {
     value: string[];
@@ -19,6 +23,7 @@ interface TagInputProps {
 }
 
 export function TagInput({ value = [], onChange, placeholder = "Enter tags...", className = "", enterHint, subject, gradeStage }: TagInputProps) {
+    const { t } = useLanguage();
     const [input, setInput] = useState("");
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -53,12 +58,14 @@ export function TagInput({ value = [], onChange, placeholder = "Enter tags...", 
         }
     }, [subject, gradeStage, value]);
 
-    // 获取标签建议
+    // 输入变化时 200ms 防抖拉取标签建议
     useEffect(() => {
-        if (input.trim()) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- 数据请求：进入页面或条件变化时加载，请求前后更新加载状态和结果
-            fetchSuggestions(input);
-        }
+        const trimmed = input.trim();
+        if (!trimmed) return;
+        const timer = setTimeout(() => {
+            void fetchSuggestions(trimmed);
+        }, SUGGESTION_DEBOUNCE_MS);
+        return () => clearTimeout(timer);
     }, [input, fetchSuggestions]);
 
     const addTag = (tag: string) => {
@@ -76,9 +83,13 @@ export function TagInput({ value = [], onChange, placeholder = "Enter tags...", 
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        // 拦截中文/日文等输入法组合态，避免按回车选词时误把未完成拼音建成标签
+        if (e.nativeEvent.isComposing || e.keyCode === 229) {
+            return;
+        }
         if (e.key === "Enter") {
             e.preventDefault();
-            if (selectedIndex >= 0 && suggestions[selectedIndex]) {
+            if (showSuggestions && selectedIndex >= 0 && suggestions[selectedIndex]) {
                 addTag(suggestions[selectedIndex]);
             } else if (input.trim()) {
                 addTag(input);
@@ -116,7 +127,7 @@ export function TagInput({ value = [], onChange, placeholder = "Enter tags...", 
     return (
         <div className={`relative ${className}`}>
             {/* 标签显示区域 */}
-            <div className="flex flex-wrap gap-2 p-2 border rounded-lg bg-background min-h-[42px]">
+            <div className="flex flex-wrap items-center gap-2 p-2 border rounded-lg bg-background min-h-[42px]">
                 {value.map((tag) => (
                     <Badge key={tag} variant="secondary" className="flex items-center gap-1 px-2 py-1">
                         {tag}
@@ -130,34 +141,51 @@ export function TagInput({ value = [], onChange, placeholder = "Enter tags...", 
                     </Badge>
                 ))}
 
-                {/* 输入框 */}
-                <Input
-                    ref={inputRef}
-                    type="text"
-                    value={input}
-                    onChange={(e) => {
-                        setInput(e.target.value);
-                        // 清空输入时同时收起建议
-                        if (!e.target.value.trim()) {
-                            setSuggestions([]);
-                            setShowSuggestions(false);
-                        }
-                    }}
-                    onKeyDown={handleKeyDown}
-                    onFocus={() => {
-                        if (suggestions.length > 0) {
-                            setShowSuggestions(true);
-                        }
-                    }}
-                    placeholder={value.length === 0 ? placeholder : ""}
-                    className="flex-1 min-w-[120px] border-none focus-visible:ring-0 focus-visible:ring-offset-0 h-8 px-0"
-                />
+                {/* 输入框 + 显式添加按钮 */}
+                <div className="flex flex-1 min-w-[140px] items-center gap-1.5">
+                    <Input
+                        ref={inputRef}
+                        type="text"
+                        value={input}
+                        onChange={(e) => {
+                            setInput(e.target.value);
+                            if (!e.target.value.trim()) {
+                                setSuggestions([]);
+                                setShowSuggestions(false);
+                            }
+                        }}
+                        onKeyDown={handleKeyDown}
+                        onFocus={() => {
+                            if (suggestions.length > 0) {
+                                setShowSuggestions(true);
+                            } else {
+                                void fetchSuggestions(input.trim());
+                            }
+                        }}
+                        placeholder={value.length === 0 ? placeholder : ""}
+                        className="flex-1 min-w-[100px] border-none focus-visible:ring-0 focus-visible:ring-offset-0 h-8 px-0"
+                    />
+                    {input.trim() && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            data-testid="tag-input-add-button"
+                            onClick={() => addTag(input)}
+                            className="h-7 shrink-0 gap-1 px-2 text-xs"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            {t.common.add}
+                        </Button>
+                    )}
+                </div>
             </div>
 
             {/* 建议列表 */}
             {showSuggestions && suggestions.length > 0 && (
                 <div
                     ref={suggestionsRef}
+                    data-testid="tag-input-suggestions"
                     className="absolute z-50 w-full mt-1 bg-popover border rounded-md shadow-md max-h-48 overflow-y-auto"
                 >
                     {suggestions.map((suggestion, index) => (

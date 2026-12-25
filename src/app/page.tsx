@@ -3,7 +3,8 @@
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Camera, ChevronDown, ChevronUp, FileUp, PenLine, Sparkles } from "lucide-react";
+import { Camera, CheckCircle2, ChevronDown, ChevronUp, FileUp, Loader2, PenLine, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { AdminHomeView } from "@/components/admin/admin-home-view";
 import { BatchImportPanel } from "@/components/batch-import-panel";
 import { CorrectionEditor } from "@/components/correction-editor";
@@ -125,7 +126,7 @@ function HomeContent() {
 
     return (
         <main className="min-h-screen">
-            <ProgressFeedback status={flow.analysisStep} completed={flow.completedStages} />
+            <ProgressFeedback status={flow.analysisStep} completed={flow.completedStages} onCancel={flow.cancelAnalysis} />
 
             <div className={`mx-auto space-y-6 px-4 py-6 md:px-8 md:py-8 ${flow.step === "review" ? "max-w-6xl" : "max-w-4xl"}`}>
                 <QuestionSaveError message={flow.saveError} onDismiss={flow.dismissSaveError} />
@@ -230,6 +231,31 @@ function HomeContent() {
                                         mobileCaptureOnly={isMobile}
                                         confirmBeforeImport={flow.confirmBeforeImport}
                                     />
+                                    {isMobile && flow.pendingTask && !flow.showPendingTaskCard && (
+                                        <div
+                                            data-testid="mobile-silent-task-bar"
+                                            className="flex items-center justify-between gap-2 rounded-lg border bg-card/80 px-3 py-2 text-xs text-muted-foreground"
+                                        >
+                                            <span className="flex min-w-0 items-center gap-1.5 truncate">
+                                                {flow.pendingTask.status === "saved" ? (
+                                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                                ) : (
+                                                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
+                                                )}
+                                                <span className="truncate">
+                                                    {flow.pendingTask.status === "saved"
+                                                        ? t.upload.mobileSilentDone
+                                                        : t.upload.mobileSilentRecognizing}
+                                                </span>
+                                            </span>
+                                            <Link
+                                                href="/import-tasks"
+                                                className="shrink-0 font-medium text-primary hover:underline"
+                                            >
+                                                {t.upload.mobileViewProgress}
+                                            </Link>
+                                        </div>
+                                    )}
                                 </>
                             ) : activeInputMode === "text" ? (
                                 <TextInputZone
