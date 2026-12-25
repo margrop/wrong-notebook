@@ -527,7 +527,6 @@ export const zh = {
             emptyFilteredTitle: "没有符合当前筛选条件的错题",
             emptyFilteredDesc: "试试放宽搜索关键词或清除筛选条件。",
             addFirstQuestion: "去录入第一道错题",
-            clearFilters: "清除筛选条件",
             loadErrorTitle: "错题列表加载失败",
             loadErrorDesc: "请检查网络后重试，已保存的错题不会丢失。",
             loadErrorRetry: "重试",

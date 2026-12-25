@@ -527,7 +527,6 @@ export const en = {
             emptyFilteredTitle: "No questions match the current filters",
             emptyFilteredDesc: "Try broadening your search or clearing the active filters.",
             addFirstQuestion: "Add your first question",
-            clearFilters: "Clear filters",
             loadErrorTitle: "Failed to load the mistake list",
             loadErrorDesc: "Check your network and try again; your saved mistakes are not lost.",
             loadErrorRetry: "Retry",
