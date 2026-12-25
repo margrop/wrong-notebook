@@ -139,6 +139,8 @@ export function SettingsDialog() {
         </Button>
     );
 
+    const hasUnsavedChanges = isAdmin && !loading && savedConfig !== null && JSON.stringify(config) !== JSON.stringify(savedConfig);
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -201,7 +203,7 @@ export function SettingsDialog() {
                         )}
                         <PaperGroupSettings />
                         <QuestionTypeSettings />
-                        {isAdmin && saveButton(t.settings?.save || "Save Settings", "general")}
+                        {isAdmin && !hasUnsavedChanges && saveButton(t.settings?.save || "Save Settings", "general")}
                     </TabsContent>
 
                     <TabsContent value="account" className="space-y-4 py-4">
@@ -285,7 +287,7 @@ export function SettingsDialog() {
                     <TabsContent value="about" className="space-y-4 py-4">
                         <AboutSettings isAdmin={isAdmin} />
                     </TabsContent>
-                    {isAdmin && !loading && savedConfig !== null && JSON.stringify(config) !== JSON.stringify(savedConfig) && (
+                    {hasUnsavedChanges && (
                         <div
                             data-testid="settings-unsaved-bar"
                             className="sticky bottom-0 z-20 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/95 px-4 py-3 shadow-md backdrop-blur"
