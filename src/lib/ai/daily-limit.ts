@@ -7,8 +7,27 @@ import { prisma } from "@/lib/prisma";
 import { runSerializedTransaction } from "@/lib/db-write-queue";
 import type { AiAccessDenial, AiAuthorizeScope } from "./account";
 import type { AiUsageKind } from "@/lib/ai-quota";
+import { parseErrorCode } from "./error-classification";
 
 const logger = createLogger('ai:daily-limit');
+const METERED_USAGE_KIND_MAP: Record<AiUsageKind, true> = {
+    analyze: true,
+    split: true,
+    reanswer: true,
+    practice: true,
+    grade: true,
+    figure: true,
+    latex: true,
+    geogebra: true,
+    animation: true,
+    exam: true,
+    retag: true,
+};
+
+export function isMeteredAiUsageKind(kind: string): kind is AiUsageKind {
+    return Object.prototype.hasOwnProperty.call(METERED_USAGE_KIND_MAP, kind);
+}
+
 
 /** 用户在应用时区的今天已发起的 AI 调用次数 */
 export async function countTodayAiUsage(userId: string, now = new Date()): Promise<number> {
@@ -84,4 +103,56 @@ export async function checkDailyLimit(scope: AiAuthorizeScope): Promise<AiAccess
         logger.error({ error, userId: scope.userId, kind: scope.kind }, 'Failed to check AI daily limit');
     }
     return null;
+}
+
+const REFUNDABLE_UPSTREAM_ERROR_CODES = new Set([
+    'AI_SERVICE_UNAVAILABLE',
+    'AI_TIMEOUT_ERROR',
+    'AI_CONNECTION_FAILED',
+]);
+
+/** 判断失败是否明确属于上游服务不可用/超时/断连（此类故障应退还本次预占额度） */
+export function isRefundableUpstreamError(error: unknown): boolean {
+    return REFUNDABLE_UPSTREAM_ERROR_CODES.has(parseErrorCode(error));
+}
+
+/**
+ * 上游 5xx / 超时故障时退还一次当天预占额度：
+ * 原子将 AiDailyUsage 当天计数减 1（不低于 0），并删除最近一条匹配的当天 AiUsage 明细保持统计一致。
+ */
+export async function refundDailyAiUsage(
+    userId: string,
+    kind: AiUsageKind,
+    now = new Date(),
+): Promise<boolean> {
+    try {
+        const limit = getAppConfig().aiDailyLimit ?? 0;
+        if (limit <= 0) return false;
+        const { start, end } = getDayRange(now, getAppTimeZone());
+        const day = start.toISOString();
+        return await runSerializedTransaction(async (tx) => {
+            const current = await tx.aiDailyUsage.findUnique({
+                where: { userId_day: { userId, day } },
+                select: { count: true },
+            });
+            if (!current || current.count <= 0) return false;
+            await tx.aiDailyUsage.update({
+                where: { userId_day: { userId, day } },
+                data: { count: { decrement: 1 } },
+            });
+            const latestUsage = await tx.aiUsage.findFirst({
+                where: { userId, kind, createdAt: { gte: start, lt: end } },
+                orderBy: { createdAt: 'desc' },
+                select: { id: true },
+            });
+            if (latestUsage) {
+                await tx.aiUsage.delete({ where: { id: latestUsage.id } });
+            }
+            logger.info({ userId, kind, day }, 'Refunded AI daily usage after upstream failure');
+            return true;
+        });
+    } catch (error) {
+        logger.error({ error, userId, kind }, 'Failed to refund AI daily usage');
+        return false;
+    }
 }

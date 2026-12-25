@@ -17,6 +17,7 @@ import type { CompletionObserver } from "./completion";
 import type { AiCallScope } from "./usage";
 import type { AiAccountProvider, AiProviderOverride } from "./account";
 import { getAiAccountProvider } from "./account-provider";
+import { isMeteredAiUsageKind, isRefundableUpstreamError, refundDailyAiUsage } from './daily-limit';
 
 export * from "./types";
 export type { LLMClient, CompletionRequest, CompletionTask, CompletionImage } from "./llm-client";
@@ -118,13 +119,36 @@ export function resetFallbackCooldowns(): void {
  * 每次补全的 token 用量交给 AI 账户实现记录；所有调用受同一模型的并发上限约束。
  * 未指定单独配置时按渠道分工选择识别/文本渠道与模型，主渠道额度用完或凭据失效时改用备用渠道。
  */
+
+/** 当最终 AI 调用（含备用渠道降级后）仍因上游 5xx/超时失败时，自动退还本次预占的每日额度 */
+function wrapWithUpstreamQuotaRefund(service: AIService, scope: AiCallScope): AIService {
+    if (!scope.userId || !isMeteredAiUsageKind(scope.kind)) return service;
+    const usageKind = scope.kind;
+    return new Proxy(service, {
+        get(target, prop, receiver) {
+            const value = Reflect.get(target, prop, receiver);
+            if (typeof value !== 'function' || prop === 'constructor') return value;
+            return async (...args: unknown[]) => {
+                try {
+                    return await Promise.resolve(value.apply(target, args));
+                } catch (error) {
+                    if (isRefundableUpstreamError(error)) {
+                        void refundDailyAiUsage(scope.userId, usageKind);
+                    }
+                    throw error;
+                }
+            };
+        },
+    });
+}
+
 export async function getAIService(scope: AiCallScope): Promise<AIService> {
     const account = getAiAccountProvider();
     const override = await account.resolveConfig(scope);
     if (override) {
         const { service, key, provider } = createOverrideService(override);
         observe(service, account, scope, provider);
-        return applyConcurrencyLimit(service, key, scheduleOptionsFor(scope));
+        return wrapWithUpstreamQuotaRefund(applyConcurrencyLimit(service, key, scheduleOptionsFor(scope)), scope);
     }
     const config = getAppConfig();
     const vision = resolveProviderAssignment(config, 'vision');
@@ -138,9 +162,9 @@ export async function getAIService(scope: AiCallScope): Promise<AIService> {
     ) {
         const created = createProviderService(vision.primary, vision.primaryModel);
         observe(created.service, account, scope, created.provider);
-        return applyConcurrencyLimit(created.service, created.key, scheduleOptionsFor(scope));
+        return wrapWithUpstreamQuotaRefund(applyConcurrencyLimit(created.service, created.key, scheduleOptionsFor(scope)), scope);
     }
-    return createRoutedService(account, scope, config);
+    return wrapWithUpstreamQuotaRefund(createRoutedService(account, scope, config), scope);
 }
 
 /**
