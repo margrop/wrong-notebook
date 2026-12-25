@@ -129,6 +129,7 @@ export function useQuestionImport({ logPrefix, analyzeSubjectId, importSubjectId
         step: textFlow.step, cancelReview: textFlow.cancelReview,
         saveError: saver.saveError, dismissSaveError: saver.dismissSaveError,
         analysisStep, setAnalysisStep, isBusy: analysisStep !== 'idle',
+        cancelAnalysis: textFlow.canCancelText ? textFlow.cancelTextAnalysis : undefined,
         parsedData: textFlow.parsedData, currentImage: textFlow.currentImage, aiTimeout,
         croppingImage: imageFlow.croppingImage, isCropperOpen: imageFlow.isCropperOpen,
         closeCropper: imageFlow.closeCropper,

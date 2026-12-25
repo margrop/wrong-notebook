@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,8 @@ interface ProgressFeedbackProps {
     className?: string;
     /** 本次处理中已完成的阶段及用时 */
     completed?: CompletedStage[];
+    /** 可选取消回调：存在时展示取消按钮 */
+    onCancel?: () => void;
 }
 
 type ActiveProgressStatus = Exclude<ProgressStatus, 'idle'>;
@@ -43,7 +46,7 @@ function formatElapsedTime(seconds: number): string {
     return parts.map((part) => String(part).padStart(2, '0')).join(':');
 }
 
-export function ProgressFeedback({ status, message, className, completed }: ProgressFeedbackProps) {
+export function ProgressFeedback({ status, message, className, completed, onCancel }: ProgressFeedbackProps) {
     // 确保只在客户端挂载完成后才渲染遮罩层，防止 SSR/Hydration 问题
     const isMounted = useIsClient();
 
@@ -51,14 +54,14 @@ export function ProgressFeedback({ status, message, className, completed }: Prog
     if (!isMounted || status === 'idle') return null;
 
     // 进入 idle 后卸载计时器，新任务重新挂载；切换阶段时保留本次任务的起点。
-    return <ActiveProgressFeedback status={status} message={message} className={className} completed={completed} />;
+    return <ActiveProgressFeedback status={status} message={message} className={className} completed={completed} onCancel={onCancel} />;
 }
 
 function formatStageDuration(ms: number): string {
     return ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
-function ActiveProgressFeedback({ status, message, className, completed }: ActiveProgressFeedbackProps) {
+function ActiveProgressFeedback({ status, message, className, completed, onCancel }: ActiveProgressFeedbackProps) {
     const { t } = useLanguage();
     const [startedAt] = useState(() => Date.now());
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -106,6 +109,17 @@ function ActiveProgressFeedback({ status, message, className, completed }: Activ
                         </ul>
                     )}
                     <p className="text-xs text-muted-foreground">{t.common.progress.estimateHint}</p>
+                    {onCancel && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-testid="progress-cancel-button"
+                            onClick={onCancel}
+                        >
+                            {t.common.cancel}
+                        </Button>
+                    )}
                 </div>
             </div>
         </div>

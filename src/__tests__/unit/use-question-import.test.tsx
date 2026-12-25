@@ -281,7 +281,7 @@ describe('题目导入流程', () => {
         await render({ textNotebook: { id: 'nb-3', name: '数学' } });
 
         await act(async () => { await flow.submitText('1 + 1 = ?'); });
-        expect(mocks.post).toHaveBeenCalledWith('/api/reanswer', expect.objectContaining({ questionText: '1 + 1 = ?', subject: '数学', subjectId: 'nb-3' }), { timeout: 120000, recoverable: true });
+        expect(mocks.post).toHaveBeenCalledWith('/api/reanswer', expect.objectContaining({ questionText: '1 + 1 = ?', subject: '数学', subjectId: 'nb-3' }), expect.objectContaining({ timeout: 120000, recoverable: true, signal: expect.any(AbortSignal) }));
         expect(flow.parsedData).toMatchObject({ questionText: '1 + 1 = ?', mistakeStatus: 'unknown', subject: '其他' });
         expect(flow.currentImage).toBeNull();
     });
