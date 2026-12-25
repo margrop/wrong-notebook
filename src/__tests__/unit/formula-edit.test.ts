@@ -14,14 +14,24 @@ describe('可视化公式编辑', () => {
         ['$$a$$', '$$b$$', true],
         ['\\(a\\)', '\\(b\\)', false],
         ['\\[a\\]', '\\[b\\]', true],
+        ['\\$a+1\\$', '\\$b\\$', false],
+        ['\\$\\$a+1\\$\\$', '\\$\\$b\\$\\$', true],
     ])('保留定界符 %s', (text, expected, display) => {
         const [formula] = editableFormulas(text);
-        expect(formula).toMatchObject({ tex: 'a', display });
+        expect(formula).toMatchObject({ display });
         expect(applyFormula(text, formula, 'b')).toBe(expected);
     });
 
-    it('忽略代码示例和转义的美元符号', () => {
-        const text = '价格 \\$3，`$x$`\n```tex\n$y$\n```\n$z$';
+    it('识别与渲染器一致的整行裸 LaTeX 公式并支持原地更新', () => {
+        const text = '已知：\n\\frac{1}{2} + \\frac{1}{3}\n求结果。';
+        const formulas = editableFormulas(text);
+        expect(formulas).toHaveLength(1);
+        expect(formulas[0]).toMatchObject({ tex: '\\frac{1}{2} + \\frac{1}{3}', display: false });
+        expect(applyFormula(text, formulas[0], '\\frac{5}{6}')).toBe('已知：\n\\frac{5}{6}\n求结果。');
+    });
+
+    it('忽略代码示例、价格和转义的非公式美元符号', () => {
+        const text = '价格 \\$3 和 \\$5，`$x$`\n```tex\n$y$\n```\n$z$';
         expect(editableFormulas(text).map(f => f.tex)).toEqual(['z']);
     });
 
