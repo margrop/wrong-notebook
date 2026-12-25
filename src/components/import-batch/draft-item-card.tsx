@@ -54,7 +54,7 @@ function ItemImageThumbnail({ image, alt, onRemove }: { image: string; alt: stri
                 className="block overflow-hidden rounded-lg border"
                 aria-label={alt}
             >
-                <img src={image} alt={alt} className="max-h-32 w-auto object-contain" />
+                <img src={image} alt={alt} loading="lazy" decoding="async" className="max-h-32 w-auto object-contain" />
             </button>
             <Button
                 type="button"

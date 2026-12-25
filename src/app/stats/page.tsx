@@ -5,7 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { WrongAnswerStats } from "@/components/stats/wrong-answer-stats";
-import { PracticeStats } from "@/components/stats/practice-stats";
+import dynamic from "next/dynamic";
+
+const PracticeStats = dynamic(() => import("@/components/stats/practice-stats").then((m) => m.PracticeStats), { ssr: false });
 import { ActivityHeatmap } from "@/components/stats/activity-heatmap";
 import { RepeatedMistakesCard } from "@/components/stats/repeated-mistakes-card";
 import { TagManagement } from "@/components/tags/tag-management";

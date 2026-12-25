@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Box, Loader2 } from "lucide-react";
-import { GeogebraDemo } from "@/components/geogebra-demo";
+import dynamic from "next/dynamic";
+
+const GeogebraDemo = dynamic(() => import("@/components/geogebra-demo").then((m) => m.GeogebraDemo), { ssr: false });
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";

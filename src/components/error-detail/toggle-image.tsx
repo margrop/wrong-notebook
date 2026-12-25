@@ -34,7 +34,7 @@ export function ToggleImage({ src, alt, showLabel, hideLabel, visible, onVisible
             </div>
             {src && visible && (
                 <div className="mt-4">
-                    <img src={src} alt={alt} className="w-full rounded-lg border cursor-pointer hover:opacity-90 transition-opacity" onClick={() => onEnlarge(src)} />
+                    <img src={src} alt={alt} loading="lazy" decoding="async" className="w-full rounded-lg border cursor-pointer hover:opacity-90 transition-opacity" onClick={() => onEnlarge(src)} />
                     <p className="text-xs text-muted-foreground mt-1 text-center">{t.detail?.clickToEnlarge || "Click to enlarge"}</p>
                 </div>
             )}

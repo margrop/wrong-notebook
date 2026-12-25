@@ -235,7 +235,7 @@ export function BatchImportPanel({ images, subjectId, source, onClose }: BatchIm
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((item, index) => (
                         <li key={index} className="flex gap-3 rounded-lg border p-3">
-                            <img src={images[index].dataUrl} alt="" className="h-20 w-20 shrink-0 rounded object-contain bg-muted" />
+                            <img src={images[index].dataUrl} alt="" loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded object-contain bg-muted" />
                             <div className="min-w-0 flex-1 space-y-1 text-sm">
                                 <div className="font-medium">{t.batchImport.question.replace("{index}", String(index + 1))}</div>
                                 <StatusLine item={item} />

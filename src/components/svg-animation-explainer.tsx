@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, Clapperboard, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SvgAnimationPlayer } from "@/components/svg-animation-player";
+import dynamic from "next/dynamic";
+
+const SvgAnimationPlayer = dynamic(() => import("@/components/svg-animation-player").then((m) => m.SvgAnimationPlayer), { ssr: false });
 import { RegenerateVoiceButton } from "@/components/svg-animation/regenerate-voice-button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiClient, ApiError } from "@/lib/api-client";
