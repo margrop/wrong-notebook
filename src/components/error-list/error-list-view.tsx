@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Inbox } from "lucide-react";
 import { ErrorItemCard } from "@/components/error-list/error-item-card";
 import { ErrorListFiltersPanel } from "@/components/error-list/error-list-filters-panel";
@@ -202,7 +203,36 @@ export function ErrorListView({
             )}
 
             {!loading && !loadError && items.length === 0 && (
-                <EmptyState icon={Inbox} title={t.notebook.emptyList} description={t.notebook.emptyListHint} />
+                activeFilterCount > 0 || Boolean(search.trim()) || Boolean(selectedTag) ? (
+                    <EmptyState
+                        icon={Inbox}
+                        title={t.notebook.emptyFilteredTitle}
+                        description={t.notebook.emptyFilteredDesc}
+                        action={(
+                            <Button
+                                type="button"
+                                variant="outline"
+                                data-testid="empty-clear-filters"
+                                onClick={clearFilters}
+                            >
+                                {t.notebook.clearFilters}
+                            </Button>
+                        )}
+                    />
+                ) : (
+                    <EmptyState
+                        icon={Inbox}
+                        title={t.notebook.emptyList}
+                        description={t.notebook.emptyListHint}
+                        action={!readOnly ? (
+                            <Button asChild data-testid="empty-add-first-question">
+                                <Link href={listFilters.subjectId ? `/?notebook=${listFilters.subjectId}` : "/"}>
+                                    {t.notebook.addFirstQuestion}
+                                </Link>
+                            </Button>
+                        ) : undefined}
+                    />
+                )
             )}
 
             {loading && items.length === 0 && (
