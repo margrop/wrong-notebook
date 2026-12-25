@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { runSerializedBatchTransaction } from "@/lib/db-write-queue";
 import { notFound, validationError, internalError } from "@/lib/api-errors";
 import { createLogger } from "@/lib/logger";
 import { cleanupOrphanMediaRefs, deleteEntityMediaRefs } from "@/lib/media/lifecycle";
@@ -215,17 +216,18 @@ export const PATCH = withUser(async (
             if (!paper || paper.userId !== user.id) {
                 return notFound("Exam paper not found");
             }
-            let updated = 0;
-            for (const { questionId, fragments, markers } of regionsParsed.data.printRegions) {
-                const { count } = await prisma.examQuestion.updateMany({
-                    where: { id: questionId, paperId: id },
-                    data: {
-                        printRegions: serializePrintRegions(fragments),
-                        ...(markers !== undefined ? { qrMarkers: serializePrintRegions(markers) } : {}),
-                    },
-                });
-                if (count > 0) updated += 1;
-            }
+            const results = await runSerializedBatchTransaction(() =>
+                regionsParsed.data.printRegions.map(({ questionId, fragments, markers }) =>
+                    prisma.examQuestion.updateMany({
+                        where: { id: questionId, paperId: id },
+                        data: {
+                            printRegions: serializePrintRegions(fragments),
+                            ...(markers !== undefined ? { qrMarkers: serializePrintRegions(markers) } : {}),
+                        },
+                    }),
+                ),
+            );
+            const updated = results.reduce((sum, { count }) => sum + (count > 0 ? 1 : 0), 0);
             return NextResponse.json({ updated });
         }
 

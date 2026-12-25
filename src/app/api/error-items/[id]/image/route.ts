@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { serializeWrite } from "@/lib/db-write-queue";
 import { notFound, badRequest, internalError } from "@/lib/api-errors";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
@@ -138,10 +139,10 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
         }
 
         const persisted = await persistImageValue(parsed.data.imageDataUrl);
-        const updated = await prisma.errorItem.update({
+        const updated = await serializeWrite(() => prisma.errorItem.update({
             where: { id },
             data: { originalImageUrl: persisted },
-        });
+        }));
         await syncEntityMediaRefs({
             entity: "error_item",
             entityId: id,
@@ -186,10 +187,10 @@ export const DELETE = withUser(async (_req: Request, { user, params }: RouteCont
             return notFound("Item not found");
         }
 
-        await prisma.errorItem.update({
+        await serializeWrite(() => prisma.errorItem.update({
             where: { id },
             data: { originalImageUrl: "" },
-        });
+        }));
         await syncEntityMediaRefs({
             entity: "error_item",
             entityId: id,
