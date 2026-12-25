@@ -43,7 +43,7 @@ const mock = await startMockAI();
 const origin = `http://127.0.0.1:${port}`;
 const url = `file:${join(directory, 'test.db')}`;
 const environment = { ...safeEnvironment, DATABASE_URL: url, CONFIG_DIR: configDir, NEXTAUTH_SECRET: 'e2e-local-only-secret-value', NEXTAUTH_URL: origin,
-    APP_REVISION: `e2e-${process.pid}-${port}`, ALLOW_REGISTRATION: 'true', NEXT_TELEMETRY_DISABLED: '1', UPDATE_CHECK_DISABLED: 'true', CHECKPOINT_DISABLE: '1', PORT: String(port), HOSTNAME: '127.0.0.1', NO_PROXY: '127.0.0.1,localhost,::1' };
+    APP_REVISION: `e2e-${process.pid}-${port}`, ALLOW_REGISTRATION: 'true', NEXT_TELEMETRY_DISABLED: '1', UPDATE_CHECK_DISABLED: 'true', CHECKPOINT_DISABLE: '1', PORT: String(port), HOSTNAME: '127.0.0.1', NO_PROXY: '127.0.0.1,localhost,::1', MEDIA_STORAGE_DRIVER: process.env.MEDIA_STORAGE_DRIVER || 'inline' };
 const baseline = { aiProvider: 'openai', allowRegistration: true, aiDailyLimit: 0, aiConcurrencyLimit: 2, timeZone: 'Asia/Shanghai', setupCompletedAt: new Date().toISOString(),
     openai: { instances: [{ id: 'e2e', name: 'E2E 本地模型', apiKey: 'e2e-dummy-key', baseUrl: `${mock.origin}/cases/baseline/v1`, model: 'e2e-mock-model' }], activeInstanceId: 'e2e' },
     timeouts: { analyze: 30000 } };
