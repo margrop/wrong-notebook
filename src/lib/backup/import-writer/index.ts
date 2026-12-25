@@ -18,8 +18,14 @@ import { importRegisteredExtensions } from "./misc";
 
 export { createImportContext } from "./types";
 export type { ImportStats, ImportContext, ImportWriterOptions, ImportWriterResult } from "./types";
+export {
+    BATCH_IMPORT_THRESHOLD,
+    DEFAULT_IMPORT_BATCH_SIZE,
+    importBackupDataInBatches,
+} from "./batched";
+export type { BatchedImportOptions } from "./batched";
 
-/** 在事务内完成全部写库；调用方负责事务包裹与提交 */
+/** 在单个事务内完成全部写库；调用方负责事务包裹与提交 */
 export async function importBackupData(options: ImportWriterOptions): Promise<ImportWriterResult> {
     const ctx = createImportContext(options);
 
