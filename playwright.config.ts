@@ -14,5 +14,16 @@ export default defineConfig({
     outputDir: join(run.reportDir, 'artifacts'),
     reporter: [['line'], ['json', { outputFile: join(run.reportDir, 'results.json') }], ['html', { outputFolder: join(run.reportDir, 'html'), open: 'never' }]],
     use: { baseURL: origin, actionTimeout: 15000, navigationTimeout: 30000, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
-    projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } }],
+    projects: [
+        {
+            name: 'chromium',
+            testIgnore: /mobile-viewport\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } },
+        },
+        {
+            name: 'mobile-chrome',
+            testMatch: /mobile-viewport\.spec\.ts/,
+            use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
+        },
+    ],
 });

@@ -23,7 +23,18 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'json-summary', 'html'],
-            include: ['src/lib/**/*.ts', 'src/app/api/**/*.ts'],
+            include: [
+                'src/lib/**/*.ts',
+                'src/app/api/**/*.ts',
+                'src/components/review/**/*.{ts,tsx}',
+                'src/components/exam/exam-status-badge.tsx',
+                'src/components/exam/exam-mode-toggle.tsx',
+                'src/components/error-list/batch-progress.tsx',
+                'src/components/settings/data-backup-settings.tsx',
+                'src/components/settings/student-simple-settings.tsx',
+                'src/components/tag-input.tsx',
+                'src/components/home-hero.tsx',
+            ],
             exclude: ['src/__tests__/**', 'node_modules/**'],
             // 略低于当前覆盖率，防止覆盖率下降；补充测试后可逐步提高
             thresholds: {
