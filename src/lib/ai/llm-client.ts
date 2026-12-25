@@ -58,6 +58,8 @@ export interface CompletionRequest {
     signal?: AbortSignal;
     /** 同一业务流程的截止时刻（毫秒时间戳）；多次调用共用 Vercel 函数时长时，本次调用不得超过它 */
     deadlineAt?: number;
+    /** 可选流式增量回调：提供且底层渠道支持流式时实时推送文本片段 */
+    onDelta?: (chunk: string) => void;
 }
 
 /**

@@ -139,6 +139,8 @@ export class QuestionService {
                 system: prompt.system,
                 user: prompt.user,
                 image: imageBase64 ? { base64: imageBase64 } : undefined,
+                onDelta: context?.onDelta,
+                signal: context?.signal,
             });
             logger.debug({ rawResponse: text }, 'AI raw response');
 

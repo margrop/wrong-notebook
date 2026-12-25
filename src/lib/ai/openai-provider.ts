@@ -239,6 +239,109 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         return this.toCompletionResult(text, response, requestId);
     }
 
+    /** 流式补全：实时推送 delta 片段并在结束时汇总正文与 token 用量 */
+    protected async completeStream(request: CompletionRequest, onDelta: (chunk: string) => void): Promise<CompletionResult> {
+        const requestImages = request.images ?? (request.image ? [request.image] : []);
+        const useLongCatFetch = requestImages.length > 0 && this.isLongCat &&
+            (request.task === 'analyze' || request.task === 'question-split');
+        if (useLongCatFetch) {
+            const result = await this.complete(request);
+            if (result.text) onDelta(result.text);
+            return result;
+        }
+
+        let userContent: string | Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }> = request.user;
+        if (requestImages.length > 0) {
+            const imageParts = requestImages.map((img) => ({
+                type: "image_url" as const,
+                image_url: {
+                    url: img.base64.startsWith('data:')
+                        ? img.base64
+                        : `data:${img.mimeType || 'image/jpeg'};base64,${img.base64}`,
+                },
+            }));
+            userContent = request.task === 'figure'
+                ? [...imageParts, { type: "text", text: request.user }]
+                : [{ type: "text", text: request.user }, ...imageParts];
+        }
+
+        const thinkingParams = openAICompatibleThinkingParams(this.baseURL, this.outputLimitModel, this.thinkingLevel);
+        let requestId: string | undefined;
+        let model: string | undefined;
+        let usage: OpenAI.Completions.CompletionUsage | undefined;
+        let text = '';
+
+        const openStream = async (maxTokens: number, includeUsage: boolean) => {
+            const limitFields = prefersMaxCompletionTokens(this.outputLimitModel)
+                ? { max_completion_tokens: maxTokens }
+                : { max_tokens: maxTokens };
+            const payload = {
+                model: this.requestModel,
+                messages: [
+                    { role: "system" as const, content: request.system },
+                    { role: "user" as const, content: userContent },
+                ],
+                ...limitFields,
+                ...thinkingParams,
+                stream: true as const,
+                ...(includeUsage ? { stream_options: { include_usage: true } } : {}),
+            };
+            return this.openai.chat.completions.create(
+                payload as OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming,
+                { signal: request.signal },
+            ).withResponse();
+        };
+
+        await withModelOutputLimit(async (maxTokens) => {
+            let res;
+            try {
+                res = await openStream(maxTokens, true);
+            } catch (error) {
+                const msg = getErrorMessage(error);
+                if (isMaxTokensUnsupportedError(msg)) {
+                    maxCompletionTokenModels.add(this.outputLimitModel.trim().toLowerCase());
+                    res = await openStream(maxTokens, true);
+                } else if (/stream_options/i.test(msg)) {
+                    res = await openStream(maxTokens, false);
+                } else {
+                    throw error;
+                }
+            }
+            requestId = readRequestId(res.response.headers);
+            let finishReason: string | null = null;
+            for await (const chunk of res.data) {
+                if (chunk.model) model = chunk.model;
+                if (chunk.usage) usage = chunk.usage;
+                const choice = chunk.choices?.[0];
+                if (choice?.finish_reason) finishReason = choice.finish_reason;
+                const delta = choice?.delta?.content;
+                if (delta) {
+                    text += delta;
+                    onDelta(delta);
+                }
+            }
+            return { choices: [{ finish_reason: finishReason }] };
+        }, this.outputLimitModel);
+
+        if (!text) {
+            if (request.task === 'analyze' || request.task === 'similar' || request.task === 'reanswer') {
+                throw new Error("AI_RESPONSE_ERROR: API returned empty or invalid response");
+            }
+            throw new Error("Empty response from AI");
+        }
+
+        return {
+            text,
+            usage: compactUsage(
+                usage?.prompt_tokens,
+                usage?.completion_tokens,
+                usage?.prompt_tokens_details?.cached_tokens ?? (usage as { prompt_cache_hit_tokens?: number } | undefined)?.prompt_cache_hit_tokens,
+            ),
+            model: model || undefined,
+            requestId,
+        };
+    }
+
     /** 从 Chat Completions 响应取 token 用量和实际模型 */
     private toCompletionResult(text: string, response: ChatCompletion, requestId: string | undefined): CompletionResult {
         return {

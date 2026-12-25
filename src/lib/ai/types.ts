@@ -33,6 +33,10 @@ export interface ReanswerContext {
     knowledgePoints?: readonly string[];
     /** 用户自定义题型：匹配当前题型时使用其讲解说明 */
     customQuestionTypes?: readonly CustomQuestionTypeInfo[];
+    /** 可选流式增量回调 */
+    onDelta?: (chunk: string) => void;
+    /** 客户端中止信号 */
+    signal?: AbortSignal;
 }
 
 export type { FigureResult } from './schema';

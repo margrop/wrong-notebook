@@ -134,7 +134,7 @@ export function withRecoverableResponse<R extends Request, A extends unknown[]>(
         try {
             const response = await handler(req, ...args);
             // 鉴权失败不保留，前端按原状态处理，也不占用 15 分钟的缓存名额
-            if (response.status === 401 || response.status === 403) {
+            if (response.status === 401 || response.status === 403 || (response.headers.get('content-type') ?? '').includes('text/event-stream')) {
                 entries.delete(id);
                 return response;
             }
