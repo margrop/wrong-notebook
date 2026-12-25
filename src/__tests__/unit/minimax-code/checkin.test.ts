@@ -79,21 +79,46 @@ describe('shouldAutoCheckin', () => {
 });
 
 describe('runCheckin', () => {
-    it('今天未签到时领取奖励并记录', async () => {
+    it('今天未签到时领取奖励、复核服务端状态并记录', async () => {
         const today = { checkedToday: false, streakDays: 3, points: 800, bonusPoints: 400 };
-        mocks.fetchCheckinStatus.mockResolvedValue(today);
+        mocks.fetchCheckinStatus
+            .mockResolvedValueOnce(today)
+            .mockResolvedValueOnce({ ...today, checkedToday: true });
         mocks.claimCheckin.mockResolvedValue({ status: 'checked-in', points: 1200, streakDays: 3 });
 
         const record = await runCheckin('auto');
 
         expect(mocks.claimCheckin).toHaveBeenCalledWith('cn', 'tok', today);
+        expect(mocks.fetchCheckinStatus).toHaveBeenCalledTimes(2);
         expect(record).toMatchObject({ status: 'checked-in', trigger: 'auto', points: 1200, streakDays: 3, date: checkinDate() });
+        expect(readMiniMaxCodeState().lastCheckin).toEqual(record);
+    });
+
+    it('领取接口返回成功但服务端复查仍未签到时判为失败，并覆盖过时的本地成功记录', async () => {
+        const staleSuccess = { date: checkinDate(), status: 'checked-in' as const, trigger: 'auto' as const, points: 400, streakDays: 3, at: 'x' };
+        updateMiniMaxCodeState((state) => ({ ...state, lastCheckin: staleSuccess }));
+
+        const unchecked = { checkedToday: false, streakDays: 3, points: 400, bonusPoints: 0 };
+        mocks.fetchCheckinStatus
+            .mockResolvedValueOnce(unchecked)
+            .mockResolvedValueOnce(unchecked);
+        mocks.claimCheckin.mockResolvedValue({ status: 'checked-in', points: 400, streakDays: 3 });
+
+        const record = await runCheckin('manual');
+
+        expect(record).toMatchObject({
+            status: 'failed',
+            trigger: 'manual',
+            error: 'MiniMax Code check-in was not confirmed by server status',
+        });
         expect(readMiniMaxCodeState().lastCheckin).toEqual(record);
     });
 
     it('国际站签到只写入 global 状态', async () => {
         const today = { checkedToday: false, streakDays: 1, points: 10, bonusPoints: 0 };
-        mocks.fetchCheckinStatus.mockResolvedValue(today);
+        mocks.fetchCheckinStatus
+            .mockResolvedValueOnce(today)
+            .mockResolvedValueOnce({ ...today, checkedToday: true });
         mocks.claimCheckin.mockResolvedValue({ status: 'checked-in', points: 10, streakDays: 1 });
 
         const record = await runCheckin('manual', 'global');

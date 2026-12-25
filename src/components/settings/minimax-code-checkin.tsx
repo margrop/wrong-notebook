@@ -26,12 +26,13 @@ export function MiniMaxCodeCheckin({ checkin, autoCheckin, onAutoCheckinChange, 
     const texts = t.settings?.ai?.minimaxCode;
     const { today, last } = checkin;
     const succeeded = last && last.status !== 'failed' ? last : null;
-    const checkedToday = Boolean(today?.checkedToday || succeeded);
+    // 服务端成功返回今日状态时以服务端为准，防止过时的本地缓存掩盖未签到状态
+    const checkedToday = today !== null ? today.checkedToday : Boolean(succeeded);
     const points = String(succeeded?.points ?? (today ? today.points + today.bonusPoints : 0));
     const days = String(succeeded?.streakDays ?? today?.streakDays ?? 0);
 
     let detail: string;
-    if (succeeded?.trigger === 'auto' && succeeded.status === 'checked-in') {
+    if (checkedToday && succeeded?.trigger === 'auto' && succeeded.status === 'checked-in') {
         detail = (texts?.checkinAuto || "Checked in automatically today at {time} (+{points} credits, day {days} in a row)")
             .replace('{time}', formatDateTime(succeeded.at, 'HH:mm', timeZone))
             .replace('{points}', points)
