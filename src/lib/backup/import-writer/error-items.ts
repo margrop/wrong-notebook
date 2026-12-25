@@ -118,12 +118,15 @@ async function connectErrorItemTags(ctx: ImportContext, createdId: string, item:
     }
 }
 
-/** 4. 导入 error items */
-export async function importErrorItems(ctx: ImportContext): Promise<void> {
-    const { tx, user, importAll, normalized, stats, masteryIds, evaluatedIds, errorItemIdMap, errorItemOwnerMap, subjectIdMap } = ctx;
-    const candidatesByUser = new Map<string, DuplicateCandidateSet>();
+/** 4. 导入 error items（支持分批传入子切片与复用判重候选缓存） */
+export async function importErrorItems(
+    ctx: ImportContext,
+    items: ImportContext["normalized"]["errorItems"] = ctx.normalized.errorItems,
+    candidatesByUser: Map<string, DuplicateCandidateSet> = new Map<string, DuplicateCandidateSet>(),
+): Promise<void> {
+    const { tx, user, importAll, stats, masteryIds, evaluatedIds, errorItemIdMap, errorItemOwnerMap, subjectIdMap } = ctx;
     await ensureLegacyPaperGroups(ctx);
-    for (const item of normalized.errorItems) {
+    for (const item of items) {
         const { raw } = item;
         const targetUserId = importAll ? raw.userId : user.id;
         errorItemOwnerMap.set(raw.id, targetUserId);
