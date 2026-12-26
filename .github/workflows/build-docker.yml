@@ -13,7 +13,6 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   build-and-push-arch:
@@ -55,6 +54,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Resolve Docker image name
+        id: repo
+        run: |
+          echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Build and push Docker image by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -64,7 +68,7 @@ jobs:
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
             APP_REVISION=${{ github.sha }}
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ steps.repo.outputs.image }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=docker-${{ matrix.arch }}
           cache-to: type=gha,scope=docker-${{ matrix.arch }},mode=max
 
@@ -110,21 +114,42 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Resolve Docker image names
+        id: repo
+        run: |
+          image="${REGISTRY}/${GITHUB_REPOSITORY,,}"
+          legacy_image=""
+          # 仓库改名后继续向旧镜像名双推，避免存量 Docker / NAS 用户断更
+          if [[ "${GITHUB_REPOSITORY_OWNER,,}" == "margrop" && "$image" != "${REGISTRY}/margrop/wrong-notebook" ]]; then
+            legacy_image="${REGISTRY}/margrop/wrong-notebook"
+          fi
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+          echo "legacy_image=${legacy_image}" >> "$GITHUB_OUTPUT"
+
       - name: Create multi-arch manifest list and push
         working-directory: /tmp/digests
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          IMAGE: ${{ steps.repo.outputs.image }}
+          LEGACY_IMAGE: ${{ steps.repo.outputs.legacy_image }}
           TAG: ${{ inputs.tag }}
         run: |
+          tag_args=(-t "${IMAGE}:${TAG}")
+          if [[ -n "$LEGACY_IMAGE" ]]; then
+            tag_args+=(-t "${LEGACY_IMAGE}:${TAG}")
+          fi
           sources=()
           for digest in *; do
             sources+=("${IMAGE}@sha256:${digest}")
           done
-          docker buildx imagetools create -t "${IMAGE}:${TAG}" "${sources[@]}"
+          docker buildx imagetools create "${tag_args[@]}" "${sources[@]}"
 
       - name: Inspect image
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          IMAGE: ${{ steps.repo.outputs.image }}
+          LEGACY_IMAGE: ${{ steps.repo.outputs.legacy_image }}
           TAG: ${{ inputs.tag }}
         run: |
           docker buildx imagetools inspect "${IMAGE}:${TAG}"
+          if [[ -n "$LEGACY_IMAGE" ]]; then
+            docker buildx imagetools inspect "${LEGACY_IMAGE}:${TAG}"
+          fi
