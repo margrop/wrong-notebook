@@ -5,14 +5,28 @@ import type { Dispatch, SetStateAction } from "react";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { AiConnectionTest } from "@/components/settings/ai-connection-test";
 import { ChannelRoutingSettings } from "@/components/settings/channel-routing-settings";
 import { ProviderConfigForm } from "@/components/settings/provider-config-form";
 import { ProviderDocLinks } from "@/components/settings/provider-doc-links";
 import { ThinkingPolicySettings } from "@/components/settings/thinking-policy-settings";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { AI_PROVIDER_IDS, aiProviderName, isProviderConfigured } from "@/lib/ai/routing";
+import {
+    AI_PROVIDER_GROUPS,
+    AI_PROVIDER_IDS,
+    aiProviderName,
+    isProviderConfigured,
+    resolveProviderAssignment,
+} from "@/lib/ai/routing";
 import type { AiProviderId } from "@/lib/config/types";
 import type { AppConfig } from "@/types/api";
 
@@ -22,14 +36,22 @@ interface AiProviderSettingsProps {
     loading: boolean;
     saving: boolean;
     onSave: () => void;
-    /** 默认折叠「渠道分工」进阶设置（如首次安装向导） */
+    /** 默认折叠「渠道分工」进阶设置；未传时默认折叠并展示当前生效摘要 */
     defaultCollapseRouting?: boolean;
     /** 隐藏按任务调节思考强度（首次安装向导保持极简） */
     hideThinkingPolicy?: boolean;
 }
 
-/** AI 渠道设置：选择渠道、填写对应配置、按识别/文本分工渠道、测试连接并保存 */
-export function AiProviderSettings({ config, setConfig, loading, saving, onSave, defaultCollapseRouting = false, hideThinkingPolicy = false }: AiProviderSettingsProps) {
+/** AI 渠道设置：分组选择渠道、填写对应配置、按任务调节思考策略、折叠式渠道分工与连接测试 */
+export function AiProviderSettings({
+    config,
+    setConfig,
+    loading,
+    saving,
+    onSave,
+    defaultCollapseRouting = true,
+    hideThinkingPolicy = false,
+}: AiProviderSettingsProps) {
     const [routingExpanded, setRoutingExpanded] = useState(!defaultCollapseRouting);
     const { t, language } = useLanguage();
 
@@ -42,6 +64,27 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave,
     }
 
     const configured = AI_PROVIDER_IDS.filter((id) => isProviderConfigured(config, id));
+    const configuredSet = new Set(configured);
+
+    const vision = resolveProviderAssignment(config, 'vision');
+    const text = resolveProviderAssignment(config, 'text');
+    const hasCustomRouting =
+        vision.primary !== config.aiProvider
+        || Boolean(vision.primaryModel)
+        || text.primary !== config.aiProvider
+        || Boolean(text.primaryModel)
+        || Boolean(vision.fallback)
+        || Boolean(text.fallback);
+
+    const routingSummary = hasCustomRouting
+        ? [
+            `${t.settings?.ai?.routing?.vision || "Vision"}: ${aiProviderName(vision.primary, language)}`,
+            `${t.settings?.ai?.routing?.text || "Text"}: ${aiProviderName(text.primary, language)}`,
+            ...(vision.fallback ? [`${t.settings?.ai?.routing?.fallback || "Fallback"}: ${aiProviderName(vision.fallback, language)}`] : []),
+        ].join(" · ")
+        : (t.settings?.ai?.routing?.summaryDefault || "All tasks use the main channel");
+
+    const groupLabels = t.settings?.ai?.providerGroups;
 
     return (
         <div className="space-y-4 border rounded-lg p-4 bg-muted/30">
@@ -55,8 +98,25 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave,
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        {AI_PROVIDER_IDS.map((id) => (
-                            <SelectItem key={id} value={id}>{aiProviderName(id, language)}</SelectItem>
+                        {AI_PROVIDER_GROUPS.map((group) => (
+                            <SelectGroup key={group.id}>
+                                <SelectLabel className="text-xs text-muted-foreground">
+                                    {groupLabels?.[group.id] || group.id}
+                                </SelectLabel>
+                                {group.providers.map((id) => (
+                                    <SelectItem key={id} value={id}>
+                                        <span className="inline-flex items-center gap-2">
+                                            <span>{aiProviderName(id, language)}</span>
+                                            {configuredSet.has(id) && (
+                                                <span
+                                                    className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                                    aria-label={t.settings?.ai?.configuredTag || "Configured"}
+                                                />
+                                            )}
+                                        </span>
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
                         ))}
                     </SelectContent>
                 </Select>
@@ -75,23 +135,29 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave,
 
             {!hideThinkingPolicy && <ThinkingPolicySettings config={config} setConfig={setConfig} />}
 
-            {defaultCollapseRouting ? (
-                <div className="space-y-3">
-                    <button
-                        type="button"
-                        data-testid="toggle-channel-routing"
-                        aria-expanded={routingExpanded}
-                        onClick={() => setRoutingExpanded((prev) => !prev)}
-                        className="flex w-full items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-left text-sm font-medium text-muted-foreground hover:bg-muted/50"
-                    >
-                        <span>{t.settings?.ai?.routing?.advancedToggle || "Advanced: channel routing (optional)"}</span>
-                        {routingExpanded ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-                    </button>
-                    {routingExpanded && <ChannelRoutingSettings config={config} setConfig={setConfig} />}
-                </div>
-            ) : (
-                <ChannelRoutingSettings config={config} setConfig={setConfig} />
-            )}
+            <div className="space-y-3">
+                <button
+                    type="button"
+                    data-testid="toggle-channel-routing"
+                    aria-expanded={routingExpanded}
+                    onClick={() => setRoutingExpanded((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-2 rounded-md border bg-background/80 px-3 py-2.5 text-left hover:bg-muted/50"
+                >
+                    <div className="min-w-0 space-y-0.5">
+                        <div className="text-sm font-medium text-foreground">
+                            {t.settings?.ai?.routing?.advancedToggle || "Advanced: channel routing (optional)"}
+                        </div>
+                        <div
+                            data-testid="channel-routing-summary"
+                            className="truncate text-xs text-muted-foreground"
+                        >
+                            {routingSummary}
+                        </div>
+                    </div>
+                    {routingExpanded ? <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                </button>
+                {routingExpanded && <ChannelRoutingSettings config={config} setConfig={setConfig} />}
+            </div>
 
             <AiConnectionTest
                 config={config}

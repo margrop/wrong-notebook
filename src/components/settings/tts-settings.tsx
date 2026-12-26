@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { Loader2, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +35,7 @@ interface TtsSettingsProps {
 export function TtsSettings({ config, setConfig, saving, onSave }: TtsSettingsProps) {
     const { t, language } = useLanguage();
     const texts = t.settings.tts;
+    const [expanded, setExpanded] = useState(false);
     const [previewing, setPreviewing] = useState(false);
     // 试听失败时服务商的原始报错，显示在按钮下方便于排查
     const [previewError, setPreviewError] = useState<string | null>(null);
@@ -80,7 +81,22 @@ export function TtsSettings({ config, setConfig, saving, onSave }: TtsSettingsPr
     };
 
     return (
-        <div className="space-y-4 border rounded-lg p-4 bg-muted/30">
+        <div className="border rounded-lg bg-muted/30">
+            <button
+                type="button"
+                data-testid="toggle-tts-settings"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-muted/50"
+            >
+                <div className="min-w-0 space-y-0.5">
+                    <div className="text-sm font-medium text-foreground">{texts.title}</div>
+                    <div className="truncate text-xs text-muted-foreground">{texts.modes[mode]}</div>
+                </div>
+                {expanded ? <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+            </button>
+            {expanded && (
+            <div className="space-y-4 border-t px-4 pb-4 pt-3">
             <div className="space-y-2">
                 <Label>{texts.title}</Label>
                 <Select
@@ -163,6 +179,8 @@ export function TtsSettings({ config, setConfig, saving, onSave }: TtsSettingsPr
                 <div className="rounded-md border border-red-200 bg-red-50 p-2 dark:border-red-900 dark:bg-red-950/40">
                     <ProviderErrorDetail detail={previewError} />
                 </div>
+            )}
+            </div>
             )}
         </div>
     );

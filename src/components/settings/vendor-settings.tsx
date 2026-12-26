@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +45,7 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
         "siliconflow-global": t.settings?.ai?.siliconflowGlobalFree,
     };
     const notice = freeNotices[provider];
+    const [showBaseUrl, setShowBaseUrl] = useState(() => provider === "ollama" || Boolean(value?.baseUrl?.trim()));
 
     return (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
@@ -65,13 +68,26 @@ export function VendorSettings({ provider, value, onChange }: VendorSettingsProp
                 </p>
             </div>
             <div className="space-y-2">
-                <Label>Base URL (Optional)</Label>
-                <Input
-                    value={value?.baseUrl || ""}
-                    onChange={(e) => update("baseUrl", e.target.value)}
-                    placeholder={preset.baseUrl}
-                />
-                <p className="text-xs text-muted-foreground">{provider === "ollama" ? t.settings?.ai?.ollamaHint : baseUrlHints[provider] ?? t.settings?.ai?.vendorBaseUrlHint}</p>
+                <button
+                    type="button"
+                    aria-expanded={showBaseUrl}
+                    onClick={() => setShowBaseUrl((prev) => !prev)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                    {showBaseUrl ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                    <span>{t.settings?.ai?.customBaseUrlToggle || "Custom Base URL (Optional)"}</span>
+                </button>
+                {showBaseUrl && (
+                    <div className="space-y-2 pt-1">
+                        <Label>Base URL (Optional)</Label>
+                        <Input
+                            value={value?.baseUrl || ""}
+                            onChange={(e) => update("baseUrl", e.target.value)}
+                            placeholder={preset.baseUrl}
+                        />
+                        <p className="text-xs text-muted-foreground">{provider === "ollama" ? t.settings?.ai?.ollamaHint : baseUrlHints[provider] ?? t.settings?.ai?.vendorBaseUrlHint}</p>
+                    </div>
+                )}
             </div>
             <ModelSelector
                 provider={provider}
