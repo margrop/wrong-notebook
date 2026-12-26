@@ -3,6 +3,65 @@
 本文件记录各正式版的改动，由 `scripts/changelog.sh` 根据提交信息生成，请勿手动编辑。
 预览版（`v年.月.日-n`）的改动见 [GitHub Releases](https://github.com/margrop/wrong-notebook/releases)，并归入其后的正式版。
 
+## [2026.12.26](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.26) - 2026-12-26
+
+### ✨ 新功能
+- 简化 AI 设置页交互与渐进式折叠布局 (#420)
+- support per-task thinking level policy and cross-model clamping (#348) (#416)
+- 桌面版支持可选的局域网安全访问 (#415)
+- 支持 Debian/Ubuntu APT 源自动发布并同步 README 与 Wiki (#413)
+- 支持 Scoop 与 WinGet 安装及正式版自动发布 (#412)
+- 支持 Homebrew Tap 安装并在正式版发布时自动更新 Cask (#411)
+- 推进外部媒体默认化、孤儿 GC 与 ZIP 分离式备份演进 (#406)
+- 优化数据备份入口与导入结果展示，并将面向普通用户的技术报错改为通俗文案 (#404)
+- 优化文字 AI 识别取消能力、手机端静默拍题进度回显与知识点标签输入体验 (#402)
+- 优化首页待复习选本引导、复习错因快捷标签与错题列表空状态区分 (#403)
+- add streaming completion transport and SSE support for reanswer routes (#380) (#401)
+- add self-study vs parent/teacher split in setup wizard (#387) (#400)
+- AI 并发队列支持超时/取消退队、结构化错误归类与上游故障额度退还 (#393)
+- 记住举一反三上次选择的来源和难度 (#371)
+- 编辑器增加常用数学符号快捷工具栏与桌面/平板端可折叠实时预览 (#372)
+- 支持单题连续拍摄和暂存照片重裁 (#370)
+- 校对与保存页面默认预览 Markdown 和数学公式 (#361)
+- 支持移除配图、校对页「本题无配图」开关及重绘判定无配图时清除旧图 (#368)
+- 试卷批改页增加答题卡式题号导航，避免漏批 (#366)
+- 组卷掌握状态筛选与错题本保持一致（待复习/复习中/已掌握） (#365)
+- 支持本地可视化编辑数学公式 (#362)
+- 支持 OpenCode Go 网关会话请求头 (#331)
+- 新增管理员可见的全平台新版本提醒与更新检查 (#351)
+- 支持变式题导出 Markdown 与组卷来源增加提升页变式题 (#350)
+
+### 🛠 修复
+- 补齐桌面端浏览器请求头并复核服务端签到状态 (#409)
+- 修复移动端暗黑模式入口丢失、设置页保存心智混杂及注册页细节问题 (#399)
+- merge AbortSignal with timeout in apiClient, apply TRANSLATION_OVERRIDES in LanguageContext, and decouple t from fetch deps (#397)
+- normalize SQLite connection_limit, sync review schedule on record edit/delete, and batch printRegions tx (#395)
+- close MediaRefIndex lifecycle gaps on update/move/delete and cross-user dedup (#394)
+- 统一 AI 渠道出站 SSRF 防护、统计接口共享权限边界与注册校验 (#392)
+- 统一各界面「公式编辑」弹窗选择列表交互并对齐公式识别范围 (#373)
+- 全局代理绕过本机 AI 服务并支持 NO_PROXY (#360)
+- 修复「导入前人工确认」在移动端、一图多题及弹窗切换后未生效的问题 (#355)
+
+**完整变更**：https://github.com/margrop/wrong-notebook/compare/v2026.12.20...v2026.12.26
+
+## [2026.12.20](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.20) - 2026-12-20
+
+### ✨ 新功能
+- 支持批量手动修改错题掌握状态（待复习/复习中/已掌握） (#343) (#349)
+- 手机端开放与 PC 一致的全部录题入口并适配窄屏表单 (#341)
+- 优化自部署首次初始化引导与令牌粘贴入口 (#339)
+- 手机端录入页新增与相册平齐的弱化文件导入入口 (#336)
+- 支持错题一键标熟与取消标熟（保留原题） (#333)
+
+### 🛠 修复
+- 修复改密未解除限流、登录页密码输入体验及混合协议 Cookie 问题 (#347)
+- 修复试卷与打印预览返回路径，统一快捷组卷弹框与试卷名称编辑 (#345)
+- 保护行内填空连续下划线，避免误解析为加粗 (#340)
+- 确认保存不重置未读状态，打开列表自动清除已完成项未读红点 (#335)
+- 安装向导预设管理员邮箱统一转小写，启动时自动修复历史大写邮箱 (#332)
+
+**完整变更**：https://github.com/margrop/wrong-notebook/compare/v2026.12.18...v2026.12.20
+
 ## [2026.12.18](https://github.com/margrop/wrong-notebook/releases/tag/v2026.12.18) - 2026-12-18
 
 ### ✨ 新功能
