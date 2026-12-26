@@ -1436,6 +1436,52 @@ export const zh = {
                     xhigh: "极高（深度推理）",
                     max: "最大（不限深度、最慢）",
                 },
+                thinkingPolicy: {
+                    title: "按任务调节思考强度",
+                    desc: "思考过程同样计入输出费用。可直接选预设策略，或按任务分组微调；系统会自动适配各模型实际支持的档位。",
+                    strategies: {
+                        channel: "默认",
+                        economy: "省钱",
+                        balanced: "均衡",
+                        custom: "自定义",
+                    },
+                    strategyHints: {
+                        channel: "所有任务均沿用当前渠道/模型自身默认的思考强度。",
+                        economy: "识题用极低、批改关闭、解题与出题用中、配图用低，最大程度节省思考 token。",
+                        balanced: "识题用低、批改关闭、解题与出题用高、配图用中，兼顾省钱与难题准确率。",
+                        custom: "按 4 类任务场景分别指定思考强度；留空则回退到渠道默认。",
+                    },
+                    customHint: "未指定的分组将沿用对应渠道的默认思考强度。",
+                    resetCustom: "全部恢复默认",
+                    followChannel: "跟随渠道默认",
+                    effectiveLevel: "实际：{level}",
+                    effectiveDefault: "模型默认",
+                    effectiveUnsupported: "当前模型不支持思考",
+                    shortLevels: {
+                        none: "关闭思考",
+                        low: "低",
+                        medium: "中",
+                        high: "高",
+                    },
+                    groups: {
+                        recognize: {
+                            label: "识题与分题",
+                            desc: "拍照识题、试卷切题、重打标签",
+                        },
+                        light: {
+                            label: "批改与轻工具",
+                            desc: "作答判分、公式修复",
+                        },
+                        reasoning: {
+                            label: "解题与出题",
+                            desc: "重新解答、生成变式题、组卷",
+                        },
+                        visual: {
+                            label: "配图与可视化",
+                            desc: "SVG 配图重绘、GeoGebra、动画讲解",
+                        },
+                    },
+                },
                 save: "保存 AI 设置",
                 instances: "配置实例",
                 addInstance: "添加",

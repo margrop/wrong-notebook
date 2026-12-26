@@ -1436,6 +1436,52 @@ export const en = {
                     xhigh: "Extra high (deeper reasoning)",
                     max: "Max (maximum depth, slowest)",
                 },
+                thinkingPolicy: {
+                    title: "Thinking strategy by task",
+                    desc: "Reasoning tokens count toward output cost. Pick a preset or customize per task group; levels automatically clamp to each model's capability.",
+                    strategies: {
+                        channel: "Default",
+                        economy: "Economy",
+                        balanced: "Balanced",
+                        custom: "Custom",
+                    },
+                    strategyHints: {
+                        channel: "All tasks follow each channel or model's default thinking level.",
+                        economy: "Minimal for recognition, off for grading, medium for solving/practice, low for visuals.",
+                        balanced: "Low for recognition, off for grading, high for solving/practice, medium for visuals.",
+                        custom: "Set thinking levels per task group; unset groups fall back to the channel default.",
+                    },
+                    customHint: "Unset groups fall back to the routed channel's default thinking level.",
+                    resetCustom: "Reset all",
+                    followChannel: "Follow channel default",
+                    effectiveLevel: "Effective: {level}",
+                    effectiveDefault: "Model default",
+                    effectiveUnsupported: "Not supported by model",
+                    shortLevels: {
+                        none: "Off",
+                        low: "Low",
+                        medium: "Medium",
+                        high: "High",
+                    },
+                    groups: {
+                        recognize: {
+                            label: "Recognition & splitting",
+                            desc: "Photo OCR, paper splitting, re-tagging",
+                        },
+                        light: {
+                            label: "Grading & quick tools",
+                            desc: "Answer grading, LaTeX fixes",
+                        },
+                        reasoning: {
+                            label: "Solving & practice",
+                            desc: "Re-answering, similar questions, exams",
+                        },
+                        visual: {
+                            label: "Figures & visuals",
+                            desc: "SVG figures, GeoGebra, animations",
+                        },
+                    },
+                },
                 save: "Save AI Settings",
                 instances: "Instances",
                 addInstance: "Add",

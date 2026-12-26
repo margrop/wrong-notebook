@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+    clampThinkingLevel,
+    normalizeThinkingPolicy,
+    resolveEffectiveThinkingLevel,
+    TASK_GROUP_BY_KIND,
+    THINKING_STRATEGY_PRESETS,
     THINKING_LEVELS,
     geminiThinkingConfig,
     normalizeOpenAICompatibleEffort,
@@ -347,5 +352,113 @@ describe('OpenAI 兼容渠道思考等级适配', () => {
         expect(openAICompatibleThinkingParams('https://evil.example/tencentmaas.com/v1', 'hy4', 'none')).toEqual({
             reasoning_effort: 'none',
         });
+    });
+});
+
+describe('clampThinkingLevel', () => {
+    it('returns exact match when supported', () => {
+        expect(clampThinkingLevel('low', ['none', 'low', 'high', 'max'])).toBe('low');
+        expect(clampThinkingLevel('none', ['none', 'high'])).toBe('none');
+    });
+
+    it('maps desired none to the lowest supported level', () => {
+        expect(clampThinkingLevel('none', ['minimal', 'low', 'medium', 'high'])).toBe('minimal');
+        expect(clampThinkingLevel('none', ['low', 'high', 'max'])).toBe('low');
+    });
+
+    it('never degrades non-none desired level to none on binary models', () => {
+        expect(clampThinkingLevel('low', ['none', 'high'])).toBe('high');
+        expect(clampThinkingLevel('minimal', ['none', 'high'])).toBe('high');
+    });
+
+    it('respects tieBreak when equidistant between two non-none levels', () => {
+        expect(clampThinkingLevel('medium', ['low', 'high', 'max'], 'down')).toBe('low');
+        expect(clampThinkingLevel('medium', ['low', 'high', 'max'], 'up')).toBe('high');
+    });
+
+    it('returns undefined for empty supported levels', () => {
+        expect(clampThinkingLevel('high', [])).toBeUndefined();
+    });
+});
+
+describe('resolveEffectiveThinkingLevel', () => {
+    it('falls back to channel default when strategy is channel or unset', () => {
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'gemini',
+            model: 'gemini-3-flash',
+            kind: 'grade',
+            channelLevel: 'high',
+            policy: { strategy: 'channel' },
+        })).toBe('high');
+
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'openai',
+            model: 'custom-unlisted-model',
+            kind: 'analyze',
+            channelLevel: 'low',
+        })).toBe('low');
+    });
+
+    it('applies balanced preset and clamps to target model capability', () => {
+        // Gemini 3 Flash supports minimal/low/medium/high (no none)
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'gemini',
+            model: 'gemini-3-flash',
+            kind: 'grade',
+            channelLevel: 'high',
+            policy: { strategy: 'balanced' },
+        })).toBe('minimal');
+
+        // DeepSeek V4 supports none/low/high/max (no medium) -> visual clamps down to low
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'deepseek',
+            model: 'deepseek-v4',
+            kind: 'figure',
+            policy: { strategy: 'balanced' },
+        })).toBe('low');
+
+        // Reasoning group uses high directly
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'deepseek',
+            model: 'deepseek-v4',
+            kind: 'practice',
+            policy: { strategy: 'balanced' },
+        })).toBe('high');
+    });
+
+    it('returns undefined for non-reasoning models under global strategy instead of sending invalid params', () => {
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'openai',
+            model: 'gpt-4o',
+            kind: 'practice',
+            policy: { strategy: 'balanced' },
+        })).toBeUndefined();
+    });
+
+    it('supports custom task group overrides and falls back to channelLevel for unset groups', () => {
+        const policy = normalizeThinkingPolicy({
+            strategy: 'custom',
+            taskLevels: { light: 'none', reasoning: 'high' },
+        });
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'deepseek',
+            model: 'deepseek-v4',
+            kind: 'grade',
+            channelLevel: 'high',
+            policy,
+        })).toBe('none');
+        expect(resolveEffectiveThinkingLevel({
+            provider: 'deepseek',
+            model: 'deepseek-v4',
+            kind: 'analyze',
+            channelLevel: 'low',
+            policy,
+        })).toBe('low');
+    });
+
+    it('maps all AiCallKind values into the 4 task groups', () => {
+        expect(Object.keys(TASK_GROUP_BY_KIND)).toHaveLength(12);
+        expect(THINKING_STRATEGY_PRESETS.economy.light).toBe('none');
+        expect(THINKING_STRATEGY_PRESETS.balanced.reasoning).toBe('high');
     });
 });

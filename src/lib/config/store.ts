@@ -8,7 +8,7 @@ import { DEFAULT_QUESTION_NUMBERING, isQuestionNumbering } from "../seq-no/seq-n
 import type { QuestionNumbering } from "../seq-no/seq-no-format";
 import { DEFAULT_TIME_ZONE, isValidTimeZone } from '../date-time';
 import type { AppConfig } from './types';
-import { DEFAULT_CONFIG, mergeRoutingConfig, mergeTelemetryConfig, mergeTtsConfig, mergeVendorConfigs } from './defaults';
+import { DEFAULT_CONFIG, mergeRoutingConfig, mergeThinkingConfig, mergeTelemetryConfig, mergeTtsConfig, mergeVendorConfigs } from './defaults';
 import { isLegacyOpenAIConfig, migrateOpenAIConfig } from './legacy';
 
 const logger = createLogger('config');
@@ -149,6 +149,7 @@ export function getAppConfig(): AppConfig {
                 minimaxCodeGlobal: { ...DEFAULT_CONFIG.minimaxCodeGlobal, ...userConfig.minimaxCodeGlobal },
                 ...mergeVendorConfigs(DEFAULT_CONFIG, userConfig),
                 routing: mergeRoutingConfig(DEFAULT_CONFIG.routing, userConfig.routing),
+                thinking: mergeThinkingConfig(DEFAULT_CONFIG.thinking, userConfig.thinking),
                 prompts: { ...DEFAULT_CONFIG.prompts, ...userConfig.prompts },
                 timeouts: { ...DEFAULT_CONFIG.timeouts, ...userConfig.timeouts },
                 tts: mergeTtsConfig(DEFAULT_CONFIG.tts, userConfig.tts),
@@ -188,6 +189,7 @@ export function updateAppConfig(newConfig: Partial<AppConfig>) {
         minimaxCodeGlobal: { ...currentConfig.minimaxCodeGlobal, ...newConfig.minimaxCodeGlobal },
         ...mergeVendorConfigs(currentConfig, newConfig),
         routing: mergeRoutingConfig(currentConfig.routing, newConfig.routing),
+        thinking: mergeThinkingConfig(currentConfig.thinking, newConfig.thinking),
         prompts: { ...currentConfig.prompts, ...newConfig.prompts },
         timeouts: { ...currentConfig.timeouts, ...newConfig.timeouts },
         tts: mergeTtsConfig(currentConfig.tts, newConfig.tts),

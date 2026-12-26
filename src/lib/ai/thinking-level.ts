@@ -3,6 +3,7 @@
  * 本文件不依赖 Node 模块，设置界面也会引用。
  */
 import type { AiProviderId } from '../config/types';
+import type { AiCallKind } from './usage';
 
 export type ThinkingLevel = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
@@ -383,4 +384,164 @@ export function openAICompatibleThinkingParams(
         return { reasoning_effort: 'no_think' };
     }
     return { reasoning_effort: effort };
+}
+
+/** UI 面向用户展示的 4 个 AI 任务分组 */
+export type ThinkingTaskGroup = 'recognize' | 'light' | 'reasoning' | 'visual';
+
+export const THINKING_TASK_GROUPS = [
+    'recognize',
+    'light',
+    'reasoning',
+    'visual',
+] as const satisfies readonly ThinkingTaskGroup[];
+
+/** 顶层思考策略预设：channel 沿用各渠道默认，economy/balanced 为一键预设，custom 按任务组覆盖 */
+export type ThinkingStrategy = 'channel' | 'economy' | 'balanced' | 'custom';
+
+export const THINKING_STRATEGIES = [
+    'channel',
+    'economy',
+    'balanced',
+    'custom',
+] as const satisfies readonly ThinkingStrategy[];
+
+export type ThinkingTaskOverrides = Partial<Record<ThinkingTaskGroup, ThinkingLevel>>;
+
+export interface ThinkingPolicyConfig {
+    strategy?: ThinkingStrategy;
+    taskLevels?: ThinkingTaskOverrides;
+}
+
+/** 内部全部 AiCallKind 到 4 个业务任务组的静态映射 */
+export const TASK_GROUP_BY_KIND: Record<AiCallKind, ThinkingTaskGroup> = {
+    analyze: 'recognize',
+    split: 'recognize',
+    retag: 'recognize',
+    grade: 'light',
+    latex: 'light',
+    mastery: 'light',
+    reanswer: 'reasoning',
+    practice: 'reasoning',
+    exam: 'reasoning',
+    figure: 'visual',
+    geogebra: 'visual',
+    animation: 'visual',
+};
+
+/** 预设策略表：省钱优先与均衡模式 */
+export const THINKING_STRATEGY_PRESETS: Record<
+    Exclude<ThinkingStrategy, 'channel' | 'custom'>,
+    Record<ThinkingTaskGroup, ThinkingLevel>
+> = {
+    economy: {
+        recognize: 'minimal',
+        light: 'none',
+        reasoning: 'medium',
+        visual: 'low',
+    },
+    balanced: {
+        recognize: 'low',
+        light: 'none',
+        reasoning: 'high',
+        visual: 'medium',
+    },
+};
+
+const LEVEL_RANK: Record<ThinkingLevel, number> = {
+    none: 0,
+    minimal: 1,
+    low: 2,
+    medium: 3,
+    high: 4,
+    xhigh: 5,
+    max: 6,
+};
+
+/** 规范化思考策略配置：过滤非法值与空覆盖，确保序列化干净 */
+export function normalizeThinkingPolicy(value: unknown): ThinkingPolicyConfig {
+    if (!value || typeof value !== 'object') return { strategy: 'channel' };
+    const record = value as Record<string, unknown>;
+    const strategy: ThinkingStrategy =
+        typeof record.strategy === 'string' && (THINKING_STRATEGIES as readonly string[]).includes(record.strategy)
+            ? record.strategy as ThinkingStrategy
+            : 'channel';
+    const rawLevels = record.taskLevels;
+    const taskLevels: ThinkingTaskOverrides = {};
+    if (rawLevels && typeof rawLevels === 'object') {
+        for (const group of THINKING_TASK_GROUPS) {
+            const level = normalizeThinkingLevel((rawLevels as Record<string, unknown>)[group]);
+            if (level) taskLevels[group] = level;
+        }
+    }
+    return Object.keys(taskLevels).length > 0 ? { strategy, taskLevels } : { strategy };
+}
+
+/**
+ * 将期望的思考等级夹紧到目标模型实际支持的档位集合中：
+ * - 精确命中直接返回；
+ * - 期望 'none' 时取支持的最低档（如 Gemini 3 Flash -> 'minimal'，Claude/GLM-5.3 -> 'low'）；
+ * - 期望非 'none' 时若存在非 'none' 档位，绝不退化成 'none'（防止二元开关模型在 low 时误关思考）；
+ * - 等距时按 tieBreak 决定向下控成本或向上保质量。
+ */
+export function clampThinkingLevel(
+    desired: ThinkingLevel,
+    supportedLevels: readonly ThinkingLevel[],
+    tieBreak: 'down' | 'up' = 'down',
+): ThinkingLevel | undefined {
+    if (supportedLevels.length === 0) return undefined;
+    if (supportedLevels.includes(desired)) return desired;
+
+    const sorted = [...supportedLevels].sort((a, b) => LEVEL_RANK[a] - LEVEL_RANK[b]);
+    if (desired === 'none') return sorted[0];
+
+    const activeCandidates = sorted.filter((level) => level !== 'none');
+    const pool = activeCandidates.length > 0 ? activeCandidates : sorted;
+
+    const targetRank = LEVEL_RANK[desired];
+    let best = pool[0];
+    let bestDist = Math.abs(LEVEL_RANK[best] - targetRank);
+
+    for (let i = 1; i < pool.length; i++) {
+        const candidate = pool[i];
+        const dist = Math.abs(LEVEL_RANK[candidate] - targetRank);
+        if (dist < bestDist || (dist === bestDist && tieBreak === 'up')) {
+            best = candidate;
+            bestDist = dist;
+        }
+    }
+    return best;
+}
+
+/**
+ * 计算单次调用最终发送给 Provider 的思考等级：
+ * - 命中全局策略/任务覆盖时，结合目标模型能力做校验与自动夹紧（非推理模型静默返回 undefined）；
+ * - 未命中任务覆盖（或策略为 channel）时，回退渠道级默认配置，保持存量行为。
+ */
+export function resolveEffectiveThinkingLevel(params: {
+    provider: AiProviderId;
+    model: string;
+    kind: AiCallKind;
+    channelLevel?: ThinkingLevel;
+    policy?: ThinkingPolicyConfig;
+}): ThinkingLevel | undefined {
+    const { provider, model, kind, channelLevel, policy } = params;
+    const strategy = policy?.strategy ?? 'channel';
+    const group = TASK_GROUP_BY_KIND[kind];
+
+    let taskDesired: ThinkingLevel | undefined;
+    if (strategy === 'custom') {
+        taskDesired = normalizeThinkingLevel(policy?.taskLevels?.[group]);
+    } else if (strategy !== 'channel') {
+        taskDesired = THINKING_STRATEGY_PRESETS[strategy][group];
+    }
+
+    if (taskDesired !== undefined) {
+        const capability = resolveThinkingCapability(provider, model);
+        if (!capability.supported) return undefined;
+        const tieBreak = group === 'reasoning' ? 'up' : 'down';
+        return clampThinkingLevel(taskDesired, capability.levels, tieBreak);
+    }
+
+    return normalizeThinkingLevel(channelLevel);
 }
