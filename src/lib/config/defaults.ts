@@ -1,3 +1,4 @@
+import { normalizeThinkingPolicy } from '../ai/thinking-level';
 import { DEFAULT_TIME_ZONE } from '../date-time';
 import { DEFAULT_QUESTION_NUMBERING } from "../seq-no/seq-no-format";
 import { parseConcurrencyLimit } from '../ai-concurrency-limit';
@@ -78,6 +79,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     })),
     // 识别与分析默认都跟随 aiProvider，不启用备用渠道；模型留空表示跟随渠道默认模型
     routing: { vision: '', visionModel: '', text: '', textModel: '', fallback: '', fallbackModel: '' },
+    thinking: { strategy: 'channel' },
     prompts: {
         analyze: '',
         similar: '',
@@ -135,4 +137,10 @@ export function mergeRoutingConfig(base: AppConfig['routing'], override: AppConf
         fallback: override?.fallback ?? base?.fallback ?? '',
         fallbackModel: override?.fallbackModel ?? base?.fallbackModel ?? '',
     };
+}
+
+/** 思考策略合并：传入新配置时规范化覆盖，缺省保留旧配置 */
+export function mergeThinkingConfig(base: AppConfig['thinking'], override: AppConfig['thinking']): NonNullable<AppConfig['thinking']> {
+    if (override === undefined) return normalizeThinkingPolicy(base);
+    return normalizeThinkingPolicy(override);
 }

@@ -1,3 +1,4 @@
+import type { ThinkingPolicyConfig } from '@/lib/ai/thinking-level';
 import { ParsedQuestion } from "@/lib/ai/types";
 import type { QuestionNumbering } from "@/lib/seq-no/seq-no-format";
 import type { AiProviderId } from "@/lib/config/types";
@@ -298,6 +299,7 @@ export interface AppConfig extends VendorConfigs {
         fallback?: AiProviderId | '';
         fallbackModel?: string;
     };
+    thinking?: ThinkingPolicyConfig;
     prompts?: {
         analyze?: string;
         similar?: string;

@@ -10,6 +10,7 @@ import { AiConnectionTest } from "@/components/settings/ai-connection-test";
 import { ChannelRoutingSettings } from "@/components/settings/channel-routing-settings";
 import { ProviderConfigForm } from "@/components/settings/provider-config-form";
 import { ProviderDocLinks } from "@/components/settings/provider-doc-links";
+import { ThinkingPolicySettings } from "@/components/settings/thinking-policy-settings";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AI_PROVIDER_IDS, aiProviderName, isProviderConfigured } from "@/lib/ai/routing";
 import type { AiProviderId } from "@/lib/config/types";
@@ -23,10 +24,12 @@ interface AiProviderSettingsProps {
     onSave: () => void;
     /** 默认折叠「渠道分工」进阶设置（如首次安装向导） */
     defaultCollapseRouting?: boolean;
+    /** 隐藏按任务调节思考强度（首次安装向导保持极简） */
+    hideThinkingPolicy?: boolean;
 }
 
 /** AI 渠道设置：选择渠道、填写对应配置、按识别/文本分工渠道、测试连接并保存 */
-export function AiProviderSettings({ config, setConfig, loading, saving, onSave, defaultCollapseRouting = false }: AiProviderSettingsProps) {
+export function AiProviderSettings({ config, setConfig, loading, saving, onSave, defaultCollapseRouting = false, hideThinkingPolicy = false }: AiProviderSettingsProps) {
     const [routingExpanded, setRoutingExpanded] = useState(!defaultCollapseRouting);
     const { t, language } = useLanguage();
 
@@ -69,6 +72,8 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave,
             </div>
 
             <ProviderConfigForm provider={config.aiProvider} config={config} setConfig={setConfig} />
+
+            {!hideThinkingPolicy && <ThinkingPolicySettings config={config} setConfig={setConfig} />}
 
             {defaultCollapseRouting ? (
                 <div className="space-y-3">
