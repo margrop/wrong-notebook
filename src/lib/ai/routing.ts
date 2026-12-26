@@ -17,6 +17,29 @@ export const AI_PROVIDER_IDS = [
     'gemini',
 ] as const satisfies readonly AiProviderId[];
 
+export type AiProviderGroupId = 'quickStart' | 'domestic' | 'international' | 'custom';
+
+/** 设置页渠道下拉的 4 个分组；覆盖全部 AI_PROVIDER_IDS */
+export const AI_PROVIDER_GROUPS: readonly { id: AiProviderGroupId; providers: readonly AiProviderId[] }[] = [
+    {
+        id: 'quickStart',
+        providers: ['minimax-code', 'minimax-code-global', 'volcengine-free', 'siliconflow', 'siliconflow-global'],
+    },
+    {
+        id: 'domestic',
+        providers: ['deepseek', 'qwen', 'glm', 'kimi', 'minimax', 'volcengine', 'volcengine-agent', 'volcengine-coding', 'hunyuan', 'qianfan', 'stepfun', 'mimo'],
+    },
+    {
+        id: 'international',
+        providers: ['gemini', 'anthropic', 'azure', 'xai'],
+    },
+    {
+        id: 'custom',
+        providers: ['openai', 'openai-responses', 'openrouter', 'ollama'],
+    },
+] as const;
+
+
 /** 走图片输入的调用：识别、配图重绘、图片分题、带图重新解题 */
 const VISION_TASKS: Record<string, true> = { analyze: true, figure: true, reanswer: true, split: true };
 

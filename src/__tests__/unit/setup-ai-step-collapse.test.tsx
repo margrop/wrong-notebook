@@ -19,7 +19,7 @@ vi.mock('@/components/settings/channel-routing-settings', () => ({
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { AiProviderSettings } from '@/components/settings/ai-provider-settings';
 
-describe('AiProviderSettings defaultCollapseRouting (#249)', () => {
+describe('AiProviderSettings routing collapse & summary', () => {
     let container: HTMLDivElement;
     let root: ReturnType<typeof createRoot>;
 
@@ -34,7 +34,7 @@ describe('AiProviderSettings defaultCollapseRouting (#249)', () => {
         container.remove();
     });
 
-    it('设置页默认展开渠道分工', async () => {
+    it('默认折叠渠道分工并展示当前生效摘要，点击后可展开', async () => {
         await act(async () => {
             root.render(
                 React.createElement(
@@ -46,27 +46,6 @@ describe('AiProviderSettings defaultCollapseRouting (#249)', () => {
                         loading: false,
                         saving: false,
                         onSave: vi.fn(),
-                    }),
-                ),
-            );
-        });
-        expect(container.querySelector('[data-testid="channel-routing-card"]')).not.toBeNull();
-        expect(container.querySelector('[data-testid="toggle-channel-routing"]')).toBeNull();
-    });
-
-    it('传入 defaultCollapseRouting 时默认折叠，点击后可展开', async () => {
-        await act(async () => {
-            root.render(
-                React.createElement(
-                    LanguageProvider,
-                    null,
-                    React.createElement(AiProviderSettings, {
-                        config: { aiProvider: 'minimax-code' },
-                        setConfig: vi.fn(),
-                        loading: false,
-                        saving: false,
-                        onSave: vi.fn(),
-                        defaultCollapseRouting: true,
                     }),
                 ),
             );
@@ -74,12 +53,59 @@ describe('AiProviderSettings defaultCollapseRouting (#249)', () => {
         const toggle = container.querySelector<HTMLButtonElement>('[data-testid="toggle-channel-routing"]');
         expect(toggle).not.toBeNull();
         expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+        expect(container.querySelector('[data-testid="channel-routing-summary"]')?.textContent).toMatch(/全部使用主渠道|All tasks use the main channel/);
         expect(container.querySelector('[data-testid="channel-routing-card"]')).toBeNull();
 
         await act(async () => {
             toggle!.click();
         });
         expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+        expect(container.querySelector('[data-testid="channel-routing-card"]')).not.toBeNull();
+    });
+
+    it('配置了分工与备用渠道时在折叠摘要中展示实际路由', async () => {
+        await act(async () => {
+            root.render(
+                React.createElement(
+                    LanguageProvider,
+                    null,
+                    React.createElement(AiProviderSettings, {
+                        config: {
+                            aiProvider: 'deepseek',
+                            deepseek: { apiKey: 'k1' },
+                            gemini: { apiKey: 'k2' },
+                            routing: { vision: 'gemini', fallback: 'minimax-code' },
+                        },
+                        setConfig: vi.fn(),
+                        loading: false,
+                        saving: false,
+                        onSave: vi.fn(),
+                    }),
+                ),
+            );
+        });
+        const summary = container.querySelector('[data-testid="channel-routing-summary"]')?.textContent ?? '';
+        expect(summary).toContain('Google Gemini');
+        expect(summary).toContain('MiniMax Code OAuth');
+    });
+
+    it('显式传入 defaultCollapseRouting={false} 时默认展开渠道分工', async () => {
+        await act(async () => {
+            root.render(
+                React.createElement(
+                    LanguageProvider,
+                    null,
+                    React.createElement(AiProviderSettings, {
+                        config: { aiProvider: 'minimax-code' },
+                        setConfig: vi.fn(),
+                        loading: false,
+                        saving: false,
+                        onSave: vi.fn(),
+                        defaultCollapseRouting: false,
+                    }),
+                ),
+            );
+        });
         expect(container.querySelector('[data-testid="channel-routing-card"]')).not.toBeNull();
     });
 });

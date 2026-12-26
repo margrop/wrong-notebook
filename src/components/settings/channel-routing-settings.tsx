@@ -294,12 +294,16 @@ interface RoutingPreviewProps {
 function RoutingPreview({ config, setConfig, configure }: RoutingPreviewProps) {
     const { t, language } = useLanguage();
     const texts = t.settings?.ai?.routing;
+    const [editingProvider, setEditingProvider] = useState<AiProviderId | null>(null);
     const vision = resolveProviderAssignment(config, 'vision');
     const text = resolveProviderAssignment(config, 'text');
     const providers = Array.from(new Set([vision.primary, vision.fallback, text.primary, text.fallback].filter((id): id is AiProviderId => Boolean(id))));
     const unconfigured = providers.filter((id) => !isProviderConfigured(config, id));
     // 主渠道的配置表单已经显示在「渠道分工」上方，这里不再重复渲染，避免同一渠道出现两份输入框
     const inlineForms = unconfigured.filter((id) => id !== config.aiProvider);
+    // 已配置但非主渠道的分工/备用渠道，允许原地按需展开编辑，避免误切主渠道
+    const editableConfigured = providers.filter((id) => id !== config.aiProvider && isProviderConfigured(config, id));
+    const activeEditing = editingProvider && editableConfigured.includes(editingProvider) ? editingProvider : null;
 
     const formatTarget = (provider: AiProviderId, model?: string) =>
         model ? `${aiProviderName(provider, language)} (${model})` : aiProviderName(provider, language);
@@ -319,6 +323,40 @@ function RoutingPreview({ config, setConfig, configure }: RoutingPreviewProps) {
                 <span className="text-muted-foreground">{texts?.currentText || "Text analysis uses"}</span>
                 <span className="font-medium break-all">{summary(text)}</span>
             </div>
+            {editableConfigured.length > 0 && (
+                <div className="space-y-2 border-t pt-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {editableConfigured.map((id) => {
+                            const isOpen = activeEditing === id;
+                            return (
+                                <Button
+                                    key={id}
+                                    type="button"
+                                    variant={isOpen ? "secondary" : "outline"}
+                                    size="sm"
+                                    className="h-7 px-2.5 text-xs"
+                                    onClick={() => setEditingProvider(isOpen ? null : id)}
+                                >
+                                    {isOpen
+                                        ? (texts?.doneEditing || "Done")
+                                        : (texts?.editChannel || "Edit {name}").replace('{name}', aiProviderName(id, language))}
+                                </Button>
+                            );
+                        })}
+                    </div>
+                    {activeEditing && (
+                        <div className="space-y-2 rounded-md border bg-muted/20 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-medium">{aiProviderName(activeEditing, language)}</span>
+                                <button type="button" className="text-xs underline text-muted-foreground" onClick={() => configure(activeEditing)}>
+                                    {texts?.useAsDefault || "Use as main channel"}
+                                </button>
+                            </div>
+                            <ProviderConfigForm provider={activeEditing} config={config} setConfig={setConfig} />
+                        </div>
+                    )}
+                </div>
+            )}
             {unconfigured.length > 0 && (
                 <div className="space-y-3 border-t pt-3">
                     <p className="text-xs text-amber-700 dark:text-amber-300">

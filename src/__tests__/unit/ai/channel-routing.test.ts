@@ -1,3 +1,4 @@
+import { AI_PROVIDER_GROUPS, AI_PROVIDER_IDS } from '@/lib/ai/routing';
 /**
  * 渠道分工与备用渠道：识别/文本分别选渠道、额度或凭据失败时改用备用渠道、用量记在实际使用的渠道名下
  */
@@ -319,5 +320,12 @@ describe('getAIService 渠道分工', () => {
         expect(result.correct).toBe(true);
         expect(mocks.create).toHaveBeenNthCalledWith(1, expect.objectContaining({ model: 'deepseek-chat' }), expect.anything());
         expect(mocks.create).toHaveBeenNthCalledWith(2, expect.objectContaining({ model: 'glm-4.5-air' }), expect.anything());
+    });
+});
+describe('AI_PROVIDER_GROUPS', () => {
+    it('covers every AI_PROVIDER_IDS entry exactly once', () => {
+        const grouped = AI_PROVIDER_GROUPS.flatMap((group) => group.providers);
+        expect(new Set(grouped).size).toBe(grouped.length);
+        expect([...grouped].sort()).toEqual([...AI_PROVIDER_IDS].sort());
     });
 });

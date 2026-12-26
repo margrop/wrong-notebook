@@ -29,6 +29,9 @@ export function ThinkingLevelSelector({ value, onChange, supported, levels }: Th
         : [];
     const savedLevelMissing = value !== undefined && !availableLevels.includes(value);
 
+    // 当前模型不支持思考且没有历史遗留档位时直接隐藏，减少设置页噪音
+    if (!supported && value === undefined) return null;
+
     return (
         <div className="space-y-2">
             <Label>{texts?.thinkingLevel || "Thinking level"}</Label>
