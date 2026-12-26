@@ -2,18 +2,27 @@
  * 错题本桌面壳（Electron）
  *
  *   - 启动时用 Electron 自带的 Node（ELECTRON_RUN_AS_NODE）运行 resources/server/launcher.js，
- *     服务只监听 127.0.0.1，端口被占用时自动顺延
+ *     服务始终只监听 127.0.0.1，端口被占用时自动顺延
+ *   - 支持在完成初始化后按需开启局域网访问：通过受限的私有网段 HTTP 网关转发到本机服务，默认关闭
  *   - 数据目录为系统的应用数据目录（userData/data），卸载或升级不会删除
  *   - 全新安装还没有管理员时，直接打开一次性初始化链接设置管理员账号
- *   - 外部链接用系统浏览器打开；退出时结束服务进程
+ *   - 外部链接用系统浏览器打开；退出时结束服务进程与局域网网关
  */
-const { app, BrowserWindow, Menu, shell, dialog, session, screen } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, session, screen, clipboard } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { isSameOrigin, isSafeExternalUrl } = require('./url-policy');
 const { cleanServerEnv, isAllowedPermission, isIgnorableLoadFailure, rotateServerLog, clampWindowSize } = require('./runtime-policy');
+const {
+    createLanProxy,
+    formatLanUrls,
+    hasPendingSetupToken,
+    listLanAddresses,
+    readDesktopSettings,
+    writeDesktopSettings,
+} = require('./lan-access');
 const { resolveLocale, desktopText } = require('./locale-text');
 
 // 系统全局代理或代理软件残留配置会劫持回环地址，导致内置服务窗口白屏或 502；固定直连本机
@@ -32,8 +41,12 @@ let win = null;
 let server = null;
 let serverLog = null;
 let serverLogClosed = false;
+let serverPort = 0;
 let baseUrl = '';
 let dataDir = '';
+let lanProxy = null;
+/** 'off' | 'session' | 'persistent' */
+let lanMode = 'off';
 let quitting = false;
 /** spawn 失败（ENOENT/EACCES 等）时记录，让 waitForHealthy 立即报错而不是等满 180 秒 */
 let serverError = null;
@@ -42,6 +55,12 @@ let shutdownPromise = null;
 let exitConfirmed = false;
 /** 界面文案：默认中文，app.whenReady 后按 app.getLocale() 切换到英文系统对应文案 */
 let localeText = desktopText('zh');
+
+function writeDesktopLog(message) {
+    if (serverLog && !serverLogClosed) {
+        serverLog.write(`${message}\n`);
+    }
+}
 
 /** 退出前关闭日志写入流；多次 before-quit 只关闭一次 */
 function closeServerLog() {
@@ -89,11 +108,13 @@ async function startServer() {
     const log = serverLog;
     log.write(`\n===== ${new Date().toISOString()} v${app.getVersion()} =====\n`);
 
-    const port = await findFreePort(PREFERRED_PORT);
-    baseUrl = `http://${HOST}:${port}`;
+    serverPort = await findFreePort(PREFERRED_PORT);
+    baseUrl = `http://${HOST}:${serverPort}`;
+    // 不注入 NEXTAUTH_URL，复用 launcher.js 的 AUTH_TRUST_HOST=true，
+    // 使本机 127.0.0.1 与局域网设备访问时都能按实际 Host 正确完成登录跳转
     server = spawn(nodeExecutable(), [
         path.join(serverRoot, 'launcher.js'),
-        '--port', String(port),
+        '--port', String(serverPort),
         '--host', HOST,
         '--data-dir', dataDir,
     ], {
@@ -101,7 +122,6 @@ async function startServer() {
         env: {
             ...cleanServerEnv(process.env),
             ELECTRON_RUN_AS_NODE: '1',
-            NEXTAUTH_URL: baseUrl,
             WN_PLATFORM: 'desktop',
         },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -132,6 +152,153 @@ async function startServer() {
     }
 }
 
+/** 同步窗口标题与菜单状态，让用户随时能感知局域网访问是否处于开启状态 */
+function refreshLanUiState() {
+    buildApplicationMenu();
+    if (win && !win.isDestroyed()) {
+        win.setTitle(lanProxy ? localeText.windowTitleLan : localeText.windowTitle);
+    }
+}
+
+async function closeLanProxy() {
+    if (!lanProxy) return;
+    const active = lanProxy;
+    lanProxy = null;
+    lanMode = 'off';
+    try {
+        await active.close();
+        writeDesktopLog('[desktop] 局域网访问网关已关闭');
+    } catch (error) {
+        writeDesktopLog(`[desktop] 关闭局域网访问网关失败：${String((error && error.message) || error)}`);
+    }
+}
+
+async function enableLanAccess(persistent) {
+    if (!serverPort) return false;
+    if (lanProxy) await closeLanProxy();
+    const proxy = await createLanProxy({
+        targetPort: serverPort,
+        targetHost: HOST,
+        onLog: writeDesktopLog,
+    });
+    lanProxy = proxy;
+    lanMode = persistent ? 'persistent' : 'session';
+    writeDesktopSettings(dataDir, { lanAccess: persistent });
+    writeDesktopLog(`[desktop] 局域网访问网关已启动，端口 ${proxy.port}（模式：${lanMode}）`);
+    refreshLanUiState();
+    return true;
+}
+
+async function disableLanAccess() {
+    await closeLanProxy();
+    if (dataDir) writeDesktopSettings(dataDir, { lanAccess: false });
+    refreshLanUiState();
+}
+
+async function showLanStatusDialog() {
+    if (!lanProxy) return;
+    const owner = win && !win.isDestroyed() ? win : undefined;
+    const urls = formatLanUrls(listLanAddresses(), lanProxy.port);
+    const urlsText = urls.length > 0 ? urls.join('\n') : localeText.lan.noLanAddress;
+    const modeLabel = lanMode === 'persistent' ? localeText.lan.modePersistent : localeText.lan.modeSession;
+    const buttons = urls.length > 0
+        ? [localeText.lan.copyAddressButton, localeText.lan.disableButton, localeText.lan.closeButton]
+        : [localeText.lan.disableButton, localeText.lan.closeButton];
+    const options = {
+        type: 'info',
+        title: localeText.lan.title,
+        message: localeText.lan.statusMessage,
+        detail: localeText.lan.statusDetail(urlsText, modeLabel),
+        buttons,
+        defaultId: 0,
+        cancelId: buttons.length - 1,
+        noLink: true,
+    };
+    const { response } = owner ? await dialog.showMessageBox(owner, options) : await dialog.showMessageBox(options);
+    if (urls.length > 0 && response === 0) {
+        clipboard.writeText(urls[0]);
+        const copiedOptions = {
+            type: 'info',
+            title: localeText.lan.copiedTitle,
+            message: localeText.lan.copiedTitle,
+            detail: localeText.lan.copiedDetail(urls[0]),
+            buttons: [localeText.lan.closeButton],
+            defaultId: 0,
+            noLink: true,
+        };
+        if (owner) await dialog.showMessageBox(owner, copiedOptions);
+        else await dialog.showMessageBox(copiedOptions);
+    } else if ((urls.length > 0 && response === 1) || (urls.length === 0 && response === 0)) {
+        await disableLanAccess();
+    }
+}
+
+/** 菜单/右键入口：配置或查看局域网访问状态 */
+async function openLanAccessDialog() {
+    const owner = win && !win.isDestroyed() ? win : undefined;
+    if (!serverPort || !dataDir) {
+        const options = {
+            type: 'info',
+            title: localeText.lan.notReadyTitle,
+            message: localeText.lan.notReadyTitle,
+            detail: localeText.lan.notReadyDetail,
+            buttons: [localeText.lan.closeButton],
+            defaultId: 0,
+            noLink: true,
+        };
+        if (owner) await dialog.showMessageBox(owner, options);
+        else await dialog.showMessageBox(options);
+        return;
+    }
+
+    if (lanProxy) {
+        await showLanStatusDialog();
+        return;
+    }
+
+    if (hasPendingSetupToken(dataDir)) {
+        const options = {
+            type: 'warning',
+            title: localeText.lan.setupPendingTitle,
+            message: localeText.lan.setupPendingTitle,
+            detail: localeText.lan.setupPendingDetail,
+            buttons: [localeText.lan.closeButton],
+            defaultId: 0,
+            noLink: true,
+        };
+        if (owner) await dialog.showMessageBox(owner, options);
+        else await dialog.showMessageBox(options);
+        return;
+    }
+
+    const promptOptions = {
+        type: 'question',
+        title: localeText.lan.title,
+        message: localeText.lan.enableMessage,
+        detail: localeText.lan.enableDetail,
+        buttons: [
+            localeText.lan.enableSessionButton,
+            localeText.lan.enablePersistentButton,
+            localeText.lan.cancelButton,
+        ],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+    };
+    const { response } = owner ? await dialog.showMessageBox(owner, promptOptions) : await dialog.showMessageBox(promptOptions);
+    if (response !== 0 && response !== 1) return;
+
+    try {
+        await enableLanAccess(response === 1);
+        await showLanStatusDialog();
+    } catch (error) {
+        dialog.showErrorBox(
+            localeText.lan.startFailedTitle,
+            localeText.lan.startFailedDetail(String((error && error.message) || error)),
+        );
+    }
+}
+
 /** macOS 上用主程序跑 Node 会在程序坞多出一个图标，改用不显示图标的 Helper 程序 */
 function nodeExecutable() {
     if (process.platform !== 'darwin' || !app.isPackaged) return process.execPath;
@@ -158,10 +325,11 @@ function startUrl() {
  * 结束服务进程并等待其退出：Windows 下 launcher 派生的 prisma/seed 子进程需要 taskkill /T /F 清理，
  * 避免孤儿进程占用端口、锁住 SQLite WAL 或让升级/卸载报文件被占用。
  */
-function shutdownServer(timeoutMs = 5000) {
-    if (!server || server.exitCode !== null || serverError) return Promise.resolve();
+async function shutdownServer(timeoutMs = 5000) {
+    await closeLanProxy();
+    if (!server || server.exitCode !== null || serverError) return;
     const child = server;
-    return new Promise((resolve) => {
+    await new Promise((resolve) => {
         let settled = false;
         let forceTimer = null;
         const finish = () => {
@@ -278,6 +446,10 @@ function attachNavigationHandlers(contents) {
         template.push({ role: 'selectAll', label: localeText.contextMenu.selectAll });
         template.push(
             { type: 'separator' },
+            {
+                label: lanProxy ? localeText.menu.lanAccessOn : localeText.menu.lanAccessOff,
+                click: () => { void openLanAccessDialog(); },
+            },
             { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
             { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
         );
@@ -342,13 +514,18 @@ function handleDownloadFinished(item, contents, state) {
     }
 }
 
-/** 应用菜单：文件菜单提供数据目录、日志目录与退出入口；非 macOS 菜单栏隐藏，按 Alt 可显示 */
+/** 应用菜单：文件菜单提供局域网访问、数据目录、日志目录与退出入口；非 macOS 菜单栏隐藏，按 Alt 可显示 */
 function buildApplicationMenu() {
     const template = [];
     if (process.platform === 'darwin') template.push({ role: 'appMenu' });
     template.push({
         label: localeText.menu.file,
         submenu: [
+            {
+                label: lanProxy ? localeText.menu.lanAccessOn : localeText.menu.lanAccessOff,
+                click: () => { void openLanAccessDialog(); },
+            },
+            { type: 'separator' },
             { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
             { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
             { type: 'separator' },
@@ -379,13 +556,18 @@ function createWindow() {
         height: initialSize.height,
         minWidth: 360,
         minHeight: 560,
-        title: localeText.windowTitle,
+        title: lanProxy ? localeText.windowTitleLan : localeText.windowTitle,
         icon: path.join(__dirname, 'icon.png'),
         autoHideMenuBar: true,
         show: false,
         webPreferences: { contextIsolation: true, sandbox: true },
     });
     win.once('ready-to-show', () => win.show());
+    win.on('page-title-updated', (event) => {
+        if (!lanProxy || !win || win.isDestroyed()) return;
+        event.preventDefault();
+        win.setTitle(localeText.windowTitleLan);
+    });
     win.on('closed', () => { win = null; });
     attachNavigationHandlers(win.webContents);
     // 服务已就绪时统一走 startUrl：全新安装期间关窗再重开仍进入一次性初始化页
@@ -396,7 +578,7 @@ function createWindow() {
 async function boot() {
     // 就绪后 app.getLocale() 才能可靠反映系统语言；英文系统切换英文文案
     localeText = desktopText(resolveLocale(app.getLocale()));
-    // 各平台都提供文件菜单（数据目录/日志目录）；其他平台菜单栏隐藏，按 Alt 可显示
+    // 各平台都提供文件菜单（局域网访问/数据目录/日志目录）；其他平台菜单栏隐藏，按 Alt 可显示
     buildApplicationMenu();
     configureSession();
     createWindow();
@@ -409,6 +591,13 @@ async function boot() {
         quitting = true;
         app.quit();
         return;
+    }
+    if (readDesktopSettings(dataDir).lanAccess && !hasPendingSetupToken(dataDir)) {
+        try {
+            await enableLanAccess(true);
+        } catch (error) {
+            writeDesktopLog(`[desktop] 自动恢复局域网访问失败：${String((error && error.message) || error)}`);
+        }
     }
     if (win) win.loadURL(startUrl());
 }
@@ -434,8 +623,8 @@ if (!app.requestSingleInstanceLock()) {
     });
     app.on('before-quit', (event) => {
         quitting = true;
-        // 服务已退出或已经确认过退出：关闭日志流后放行
-        if (exitConfirmed || !server || server.exitCode !== null) {
+        // 服务与局域网网关均已退出或已经确认过退出：关闭日志流后放行
+        if (exitConfirmed || (!lanProxy && (!server || server.exitCode !== null))) {
             closeServerLog();
             return;
         }

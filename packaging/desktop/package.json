@@ -94,6 +94,7 @@
         "main.js",
         "url-policy.js",
         "runtime-policy.js",
+        "lan-access.js",
         "locale-text.js",
         "package.json",
         "icon.png"

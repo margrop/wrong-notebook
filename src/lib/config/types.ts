@@ -1,5 +1,5 @@
 import type { VendorConfig, VendorProviderId } from '../ai/vendor-presets';
-import type { ThinkingLevel } from '../ai/thinking-level';
+import type { ThinkingLevel, ThinkingPolicyConfig } from '../ai/thinking-level';
 import type { MiniMaxCodeConfig } from '../minimax-code/constants';
 import type { TtsConfig } from '../tts/constants';
 import type { QuestionNumbering } from '../seq-no/seq-no-format';
@@ -113,6 +113,8 @@ export interface AppConfig extends VendorConfigs {
         /** 备用渠道使用的模型覆盖；留空时使用所选备用渠道的默认模型 */
         fallbackModel?: string;
     };
+    /** 按 AI 任务类型分档配置思考强度（全局策略预设 + 按任务组覆盖） */
+    thinking?: ThinkingPolicyConfig;
     prompts?: {
         analyze?: string;
         similar?: string;

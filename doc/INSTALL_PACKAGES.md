@@ -41,7 +41,8 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 
 桌面版基于 Electron，内置服务端，打开即用：
 
-- 服务只监听 `127.0.0.1`，默认端口 39300，被占用时自动顺延。
+- 内置服务端始终只监听 `127.0.0.1`（默认端口 39300，被占用时自动顺延）。
+- **可选局域网访问**：完成管理员初始化后，可通过菜单栏「文件 → 局域网访问…」（Windows / Linux 按 `Alt` 显示菜单栏，或直接在页面右键菜单打开）按需开启，支持「仅本次开启」或「长期开启」。开启后会启动受限的局域网 HTTP 转发网关（默认端口 39301，仅放行私有局域网 IP、拒绝公网来源并禁止访问 `/initialize`，且仍需账号密码登录）。Windows 首次弹出防火墙提示时请仅勾选「专用网络」，不要勾选「公用网络」。
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
 - Windows 桌面版也可通过 Scoop（免安装版）或 WinGet（安装版，仅同步正式版）安装和升级：

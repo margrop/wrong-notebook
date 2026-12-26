@@ -3,6 +3,9 @@
   "version": "2026.10.19",
   "private": true,
   "license": "MIT",
+  "engines": {
+    "node": ">=22.15"
+  },
   "scripts": {
     "predev": "node scripts/copy-pdfjs-assets.mjs",
     "generate:katex-css": "node scripts/generate-katex-inline-css.mjs",
@@ -69,7 +72,7 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "strip-markdown": "^6.0.0",
-    "undici": "^7.16.0",
+    "undici": "^7.30.5",
     "write-excel-file": "^4.1.1",
     "zod": "^4.6.7"
   },
@@ -77,7 +80,7 @@
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",

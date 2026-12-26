@@ -11,7 +11,7 @@ import type { OpenAIInstance } from "@/types/api";
 import { isValidTimeZone } from "@/lib/date-time";
 import { VENDOR_PROVIDER_IDS } from "@/lib/ai/vendor-presets";
 import { AI_PROVIDER_IDS } from "@/lib/ai/routing";
-import { THINKING_LEVELS } from "@/lib/ai/thinking-level";
+import { normalizeThinkingPolicy, THINKING_LEVELS, THINKING_STRATEGIES, THINKING_TASK_GROUPS } from "@/lib/ai/thinking-level";
 import { CLOUD_TTS_PROVIDERS, TTS_MODES } from "@/lib/tts/constants";
 import { isQuestionNumbering } from "@/lib/seq-no/seq-no-format";
 import { TEACHING_RULES } from "@/lib/ai/teaching-rules/manifest";
@@ -36,6 +36,15 @@ const openaiResponsesSchema = z.object({
 });
 
 /** 渠道分工：空字符串表示跟随默认渠道，其余必须为内置渠道；各角色可单独覆盖模型 */
+/** 按任务组配置思考强度：strategy 为预设或 custom，taskLevels 允许空字符串表示恢复默认 */
+const thinkingPolicySchema = z.object({
+    strategy: z.enum(THINKING_STRATEGIES).optional(),
+    taskLevels: z.partialRecord(
+        z.enum(THINKING_TASK_GROUPS),
+        z.union([z.literal(''), thinkingLevelSchema]),
+    ).optional(),
+}).strict();
+
 const routingSchema = z.object({
     vision: z.union([z.literal(''), z.enum(AI_PROVIDER_IDS)]).optional(),
     visionModel: z.string().trim().max(200).optional(),
@@ -97,6 +106,7 @@ const SETTINGS_FIELDS = new Set<string>([
     'minimaxCode',
     'minimaxCodeGlobal',
     'routing',
+    'thinking',
     'prompts',
     'timeouts',
     'tts',
@@ -167,6 +177,11 @@ async function handlePost(req: Request) {
         }
         if (body.aiConcurrencyLimit !== undefined && !isValidConcurrencyLimit(body.aiConcurrencyLimit)) {
             return badRequest('INVALID_AI_CONCURRENCY_LIMIT');
+        }
+        if (body.thinking !== undefined) {
+            const parsed = thinkingPolicySchema.safeParse(body.thinking);
+            if (!parsed.success) return badRequest('INVALID_AI_THINKING_POLICY');
+            body.thinking = normalizeThinkingPolicy(parsed.data);
         }
         if (body.routing !== undefined) {
             const parsed = routingSchema.safeParse(body.routing);
