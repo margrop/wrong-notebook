@@ -936,3 +936,62 @@ jobs:
           git add apt/
           git commit -m "chore(apt): 更新 APT 源至 v${VERSION}"
           git push origin HEAD:main
+
+  cnb:
+    name: Sync CNB Release
+    needs: [release]
+    # 仅正式版标签（不含 -）自动同步全量安装包至 CNB（cnb.cool）同名 Release，提供国内 CDN 免登录直链；
+    # 未配置 CNB_TOKEN 或 CNB_REPO 时跳过而不阻断主发布
+    if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check CNB release sync config
+        id: config-check
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ vars.CNB_REPO }}
+        run: |
+          if [ -z "$CNB_TOKEN" ] || [ -z "$CNB_REPO" ]; then
+            echo "::warning::未配置 CNB_TOKEN 或 CNB_REPO，跳过同步 CNB Release（见 doc/INSTALL_PACKAGES.md）"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config-check.outputs.enabled == 'true'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.config-check.outputs.enabled == 'true'
+        with:
+          node-version: '24'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.config-check.outputs.enabled == 'true'
+        with:
+          path: assets
+          pattern: package-*
+          merge-multiple: true
+
+      - name: Fetch release notes and checksums
+        if: steps.config-check.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'SHA256SUMS.txt' --dir assets --clobber
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' > release-body.md || true
+
+      - name: Sync release assets to CNB
+        if: steps.config-check.outputs.enabled == 'true'
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ vars.CNB_REPO }}
+        run: |
+          node scripts/package/cnb-release.mjs \
+            --repo "$CNB_REPO" \
+            --tag "$GITHUB_REF_NAME" \
+            --assets-dir assets \
+            --body-file release-body.md
+
