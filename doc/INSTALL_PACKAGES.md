@@ -227,6 +227,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `APT_GPG_PRIVATE_KEY_BASE64` | APT 源签名用 GPG 私钥的 Base64，对应公钥位于官网仓库 `apt/wrong-notebook.asc` |
 | `PAGES_DEPLOY_KEY` | 具备 `margrop/wrong-notebook-github-pages` 读写权限的 SSH Deploy Key 私钥，由 `apt` Job 自动更新官网仓库 `apt/` 索引 |
 | `CNB_TOKEN` | 具备目标 CNB（cnb.cool）仓库 Release 写入权限的 Personal Access Token；与仓库变量 `CNB_REPO`（如 `margrop/wrong-notebook`）同时配置后，正式版由 `cnb` Job 自动同步全量安装包与 `SHA256SUMS.txt` 至 CNB 同名 Release，提供国内 CDN 免登录直链；未配置时仅输出警告并跳过 |
+| `BAIDU_PAN_APP_KEY` / `BAIDU_PAN_SECRET_KEY` / `BAIDU_PAN_REFRESH_TOKEN` | 百度网盘开放平台（`xpan`）OAuth 凭据；与仓库变量 `BAIDU_PAN_DIR`（如 `/apps/<应用名>/最新正式版`）同时配置后，正式版由 `baidu-pan` Job 自动上传面向普通用户/家长的 Win/Mac/Android 安装包与校验和，并在全部上传成功后清理旧版文件，配合永久分享文件夹链接使用；未配置时仅输出警告并跳过 |
 
 ## 目录结构
 
@@ -238,6 +239,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `scripts/package/winget-manifest.mjs` | 根据版本与 `SHA256SUMS.txt` 生成 WinGet 多文件 YAML 清单 |
 | `scripts/package/apt-repo.mjs` | 根据 `.deb` 安装包生成 Debian/Ubuntu APT 源 `Packages`、`Packages.gz` 与 `Release` |
 | `scripts/package/cnb-release.mjs` | 将正式版 Release 附件同步至 CNB（cnb.cool）同名 Tag Release |
+| `scripts/package/baidu-pan-upload.mjs` | 将正式版 Win/Mac/Android 安装包分片上传至百度网盘固定分享目录并清理旧版 |
 | `packaging/runtime/launcher.js` | 各安装包共用的启动器 |
 | `packaging/npm/` | npm 命令行入口与 README |
 | `packaging/desktop/` | Electron 桌面壳与 electron-builder 配置 |
