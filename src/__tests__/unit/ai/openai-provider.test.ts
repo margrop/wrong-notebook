@@ -662,6 +662,18 @@ describe('OpenAI Provider 请求头', () => {
         }
     });
 
+    it('TrustedRouter 用 X-Title 标明应用，其他渠道和伪造域名不带', () => {
+        const readTitle = (baseUrl: string) => {
+            new OpenAIProvider({ apiKey: 'test-key', model: 'trustedrouter/auto', baseUrl });
+            const options = clientOptions.mock.calls.at(-1)?.[0] as { defaultHeaders?: Record<string, string> };
+            return options.defaultHeaders?.['X-Title'];
+        };
+
+        expect(readTitle('https://api.trustedrouter.com/v1')).toBe('wrong-notebook');
+        expect(readTitle('https://openrouter.ai/api/v1')).toBeUndefined();
+        expect(readTitle('https://evil-trustedrouter.com/v1')).toBeUndefined();
+    });
+
     it('其他 OpenAI 兼容渠道不带会话请求头', () => {
         new OpenAIProvider({ apiKey: 'test-key', model: 'gpt-4o' });
         const headers = clientOptions.mock.calls.at(-1)?.[0]?.defaultHeaders as Record<string, string>;

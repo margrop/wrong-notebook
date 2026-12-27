@@ -35,7 +35,7 @@ export const AI_PROVIDER_GROUPS: readonly { id: AiProviderGroupId; providers: re
     },
     {
         id: 'custom',
-        providers: ['openai', 'openai-responses', 'openrouter', 'ollama'],
+        providers: ['openai', 'openai-responses', 'openrouter', 'trustedrouter', 'ollama'],
     },
 ] as const;
 

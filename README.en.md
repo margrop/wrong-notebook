@@ -445,6 +445,7 @@ The official Chinese model channels call each vendor's OpenAI-compatible API, so
 | Ollama (local) | [Ollama](https://ollama.com) running on the local machine, with a vision-capable model | `http://localhost:11434/v1` (for Docker, the host address) | `qwen3-vl:8b` |
 | xAI Grok | [xAI Console](https://console.x.ai) | `https://api.x.ai/v1` | `grok-4.7` |
 | OpenRouter | [OpenRouter](https://openrouter.ai) unified model gateway | `https://openrouter.ai/api/v1` | `openrouter/auto` |
+| TrustedRouter | [TrustedRouter](https://trustedrouter.com/?utm_source=wrong-notebook) encrypted model gateway | `https://api.trustedrouter.com/v1` | `trustedrouter/auto` |
 | Anthropic and compatible APIs | [Claude Console](https://platform.claude.com/) | `https://api.anthropic.com` (without `/v1`) | `claude-sonnet-5-5` |
 | Azure OpenAI | Azure portal → OpenAI resource → Keys and Endpoint | Your resource endpoint and deployment name | Deployment name |
 | OpenAI and compatible APIs (Chat Completions) | [OpenAI Platform](https://platform.openai.com/api-keys); several configurations can be added and switched | `https://api.openai.com/v1` | `gpt-6.2-sol` |
@@ -578,7 +579,7 @@ The most common variables are below; see the collapsed table and [`.env.example`
 
 | Variable | Description | Default | Notes |
 | :--- | :--- | :--- | :--- |
-| `AI_PROVIDER` | AI provider | `minimax` | `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `anthropic`, `azure`, `openai`, `openai-responses` or `gemini` |
+| `AI_PROVIDER` | AI provider | `minimax` | `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `trustedrouter`, `anthropic`, `azure`, `openai`, `openai-responses` or `gemini` |
 | `MINIMAX_API_KEY` / `MINIMAX_BASE_URL` / `MINIMAX_MODEL` | MiniMax | URL `https://api.minimax.cn/v1`, model `DeepSeek-Flash` | URL and model are optional |
 | `MINIMAX_CODE_MODEL` | MiniMax Code (China site) model | `MiniMax-M3.1-Flash` | The account signs in from the web settings; no API key needed |
 | `MINIMAX_CODE_AUTO_CHECKIN` | MiniMax Code (China site) daily auto check-in | `true` | Set to `false` to turn it off |
@@ -600,6 +601,7 @@ The most common variables are below; see the collapsed table and [`.env.example`
 | `SILICONFLOW_GLOBAL_API_KEY` / `SILICONFLOW_GLOBAL_BASE_URL` / `SILICONFLOW_GLOBAL_MODEL` | SiliconFlow (international) | URL `https://api.siliconflow.com/v1`, model `Qwen/Qwen3-VL-8B-Instruct` | Separate account; $1 credit for new users, then pay-as-you-go |
 | `XAI_API_KEY` / `XAI_BASE_URL` / `XAI_MODEL` | xAI Grok | URL `https://api.x.ai/v1`, model `grok-4.7` | URL and model are optional |
 | `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `OPENROUTER_MODEL` | OpenRouter | URL `https://openrouter.ai/api/v1`, model `openrouter/auto` | Supports `openrouter/auto` or any `provider/model` |
+| `TRUSTEDROUTER_API_KEY` / `TRUSTEDROUTER_BASE_URL` / `TRUSTEDROUTER_MODEL` | TrustedRouter | URL `https://api.trustedrouter.com/v1`, model `trustedrouter/auto` | Supports `trustedrouter/auto` or any `provider/model` |
 | `VOLCENGINE_TTS_API_KEY` | Doubao Speech API key | None | Used when cloud voice is Volcengine Doubao Speech; different from the Volcengine Ark key |
 | `ANTHROPIC_API_KEY` | Anthropic API key | None | From the [Claude Console](https://platform.claude.com/) |
 | `ANTHROPIC_BASE_URL` | API URL | `https://api.anthropic.com` | For compatible services, use the URL without `/v1` |
@@ -681,7 +683,7 @@ The app is built on Next.js 16, whose browser engines must be Chrome / Edge 111,
 - **Database**: [SQLite](https://www.sqlite.org/) (via [Prisma 5](https://www.prisma.io/))
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) + [Radix UI](https://www.radix-ui.com/) (shadcn/ui-style components)
 - **Formulas**: [KaTeX](https://katex.org/) (react-markdown + remark-math)
-- **AI**: MiniMax / MiniMax Code (browser sign-in, China and international sites) / Zhipu GLM / DeepSeek / Kimi / Qwen / StepFun / Xiaomi MiMo / Tencent Hunyuan (TokenHub) / Baidu Qianfan (ERNIE) / Volcengine Doubao (including Agent Plan, Coding Plan and a free trial) / SiliconFlow (China site and international) / Ollama / xAI Grok / OpenRouter / Anthropic (and compatible APIs) / Azure OpenAI / OpenAI (and compatible APIs) / Google Gemini
+- **AI**: MiniMax / MiniMax Code (browser sign-in, China and international sites) / Zhipu GLM / DeepSeek / Kimi / Qwen / StepFun / Xiaomi MiMo / Tencent Hunyuan (TokenHub) / Baidu Qianfan (ERNIE) / Volcengine Doubao (including Agent Plan, Coding Plan and a free trial) / SiliconFlow (China site and international) / Ollama / xAI Grok / OpenRouter / TrustedRouter / Anthropic (and compatible APIs) / Azure OpenAI / OpenAI (and compatible APIs) / Google Gemini
 - **Auth**: [NextAuth.js v4](https://next-auth.js.org/)
 - **Testing**: Vitest (unit, integration), Playwright (E2E)
 

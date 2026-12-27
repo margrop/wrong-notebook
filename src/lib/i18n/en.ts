@@ -1347,6 +1347,7 @@ export const en = {
                 },
                 qwenBaseUrlHint: "The default is the Alibaba Cloud Model Studio Token Plan endpoint (recommended; keys start with sk-sp-). For a pay-as-you-go key, enter https://dashscope.aliyuncs.com/compatible-mode/v1.",
                 openrouterBaseUrlHint: "Defaults to the OpenRouter endpoint https://openrouter.ai/api/v1. The default openrouter/auto routes to a suitable vision model when images are attached, or you can pick a specific provider/model from the list.",
+                trustedrouterBaseUrlHint: "Defaults to the TrustedRouter endpoint https://api.trustedrouter.com/v1. The default trustedrouter/auto accepts images and picks a model for each request, or you can pick a specific provider/model from the list.",
                 siliconflowBaseUrlHint: "The default is the free THUDM/GLM-Z1-9B-0414 (text input only). Free chat models do not accept images; for question recognition use a paid vision model under the same key (check the model list) or route image recognition to another channel under Channel routing. For the international site, enter https://api.siliconflow.com/v1.",
                 siliconflowFree: {
                     title: "Free models",

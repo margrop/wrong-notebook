@@ -54,6 +54,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
     protected thinkingLevel?: ThinkingLevel;
     private isLongCat: boolean;
     private isOpenCode: boolean;
+    private isTrustedRouter: boolean;
 
     constructor(config?: AIConfig, private readonly requestFetch?: typeof fetch) {
         super();
@@ -70,6 +71,7 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         this.thinkingLevel = normalizeThinkingLevel(config?.thinkingLevel);
         this.isLongCat = this.baseURL.includes('longcat.chat');
         this.isOpenCode = isEndpointDomain(parseEndpointHostname(this.baseURL), 'opencode.ai');
+        this.isTrustedRouter = isEndpointDomain(parseEndpointHostname(this.baseURL), 'trustedrouter.com');
         this.openai = this.createClient(config);
 
         logger.info({
@@ -86,6 +88,8 @@ export class OpenAIProvider extends BaseAIProvider implements AIService {
         };
         // OpenCode Go 网关缺少会话请求头会直接返回 400，必须随每次请求发送稳定的会话 ID
         if (this.isOpenCode) defaultHeaders['x-opencode-session'] = OPEN_CODE_SESSION_ID;
+        // TrustedRouter 用 X-Title 标明请求来自哪个应用
+        if (this.isTrustedRouter) defaultHeaders['X-Title'] = 'wrong-notebook';
         return new OpenAI({
             apiKey: this.apiKey,
             ...(this.requestFetch ? { fetch: this.requestFetch } : {}),

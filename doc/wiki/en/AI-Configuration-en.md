@@ -35,6 +35,7 @@ AI settings, connection tests, model lists and prompt settings are admin-only. â
 | Ollama (local) | API key `ollama` (the local server requires a non-empty value but ignores it); a vision-capable model is required | Defaults to `http://localhost:11434/v1`; code default `qwen3-vl:8b`. Under Docker, use the host address and let Ollama listen on the LAN |
 | xAI Grok | API key | Defaults to `https://api.x.ai/v1`; code default `grok-4.7` |
 | OpenRouter | API key | Defaults to `https://openrouter.ai/api/v1`; code default `openrouter/auto` (auto-routes per request or pick a `provider/model`) |
+| TrustedRouter | API key | Defaults to `https://api.trustedrouter.com/v1`; code default `trustedrouter/auto` (accepts images and picks a model per request, or pick a `provider/model`) |
 | Anthropic or compatible | API key, model | Defaults to `https://api.anthropic.com`; code default `claude-sonnet-5-5` |
 | Azure OpenAI | API key, endpoint, deployment name | API version defaults to `2024-02-15-preview`; the model field is for display |
 | OpenAI or compatible (Chat Completions) | API key | Defaults to `https://api.openai.com/v1`; code default `gpt-6.2-sol` |
@@ -112,7 +113,7 @@ Animation narration is read by the browser's own voice (Web Speech) by default. 
 
 ## Environment variables
 
-`AI_PROVIDER` selects the provider. It defaults to `minimax` and accepts `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `anthropic`, `azure`, `openai`, `openai-responses` and `gemini`.
+`AI_PROVIDER` selects the provider. It defaults to `minimax` and accepts `minimax`, `minimax-code`, `minimax-code-global`, `glm`, `deepseek`, `kimi`, `qwen`, `stepfun`, `mimo`, `hunyuan`, `qianfan`, `volcengine`, `volcengine-agent`, `volcengine-coding`, `volcengine-free`, `siliconflow`, `siliconflow-global`, `ollama`, `xai`, `openrouter`, `trustedrouter`, `anthropic`, `azure`, `openai`, `openai-responses` and `gemini`.
 
 | Provider | Variables |
 | --- | --- |
@@ -136,6 +137,7 @@ Animation narration is read by the browser's own voice (Web Speech) by default. 
 | Ollama (local) | `OLLAMA_API_KEY` (may be `ollama`), `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
 | xAI Grok | `XAI_API_KEY`, `XAI_BASE_URL`, `XAI_MODEL` |
 | OpenRouter | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `OPENROUTER_MODEL` |
+| TrustedRouter | `TRUSTEDROUTER_API_KEY`, `TRUSTEDROUTER_BASE_URL`, `TRUSTEDROUTER_MODEL` |
 | Doubao Speech (cloud voice) | `VOLCENGINE_TTS_API_KEY` |
 | Anthropic | `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL` |
 | Azure | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_VERSION`, `AZURE_OPENAI_MODEL` |

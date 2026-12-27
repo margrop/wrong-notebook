@@ -202,6 +202,15 @@ export const VENDOR_PRESETS = {
         consoleUrl: 'https://openrouter.ai',
         docs: { intl: 'https://openrouter.ai/docs/quickstart', apiKey: 'https://openrouter.ai/docs/api-reference/authentication', models: 'https://openrouter.ai/models' },
     },
+    trustedrouter: {
+        name: 'TrustedRouter',
+        nameEn: 'TrustedRouter',
+        baseUrl: 'https://api.trustedrouter.com/v1',
+        model: 'trustedrouter/auto',
+        envPrefix: 'TRUSTEDROUTER',
+        consoleUrl: 'https://trustedrouter.com/console/api-keys?utm_source=wrong-notebook',
+        docs: { intl: 'https://trustedrouter.com/docs?utm_source=wrong-notebook', apiKey: 'https://trustedrouter.com/console/api-keys?utm_source=wrong-notebook', models: 'https://trustedrouter.com/models?utm_source=wrong-notebook' },
+    },
 } as const satisfies Record<string, VendorPreset>;
 
 export type VendorProviderId = keyof typeof VENDOR_PRESETS;

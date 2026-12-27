@@ -225,6 +225,11 @@ describe('模型思考能力', () => {
             levels: ['low', 'medium', 'high', 'xhigh'],
             source: 'model',
         });
+        expect(resolveThinkingCapability('trustedrouter', 'anthropic/claude-sonnet-5.5')).toEqual({
+            supported: true,
+            levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+            source: 'model',
+        });
         expect(resolveThinkingCapability('openai', 'mistral-large-4-0')).toEqual({
             supported: true,
             levels: ['none', 'low', 'medium', 'high'],

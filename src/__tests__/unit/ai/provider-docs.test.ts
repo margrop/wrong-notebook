@@ -33,6 +33,8 @@ describe('官方接入文档', () => {
         expect(getProviderDocs('xai')?.intl).toBe('https://docs.x.ai/developers/quickstart');
         expect(getProviderDocs('openrouter')?.cn).toBeUndefined();
         expect(getProviderDocs('openrouter')?.intl).toBe('https://openrouter.ai/docs/quickstart');
+        expect(getProviderDocs('trustedrouter')?.cn).toBeUndefined();
+        expect(getProviderDocs('trustedrouter')?.intl).toContain('https://trustedrouter.com/docs');
         expect(getProviderDocs('mimo')?.cn).toContain('platform.xiaomimimo.com');
         expect(getProviderDocs('mimo')?.intl).toBeUndefined();
         expect(getProviderDocs('hunyuan')).toMatchObject({

@@ -153,11 +153,12 @@ function inferModelLevels(provider: AiProviderId, model: string): readonly Think
     if (provider === 'gemini') return matchRules(GEMINI_RULES, model);
     if (provider === 'minimax-code' || provider === 'minimax-code-global') return matchRules(COMPATIBLE_RULES, model);
     if (provider === 'azure') return matchRules(OPENAI_RULES, model);
-    // 多模型聚合网关（OpenAI / Responses / OpenRouter / 硅基流动 / 腾讯 TokenHub）同时识别各家模型名
+    // 多模型聚合网关（OpenAI / Responses / OpenRouter / TrustedRouter / 硅基流动 / 腾讯 TokenHub）同时识别各家模型名
     if (
         provider === 'openai' ||
         provider === 'openai-responses' ||
         provider === 'openrouter' ||
+        provider === 'trustedrouter' ||
         provider === 'siliconflow' ||
         provider === 'siliconflow-global' ||
         provider === 'hunyuan'
