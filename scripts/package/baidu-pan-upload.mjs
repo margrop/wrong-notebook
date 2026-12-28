@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 将正式版面向普通用户/家长的常用安装包（Windows、macOS、Android 与校验和）
- * 自动上传至百度网盘开放平台（xpan）固定共享目录，并在新版全部上传成功后清理旧版文件。
+ * 将正式版全量各平台安装包与校验和自动上传至百度网盘开放平台（xpan）固定共享目录，
+ * 并在新版全部上传成功后清理旧版文件。
  *
  * 用法：
  *   BAIDU_PAN_APP_KEY=xxx BAIDU_PAN_SECRET_KEY=xxx BAIDU_PAN_REFRESH_TOKEN=xxx \
@@ -20,18 +20,8 @@ export const XPAN_FILE_URL = 'https://pan.baidu.com/rest/2.0/xpan/file';
 export const PCS_UPLOAD_URL = 'https://d.pcs.baidu.com/rest/2.0/pcs/superfile2';
 export const CHUNK_SIZE_BYTES = 4 * 1024 * 1024; // 4 MiB：兼容普通用户与 SVIP，165 MB 约 42 片
 
-/** 面向普通用户与家长的兜底网盘默认同步文件匹配规则（Win / Mac dmg / Android APK / 校验和） */
-export const DEFAULT_BAIDU_ASSET_PATTERNS = [
-    /^WrongNotebook-Win-Setup-.+-x64\.exe$/,
-    /^WrongNotebook-Win-Portable-.+-x64\.exe$/,
-    /^WrongNotebook-Mac-.+-arm64\.dmg$/,
-    /^WrongNotebook-Mac-.+-x64\.dmg$/,
-    /^WrongNotebook-Android-Phone-.+\.apk$/,
-    /^WrongNotebook-Android-Tablet-.+\.apk$/,
-    /^WrongNotebook-Android-Client-Phone-.+\.apk$/,
-    /^WrongNotebook-Android-Client-Tablet-.+\.apk$/,
-    /^SHA256SUMS\.txt$/,
-];
+/** 默认上传全部正式版产物（传入 patterns 时可按正则筛选） */
+export const DEFAULT_BAIDU_ASSET_PATTERNS = null;
 
 /** 校验并规范化百度网盘目标目录（必须位于 /apps/<应用名>/ 下） */
 export function normalizeBaiduDir(rawDir) {
@@ -45,13 +35,13 @@ export function normalizeBaiduDir(rawDir) {
     return cleaned;
 }
 
-/** 筛选需要同步到家长网盘目录的安装包文件 */
+/** 扫描需要同步到百度网盘目录的全部安装包文件（SHA256SUMS.txt 排最后上传） */
 export function selectBaiduAssets(assetsDir, patterns = DEFAULT_BAIDU_ASSET_PATTERNS) {
     if (!assetsDir || !fs.existsSync(assetsDir)) {
         throw new Error(`Assets directory does not exist: ${assetsDir}`);
     }
     return fs.readdirSync(assetsDir)
-        .filter((name) => patterns.some((re) => re.test(name)))
+        .filter((name) => !patterns || patterns.some((re) => re.test(name)))
         .map((name) => path.join(assetsDir, name))
         .filter((fullPath) => fs.statSync(fullPath).isFile())
         .sort((a, b) => {

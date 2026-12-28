@@ -2,10 +2,10 @@ export const OAUTH_TOKEN_URL: string;
 export const XPAN_FILE_URL: string;
 export const PCS_UPLOAD_URL: string;
 export const CHUNK_SIZE_BYTES: number;
-export const DEFAULT_BAIDU_ASSET_PATTERNS: RegExp[];
+export const DEFAULT_BAIDU_ASSET_PATTERNS: RegExp[] | null;
 
 export function normalizeBaiduDir(rawDir: string): string;
-export function selectBaiduAssets(assetsDir: string, patterns?: RegExp[]): string[];
+export function selectBaiduAssets(assetsDir: string, patterns?: RegExp[] | null): string[];
 export function computeBlockMd5List(filePath: string, chunkSize?: number): { size: number; blocks: string[] };
 
 export function refreshAccessToken(options: {

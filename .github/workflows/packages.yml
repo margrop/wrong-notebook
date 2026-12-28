@@ -998,7 +998,7 @@ jobs:
   baidu-pan:
     name: Sync Baidu Pan Release
     needs: [release]
-    # 仅正式版标签（不含 -）自动同步 Win/Mac/Android 安装包至百度网盘固定分享目录并清理旧版；
+    # 仅正式版标签（不含 -）自动同步全量各平台安装包至百度网盘固定分享目录并清理旧版；
     # 未配置百度网盘 Secrets 或 BAIDU_PAN_DIR 时跳过而不阻断主发布
     if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
@@ -1042,7 +1042,7 @@ jobs:
         run: |
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'SHA256SUMS.txt' --dir assets --clobber
 
-      - name: Upload Win/Mac/Android installers to Baidu Pan
+      - name: Upload all release installers to Baidu Pan
         if: steps.config-check.outputs.enabled == 'true'
         env:
           BAIDU_PAN_APP_KEY: ${{ secrets.BAIDU_PAN_APP_KEY }}

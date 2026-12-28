@@ -13,7 +13,7 @@ on:
         default: true
         type: boolean
       sync_baidu_pan:
-        description: "同步 Win/Mac/Android 安装包至百度网盘固定目录"
+        description: "同步全量各平台安装包至百度网盘固定目录"
         required: false
         default: true
         type: boolean

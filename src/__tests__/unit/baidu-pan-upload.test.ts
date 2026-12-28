@@ -44,7 +44,7 @@ describe('baidu-pan-upload', () => {
         expect(() => normalizeBaiduDir('/apps/../etc')).toThrow();
     });
 
-    it('仅筛选面向普通用户与家长的 Win/Mac/Android 安装包和校验和，排除 NAS/Linux/npm', () => {
+    it('默认同步目录中全部各平台安装包，并将 SHA256SUMS.txt 排在最后上传', () => {
         const dir = createTempDir();
         const allFiles = [
             'WrongNotebook-Win-Setup-2026.12.26-x64.exe',
@@ -62,12 +62,17 @@ describe('baidu-pan-upload', () => {
         }
 
         const selected = selectBaiduAssets(dir).map((p) => path.basename(p));
-        expect(selected).toEqual([
-            'WrongNotebook-Android-Phone-2026.12.26.apk',
-            'WrongNotebook-Mac-2026.12.26-arm64.dmg',
+        expect(selected).toHaveLength(allFiles.length);
+        expect(selected[selected.length - 1]).toBe('SHA256SUMS.txt');
+        expect(selected).toContain('WrongNotebook-Linux-2026.12.26-amd64.deb');
+        expect(selected).toContain('WrongNotebook-Synology-2026.12.26-x86_64.spk');
+        expect(selected).toContain('wrong-notebook-2026.12.26.tgz');
+
+        // 也支持按需传入自定义正则过滤
+        const filtered = selectBaiduAssets(dir, [/\.exe$/]).map((p) => path.basename(p));
+        expect(filtered).toEqual([
             'WrongNotebook-Win-Portable-2026.12.26-x64.exe',
             'WrongNotebook-Win-Setup-2026.12.26-x64.exe',
-            'SHA256SUMS.txt',
         ]);
     });
 
