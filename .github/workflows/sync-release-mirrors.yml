@@ -1,0 +1,83 @@
+name: Sync Release Mirrors
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要补同步的正式版标签（例如 v2026.12.26）"
+        required: true
+        type: string
+      sync_cnb:
+        description: "同步全量安装包至 CNB（cnb.cool）Release"
+        required: false
+        default: true
+        type: boolean
+      sync_baidu_pan:
+        description: "同步 Win/Mac/Android 安装包至百度网盘固定目录"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync Release to CNB & Baidu Pan
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate stable tag
+        run: |
+          if [[ ! "${{ inputs.tag }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "仅支持正式版标签（格式 v年.月.日，不含 - 预览后缀），当前输入: ${{ inputs.tag }}" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Download GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p assets
+          gh release download "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --dir assets --clobber
+          gh release view "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' > release-body.md || true
+          ls -lh assets
+
+      - name: Sync to CNB Release
+        if: inputs.sync_cnb
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ vars.CNB_REPO }}
+        run: |
+          if [ -z "$CNB_TOKEN" ] || [ -z "$CNB_REPO" ]; then
+            echo "::warning::未配置 CNB_TOKEN 或 CNB_REPO，跳过同步 CNB"
+            exit 0
+          fi
+          node scripts/package/cnb-release.mjs \
+            --repo "$CNB_REPO" \
+            --tag "${{ inputs.tag }}" \
+            --assets-dir assets \
+            --body-file release-body.md
+
+      - name: Sync to Baidu Pan
+        if: inputs.sync_baidu_pan
+        env:
+          BAIDU_PAN_APP_KEY: ${{ secrets.BAIDU_PAN_APP_KEY }}
+          BAIDU_PAN_SECRET_KEY: ${{ secrets.BAIDU_PAN_SECRET_KEY }}
+          BAIDU_PAN_REFRESH_TOKEN: ${{ secrets.BAIDU_PAN_REFRESH_TOKEN }}
+          BAIDU_PAN_DIR: ${{ vars.BAIDU_PAN_DIR }}
+        run: |
+          if [ -z "$BAIDU_PAN_APP_KEY" ] || [ -z "$BAIDU_PAN_SECRET_KEY" ] || [ -z "$BAIDU_PAN_REFRESH_TOKEN" ] || [ -z "$BAIDU_PAN_DIR" ]; then
+            echo "::warning::未完整配置百度网盘凭据或 BAIDU_PAN_DIR，跳过同步百度网盘"
+            exit 0
+          fi
+          node scripts/package/baidu-pan-upload.mjs \
+            --dir "$BAIDU_PAN_DIR" \
+            --assets-dir assets \
+            --prune-old
