@@ -286,6 +286,7 @@ export async function syncBaiduPanRelease({
     fetchImpl = fetch,
     retries = 3,
     retryDelayMs = 2000,
+    onRefreshToken,
     log = (msg) => console.log(msg),
 }) {
     const dir = normalizeBaiduDir(remoteDir);
@@ -294,12 +295,17 @@ export async function syncBaiduPanRelease({
         throw new Error(`No matching Baidu Pan release assets found in ${assetsDir}`);
     }
 
-    const { accessToken } = await refreshAccessToken({
+    const tokenData = await refreshAccessToken({
         appKey,
         secretKey,
         refreshToken,
         fetchImpl,
     });
+    const { accessToken } = tokenData;
+    // 百度网盘 refresh_token 为一次性轮转：在开始上传前立即回调持久化新令牌，避免中途失败导致令牌丢失
+    if (typeof onRefreshToken === 'function' && tokenData.refreshToken) {
+        await onRefreshToken(tokenData.refreshToken);
+    }
 
     const uploaded = [];
     for (const filePath of files) {
@@ -337,7 +343,7 @@ function parseArgs(argv) {
     const options = { pruneOld: true };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
-        if (arg === '--dir' || arg === '--assets-dir') {
+        if (arg === '--dir' || arg === '--assets-dir' || arg === '--save-refresh-token-file') {
             options[arg.slice(2)] = argv[++i];
         } else if (arg === '--no-prune-old') {
             options.pruneOld = false;
@@ -357,10 +363,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const refreshToken = process.env.BAIDU_PAN_REFRESH_TOKEN || '';
     if (!opts.dir || !opts['assets-dir'] || !appKey || !secretKey || !refreshToken) {
         console.error(
-            'Usage: BAIDU_PAN_APP_KEY=... BAIDU_PAN_SECRET_KEY=... BAIDU_PAN_REFRESH_TOKEN=... node scripts/package/baidu-pan-upload.mjs --dir /apps/<app>/latest --assets-dir <dir>',
+            'Usage: BAIDU_PAN_APP_KEY=... BAIDU_PAN_SECRET_KEY=... BAIDU_PAN_REFRESH_TOKEN=... node scripts/package/baidu-pan-upload.mjs --dir /apps/<app>/latest --assets-dir <dir> [--save-refresh-token-file <path>]',
         );
         process.exit(1);
     }
+    const saveRefreshFile = opts['save-refresh-token-file'] || '';
     syncBaiduPanRelease({
         appKey,
         secretKey,
@@ -368,6 +375,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
         remoteDir: opts.dir,
         assetsDir: opts['assets-dir'],
         pruneOld: opts.pruneOld,
+        onRefreshToken: saveRefreshFile
+            ? (nextToken) => {
+                fs.writeFileSync(saveRefreshFile, nextToken, { encoding: 'utf8', mode: 0o600 });
+            }
+            : undefined,
     }).catch((err) => {
         console.error(err instanceof Error ? err.message : String(err));
         process.exit(1);

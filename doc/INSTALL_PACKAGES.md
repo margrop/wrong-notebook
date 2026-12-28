@@ -227,7 +227,7 @@ npm 使用 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OID
 | `APT_GPG_PRIVATE_KEY_BASE64` | APT 源签名用 GPG 私钥的 Base64，对应公钥位于官网仓库 `apt/wrong-notebook.asc` |
 | `PAGES_DEPLOY_KEY` | 具备 `margrop/wrong-notebook-github-pages` 读写权限的 SSH Deploy Key 私钥，由 `apt` Job 自动更新官网仓库 `apt/` 索引 |
 | `CNB_TOKEN` | 具备目标 CNB（cnb.cool）仓库 Release 写入权限的 Personal Access Token；与仓库变量 `CNB_REPO`（如 `margrop/wrong-notebook`）同时配置后，正式版由 `cnb` Job 自动同步全量安装包与 `SHA256SUMS.txt` 至 CNB 同名 Release，提供国内 CDN 免登录直链；未配置时仅输出警告并跳过 |
-| `BAIDU_PAN_APP_KEY` / `BAIDU_PAN_SECRET_KEY` / `BAIDU_PAN_REFRESH_TOKEN` | 百度网盘开放平台（`xpan`）OAuth 凭据；与仓库变量 `BAIDU_PAN_DIR`（如 `/apps/<应用名>/最新正式版`）同时配置后，正式版由 `baidu-pan` Job 自动上传全量各平台安装包与校验和，并在全部上传成功后清理旧版文件，配合永久分享文件夹链接使用；未配置时仅输出警告并跳过 |
+| `BAIDU_PAN_APP_KEY` / `BAIDU_PAN_SECRET_KEY` / `BAIDU_PAN_REFRESH_TOKEN` | 百度网盘开放平台（`xpan`）OAuth 凭据；与仓库变量 `BAIDU_PAN_DIR`（如 `/apps/<应用名>/最新正式版`）同时配置后，正式版由 `baidu-pan` Job 自动上传全量各平台安装包与校验和，并在全部上传成功后清理旧版文件，配合永久分享文件夹链接使用；因百度 `refresh_token` 为一次性轮转，建议同时配置 `BAIDU_PAN_SECRET_WRITE_TOKEN`（仅需本仓库 `Secrets: Read and write` 权限的 Fine-grained PAT）以便每次刷新后自动回写新令牌 |
 
 ## 目录结构
 

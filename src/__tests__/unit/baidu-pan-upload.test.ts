@@ -173,9 +173,10 @@ describe('baidu-pan-upload', () => {
         const dir = createTempDir();
         fs.writeFileSync(path.join(dir, 'WrongNotebook-Win-Setup-2026.12.26-x64.exe'), 'hello');
 
+        const savedTokens: string[] = [];
         const fetchMock = vi.fn<typeof fetch>()
-            // refresh token
-            .mockResolvedValueOnce(jsonResponse({ access_token: 'acc-ok', expires_in: 2592000 }))
+            // refresh token（模拟百度一次性轮转返回新 refresh_token）
+            .mockResolvedValueOnce(jsonResponse({ access_token: 'acc-ok', refresh_token: 'ref-next', expires_in: 2592000 }))
             // precreate (rapid upload)
             .mockResolvedValueOnce(jsonResponse({ errno: 0, return_type: 2 }))
             // list for prune
@@ -196,9 +197,11 @@ describe('baidu-pan-upload', () => {
             remoteDir: '/apps/app/latest',
             assetsDir: dir,
             fetchImpl: fetchMock,
+            onRefreshToken: (next) => { savedTokens.push(next); },
             log: () => {},
         });
 
+        expect(savedTokens).toEqual(['ref-next']);
         expect(res.uploaded).toHaveLength(1);
         expect(res.deleted).toEqual(['/apps/app/latest/WrongNotebook-Win-Setup-2026.12.20-x64.exe']);
     });

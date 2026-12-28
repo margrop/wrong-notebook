@@ -43,6 +43,7 @@ export function syncBaiduPanRelease(options: {
     fetchImpl?: typeof fetch;
     retries?: number;
     retryDelayMs?: number;
+    onRefreshToken?: (nextToken: string) => void | Promise<void>;
     log?: (msg: string) => void;
 }): Promise<{
     dir: string;

@@ -72,12 +72,29 @@ jobs:
           BAIDU_PAN_SECRET_KEY: ${{ secrets.BAIDU_PAN_SECRET_KEY }}
           BAIDU_PAN_REFRESH_TOKEN: ${{ secrets.BAIDU_PAN_REFRESH_TOKEN }}
           BAIDU_PAN_DIR: ${{ vars.BAIDU_PAN_DIR }}
+          BAIDU_PAN_SECRET_WRITE_TOKEN: ${{ secrets.BAIDU_PAN_SECRET_WRITE_TOKEN }}
         run: |
           if [ -z "$BAIDU_PAN_APP_KEY" ] || [ -z "$BAIDU_PAN_SECRET_KEY" ] || [ -z "$BAIDU_PAN_REFRESH_TOKEN" ] || [ -z "$BAIDU_PAN_DIR" ]; then
             echo "::warning::未完整配置百度网盘凭据或 BAIDU_PAN_DIR，跳过同步百度网盘"
             exit 0
           fi
+          TOKEN_FILE="$RUNNER_TEMP/baidu-pan-refresh-token.txt"
+          rm -f "$TOKEN_FILE"
+          set +e
           node scripts/package/baidu-pan-upload.mjs \
             --dir "$BAIDU_PAN_DIR" \
             --assets-dir assets \
-            --prune-old
+            --prune-old \
+            --save-refresh-token-file "$TOKEN_FILE"
+          STATUS=$?
+          set -e
+          if [ -s "$TOKEN_FILE" ]; then
+            if [ -n "$BAIDU_PAN_SECRET_WRITE_TOKEN" ]; then
+              GH_TOKEN="$BAIDU_PAN_SECRET_WRITE_TOKEN" gh secret set BAIDU_PAN_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$TOKEN_FILE"
+              echo "已自动轮转更新 GitHub Secret BAIDU_PAN_REFRESH_TOKEN"
+            else
+              echo "::warning::百度网盘 refresh_token 为一次性轮转，未配置 BAIDU_PAN_SECRET_WRITE_TOKEN（需本仓库 Secrets 写权限的 PAT），无法自动回写新令牌"
+            fi
+          fi
+          rm -f "$TOKEN_FILE"
+          exit "$STATUS"
