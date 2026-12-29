@@ -1,86 +1,65 @@
 "use client";
 
-import { MarkdownRenderer } from "@/components/markdown-renderer";
-import { PrintQuestionText } from "@/components/print-preview/print-question-text";
-import { QuestionFigure } from "@/components/question-figure";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { resolveQuestionAnswerSpacePx } from "@/lib/exam/exam-answer-space";
 
-export interface PracticePrintableQuestion {
-    questionText: string;
-    answerText: string;
-    analysis: string;
-    figureSvg?: string | null;
-}
-
-interface PracticePrintSheetProps {
-    question: PracticePrintableQuestion;
+interface PracticePrintHeaderProps {
     difficulty?: string | null;
     subjectName?: string | null;
     generatedAt?: string | null;
-    showAnswer: boolean;
 }
 
-/** 仅在打印时呈现的干净单题版面：隐藏交互控件，按 A4 纸张输出题干、配图与答题留白（或参考答案） */
-export function PracticePrintSheet({
-    question,
+/** 打印时展示的简洁题头：不重复渲染题干，避免与屏幕内容产生重复 DOM 节点 */
+export function PracticePrintHeader({
     difficulty,
     subjectName,
     generatedAt,
-    showAnswer,
-}: PracticePrintSheetProps) {
+}: PracticePrintHeaderProps) {
     const { t, language } = useLanguage();
     const difficultyLabel = difficulty
         ? t.practice.difficulty[difficulty as keyof typeof t.practice.difficulty] ?? difficulty
         : null;
-    const answerSpacePx = showAnswer
-        ? 0
-        : resolveQuestionAnswerSpacePx("auto", question.questionText || "", undefined, question.answerText);
 
     return (
-        <article
+        <header
             translate="no"
-            className="notranslate hidden print:block text-black"
-            data-testid="practice-print-sheet"
+            className="notranslate hidden print:block mb-5 border-b border-black/20 pb-3 text-black"
+            data-testid="practice-print-header"
         >
-            <header className="mb-5 border-b border-black/20 pb-3">
-                <h1 className="text-xl font-bold">{t.practice.printSheetTitle || t.practice.title}</h1>
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-                    {subjectName && <span>{subjectName}</span>}
-                    {difficultyLabel && <span>{difficultyLabel}</span>}
-                    {generatedAt && (
-                        <span>
-                            {new Date(generatedAt).toLocaleString(language === "zh" ? "zh-CN" : "en-US")}
-                        </span>
-                    )}
-                </div>
-            </header>
+            <h1 className="text-xl font-bold">{t.practice.printSheetTitle || t.practice.title}</h1>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                {subjectName && <span>{subjectName}</span>}
+                {difficultyLabel && <span>{difficultyLabel}</span>}
+                {generatedAt && (
+                    <span>
+                        {new Date(generatedAt).toLocaleString(language === "zh" ? "zh-CN" : "en-US")}
+                    </span>
+                )}
+            </div>
+        </header>
+    );
+}
 
-            <section className="mb-4">
-                <PrintQuestionText content={question.questionText} />
-                {question.figureSvg && <QuestionFigure svg={question.figureSvg} />}
-            </section>
+interface PracticePrintAnswerSpaceProps {
+    questionText: string;
+    answerText: string;
+    showAnswer: boolean;
+}
 
-            {showAnswer ? (
-                <section className="mt-6 space-y-4 border-t border-black/20 pt-4">
-                    <div>
-                        <h2 className="mb-1.5 text-base font-semibold">{t.practice.correctAnswer}</h2>
-                        <MarkdownRenderer content={question.answerText} />
-                    </div>
-                    {question.analysis.trim() && (
-                        <div>
-                            <h2 className="mb-1.5 text-base font-semibold">{t.practice.detailedAnalysis}</h2>
-                            <MarkdownRenderer content={question.analysis} />
-                        </div>
-                    )}
-                </section>
-            ) : (
-                <div
-                    className="print-answer-space"
-                    style={{ minHeight: `${answerSpacePx}px` }}
-                    data-testid="practice-print-answer-space"
-                />
-            )}
-        </article>
+/** 未展开参考答案时，仅在打印版面中自动预留手写作答空白 */
+export function PracticePrintAnswerSpace({
+    questionText,
+    answerText,
+    showAnswer,
+}: PracticePrintAnswerSpaceProps) {
+    if (showAnswer) return null;
+    const answerSpacePx = resolveQuestionAnswerSpacePx("auto", questionText || "", undefined, answerText);
+
+    return (
+        <div
+            className="print-answer-space hidden print:block"
+            style={{ minHeight: `${answerSpacePx}px` }}
+            data-testid="practice-print-answer-space"
+        />
     );
 }

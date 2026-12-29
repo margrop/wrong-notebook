@@ -4,7 +4,10 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticeQuestionActions } from "@/components/practice/practice-question-actions";
-import { PracticePrintSheet } from "@/components/practice/practice-print-sheet";
+import {
+    PracticePrintAnswerSpace,
+    PracticePrintHeader,
+} from "@/components/practice/practice-print-sheet";
 import { zh } from "@/lib/i18n/zh";
 
 vi.mock("@/contexts/LanguageContext", () => ({
@@ -16,18 +19,6 @@ vi.mock("@/lib/feedback", () => ({
         success: vi.fn(),
         error: vi.fn(),
     },
-}));
-
-vi.mock("@/components/markdown-renderer", () => ({
-    MarkdownRenderer: ({ content }: { content: string }) => <div>{content}</div>,
-}));
-
-vi.mock("@/components/print-preview/print-question-text", () => ({
-    PrintQuestionText: ({ content }: { content: string }) => <div>{content}</div>,
-}));
-
-vi.mock("@/components/question-figure", () => ({
-    QuestionFigure: ({ svg }: { svg?: string | null }) => (svg ? <div data-testid="mock-figure">{svg}</div> : null),
 }));
 
 const sampleQuestion = {
@@ -97,51 +88,50 @@ describe("PracticeQuestionActions", () => {
     });
 });
 
-describe("PracticePrintSheet", () => {
-    it("未展开答案时预留作答空白且不渲染参考答案与解析", () => {
+describe("PracticePrintHeader & PracticePrintAnswerSpace", () => {
+    it("打印题头仅在打印时展示且带有防翻译标记", () => {
         act(() => {
             root.render(
-                <PracticePrintSheet
-                    question={{
-                        questionText: sampleQuestion.questionText,
-                        answerText: sampleQuestion.answerText,
-                        analysis: sampleQuestion.analysis,
-                        figureSvg: "<svg></svg>",
-                    }}
+                <PracticePrintHeader
                     difficulty="medium"
                     subjectName="数学"
+                />,
+            );
+        });
+
+        const header = container.querySelector('[data-testid="practice-print-header"]') as HTMLElement;
+        expect(header).toBeTruthy();
+        expect(header.getAttribute("translate")).toBe("no");
+        expect(header.className).toContain("hidden");
+        expect(header.className).toContain("print:block");
+        expect(header.textContent).toContain("变式练习题");
+        expect(header.textContent).toContain("数学");
+    });
+
+    it("未展开答案时预留作答空白，展开答案后不再渲染空白占位", () => {
+        act(() => {
+            root.render(
+                <PracticePrintAnswerSpace
+                    questionText={sampleQuestion.questionText}
+                    answerText={sampleQuestion.answerText}
                     showAnswer={false}
                 />,
             );
         });
+        const space = container.querySelector('[data-testid="practice-print-answer-space"]') as HTMLElement;
+        expect(space).toBeTruthy();
+        expect(space.className).toContain("hidden");
+        expect(space.className).toContain("print:block");
 
-        const sheet = container.querySelector('[data-testid="practice-print-sheet"]') as HTMLElement;
-        expect(sheet).toBeTruthy();
-        expect(sheet.getAttribute("translate")).toBe("no");
-        expect(sheet.className).toContain("hidden");
-        expect(sheet.className).toContain("print:block");
-        expect(container.querySelector('[data-testid="practice-print-answer-space"]')).toBeTruthy();
-        expect(container.querySelector('[data-testid="mock-figure"]')).toBeTruthy();
-        expect(container.textContent).not.toContain(sampleQuestion.answerText);
-    });
-
-    it("已展开答案时渲染参考答案与详细解析，不再渲染作答空白", () => {
         act(() => {
             root.render(
-                <PracticePrintSheet
-                    question={{
-                        questionText: sampleQuestion.questionText,
-                        answerText: sampleQuestion.answerText,
-                        analysis: sampleQuestion.analysis,
-                    }}
-                    difficulty="hard"
+                <PracticePrintAnswerSpace
+                    questionText={sampleQuestion.questionText}
+                    answerText={sampleQuestion.answerText}
                     showAnswer={true}
                 />,
             );
         });
-
         expect(container.querySelector('[data-testid="practice-print-answer-space"]')).toBeNull();
-        expect(container.textContent).toContain(sampleQuestion.answerText);
-        expect(container.textContent).toContain(sampleQuestion.analysis);
     });
 });
