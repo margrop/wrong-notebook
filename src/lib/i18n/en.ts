@@ -924,6 +924,8 @@ export const en = {
             sourceBankVariant: "Variant from bank",
             lastGeneratedAt: "Generated at {time}. Click Regenerate for a new question.",
             viewOriginal: "View original",
+            printQuestion: "Print Question",
+            printSheetTitle: "Practice Variant",
             history: {
                 title: "Smart Practice",
                 subtitle: "Browse generated variants by notebook, knowledge point, difficulty and attempt status; repeat a question without generating it again.",

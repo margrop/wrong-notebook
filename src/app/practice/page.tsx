@@ -16,6 +16,11 @@ import { DifficultyPicker, DifficultySelect } from "@/components/practice/diffic
 import { GenerateButton } from "@/components/practice/generate-button";
 import { PracticeSourcePicker } from "@/components/practice/source-picker";
 import { PracticeFeedback } from "@/components/practice/practice-feedback";
+import { PracticeQuestionActions } from "@/components/practice/practice-question-actions";
+import {
+    PracticePrintAnswerSpace,
+    PracticePrintHeader,
+} from "@/components/practice/practice-print-sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/lib/page-title";
 import { usePracticeSession } from "@/lib/hooks/use-practice-session";
@@ -43,20 +48,35 @@ function PracticeContent() {
     };
 
     return (
-        <div className="max-w-3xl mx-auto space-y-8">
-            <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div className="max-w-3xl mx-auto space-y-8 print:max-w-none print:space-y-0">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-4 print:hidden">
                 <Button variant="ghost" onClick={goBack}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     {t.common?.back || "Back"}
                 </Button>
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/error-items/${errorItemId}`}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        {t.practice.viewOriginal || t.practice.history?.viewOriginal || "View original"}
-                    </Link>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    {question && (
+                        <PracticeQuestionActions
+                            question={{
+                                id: errorItemId,
+                                subject: null,
+                                difficulty: session.generatedDifficulty || session.difficulty,
+                                questionText: question.questionText,
+                                answerText: question.answerText,
+                                analysis: question.analysis,
+                                errorItem: null,
+                            }}
+                        />
+                    )}
+                    <Button variant="ghost" size="sm" asChild>
+                        <Link href={`/error-items/${errorItemId}`}>
+                            <Eye className="mr-2 h-4 w-4" />
+                            {t.practice.viewOriginal || t.practice.history?.viewOriginal || "View original"}
+                        </Link>
+                    </Button>
+                </div>
             </div>
-            <div className="text-center space-y-4">
+            <div className="text-center space-y-4 print:hidden">
                 <h1 className="text-3xl font-bold">{t.practice.title}</h1>
                 <p className="text-muted-foreground">
                     {t.practice.subtitle}
@@ -85,9 +105,14 @@ function PracticeContent() {
             </div>
 
             {question && (
-                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <Card className="border-primary/50 shadow-lg">
-                        <CardHeader>
+                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 print:animate-none print:space-y-4 print:text-black">
+                    <PracticePrintHeader
+                        difficulty={session.generatedDifficulty || session.difficulty}
+                        generatedAt={session.generatedAt}
+                    />
+
+                    <Card className="border-primary/50 shadow-lg print:border-0 print:shadow-none print:bg-transparent">
+                        <CardHeader className="print:hidden">
                             <CardTitle className="flex flex-wrap justify-between items-center gap-2" data-testid="practice-question-title">
                                 <span>{t.app.practiceProblem}</span>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -97,18 +122,26 @@ function PracticeContent() {
                                 </div>
                             </CardTitle>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="print:p-0">
                             {session.generatedAt && (
-                                <p className="mb-3 text-xs text-muted-foreground">
+                                <p className="mb-3 text-xs text-muted-foreground print:hidden">
                                     {(t.practice.lastGeneratedAt || "Generated at {time}").replace("{time}", new Date(session.generatedAt).toLocaleString(language === "zh" ? "zh-CN" : "en-US"))}
                                 </p>
                             )}
-                            <MarkdownRenderer content={question.questionText} className="font-medium" />
-                            <QuestionFigure svg={question.figureSvg} />
+                            <div translate="no" className="notranslate">
+                                <MarkdownRenderer content={question.questionText} className="font-medium print:font-normal" />
+                                <QuestionFigure svg={question.figureSvg} />
+                            </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-blue-200">
+                    <PracticePrintAnswerSpace
+                        questionText={question.questionText}
+                        answerText={question.answerText}
+                        showAnswer={session.showAnswer}
+                    />
+
+                    <Card className="border-blue-200 print:hidden">
                         <CardHeader>
                             <CardTitle className="text-blue-600">
                                 {t.app.yourAnswer || "Your Answer"}
@@ -138,41 +171,45 @@ function PracticeContent() {
                         </CardContent>
                     </Card>
 
-                    <PracticeFeedback
-                        isSubmitted={session.isSubmitted}
-                        grading={session.grading}
-                        isCorrect={session.isCorrect}
-                        gradeFailed={session.gradeFailed}
-                        gradeReason={session.gradeReason}
-                        notes={session.notes}
-                        canSubmit={!!session.userAnswer.trim()}
-                        onSubmit={session.submitAnswer}
-                        onReveal={session.revealAnswer}
-                    />
+                    <div className="print:hidden">
+                        <PracticeFeedback
+                            isSubmitted={session.isSubmitted}
+                            grading={session.grading}
+                            isCorrect={session.isCorrect}
+                            gradeFailed={session.gradeFailed}
+                            gradeReason={session.gradeReason}
+                            notes={session.notes}
+                            canSubmit={!!session.userAnswer.trim()}
+                            onSubmit={session.submitAnswer}
+                            onReveal={session.revealAnswer}
+                        />
+                    </div>
 
                     {session.showAnswer && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-top-2">
-                            <PracticeResultCard
-                                key={session.questionVersion}
-                                errorItemId={errorItemId}
-                                suggested={session.suggestedResult}
-                                question={question}
-                                difficulty={session.generatedDifficulty}
-                            />
-                            <Card className="bg-muted/50">
-                                <CardHeader>
-                                    <CardTitle className="text-green-600">{t.practice.correctAnswer}</CardTitle>
+                        <div className="space-y-6 animate-in fade-in slide-in-from-top-2 print:animate-none print:space-y-4 print:border-t print:border-black/20 print:pt-4">
+                            <div className="print:hidden">
+                                <PracticeResultCard
+                                    key={session.questionVersion}
+                                    errorItemId={errorItemId}
+                                    suggested={session.suggestedResult}
+                                    question={question}
+                                    difficulty={session.generatedDifficulty}
+                                />
+                            </div>
+                            <Card className="bg-muted/50 print:border-0 print:shadow-none print:bg-transparent">
+                                <CardHeader className="print:px-0 print:py-1">
+                                    <CardTitle className="text-green-600 print:text-black print:text-base">{t.practice.correctAnswer}</CardTitle>
                                 </CardHeader>
-                                <CardContent>
-                                    <MarkdownRenderer content={question.answerText} className="font-bold" />
+                                <CardContent className="print:px-0 print:pb-0">
+                                    <MarkdownRenderer content={question.answerText} className="font-bold print:font-normal" />
                                 </CardContent>
                             </Card>
 
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>{t.practice.detailedAnalysis}</CardTitle>
+                            <Card className="print:border-0 print:shadow-none print:bg-transparent">
+                                <CardHeader className="print:px-0 print:py-1">
+                                    <CardTitle className="print:text-black print:text-base">{t.practice.detailedAnalysis}</CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-4 print:px-0 print:pb-0">
                                     <MarkdownRenderer content={question.analysis} />
                                 </CardContent>
                             </Card>
@@ -194,7 +231,7 @@ function PracticeRoot() {
 
     if (questionId) {
         return (
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div className="mx-auto max-w-3xl space-y-6 print:max-w-none print:space-y-0">
                 <PracticeQuestionDetailView questionId={questionId} />
             </div>
         );
@@ -206,7 +243,7 @@ function PracticeRoot() {
 
 export default function PracticePage() {
     return (
-        <main className="min-h-screen px-4 py-6 md:px-8 md:py-8">
+        <main className="min-h-screen px-4 py-6 md:px-8 md:py-8 print:min-h-0 print:p-0">
             <Suspense fallback={
                 <div className="flex justify-center p-8">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
