@@ -299,7 +299,7 @@ describe("GitHub 与 CNB 双源智能择优与回退", () => {
                 return Promise.resolve(new Response("server error", { status: 502 }));
             }
             return Promise.resolve(new Response(payload, { status: 200 }));
-        }) as unknown as typeof fetch;
+        });
 
         const res = await updater.downloadUpdateAsset({
             tag: "v2026.12.26",
@@ -307,7 +307,7 @@ describe("GitHub 与 CNB 双源智能择优与回退", () => {
             expectedSha256: expectedSha,
             sources: [updater.UPDATE_SOURCES.cnb, updater.UPDATE_SOURCES.github],
             destDir: dir,
-            fetchImpl: fallbackFetch,
+            fetchImpl: fallbackFetch as unknown as typeof fetch,
         });
         expect(res.source.id).toBe("github");
         expect(res.reused).toBe(false);
@@ -321,7 +321,7 @@ describe("GitHub 与 CNB 双源智能择优与回退", () => {
             expectedSha256: expectedSha,
             sources: [updater.UPDATE_SOURCES.cnb, updater.UPDATE_SOURCES.github],
             destDir: dir,
-            fetchImpl: fallbackFetch,
+            fetchImpl: fallbackFetch as unknown as typeof fetch,
         });
         expect(reused.reused).toBe(true);
         expect(fallbackFetch).not.toHaveBeenCalled();
@@ -342,7 +342,7 @@ describe("GitHub 与 CNB 双源智能择优与回退", () => {
             url: "http://example.com/file.exe",
             destPath: badPath,
             expectedSha256: expectedSha,
-            fetchImpl: fallbackFetch,
+            fetchImpl: fallbackFetch as unknown as typeof fetch,
         })).rejects.toThrow("non-HTTPS");
     });
 });
