@@ -4,11 +4,12 @@
  *   - 启动时用 Electron 自带的 Node（ELECTRON_RUN_AS_NODE）运行 resources/server/launcher.js，
  *     服务始终只监听 127.0.0.1，端口被占用时自动顺延
  *   - 支持在完成初始化后按需开启局域网访问：通过受限的私有网段 HTTP 网关转发到本机服务，默认关闭
+ *   - 支持后台全自动更新：并发探测 GitHub 与 CNB 加速源自动择优，SHA-256 校验后退出时静默安装
  *   - 数据目录为系统的应用数据目录（userData/data），卸载或升级不会删除
  *   - 全新安装还没有管理员时，直接打开一次性初始化链接设置管理员账号
  *   - 外部链接用系统浏览器打开；退出时结束服务进程与局域网网关
  */
-const { app, BrowserWindow, Menu, shell, dialog, session, screen, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, Notification, shell, dialog, session, screen, clipboard } = require('electron');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
@@ -23,6 +24,7 @@ const {
     readDesktopSettings,
     writeDesktopSettings,
 } = require('./lan-access');
+const { createAutoUpdater, isAutoUpdateEnvDisabled } = require('./auto-updater');
 const { resolveLocale, desktopText } = require('./locale-text');
 
 // 系统全局代理或代理软件残留配置会劫持回环地址，导致内置服务窗口白屏或 502；固定直连本机
@@ -47,6 +49,8 @@ let dataDir = '';
 let lanProxy = null;
 /** 'off' | 'session' | 'persistent' */
 let lanMode = 'off';
+let autoUpdater = null;
+let relaunchAfterUpdate = false;
 let quitting = false;
 /** spawn 失败（ENOENT/EACCES 等）时记录，让 waitForHealthy 立即报错而不是等满 180 秒 */
 let serverError = null;
@@ -67,6 +71,170 @@ function closeServerLog() {
     if (!serverLog || serverLogClosed) return;
     serverLogClosed = true;
     serverLog.end();
+}
+
+function updateSourceLabel(sourceId) {
+    return sourceId === 'cnb' ? localeText.update.sourceCnb : localeText.update.sourceGithub;
+}
+
+/** 若后台已下载并校验好更新包，退出前启动静默安装进程 */
+function applyPendingUpdateOnQuit() {
+    if (!autoUpdater) return;
+    autoUpdater.stop();
+    autoUpdater.applyPendingUpdate({ relaunch: relaunchAfterUpdate });
+}
+
+/** 立即退出并应用已就绪的更新包，完成后自动重新打开应用 */
+function restartToInstallUpdate() {
+    if (!autoUpdater || !autoUpdater.getPendingUpdate()) return;
+    relaunchAfterUpdate = true;
+    app.quit();
+}
+
+/** 新版本在后台下载并校验完成后，发送非打扰系统通知；点击通知可立即重启更新 */
+function notifyUpdateReady(update) {
+    buildApplicationMenu();
+    if (quitting || !Notification || typeof Notification.isSupported !== 'function' || !Notification.isSupported()) {
+        return;
+    }
+    try {
+        const notice = new Notification({
+            title: localeText.update.readyNotificationTitle(update.version),
+            body: localeText.update.readyNotificationBody,
+            icon: path.join(__dirname, 'icon.png'),
+        });
+        notice.on('click', () => restartToInstallUpdate());
+        notice.show();
+    } catch {
+        // 部分 Linux 桌面环境无通知守护进程，静默忽略
+    }
+}
+
+/** 菜单/右键入口：手动检查更新（若更新已就绪则直接提供立即重启或退出时自动安装） */
+async function triggerManualUpdateCheck() {
+    const owner = win && !win.isDestroyed() ? win : undefined;
+    const showBox = (options) => (owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options));
+
+    if (isAutoUpdateEnvDisabled(process.env)) {
+        await showBox({
+            type: 'info',
+            title: localeText.update.disabledTitle,
+            message: localeText.update.disabledTitle,
+            detail: localeText.update.disabledDetail,
+            buttons: [localeText.update.closeButton],
+            defaultId: 0,
+            noLink: true,
+        });
+        return;
+    }
+
+    if (!autoUpdater) return;
+
+    const existing = autoUpdater.getPendingUpdate();
+    if (existing) {
+        const { response } = await showBox({
+            type: 'info',
+            title: localeText.update.title,
+            message: localeText.update.readyDialogMessage(existing.version),
+            detail: localeText.update.readyDialogDetail(updateSourceLabel(existing.source)),
+            buttons: [localeText.update.restartNowButton, localeText.update.installOnQuitButton],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+        });
+        if (response === 0) restartToInstallUpdate();
+        return;
+    }
+
+    const result = await autoUpdater.checkAndDownload({ manual: true });
+    if (quitting) return;
+
+    if (result.status === 'ready' && result.update) {
+        const { response } = await showBox({
+            type: 'info',
+            title: localeText.update.title,
+            message: localeText.update.readyDialogMessage(result.update.version),
+            detail: localeText.update.readyDialogDetail(updateSourceLabel(result.update.source)),
+            buttons: [localeText.update.restartNowButton, localeText.update.installOnQuitButton],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+        });
+        if (response === 0) restartToInstallUpdate();
+        return;
+    }
+
+    if (result.status === 'up-to-date') {
+        await showBox({
+            type: 'info',
+            title: localeText.update.upToDateTitle,
+            message: localeText.update.upToDateTitle,
+            detail: localeText.update.upToDateDetail(result.currentVersion, updateSourceLabel(result.source)),
+            buttons: [localeText.update.closeButton],
+            defaultId: 0,
+            noLink: true,
+        });
+        return;
+    }
+
+    if (result.status === 'manual-required') {
+        const { response } = await showBox({
+            type: 'info',
+            title: localeText.update.title,
+            message: localeText.update.manualRequiredTitle(result.latestVersion),
+            detail: localeText.update.manualRequiredDetail(result.installType),
+            buttons: [localeText.update.openReleaseButton, localeText.update.closeButton],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+        });
+        if (response === 0 && result.releaseUrl && isSafeExternalUrl(result.releaseUrl)) {
+            shell.openExternal(result.releaseUrl);
+        }
+        return;
+    }
+
+    if (result.status === 'error') {
+        await showBox({
+            type: 'warning',
+            title: localeText.update.checkFailedTitle,
+            message: localeText.update.checkFailedTitle,
+            detail: localeText.update.checkFailedDetail,
+            buttons: [localeText.update.closeButton],
+            defaultId: 0,
+            noLink: true,
+        });
+    }
+}
+
+function buildUpdateMenuItems() {
+    const state = autoUpdater
+        ? autoUpdater.getState()
+        : { enabled: !isAutoUpdateEnvDisabled(process.env), envDisabled: isAutoUpdateEnvDisabled(process.env), checking: false, pendingUpdate: null };
+
+    const actionItem = state.pendingUpdate
+        ? {
+            label: localeText.menu.restartToUpdate(state.pendingUpdate.version),
+            click: () => restartToInstallUpdate(),
+        }
+        : {
+            label: state.checking ? localeText.menu.checkingUpdates : localeText.menu.checkForUpdates,
+            enabled: !state.checking && !state.envDisabled,
+            click: () => { void triggerManualUpdateCheck(); },
+        };
+
+    const toggleItem = {
+        label: localeText.menu.autoUpdateToggle,
+        type: 'checkbox',
+        checked: state.enabled,
+        enabled: !state.envDisabled && Boolean(autoUpdater),
+        click: (menuItem) => {
+            if (!autoUpdater) return;
+            autoUpdater.setEnabled(Boolean(menuItem.checked));
+        },
+    };
+
+    return [actionItem, toggleItem];
 }
 
 function findFreePort(port, attempts = 50) {
@@ -450,6 +618,7 @@ function attachNavigationHandlers(contents) {
                 label: lanProxy ? localeText.menu.lanAccessOn : localeText.menu.lanAccessOff,
                 click: () => { void openLanAccessDialog(); },
             },
+            ...buildUpdateMenuItems(),
             { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
             { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
         );
@@ -514,7 +683,7 @@ function handleDownloadFinished(item, contents, state) {
     }
 }
 
-/** 应用菜单：文件菜单提供局域网访问、数据目录、日志目录与退出入口；非 macOS 菜单栏隐藏，按 Alt 可显示 */
+/** 应用菜单：文件菜单提供局域网访问、自动更新、数据目录、日志目录与退出入口；非 macOS 菜单栏隐藏，按 Alt 可显示 */
 function buildApplicationMenu() {
     const template = [];
     if (process.platform === 'darwin') template.push({ role: 'appMenu' });
@@ -525,6 +694,8 @@ function buildApplicationMenu() {
                 label: lanProxy ? localeText.menu.lanAccessOn : localeText.menu.lanAccessOff,
                 click: () => { void openLanAccessDialog(); },
             },
+            { type: 'separator' },
+            ...buildUpdateMenuItems(),
             { type: 'separator' },
             { label: localeText.menu.openDataDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data')) },
             { label: localeText.menu.openLogDir, click: () => openDirectory(path.join(app.getPath('userData'), 'data', 'logs')) },
@@ -578,7 +749,7 @@ function createWindow() {
 async function boot() {
     // 就绪后 app.getLocale() 才能可靠反映系统语言；英文系统切换英文文案
     localeText = desktopText(resolveLocale(app.getLocale()));
-    // 各平台都提供文件菜单（局域网访问/数据目录/日志目录）；其他平台菜单栏隐藏，按 Alt 可显示
+    // 各平台都提供文件菜单（局域网访问/自动更新/数据目录/日志目录）；其他平台菜单栏隐藏，按 Alt 可显示
     buildApplicationMenu();
     configureSession();
     createWindow();
@@ -599,6 +770,16 @@ async function boot() {
             writeDesktopLog(`[desktop] 自动恢复局域网访问失败：${String((error && error.message) || error)}`);
         }
     }
+    autoUpdater = createAutoUpdater({
+        currentVersion: app.getVersion(),
+        dataDir,
+        isPackaged: app.isPackaged,
+        onLog: writeDesktopLog,
+        onStateChange: () => buildApplicationMenu(),
+        onUpdateReady: (update) => notifyUpdateReady(update),
+    });
+    buildApplicationMenu();
+    autoUpdater.start();
     if (win) win.loadURL(startUrl());
 }
 
@@ -623,14 +804,16 @@ if (!app.requestSingleInstanceLock()) {
     });
     app.on('before-quit', (event) => {
         quitting = true;
-        // 服务与局域网网关均已退出或已经确认过退出：关闭日志流后放行
+        // 服务与局域网网关均已退出或已经确认过退出：应用待安装更新并关闭日志流后放行
         if (exitConfirmed || (!lanProxy && (!server || server.exitCode !== null))) {
+            applyPendingUpdateOnQuit();
             closeServerLog();
             return;
         }
         event.preventDefault();
         if (shutdownPromise) return;
         shutdownPromise = shutdownServer().then(() => {
+            applyPendingUpdateOnQuit();
             exitConfirmed = true;
             closeServerLog();
             app.quit();

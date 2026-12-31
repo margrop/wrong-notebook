@@ -288,6 +288,8 @@ npm install -g wrong-notebook
 wrong-notebook --port 3000
 ```
 
+桌面版默认开启后台全自动更新：按当前网络自动在官方 GitHub Releases 与 CNB 国内加速源之间择优，后台下载并校验 `SHA256SUMS.txt` 后在退出时自动静默完成升级（支持 Windows 安装版/免安装版、macOS、Linux AppImage；可在菜单栏「文件」或右键菜单中开关或立即重启更新）。
+
 安卓单机版内置服务端，安装后直接使用，数据保存在本机（卸载 App 会删除数据；数据含 API Key，不参与系统备份，卸载或换机前请在设置中导出备份）；需要 Android 8.0 及以上的 64 位 ARM 设备，已适配 Android 15+ 的 16KB 内存页。两个版本都由系统的 Android System WebView 显示界面，需要 WebView 111 及以上，版本过旧时页面顶部会提示升级（没有 Google Play 的手机可在手机自带的应用商店升级）。客户端版不内置服务端，首次打开时填写已部署的服务器地址（如 `http://192.168.1.10:3000`），可在「设置 → 关于」中更换服务器，需要 Android 7.0 及以上。两种 App 都支持拍照上传、导出文件和系统打印，可以同时安装。数据目录、默认账号、本地构建方法见 [INSTALL_PACKAGES.md](doc/INSTALL_PACKAGES.md)。
 
 ### 方式二：Docker 镜像部署（推荐用于服务器 / NAS）

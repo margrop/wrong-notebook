@@ -33,9 +33,39 @@ function desktopText(locale) {
                 file: 'File',
                 lanAccessOff: 'LAN Access…',
                 lanAccessOn: 'LAN Access (Enabled)…',
+                checkForUpdates: 'Check for Updates…',
+                checkingUpdates: 'Checking for Updates…',
+                restartToUpdate: (version) => `Restart to Update (v${version})`,
+                autoUpdateToggle: 'Automatic Updates',
                 openDataDir: 'Open Data Folder',
                 openLogDir: 'Open Log Folder',
                 quit: 'Quit',
+            },
+            update: {
+                title: 'Software Update',
+                sourceGithub: 'GitHub',
+                sourceCnb: 'CNB Mirror',
+                readyNotificationTitle: (version) => `Update v${version} ready`,
+                readyNotificationBody: 'Downloaded and verified in the background. It will install automatically when you quit, or click to restart now.',
+                readyDialogMessage: (version) => `Version v${version} is ready to install`,
+                readyDialogDetail: (sourceLabel) =>
+                    `The update package has been downloaded and verified via ${sourceLabel}.\nChoose "Restart & Update" to apply now, or it will install automatically when you quit.`,
+                restartNowButton: 'Restart & Update',
+                installOnQuitButton: 'Install on Quit',
+                upToDateTitle: 'You are up to date',
+                upToDateDetail: (version, sourceLabel) =>
+                    `Current version v${version} is already the latest release (checked via ${sourceLabel}).`,
+                manualRequiredTitle: (version) => `Version v${version} is available`,
+                manualRequiredDetail: (installType) =>
+                    installType === 'linux-deb'
+                        ? 'This installation is managed as a .deb package and requires administrator privileges. Run "sudo apt update && sudo apt upgrade" or open the release page to download.'
+                        : 'The current installation directory is not writable for automatic replacement. Open the release page to download the update manually.',
+                openReleaseButton: 'Open Release Page',
+                checkFailedTitle: 'Update check failed',
+                checkFailedDetail: 'Could not reach GitHub or CNB right now. Check your network connection and try again later.',
+                disabledTitle: 'Automatic updates disabled',
+                disabledDetail: 'Update checks are disabled by the UPDATE_CHECK_DISABLED environment variable.',
+                closeButton: 'Close',
             },
             lan: {
                 title: 'LAN Access',
@@ -112,9 +142,39 @@ function desktopText(locale) {
             file: '文件',
             lanAccessOff: '局域网访问…',
             lanAccessOn: '局域网访问（已开启）…',
+            checkForUpdates: '检查更新…',
+            checkingUpdates: '正在检查更新…',
+            restartToUpdate: (version) => `重启并更新至 v${version}`,
+            autoUpdateToggle: '自动更新',
             openDataDir: '打开数据目录',
             openLogDir: '打开日志目录',
             quit: '退出',
+        },
+        update: {
+            title: '软件更新',
+            sourceGithub: 'GitHub 官方源',
+            sourceCnb: 'CNB 加速源',
+            readyNotificationTitle: (version) => `新版本 v${version} 已就绪`,
+            readyNotificationBody: '已在后台下载并校验完成。退出应用时将自动静默安装，点击此通知可立即重启更新。',
+            readyDialogMessage: (version) => `新版本 v${version} 已准备就绪`,
+            readyDialogDetail: (sourceLabel) =>
+                `更新包已通过${sourceLabel}下载并完成 SHA-256 校验。\n选择「立即重启更新」可马上完成升级，或继续使用，退出应用时将自动静默安装。`,
+            restartNowButton: '立即重启更新',
+            installOnQuitButton: '退出时自动安装',
+            upToDateTitle: '当前已是最新版本',
+            upToDateDetail: (version, sourceLabel) =>
+                `当前版本 v${version} 已是最新正式版（检测来源：${sourceLabel}）。`,
+            manualRequiredTitle: (version) => `发现新版本 v${version}`,
+            manualRequiredDetail: (installType) =>
+                installType === 'linux-deb'
+                    ? '当前为 .deb 系统包安装，升级需要管理员权限。可执行「sudo apt update && sudo apt upgrade」或打开发布页手动下载。'
+                    : '当前安装目录无写入权限，无法自动覆盖更新，请打开发布页手动下载安装。',
+            openReleaseButton: '打开发布页',
+            checkFailedTitle: '检查更新失败',
+            checkFailedDetail: '暂时无法连接 GitHub 或 CNB 加速源，请检查网络后稍后重试。',
+            disabledTitle: '自动更新已禁用',
+            disabledDetail: '当前环境通过 UPDATE_CHECK_DISABLED 环境变量禁用了更新检测。',
+            closeButton: '关闭',
         },
         lan: {
             title: '局域网访问',
