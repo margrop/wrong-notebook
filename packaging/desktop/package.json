@@ -95,6 +95,7 @@
         "url-policy.js",
         "runtime-policy.js",
         "lan-access.js",
+        "auto-updater.js",
         "locale-text.js",
         "package.json",
         "icon.png"

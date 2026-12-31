@@ -42,6 +42,7 @@ wrong-notebook --port 3000 --host 0.0.0.0 --data-dir ~/.wrong-notebook
 桌面版基于 Electron，内置服务端，打开即用：
 
 - 内置服务端始终只监听 `127.0.0.1`（默认端口 39300，被占用时自动顺延）。
+- **全自动更新**：桌面版默认开启后台自动更新（启动后延迟 15 秒及每隔 4 小时自动检查，可在菜单栏「文件」或右键菜单中切换开关或手动触发「检查更新…」，也可通过环境变量 `UPDATE_CHECK_DISABLED=true` 禁用）。检查更新时并发探测官方 GitHub Releases 与国内 CNB（`cnb.cool`）加速源，按网络连通性与延迟自动择优，主源下载失败时自动回退备用源；下载后强制校验 Release 中的 `SHA256SUMS.txt`，校验通过后在退出应用时零干预自动完成静默安装/原子替换（支持 Windows 安装版/免安装版、macOS `.app`、Linux AppImage；Debian/Ubuntu `.deb` 包因需管理员权限仍提示通过 `apt` 或手动升级），也可点击系统通知或菜单立即重启更新。
 - **可选局域网访问**：完成管理员初始化后，可通过菜单栏「文件 → 局域网访问…」（Windows / Linux 按 `Alt` 显示菜单栏，或直接在页面右键菜单打开）按需开启，支持「仅本次开启」或「长期开启」。开启后会启动受限的局域网 HTTP 转发网关（默认端口 39301，仅放行私有局域网 IP、拒绝公网来源并禁止访问 `/initialize`，且仍需账号密码登录）。Windows 首次弹出防火墙提示时请仅勾选「专用网络」，不要勾选「公用网络」。
 - 数据目录：Windows `%APPDATA%\WrongNotebook\data`，macOS `~/Library/Application Support/WrongNotebook/data`，Linux `~/.config/WrongNotebook/data`。服务日志在数据目录的 `logs/server.log`。
 - 卸载不会删除数据目录。
