@@ -24,9 +24,22 @@ export function hasChoiceOptions(text: string): boolean {
     return letters.has('A') && letters.has('B') && letters.has('C');
 }
 
+/** 匹配位置之前的行首前缀是否为数字编号（1. / 1、/ 1) / （1）），且编号与选项之间只有空白 */
+const NUMBERED_ITEM_PREFIX = /^(?:\s*\d+\s*[.．、)）]|\s*[（(]\d+[)）])$/;
+
+/**
+ * 判断题干中的选项标记是否紧跟在一个数字编号之后（如 "1. A. …"、"2) A．…"）。
+ * 这类行本身是 Markdown 有序列表项（如完形填空的小题选项），不应把编号与选项拆到不同段落。
+ */
+function followsNumberedItemPrefix(full: string, matchStart: number, lead: string): boolean {
+    const lineStart = full.lastIndexOf('\n', matchStart - 1) + 1;
+    return NUMBERED_ITEM_PREFIX.test(full.slice(lineStart, matchStart) + lead);
+}
+
 /**
  * 将紧跟在题干同一行后面的选择题首选项（A. / (A) / A、等）拆到新行，
- * 并把选项行前的单个换行升级为指定的分隔符（Markdown 用 "\n\n"，纯文本用 "\n"）
+ * 并把选项行前的单个换行升级为指定的分隔符（Markdown 用 "\n\n"，纯文本用 "\n"）。
+ * 以数字编号开头的选项行（如 "1. A. …"）保持原样，作为有序列表项交给 Markdown 渲染。
  */
 export function separateChoiceOptions(text: string, lineBreak: '\n' | '\n\n' = '\n\n'): string {
     if (!hasChoiceOptions(text)) return text;
@@ -35,12 +48,14 @@ export function separateChoiceOptions(text: string, lineBreak: '\n' | '\n\n' = '
         // 题干与 A. / A．/ (A) / （A）在同一行时，在 A 选项前插入换行
         .replace(
             /([^\n\s])[ \t]*((?:A\s*[.．:：]|[(（]A[)）]))(?=[\s\S]*(?:[\s)）:：]B\s*[.．、:：]|[(（]B[)）]))/g,
-            `$1${lineBreak}$2`,
+            (match, lead: string, option: string, offset: number, full: string) =>
+                followsNumberedItemPrefix(full, offset, lead) ? match : `${lead}${lineBreak}${option}`,
         )
         // 题干与 A、在同一行（前有双空格或右括号/冒号/问号）时，在 A、前插入换行
         .replace(
             /([^\n\s])(?:\s{2,}|(?<=[)）:：。？?])[ \t]*)(A\s*、)(?=[\s\S]*(?:\sB\s*、|[\s)）]B\s*[.．:：]))/g,
-            `$1${lineBreak}$2`,
+            (match, lead: string, option: string, offset: number, full: string) =>
+                followsNumberedItemPrefix(full, offset, lead) ? match : `${lead}${lineBreak}${option}`,
         );
 
     if (lineBreak === '\n\n') {
