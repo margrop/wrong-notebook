@@ -16,7 +16,7 @@ export async function saveCorrectionToNotebook(page: Page) {
     await saveButton.click();
 }
 
-/** 校对页字段默认显示预览；切到题目的源代码后再输入 */
+/** 确保校对页题目内容处于源代码模式后再输入（默认即为源代码） */
 export async function editCorrectionQuestion(page: Page) {
     const pane = page.locator('#correction-edit-pane');
     const paneToggle = page.getByRole('tablist', { name: /编辑与预览切换|Edit and preview panes/ });

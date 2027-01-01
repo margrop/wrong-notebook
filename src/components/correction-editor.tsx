@@ -268,7 +268,7 @@ export function CorrectionEditor({ initialData, onSave, onSaveAndNext, onCancel,
                     <div className="space-y-2">
                         <Label>{t.editor.question}</Label>
                         <MarkdownEditor
-                            defaultMode="preview"
+                            defaultMode="source"
                             value={data.questionText}
                             onChange={(questionText) => update({ questionText })}
                             textareaRef={questionTextRef}
