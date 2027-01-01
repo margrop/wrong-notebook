@@ -93,11 +93,13 @@ export const PrintableQuestion = memo(function PrintableQuestion({
         // content-visibility：屏幕外的题目跳过排版绘制，题目多时滚动和切换选项更流畅；打印时全部渲染
         <div translate="no" className={`notranslate border-b last:border-b-0 [content-visibility:auto] [contain-intrinsic-size:auto_480px] print:[content-visibility:visible] ${compact ? "mb-2 pb-2" : `mb-4 print:break-inside-avoid ${reserveAnswerSpace ? "pb-4" : "pb-6"}`}`}>
             <div className={`${compact ? "mb-1.5 gap-x-3 gap-y-1 leading-6" : "mb-4 gap-x-4 gap-y-2 leading-7"} flex flex-wrap items-center print:[break-after:avoid]`}>
-                <span className="text-lg font-bold">
-                    {t.printPreview?.questionNumber?.replace('{num}', String(index + 1)) || `Question ${index + 1}`}
-                </span>
+                {options.showQuestionNumber !== false && (
+                    <span className="text-lg font-bold">
+                        {t.printPreview?.questionNumber?.replace('{num}', String(index + 1)) || `Question ${index + 1}`}
+                    </span>
+                )}
                 {/* 题目编号：做完后按编号定位原题、录入结果 */}
-                {questionNo && (
+                {options.showQuestionSource !== false && questionNo && (
                     <span className="font-mono text-sm text-muted-foreground whitespace-nowrap">
                         {t.printPreview.source.replace('{id}', questionNo)}
                     </span>

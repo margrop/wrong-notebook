@@ -11,7 +11,7 @@ import {
     hasEndAnswerContent,
     shouldReserveAnswerSpace,
 } from '@/lib/print/print-preview';
-import { DEFAULT_PRINT_OPTIONS, parseStoredPrintOptions } from '@/lib/print/print-preview-options';
+import { buildPrintPageCss, DEFAULT_PRINT_OPTIONS, parseStoredPrintOptions } from '@/lib/print/print-preview-options';
 import { parsePrintIdsParam } from '@/lib/print/print-preview-selection';
 
 describe('print preview helpers', () => {
@@ -151,5 +151,47 @@ describe('打印显示选项本地保存', () => {
         expect(DEFAULT_PRINT_OPTIONS.compactLayout).toBe(false);
         expect(parseStoredPrintOptions(JSON.stringify({ compactLayout: true })).compactLayout).toBe(true);
         expect(parseStoredPrintOptions(JSON.stringify({ compactLayout: 'yes' })).compactLayout).toBe(false);
+    });
+});
+
+describe('打印纸张、活页装订边距、字号与题号显隐 (#330)', () => {
+    it('解析并校验新增打印版式选项，非法值回退默认', () => {
+        expect(parseStoredPrintOptions(JSON.stringify({
+            paperSize: 'B5',
+            bindingMargin: 'left',
+            fontSize: 'lg',
+            showQuestionNumber: false,
+            showQuestionSource: false,
+        }))).toMatchObject({
+            paperSize: 'B5',
+            bindingMargin: 'left',
+            fontSize: 'lg',
+            showQuestionNumber: false,
+            showQuestionSource: false,
+        });
+
+        expect(parseStoredPrintOptions(JSON.stringify({
+            paperSize: 'A3',
+            bindingMargin: 'right',
+            fontSize: 'xl',
+            showQuestionNumber: 'no',
+        }))).toMatchObject({
+            paperSize: 'A4',
+            bindingMargin: 'none',
+            fontSize: 'md',
+            showQuestionNumber: true,
+            showQuestionSource: true,
+        });
+    });
+
+    it('按纸张尺寸、紧凑模式与左侧装订留边生成 @page 样式', () => {
+        expect(buildPrintPageCss({ paperSize: 'A4', compactLayout: false, bindingMargin: 'none' }))
+            .toBe('@page { size: A4; margin: 1.5cm; }');
+        expect(buildPrintPageCss({ paperSize: 'B5', compactLayout: false, bindingMargin: 'left' }))
+            .toBe('@page { size: B5; margin: 1.5cm 1.5cm 1.5cm 2.5cm; }');
+        expect(buildPrintPageCss({ paperSize: 'B5', compactLayout: true, bindingMargin: 'left' }))
+            .toBe('@page { size: B5; margin: 1cm 1cm 1cm 2.2cm; }');
+        expect(buildPrintPageCss({ paperSize: 'A4', compactLayout: true, bindingMargin: 'none' }))
+            .toBe('@page { size: A4; margin: 1cm; }');
     });
 });

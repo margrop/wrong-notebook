@@ -18,7 +18,7 @@ import type { AnswerSpaceChange } from "@/lib/hooks/use-saved-answer-spaces";
 import { PRINT_PREVIEW_PAGE_SIZE } from "@/lib/constants/pagination";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { loadAllImages } from "@/lib/print/print-images";
-import { DEFAULT_PRINT_OPTIONS, readStoredPrintOptions, writeStoredPrintOptions } from "@/lib/print/print-preview-options";
+import { buildPrintPageCss, DEFAULT_PRINT_OPTIONS, readStoredPrintOptions, writeStoredPrintOptions } from "@/lib/print/print-preview-options";
 import { parsePrintIdsParam, readPrintSelection } from "@/lib/print/print-preview-selection";
 import { usePaperGroups } from "@/lib/hooks/use-paper-groups";
 import {
@@ -195,12 +195,22 @@ function PrintPreviewContent() {
                 </div>
             </div>
 
-            {options.compactLayout && (
-                <style media="print">{`@page { size: A4; margin: 1cm; }`}</style>
-            )}
+            <style media="print">{buildPrintPageCss(options)}</style>
 
             {/* Print Content */}
-            <div ref={contentRef} className={`max-w-4xl mx-auto print:p-0 ${options.compactLayout ? "p-4 sm:p-6" : "p-8"}`}>
+            <div
+                ref={contentRef}
+                data-paper-size={options.paperSize ?? "A4"}
+                data-binding-margin={options.bindingMargin ?? "none"}
+                data-font-size={options.fontSize ?? "md"}
+                className={[
+                    "mx-auto print:max-w-none print:p-0 print:border-l-0",
+                    options.paperSize === "B5" ? "max-w-[700px]" : "max-w-4xl",
+                    options.compactLayout ? "p-4 sm:p-6" : "p-8",
+                    options.bindingMargin === "left" ? "pl-12 sm:pl-16 border-l-2 border-dashed border-muted-foreground/25" : "",
+                    options.fontSize === "sm" ? "text-sm" : options.fontSize === "lg" ? "text-lg" : "text-base",
+                ].filter(Boolean).join(" ")}
+            >
                 {selectedItems.map((item, index) => (
                     <PrintableQuestion
                         key={item.id}
