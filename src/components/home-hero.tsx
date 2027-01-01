@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { ArrowRight, BookOpen, CalendarCheck, ListChecks, Target } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAdminViewAs } from "@/contexts/AdminViewAsContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Notebook } from "@/types/api";
 
@@ -61,6 +62,7 @@ function StatTile({ href, onClick, icon: Icon, label, value, testId }: StatTileP
 export function HomeHero({ notebookCount, itemCount, dueCount, targetNotebook, notebooks }: HomeHeroProps) {
     const { t, language } = useLanguage();
     const { data: session } = useSession();
+    const { viewingAs } = useAdminViewAs();
     const [pickerOpen, setPickerOpen] = useState(false);
     // 问候语依赖本地时间，服务端渲染时返回 null，避免两端渲染不一致
     const hour = useSyncExternalStore(subscribeNothing, () => new Date().getHours(), () => null);
@@ -70,7 +72,7 @@ export function HomeHero({ notebookCount, itemCount, dueCount, targetNotebook, n
         : hour < 12 ? t.home.greetingMorning
             : hour < 18 ? t.home.greetingAfternoon
                 : t.home.greetingEvening;
-    const name = session?.user?.name || session?.user?.email || "";
+    const name = viewingAs?.name || viewingAs?.email || session?.user?.name || session?.user?.email || "";
 
     const hasMultipleNotebooks = (notebooks?.length ?? 0) > 1;
     const singleReviewHref = notebooks && notebooks.length === 1
