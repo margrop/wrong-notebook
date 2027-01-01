@@ -188,7 +188,7 @@ export function ExamDetailHeader({
                     </Button>
                 )}
                 {!isRecording && recordableCount > 0 && (
-                    <Button size="sm" onClick={onStartRecording}>
+                    <Button size="sm" onClick={onStartRecording} className="lg:hidden">
                         <ClipboardCheck className="mr-2 h-4 w-4" />
                         {t.exam.recordResults}
                     </Button>

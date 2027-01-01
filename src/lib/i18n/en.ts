@@ -2596,6 +2596,8 @@ export const en = {
                 expand: "Expand",
                 collapse: "Collapse",
                 jumpTo: "Question {num}: {status}",
+                pendingReminder: "{count} question(s) unrecorded",
+                allRecorded: "All gradable questions recorded",
             },
             cancel: "Cancel",
             notFound: "Exam not found",
