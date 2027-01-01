@@ -2205,6 +2205,7 @@ export const zh = {
             attempts: "第 {count} 次",
             stageEstimate: "按阶段估算，不是精确进度",
             retentionHint: "待校对和失败的任务会一直保留到你处理；已保存的任务保留 7 天。",
+            slowAnalyzeHint: "本次 AI 识别耗时较长，可在右上角「设置 → AI 设置」中将「识题与分题」思考强度调低，或换用更快的轻量视觉模型。",
             status: {
                 analyzing: "识别中",
                 review: "待校对",
