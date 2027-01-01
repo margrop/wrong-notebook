@@ -2194,6 +2194,7 @@ export const en = {
             attempts: "Attempt {count}",
             stageEstimate: "Stage estimate, not exact progress",
             retentionHint: "Drafts awaiting review and failed tasks are kept until you handle them; saved tasks are kept for 7 days.",
+            slowAnalyzeHint: "AI recognition took unusually long. You can lower the reasoning effort for recognition or switch to a faster vision model in Settings → AI Settings.",
             status: {
                 analyzing: "Recognizing",
                 review: "Ready for review",

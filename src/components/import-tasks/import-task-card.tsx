@@ -25,6 +25,8 @@ interface ImportTaskCardProps {
 
 /** 服务端阶段在整体流程中的估算位置（上传前的阶段已在页面遮罩中显示） */
 const STAGE_ESTIMATES = { analyzing: 50, saving: 90 } as const;
+/** AI 识别耗时超过该阈值（毫秒）时提示用户优化模型或思考强度 */
+const SLOW_ANALYZE_MS = 45_000;
 
 const STATUS_ICON = {
     analyzing: Loader2,
@@ -46,6 +48,7 @@ export function ImportTaskCard({ task, now, onReview, onViewItem, onRetry, onDis
     const errorCode = task.error ? parseErrorCode(task.error) : null;
     const errorText = errorCode ? (typeof errors[errorCode] === "string" ? errors[errorCode] as string : task.error) : null;
     const stages = listTimingStages(task.timings);
+    const isSlowAnalyze = (task.timings?.server?.analyze ?? 0) >= SLOW_ANALYZE_MS;
     const elapsed = active && now ? now - Date.parse(task.createdAt) : null;
 
     return (
@@ -96,6 +99,14 @@ export function ImportTaskCard({ task, now, onReview, onViewItem, onRetry, onDis
                                 <li key={stage}>{t.importTasks.timings[stage]} {formatDuration(ms)}</li>
                             ))}
                         </ul>
+                    )}
+                    {isSlowAnalyze && (
+                        <p
+                            data-testid="import-task-slow-ai-hint"
+                            className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                        >
+                            {t.importTasks.slowAnalyzeHint}
+                        </p>
                     )}
                 </div>
             </div>
