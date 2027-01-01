@@ -330,6 +330,8 @@ describe("管理员关闭本人错题开关后的精简首页", () => {
         await renderHome();
 
         expect(container.textContent).toContain(translations.zh.home.heroSubtitle);
+        expect(container.querySelector("h1")?.textContent).toContain("学生");
+        expect(container.querySelector("h1")?.textContent).not.toContain("Admin");
         expect(container.querySelector('[data-testid="upload-zone"]')).not.toBeNull();
     });
 

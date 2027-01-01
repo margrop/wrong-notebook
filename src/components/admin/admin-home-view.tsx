@@ -25,7 +25,7 @@ const MAX_QUICK_SWITCH_STUDENTS = 6;
 export function AdminHomeView() {
     const { t, language } = useLanguage();
     const { data: session } = useSession();
-    const { switchViewingAs } = useAdminViewAs();
+    const { switchViewingAs, viewingAs } = useAdminViewAs();
     const { setAdminOwnNotebookEnabled } = useNavigationPreferences();
     const [enabling, setEnabling] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string>();
@@ -43,7 +43,7 @@ export function AdminHomeView() {
         : hour < 12 ? t.home.greetingMorning
             : hour < 18 ? t.home.greetingAfternoon
                 : t.home.greetingEvening;
-    const name = session?.user?.name || session?.user?.email || "";
+    const name = viewingAs?.name || viewingAs?.email || session?.user?.name || session?.user?.email || "";
 
     const loadStudents = useCallback(async () => {
         try {
