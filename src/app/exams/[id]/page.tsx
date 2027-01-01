@@ -132,10 +132,17 @@ export default function ExamDetailPage() {
                     onSaveScore={detail.saveQuestionScore}
                     onSaveUniformScore={detail.saveUniformScore}
                     onSaveGroupByType={detail.saveGroupByType}
+                    canRecord={detail.recordable.length > 0}
+                    isSaving={detail.saving}
+                    selectedCount={detail.selectedCount}
+                    canSave={!detail.saving && Boolean(detail.takenAt) && detail.selectedCount > 0}
+                    onStartRecording={detail.startRecording}
+                    onSaveResults={() => void detail.saveResults()}
+                    onCancelRecording={() => detail.setDraft(null)}
                 />
 
                 {detail.draft && (
-                    <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0">
+                    <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0 lg:hidden">
                         <div className="max-w-4xl mx-auto flex items-center justify-end gap-2">
                             {detail.selectedCount === 0 && (
                                 <span className="mr-auto text-xs text-muted-foreground">{t.exam.noResultSelected}</span>

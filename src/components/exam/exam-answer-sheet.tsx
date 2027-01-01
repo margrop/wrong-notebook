@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, SkipForward } from "lucide-react";
+import {
+    CheckCircle2,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    ClipboardCheck,
+    Loader2,
+    Save,
+    SkipForward,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -18,6 +28,17 @@ interface ExamAnswerSheetProps {
     /** 是否处于录入批改结果模式 */
     isEditing: boolean;
     onJump: (questionId: string) => void;
+    /** 是否存在可录入结果的题目 */
+    canRecord?: boolean;
+    /** 是否正在保存结果 */
+    isSaving?: boolean;
+    /** 当前已选择结果的题数 */
+    selectedCount?: number;
+    /** 是否满足保存条件（非保存中、已填日期且至少选了一题） */
+    canSave?: boolean;
+    onStartRecording?: () => void;
+    onSaveResults?: () => void;
+    onCancelRecording?: () => void;
 }
 
 const STATUS_BUTTON_CLASSES: Record<AnswerSheetItemStatus, string> = {
@@ -44,21 +65,32 @@ const STATUS_ORDER: readonly AnswerSheetItemStatus[] = [
     "unavailable",
 ];
 
-/** 试卷答题卡式题号导航：按大题分组展示各题批改状态，支持跳转、上一题/下一题与下一个未批。 */
+/** 试卷答题卡式题号导航：按大题分组展示各题批改状态，支持折叠、快捷跳转与右侧固定录入结果入口。 */
 export function ExamAnswerSheet({
     sections,
     activeQuestionId,
     isEditing,
     onJump,
+    canRecord = false,
+    isSaving = false,
+    selectedCount = 0,
+    canSave = false,
+    onStartRecording,
+    onSaveResults,
+    onCancelRecording,
 }: ExamAnswerSheetProps) {
     const { t } = useLanguage();
     const labels = t.exam.answerSheet;
+    const [desktopOpen, setDesktopOpen] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(isEditing);
     const [prevEditing, setPrevEditing] = useState(isEditing);
 
     if (prevEditing !== isEditing) {
         setPrevEditing(isEditing);
-        if (isEditing) setMobileOpen(true);
+        if (isEditing) {
+            setMobileOpen(true);
+            setDesktopOpen(true);
+        }
     }
 
     const allEntries: AnswerSheetEntry[] = sections.flatMap((section) => section.items);
@@ -85,103 +117,16 @@ export function ExamAnswerSheet({
         unavailable: summary.unavailable,
     };
 
-    const renderBody = () => (
-        <div className="space-y-3">
-            <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
-                {STATUS_ORDER.map((status) => (
-                    <span key={status} className="inline-flex items-center gap-1">
-                        <span className={cn("h-2 w-2 rounded-full", STATUS_DOT_CLASSES[status])} aria-hidden="true" />
-                        <span>{statusLabel[status]}</span>
-                        <span className="tabular-nums font-medium text-foreground">{statusCount[status]}</span>
-                    </span>
-                ))}
-            </div>
-
-            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-0.5 lg:max-h-[50vh]">
-                {sections.map((section) => (
-                    <div key={section.title || "default"} className="space-y-1.5">
-                        {section.title && (
-                            <p className="text-xs font-medium text-muted-foreground truncate" title={section.title}>
-                                {section.title}
-                            </p>
-                        )}
-                        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
-                            {section.items.map((item) => {
-                                const isActive = activeQuestionId === item.id;
-                                return (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => onJump(item.id)}
-                                        aria-current={isActive ? "true" : undefined}
-                                        aria-label={labels.jumpTo
-                                            .replace("{num}", String(item.displayNumber))
-                                            .replace("{status}", statusLabel[item.status])}
-                                        title={`${item.displayNumber}. ${statusLabel[item.status]}`}
-                                        data-testid={`exam-sheet-q-${item.displayNumber}`}
-                                        data-status={item.status}
-                                        className={cn(
-                                            "h-8 rounded border text-xs font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                            STATUS_BUTTON_CLASSES[item.status],
-                                            isActive && "ring-2 ring-primary ring-offset-1",
-                                        )}
-                                    >
-                                        {item.displayNumber}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-1.5 pt-1 border-t">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!prevId}
-                    onClick={() => prevId && onJump(prevId)}
-                    className="h-8 px-2 text-xs"
-                >
-                    <ChevronLeft className="mr-1 h-3.5 w-3.5" />
-                    {labels.prev}
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!nextId}
-                    onClick={() => nextId && onJump(nextId)}
-                    className="h-8 px-2 text-xs"
-                >
-                    {labels.next}
-                    <ChevronRight className="ml-1 h-3.5 w-3.5" />
-                </Button>
-                <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={!nextPendingId}
-                    onClick={() => nextPendingId && onJump(nextPendingId)}
-                    data-testid="exam-sheet-next-pending"
-                    className="col-span-2 h-8 px-2 text-xs"
-                >
-                    <SkipForward className="mr-1 h-3.5 w-3.5" />
-                    {labels.nextPending}
-                    {summary.pending > 0 ? ` (${summary.pending})` : ""}
-                </Button>
-            </div>
-        </div>
-    );
+    const showDesktopRecordAction = !isEditing && canRecord && Boolean(onStartRecording);
+    const showDesktopSaveActions = isEditing && Boolean(onSaveResults) && Boolean(onCancelRecording);
 
     return (
         <nav
             aria-label={labels.title}
             data-testid="exam-answer-sheet"
-            className="rounded-lg border bg-card p-3 shadow-sm lg:sticky lg:top-20"
+            className="rounded-lg border bg-card p-3 shadow-sm"
         >
-            <div className="flex items-center justify-between gap-2 lg:mb-2">
+            <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                     <span className="text-sm font-semibold truncate">{labels.title}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">
@@ -192,14 +137,180 @@ export function ExamAnswerSheet({
                     type="button"
                     onClick={() => setMobileOpen((prev) => !prev)}
                     aria-expanded={mobileOpen}
+                    data-testid="exam-sheet-toggle-mobile"
                     className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
                 >
                     {mobileOpen ? labels.collapse : labels.expand}
                     {mobileOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                 </button>
+                <button
+                    type="button"
+                    onClick={() => setDesktopOpen((prev) => !prev)}
+                    aria-expanded={desktopOpen}
+                    data-testid="exam-sheet-toggle-desktop"
+                    className="hidden items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground lg:inline-flex"
+                >
+                    {desktopOpen ? labels.collapse : labels.expand}
+                    {desktopOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
             </div>
-            <div className="hidden lg:block">{renderBody()}</div>
-            {mobileOpen && <div className="mt-2.5 lg:hidden">{renderBody()}</div>}
+
+            {summary.recordable > 0 && (
+                <div
+                    data-testid="exam-sheet-pending-status"
+                    className={cn(
+                        "mt-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs",
+                        summary.pending > 0
+                            ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                            : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200",
+                    )}
+                >
+                    {summary.pending > 0 ? (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                    ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    )}
+                    <span className="truncate">
+                        {summary.pending > 0
+                            ? labels.pendingReminder.replace("{count}", String(summary.pending))
+                            : labels.allRecorded}
+                    </span>
+                </div>
+            )}
+
+            <div className={cn("mt-2.5 space-y-3", mobileOpen ? "block" : "hidden", desktopOpen ? "lg:block" : "lg:hidden")}>
+                <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
+                    {STATUS_ORDER.map((status) => (
+                        <span key={status} className="inline-flex items-center gap-1">
+                            <span className={cn("h-2 w-2 rounded-full", STATUS_DOT_CLASSES[status])} aria-hidden="true" />
+                            <span>{statusLabel[status]}</span>
+                            <span className="tabular-nums font-medium text-foreground">{statusCount[status]}</span>
+                        </span>
+                    ))}
+                </div>
+
+                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-0.5 lg:max-h-[42vh]">
+                    {sections.map((section) => (
+                        <div key={section.title || "default"} className="space-y-1.5">
+                            {section.title && (
+                                <p className="text-xs font-medium text-muted-foreground truncate" title={section.title}>
+                                    {section.title}
+                                </p>
+                            )}
+                            <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-5">
+                                {section.items.map((item) => {
+                                    const isActive = activeQuestionId === item.id;
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => onJump(item.id)}
+                                            aria-current={isActive ? "true" : undefined}
+                                            aria-label={labels.jumpTo
+                                                .replace("{num}", String(item.displayNumber))
+                                                .replace("{status}", statusLabel[item.status])}
+                                            title={`${item.displayNumber}. ${statusLabel[item.status]}`}
+                                            data-testid={`exam-sheet-q-${item.displayNumber}`}
+                                            data-status={item.status}
+                                            className={cn(
+                                                "h-8 rounded border text-xs font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                                STATUS_BUTTON_CLASSES[item.status],
+                                                isActive && "ring-2 ring-primary ring-offset-1",
+                                            )}
+                                        >
+                                            {item.displayNumber}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 pt-1 border-t">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!prevId}
+                        onClick={() => prevId && onJump(prevId)}
+                        className="h-8 px-2 text-xs"
+                    >
+                        <ChevronLeft className="mr-1 h-3.5 w-3.5" />
+                        {labels.prev}
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!nextId}
+                        onClick={() => nextId && onJump(nextId)}
+                        className="h-8 px-2 text-xs"
+                    >
+                        {labels.next}
+                        <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={!nextPendingId}
+                        onClick={() => nextPendingId && onJump(nextPendingId)}
+                        data-testid="exam-sheet-next-pending"
+                        className="col-span-2 h-8 px-2 text-xs"
+                    >
+                        <SkipForward className="mr-1 h-3.5 w-3.5" />
+                        {labels.nextPending}
+                        {summary.pending > 0 ? ` (${summary.pending})` : ""}
+                    </Button>
+                </div>
+            </div>
+
+            {(showDesktopRecordAction || showDesktopSaveActions) && (
+                <div className="mt-2.5 hidden flex-col gap-1.5 border-t pt-2.5 lg:flex">
+                    {showDesktopRecordAction && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={onStartRecording}
+                            data-testid="exam-sheet-record-results"
+                            className="w-full"
+                        >
+                            <ClipboardCheck className="mr-1.5 h-4 w-4" />
+                            {t.exam.recordResults}
+                        </Button>
+                    )}
+                    {showDesktopSaveActions && (
+                        <>
+                            {selectedCount === 0 && (
+                                <p className="text-[11px] text-muted-foreground">{t.exam.noResultSelected}</p>
+                            )}
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={onSaveResults}
+                                disabled={!canSave}
+                                data-testid="exam-sheet-save-results"
+                                className="w-full"
+                            >
+                                {isSaving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
+                                {t.exam.saveResults}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onCancelRecording}
+                                disabled={isSaving}
+                                data-testid="exam-sheet-cancel-results"
+                                className="w-full"
+                            >
+                                {t.exam.cancel}
+                            </Button>
+                        </>
+                    )}
+                </div>
+            )}
         </nav>
     );
 }

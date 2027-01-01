@@ -2595,6 +2595,8 @@ export const zh = {
                 expand: "展开",
                 collapse: "收起",
                 jumpTo: "第 {num} 题：{status}",
+                pendingReminder: "还有 {count} 题未录入结果",
+                allRecorded: "全部可批题已录入",
             },
             cancel: "取消",
             notFound: "试卷不存在",

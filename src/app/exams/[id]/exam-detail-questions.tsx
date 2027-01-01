@@ -40,6 +40,17 @@ interface ExamDetailQuestionsProps {
     onSaveGroupByType: (groupByType: boolean) => Promise<void>;
     /** 答案与解析初始展开（管理员视角不受限） */
     defaultShowAnswer?: boolean;
+    /** 是否存在可录入结果的题目（用于桌面端右侧答题卡快捷入口） */
+    canRecord?: boolean;
+    /** 是否正在保存结果 */
+    isSaving?: boolean;
+    /** 当前已选择结果的题数 */
+    selectedCount?: number;
+    /** 是否满足保存条件 */
+    canSave?: boolean;
+    onStartRecording?: () => void;
+    onSaveResults?: () => void;
+    onCancelRecording?: () => void;
 }
 
 /** 大题标题行：题型名 + 题数与分值小计（未全部设分值时注明未设分值题数） */
@@ -141,6 +152,13 @@ export function ExamDetailQuestions({
     onSaveUniformScore,
     onSaveGroupByType,
     defaultShowAnswer,
+    canRecord = false,
+    isSaving = false,
+    selectedCount = 0,
+    canSave = false,
+    onStartRecording,
+    onSaveResults,
+    onCancelRecording,
 }: ExamDetailQuestionsProps) {
     const { t, language } = useLanguage();
     const { types: customTypes } = useQuestionTypes();
@@ -188,12 +206,19 @@ export function ExamDetailQuestions({
     return (
         <div className="space-y-4 lg:flex lg:items-start lg:gap-6 lg:space-y-0">
             {questions.length > 0 && (
-                <div className="lg:order-2 lg:w-64 lg:shrink-0">
+                <div className="lg:order-2 lg:w-64 lg:shrink-0 lg:sticky lg:top-20">
                     <ExamAnswerSheet
                         sections={answerSheetSections}
                         activeQuestionId={activeQuestionId}
                         isEditing={isEditing}
                         onJump={handleJump}
+                        canRecord={canRecord}
+                        isSaving={isSaving}
+                        selectedCount={selectedCount}
+                        canSave={canSave}
+                        onStartRecording={onStartRecording}
+                        onSaveResults={onSaveResults}
+                        onCancelRecording={onCancelRecording}
                     />
                 </div>
             )}
