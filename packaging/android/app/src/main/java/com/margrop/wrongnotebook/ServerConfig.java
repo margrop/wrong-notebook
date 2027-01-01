@@ -13,7 +13,11 @@ final class ServerConfig {
     }
 
     static String get(Context context) {
-        return prefs(context).getString(KEY_URL, null);
+        String stored = prefs(context).getString(KEY_URL, null);
+        String url = normalize(stored);
+        // 清除旧版本可能保存的用户名和密码。
+        if (stored != null && !stored.equals(url)) set(context, url);
+        return url;
     }
 
     static void set(Context context, String url) {
@@ -41,7 +45,9 @@ final class ServerConfig {
         if (host == null || host.isEmpty()) return null;
 
         String path = uri.getEncodedPath() == null ? "" : uri.getEncodedPath();
-        String result = scheme + "://" + uri.getEncodedAuthority() + path;
+        String authority = uri.getEncodedAuthority();
+        if (authority == null) return null;
+        String result = scheme + "://" + authority.substring(authority.lastIndexOf('@') + 1) + path;
         while (result.endsWith("/")) result = result.substring(0, result.length() - 1);
         return result;
     }
