@@ -12,6 +12,27 @@ export function isAnswerPlacement(value: unknown): value is AnswerPlacement {
     return value === "inline" || value === "end";
 }
 
+/** 打印纸张尺寸：常规 A4 或活页本常用 B5 */
+export type PrintPaperSize = "A4" | "B5";
+
+export function isPrintPaperSize(value: unknown): value is PrintPaperSize {
+    return value === "A4" || value === "B5";
+}
+
+/** 活页装订留边：无额外留边或左侧加大页边距用于打孔装订 */
+export type PrintBindingMargin = "none" | "left";
+
+export function isPrintBindingMargin(value: unknown): value is PrintBindingMargin {
+    return value === "none" || value === "left";
+}
+
+/** 打印正文字号档位 */
+export type PrintFontSize = "sm" | "md" | "lg";
+
+export function isPrintFontSize(value: unknown): value is PrintFontSize {
+    return value === "sm" || value === "md" || value === "lg";
+}
+
 export interface PrintDisplayOptions {
     showQuestionText: boolean;
     /** 是否打印拍照原图；题干已含配图时只控制无配图题的补充原图 */
@@ -25,6 +46,16 @@ export interface PrintDisplayOptions {
     answerSpace?: AnswerSpaceMode;
     /** 紧凑排版：缩小页边距与题间距，允许长题跨页排布以减少大片空白 */
     compactLayout?: boolean;
+    /** 打印纸张尺寸 */
+    paperSize?: PrintPaperSize;
+    /** 活页装订留边 */
+    bindingMargin?: PrintBindingMargin;
+    /** 打印正文字号 */
+    fontSize?: PrintFontSize;
+    /** 是否显示「题目 1」等序号 */
+    showQuestionNumber?: boolean;
+    /** 是否显示「来源 #XXXX」等错题编号 */
+    showQuestionSource?: boolean;
 }
 
 interface PrintOptionsProps {
@@ -54,15 +85,78 @@ function ToggleOption({ checked, onChange, label }: ToggleOptionProps) {
     );
 }
 
-/** 打印预览顶部的图片缩放、留白档位和显示内容开关 */
+/** 打印预览顶部的纸张、版式、图片缩放、留白档位和显示内容开关 */
 export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustomSpaces }: PrintOptionsProps) {
     const { t } = useLanguage();
     const answerSpace = options.answerSpace ?? "auto";
     const answerPlacement = options.answerPlacement ?? "inline";
+    const paperSize = options.paperSize ?? "A4";
+    const bindingMargin = options.bindingMargin ?? "none";
+    const fontSize = options.fontSize ?? "md";
+    const showQuestionNumber = options.showQuestionNumber ?? true;
+    const showQuestionSource = options.showQuestionSource ?? true;
     const hasAnswerContent = options.showAnswers || options.showAnalysis;
 
     return (
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm bg-muted/50 px-2 sm:px-3 py-1 rounded-md">
+                <label htmlFor="print-preview-paper-size" className="whitespace-nowrap">
+                    {t.printPreview.paperSize}:
+                </label>
+                <select
+                    id="print-preview-paper-size"
+                    value={paperSize}
+                    onChange={(e) => {
+                        if (isPrintPaperSize(e.target.value)) {
+                            onChange({ paperSize: e.target.value });
+                        }
+                    }}
+                    className="bg-background border rounded px-2 py-0.5 text-base md:text-sm"
+                >
+                    <option value="A4">{t.printPreview.paperSizeA4}</option>
+                    <option value="B5">{t.printPreview.paperSizeB5}</option>
+                </select>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm bg-muted/50 px-2 sm:px-3 py-1 rounded-md">
+                <label htmlFor="print-preview-binding-margin" className="whitespace-nowrap">
+                    {t.printPreview.bindingMargin}:
+                </label>
+                <select
+                    id="print-preview-binding-margin"
+                    value={bindingMargin}
+                    onChange={(e) => {
+                        if (isPrintBindingMargin(e.target.value)) {
+                            onChange({ bindingMargin: e.target.value });
+                        }
+                    }}
+                    className="bg-background border rounded px-2 py-0.5 text-base md:text-sm"
+                >
+                    <option value="none">{t.printPreview.bindingMarginNone}</option>
+                    <option value="left">{t.printPreview.bindingMarginLeft}</option>
+                </select>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm bg-muted/50 px-2 sm:px-3 py-1 rounded-md">
+                <label htmlFor="print-preview-font-size" className="whitespace-nowrap">
+                    {t.printPreview.fontSize}:
+                </label>
+                <select
+                    id="print-preview-font-size"
+                    value={fontSize}
+                    onChange={(e) => {
+                        if (isPrintFontSize(e.target.value)) {
+                            onChange({ fontSize: e.target.value });
+                        }
+                    }}
+                    className="bg-background border rounded px-2 py-0.5 text-base md:text-sm"
+                >
+                    <option value="sm">{t.printPreview.fontSizeSm}</option>
+                    <option value="md">{t.printPreview.fontSizeMd}</option>
+                    <option value="lg">{t.printPreview.fontSizeLg}</option>
+                </select>
+            </div>
+
             <div className="flex items-center gap-2 text-sm bg-muted/50 px-2 sm:px-3 py-1 rounded-md">
                 <span className="whitespace-nowrap text-xs sm:text-sm">{t.printPreview?.imageScale || 'Image Scale'}: {options.imageScale}%</span>
                 <input
@@ -108,6 +202,8 @@ export function PrintOptions({ options, onChange, hasCustomSpaces, onResetCustom
                 <ToggleOption checked={options.showAnswers} onChange={(v) => onChange({ showAnswers: v })} label={t.printPreview?.showAnswers || 'Show Answers'} />
                 <ToggleOption checked={options.showAnalysis} onChange={(v) => onChange({ showAnalysis: v })} label={t.printPreview?.showAnalysis || 'Show Analysis'} />
                 <ToggleOption checked={options.showTags} onChange={(v) => onChange({ showTags: v })} label={t.printPreview?.showTags || 'Show Tags'} />
+                <ToggleOption checked={showQuestionNumber} onChange={(v) => onChange({ showQuestionNumber: v })} label={t.printPreview.showQuestionNumber} />
+                <ToggleOption checked={showQuestionSource} onChange={(v) => onChange({ showQuestionSource: v })} label={t.printPreview.showQuestionSource} />
                 <ToggleOption checked={Boolean(options.compactLayout)} onChange={(v) => onChange({ compactLayout: v })} label={t.printPreview?.compactLayout || 'Compact Layout'} />
             </div>
 

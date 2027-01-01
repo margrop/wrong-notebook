@@ -1,5 +1,10 @@
 import { isAnswerSpaceMode } from "@/lib/exam/exam-answer-space";
-import { isAnswerPlacement } from "@/components/print-preview/print-options";
+import {
+    isAnswerPlacement,
+    isPrintBindingMargin,
+    isPrintFontSize,
+    isPrintPaperSize,
+} from "@/components/print-preview/print-options";
 import type { PrintDisplayOptions } from "@/components/print-preview/print-options";
 
 /** 错题打印显示选项在本机浏览器中的保存键 */
@@ -17,9 +22,23 @@ export const DEFAULT_PRINT_OPTIONS: PrintDisplayOptions = {
     imageScale: 70,
     answerSpace: "auto",
     compactLayout: false,
+    paperSize: "A4",
+    bindingMargin: "none",
+    fontSize: "md",
+    showQuestionNumber: true,
+    showQuestionSource: true,
 };
 
-const BOOLEAN_KEYS = ["showQuestionText", "showOriginalImage", "showAnswers", "showAnalysis", "showTags", "compactLayout"] as const;
+const BOOLEAN_KEYS = [
+    "showQuestionText",
+    "showOriginalImage",
+    "showAnswers",
+    "showAnalysis",
+    "showTags",
+    "compactLayout",
+    "showQuestionNumber",
+    "showQuestionSource",
+] as const;
 
 /** 解析本地保存的显示选项；字段缺失或不合法时回退默认值 */
 export function parseStoredPrintOptions(raw: string | null): PrintDisplayOptions {
@@ -41,7 +60,21 @@ export function parseStoredPrintOptions(raw: string | null): PrintDisplayOptions
     }
     if (isAnswerSpaceMode(stored.answerSpace)) result.answerSpace = stored.answerSpace;
     if (isAnswerPlacement(stored.answerPlacement)) result.answerPlacement = stored.answerPlacement;
+    if (isPrintPaperSize(stored.paperSize)) result.paperSize = stored.paperSize;
+    if (isPrintBindingMargin(stored.bindingMargin)) result.bindingMargin = stored.bindingMargin;
+    if (isPrintFontSize(stored.fontSize)) result.fontSize = stored.fontSize;
     return result;
+}
+
+/** 生成打印预览对应的 @page 规则（支持 A4/B5、紧凑边距与左侧活页装订留边） */
+export function buildPrintPageCss(options: Pick<PrintDisplayOptions, "paperSize" | "compactLayout" | "bindingMargin">): string {
+    const size = options.paperSize === "B5" ? "B5" : "A4";
+    const compact = Boolean(options.compactLayout);
+    const leftBinding = options.bindingMargin === "left";
+    const margin = compact
+        ? (leftBinding ? "1cm 1cm 1cm 2.2cm" : "1cm")
+        : (leftBinding ? "1.5cm 1.5cm 1.5cm 2.5cm" : "1.5cm");
+    return `@page { size: ${size}; margin: ${margin}; }`;
 }
 
 export function readStoredPrintOptions(): PrintDisplayOptions {
